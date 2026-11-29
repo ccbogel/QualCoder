@@ -139,6 +139,7 @@ class App(object):
             AI_UNLOADED if self.settings['ai_enable'] == 'True' else AI_DISABLED
         )
         self.last_export_directory = copy(self.settings['directory'])
+        self.link_coded = {"fromtype": None, "fromid":None}  # Used to directly link related coded segments
         self.ai = None
         # The project vectorstore is shared by AI and external MCP. Expensive
         # dependencies are imported only when a consumer constructs the store.
