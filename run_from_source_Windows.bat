@@ -2,8 +2,8 @@
 echo Starting %TIME%
 
 :: 1. Create venv if not exists
-if not exist .venv (
-    python -m venv .venv
+if not exist .env (
+    python -m venv .env
     echo Virtual environment created.
 ) else (
     echo Using existing virtual environment.
@@ -12,7 +12,7 @@ if not exist .venv (
 :: 2. Activate environment
 :: 'call' is necessary to keep the script running after activation
 echo Activating virtual environment.
-call .venv\Scripts\activate.bat
+call .env\Scripts\activate.bat
 
 :: 3. Install requirements
 python -m pip install --upgrade pip

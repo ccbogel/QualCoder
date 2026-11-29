@@ -28,8 +28,8 @@ from argparse import ArgumentParser, Namespace
 from copy import copy
 from pathlib import Path
 from sys import exit
+from tempfile import TemporaryDirectory
 from textwrap import dedent
-from time import sleep
 
 from uv_req_sync.internals.authors import authors_processing
 from uv_req_sync.internals.compare_n_dedup import compare_deps
@@ -98,6 +98,15 @@ HASHMAPS=DEV_SLASH_UV/"src"/"uv_req_sync"/"hashmap.py"
 # ---------------
 # Main processing
 # ---------------
+def write_toml(path: Path, contents: str) -> None:
+    """Validate TOML and atomically replace the destination."""
+    tomllib.loads(contents)
+    with TemporaryDirectory(dir=path.parent) as temp_dir:
+        temp_path = Path(temp_dir) / path.name
+        temp_path.write_text(contents, encoding="utf-8", newline="\n")
+        temp_path.replace(path)
+
+
 def process(metadata:bool=False) -> None:
     print("------------------------")
     print("Starting processing")
@@ -204,76 +213,28 @@ def process(metadata:bool=False) -> None:
     print("------------------------")
     print("Finlazing")
     print("------------------------")
-    print("Deleting old TOML\n")
     try:
-        OUT_TOML.unlink()
-        print("Old TOML deleted")
-    except FileNotFoundError:
-        pass
-    
-    
-    try:
-        # As tomllib is read only, tomli_w is required
         import tomli_w  # ty: ignore[import-not-found]
-        # Since this module is not part of QC and the main venv is QC's venv
-        # ty kinda hates it and lints an unecessary error
-        with open(OUT_TOML,"wb") as f:
-            tomli_w.dump(data, f)
-    except (ImportError, ModuleNotFoundError) as e:
-        print(f"{e}: Please verify if tomli-w is properly installed on your virtual enviroment (venv)\n")
+    except ImportError as error:
+        print(f"{error}. Install tomli-w in the sync utility's virtual environment.")
         exit(1)
 
-    print("TOML data saved\nStarting comment adition")
-
-# ---------------
-# Comment adition
-# ---------------
-    print("TOML file reopened to add comments")
-    with open(OUT_TOML,"r") as f:
-        pyproject_lines=f.readlines()
-
     from uv_req_sync.internals.coms_logic import comment_logic
-    
-    print("Starting while loop to add inline comments")
-    comment_poppers:list[int]=[]
-    while len(comments) > 0:
-        go_out:bool=False
-        for idx, each in enumerate(comments):
-            pyproject_lines, comment_poppers = comment_logic(idx,each,pyproject_lines,comment_poppers)
-        
-        for i in sorted(comment_poppers, reverse=True):
-            try:
-                comments.pop(i)
-            except IndexError:
-                print(dedent("""
-                Was not able to pop a comment due to an IndexError!
-                This means the of comment list was reached!
-                Exiting while loop
-                """))
-                go_out=True
-                if go_out == True:
-                    break
-        print("Saving changes to the TOML file\n")
-        with open(OUT_TOML,"w") as w:
-            w.writelines(pyproject_lines)
-        
-        #Just for safety
-        sleep(1)
 
-        print("Reopenning TOML file\n")
-        with open(OUT_TOML,"r") as r:
-            pyproject_lines=r.readlines()
-        
-        if comments and go_out == False:
-            print("Remaining comments:\n")
-            for comm in comments:
-                print(f"{next(iter(comm.values()))}\n")
-            print("Going to start iterrating again...\n")
-        if go_out == True:
-            print("Inline comments done\n")
+    pyproject_lines = tomli_w.dumps(data).splitlines(keepends=True)
+    while comments:
+        comment_poppers: list[int] = []
+        for idx, comment in enumerate(comments):
+            pyproject_lines, comment_poppers = comment_logic(idx, comment, pyproject_lines, comment_poppers)
+        if not comment_poppers:
+            print("Could not place these requirements comments:")
+            for comment in comments:
+                print(next(iter(comment.values())))
             break
-    
-    print("While loop exited")
+        for idx in sorted(comment_poppers, reverse=True):
+            comments.pop(idx)
+        pyproject_lines = "".join(pyproject_lines).splitlines(keepends=True)
+
     # Header comment
     # So simple it can be added here
     from datetime import UTC, datetime
@@ -308,9 +269,8 @@ def process(metadata:bool=False) -> None:
     pyproject_lines.insert(0, header_comment)
     print("Header comment added")
 
-    print("Saving changes to the TOML file\n")
-    with open(OUT_TOML,"w") as w:
-        w.writelines(pyproject_lines)
+    contents = "".join(pyproject_lines)
+    write_toml(OUT_TOML, contents)
     
     print("File sync is completed!\nStarting cleanup...\n")
     
@@ -349,13 +309,7 @@ def process(metadata:bool=False) -> None:
 # -----------------------------------------------
     if metadata==True:
         print("Metadata flag (-m|--metadata) was passed.\nAllowing template substitution")
-        print("Opening pyproject.toml so you can to extract new lines")
-        with open(OUT_TOML,"r") as f:
-            new_template_lines=f.readlines()
-        
-        print("Writing new lines to template")
-        with open(template, "w") as w:
-            w.writelines(new_template_lines) 
+        write_toml(template, contents)
 
 
 def work_and_exit(metadata:bool=False) -> None:

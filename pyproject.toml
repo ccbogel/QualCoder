@@ -2,7 +2,7 @@
 # PyProject.toml - required for uv, ruff and ty
 # ----------------------------------------------
 # This file is generated from dev/uv_req_sync/src/uv_req_sync/_init__.py.
-# Generated on 2026-11-25 00:32:03.295707+00:00
+# Generated on 2026-11-29 10:12:12.536595+00:00
 # ----------------------------------------------
 # This file is part of QualCoder.
 # 
@@ -43,6 +43,7 @@ dependencies = [
     "emoji",
     "faiss-cpu",
     "json-repair",
+    "jsonschema>=4.18",
     "langchain-community>=0.2.7",
     "langchain-core>=0.2.19",
     "langchain-openai>=1.3.1",

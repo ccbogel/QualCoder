@@ -145,11 +145,12 @@ def _check_versionated_or_new(line_list:list[str], toml_deps:list[str])->tuple[l
   `requirements.txt`'s items
   """
   versionated_or_new=[]
-  for line in line_list:
+  for idx, line in enumerate(line_list):
     line = line.replace("_","-").replace("pdfminer.six","pdfminer-six").strip().lower()
     # needed .lower() because requirements.txt use, sometimes CamelCase (Pillow -> pillow; Bio -> bio)
     # json-repair vs json_repair ->.replace
     # pdfminer.six -> .replace
+    line_list[idx] = line
     if line in toml_deps:
       continue
     versionated_or_new.append(line.strip().lower())
