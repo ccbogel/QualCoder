@@ -2375,6 +2375,9 @@ class DialogCodeText(QtWidgets.QWidget):
         if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
             return
         reltype = ui_link.lineEdit_reltype.text()
+        if reltype == "":
+            Message(self.app, _("Relatoinship error"), _("Define the relationship using a word or phrase.")).exec()
+            return
         relstrength = ui_link.horizontalSlider.value() / 10
         memo = ui_link.textEdit.toPlainText()
         now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
