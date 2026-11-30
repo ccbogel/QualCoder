@@ -831,6 +831,52 @@ code_cat.owner as "Coder name", code_cat.date as "Date" from  code_cat \n\n\
 --- code_cat.name = "abilities"  -- TO SELECT SPECIFIC CATEGORY\n\
 -- AND code_cat.memo  like "%filter words for memo text%" -- TO SELECT MEMOS CONTAINING SPECIFIED TEXT',
 
+'-- LINKED CODED SEGMENTS. \n\
+-- Note: The WHERE clause strings mush be in single quotes, not double quotes.\n\
+-- Linked text to text coded items.\n\
+SELECT fromsource.name as "from_file", fromtext.seltext as "from_detail", fromcodename.name as "from_codename", reltype, relstrength, \n\
+tosource.name as "to_file", totext.seltext as "to_detail", tocodename.name as "to_codename", coded_links.memo as "relationship memo" FROM \n\
+coded_links join code_text as fromtext on fromid=fromtext.ctid \n\
+join code_text as totext on toid=totext.ctid \n\
+join code_name as fromcodename on fromcodename.cid=fromtext.cid \n\
+join source as fromsource on fromtext.fid=fromsource.id \n\
+join code_name as tocodename on tocodename.cid=totext.cid \n\
+join source as tosource on totext.fid=tosource.id \n\
+where coded_links.fromtype = \'ctid\' and coded_links.totype = \'ctid\' \n\
+union \n\
+-- Linked image to text coded items. \n\
+SELECT fromsource.name as "from_file", concat("x",fromimage.x1," y",fromimage.y1," w",fromimage.width," h",fromimage.height) as "from_detail", fromcodename.name as "from_codename", reltype, relstrength, \n\
+tosource.name as "to_file", totext.seltext as "to_detail", tocodename.name as "to_codename", coded_links.memo as "relationship memo" FROM \n\
+coded_links join code_image as fromimage on fromid=fromimage.imid \n\
+join code_text as totext on toid=totext.ctid \n\
+join code_name as fromcodename on fromcodename.cid=fromimage.imid \n\
+join source as fromsource on fromimage.id=fromsource.id \n\
+join code_name as tocodename on tocodename.cid=totext.cid \n\
+join source as tosource on totext.fid=tosource.id \n\
+where coded_links.fromtype = \'imid\' and coded_links.totype = \'ctid\' \n\
+union \n\
+-- Linked text to image coded items. \n\
+SELECT fromsource.name as "from_file", fromtext.seltext as "from_detail", fromcodename.name as "from_codename", reltype, relstrength,   \n\
+tosource.name as "to_file", concat("x",toimage.x1," y",toimage.y1," w",toimage.width," h",toimage.height) as "to_detail", tocodename.name as "to_codename", coded_links.memo as "relationship memo" FROM \n\
+coded_links join code_text as fromtext on fromid=fromtext.ctid \n\
+join code_image as toimage on toid=toimage.imid \n\
+join code_name as fromcodename on fromcodename.cid=fromtext.cid \n\
+join source as fromsource on fromtext.fid=fromsource.id \n\
+join code_name as tocodename on tocodename.cid=toimage.cid \n\
+join source as tosource on toimage.id=tosource.id \n\
+where coded_links.fromtype = \'ctid\' and coded_links.totype = \'imid\' \n\
+union \n\
+-- Linked image to image coded items. \n\
+SELECT fromsource.name as "from_file", concat("x",fromimage.x1," y",fromimage.y1," w",fromimage.width," h",fromimage.height) as "from_detail", fromcodename.name as "from_codename", reltype, relstrength, \n\
+tosource.name as "to_file",concat("x",toimage.x1," y",toimage.y1," w",toimage.width," h",toimage.height) as "to_detail", tocodename.name as "to_codename", coded_links.memo as "relationship memo" FROM \n\
+coded_links join code_image as fromimage on fromid=fromimage.imid \n\
+join code_image as toimage on toid=toimage.imid \n\
+join code_name as fromcodename on fromcodename.cid=fromimage.imid \n\
+join source as fromsource on fromimage.id=fromsource.id \n\
+join code_name as tocodename on tocodename.cid=toimage.cid \n\
+join source as tosource on toimage.id=tosource.id \n\
+where coded_links.fromtype = \'imid\' and coded_links.totype = \'imid\' ',
+
 '-- FILES THAT ARE NOT CODED with code id 1\n\
 select source.name from source where source.id not in\n\
 (select code_text.fid from code_text where code_text.cid=1\n\
