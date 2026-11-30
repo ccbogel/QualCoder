@@ -48,6 +48,7 @@ from .speakers import DialogSpeakers, speaker_coder_name  # Mark speakers
 from .helpers import Message, init_persistent_tree_header, \
     DialogGetStartAndEndMarks  # tree width persistence and autocode marks
 from .GUI.ui_dialog_code_pdf import Ui_Dialog_code_pdf
+from .GUI.ui_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
@@ -4267,13 +4268,19 @@ class DialogCodePdf(QtWidgets.QWidget):
         action_resize_text = None
         action_area_interactive = None
         action_copy_area = None
+        action_link_coded = None
         if texts_here or areas_here:
             menu.addSeparator()
             action_unmark = menu.addAction(_("Unmark (U)"))
             action_memo = menu.addAction(_("Memo for coded segment (M)"))
             action_important = menu.addAction(_("Add important mark (I)"))
+            if self.app.link_coded['fromtype'] is not None: 
+                action_link_coded = menu.addAction(_("End link. Coded item"))
+            else:
+                action_link_coded = menu.addAction(_("Start link. Coded item"))
             if texts_here:
                 action_resize_text = menu.addAction(_("Resize"))
+            
             if areas_here:
                 action_area_interactive = menu.addAction(_("Move or resize area"))
                 action_copy_area = menu.addAction(_("Copy coded area as image"))
@@ -4454,6 +4461,9 @@ class DialogCodePdf(QtWidgets.QWidget):
         if action == action_rotate_ccw:
             self.rotate_current_page_ccw()
             return
+        if action == action_link_coded:
+            self.link_coded_segment(texts_here, areas_here)
+            return
         # self.export_page_image()
 
         if action.property('submenu') == 'ai_text_analysis':
@@ -4478,6 +4488,39 @@ class DialogCodePdf(QtWidgets.QWidget):
             ui = DialogAiEditPrompts(self.app, 'text_analysis')
             ui.exec()
             return
+
+    def link_coded_segment(self, texts_here=None, areas_here=None):
+        """ Set up from or finalise to for the coded segment. """
+
+        Message(self.app, "WORK IN PROGRESS", "Work on this function in progress.").exec()
+        return
+        selected_list_of_dict = self._select_codings(texts_here, areas_here, _("Select code"))
+        if not selected_list_of_dict: return
+        selected = selected_list_of_dict[0]
+        
+        print(selected)  # tmp
+
+        if self.app.link_coded['fromtype'] is None and selected['type'] == "text":
+            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "ctid", selected['ref']['ctid']
+            return
+        if self.app.link_coded['fromtype'] is None and selected['type'] == "area":
+            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "imid", selected['ref']['imid']
+            return
+
+        # Cannot link to same coded text segment
+        if self.app.link_coded['fromtype'] =='ctid' and selected['type'] == 'text' and self.app.link_coded['fromid'] == selected['ref']['ctid']:
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+        # Cannot link to same coded area segment
+        if self.app.link_coded['fromtype'] =='imid' and selected['type'] == 'area' and self.app.link_coded['fromid'] == selected['ref']['imid']:
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded area. Clearing the link.")).exec()
+            return
+        # TODO assiggn link to database, and clear link
+        print("TODO More to do with linking here")
 
     def copy_selected_text_to_clipboard(self, metadata: bool = False):
         """ Copies the selected text to the clipboard, optionally with metadata. """
