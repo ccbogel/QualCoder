@@ -1016,8 +1016,8 @@ Hapax = formes n&apos;apparaissant qu&apos;une seule fois.</translation>
     </message>
     <message>
         <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-        <source>Text statistics report (summary, frequency table, hapax, partition variable breakdown). Partition variable: chi-square specificities shown (green = over-represented, red = under-represented).</source>
-        <translation>Rapport statistique sur le texte (résumé, tableau de fréquences, hapax, ventilation par variable de partition). Variable de partition : spécificités du test du chi carré indiquées (vert = surreprésenté, rouge = sous-représenté).</translation>
+        <source>Text statistics report (summary, frequency table, hapax, partition variable breakdown). Partition variable: chi-square specificities (green = over-represented, red = under-represented).</source>
+        <translation>Rapport statistique sur le texte (résumé, tableau de fréquences, hapax, ventilation par variable de partition). Variable de partition : spécificités du test du chi carré (vert = surreprésenté, rouge = sous-représenté).</translation>
     </message>
     <message>
         <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1043,8 +1043,8 @@ Hapax = formes n&apos;apparaissant qu&apos;une seule fois.</translation>
     <message>
         <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
         <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-        <source>Association measure between forms co-occurring in the same segment: Jaccard index (default) or chi-square (phi-squared)</source>
-        <translation>Mesure de l’association entre les formes coexistant dans le même segment : indice Jaccard (par défaut) ou chi-carré (phi-carré)</translation>
+        <source>Association measure between forms co-occurring in the same segment.</source>
+        <translation>Mesure d&apos;association entre des formes cooccurantes dans un même segment.</translation>
     </message>
     <message>
         <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1097,11 +1097,6 @@ Chaque communauté est représentée par une couleur distincte dans le graphe.</
         <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
         <source>Draw a red halo around the direct neighbours of this form in the graph</source>
         <translation>Dessiner un halo rouge autour des voisins directs de cette forme dans le graphique</translation>
-    </message>
-    <message>
-        <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-        <source>Halo:</source>
-        <translation>Halo :</translation>
     </message>
     <message>
         <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1160,14 +1155,14 @@ Couleurs des nœuds = communautés détectées.</translation>
         <source>Correspondence analysis of the forms x columns table.
 The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
 Bblue points = forms. R red = columns. Point size = frequency.</source>
-        <translation>Analyse en correspondances du tableau « formes × colonnes ».
+        <translation>Analyse factorielle des correspondances du tableau « formes × colonnes ».
 La carte factorielle sur les axes 1 × 2 montre quelles formes sont caractéristiques de quelles catégories de colonnes.
 Points bleus = formes. Points rouges = colonnes. Taille des points = fréquence.</translation>
     </message>
     <message>
         <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
         <source>Correspondence analysis of forms x columns: factor map on axes 1 x 2. Shows forms by column categories. Blue = forms. Red = columns. Size = frequency.</source>
-        <translation>Analyse en correspondances des formulaires × colonnes : carte factorielle sur les axes 1 × 2. Représente les formulaires par catégories de colonnes. Bleu = formulaires. Rouge = colonnes. Taille = fréquence.</translation>
+        <translation>Analyse factorielle des correspondances des formes × colonnes : carte factorielle sur les axes 1 × 2. Représente les formulaires par catégories de colonnes. Bleu = formulaires. Rouge = colonnes. Taille = fréquence.</translation>
     </message>
     <message>
         <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1297,7 +1292,7 @@ Utilisée dans le tableau des unités de contexte initial des formulaires (valeu
     <message>
         <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
         <source>Open correspondence analysis in a separate window</source>
-        <translation>Ouvrir l&apos;analyse en correspondances dans une fenêtre distincte</translation>
+        <translation>Ouvrir l&apos;Analyse factorielle des correspondances dans une fenêtre distincte</translation>
     </message>
     <message>
         <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -3870,6 +3865,55 @@ Cochez Tous les journaux pour rechercher dans tous les journaux</translation>
         <location filename="../../GUI_UIs/ui_dialog_journals.ui" line="0"/>
         <source>Insert a bibliographic reference from the project</source>
         <translation>Insérer une référence bibliographique du projet</translation>
+    </message>
+</context>
+<context>
+    <name>Dialog_link_coded</name>
+    <message>
+        <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+        <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+        <source>Memo</source>
+        <translation>Mémo</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+        <source>Relation strength</source>
+        <translation>Intensité de la relation</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+        <source>Assign relation type</source>
+        <translation>Attribuer un type de relation</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+        <source>Neutral</source>
+        <translation>Neutre</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+        <source>0</source>
+        <translation>0</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+        <source>Strong negative relationship</source>
+        <translation>Corrélation négative forte</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+        <source>-</source>
+        <translation>-</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+        <source>Strong positive relationship</source>
+        <translation>Corrélation positive forte</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+        <source>+</source>
+        <translation>+</translation>
     </message>
 </context>
 <context>
