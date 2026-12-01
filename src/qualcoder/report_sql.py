@@ -871,13 +871,13 @@ SELECT fromsource.name as "from_file", concat("x",fromimage.x1," y",fromimage.y1
 tosource.name as "to_file",concat("x",toimage.x1," y",toimage.y1," w",toimage.width," h",toimage.height) as "to_detail", tocodename.name as "to_codename", coded_links.memo as "relationship memo" FROM \n\
 coded_links join code_image as fromimage on fromid=fromimage.imid \n\
 join code_image as toimage on toid=toimage.imid \n\
-join code_name as fromcodename on fromcodename.cid=fromimage.imid \n\
+join code_name as fromcodename on fromcodename.cid=fromimage.cid \n\
 join source as fromsource on fromimage.id=fromsource.id \n\
 join code_name as tocodename on tocodename.cid=toimage.cid \n\
 join source as tosource on toimage.id=tosource.id \n\
 where coded_links.fromtype = \'imid\' and coded_links.totype = \'imid\' ',
 
-'-- FILES THAT ARE NOT CODED with code id 1\n\
+'-- FILES THAT ARE NOT CODED (with code id 1), replace 1 with the code id yo uare interested in.\n\
 select source.name from source where source.id not in\n\
 (select code_text.fid from code_text where code_text.cid=1\n\
 union select code_av.id from code_av where code_av.cid=1\n\
