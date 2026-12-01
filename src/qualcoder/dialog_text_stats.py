@@ -172,17 +172,18 @@ class DialogTextStats(QtWidgets.QDialog):
         }
         for name, icon in icons.items():
             getattr(self, name).setIcon(qta.icon(icon, options=[{'scale_factor': 1.4}]))
+        self.ui.label_sim_halo.setPixmap(qta.icon('mdi6.circle-outline').pixmap(26, 26))
 
     def _init_combos(self):
         """Static combo contents; the partition variable combos are filled from the
         project database by _fill_variable_combo / _refresh_variable_combos. """
 
         self.comboBox_language.addItems(LANGUAGES)
-        lang = self.app.settings.get("language", "fr")
+        lang = self.app.settings.get("language", "en")
         if lang in LANGUAGES:
             self.comboBox_language.setCurrentText(lang)
-        self.comboBox_sim_method.addItem(_("Jaccard index (default)"), "jaccard")
-        self.comboBox_sim_method.addItem("chi2 (phi-squared)", "chi2")
+        self.comboBox_sim_method.addItem(_("Jaccard index"), "jaccard")
+        self.comboBox_sim_method.addItem("chi2", "chi2")
         self.comboBox_sim_halo.addItem("")
         self.comboBox_bertopic_unit.addItem(_("Coded segments"), "segments")
         self.comboBox_bertopic_unit.addItem(_("Whole documents"), "documents")

@@ -3122,6 +3122,7 @@ Click "Yes" to start now.')
         v12 has manage_files_display table added. For Table display profile.
         v13 creates table files_filter?
         v14 has coder_names table added to store codernames and their visibility status
+        v18 coded_links - link ocded text/image/av segments
         """
 
         if not self.confirm_leave_unsaved():
@@ -3255,9 +3256,12 @@ Click "Yes" to start now.')
         cur.execute("CREATE TABLE ris (risid integer, tag text, longtag text, value text);")
         cur.execute("CREATE TABLE manage_files_display (mfid integer primary key, name text, tblrows text, tblcolumns text, owner text);")
         cur.execute("CREATE TABLE files_filter (filterid integer primary key, name text, filter text, owner text);")
+        cur.execute("create table coded_links (fromtype text, fromid integer, totype text, toid integer, reltype, relstrength real," 
+                    " memo text, date text, owner text, unique(fromtype,fromid,totype,toid));")
+
         self.app.update_coder_names()  # Create table coder_names, add current coder, create views, etc.
         cur.execute("INSERT INTO project VALUES(?,?,?,?,?,?,?,?,null,null,null)",
-                    ('v17', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
+                    ('v18', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
                      0, self.app.settings['codername'], ""))
         self.app.conn.commit()
         try:
@@ -3794,6 +3798,16 @@ Click "Yes" to start now.')
             cur.execute('update project set databaseversion="v17", about=?', [self.app.version])
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v17")
+        # Database version v18. Add coded_links table for linking coded text/image/av segments.
+        try:
+            cur.execute("select * from coded_links")
+        except sqlite3.OperationalError:
+            cur.execute("create table coded_links (fromtype text, fromid integer, totype text, toid integer, reltype, relstrength real," 
+                        " memo text, date text, owner text, unique(fromtype,fromid,totype,toid));")
+            cur.execute('update project set databaseversion="v18", about=?', [self.app.version])
+            self.app.conn.commit()
+            self.ui.textEdit.append(_("Updating database to version") + " v18")
+
         # Delete codings (fid, id) that do not have a matching source id
         sql = "select fid from code_text where fid not in (select source.id from source)"
         cur.execute(sql)

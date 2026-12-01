@@ -1016,8 +1016,8 @@ Hapax = formes n’apparaissant qu’une seule fois.</translation>
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Text statistics report (summary, frequency table, hapax, partition variable breakdown). Partition variable: chi-square specificities shown (green = over-represented, red = under-represented).</source>
-      <translation>Rapport de statistiques textuelles (résumé, tableau de fréquences, hapax, ventilation par variable de partition). Variable de partition : spécificités du chi carré affichées (vert = surreprésenté, rouge = sous-représenté).</translation>
+      <source>Text statistics report (summary, frequency table, hapax, partition variable breakdown). Partition variable: chi-square specificities (green = over-represented, red = under-represented).</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1043,8 +1043,8 @@ Hapax = formes n’apparaissant qu’une seule fois.</translation>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Association measure between forms co-occurring in the same segment: Jaccard index (default) or chi-square (phi-squared)</source>
-      <translation>Mesure d’association entre les formes cooccurrentes dans un même segment : indice de Jaccard (par défaut) ou chi carré (phi-deux)</translation>
+      <source>Association measure between forms co-occurring in the same segment.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1097,11 +1097,6 @@ Chaque communauté est représentée par une couleur distincte dans le graphe.</
       <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Draw a red halo around the direct neighbours of this form in the graph</source>
       <translation>Dessiner un halo rouge autour des voisins directs de cette forme dans le graphique</translation>
-    </message>
-    <message>
-      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Halo:</source>
-      <translation>Halo :</translation>
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -3870,6 +3865,55 @@ Cochez Tous les journaux pour rechercher dans tous les journaux</translation>
       <location filename="../../GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Insert a bibliographic reference from the project</source>
       <translation>Insérer une référence bibliographique du projet</translation>
+    </message>
+  </context>
+  <context>
+    <name>Dialog_link_coded</name>
+    <message>
+      <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Memo</source>
+      <translation type="unfinished">Mémo</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Relation strength</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Assign relation type</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Neutral</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>0</source>
+      <translation type="unfinished">0</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Strong negative relationship</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>-</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Strong positive relationship</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>+</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>

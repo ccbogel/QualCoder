@@ -44,6 +44,7 @@ from .coder_names import DialogCoderNames
 from .color_selector import DialogColorSelect
 from .color_selector import colour_ranges, show_codes_of_colour_range
 from .GUI.ui_dialog_code_image import Ui_Dialog_code_image
+from .GUI.ui_link_coded import Ui_Dialog_link_coded
 from .GUI.ui_dialog_view_image import Ui_Dialog_view_image
 from .context_help import open_module_help
 from .move_resize_rectangle import DialogMoveResizeRectangle
@@ -54,7 +55,6 @@ from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
 
-# path = os.path.abspath(os.path.dirname(__file__))
 path = Path(__file__).resolve().parent
 
 logger = logging.getLogger(__name__)
@@ -1838,14 +1838,24 @@ class DialogCodeImage(QtWidgets.QDialog):
         action_copy_area = menu.addAction(_("Copy coded area as image"))
         action_important = None
         action_not_important = None
+        action_link_coded = None
         if single_segment:  # only filter important options when the target segment is unambiguous
             if item['important'] is None or item['important'] != 1:
                 action_important = menu.addAction(_("Add important mark"))
             if item['important'] == 1:
                 action_not_important = menu.addAction(_("Remove important mark"))
+            if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
+                action_link_coded = menu.addAction(_("Link from coded item"))
+            else:
+                action_link_coded = menu.addAction(_("Link this to another coded item"))
+
         else:  # multiple segments: offer both, decide after segment is selected
             action_important = menu.addAction(_("Add important mark"))
             action_not_important = menu.addAction(_("Remove important mark"))
+            if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
+                action_link_coded = men.addAction(_("Link from coded item"))
+            else:
+                action_link_coded = menu.addAction(_("Link this to another coded item"))
         action_highlight_gray = menu.addAction(_("Highlight this area - gray"))
         action_highlight_solarize = menu.addAction(_("Highlight this area - solarize"))
         action_highlight_blur = menu.addAction(_("Highlight this area - blur"))
@@ -1863,7 +1873,7 @@ class DialogCodeImage(QtWidgets.QDialog):
                            action_copy_area, action_important, action_not_important, action_highlight_gray,
                            action_highlight_solarize, action_highlight_blur,
                            action_highlight_code_gray, action_highlight_code_solarize,
-                           action_highlight_code_blur)
+                           action_highlight_code_blur, action_link_coded)
         if len(items) > 1 and action in segment_actions:
             items_for_select = []
             for it in items:
@@ -1903,6 +1913,8 @@ class DialogCodeImage(QtWidgets.QDialog):
             self.set_coded_importance(item)
         if action == action_not_important:
             self.set_coded_importance(item, False)
+        if action == action_link_coded:
+            self.link_coded_segment(item)
         if action == action_move_resize:
             self.move_or_resize_coding(item)
         if action == action_copy_area:
@@ -1913,6 +1925,50 @@ class DialogCodeImage(QtWidgets.QDialog):
             self.redraw_scene()  # Redrawing triggers draw_coded_areas, showing the handles
         items = self.find_coded_areas_for_pos(pos)
         self.fill_coded_area_label(items)
+
+    def link_coded_segment(self, item):
+        """ Set up from or finalise to for the coded segment. """
+
+        if self.app.link_coded['fromtype'] is None:
+            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "imid", item['imid']
+            return
+        # Cannot link to same coded segment
+        if self.app.link_coded['fromtype'] =='imid' and self.app.link_coded['fromid'] == item['imid']:
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+        print("Image item", item)
+
+
+        cur = self.app.conn.cursor()
+        # Get existing reltypes, add to tooltip
+        cur.execute("select distinct reltype from coded_links order by reltype")
+        reltypes = [row[0] for row in cur.fetchall()]
+        tooltip = ", ".join(reltypes)
+        dialog = QtWidgets.QDialog()
+        ui_link = Ui_Dialog_link_coded()
+        ui_link.setupUi(dialog)
+        ui_link.lineEdit_reltype.setToolTip(tooltip)
+        if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+            return
+        reltype = ui_link.lineEdit_reltype.text()
+        if reltype == "":
+            Message(self.app, _("Relatoinship error"), _("Define the relationship using a word or phrase.")).exec()
+            return
+        relstrength = ui_link.horizontalSlider.value() / 10
+        memo = ui_link.textEdit.toPlainText()
+        now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+        sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
+                "relstrength, memo, date, owner) values (?,?,'imid',?,?,?,?,?,?)")
+        try:
+            cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], item['imid'],
+                                reltype,relstrength,memo,now_date, self.app.settings['codername']])
+            self.app.conn.commit()
+        except sqlite3.IntegrityError:
+            Message(self.app, _("Link exists"), _("Link already exists.")).exec()
+        self.app.link_coded['fromtype'] = None
+        self.app.link_coded['fromid'] = None
 
     def copy_coded_area_image_to_clipboard(self, area):
         """ Copies the coded area to the clipboard as an image, at full resolution.
