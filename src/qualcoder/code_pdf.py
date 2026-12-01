@@ -4524,6 +4524,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         ui_link = Ui_Dialog_link_coded()
         ui_link.setupUi(dialog)
         ui_link.lineEdit_reltype.setToolTip(tooltip)
+        ui_link.checkBox.hide()
         if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
             return
         reltype = ui_link.lineEdit_reltype.text()

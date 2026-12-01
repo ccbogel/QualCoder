@@ -4195,7 +4195,6 @@ class DialogCodeAV(QtWidgets.QDialog):
             if self.app.link_coded['fromtype'] is None:
                 self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "ctid", text_item['ctid']
                 return
-    
             # Cannot link to same coded segment
             if self.app.link_coded['fromtype'] =='ctid' and self.app.link_coded['fromid'] == text_item['ctid']:
                 self.app.link_coded['fromtype'] = None
@@ -4211,6 +4210,7 @@ class DialogCodeAV(QtWidgets.QDialog):
             ui_link = Ui_Dialog_link_coded()
             ui_link.setupUi(dialog)
             ui_link.lineEdit_reltype.setToolTip(tooltip)
+            ui_link.checkBox.hide()
             if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
                 return
             reltype = ui_link.lineEdit_reltype.text()
