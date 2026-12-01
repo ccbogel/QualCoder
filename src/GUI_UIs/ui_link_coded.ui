@@ -49,7 +49,7 @@
      <widget class="QDialogButtonBox" name="buttonBox">
       <property name="geometry">
        <rect>
-        <x>90</x>
+        <x>280</x>
         <y>0</y>
         <width>221</width>
         <height>25</height>
@@ -65,7 +65,7 @@
      <widget class="QCheckBox" name="checkBox">
       <property name="geometry">
        <rect>
-        <x>410</x>
+        <x>10</x>
         <y>0</y>
         <width>91</width>
         <height>24</height>
