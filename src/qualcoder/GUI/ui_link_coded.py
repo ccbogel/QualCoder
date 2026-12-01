@@ -24,10 +24,13 @@ class Ui_Dialog_link_coded(object):
         self.groupBox.setTitle("")
         self.groupBox.setObjectName("groupBox")
         self.buttonBox = QtWidgets.QDialogButtonBox(parent=self.groupBox)
-        self.buttonBox.setGeometry(QtCore.QRect(170, 0, 221, 25))
+        self.buttonBox.setGeometry(QtCore.QRect(280, 0, 221, 25))
         self.buttonBox.setOrientation(QtCore.Qt.Orientation.Horizontal)
         self.buttonBox.setStandardButtons(QtWidgets.QDialogButtonBox.StandardButton.Cancel|QtWidgets.QDialogButtonBox.StandardButton.Ok)
         self.buttonBox.setObjectName("buttonBox")
+        self.checkBox = QtWidgets.QCheckBox(parent=self.groupBox)
+        self.checkBox.setGeometry(QtCore.QRect(10, 0, 91, 24))
+        self.checkBox.setObjectName("checkBox")
         self.gridLayout.addWidget(self.groupBox, 7, 0, 1, 1)
         self.lineEdit_reltype = QtWidgets.QLineEdit(parent=Dialog_link_coded)
         self.lineEdit_reltype.setObjectName("lineEdit_reltype")
@@ -85,6 +88,8 @@ class Ui_Dialog_link_coded(object):
     def retranslateUi(self, Dialog_link_coded):
         _translate = QtCore.QCoreApplication.translate
         Dialog_link_coded.setWindowTitle(_translate("Dialog_link_coded", "Memo"))
+        self.checkBox.setToolTip(_translate("Dialog_link_coded", "Delete the link"))
+        self.checkBox.setText(_translate("Dialog_link_coded", "Delete"))
         self.label_2.setText(_translate("Dialog_link_coded", "Relation strength"))
         self.label_3.setText(_translate("Dialog_link_coded", "Memo"))
         self.label.setText(_translate("Dialog_link_coded", "Assign relation type"))

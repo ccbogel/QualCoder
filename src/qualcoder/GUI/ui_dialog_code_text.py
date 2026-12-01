@@ -179,6 +179,14 @@ class Ui_Dialog_code_text(object):
         self.line.setFrameShape(QtWidgets.QFrame.Shape.HLine)
         self.line.setFrameShadow(QtWidgets.QFrame.Shadow.Sunken)
         self.line.setObjectName("line")
+        self.pushButton_find_link_end = QtWidgets.QPushButton(parent=self.groupBox)
+        self.pushButton_find_link_end.setGeometry(QtCore.QRect(790, 0, 28, 28))
+        self.pushButton_find_link_end.setText("")
+        self.pushButton_find_link_end.setObjectName("pushButton_find_link_end")
+        self.pushButton_edit_links = QtWidgets.QPushButton(parent=self.groupBox)
+        self.pushButton_edit_links.setGeometry(QtCore.QRect(820, 0, 28, 28))
+        self.pushButton_edit_links.setText("")
+        self.pushButton_edit_links.setObjectName("pushButton_edit_links")
         self.verticalLayout.addWidget(self.groupBox)
         self.groupBox_edit_mode = QtWidgets.QGroupBox(parent=Dialog_code_text)
         self.groupBox_edit_mode.setMinimumSize(QtCore.QSize(0, 100))
@@ -541,6 +549,8 @@ class Ui_Dialog_code_text(object):
         self.pushButton_coder.setToolTip(_translate("Dialog_code_text", "Coder visibility"))
         self.pushButton_coder.setText(_translate("Dialog_code_text", "..."))
         self.pushButton_font.setToolTip(_translate("Dialog_code_text", "Select document font and size"))
+        self.pushButton_find_link_end.setToolTip(_translate("Dialog_code_text", "Find end link for coded item."))
+        self.pushButton_edit_links.setToolTip(_translate("Dialog_code_text", "Edit linked coded segments."))
         self.pushButton_exit_edit.setToolTip(_translate("Dialog_code_text", "Exit Edit text "))
         self.lineEdit_edit_search.setToolTip(_translate("Dialog_code_text", "Search for text"))
         self.pushButton_edit_next.setToolTip(_translate("Dialog_code_text", "Next"))
@@ -571,3 +581,13 @@ class Ui_Dialog_code_text(object):
         self.pushButton_journal.setToolTip(_translate("Dialog_code_text", "Current journal"))
         self.pushButton_project_memo.setToolTip(_translate("Dialog_code_text", "Project memo"))
         self.label_info.setText(_translate("Dialog_code_text", "."))
+
+
+if __name__ == "__main__":
+    import sys
+    app = QtWidgets.QApplication(sys.argv)
+    Dialog_code_text = QtWidgets.QDialog()
+    ui = Ui_Dialog_code_text()
+    ui.setupUi(Dialog_code_text)
+    Dialog_code_text.show()
+    sys.exit(app.exec())
