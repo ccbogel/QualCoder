@@ -45,6 +45,7 @@ from .coder_names import DialogCoderNames
 from .color_selector import TextColor, colour_ranges, show_codes_of_colour_range
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_code_av import Ui_Dialog_code_av
+from .GUI.ui_link_coded import Ui_Dialog_link_coded
 from .context_help import open_module_help
 from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ToolTipEventFilter, CodeResizeHandle, \
     init_persistent_tree_header, ExportDirectoryPathDialog
@@ -3976,6 +3977,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         action_new_code = None
         action_new_invivo_code = None
         action_copy_metadata = None
+        action_link_coded = None
 
         for item in self.code_text:
             if item['pos0'] <= cursor.position() <= item['pos1']:
@@ -3987,6 +3989,10 @@ class DialogCodeAV(QtWidgets.QDialog):
                 action_code_memo = QtGui.QAction(_("Memo coded text (M)"))
                 action_change_code = QtGui.QAction(_("Change code"))
                 action_show_handles = QtGui.QAction(_("Resize"))
+                if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
+                    action_link_coded = QtGui.QAction(_("Link from coded item"))
+                else:
+                    action_link_coded = QtGui.QAction(_("Link this to another coded item"))
             if item['pos0'] <= cursor.position() <= item['pos1']:
                 if item['important'] is None or item['important'] > 1:
                     action_important = QtGui.QAction(_("Add important mark (I)"))
@@ -4020,6 +4026,8 @@ class DialogCodeAV(QtWidgets.QDialog):
             menu.addAction(action_change_code)
         if action_show_handles:
             menu.addAction(action_show_handles)
+        if action_link_coded:
+            menu.addAction(action_link_coded)
         if selected_text != "":
             action_annotate = menu.addAction(_("Annotate (A)"))
             copy_key = QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Copy).toString(
@@ -4131,9 +4139,11 @@ class DialogCodeAV(QtWidgets.QDialog):
         if action == action_change_code:
             self.change_code_to_another_code(cursor.position())
             return
-        # ---  handles experimental
         if action == action_show_handles:
             self.display_handles_for_code(cursor.position())
+            return
+        if action == action_link_coded:
+            self.link_coded_segment(cursor.position())
             return
         if action.property('submenu') == 'ai_text_analysis':
             if not ensure_ai_ready(self.app, _("AI Text Analysis")):
@@ -4157,6 +4167,69 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Remaining actions will be the submenu codes
         self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), action.text())
         self.mark()
+
+    def link_coded_segment(self, position):
+            """ Set up from or finalise to for the coded segment. """
+    
+            # Get coded segments at this position
+            if self.file_ is None:
+                return
+            coded_text_list = []
+            for item in self.code_text: 
+                if item['pos0'] <= position <= item['pos1']:
+                    coded_text_list.append(item)
+            if not coded_text_list:
+                return
+            text_item = []
+            if len(coded_text_list) == 1:
+                text_item = coded_text_list[0]
+            # Multiple codes at this position to select from
+            if len(coded_text_list) > 1:
+                ui = DialogSelectItems(self.app, coded_text_list, _("Select code"), "single")
+                ok = ui.exec()
+                if not ok:
+                    return
+                text_item = ui.get_selected()
+            if not text_item:
+                return
+            if self.app.link_coded['fromtype'] is None:
+                self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "ctid", text_item['ctid']
+                return
+    
+            # Cannot link to same coded segment
+            if self.app.link_coded['fromtype'] =='ctid' and self.app.link_coded['fromid'] == text_item['ctid']:
+                self.app.link_coded['fromtype'] = None
+                self.app.link_coded['fromid'] = None
+                Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+                return
+            cur = self.app.conn.cursor()
+            # Get existing reltypes, add to tooltip
+            cur.execute("select distinct reltype from coded_links order by reltype")
+            reltypes = [row[0] for row in cur.fetchall()]
+            tooltip = ", ".join(reltypes)
+            dialog = QtWidgets.QDialog()
+            ui_link = Ui_Dialog_link_coded()
+            ui_link.setupUi(dialog)
+            ui_link.lineEdit_reltype.setToolTip(tooltip)
+            if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+                return
+            reltype = ui_link.lineEdit_reltype.text()
+            if reltype == "":
+                Message(self.app, _("Relatoinship error"), _("Define the relationship using a word or phrase.")).exec()
+                return
+            relstrength = ui_link.horizontalSlider.value() / 10
+            memo = ui_link.textEdit.toPlainText()
+            now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+            sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
+                   "relstrength, memo, date, owner) values (?,?,'ctid',?,?,?,?,?,?)")
+            try:
+                cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], text_item['ctid'],
+                                  reltype,relstrength,memo,now_date, self.app.settings['codername']])
+                self.app.conn.commit()
+            except sqlite3.IntegrityError:
+                Message(self.app, _("Link exists"), _("Link already exists.")).exec()
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
 
     def change_code_to_another_code(self, position):
         """ Change code to another code """
