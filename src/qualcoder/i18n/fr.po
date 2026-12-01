@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: unnamed project\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 09:11+0100\n"
-"PO-Revision-Date: 2026-11-26 11:28+0100\n"
+"POT-Creation-Date: 2026-12-01 09:29+0100\n"
+"PO-Revision-Date: 2026-12-01 09:47+0100\n"
 "Last-Translator: Justin\n"
 "Language-Team: FR <LL@li.org>\n"
 "Language: fr\n"
@@ -23,7 +23,7 @@ msgstr ""
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:1235
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:460
 msgid "Copy"
-msgstr "Copie"
+msgstr "Copier"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/error_dlg.py:48
 msgid "Copy error message and traceback to the clipboard."
@@ -64,7 +64,7 @@ msgstr "Montrer les fichiers par attributs"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:175
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4396
 msgid "Show case files"
-msgstr "Montrer les dossiers"
+msgstr "Montrer les fichiers de cas"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_file_summary.py:127
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:2042
@@ -514,7 +514,7 @@ msgstr "Rechercher du texte. 3 caractères minimum, ou appuyez sur Entrée."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:1724
 msgid "Show codes containing the text"
-msgstr "Ontrer les codes contenant le texte"
+msgstr "Montrer les codes contenant le texte"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:1725
 msgid "Case sensitive search"
@@ -562,7 +562,7 @@ msgstr "Mémo :"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:1289
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4385
 msgid "Open memo"
-msgstr "Mémo ouvert"
+msgstr "Ouvrir le mémo"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:2022
 msgid "Restructure to whole paragraphs (join lines)"
@@ -689,7 +689,7 @@ msgstr "Impossible d’ouvrir le fichier : "
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:2243
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pdf_utils.py:197
 msgid "PDF is password protected"
-msgstr "PDF est protégé par mot de passe"
+msgstr "Le PDF est protégé par mot de passe"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:2258
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:2315
@@ -705,7 +705,7 @@ msgstr "Impossible de lire le texte PDF : "
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_image.py:2158
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_image.py:2161
 msgid "Coded area"
-msgstr "Zone codé"
+msgstr "Zone codée"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:2686
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_image.py:2158
@@ -770,7 +770,7 @@ msgstr "Annotations : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:2995
 msgid "Select coding for memo"
-msgstr "Sélectionnez le code pour le mémo"
+msgstr "Sélectionner le codage pour le mémo"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3004
 msgid "Memo for coded segment: "
@@ -778,7 +778,7 @@ msgstr "Mémo pour segment codé : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3008
 msgid "Memo for coded area: "
-msgstr "Mémo pour la zone codée: "
+msgstr "Mémo pour la zone codée : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3009
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3872
@@ -792,7 +792,7 @@ msgstr "Page"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4659
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5218
 msgid "Select code to unmark"
-msgstr "Sélectionnez le code à désurligner"
+msgstr "Sélectionner le code à retirer"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3191
 msgid "Select coding to flag important"
@@ -917,12 +917,14 @@ msgstr "Utilisez | pour coder plusieurs textes"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3422
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5656
 msgid "Auto code files with the current code using Regex:"
-msgstr "Générer automatiquement des fichiers de code à partir du code actuel :"
+msgstr ""
+"Coder automatiquement les fichiers avec le code actuel en utilisant une "
+"expression régulière :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3424
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5658
 msgid "Auto code files with the current code for this text:"
-msgstr "Fichiers d’auto-codes avec le code actuel de ce texte :"
+msgstr "Coder automatiquement les fichiers avec le code actuel pour ce texte :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3439
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3547
@@ -943,7 +945,7 @@ msgstr "Erreur dans la compilation des expressions régulières"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3458
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5699
 msgid "Autocode Text"
-msgstr "Texte autocodé"
+msgstr "Autocoder le texte"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3522
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3647
@@ -1906,7 +1908,7 @@ msgstr "annotations :"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:6219
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:6265
 msgid "case links:"
-msgstr "liens de cas:"
+msgstr "liens de cas :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:6221
 msgid "Relocated approximately, please review:"
@@ -2149,7 +2151,7 @@ msgstr "Sélectionner le chemin que vous souhaitez remplacer.\n"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:95
 msgid "e.g. C:/Users/olduser/Images  To replace olduser enter: olduser\n"
 msgstr ""
-"exemple : C:/Users/olduser/Images Pour remplacer olduser, saisissez : "
+"exemple : C :/Users/olduser/Images Pour remplacer olduser, saisissez : "
 "olduser\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:96
@@ -2537,7 +2539,7 @@ msgstr "Avertissement - caractères non valides"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:854
 msgid "In the journal name use only: a-z, A-z 0-9 - space"
-msgstr "Dans le nom du journal, utilisez uniquement: a-z, A-z 0-9 - espace"
+msgstr "Dans le nom du journal, utilisez uniquement : a-z, A-z 0-9 - espace"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:863
 msgid "Journal name changed from: "
@@ -4857,7 +4859,7 @@ msgstr "Rechercher des fichiers"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:4176
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:1053
 msgid "Right click header row to hide columns"
-msgstr "Clic-droit sur l’entête pour masquer les colonnes"
+msgstr "Clic droit sur l’entête pour masquer les colonnes"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:513
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:389
@@ -5471,7 +5473,7 @@ msgstr ""
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:2785
 msgid "Import failed"
-msgstr "Echec de l’import"
+msgstr "Échec de l’import"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:2786
 msgid ""
@@ -6310,7 +6312,7 @@ msgstr "Catégories liées sous : Sélectionnez la catégorie"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:2467
 msgid " codes will be deleted:"
-msgstr " les codes seront supprimés:"
+msgstr " les codes seront supprimés :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:2468
 msgid ""
@@ -6393,7 +6395,7 @@ msgid ""
 "Select a branch to organise (a category, a code, or a sub-code), or All:"
 msgstr ""
 "Sélectionnez une branche à organiser (une catégorie, un code ou un sous-"
-"code), ou Tout:"
+"code), ou Tout :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:221
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:5267
@@ -6762,7 +6764,7 @@ msgstr ""
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4296
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2515
 msgid "Select code to memo"
-msgstr "Sélectionnez le code pour le mémo"
+msgstr "Sélectionner le code pour le mémo"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4305
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:985
@@ -6867,7 +6869,7 @@ msgstr "Exporter le segment"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:5450
 msgid "Export failed"
-msgstr "Echec de l’export"
+msgstr "Échec de l’export"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:5452
 msgid "A/V segment exported: "
@@ -6895,7 +6897,7 @@ msgstr "Export du mémo"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:207
 msgid "Memo exported to:"
-msgstr "Mémo exporté vers:"
+msgstr "Mémo exporté vers :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:241
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8667
@@ -7246,7 +7248,7 @@ msgstr "Documents"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/topic_model.py:259
 msgid "BERTopic: topic sizes"
-msgstr "BERTopic: taille des thématiques"
+msgstr "BERTopic : taille des thématiques"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/topic_model.py:259
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:1002
@@ -7609,7 +7611,7 @@ msgstr ""
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:707
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:836
 msgid "ZeroDivisionError. unique_codings:"
-msgstr "Erreur de division par zéro. unique_codings:"
+msgstr "Erreur de division par zéro. unique_codings :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:563
 msgid "Total msecs: "
@@ -8147,11 +8149,11 @@ msgstr "Paramètres de recherche"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:1708
 msgid "Coding by: All coders"
-msgstr "Codage par: Tous les codeur⋅euses"
+msgstr "Codage par : Tous les codeur⋅euses"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:1710
 msgid "Coding by: "
-msgstr "Codage par: "
+msgstr "Codage par : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:1711
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:1717
@@ -8802,7 +8804,7 @@ msgstr "Généré le : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4597
 msgid "Loaded graph: "
-msgstr "Graphique chargé: "
+msgstr "Graphique chargé : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4599
 msgid "Description: "
@@ -9042,7 +9044,7 @@ msgstr "Ce nom est déjà utilisé. Choisissez un autre nom."
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5409
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5706
 msgid "Changing to another report will lose unsaved graph."
-msgstr "Changer de rapport fait disparaitre les graphiques non enregistrés."
+msgstr "Changer de rapport fait disparaître les graphiques non enregistrés."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5429
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5437
@@ -9638,7 +9640,7 @@ msgstr "La fusion a échoué. Aucun changement n’a été apporté. "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:283
 msgid "Merge failed"
-msgstr "Echec de la fusion"
+msgstr "Échec de la fusion"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:286
 msgid "Finishing"
@@ -10040,7 +10042,7 @@ msgstr "Gérer les références"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:316
 msgid "Exit"
-msgstr "Sortir"
+msgstr "Quitter"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:318
 msgid "Coding menu shortcuts"
@@ -10560,7 +10562,7 @@ msgstr ""
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:450
 msgid "Right - click on image for menu to rotate image"
-msgstr "Clic-droit sur l’image pour afficher le menu de rotation"
+msgstr "Clic droit sur l’image pour afficher le menu de rotation"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:452
 msgid "Code audio/video key shortcuts"
@@ -10659,7 +10661,7 @@ msgstr "Corpus : ensemble de textes structurés et lisibles par machine."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:496
 msgid "Hapax: A form occuring only once."
-msgstr "Hapax : forme qui n'apparaît qu'une seule fois."
+msgstr "Hapax : forme qui n’apparaît qu’une seule fois."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:497
 msgid ""
@@ -10746,7 +10748,7 @@ msgid ""
 "infloat/mulitlingual-e5 large : Open source text embedding model from "
 "Microsoft."
 msgstr ""
-"infloat/mulitlingual-e5 large : Modèle open source d'intégration de texte "
+"infloat/mulitlingual-e5 large : Modèle open source d’intégration de texte "
 "développé par Microsoft."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:510
@@ -11793,7 +11795,7 @@ msgstr "{}; sous-ensemble du document obtenu."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3090
 msgid "{}; documents ({}): {}"
-msgstr "{}; documents ({}): {}"
+msgstr "{}; documents ({}) : {}"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3104
 msgid "(no description provided)"
@@ -11939,7 +11941,7 @@ msgid ""
 msgstr ""
 "Le volume de données codées sélectionnées est trop important pour permettre "
 "une première analyse significative du code en une seule étape de bootstrap. "
-"Seuls {loaded} des {total} segments codés ({coverage:.1f} %) ont pu être "
+"Seuls {loaded} des {total} segments codés ({coverage :.1f} %) ont pu être "
 "chargés avant que la limite de caractères ne soit atteinte. Veuillez "
 "restreindre la portée par code, fichiers, cas, attributs ou codeur⋅ses. Si "
 "vous souhaitez tout de même continuer, envoyez un message de suivi tel que "
@@ -12824,7 +12826,7 @@ msgstr "Clic-gauche sur le titre pour le codage dans le contexte"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_in_all_files.py:118
 msgid "Right click on heading to unmark or to add codes"
-msgstr "Clic droit sur le titre pour désurligner ou ajouter des codes"
+msgstr "Clic droit sur le titre pour retirer ou ajouter des codes"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_in_all_files.py:194
 msgid "Coded images"
@@ -13022,11 +13024,11 @@ msgstr "Un double-clic insère l’intervenant⋅e à l’emplacement du curseur
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_av.py:1411
 msgid "Shortcut:"
-msgstr "Raccourci:"
+msgstr "Raccourci :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_av.py:1412
 msgid "Right click to edit."
-msgstr "Clic-droit pour modifier."
+msgstr "Clic droit pour modifier."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_av.py:1427
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_av.py:1511
@@ -14473,7 +14475,7 @@ msgstr "Horizontalisation : chaque énoncé a une valeur égale."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:435
 msgid "van Manen: existential themes."
-msgstr "van Manen: thèmes existentiels."
+msgstr "van Manen : thèmes existentiels."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:436
 msgid "Lived body (corporeality)."
@@ -15151,7 +15153,7 @@ msgid ""
 "Step 2: You will be asked for the QDPX file."
 msgstr ""
 "Étape 1 : On vous demandera un nouveau nom pour le projet QualCoder.\n"
-"Etape 2 : On vous demandera le fichier QDPX."
+"Étape 2 : On vous demandera le fichier QDPX."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2987
 msgid "REFI-QDA import steps"
@@ -15197,7 +15199,7 @@ msgid ""
 "Step 2: You will be asked for the Sonal corpus file (.crp or .zip)."
 msgstr ""
 "Étape 1 : On vous demandera un nouveau nom pour le projet QualCoder.\n"
-"Etape 2 : On vous demandera le corpus Sonal (.crp ou .zip)."
+"Étape 2 : On vous demandera le corpus Sonal (.crp ou .zip)."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:3024
 msgid "Sonal import steps"
@@ -16064,7 +16066,7 @@ msgstr "Proximité (avec N caractères)"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:276
 msgid "  Proximity threshold (characters):"
-msgstr " Seuil de proximité (caractères):"
+msgstr " Seuil de proximité (caractères) :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:284
 msgid "Show categories as parent nodes"
@@ -16406,7 +16408,7 @@ msgid ""
 msgstr ""
 "Les segments cochés seront codés. Décochez ceux que vous souhaitez ignorer.\n"
 "Les codes intégrés (marqués par « ; ») s’appliquent PAR SEGMENT et sont "
-"modifiables ; clic-droit sur l’un d’entre eux pour le copier sur tous les "
+"modifiables ; clic droit sur l’un d’entre eux pour le copier sur tous les "
 "segments ou l’appliquer à toute la ligne."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1644
@@ -16866,7 +16868,7 @@ msgstr "Ouvrir un résultat de recherche avant de coder"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5118
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6663
 msgid "AI interpretation: "
-msgstr "Interprétation de l’IA: "
+msgstr "Interprétation de l’IA : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5119
 msgid ""
@@ -17069,7 +17071,7 @@ msgstr "Lexicométrie (statistiques textuelles)"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:184
 msgid "Jaccard index (default)"
-msgstr "Indice de Jaccard (par défaut)"
+msgstr "Indice de Jaccard (défaut)"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:188
 msgid "Whole documents"
@@ -17258,11 +17260,11 @@ msgstr "Valeur signée"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:643
 msgid "Specificities CSV exported to: "
-msgstr "Spécificités CSV exportées vers: "
+msgstr "Spécificités CSV exportées vers : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:660
 msgid "Specificities HTML exported to: "
-msgstr "Spécificités HTML exportées vers: "
+msgstr "Spécificités HTML exportées vers : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:676
 msgid "Save IRaMuTeQ file"
@@ -17270,7 +17272,7 @@ msgstr "Enregistrer le fichier IRaMuTeQ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:687
 msgid "Corpus exported in IRaMuTeQ format: "
-msgstr "Corpus exporté en format IRaMuTeQ: "
+msgstr "Corpus exporté en format IRaMuTeQ : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:687
 msgid "segments"
@@ -17368,7 +17370,7 @@ msgid ""
 msgstr ""
 "Chargement du modèle BERT et calcul des thèmes.\n"
 "Lors de la première exécution, le modèle est téléchargé ; cette opération "
-"peut prendre plusieurs minutes. Veuillez patienter..."
+"peut prendre plusieurs minutes. Veuillez patienter…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:951
 msgid "BERT embeddings unavailable"
@@ -17452,7 +17454,7 @@ msgstr "Communautés : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:1118
 msgid "Similarity graph: "
-msgstr "Graphique de similitude: "
+msgstr "Graphique de similitude : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:1118
 msgid "nodes"
@@ -17464,7 +17466,7 @@ msgstr "liens"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:1135
 msgid "Similarity graph exported to: "
-msgstr "Graphique de similitude exporté vers: "
+msgstr "Graphique de similitude exporté vers : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:1154
 msgid "Save PNG"
@@ -17973,8 +17975,8 @@ msgstr ""
 "sélectionnés, ou documents entiers) ; Occurrences = nombre total de mots ; "
 "Formes = formes lexicales distinctes après normalisation ; Formes actives = "
 "formes apparaissant au moins à la fréquence minimale (les formes plus rares "
-"sont considérées comme supplémentaires) ; Hapax = formes n'apparaissant "
-"qu'une seule fois."
+"sont considérées comme supplémentaires) ; Hapax = formes n’apparaissant "
+"qu’une seule fois."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_html.py:93
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_odt.py:79
@@ -18012,6 +18014,54 @@ msgstr ""
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_odt.py:86
 msgid "Modality"
 msgstr "Modalité"
+
+#~ msgid "End link. Coded item"
+#~ msgstr "Fin de lien. Élément codé."
+
+#~ msgid "Start link. Coded item"
+#~ msgstr "Début de lien. Élément codé."
+
+#~ msgid "Linking Error"
+#~ msgstr "Erreur de liage."
+
+#~ msgid "Cannot link to same coded segment. Clearing the link."
+#~ msgstr ""
+#~ "Impossible de créer un lien vers le même segment codé. Suppression du "
+#~ "lien."
+
+#~ msgid "Cannot link to same coded area. Clearing the link."
+#~ msgstr ""
+#~ "Impossible de créer un lien vers la même zone codée. Suppression du lien."
+
+#~ msgid "Link from coded item"
+#~ msgstr "Lien depuis un élément codé"
+
+#~ msgid "Link this to another coded item"
+#~ msgstr "Lier cet élément à un autre élément codé"
+
+#~ msgid "Relatoinship error"
+#~ msgstr "Erreur de relation"
+
+#~ msgid "Define the relationship using a word or phrase."
+#~ msgstr "Définissez la relation à l'aide d'un mot ou d'une expression."
+
+#~ msgid "Link exists"
+#~ msgstr "Le lien existe"
+
+#~ msgid "Link already exists."
+#~ msgstr "Le lien existe déjà."
+
+#~ msgid "Duplicate category name, suffix added: "
+#~ msgstr "Nom de catégorie en double, suffixe ajouté :"
+
+#~ msgid "Duplicate code name, suffix added: "
+#~ msgstr "Nom de code en double, suffixe ajouté :"
+
+#~ msgid ""
+#~ "Duplicate category or code names will have a suffix added during import.\n"
+#~ msgstr ""
+#~ "Un suffixe sera ajouté aux noms de catégories ou de codes en double lors "
+#~ "de l'importation.\n"
 
 #~ msgid "Descending statistics"
 #~ msgstr "Statistiques descendantes"
