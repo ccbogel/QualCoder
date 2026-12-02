@@ -80,7 +80,7 @@ dependencies = [
     "torch",
     "torchaudio",
     "torchvision",
-    "transformers>=5.10.0", # Now 5.10.0 to resolve vulnerability Was <=4.5.3 see https://github.com/huggingface/transformers/issues/38402
+    "transformers==5.10.0", # Now 5.10.0 to resolve vulnerability Was <=4.5.3 see https://github.com/huggingface/transformers/issues/38402
     "uvicorn>=0.30,<1",
     "wordcloud",
 ]
