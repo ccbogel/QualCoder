@@ -54,6 +54,7 @@ from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
+from .select_linked_coded import SelectLinkedCodedSegment
 
 path = Path(__file__).resolve().parent
 
@@ -133,6 +134,8 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.ui.pushButton_export.setIcon(qta.icon('mdi6.export', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_export.pressed.connect(self.export_html_file)
         self.ui.pushButton_export.setEnabled(False)
+        self.ui.pushButton_edit_links.setIcon(qta.icon('mdi6.link-edit', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_edit_links.pressed.connect(self.linked_coded_edit)
         self.ui.listWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.listWidget.customContextMenuRequested.connect(self.file_menu)
         self.ui.listWidget.setStyleSheet(tree_font)
@@ -1925,6 +1928,11 @@ class DialogCodeImage(QtWidgets.QDialog):
             self.redraw_scene()  # Redrawing triggers draw_coded_areas, showing the handles
         items = self.find_coded_areas_for_pos(pos)
         self.fill_coded_area_label(items)
+
+    def linked_coded_edit(self):
+        """ Select and edit or delete a linked coded segment. """
+
+        SelectLinkedCodedSegment(self.app)
 
     def link_coded_segment(self, item):
         """ Set up from or finalise to for the coded segment. """

@@ -53,6 +53,7 @@ from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
+from .select_linked_coded import SelectLinkedCodedSegment
 # AI
 from .ai_agent_prompts import AiAgentPromptsCatalog  # PromptsList removed; new Markdown-based catalog
 from .ai_runtime import ensure_ai_ready
@@ -1691,7 +1692,8 @@ class DialogCodePdf(QtWidgets.QWidget):
             pass
         self.ui.splitter.splitterMoved.connect(self.update_sizes)
         self.ui.leftsplitter.splitterMoved.connect(self.update_sizes)
-        
+
+        # Header buttons
         self.ui.pushButton_previous.setIcon(qta.icon('mdi6.arrow-left', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_next.setIcon(qta.icon('mdi6.arrow-right', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_previous_page.setIcon(qta.icon('mdi6.arrow-left', options=[{'scale_factor': 1.3}]))
@@ -1704,6 +1706,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.ui.pushButton_mode_text.setIcon(qta.icon('mdi6.cursor-text', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_mode_area.setIcon(qta.icon('mdi6.vector-square', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_edit_links.setIcon(qta.icon('mdi6.link-edit', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_edit_links.pressed.connect(self.linked_coded_edit)
         self.ui.label_exports.setPixmap(qta.icon('mdi6.export').pixmap(32, 26))
         self.ui.label_coder.setPixmap(qta.icon('mdi6.account').pixmap(26, 26))
 
@@ -4488,6 +4492,11 @@ class DialogCodePdf(QtWidgets.QWidget):
             ui = DialogAiEditPrompts(self.app, 'text_analysis')
             ui.exec()
             return
+
+    def linked_coded_edit(self):
+        """ Select and edit or delete a linked coded segment. """
+
+        SelectLinkedCodedSegment(self.app)
 
     def link_coded_segment(self, texts_here=None, areas_here=None):
         """ Set up from or finalise to for the coded segment. """
