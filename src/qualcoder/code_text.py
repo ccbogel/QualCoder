@@ -62,7 +62,8 @@ from .GUI.ui_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
-from .select_items import DialogSelectItems  # For isinstance()
+from .select_items import DialogSelectItems  
+from .select_linked_coded import SelectLinkedCodedSegment
 from .speakers import DialogSpeakers, speaker_coder_name
 from .coder_names import DialogCoderNames
 
@@ -312,11 +313,8 @@ class DialogCodeText(QtWidgets.QWidget):
         self.ui.label_exports.setPixmap(qta.icon('mdi6.export').pixmap(22, 22))
         self.ui.label_coder.setPixmap(qta.icon('mdi6.account').pixmap(26, 26))
         self.ui.pushButton_find_link_end.setIcon(qta.icon('mdi6.link', options=[{'scale_factor': 1.3}]))
-        #self.ui.pushButton_find_link_end.pressed.connect()
         self.ui.pushButton_edit_links.setIcon(qta.icon('mdi6.link-edit', options=[{'scale_factor': 1.3}]))
-        #self.ui.pushButton.edit_links.pressed.connect()
-        if self.app.link_coded['fromtype'] is None:
-            self.ui.pushButton_find_link_end.setEnabled(False)
+        self.ui.pushButton_edit_links.pressed.connect(self.linked_coded_edit)
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
         self.ui.lineEdit_search.setEnabled(False)
         self.ui.checkBox_search_all_files.stateChanged.connect(self.search_for_text)
@@ -2333,6 +2331,12 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), new_code['name'])
         self.mark()
+
+    def linked_coded_edit(self):
+        """ Select and edit or delete a linked coded segment. """
+
+        SelectLinkedCodedSegment(self.app)
+
 
     def link_coded_segment(self, position):
         """ Set up from or finalise to for the coded segment. """
