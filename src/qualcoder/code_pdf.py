@@ -4538,30 +4538,21 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
         reltype = ui_link.lineEdit_reltype.text()
         if reltype == "":
-            Message(self.app, _("Relatoinship error"), _("Define the relationship using a word or phrase.")).exec()
+            Message(self.app, _("Relationship error"), _("Define the relationship using a word or phrase.")).exec()
             return
         relstrength = ui_link.horizontalSlider.value() / 10
         memo = ui_link.textEdit.toPlainText()
         now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
-
-        if selected['type'] == 'text':
-            sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
-                   "relstrength, memo, date, owner) values (?,?,'ctid',?,?,?,?,?,?)")
-            try:
-                cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], selected['ref']['ctid'],
-                                  reltype,relstrength,memo,now_date, self.app.settings['codername']])
-                self.app.conn.commit()
-            except sqlite3.IntegrityError:
-                Message(self.app, _("Link exists"), _("Link already exists.")).exec()
-        if selected['type'] == 'area':
-            sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
-                   "relstrength, memo, date, owner) values (?,?,'imid',?,?,?,?,?,?)")
-            try:
-                cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], selected['ref']['imid'],
-                                  reltype,relstrength,memo,now_date, self.app.settings['codername']])
-                self.app.conn.commit()
-            except sqlite3.IntegrityError:
-                Message(self.app, _("Link exists"), _("Link already exists.")).exec()
+        coded_type = 'ctid'
+        if selected['type'] == 'area': coded_type = 'imid'
+        sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
+               "relstrength, memo, date, owner) values (?,?,?,?,?,?,?,?,?)")
+        try:
+            cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], coded_type,
+                              selected['ref'][coded_type], reltype,relstrength,memo,now_date, self.app.settings['codername']])
+            self.app.conn.commit()
+        except sqlite3.IntegrityError:
+            Message(self.app, _("Link exists"), _("Link already exists.")).exec()
 
         self.app.link_coded['fromtype'] = None
         self.app.link_coded['fromid'] = None

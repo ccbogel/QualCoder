@@ -1848,9 +1848,9 @@ class DialogCodeImage(QtWidgets.QDialog):
             if item['important'] == 1:
                 action_not_important = menu.addAction(_("Remove important mark"))
             if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
-                action_link_coded = menu.addAction(_("Link from coded item"))
+                action_link_coded = menu.addAction(_("End link. Coded item"))
             else:
-                action_link_coded = menu.addAction(_("Link this to another coded item"))
+                action_link_coded = menu.addAction(_("Start link. Coded item"))
 
         else:  # multiple segments: offer both, decide after segment is selected
             action_important = menu.addAction(_("Add important mark"))
