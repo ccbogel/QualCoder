@@ -47,6 +47,7 @@ from urllib.parse import quote
 from .code_in_all_files import DialogCodedIds
 from .color_selector import TextColor
 from .confirm_delete import DialogConfirmDelete
+from .GUI.ui_link_coded import Ui_Dialog_link_coded
 from .GUI.ui_dialog_report_codings import Ui_Dialog_reportCodings
 from .helpers import Message, msecs_to_hours_mins_secs, DialogCodeInImage, DialogCodeInAV, DialogCodeInText, \
     ExportDirectoryPathDialog, init_persistent_tree_header, restore_persistent_tree_widths, \
@@ -2877,6 +2878,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         action_change_code_to = None
         action_apply_additional_code = None
         action_show_overlaps = None
+        action_link_coded = None
         code_here:dict[str,Any]|None = None
         for row in self.results:
             if row['textedit_start'] <= pos < row['textedit_end']:
@@ -2891,6 +2893,10 @@ class DialogReportCodes(QtWidgets.QDialog):
             action_apply_additional_code = menu.addAction(_("Apply additional code"))
             if 'overlaps' in code_here:
                 action_show_overlaps = menu.addAction(_("Show overlapping codes"))
+            if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
+                action_link_coded = menu.addAction(_("End link. Coded item"))
+            else:
+                action_link_coded = menu.addAction(_("Start link. Coded item"))
         action_copy = None
         if selected_text != "":
             action_copy = menu.addAction(_("Copy to clipboard"))
@@ -2925,6 +2931,9 @@ class DialogReportCodes(QtWidgets.QDialog):
         if action == action_apply_additional_code:
             self.apply_additional_code(code_here)
             return
+        if action == action_link_coded:
+            self.link_coded_segment(code_here)
+            return
         if action == action_copy:
             cb = QtWidgets.QApplication.clipboard()
             cb.setText(selected_text)
@@ -2946,6 +2955,64 @@ class DialogReportCodes(QtWidgets.QDialog):
         if action == action_show_overlaps:
             DialogCodedIds(self.app, code_here)  # removed redundant .exec(); DialogCodedIds.__init__ already calls self.exec()
             return
+
+    def link_coded_segment(self, code_here):
+        """ Set up from or finalise to for the coded segment. """
+
+        if code_here['result_type'] == 'av':
+            Message(self.app, _("Cannot link to here"), _("Currently, linking segments is limited to text and images.")).exec()
+            return
+        if code_here['result_type'] == 'text' and self.app.link_coded['fromtype'] is None:
+            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "ctid", code_here['ctid']
+            return
+        if code_here['result_type'] == 'image' and self.app.link_coded['fromtype'] is None:
+            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "imid", code_here['imid']
+            return
+
+        # Cannot link to same coded segment
+        if code_here['result_type'] == 'text' and self.app.link_coded['fromtype'] =='ctid' and self.app.link_coded['fromid'] == code_here['ctid']:
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+        if code_here['result_type'] == 'image' and self.app.link_coded['fromtype'] =='imid' and self.app.link_coded['fromid'] == code_here['imid']:
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+
+        cur = self.app.conn.cursor()
+        # Get existing reltypes, add to tooltip
+        cur.execute("select distinct reltype from coded_links order by reltype")
+        reltypes = [row[0] for row in cur.fetchall()]
+        tooltip = ", ".join(reltypes)
+        dialog = QtWidgets.QDialog()
+        ui_link = Ui_Dialog_link_coded()
+        ui_link.setupUi(dialog)
+        ui_link.lineEdit_reltype.setToolTip(tooltip)
+        ui_link.checkBox.hide()
+        if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+            return
+        reltype = ui_link.lineEdit_reltype.text()
+        if reltype == "":
+            Message(self.app, _("Relationship error"), _("Define the relationship using a word or phrase.")).exec()
+            return
+        relstrength = ui_link.horizontalSlider.value() / 10
+        memo = ui_link.textEdit.toPlainText()
+        now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+        coded_type = 'ctid'
+        if code_here['result_type'] == 'image': coded_type = 'imid'
+
+        sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
+               "relstrength, memo, date, owner) values (?,?,?,?,?,?,?,?,?)")
+        try:
+            cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], coded_type,
+                              code_here[coded_type], reltype,relstrength,memo,now_date, self.app.settings['codername']])
+            self.app.conn.commit()
+        except sqlite3.IntegrityError:
+            Message(self.app, _("Link exists"), _("Link already exists.")).exec()
+        self.app.link_coded['fromtype'] = None
+        self.app.link_coded['fromid'] = None
 
     def mark_important(self, code:dict[str, Any]):
         """ Add important mark to coding.

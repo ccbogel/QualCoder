@@ -875,9 +875,10 @@ join code_name as fromcodename on fromcodename.cid=fromimage.cid \n\
 join source as fromsource on fromimage.id=fromsource.id \n\
 join code_name as tocodename on tocodename.cid=toimage.cid \n\
 join source as tosource on toimage.id=tosource.id \n\
-where coded_links.fromtype = \'imid\' and coded_links.totype = \'imid\' ',
+where coded_links.fromtype = \'imid\' and coded_links.totype = \'imid\' \n\
+order by fromcodename.name, tocodename.name',
 
-'-- FILES THAT ARE NOT CODED (with code id 1), replace 1 with the code id yo uare interested in.\n\
+'-- FILES THAT ARE NOT CODED (with code id 1), replace 1 with the code id you are interested in.\n\
 select source.name from source where source.id not in\n\
 (select code_text.fid from code_text where code_text.cid=1\n\
 union select code_av.id from code_av where code_av.cid=1\n\

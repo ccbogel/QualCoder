@@ -2151,9 +2151,9 @@ class DialogCodeText(QtWidgets.QWidget):
                 action_change_code = QtGui.QAction(_("Change code"))
                 action_show_handles = QtGui.QAction(_("Resize"))
                 if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
-                    action_link_coded = QtGui.QAction(_("Link from coded item"))
+                    action_link_coded = QtGui.QAction(_("End link. Coded item"))
                 else:
-                    action_link_coded = QtGui.QAction(_("Link this to another coded item"))
+                    action_link_coded = QtGui.QAction(_("Start link. Coded item"))
         if selected_text != "":
             if self.ui.treeWidget.currentItem() is not None:
                 action_mark = menu.addAction(_("Mark (Q)"))
