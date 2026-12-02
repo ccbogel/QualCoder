@@ -2,7 +2,7 @@
 # PyProject.toml - required for uv, ruff and ty
 # ----------------------------------------------
 # This file is generated from dev/uv_req_sync/src/uv_req_sync/_init__.py.
-# Generated on 2026-11-29 10:12:12.536595+00:00
+# Generated on 2026-12-02 09:45:01.336279+00:00
 # ----------------------------------------------
 # This file is part of QualCoder.
 # 
@@ -80,7 +80,7 @@ dependencies = [
     "torch",
     "torchaudio",
     "torchvision",
-    "transformers==5.10.0", # Now 5.10.0 to resolve vulnerability Was <=4.5.3 see https://github.com/huggingface/transformers/issues/38402
+    "transformers>=5.10.0",
     "uvicorn>=0.30,<1",
     "wordcloud",
 ]
