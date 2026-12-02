@@ -1465,7 +1465,6 @@ msgstr "ブックマークしたファイルは、このPDFリストには含ま
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:5112
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/text_file_replacement.py:69
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5777
-#, fuzzy
 msgid "PDF file"
 msgstr "PDFファイル"
 
@@ -1874,92 +1873,76 @@ msgid "ODT Report exported: "
 msgstr "ODTレポートをエクスポートしました: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:85
-#, fuzzy
 msgid "It is best to save a copy of the project first.\n"
-msgstr "プロジェクトの最初のコピーを保存するのが最善です。"
+msgstr "先にプロジェクトのコピーを保存しておくことをお勧めします。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:86
-#, fuzzy
 msgid "Select the section of the path you want to replace.\n"
-msgstr "置換したいパスのセクションを選択します。"
+msgstr "パスのうち、置き換えたい部分の文字列を入力してください。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:87
-#, fuzzy
 msgid "e.g. C:/Users/olduser/Images  To replace olduser enter: olduser\n"
-msgstr "例:C:/Users/olduser/Images 古いuser を交換するには: olduser"
+msgstr "たとえば C:/Users/olduser/Images の olduser を置き換えるには、olduser と入力します。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:88
-#, fuzzy
 msgid "The put in the replacement value: newuser\n"
-msgstr "置換値に入れる: newuser"
+msgstr "次に、置き換え後の文字列として newuser と入力します。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:89
-#, fuzzy
 msgid "The result will be: C:/newuser/Images\n"
-msgstr "結果は次のようになります: C:/newuser/Images"
+msgstr "置き換え後のパスは C:/Users/newuser/Images になります。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:90
-#, fuzzy
 msgid ""
 "NOTE: The original text must occur only once in the path that is being "
 "updated.\n"
-msgstr "注意: 元のテキストは、更新されたパスに一度だけ発生しなければなりません。"
+msgstr "注意：置き換え前の文字列は、対象のパスに1回だけ含まれている必要があります。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:91
-#, fuzzy
 msgid ""
 "NOTE: For Windows use forward slashes to represent backslashes for folder "
 "paths"
-msgstr "注意: Windows では、フォルダーパスのバックスラッシュを表すフォワードスラッシュを使用する"
+msgstr "注意：Windows では、フォルダーのパスを入力するときに、バックスラッシュ（\\）の代わりにスラッシュ（/）を使ってください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:92
-#, fuzzy
 msgid "Replace the folder path"
-msgstr "フォルダパスを置換する"
+msgstr "フォルダーのパスを置換する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:93
-#, fuzzy
 msgid "Old value:"
-msgstr "古い値:"
+msgstr "置き換え前の文字列:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:95
-#, fuzzy
 msgid "Replace with:"
-msgstr "置換:"
+msgstr "置き換え後の文字列："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:97
-#, fuzzy
 msgid "Bulk edit"
-msgstr "バルク編集"
+msgstr "一括編集"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:97
-#, fuzzy
 msgid "Aborted"
-msgstr "アボラ"
+msgstr "一括編集を中止しました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:111
-#, fuzzy
 msgid "No matches"
-msgstr "マッチなし"
+msgstr "置き換え対象なし"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:114
-#, fuzzy
 msgid "Confirm this change"
-msgstr "この変更を確認する"
+msgstr "この変更を適用しますか？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:130
-#, fuzzy
 msgid "Multiple occurrences"
-msgstr "複数の発生"
+msgstr "置き換え対象の文字列が複数箇所にあります"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:130
-#, fuzzy
 msgid "Multiples of text in path. Some links not updated."
-msgstr "パス内のテキストの複数。 一部のリンクは更新されません。"
+msgstr "置き換え前の文字列がパス内に複数回出現するため、一部のリンクは更新されませんでした。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:140
 msgid "Search folders"
-msgstr "検索フォルダ"
+msgstr "フォルダを検索中"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:169
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:184
@@ -1972,17 +1955,15 @@ msgstr "ファイル名が一致しません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:193
 msgid "Wrong file"
-msgstr "間違ったファイル"
+msgstr "ファイル名の不一致"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:225
-#, fuzzy
 msgid "Bad link fixed for file: "
-msgstr "ファイルのために固定される悪いリンク:"
+msgstr "リンクを修復しました："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:225
-#, fuzzy
 msgid " Path: "
-msgstr "パス:"
+msgstr "　リンク先："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:253
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/attributes.py:272
@@ -2004,11 +1985,11 @@ msgstr "現在のパス"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:253
 msgid "Suggestion 1"
-msgstr "提案1"
+msgstr "候補1"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_links.py:253
 msgid "Suggestion 2"
-msgstr "提案2"
+msgstr "候補2"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:45
 #, fuzzy
@@ -2023,56 +2004,49 @@ msgstr "Taguette.sqlite3 からインポートを開始"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:62
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:115
 msgid "No project selected"
-msgstr "プロジェクト選択なし"
+msgstr "プロジェクトが選択されていません"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:62
-#, fuzzy
 msgid " from: "
-msgstr "から:"
+msgstr "。インポート元："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:65
-#, fuzzy
 msgid "Cannot import from "
-msgstr "インポートできない"
+msgstr "インポートできませんでした。対象ファイル："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:66
 msgid "Expected Taguette sqlite. Required database tables are missing."
-msgstr "期待されるタゲット sqlite。必要なデータベース テーブルがありません。"
+msgstr "Taguette の SQLite データベースに必要なテーブルが見つかりません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:210
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/rqda.py:108
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/sonal_import.py:134
 msgid "Project memo imported"
-msgstr "プロジェクト・メモのインポート"
+msgstr "プロジェクトメモをインポートしました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:255
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/sonal_import.py:197
-#, fuzzy
 msgid " documents imported"
-msgstr "輸入される文書"
+msgstr "件の文書をインポートしました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:272
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/sonal_import.py:296
-#, fuzzy
 msgid " codes imported"
-msgstr "輸入されたコード"
+msgstr "件のコードをインポートしました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:290
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/rqda.py:200
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/sonal_import.py:198
-#, fuzzy
 msgid " codings imported"
-msgstr "輸入されたコーディング"
+msgstr "件のコーディングをインポートしました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:292
-#, fuzzy
 msgid "Taguette project imported"
-msgstr "Taguetteのプロジェクトは輸入しました"
+msgstr "Taguette のプロジェクトをインポートしました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:293
-#, fuzzy
 msgid "Taguette imported"
-msgstr "Taguetteは輸入しました"
+msgstr "Taguette のインポートが完了しました"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:190
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_code_summary.py:198
@@ -2092,11 +2066,11 @@ msgstr "名称"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:190
 msgid "Modified"
-msgstr "変形"
+msgstr "更新日時"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:190
 msgid "jid"
-msgstr "jid"
+msgstr "研究日誌ID"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:213
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:595
@@ -2105,42 +2079,36 @@ msgstr "jid"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:655
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:825
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:863
-#, fuzzy
 msgid "Journal: "
-msgstr "ジャーナル:"
+msgstr "研究日誌："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:256
-#, fuzzy
 msgid "Attribute added to journals:"
-msgstr "ファイルに属性が追加された："
+msgstr "研究日誌に属性を追加しました："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:256
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:2192
 msgid "type"
-msgstr "タイプ"
+msgstr "型"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:316
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:139
-#, fuzzy
 msgid "Insert quotes"
-msgstr "インサート引用符"
+msgstr "引用を挿入"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:316
-#, fuzzy
 msgid "No coded segments found in this project."
-msgstr "この項目のコードされたセグメントが見つかりません。"
+msgstr "このプロジェクトには、コーディング済みの箇所がありません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:329
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:152
-#, fuzzy
 msgid "Insert reference"
-msgstr "インサート参照"
+msgstr "参考文献を挿入"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:329
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:153
-#, fuzzy
 msgid "No references found in this project."
-msgstr "本プロジェクトでは、参考文献が見つかりません。"
+msgstr "このプロジェクトには、参考文献が登録されていません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:389
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:1112
@@ -2152,9 +2120,8 @@ msgstr "URLを開く"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:457
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:3910
-#, fuzzy
 msgid "Journals: "
-msgstr "ジャーナル:"
+msgstr "研究日誌数："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:469
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:474
@@ -2173,7 +2140,7 @@ msgstr "ジャーナル:"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:550
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:555
 msgid "Ascending"
-msgstr "上昇"
+msgstr "昇順"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:470
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:475
@@ -2192,21 +2159,21 @@ msgstr "上昇"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:551
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:556
 msgid "Descending"
-msgstr "下降"
+msgstr "降順"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:525
 msgid "Show name like"
-msgstr "のような名前を表示します"
+msgstr "名前で絞り込む"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:537
 msgid "Show this coder"
-msgstr "このコーダーを表示する"
+msgstr "コーダーで絞り込む"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:543
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:1059
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:906
 msgid "Show values like"
-msgstr "のような値を表示する。"
+msgstr "値で絞り込む"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:545
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:1078
@@ -2217,12 +2184,11 @@ msgstr "日付を入力"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:1104
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:916
 msgid "Show all rows Ctrl A"
-msgstr "すべての行を表示 Ctrl A"
+msgstr "すべての行を表示（Ctrl+A）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:554
-#, fuzzy
 msgid "Convert journal to source file"
-msgstr "ジャーナルをソースファイルに変換する"
+msgstr "研究日誌をソースファイルに変換"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:586
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:601
@@ -2244,118 +2210,106 @@ msgstr "テキストフィルター"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:586
 msgid "Show names like:"
-msgstr "などの名前が表示される："
+msgstr "名前に含まれる文字列："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:601
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:1183
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:955
 msgid "Show values like:"
-msgstr "のような値を表示する："
+msgstr "値に含まれる文字列："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:667
-#, fuzzy
 msgid "Collated journals exported: "
-msgstr "出版されたジャーナル:"
+msgstr "研究日誌を1つのファイルにまとめてエクスポートしました。保存先："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:669
-#, fuzzy
 msgid "Collated journals exported"
-msgstr "出版されたジャーナル"
+msgstr "研究日誌の一括エクスポート完了"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:725
 msgid "New Journal"
-msgstr "新しいジャーナル"
+msgstr "新しい研究日誌"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:725
 msgid "Journal name"
-msgstr "雑誌名"
+msgstr "研究日誌名"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:747
-#, fuzzy
 msgid "Journal created: "
-msgstr "ジャーナル作成:"
+msgstr "研究日誌を作成しました："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:778
-#, fuzzy
 msgid "Journal exported to:"
-msgstr "ジャーナル輸出"
+msgstr "研究日誌をエクスポートしました。保存先："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:779
 msgid "Journal export"
-msgstr "ジャーナル輸出"
+msgstr "研究日誌のエクスポート"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:799
-#, fuzzy
 msgid "Journal deleted: "
-msgstr "ジャーナル削除:"
+msgstr "研究日誌を削除しました："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:842
 msgid "No name was entered"
-msgstr "名前が入力されていない"
+msgstr "名前が入力されていません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:846
 msgid "Journal name in use"
-msgstr "使用中のジャーナル名"
+msgstr "同じ名前の研究日誌がすでにあります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:851
 msgid "Warning - invalid characters"
-msgstr "警告 - 無効な文字"
+msgstr "使用できない文字"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:852
 msgid "In the journal name use only: a-z, A-z 0-9 - space"
-msgstr "ジャーナル名には、a-z, A-z 0-9 - スペースのみを使用する。"
+msgstr "研究日誌名に使用できるのは、文字、数字、アンダースコア（_）、ハイフン（-）、半角スペースです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:861
-#, fuzzy
 msgid "Journal name changed from: "
-msgstr "ジャーナル名:"
+msgstr "研究日誌名を変更しました："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:886
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:2266
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:739
 msgid "This attribute is numeric"
-msgstr "この属性は数値である。"
+msgstr "この属性には数値を入力してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:971
-#, fuzzy
 msgid "No journal selected"
-msgstr "選択したジャーナルなし"
+msgstr "研究日誌が選択されていません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:977
 msgid "Journal is empty. Nothing to convert."
-msgstr "ジャーナルは空です。変換するデータがありません。"
+msgstr "研究日誌に本文がないため、変換できません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:1010
-#, fuzzy
 msgid "Converted from journal: "
-msgstr "ジャーナルから変換:"
+msgstr "変換元の研究日誌："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:1064
-#, fuzzy
 msgid "Skipping non-numeric value for attribute "
-msgstr "属性の非数値値をスキッピング"
+msgstr "数値でない属性値をスキップしました："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:1073
-#, fuzzy
 msgid "Could not insert attribute: "
-msgstr "属性をインサートできません。"
+msgstr "属性値を登録できませんでした："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:1079
-#, fuzzy
 msgid "Journal converted to source document: "
-msgstr "ジャーナルはソース文書に変換:"
+msgstr "研究日誌を分析用のテキストファイルに変換しました："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:1081
 msgid "Journal converted to source document"
-msgstr "属性の非数値をスキップする"
+msgstr "研究日誌を分析用のテキストファイルに変換しました"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pseudonyms.py:58
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pseudonyms.py:73
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pseudonyms.py:77
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pseudonyms.py:85
-#, fuzzy
 msgid "Original"
-msgstr "オリジナル"
+msgstr "元の文字列"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pseudonyms.py:58
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pseudonyms.py:88
@@ -2364,23 +2318,21 @@ msgstr "仮名"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pseudonyms.py:73
 msgid "Too short"
-msgstr "短すぎる"
+msgstr "元の文字列は2文字以上入力してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pseudonyms.py:77
 msgid ""
 "Too short, need 3 or more characters.\n"
 "Leave blank for random generated."
-msgstr "短すぎます。3 文字以上必要です。\\nランダムに生成されるため空白のままにしてください。"
+msgstr "仮名は3文字以上入力してください。\n空欄にすると、仮名をランダムに生成します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pseudonyms.py:85
-#, fuzzy
 msgid "Original entry already exists."
-msgstr "元のエントリは既に存在しています。"
+msgstr "この文字列はすでに登録されています。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pseudonyms.py:88
-#, fuzzy
 msgid "Pseudonym entry already exists."
-msgstr "Pseudonym エントリは既に存在しています。"
+msgstr "この仮名はすでに登録されています。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:94
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4771
@@ -4371,7 +4323,7 @@ msgstr "すべて"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/add_attribute.py:75
 msgid "This attribute name already exists in cases, files or journals."
-msgstr "この属性名は、ケース、ファイル、またはジャーナルにすでに存在しています。"
+msgstr "この属性名は、ケース、ファイル、または研究日誌にすでに存在しています。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/add_attribute.py:76
 msgid "Or is reserved for bibliography attributes:"
@@ -7011,7 +6963,7 @@ msgstr "ソースを解析する。 ローディング:"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:409
 #, fuzzy
 msgid "Parsing Notes. Journals loaded: "
-msgstr "ノートを解析する。 読み込まれたジャーナル:"
+msgstr "ノートを解析する。 読み込まれた研究日誌:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:421
 #, fuzzy
@@ -9620,12 +9572,12 @@ msgstr "デスティネーション・プロジェクトの既存の値は、空
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:146
 #, fuzzy
 msgid "Save this report to a journal"
-msgstr "ジャーナルへのレポートの保存"
+msgstr "研究日誌へのレポートの保存"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:147
 #, fuzzy
 msgid "The report is stored as a journal entry, merged or cancelled"
-msgstr "報告書は、ジャーナルエントリとして保存されます, 合併またはキャンセル"
+msgstr "報告書は、研究日誌エントリとして保存されます, 合併またはキャンセル"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:150
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:123
@@ -9829,12 +9781,12 @@ msgstr "ケースファイルマネージャ"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:521
 #, fuzzy
 msgid "Journals to add"
-msgstr "ジャーナル:"
+msgstr "研究日誌:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:522
 #, fuzzy
 msgid "Journals skipped, name already in this project"
-msgstr "既にプロジェクトに存在するコードブックの名前。"
+msgstr "同名の研究日誌がすでにプロジェクトにあるためスキップしました"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:526
 #, fuzzy
@@ -9869,7 +9821,7 @@ msgstr "再構成は失敗しました。 変更はありません。"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:579
 #, fuzzy
 msgid "Merge report saved to journal: "
-msgstr "ジャーナルに保存された再構造報告書:"
+msgstr "研究日誌に保存された再構造報告書:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:593
 #, fuzzy
@@ -9894,7 +9846,7 @@ msgstr "コード名を追加する:"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:694
 #, fuzzy
 msgid "Adding journal: "
-msgstr "ジャーナルの追加:"
+msgstr "研究日誌の追加:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:708
 #, fuzzy
@@ -10103,7 +10055,7 @@ msgstr "プロジェクトを閉じる"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:282
 #, fuzzy
 msgid "Manage journals"
-msgstr "ジャーナルの管理"
+msgstr "研究日誌の管理"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:283
 msgid "Open Reports menu"
@@ -10243,7 +10195,7 @@ msgstr "ケース"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1370
 #, fuzzy
 msgid "Journals"
-msgstr "セミナー"
+msgstr "研究日誌"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:302
 msgid "Help"
@@ -10262,7 +10214,7 @@ msgstr "作成されたケース:"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:303
 #, fuzzy
 msgid "Create journal"
-msgstr "雑誌の削除"
+msgstr "研究日誌を作成"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:304
 #, fuzzy
@@ -10314,7 +10266,7 @@ msgstr "Add 属性"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:306
 #, fuzzy
 msgid "Delete journal"
-msgstr "雑誌の削除"
+msgstr "研究日誌を削除"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:306
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:802
@@ -10855,7 +10807,7 @@ msgstr ""
 "\n"
 "## [プロジェクト概要](qualcoder://menu/project/project summary)\n"
 "\n"
-"- アクションログ、ファイル、ケース、コード、カテゴリ、属性、ジャーナル、およびファイルへの悪いリンクを含むオープンプロジェクトの詳細概要を書きます。\n"
+"- アクションログ、ファイル、ケース、コード、カテゴリ、属性、研究日誌、およびファイルへの悪いリンクを含むオープンプロジェクトの詳細概要を書きます。\n"
 "\n"
 "\n"
 "# [インポート](qualcoder://menu/project/import)と[エクスポート](qualcoder://menu/project/export)\n"
@@ -10919,7 +10871,7 @@ msgid ""
 msgstr ""
 "# 管理\n"
 "\n"
-"管理タブは、ケース、ファイル、属性、ジャーナル、参照を整理するためのワークスペースを表示します。\n"
+"管理タブは、ケース、ファイル、属性、研究日誌、参照を整理するためのワークスペースを表示します。\n"
 "[管理メニュー](qualcoder://menu/files and cases)を使用して、それらの間で選択します。\n"
 "\n"
 "\n"
@@ -10940,18 +10892,18 @@ msgstr ""
 "- [ヘルプ: ケース](qualcoder://help/3.3.-Cases/)\n"
 "\n"
 "\n"
-"## [管理ジャーナル](qualcoder://menu/files and cases/manage journals)\n"
+"## [研究日誌の管理](qualcoder://menu/files and cases/manage journals)\n"
 "\n"
-"- ジャーナルは、データのコーディングと分析時にあなたの考えを記録するために使用されています。\n"
-"- ジャーナルウィンドウはメインウィンドウから別々に開きますので、簡単に移動できます。\n"
-"- [ヘルプ:ジャーナル](qualcoder://help/5.2.-Journals/)\n"
+"- 研究日誌は、データのコーディングと分析時にあなたの考えを記録するために使用されています。\n"
+"- 研究日誌ウィンドウはメインウィンドウから別々に開きますので、簡単に移動できます。\n"
+"- [ヘルプ:研究日誌](qualcoder://help/5.2.-Journals/)\n"
 "\n"
 "\n"
 "## [管理属性](qualcoder://menu/files and cases/manage attributes)\n"
 "\n"
-"- ファイル、ケース、およびジャーナルは、その特性を説明する属性(変数)を持つことができます。\n"
+"- ファイル、ケース、および研究日誌は、その特性を説明する属性(変数)を持つことができます。\n"
 "- 特定の基準に基づいてレポートをフィルタリングし、整理するために使用できる。\n"
-"- このメニューを使用して、そのような属性を作成および管理します。 それぞれのワークスペースにファイル、ケース、ジャーナルに直接添付することができます。\n"
+"- このメニューを使用して、そのような属性を作成および管理します。 それぞれのワークスペースにファイル、ケース、研究日誌に直接添付することができます。\n"
 "- [ヘルプ:属性](qualcoder://help/3.4.-属性/)\n"
 "\n"
 "\n"
@@ -11336,7 +11288,7 @@ msgstr "輸入されたアノテーション"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/rqda.py:144
 #, fuzzy
 msgid " journals imported"
-msgstr "輸入されたジャーナル"
+msgstr "輸入された研究日誌"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/rqda.py:155
 #, fuzzy
@@ -15072,7 +15024,7 @@ msgstr "ケース名を入力"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1371
 #, fuzzy
 msgid "Open the journals"
-msgstr "雑誌の削除"
+msgstr "研究日誌を開く"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1464
 #, python-brace-format, fuzzy
@@ -15102,7 +15054,7 @@ msgstr "オーディオ/ビデオブックマーク {0}"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1502
 #, fuzzy, python-brace-format
 msgid "Journal, edited {0}"
-msgstr "ジャーナル作成:"
+msgstr "研究日誌作成:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1505
 #, fuzzy
@@ -15831,7 +15783,7 @@ msgstr "Taguetteのプロジェクトは輸入しました"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/sonal_import.py:203
 #, fuzzy
 msgid "Sonal imported"
-msgstr "輸入されたジャーナル"
+msgstr "Sonal のインポートが完了しました"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:237
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:248
@@ -16933,11 +16885,11 @@ msgstr "生成されたレポート:"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3155
 #, fuzzy
 msgid "Include journal"
-msgstr "ジャーナルを含む"
+msgstr "研究日誌を含む"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3156
 msgid "Journals are linked to this file. Include them in the report?"
-msgstr "このファイルにはジャーナルがリンクされています。レポートに含めますか？"
+msgstr "このファイルには研究日誌がリンクされています。レポートに含めますか？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3422
 #, fuzzy
@@ -16981,7 +16933,7 @@ msgstr "ファイルメモ"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3572
 #, fuzzy
 msgid "File Journal"
-msgstr "ファイルジャーナル"
+msgstr "ファイルの研究日誌"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3702
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3773
