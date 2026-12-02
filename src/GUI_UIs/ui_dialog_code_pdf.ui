@@ -302,7 +302,7 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</string>
      <widget class="QComboBox" name="comboBox_page_view">
       <property name="geometry">
        <rect>
-        <x>620</x>
+        <x>670</x>
         <y>0</y>
         <width>201</width>
         <height>28</height>
@@ -646,7 +646,7 @@ odt report: report of the coded text and areas.</string>
      <widget class="QPushButton" name="pushButton_rotate_page_ccw">
       <property name="geometry">
        <rect>
-        <x>830</x>
+        <x>880</x>
         <y>0</y>
         <width>28</width>
         <height>28</height>
@@ -662,7 +662,7 @@ odt report: report of the coded text and areas.</string>
      <widget class="QPushButton" name="pushButton_rotate_page">
       <property name="geometry">
        <rect>
-        <x>860</x>
+        <x>910</x>
         <y>0</y>
         <width>28</width>
         <height>28</height>
@@ -670,6 +670,22 @@ odt report: report of the coded text and areas.</string>
       </property>
       <property name="toolTip">
        <string>Rotate page 90° right</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QPushButton" name="pushButton_edit_links">
+      <property name="geometry">
+       <rect>
+        <x>620</x>
+        <y>0</y>
+        <width>28</width>
+        <height>28</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Edit linked coded segments.</string>
       </property>
       <property name="text">
        <string/>
