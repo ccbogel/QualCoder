@@ -87,7 +87,7 @@ class Ui_Dialog_link_coded(object):
 
     def retranslateUi(self, Dialog_link_coded):
         _translate = QtCore.QCoreApplication.translate
-        Dialog_link_coded.setWindowTitle(_translate("Dialog_link_coded", "Memo"))
+        Dialog_link_coded.setWindowTitle(_translate("Dialog_link_coded", "Link Coded Items"))
         self.checkBox.setToolTip(_translate("Dialog_link_coded", "Delete the link"))
         self.checkBox.setText(_translate("Dialog_link_coded", "Delete"))
         self.label_2.setText(_translate("Dialog_link_coded", "Relation strength"))
