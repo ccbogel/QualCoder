@@ -57,6 +57,8 @@ from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
+from .select_linked_coded import SelectLinkedCodedSegment
+
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -2982,6 +2984,21 @@ class DialogReportCodes(QtWidgets.QDialog):
             return
 
         cur = self.app.conn.cursor()
+        # Check if this link between coded items already exists
+        totype = 'ctid'
+        if code_here['result_type'] == 'image': totype = 'imid'
+        cur.execute("select * from coded_links where fromtype=? and fromid=? and totype=? and toid=?", 
+                    [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], totype, code_here[totype]])
+        res = cur.fetchone()
+        if res:
+            Message(self.app, _("Link warning"), _("Link already exists."), "warning").exec()
+            item = {"fromtype":self.app.link_coded['fromtype'], "fromid": self.app.link_coded['fromid'], "totype":totype, "toid": code_here[totype]}
+            SelectLinkedCodedSegment(self.app, item)
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            return
+
+
         # Get existing reltypes, add to tooltip
         cur.execute("select distinct reltype from coded_links order by reltype")
         reltypes = [row[0] for row in cur.fetchall()]
