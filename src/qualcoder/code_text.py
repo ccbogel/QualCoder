@@ -2372,6 +2372,18 @@ class DialogCodeText(QtWidgets.QWidget):
             Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
             return
         cur = self.app.conn.cursor()
+        # Check if this link between coded items already exists
+        cur.execute("select * from coded_links where fromtype=? and fromid=? and totype=? and toid=?", 
+                    [self.app.link_coded['fromtype'], self.app.link_coded['fromid'],'ctid', text_item['ctid']])
+        res = cur.fetchone()
+        if res:
+            Message(self.app, _("Link warning"), _("Link already exists."), "warning").exec()
+            item = {"fromtype":self.app.link_coded['fromtype'], "fromid": self.app.link_coded['fromid'], "totype":"ctid", "toid": text_item['ctid']}
+            SelectLinkedCodedSegment(self.app, item)
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            return
+
         # Get existing reltypes, add to tooltip
         cur.execute("select distinct reltype from coded_links order by reltype")
         reltypes = [row[0] for row in cur.fetchall()]
@@ -2396,8 +2408,8 @@ class DialogCodeText(QtWidgets.QWidget):
             cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], text_item['ctid'],
                               reltype,relstrength,memo,now_date, self.app.settings['codername']])
             self.app.conn.commit()
-        except sqlite3.IntegrityError:
-            Message(self.app, _("Link exists"), _("Link already exists.")).exec()
+        except sqlite3.IntegrityError as err:
+            Message(self.app, _("Link error"), str(err)).exec()
         self.app.link_coded['fromtype'] = None
         self.app.link_coded['fromid'] = None
 

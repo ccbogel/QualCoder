@@ -21,6 +21,7 @@ https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
+import datetime
 from PyQt6 import QtWidgets
 
 from.helpers import Message
@@ -137,8 +138,9 @@ class SelectLinkedCodedSegment():
             self.app.conn.commit()
             Message(self.app, _("Link deleted"), linked_item['name']).exec()
             return
-        cur.execute("update coded_links set reltype=?,relstrength=?,memo=? where fromtype=? and fromid=? and totype=? and toid=?", 
-                                [reltype, relstrength, memo, linked_item['fromtype'],linked_item['fromid'],linked_item['totype'],linked_item['toid']])
+        now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+        cur.execute("update coded_links set reltype=?,relstrength=?,memo=?,date=? where fromtype=? and fromid=? and totype=? and toid=?", 
+                                [reltype, relstrength, memo, now_date, linked_item['fromtype'],linked_item['fromid'],linked_item['totype'],linked_item['toid']])
         self.app.conn.commit()
         msg = f"{linked_item['name']}\nChanged:\n{reltype}\n⇆{relstrength}\n⚑{memo}"
         Message(self.app, _("Link updated"), msg).exec()
