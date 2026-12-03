@@ -1946,10 +1946,20 @@ class DialogCodeImage(QtWidgets.QDialog):
             self.app.link_coded['fromid'] = None
             Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
             return
-        print("Image item", item)
-
 
         cur = self.app.conn.cursor()
+        # Check if this link between coded items already exists
+        cur.execute("select * from coded_links where fromtype=? and fromid=? and totype=? and toid=?", 
+                    [self.app.link_coded['fromtype'], self.app.link_coded['fromid'],'imid', item['imid']])
+        res = cur.fetchone()
+        if res:
+            Message(self.app, _("Link warning"), _("Link already exists."), "warning").exec()
+            item = {"fromtype":self.app.link_coded['fromtype'], "fromid": self.app.link_coded['fromid'], "totype":"imid", "toid": item['imid']}
+            SelectLinkedCodedSegment(self.app, item)
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            return
+
         # Get existing reltypes, add to tooltip
         cur.execute("select distinct reltype from coded_links order by reltype")
         reltypes = [row[0] for row in cur.fetchall()]
