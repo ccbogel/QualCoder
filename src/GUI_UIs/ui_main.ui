@@ -852,6 +852,7 @@
     <addaction name="actionCode_pdf"/>
     <addaction name="actionAI_assisted_coding"/>
     <addaction name="actionCode_organiser"/>
+    <addaction name="actionSegment_links"/>
     <addaction name="actionColour_scheme"/>
    </widget>
    <widget class="QMenu" name="menuReports">
@@ -1271,6 +1272,14 @@
   <action name="actionCode_organiser">
    <property name="text">
     <string>Code organiser</string>
+   </property>
+  </action>
+  <action name="actionSegment_links">
+   <property name="text">
+    <string>Segment links</string>
+   </property>
+   <property name="toolTip">
+    <string>View and edit the links between coded segments</string>
    </property>
   </action>
   <action name="actionText_segments_by_codes">

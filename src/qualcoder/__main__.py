@@ -96,6 +96,7 @@ from qualcoder.recent_projects_delegate import RecentProjectDelegate, DATE_ROLE,
 from qualcoder.manage_files import DialogManageFiles
 from qualcoder.manage_links import DialogManageLinks
 from qualcoder.manage_references import DialogReferenceManager
+from qualcoder.manage_segment_links import DialogManageSegmentLinks
 from qualcoder.memo import DialogMemo
 from qualcoder.refi import RefiExport, RefiImport
 from qualcoder.reports import DialogReportCoderComparisons, DialogReportCodeFrequencies
@@ -319,6 +320,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.app = app
         self.force_quit = force_quit
         self.journal_display = None
+        self.segment_links_window = None
         self.ai_chat_window = None
         self.ai_import_thread = None
         self.vectorstore_import_thread = None
@@ -947,6 +949,7 @@ Click "Yes" to start now.')
         self.ui.actionColour_scheme.setShortcut('Alt+E')
         self.ui.actionColour_scheme.triggered.connect(self.code_color_scheme)
         self.ui.actionCode_organiser.triggered.connect(self.code_organiser)
+        self.ui.actionSegment_links.triggered.connect(self.segment_links)
         # Analysis menu
         self.ui.actionCoding_reports.setShortcut('Alt+K')
         self.ui.actionCoding_reports.triggered.connect(self.report_coding)
@@ -1960,6 +1963,7 @@ Click "Yes" to start now.')
         self.ui.actionCode_pdf.setEnabled(False)
         self.ui.actionColour_scheme.setEnabled(False)
         self.ui.actionCode_organiser.setEnabled(False)
+        self.ui.actionSegment_links.setEnabled(False)
         # Analysis menu
         self.ui.actionCoding_reports.setEnabled(False)
         self.ui.actionCode_co_occurrence.setEnabled(False)
@@ -2011,6 +2015,7 @@ Click "Yes" to start now.')
         self.ui.actionCode_pdf.setEnabled(True)
         self.ui.actionColour_scheme.setEnabled(True)
         self.ui.actionCode_organiser.setEnabled(True)
+        self.ui.actionSegment_links.setEnabled(True)
         # Analysis menu
         self.ui.actionCoding_reports.setEnabled(True)
         self.ui.actionCode_co_occurrence.setEnabled(True)
@@ -2293,6 +2298,37 @@ Click "Yes" to start now.')
         bad_links = self.app.check_bad_file_links()
         if not bad_links:
             self.ui.actionManage_bad_links_to_files.setEnabled(False)
+
+    def segment_links(self):
+        """ View and edit links between coded segments.
+        Own window with a taskbar entry, so it stays open while going to segments in the Coding tab. """
+
+        window = self.segment_links_window
+        try:
+            if window is not None:  # Already open: restore it if minimized and bring it forward
+                if window.isMinimized():
+                    window.showNormal()
+                window.show()
+                window.raise_()
+                window.activateWindow()
+                return
+        except RuntimeError:  # Deleted on close
+            pass
+        ui = DialogManageSegmentLinks(self.app, self.ui.textEdit, self)
+        ui.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.segment_links_window = ui
+        ui.show()
+
+    def close_segment_links(self):
+        """ Close the segment links window, saving its pending edits while the project is open. """
+
+        window = self.segment_links_window
+        self.segment_links_window = None
+        if window is not None:
+            try:
+                window.close()
+            except RuntimeError:
+                pass
 
     def journals(self):
         """ Create and edit journals.
@@ -4037,6 +4073,7 @@ Click "Yes" to start now.')
 
         self.app.ai_mcp_server.reset_project_state()
         self.journal_display = None
+        self.close_segment_links()
         for tab_widget in (self.ui.tab_reports, self.ui.tab_coding, self.ui.tab_manage):
             self.clear_tab_widgets(tab_widget, show_placeholder=True)
         # Added if statement for the first opening of QualCoder. Looks odd closing a project that is not there.

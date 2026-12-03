@@ -25,6 +25,7 @@ https://qualcoder.org/
 import logging
 from PyQt6 import QtCore, QtGui, QtWidgets
 from .color_selector import TextColor
+from .select_linked_coded import SegmentLinkDrag
 
 
 logger = logging.getLogger(__name__)
@@ -57,6 +58,9 @@ class CodingMargin(QtWidgets.QWidget):
         self.customContextMenuRequested.connect(self._emit_context_menu_to_dialog)
         self.setMouseTracking(True)
         self.setMinimumWidth(MINIMUM_CODING_MARGIN_WIDTH)
+        # Drag one segment onto another to link them
+        self.link_drag = SegmentLinkDrag(self, dialog_code_text.app, editor.verticalScrollBar(),
+                                         self._code_at_position)
 
     def _emit_context_menu_to_dialog(self, position):
         if hasattr(self.dialog, 'coding_margin_context_menu'):
@@ -219,6 +223,7 @@ class CodingMargin(QtWidgets.QWidget):
                 if rect.bottom() >= 0:
                     self.draw_code_bars(painter, block, rect, drawn_ctids, current_fid, ctid_columns)
                 block = block.next()
+            self.link_drag.paint(painter)
         except Exception as e:
             logger.debug(f"CodingMargin paintEvent error: {e}")
 
@@ -446,8 +451,11 @@ class CodingMargin(QtWidgets.QWidget):
         return stripe_hit if stripe_hit is not None else label_hit
 
     def mouseMoveEvent(self, event):
-        """ hover over a code -> show tooltip """
+        """ hover over a code -> show tooltip; with the button down -> drag to link """
 
+        if event.buttons() & QtCore.Qt.MouseButton.LeftButton and self.link_drag.move(event.pos()):
+            event.accept()
+            return
         try:
             code = self._code_at_position(event.pos())
         except Exception as e:
@@ -492,30 +500,45 @@ class CodingMargin(QtWidgets.QWidget):
         super().wheelEvent(event)
 
     def mousePressEvent(self, event):
-        """ left-click on stripe/label -> select that exact coded segment in editor. """
+        """ left press on stripe/label -> start of a click or of a drag to link segments. """
 
         if event.button() == QtCore.Qt.MouseButton.LeftButton:
             try:
-                code = self._code_at_position(event.pos())
+                code = self.link_drag.press(event.pos())
             except Exception as e:
                 logger.debug(f"CodingMargin click hit-test error: {e}")
                 code = None
-            if code is not None and self.dialog.file_ is not None:
-                file_start = self.dialog.file_.get('start', 0)
-                pos0 = code['pos0'] - file_start
-                pos1 = code['pos1'] - file_start
-                text_len = len(self.dialog.ui.plainTextEdit.toPlainText())
-                pos0 = max(0, min(pos0, text_len))
-                pos1 = max(0, min(pos1, text_len))
-                cursor = self.dialog.ui.plainTextEdit.textCursor()
-                cursor.setPosition(pos0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(pos1, QtGui.QTextCursor.MoveMode.KeepAnchor)
-                self.dialog.ui.plainTextEdit.setTextCursor(cursor)
-                self.dialog.ui.plainTextEdit.setFocus(QtCore.Qt.FocusReason.MouseFocusReason)
-                self.dialog.ui.plainTextEdit.ensureCursorVisible()
+            if code is not None:
                 event.accept()
                 return
         super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        """ released without dragging -> select that exact coded segment in editor. """
+
+        if event.button() == QtCore.Qt.MouseButton.LeftButton:
+            code = self.link_drag.release(event.pos())
+            if code is not None and self.dialog.file_ is not None:
+                self._select_segment_in_editor(code)
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+    def _select_segment_in_editor(self, code):
+        """ Select the coded segment in the editor and show it. """
+
+        file_start = self.dialog.file_.get('start', 0)
+        pos0 = code['pos0'] - file_start
+        pos1 = code['pos1'] - file_start
+        text_len = len(self.dialog.ui.plainTextEdit.toPlainText())
+        pos0 = max(0, min(pos0, text_len))
+        pos1 = max(0, min(pos1, text_len))
+        cursor = self.dialog.ui.plainTextEdit.textCursor()
+        cursor.setPosition(pos0, QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(pos1, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        self.dialog.ui.plainTextEdit.setTextCursor(cursor)
+        self.dialog.ui.plainTextEdit.setFocus(QtCore.Qt.FocusReason.MouseFocusReason)
+        self.dialog.ui.plainTextEdit.ensureCursorVisible()
 
     def leaveEvent(self, event):
         QtWidgets.QToolTip.hideText()

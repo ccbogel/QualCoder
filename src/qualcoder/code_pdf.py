@@ -53,7 +53,7 @@ from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
-from .select_linked_coded import SelectLinkedCodedSegment
+from .select_linked_coded import SegmentLinkDrag, SelectLinkedCodedSegment, prepare_link_dialog
 # AI
 from .ai_agent_prompts import AiAgentPromptsCatalog  # PromptsList removed; new Markdown-based catalog
 from .ai_runtime import ensure_ai_ready
@@ -1111,6 +1111,8 @@ class PdfCodingMargin(QtWidgets.QWidget):
         self.customContextMenuRequested.connect(self._emit_context_menu_to_dialog)
         self.setMouseTracking(True)
         self.setMinimumWidth(MINIMUM_PDF_CODING_MARGIN_WIDTH)
+        # Drag one coding (text or area) onto another to link them
+        self.link_drag = SegmentLinkDrag(self, dialog.app, view.verticalScrollBar(), self._code_at_position)
 
     def _emit_context_menu_to_dialog(self, position):
         if hasattr(self.dialog, 'coding_margin_context_menu'):
@@ -1410,6 +1412,7 @@ class PdfCodingMargin(QtWidgets.QWidget):
                         name, x_pos = self._name_geometry(fm, col_index, code.get('name', ''))
                         painter.setPen(self._label_color_for_background(color, background_color))
                         painter.drawText(x_pos, y_pos, name)
+            self.link_drag.paint(painter)
         except Exception as err:
             logger.debug(f"PdfCodingMargin paintEvent: {err}")
 
@@ -1449,8 +1452,12 @@ class PdfCodingMargin(QtWidgets.QWidget):
     def mouseMoveEvent(self, event):
         """
         Hovering over a code shows its tooltip. Needs improvement.
+        With the button down, drags to link two codings.
         """
 
+        if event.buttons() & QtCore.Qt.MouseButton.LeftButton and self.link_drag.move(event.pos()):
+            event.accept()
+            return
         try:
             code = self._code_at_position(event.pos())
         except Exception as err:
@@ -1482,41 +1489,57 @@ class PdfCodingMargin(QtWidgets.QWidget):
 
     def mousePressEvent(self, event):
         """
-        Left-click on the stripe or name: selects that exact segment
-        in the viewer and brings it into view.
+        Left press on the stripe or name: start of a click or of a drag to link codings.
         """
 
         if event.button() == QtCore.Qt.MouseButton.LeftButton:
             try:
-                code = self._code_at_position(event.pos())
+                code = self.link_drag.press(event.pos())
             except Exception as err:
                 logger.debug(f"PdfCodingMargin click: {err}")
                 code = None
-            if code is not None and self.dialog.file_ is not None:
-                if 'pos0' in code:
-                    # Text coding: bring into view and select the segment.
-                    pages = self.dialog._pages_spanning(code['pos0'], code['pos1'])
-                    if pages and pages[0] < len(self.view.items_):
-                        rects = self.dialog.rects_for_range(pages[0], code['pos0'], code['pos1'])
-                        if rects:
-                            item = self.view.items_[pages[0]]
-                            self.view.scroll_to_scene_rect(item.mapRectToScene(rects[0]))
-                    if self.dialog.text_ready():
-                        self.dialog.set_selection(code['pos0'], code['pos1'])
-                else:
-                    # Image area: bring its rectangle into view.
-                    page_idx = code.get('pdf_page')
-                    if page_idx is not None and page_idx < len(self.view.items_):
-                        item = self.view.items_[page_idx]
-                        rect = QtCore.QRectF(float(code.get('x1', 0) or 0),
-                                             float(code.get('y1', 0) or 0),
-                                             float(code.get('width', 0) or 0),
-                                             float(code.get('height', 0) or 0))
-                        self.view.scroll_to_scene_rect(item.mapRectToScene(rect))
-                    self.dialog.clear_selection()
+            if code is not None:
                 event.accept()
                 return
         super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        """
+        Released without dragging: selects that exact segment in the viewer and brings it into view.
+        """
+
+        if event.button() == QtCore.Qt.MouseButton.LeftButton:
+            code = self.link_drag.release(event.pos())
+            if code is not None and self.dialog.file_ is not None:
+                self._show_coding_in_viewer(code)
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+    def _show_coding_in_viewer(self, code):
+        """ Select a text coding, or bring an image area into view. """
+
+        if 'pos0' in code:
+            # Text coding: bring into view and select the segment.
+            pages = self.dialog._pages_spanning(code['pos0'], code['pos1'])
+            if pages and pages[0] < len(self.view.items_):
+                rects = self.dialog.rects_for_range(pages[0], code['pos0'], code['pos1'])
+                if rects:
+                    item = self.view.items_[pages[0]]
+                    self.view.scroll_to_scene_rect(item.mapRectToScene(rects[0]))
+            if self.dialog.text_ready():
+                self.dialog.set_selection(code['pos0'], code['pos1'])
+        else:
+            # Image area: bring its rectangle into view.
+            page_idx = code.get('pdf_page')
+            if page_idx is not None and page_idx < len(self.view.items_):
+                item = self.view.items_[page_idx]
+                rect = QtCore.QRectF(float(code.get('x1', 0) or 0),
+                                     float(code.get('y1', 0) or 0),
+                                     float(code.get('width', 0) or 0),
+                                     float(code.get('height', 0) or 0))
+                self.view.scroll_to_scene_rect(item.mapRectToScene(rect))
+            self.dialog.clear_selection()
 
     def leaveEvent(self, event):
         QtWidgets.QToolTip.hideText()
@@ -1706,8 +1729,6 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.ui.pushButton_mode_text.setIcon(qta.icon('mdi6.cursor-text', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_mode_area.setIcon(qta.icon('mdi6.vector-square', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline', options=[{'scale_factor': 1.3}]))
-        self.ui.pushButton_edit_links.setIcon(qta.icon('mdi6.link-edit', options=[{'scale_factor': 1.3}]))
-        self.ui.pushButton_edit_links.pressed.connect(self.linked_coded_edit)
         self.ui.label_exports.setPixmap(qta.icon('mdi6.export').pixmap(32, 26))
         self.ui.label_coder.setPixmap(qta.icon('mdi6.account').pixmap(26, 26))
 
@@ -4493,11 +4514,6 @@ class DialogCodePdf(QtWidgets.QWidget):
             ui.exec()
             return
 
-    def linked_coded_edit(self):
-        """ Select and edit or delete a linked coded segment. """
-
-        SelectLinkedCodedSegment(self.app)
-
     def link_coded_segment(self, texts_here=None, areas_here=None):
         """ Set up from or finalise to for the coded segment. """
 
@@ -4544,18 +4560,17 @@ class DialogCodePdf(QtWidgets.QWidget):
             self.app.link_coded['fromid'] = None
             return
 
-        # Get existing reltypes, add to tooltip
+        # Existing relations for the drop-down list
         cur.execute("select distinct reltype from coded_links order by reltype")
         reltypes = [row[0] for row in cur.fetchall()]
-        tooltip = ", ".join(reltypes)
         dialog = QtWidgets.QDialog()
         ui_link = Ui_Dialog_link_coded()
         ui_link.setupUi(dialog)
-        ui_link.lineEdit_reltype.setToolTip(tooltip)
+        prepare_link_dialog(ui_link, reltypes)
         ui_link.checkBox.hide()
         if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
             return
-        reltype = ui_link.lineEdit_reltype.text()
+        reltype = ui_link.comboBox_reltype.currentText().strip()
         if reltype == "":
             Message(self.app, _("Relationship error"), _("Define the relationship using a word or phrase.")).exec()
             return
@@ -4568,6 +4583,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], totype,
                               selected['ref'][totype], reltype,relstrength,memo,now_date, self.app.settings['codername']])
             self.app.conn.commit()
+            self._emit_project_table_changes(["coded_links"])
         except sqlite3.IntegrityError:
             Message(self.app, _("Link exists"), _("Link already exists.")).exec()
 
