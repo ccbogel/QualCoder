@@ -5727,12 +5727,20 @@ class DialogCodePdf(QtWidgets.QWidget):
             action_annotate = menu.addAction(_("Annotate"))
             action_copy = menu.addAction(_("Copy to clipboard"))
             action_copy_metadata = menu.addAction(_("Copy with metadata"))
+        menu.addSeparator()
+        if self.app.link_coded['fromtype'] is None:
+            action_link = menu.addAction(_("Start link. Coded item"))
+        else:
+            action_link = menu.addAction(_("End link. Coded item"))
         global_pos = source_widget.mapToGlobal(position)
         action = menu.exec(global_pos)
         if action is None:
             return
         if is_area:
             target = next((a for a in self.code_areas if a.get('imid') == code.get('imid')), code)
+            if action == action_link:
+                self.link_coded_segment([], [target])  # One segment: no selection prompt
+                return
             if action == action_unmark:
                 self.unmark([], [target])
                 return
@@ -5752,6 +5760,9 @@ class DialogCodePdf(QtWidgets.QWidget):
                 self.toggle_important([], [target])
             return
         target = next((c for c in self.code_text if c.get('ctid') == code.get('ctid')), code)
+        if action == action_link:
+            self.link_coded_segment([target], [])  # One segment: no selection prompt
+            return
         if action == action_unmark:
             self.unmark([target], [])
             return

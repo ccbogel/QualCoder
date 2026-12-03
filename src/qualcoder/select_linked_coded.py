@@ -37,7 +37,7 @@ def fill_relation_combobox(combobox, reltypes, current=""):
     names = sorted({str(reltype) for reltype in reltypes if reltype}, key=str.lower)
     combobox.clear()
     combobox.addItems(names)
-    combobox.setEditText(current)
+    combobox.setEditText(str(current or ""))
     combobox.lineEdit().setPlaceholderText(_("Type or choose a relation"))
     completer = combobox.completer()
     if completer is None or not completer.property("relation_completer"):  # Reused on refills
@@ -47,7 +47,11 @@ def fill_relation_combobox(combobox, reltypes, current=""):
         completer.setFilterMode(QtCore.Qt.MatchFlag.MatchContains)
         completer.setCompletionMode(QtWidgets.QCompleter.CompletionMode.PopupCompletion)
         combobox.setCompleter(completer)
-    completer.setModel(QtCore.QStringListModel(names, completer))
+    model = completer.model()
+    if isinstance(model, QtCore.QStringListModel) and model.parent() is completer:
+        model.setStringList(names)
+    else:
+        completer.setModel(QtCore.QStringListModel(names, completer))
 
 
 def prepare_link_dialog(ui_link, reltypes, reltype=""):
@@ -100,6 +104,10 @@ def save_segment_link(app, fromtype, fromid, totype, toid, description=""):
     except sqlite3.IntegrityError:
         Message(app, _("Link exists"), _("Link already exists.")).exec()
         return False
+    except sqlite3.Error as err:  # e.g. a read-only or locked project
+        app.conn.rollback()
+        Message(app, _("Segment links"), str(err), "warning").exec()
+        return False
     app.project_events.emit_table_changes(["coded_links"])
     return True
 
@@ -125,8 +133,10 @@ class SegmentLinkDrag(QtCore.QObject):
         self.segment_at = segment_at
         self.source = None
         self.start = QtCore.QPoint()
+        self.start_scroll = 0
         self.pos = QtCore.QPoint()
         self.dragging = False
+        self.mouse_buttons = QtWidgets.QApplication.mouseButtons  # Replaceable in tests
         self.timer = QtCore.QTimer(self)
         self.timer.setInterval(40)
         self.timer.timeout.connect(self._autoscroll)
@@ -148,6 +158,7 @@ class SegmentLinkDrag(QtCore.QObject):
 
         self.source = self.segment_at(pos)
         self.start = QtCore.QPoint(pos)
+        self.start_scroll = self.scroll_bar.value()
         self.pos = QtCore.QPoint(pos)
         self.dragging = False
         return self.source
@@ -203,6 +214,9 @@ class SegmentLinkDrag(QtCore.QObject):
     def _autoscroll(self):
         """ Scroll the view while the pointer is near the top or bottom edge. """
 
+        if not self.mouse_buttons() & QtCore.Qt.MouseButton.LeftButton:  # Release lost, e.g. the window lost focus
+            self.cancel()
+            return
         y = self.pos.y()
         height = self.margin.height()
         if y < self.EDGE:
@@ -215,18 +229,24 @@ class SegmentLinkDrag(QtCore.QObject):
         self._show_target()
         self.margin.update()
 
+    def _start_point(self):
+        """ Pressed point, moved with the view when it scrolled during the drag. """
+
+        return QtCore.QPoint(self.start.x(), self.start.y() - (self.scroll_bar.value() - self.start_scroll))
+
     def paint(self, painter):
         """ Dashed line from the pressed segment to the pointer. """
 
         if not self.dragging or self.source is None:
             return
+        start = self._start_point()
         color = self.margin.palette().color(QtGui.QPalette.ColorRole.Highlight)  # Readable on any code color
         painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
         painter.setPen(QtGui.QPen(color, 2, QtCore.Qt.PenStyle.DashLine))
         painter.setBrush(QtCore.Qt.BrushStyle.NoBrush)
-        painter.drawLine(self.start, self.pos)
+        painter.drawLine(start, self.pos)
         painter.setPen(QtGui.QPen(color, 2))
-        painter.drawEllipse(QtCore.QPointF(self.start), 4, 4)
+        painter.drawEllipse(QtCore.QPointF(start), 4, 4)
         painter.setBrush(color)
         painter.drawEllipse(QtCore.QPointF(self.pos), 4, 4)
 
@@ -243,11 +263,12 @@ def link_summary_html(app, item, reltype=None, relstrength=None, memo=None):
         excerpt = " ".join(str(detail or "").split())
         if len(excerpt) > 150:
             excerpt = excerpt[:150] + "..."
-        color = colors.get(codename) or "#AAAAAA"
+        color = html.escape(str(colors.get(codename) or "#AAAAAA"), quote=True)
         return (f'<span style="color:{color};">&#9632;</span> {html.escape(str(codename))} '
                 f'<span style="color:#808080;">({html.escape(str(file_name))})</span><br><i>{html.escape(excerpt)}</i>')
 
     def value(old, new, empty_text):
+        old = str(old)  # Old projects may hold numbers here
         old_text = html.escape(old) if old else f"<i>{html.escape(empty_text)}</i>"
         if new is None or new == old:
             return old_text
@@ -292,7 +313,7 @@ class SelectLinkedCodedSegment():
     union \n\
     -- Linked image to text coded items. \n\
     SELECT coded_links.fromtype,coded_links.fromid, coded_links.totype,coded_links.toid, fromsource.name, \
-        concat("x",fromimage.x1," y",fromimage.y1," w",fromimage.width," h",fromimage.height), fromcodename.name, reltype, relstrength, \n\
+        printf(\'x%.0f y%.0f w%.0f h%.0f\', fromimage.x1, fromimage.y1, fromimage.width, fromimage.height), fromcodename.name, reltype, relstrength, \n\
     tosource.name, totext.seltext, tocodename.name, coded_links.memo FROM \n\
     coded_links join code_image as fromimage on fromid=fromimage.imid \n\
     join code_text as totext on toid=totext.ctid \n\
@@ -304,7 +325,7 @@ class SelectLinkedCodedSegment():
     union \n\
     -- Linked text to image coded items. \n\
     SELECT coded_links.fromtype,coded_links.fromid, coded_links.totype,coded_links.toid, fromsource.name, fromtext.seltext, fromcodename.name, reltype, relstrength,   \n\
-    tosource.name, concat("x",toimage.x1," y",toimage.y1," w",toimage.width," h",toimage.height), tocodename.name, coded_links.memo FROM \n\
+    tosource.name, printf(\'x%.0f y%.0f w%.0f h%.0f\', toimage.x1, toimage.y1, toimage.width, toimage.height), tocodename.name, coded_links.memo FROM \n\
     coded_links join code_text as fromtext on fromid=fromtext.ctid \n\
     join code_image as toimage on toid=toimage.imid \n\
     join code_name as fromcodename on fromcodename.cid=fromtext.cid \n\
@@ -314,9 +335,9 @@ class SelectLinkedCodedSegment():
     where coded_links.fromtype = \'ctid\' and coded_links.totype = \'imid\' \n\
     union \n\
     -- Linked image to image coded items. \n\
-    SELECT coded_links.fromtype,coded_links.fromid, coded_links.totype,coded_links.toid, fromsource.name, concat("x",fromimage.x1," y",fromimage.y1," w",fromimage.width," h",fromimage.height) as "from_detail", \
+    SELECT coded_links.fromtype,coded_links.fromid, coded_links.totype,coded_links.toid, fromsource.name, printf(\'x%.0f y%.0f w%.0f h%.0f\', fromimage.x1, fromimage.y1, fromimage.width, fromimage.height) as "from_detail", \
         fromcodename.name, reltype, relstrength, \n\
-    tosource.name,concat("x",toimage.x1," y",toimage.y1," w",toimage.width," h",toimage.height), tocodename.name, coded_links.memo FROM \n\
+    tosource.name,printf(\'x%.0f y%.0f w%.0f h%.0f\', toimage.x1, toimage.y1, toimage.width, toimage.height), tocodename.name, coded_links.memo FROM \n\
     coded_links join code_image as fromimage on fromid=fromimage.imid \n\
     join code_image as toimage on toid=toimage.imid \n\
     join code_name as fromcodename on fromcodename.cid=fromimage.cid \n\
@@ -342,12 +363,14 @@ class SelectLinkedCodedSegment():
         keys = 'fromtype','fromid', 'totype','toid', 'from_file', 'from_detail', 'from_codename', 'reltype', 'relstrength', 'to_file', 'to_detail', 'to_codename', 'memo'
         for row in result:
             item = dict(zip(keys, row))
-            item['name'] = f"≡ {item['from_detail'][:300]}\n▆ {item['from_codename']} ❒ {item['from_file']}\n→→→\n≡ {item['to_detail'][:300]}\n▆ {item['to_codename']}  ❒ {item['to_file']}\n⚑ {item['memo']}\n"
+            item['name'] = f"≡ {str(item['from_detail'] or '')[:300]}\n▆ {item['from_codename']} ❒ {item['from_file']}\n→→→\n≡ {str(item['to_detail'] or '')[:300]}\n▆ {item['to_codename']}  ❒ {item['to_file']}\n⚑ {item['memo'] or ''}\n"
             linked_coded.append(item)
             if prepped_item is not None and prepped_item['fromtype'] == item['fromtype'] and prepped_item['fromid'] == item['fromid'] and prepped_item['totype'] == item['totype'] and prepped_item['toid'] == item['toid']:
                 linked_item = item
                 break
         
+        if linked_item is None and prepped_item is not None:
+            return  # The given link is not in the list, e.g. an A/V link
         if linked_item is None:
             ui = DialogSelectItems(self.app, linked_coded, _("Select linked item"), "single")
             ui.setMinimumSize(700, 600)
@@ -368,8 +391,8 @@ class SelectLinkedCodedSegment():
         ui_link.label.setToolTip(linked_item['name'])
         ui_link.label_3.setToolTip(linked_item['name'])
         prepare_link_dialog(ui_link, reltypes, linked_item['reltype'])
-        ui_link.horizontalSlider.setValue(int(linked_item['relstrength'] * 10))
-        ui_link.textEdit.setText(linked_item['memo'])
+        ui_link.horizontalSlider.setValue(round(float(linked_item['relstrength'] or 0) * 10))
+        ui_link.textEdit.setText(linked_item['memo'] or "")
         # Fill widgets
         if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
             return

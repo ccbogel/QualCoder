@@ -4074,6 +4074,7 @@ Click "Yes" to start now.')
         self.app.ai_mcp_server.reset_project_state()
         self.journal_display = None
         self.close_segment_links()
+        self.app.link_coded['fromtype'] = self.app.link_coded['fromid'] = None  # A started link belongs to this project
         for tab_widget in (self.ui.tab_reports, self.ui.tab_coding, self.ui.tab_manage):
             self.clear_tab_widgets(tab_widget, show_placeholder=True)
         # Added if statement for the first opening of QualCoder. Looks odd closing a project that is not there.

@@ -63,7 +63,7 @@ from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems  
-from .select_linked_coded import SelectLinkedCodedSegment, prepare_link_dialog
+from .select_linked_coded import SelectLinkedCodedSegment, prepare_link_dialog, save_segment_link
 from .speakers import DialogSpeakers, speaker_coder_name
 from .coder_names import DialogCoderNames
 
@@ -918,6 +918,11 @@ class DialogCodeText(QtWidgets.QWidget):
         action_change_code = menu.addAction(_("Change code"))
         action_copy = menu.addAction(_("Copy to clipboard"))
         action_copy_metadata = menu.addAction(_("Copy with metadata"))
+        menu.addSeparator()
+        if self.app.link_coded['fromtype'] is None:
+            action_link = menu.addAction(_("Start link. Coded item"))
+        else:
+            action_link = menu.addAction(_("End link. Coded item"))
 
         global_pos = source_widget.mapToGlobal(position)
         action = menu.exec(global_pos)
@@ -951,6 +956,9 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         if action == action_copy_metadata:
             self._margin_copy_text_ctid(code, True)
+            return
+        if action == action_link:
+            self._margin_link_ctid(code)
             return
 
     # Per-ctid action variants used ONLY by the margin code-actions menu.
@@ -1024,6 +1032,25 @@ class DialogCodeText(QtWidgets.QWidget):
         self.get_coded_text_update_eventfilter_tooltips()
         if changed:
             self._emit_project_table_changes(['code_text'])
+
+    def _margin_link_ctid(self, code):
+        """ Start a link on this exact coded segment, or end the pending link on it. """
+
+        link = self.app.link_coded
+        if link['fromtype'] is None:
+            link['fromtype'], link['fromid'] = "ctid", code['ctid']
+            return
+        fromtype, fromid = link['fromtype'], link['fromid']
+        if (fromtype, fromid) == ("ctid", code['ctid']):
+            link['fromtype'], link['fromid'] = None, None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+        save_segment_link(self.app, fromtype, fromid, "ctid", code['ctid'])
+        cur = self.app.conn.cursor()
+        cur.execute("select 1 from coded_links where fromtype=? and fromid=? and totype=? and toid=?",
+                    [fromtype, fromid, "ctid", code['ctid']])
+        if cur.fetchone() is not None:  # Saved or already linked; a cancelled dialog keeps the start
+            link['fromtype'], link['fromid'] = None, None
 
     def _margin_copy_text_ctid(self, code, metadata: bool = False):
         """ Copy the text of the coded segment clicked in the margin, optionally with metadata. """

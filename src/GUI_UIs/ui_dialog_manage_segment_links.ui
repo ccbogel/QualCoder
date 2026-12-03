@@ -136,9 +136,9 @@
      <widget class="QLabel" name="label_links">
       <property name="geometry">
        <rect>
-        <x>220</x>
+        <x>270</x>
         <y>3</y>
-        <width>340</width>
+        <width>820</width>
         <height>30</height>
        </rect>
       </property>
@@ -149,7 +149,7 @@
      <widget class="QPushButton" name="pushButton_unlink">
       <property name="geometry">
        <rect>
-        <x>590</x>
+        <x>220</x>
         <y>3</y>
         <width>30</width>
         <height>30</height>

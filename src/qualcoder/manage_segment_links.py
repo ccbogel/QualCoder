@@ -25,8 +25,10 @@ import datetime
 import html
 import logging
 import sqlite3
+import textwrap
 
 import openpyxl
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Font
 import pymupdf
 import qtawesome as qta
@@ -53,20 +55,22 @@ SMALL_ICON = 16
 NO_VALUE_KEY = "\x00none"  # Header filter key for empty values
 SQL_CHUNK = 500
 IMAGE_CACHE_SIZE = 8
+IMAGE_CACHE_BYTES = 200 * 1024 * 1024  # Rendered PDF pages kept in memory
 SETTINGS_PREFIX = "dialogmanagesegmentlinks_"
+TOOLTIP_MEMO_CHARS = 600  # Long memos are cut in tooltips; the full text is in the details pane
 
 # Segment query per link type: sql with id placeholders and result keys
 SEGMENT_SQL = {
-    'ctid': ("select code_text.ctid, code_text.cid, code_text.fid, ifnull(code_text.seltext,''), code_text.pos0, "
-             "code_text.pos1, ifnull(code_text.memo,''), ifnull(code_text.owner,''), ifnull(code_text.date,''), "
+    'ctid': ("select code_text.ctid, code_text.cid, code_text.fid, ifnull(code_text.seltext,''), ifnull(code_text.pos0,0), "
+             "ifnull(code_text.pos1,0), ifnull(code_text.memo,''), ifnull(code_text.owner,''), ifnull(code_text.date,''), "
              "code_text.important, ifnull(code_name.name,''), ifnull(code_name.color,'#AAAAAA'), "
              "ifnull(source.name,''), ifnull(source.mediapath,'') "
              "from code_text left join code_name on code_name.cid=code_text.cid "
              "left join source on source.id=code_text.fid where code_text.ctid in ({})",
              ('id', 'cid', 'fid', 'text', 'pos0', 'pos1', 'memo', 'owner', 'date', 'important',
               'codename', 'color', 'file_name', 'mediapath')),
-    'imid': ("select code_image.imid, code_image.cid, code_image.id, code_image.x1, code_image.y1, "
-             "code_image.width, code_image.height, code_image.pdf_page, ifnull(code_image.memo,''), "
+    'imid': ("select code_image.imid, code_image.cid, code_image.id, ifnull(code_image.x1,0), ifnull(code_image.y1,0), "
+             "ifnull(code_image.width,0), ifnull(code_image.height,0), code_image.pdf_page, ifnull(code_image.memo,''), "
              "ifnull(code_image.owner,''), ifnull(code_image.date,''), code_image.important, "
              "ifnull(code_name.name,''), ifnull(code_name.color,'#AAAAAA'), ifnull(source.name,''), "
              "ifnull(source.mediapath,'') "
@@ -74,7 +78,7 @@ SEGMENT_SQL = {
              "left join source on source.id=code_image.id where code_image.imid in ({})",
              ('id', 'cid', 'fid', 'x1', 'y1', 'width', 'height', 'pdf_page', 'memo', 'owner', 'date',
               'important', 'codename', 'color', 'file_name', 'mediapath')),
-    'avid': ("select code_av.avid, code_av.cid, code_av.id, code_av.pos0, code_av.pos1, ifnull(code_av.memo,''), "
+    'avid': ("select code_av.avid, code_av.cid, code_av.id, ifnull(code_av.pos0,0), ifnull(code_av.pos1,0), ifnull(code_av.memo,''), "
              "ifnull(code_av.owner,''), ifnull(code_av.date,''), code_av.important, ifnull(code_name.name,''), "
              "ifnull(code_name.color,'#AAAAAA'), ifnull(source.name,''), ifnull(source.mediapath,'') "
              "from code_av left join code_name on code_name.cid=code_av.cid "
@@ -139,7 +143,9 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         self._memo_dirty = False
         self._strength_keys = []
         self._filling_details = False
+        self._pending_relation = None
         self._shown_once = False
+        self._reload_when_shown = False
         self.ui = Ui_Dialog_manage_segment_links()
         self.ui.setupUi(self)
         self.setWindowFlags(QtCore.Qt.WindowType.Window | QtCore.Qt.WindowType.WindowMinMaxButtonsHint |
@@ -160,6 +166,14 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         self.strength_timer.setSingleShot(True)
         self.strength_timer.setInterval(400)
         self.strength_timer.timeout.connect(self._save_pending_strength)
+        self.relation_timer = QtCore.QTimer(self)  # Applies after the suggestion list has finished its own update
+        self.relation_timer.setSingleShot(True)
+        self.relation_timer.setInterval(0)
+        self.relation_timer.timeout.connect(self._apply_relation_from_editor)
+        self.reload_timer = QtCore.QTimer(self)  # Several change notices in one turn reload once
+        self.reload_timer.setSingleShot(True)
+        self.reload_timer.setInterval(0)
+        self.reload_timer.timeout.connect(self.load_links)
         self._setup_toolbar()
         self._setup_relations_tree()
         self._setup_links_table()
@@ -244,14 +258,17 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
                           self.COL_TARGET: 240, self.COL_TARGET_CODE: 120, self.COL_STRENGTH: 70,
                           self.COL_MEMO: 140, self.COL_OWNER: 100, self.COL_DATE: 140,
                           self.COL_SOURCE_FILE: 130, self.COL_TARGET_FILE: 130}
-        for col, width in default_widths.items():
-            table.setColumnWidth(col, width + FilterHeaderView.ICON_SIZE)
+        self.filter_header.ensurePolished()  # Picks up the font size from the settings
+        funnel = FilterHeaderView.ICON_SIZE + 2 * FilterHeaderView.ICON_MARGIN
+        for col, width in default_widths.items():  # Centred header text clear of the funnel on the right
+            header_width = self.filter_header.sectionSizeFromContents(col).width() + funnel
+            table.setColumnWidth(col, max(width + FilterHeaderView.ICON_SIZE, header_width))
 
     def _setup_details(self):
         """ Relation, strength and memo editors under the table. """
 
-        self.ui.comboBox_relation.activated.connect(lambda _index: self._apply_relation_from_editor())
-        self.ui.comboBox_relation.lineEdit().returnPressed.connect(self._apply_relation_from_editor)
+        self.ui.comboBox_relation.activated.connect(lambda _index: self._schedule_relation_apply())
+        self.ui.comboBox_relation.lineEdit().returnPressed.connect(self._schedule_relation_apply)
         self.ui.horizontalSlider_strength.valueChanged.connect(self._strength_slider_changed)
         self.ui.textEdit_memo.textChanged.connect(self._memo_text_changed)
         for side, browser in (('source', self.ui.textBrowser_source), ('target', self.ui.textBrowser_target)):
@@ -283,7 +300,10 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             splitter.setSizes(sizes)
         stored = self.app.settings.get(SETTINGS_PREFIX + "hidden_columns")
         hidden = self.DEFAULT_HIDDEN_COLUMNS if stored is None else self._parse_int_list(stored)
-        for col in range(self.ui.tableWidget_links.columnCount()):
+        column_count = self.ui.tableWidget_links.columnCount()
+        if set(range(column_count)) <= set(hidden):  # Never start with every column hidden
+            hidden = self.DEFAULT_HIDDEN_COLUMNS
+        for col in range(column_count):
             self.ui.tableWidget_links.setColumnHidden(col, col in hidden)
 
     def _save_layout(self):
@@ -316,11 +336,14 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         """ Refresh button: re-read links and drop cached images. """
 
         self.image_cache = {}
+        self.thumbnails = {}
         self.load_links()
 
     def load_links(self):
         """ Read all links and their coded segments, then refill the relation list and the table. """
 
+        self.reload_timer.stop()
+        self._reload_when_shown = False
         self._save_pending_edits()
         selected_keys = self._selected_keys()
         current_key = self._current_key()
@@ -334,15 +357,16 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             rows = []
         wanted = {seg_type: set() for seg_type in SEGMENT_KINDS}
         for row in rows:
-            if row[0] in wanted:
+            if row[0] in wanted and row[1] is not None:  # A missing id shows as a deleted segment
                 wanted[row[0]].add(row[1])
-            if row[2] in wanted:
+            if row[2] in wanted and row[3] is not None:
                 wanted[row[2]].add(row[3])
         segments = self._load_segments(wanted)
         self.links = []
         for row in rows:
             link = {'key': (row[0], row[1], row[2], row[3]), 'reltype': str(row[4]),
-                    'relstrength': self._to_strength(row[5]), 'memo': row[6], 'date': row[7], 'owner': row[8],
+                    'relstrength': self._to_strength(row[5]), 'memo': str(row[6]), 'date': str(row[7]),
+                    'owner': str(row[8]),
                     'source': segments.get((row[0], row[1])), 'target': segments.get((row[2], row[3]))}
             link['search_text'] = self._link_search_text(link)
             self.links.append(link)
@@ -377,6 +401,14 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         return segments
 
     @staticmethod
+    def _is_orphan(link):
+        """ True when a side of a known segment type no longer exists. Unknown types are kept. """
+
+        key = link['key']
+        return (link['source'] is None and key[0] in SEGMENT_KINDS) or \
+            (link['target'] is None and key[2] in SEGMENT_KINDS)
+
+    @staticmethod
     def _to_strength(value):
         """ Relation strength as a float between -1 (strong negative) and 1 (strong positive). """
 
@@ -389,6 +421,13 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
     def _is_pdf(segment):
         return segment['mediapath'].lower().endswith(".pdf")
 
+    @staticmethod
+    def _area_text(segment):
+        """ Image area rounded to whole pixels. """
+
+        values = [segment[key] or 0 for key in ('x1', 'y1', 'width', 'height')]
+        return "x{:.0f} y{:.0f} w{:.0f} h{:.0f}".format(*values)
+
     def _segment_summary(self, segment, max_chars=200):
         """ One line description of a coded segment. """
 
@@ -397,7 +436,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         if segment['kind'] == 'text':
             return " ".join(segment['text'].split())[:max_chars]
         if segment['kind'] == 'image':
-            summary = _("Area") + f" x{segment['x1']} y{segment['y1']} w{segment['width']} h{segment['height']}"
+            summary = _("Area") + " " + self._area_text(segment)
             if self._is_pdf(segment):
                 summary += ", " + _("page") + f" {(segment['pdf_page'] or 0) + 1}"
         else:
@@ -491,6 +530,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         action_rename = menu.addAction(_("Rename relation"))
         action_delete = menu.addAction(_("Delete links with this relation"))
         action = menu.exec(self.ui.treeWidget_relations.viewport().mapToGlobal(position))
+        menu.deleteLater()
         if action == action_rename:
             self.rename_relation(reltype)
         if action == action_delete:
@@ -511,8 +551,13 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             if reply != QtWidgets.QMessageBox.StandardButton.Yes:
                 return
         cur = self.app.conn.cursor()
-        cur.execute("update coded_links set reltype=? where ifnull(reltype,'')=?", [new_name, reltype])
-        self.app.conn.commit()
+        try:
+            cur.execute("update coded_links set reltype=? where ifnull(reltype,'')=?", [new_name, reltype])
+            self.app.conn.commit()
+        except sqlite3.Error as err:
+            self.app.conn.rollback()
+            Message(self.app, _("Rename relation"), str(err), "warning").exec()
+            return
         if self.relation_filter == reltype:
             self.relation_filter = new_name
         self.parent_text_edit.append(_("Segment link relation renamed: ") + f"{reltype} → {new_name}")
@@ -524,14 +569,19 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
 
         self._save_pending_edits()
         count = sum(1 for link in self.links if link['reltype'] == reltype)
-        msg = _("Delete all links with this relation?") + f"\n{reltype}: {count}"
+        msg = _("Delete all links with this relation?") + f"\n{reltype or _('(no relation)')}: {count}"
         ui = DialogConfirmDelete(self.app, msg, _("Delete links"))
         if not ui.exec():
             return
         cur = self.app.conn.cursor()
-        cur.execute("delete from coded_links where ifnull(reltype,'')=?", [reltype])
-        self.app.conn.commit()
-        self.parent_text_edit.append(_("Segment links deleted: ") + f"{reltype} ({count})")
+        try:
+            cur.execute("delete from coded_links where ifnull(reltype,'')=?", [reltype])
+            self.app.conn.commit()
+        except sqlite3.Error as err:
+            self.app.conn.rollback()
+            Message(self.app, _("Delete links"), str(err), "warning").exec()
+            return
+        self.parent_text_edit.append(_("Segment links deleted: ") + f"{reltype or _('(no relation)')} ({count})")
         self._emit_project_table_changes(["coded_links"])
         self.load_links()
 
@@ -541,19 +591,36 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         """ One row per link. Sorting is paused while filling. """
 
         table = self.ui.tableWidget_links
-        table.blockSignals(True)
-        table.setSortingEnabled(False)
+        self._begin_table_update()
         table.clearContents()
         table.setRowCount(len(self.links))
         for row, link in enumerate(self.links):
             self._set_row_items(row, link)
+        self._end_table_update()
+
+    def _begin_table_update(self):
+        """ Pause sorting, signals, painting and row height fitting while many items change. """
+
+        table = self.ui.tableWidget_links
+        table.blockSignals(True)
+        table.setUpdatesEnabled(False)
+        table.setSortingEnabled(False)
+        table.verticalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Fixed)
+
+    def _end_table_update(self):
+        """ Fit row heights once and sort again. """
+
+        table = self.ui.tableWidget_links
+        table.verticalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
         table.setSortingEnabled(True)
+        table.setUpdatesEnabled(True)
         table.blockSignals(False)
 
     def _set_row_items(self, row, link):
         """ Items of one table row. Every item keeps the link key. """
 
         table = self.ui.tableWidget_links
+        items = {}
         for side, segment_col, code_col, file_col in (('source', self.COL_SOURCE, self.COL_SOURCE_CODE,
                                                         self.COL_SOURCE_FILE),
                                                        ('target', self.COL_TARGET, self.COL_TARGET_CODE,
@@ -577,23 +644,20 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
                 code_item.setIcon(self._icon(CODE_ICON, segment['color']))
                 code_item.setToolTip(segment['codename'])
                 file_item.setText(segment['file_name'])
-            table.setItem(row, segment_col, segment_item)
-            table.setItem(row, code_col, code_item)
-            table.setItem(row, file_col, file_item)
+            items[segment_col], items[code_col], items[file_col] = segment_item, code_item, file_item
         relation_item = QtWidgets.QTableWidgetItem(link['reltype'])
         strength_item = NumericTableItem(link['relstrength'], f"{link['relstrength']:.1f}")
         strength_item.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
         memo_item = QtWidgets.QTableWidgetItem(" ".join(link['memo'].split())[:120])
-        memo_item.setToolTip(link['memo'])
-        table.setItem(row, self.COL_RELATION, relation_item)
-        table.setItem(row, self.COL_STRENGTH, strength_item)
-        table.setItem(row, self.COL_MEMO, memo_item)
-        table.setItem(row, self.COL_OWNER, QtWidgets.QTableWidgetItem(link['owner']))
-        table.setItem(row, self.COL_DATE, QtWidgets.QTableWidgetItem(link['date']))
-        for col in range(table.columnCount()):
-            item = table.item(row, col)
-            if item is not None:
-                item.setData(LINK_KEY_ROLE, link['key'])
+        memo_item.setToolTip(self._tooltip_text(link['memo']))
+        items[self.COL_RELATION] = relation_item
+        items[self.COL_STRENGTH] = strength_item
+        items[self.COL_MEMO] = memo_item
+        items[self.COL_OWNER] = QtWidgets.QTableWidgetItem(link['owner'])
+        items[self.COL_DATE] = QtWidgets.QTableWidgetItem(link['date'])
+        for col, item in items.items():
+            item.setData(LINK_KEY_ROLE, link['key'])  # Before insertion: no change signal per item
+            table.setItem(row, col, item)
 
     def _icon(self, name, color=None):
         """ Cached small icon, a fixed size pixmap so the thumbnail icon size does not enlarge it. """
@@ -601,8 +665,12 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         key = (name, color)
         if key not in self._icons:
             icon = qta.icon(name, color=color) if color else qta.icon(name)
-            self._icons[key] = QtGui.QIcon(icon.pixmap(QtCore.QSize(SMALL_ICON, SMALL_ICON),
-                                                       self.devicePixelRatioF()))
+            size = QtCore.QSize(SMALL_ICON, SMALL_ICON)
+            small = QtGui.QIcon(icon.pixmap(size, 1.0))
+            ratio = self._pixel_ratio()
+            if ratio > 1:  # Sharp version; the 1x one keeps the drawn size at 16 points
+                small.addPixmap(icon.pixmap(size, ratio))
+            self._icons[key] = small
         return self._icons[key]
 
     def _segment_thumbnail(self, segment):
@@ -615,6 +683,11 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             self.thumbnails[key] = None if image is None else QtGui.QIcon(QtGui.QPixmap.fromImage(image))
         return self.thumbnails[key]
 
+    def _pixel_ratio(self):
+        """ Device pixels per screen point, at least 1. """
+
+        return max(1.0, self.devicePixelRatioF())
+
     def _segment_tooltip(self, segment):
         """ Code, file, coder and segment memo. """
 
@@ -623,22 +696,28 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         if segment['important'] == 1:
             tooltip += "\n" + _("IMPORTANT")
         if segment['memo']:
-            tooltip += "\n" + _("Memo: ") + segment['memo']
+            tooltip += "\n" + self._tooltip_text(_("Memo: ") + segment['memo'])
         return tooltip
+
+    @staticmethod
+    def _tooltip_text(text):
+        """ Long text cut and wrapped, so a tooltip never grows wider or taller than the screen. """
+
+        if len(text) > TOOLTIP_MEMO_CHARS:
+            text = text[:TOOLTIP_MEMO_CHARS] + "..."
+        return "\n".join(textwrap.fill(line, 90) if line else "" for line in text.splitlines())
 
     def _refresh_rows(self, keys):
         """ Rebuild the rows of these links after an edit, keeping selection. """
 
         table = self.ui.tableWidget_links
         wanted = set(keys)
-        table.blockSignals(True)
-        table.setSortingEnabled(False)
+        self._begin_table_update()
         for row in range(table.rowCount()):
             key = self._key_at_row(row)
             if key in wanted and key in self.links_by_key:
                 self._set_row_items(row, self.links_by_key[key])
-        table.setSortingEnabled(True)
-        table.blockSignals(False)
+        self._end_table_update()
 
     def _key_at_row(self, row):
         item = self.ui.tableWidget_links.item(row, self.COL_SOURCE)
@@ -695,20 +774,32 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         Hidden rows are deselected so actions only apply to shown links. """
 
         table = self.ui.tableWidget_links
+        vertical = table.verticalHeader()
+        table.setUpdatesEnabled(False)
+        vertical.setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Fixed)  # Fit row heights once, not per row
         shown = 0
         for row in range(table.rowCount()):
             link = self.links_by_key.get(self._key_at_row(row))
             visible = link is not None and self._link_passes_filters(link)
-            table.setRowHidden(row, not visible)
+            if table.isRowHidden(row) == visible:
+                table.setRowHidden(row, not visible)
             shown += int(visible)
+        vertical.setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
+        table.setUpdatesEnabled(True)
+        self._deselect_hidden_rows()
+        self._update_count_label(shown)
+        self._update_clear_filter_button()
+        self._update_details()
+
+    def _deselect_hidden_rows(self):
+        """ Links hidden by the filters are never part of the selection. """
+
+        table = self.ui.tableWidget_links
         selection_model = table.selectionModel()
         for index in selection_model.selectedRows():
             if table.isRowHidden(index.row()):
                 selection_model.select(index, QtCore.QItemSelectionModel.SelectionFlag.Deselect |
                                        QtCore.QItemSelectionModel.SelectionFlag.Rows)
-        self._update_count_label(shown)
-        self._update_clear_filter_button()
-        self._update_details()
 
     def _link_passes_filters(self, link, skip_col=None):
         """ True when the relation list, the search words and the column filters (except skip_col) keep the link. """
@@ -817,6 +908,11 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
 
         options = self.header_filter_options(col)
         excluded = self.header_filters.get(col, set())
+        if self.header_filter_popup is not None:  # One popup at a time, the previous one is freed
+            try:
+                self.header_filter_popup.deleteLater()
+            except RuntimeError:
+                pass
         self.header_filter_popup = HeaderFilterPopup(
             self, options, excluded, lambda excl, col_=col: self.set_header_filter(col_, excl))
         x = self.filter_header.sectionViewportPosition(col)
@@ -855,7 +951,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
 
         total = len(self.links)
         text = _("Links: ") + (str(total) if shown == total else f"{shown} / {total}")
-        orphans = sum(1 for link in self.links if link['source'] is None or link['target'] is None)
+        orphans = sum(1 for link in self.links if self._is_orphan(link))
         if orphans:
             text += "    " + _("Links to deleted segments: ") + str(orphans)
         self.ui.label_links.setText(text)
@@ -904,6 +1000,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         menu.addSeparator()
         action_unlink = menu.addAction(_("Unlink"))
         action = menu.exec(self.ui.tableWidget_links.viewport().mapToGlobal(position))
+        menu.deleteLater()
         if action is None:
             return
         handlers = {action_source_context: lambda: self.view_segment_in_context('source'),
@@ -927,6 +1024,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             action.setChecked(not table.isColumnHidden(col))
             action.setData(col)
         action = menu.exec(table.horizontalHeader().mapToGlobal(position))
+        menu.deleteLater()
         if action is None:
             return
         col = action.data()
@@ -1019,12 +1117,11 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
                 browser.document().addResource(QtGui.QTextDocument.ResourceType.ImageResource.value, url, image)
                 image_format = QtGui.QTextImageFormat()
                 image_format.setName(url.toString())
-                image_format.setWidth(image.width())
-                image_format.setHeight(image.height())
+                image_format.setWidth(image.deviceIndependentSize().width())
+                image_format.setHeight(image.deviceIndependentSize().height())
                 cursor.insertImage(image_format)
             cursor.insertBlock()
-            cursor.insertText(_("Area") + f": x{segment['x1']} y{segment['y1']} "
-                                          f"w{segment['width']} h{segment['height']}")
+            cursor.insertText(_("Area") + ": " + self._area_text(segment))
         else:
             cursor.insertBlock()
             cursor.insertText(_("Time: ") + f"[{msecs_to_mins_and_secs(segment['pos0'])} - "
@@ -1073,47 +1170,75 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         return self.app.project_path + mediapath
 
     def _page_image(self, mediapath, pdf_page):
-        """ Whole image or PDF page, rendered once and cached. """
+        """ PDF page, rendered once and cached.
+        Returns:
+            image, and its pixels per page point (follows the screen resolution)
+        """
 
-        page = (pdf_page or 0) if mediapath.lower().endswith(".pdf") else None
+        page = pdf_page or 0
         cache_key = (mediapath, page)
         if cache_key in self.image_cache:
             return self.image_cache[cache_key]
         path = self._media_file_path(mediapath)
         image = QtGui.QImage()
-        if page is None:
-            image = QtGui.QImage(path)
-        else:
+        scale = self._pixel_ratio()  # Areas are stored in page points
+        try:
+            pdf = pymupdf.open(path)
             try:
-                pdf = pymupdf.open(path)
-                try:
-                    if 0 <= page < len(pdf):
-                        pix = pdf.load_page(page).get_pixmap(alpha=False, annots=False)  # Same scale as the coding views
-                        image = QtGui.QImage(pix.samples, pix.width, pix.height, pix.stride,
-                                             QtGui.QImage.Format.Format_RGB888).copy()
-                finally:
-                    pdf.close()
-            except Exception as err:
-                logger.warning(f"Segment link preview: {path} {err}")
-        if len(self.image_cache) >= IMAGE_CACHE_SIZE:
-            self.image_cache.pop(next(iter(self.image_cache)))
-        self.image_cache[cache_key] = image
-        return image
+                if 0 <= page < len(pdf):
+                    pix = pdf.load_page(page).get_pixmap(matrix=pymupdf.Matrix(scale, scale), alpha=False,
+                                                         annots=False)
+                    image = QtGui.QImage(pix.samples, pix.width, pix.height, pix.stride,
+                                         QtGui.QImage.Format.Format_RGB888).copy()
+            finally:
+                pdf.close()
+        except Exception as err:
+            logger.warning(f"Segment link preview: {path} {err}")
+        cached_bytes = sum(cached[0].sizeInBytes() for cached in self.image_cache.values())
+        while self.image_cache and (len(self.image_cache) >= IMAGE_CACHE_SIZE or
+                                    cached_bytes + image.sizeInBytes() > IMAGE_CACHE_BYTES):
+            oldest = self.image_cache.pop(next(iter(self.image_cache)))
+            cached_bytes -= oldest[0].sizeInBytes()
+        self.image_cache[cache_key] = (image, scale)
+        return image, scale
 
     def _segment_image(self, segment, max_width=PREVIEW_IMAGE_MAX, max_height=PREVIEW_IMAGE_MAX):
-        """ Coded area cropped from its image or PDF page, scaled down to fit the given size. """
+        """ Coded area cropped from its image or PDF page, scaled down to fit the given size in screen points.
+        The image carries its device pixel ratio, so it stays sharp on high resolution screens. """
 
-        page_image = self._page_image(segment['mediapath'], segment['pdf_page'])
-        if page_image.isNull():
+        is_pdf = self._is_pdf(segment)
+        if is_pdf:
+            page_image, scale = self._page_image(segment['mediapath'], segment['pdf_page'])
+            bounds = page_image.rect()
+        else:  # Image files: only the coded area is decoded, so large photos do not fill the memory
+            reader = QtGui.QImageReader(self._media_file_path(segment['mediapath']))
+            bounds = QtCore.QRect(QtCore.QPoint(0, 0), reader.size())
+            scale = 1.0
+        if bounds.isEmpty():
             return None
-        rect = QtCore.QRect(int(segment['x1']), int(segment['y1']), int(segment['width']), int(segment['height']))
-        rect = rect.intersected(page_image.rect())
+        rect = QtCore.QRectF(segment['x1'] * scale, segment['y1'] * scale, segment['width'] * scale,
+                             segment['height'] * scale).toRect().intersected(bounds)
         if rect.isEmpty():
             return None
-        image = page_image.copy(rect)
-        if image.width() > max_width or image.height() > max_height:
-            image = image.scaled(max_width, max_height, QtCore.Qt.AspectRatioMode.KeepAspectRatio,
+        size = QtCore.QSizeF(rect.width() / scale, rect.height() / scale)  # In screen points
+        if size.width() > max_width or size.height() > max_height:
+            size = size.scaled(QtCore.QSizeF(max_width, max_height), QtCore.Qt.AspectRatioMode.KeepAspectRatio)
+        ratio = self._pixel_ratio()
+        target = QtCore.QSize(max(1, round(size.width() * ratio)), max(1, round(size.height() * ratio)))
+        if is_pdf:
+            image = page_image.copy(rect)
+        else:
+            reader.setClipRect(rect)
+            if target.width() < rect.width():
+                reader.setScaledSize(target)
+            image = reader.read()
+            if image.isNull():
+                logger.warning(f"Segment link preview: {reader.fileName()} {reader.errorString()}")
+                return None
+        if image.width() > target.width():  # Only scale down
+            image = image.scaled(target, QtCore.Qt.AspectRatioMode.KeepAspectRatio,
                                  QtCore.Qt.TransformationMode.SmoothTransformation)
+        image.setDevicePixelRatio(image.width() / size.width())
         return image
 
     # --- editing --- 2026-12-02
@@ -1131,7 +1256,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             return False
         columns = list(fields.keys())
         sql = "update coded_links set " + ", ".join(f"{column}=?" for column in columns) + \
-              ", date=? where fromtype=? and fromid=? and totype=? and toid=?"
+              ", date=? where fromtype is ? and fromid is ? and totype is ? and toid is ?"
         now = self._now()
         cur = self.app.conn.cursor()
         try:
@@ -1142,6 +1267,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             self.app.conn.rollback()
             logger.warning(f"Segment links update: {err}")
             Message(self.app, _("Segment links"), str(err), "warning").exec()
+            self._update_details()  # Show the stored values again, not the edit that failed
             return False
         for key in keys:
             link = self.links_by_key.get(key)
@@ -1153,13 +1279,23 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         self._emit_project_table_changes(["coded_links"])
         return True
 
-    def _apply_relation_from_editor(self):
-        """ Relation typed or chosen in the details pane, applied to the selected links. """
+    def _schedule_relation_apply(self):
+        """ Keep the relation and the selected links now; apply them once the suggestion list has finished. """
 
         if self._filling_details:
             return
-        reltype = self.ui.comboBox_relation.currentText().strip()
-        keys = self._selected_keys()
+        self._pending_relation = (self.ui.comboBox_relation.currentText().strip(), self._selected_keys())
+        self.relation_timer.start()
+
+    def _apply_relation_from_editor(self):
+        """ Relation typed or chosen in the details pane, applied to the links selected at that moment. """
+
+        self.relation_timer.stop()
+        pending, self._pending_relation = self._pending_relation, None
+        if pending is None:
+            return
+        reltype, keys = pending
+        keys = [key for key in keys if key in self.links_by_key]
         if not keys:
             return
         if reltype == "":
@@ -1241,6 +1377,8 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             self._save_pending_memo()
         if self.strength_timer.isActive():
             self._save_pending_strength()
+        if self.relation_timer.isActive():
+            self._apply_relation_from_editor()
 
     def edit_memo_in_dialog(self):
         """ Memo dialog for the selected link. """
@@ -1271,13 +1409,13 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         try:
             for key in keys:
                 inverse = (key[2], key[3], key[0], key[1])
-                cur.execute("select 1 from coded_links where fromtype=? and fromid=? and totype=? and toid=?",
+                cur.execute("select 1 from coded_links where fromtype is ? and fromid is ? and totype is ? and toid is ?",
                             list(inverse))
                 if cur.fetchone() is not None:
                     skipped += 1
                     continue
                 cur.execute("update coded_links set fromtype=?, fromid=?, totype=?, toid=?, date=? "
-                            "where fromtype=? and fromid=? and totype=? and toid=?", list(inverse) + [now] + list(key))
+                            "where fromtype is ? and fromid is ? and totype is ? and toid is ?", list(inverse) + [now] + list(key))
                 inverted.append(inverse)
             self.app.conn.commit()
         except sqlite3.Error as err:
@@ -1290,6 +1428,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             current_inverse = None if current is None else (current[2], current[3], current[0], current[1])
             self.load_links()
             self._restore_selection(inverted, current_inverse)
+            self._deselect_hidden_rows()  # An inverted link may no longer pass a column filter
             self._update_details()
         if skipped:
             Message(self.app, _("Invert direction"),
@@ -1314,7 +1453,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         """ Delete links whose source or target segment no longer exists. """
 
         self._save_pending_edits()
-        keys = [link['key'] for link in self.links if link['source'] is None or link['target'] is None]
+        keys = [link['key'] for link in self.links if self._is_orphan(link)]
         if not keys:
             return
         msg = _("Delete links to deleted coded segments?") + f"\n{len(keys)}"
@@ -1329,7 +1468,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         cur = self.app.conn.cursor()
         try:
             for key in keys:
-                cur.execute("delete from coded_links where fromtype=? and fromid=? and totype=? and toid=?", list(key))
+                cur.execute("delete from coded_links where fromtype is ? and fromid is ? and totype is ? and toid is ?", list(key))
             self.app.conn.commit()
         except sqlite3.Error as err:
             self.app.conn.rollback()
@@ -1375,6 +1514,8 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
                     ui.add_coded_text(self._context_data(other))
             elif segment['kind'] == 'image':
                 ui = DialogCodeInImage(self.app, self._context_data(segment))
+                if getattr(ui, 'scene', None) is None:  # Image could not be opened; already reported
+                    return
                 if same_file and other['pdf_page'] == segment['pdf_page']:
                     ui.add_coded_area(self._context_data(other))
             else:
@@ -1401,6 +1542,8 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             if segment['kind'] == 'text':
                 self.main_window.text_coding(task='documents', doc_id=segment['fid'],
                                              doc_sel_start=segment['pos0'], doc_sel_end=segment['pos1'])
+                if not self._is_pdf(segment):  # Code PDF reports a missing file itself
+                    self._check_text_file_shown(segment['fid'])
             elif segment['kind'] == 'image' and self._is_pdf(segment):
                 self._go_to_pdf_area(segment)
             elif segment['kind'] == 'image':
@@ -1438,6 +1581,16 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             return widget
         return None
 
+    def _check_text_file_shown(self, fid):
+        """ Code text silently keeps its current file when the file is hidden by a file filter. """
+
+        from .code_text import DialogCodeText
+
+        dialog = self._find_coding_dialog(DialogCodeText)
+        if dialog is not None and (dialog.file_ is None or dialog.file_['id'] != fid):
+            Message(self.app, _("Go to segment"),
+                    _("The file is not in the file list of the coding dialog. Clear any file filter.")).exec()
+
     def _file_row(self, dialog, fid):
         """ Row of the file in a coding dialog's file list, or -1 with a message. """
 
@@ -1462,6 +1615,8 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         """ Runs after Code PDF has placed its pages. """
 
         try:
+            if dialog.file_ is None or int(dialog.file_['id']) != int(segment['fid']):
+                return  # The file could not be opened; Code PDF already said so
             page = segment['pdf_page'] or 0
             if page >= len(dialog.view.items_):
                 return
@@ -1587,10 +1742,15 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
                 if side == 'source':
                     row.extend([link['reltype'], link['relstrength']])
             row.extend([link['memo'], link['owner'], link['date']])
-            ws.append(row)
+            ws.append([ILLEGAL_CHARACTERS_RE.sub("", value) if isinstance(value, str) else value
+                       for value in row])  # Control characters from PDF or transcript text are refused by Excel
         for col_letter, width in zip("ABCDEFGHIJK", (20, 20, 50, 16, 9, 20, 20, 50, 40, 14, 20)):
             ws.column_dimensions[col_letter].width = width
-        wb.save(filepath)
+        try:
+            wb.save(filepath)
+        except OSError as err:  # e.g. the file is open in Excel
+            Message(self.app, _("Export"), str(err), "warning").exec()
+            return
         msg = _("Segment links exported to: ") + filepath
         Message(self.app, _("Export"), msg).exec()
         self.parent_text_edit.append(msg)
@@ -1609,8 +1769,10 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         if source is self or not isinstance(tables, list) or self.WATCHED_TABLES.isdisjoint(tables):
             return
         try:
-            if self.isVisible():
-                self.load_links()
+            if self.isVisible() and not self.isMinimized():
+                self.reload_timer.start()
+            else:
+                self._reload_when_shown = True  # Minimized or hidden: reload when shown again
         except RuntimeError:
             pass
 
@@ -1619,8 +1781,16 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
 
         super().showEvent(event)
         if self._shown_once:
-            self.load_links()
+            self.reload_timer.start()
         self._shown_once = True
+
+    def changeEvent(self, event):
+        """ Restored from minimized: reload if links changed meanwhile. """
+
+        super().changeEvent(event)
+        if event.type() == QtCore.QEvent.Type.WindowStateChange and not self.isMinimized() \
+                and self._reload_when_shown:
+            self.reload_timer.start()
 
     def eventFilter(self, obj, event):
         """ Delete key in the table unlinks the selected links. """
@@ -1650,6 +1820,8 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             self._save_pending_edits()
         except (sqlite3.Error, AttributeError) as err:
             logger.debug(f"Segment links close: {err}")
+        for timer in (self.reload_timer, self.relation_timer, self.strength_timer, self.memo_timer):
+            timer.stop()  # Nothing may run after the project connection closes
         self._save_layout()
         if getattr(self.app, "project_events", None) is not None:
             try:

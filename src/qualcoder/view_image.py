@@ -1854,7 +1854,7 @@ class DialogCodeImage(QtWidgets.QDialog):
             action_important = menu.addAction(_("Add important mark"))
             action_not_important = menu.addAction(_("Remove important mark"))
             if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
-                action_link_coded = men.addAction(_("Link from coded item"))
+                action_link_coded = menu.addAction(_("Link from coded item"))
             else:
                 action_link_coded = menu.addAction(_("Link this to another coded item"))
         action_highlight_gray = menu.addAction(_("Highlight this area - gray"))
