@@ -4524,7 +4524,26 @@ class DialogCodePdf(QtWidgets.QWidget):
             Message(self.app, _("Linking Error"), _("Cannot link to same coded area. Clearing the link.")).exec()
             return
 
+        totype = 'ctid'
+        if selected['type'] == 'area': totype = 'imid'
+
         cur = self.app.conn.cursor()
+        # Check if this link between coded items already exists
+
+        print("SELECTED", selected)
+        print("FROM", self.app.link_coded['fromtype'], self.app.link_coded['fromid'], "TO", totype, selected['ref'][totype])
+
+        cur.execute("select * from coded_links where fromtype=? and fromid=? and totype=? and toid=?", 
+                    [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], totype, selected['ref'][totype]])
+        res = cur.fetchone()
+        if res:
+            Message(self.app, _("Link warning"), _("Link already exists."), "warning").exec()
+            item = {"fromtype":self.app.link_coded['fromtype'], "fromid": self.app.link_coded['fromid'], "totype":totype, "toid": selected['ref'][totype]}
+            SelectLinkedCodedSegment(self.app, item)
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            return
+
         # Get existing reltypes, add to tooltip
         cur.execute("select distinct reltype from coded_links order by reltype")
         reltypes = [row[0] for row in cur.fetchall()]
@@ -4543,13 +4562,11 @@ class DialogCodePdf(QtWidgets.QWidget):
         relstrength = ui_link.horizontalSlider.value() / 10
         memo = ui_link.textEdit.toPlainText()
         now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
-        coded_type = 'ctid'
-        if selected['type'] == 'area': coded_type = 'imid'
         sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
                "relstrength, memo, date, owner) values (?,?,?,?,?,?,?,?,?)")
         try:
-            cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], coded_type,
-                              selected['ref'][coded_type], reltype,relstrength,memo,now_date, self.app.settings['codername']])
+            cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], totype,
+                              selected['ref'][totype], reltype,relstrength,memo,now_date, self.app.settings['codername']])
             self.app.conn.commit()
         except sqlite3.IntegrityError:
             Message(self.app, _("Link exists"), _("Link already exists.")).exec()
