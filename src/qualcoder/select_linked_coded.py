@@ -78,10 +78,11 @@ class SelectLinkedCodedSegment():
     where coded_links.fromtype = \'imid\' and coded_links.totype = \'imid\' \n\
     order by fromcodename.name, tocodename.name'
 
-    def __init__(self, app):
+    def __init__(self, app, prepped_item=None):
         """ 
         Args:
             app : class containing app details such as database connection
+            prepared_item : None or a disctionary of a linked item
         """
 
         self.app = app
@@ -89,22 +90,25 @@ class SelectLinkedCodedSegment():
         cur.execute(self.sql)
         result = cur.fetchall()
         linked_coded = []
+        linked_item = None
         keys = 'fromtype','fromid', 'totype','toid', 'from_file', 'from_detail', 'from_codename', 'reltype', 'relstrength', 'to_file', 'to_detail', 'to_codename', 'memo'
         for row in result:
             item = dict(zip(keys, row))
             item['name'] = f"≡ {item['from_detail'][:300]}\n▆ {item['from_codename']} ❒ {item['from_file']}\n→→→\n≡ {item['to_detail'][:300]}\n▆ {item['to_codename']}  ❒ {item['to_file']}\n⚑ {item['memo']}\n"
             linked_coded.append(item)
-        '''for item in linked:
-            print(item)'''
-
-        ui = DialogSelectItems(self.app, linked_coded, _("Select linked item"), "single")
-        ui.setMinimumSize(700, 600)
-        ok = ui.exec()
-        if not ok:
-            return
-        linked_item = ui.get_selected()
-        if not linked_item:
-            return
+            if prepped_item['fromtype'] == item['fromtype'] and prepped_item['fromid'] == item['fromid'] and prepped_item['totype'] == item['totype'] and prepped_item['toid'] == item['toid']:
+                linked_item = item
+                break
+        
+        if linked_item is None:
+            ui = DialogSelectItems(self.app, linked_coded, _("Select linked item"), "single")
+            ui.setMinimumSize(700, 600)
+            ok = ui.exec()
+            if not ok:
+                return
+            linked_item = ui.get_selected()
+            if not linked_item:
+                return            
         
         cur = self.app.conn.cursor()
         # Get existing reltypes, add to tooltip
