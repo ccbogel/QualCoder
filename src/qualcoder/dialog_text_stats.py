@@ -822,7 +822,7 @@ class DialogTextStats(QtWidgets.QDialog):
         self.treeWidget_reinert.resizeColumnToContents(0)
         self.label_reinert_info.setText(
             _("Classes: ") + str(result["n_classes"])
-            + " | " + _("Initial context units: ") + str(len(result["uci_texts"]))
+            + " | " + _("Text segments: ") + str(len(result["uci_texts"]))
             + " | chi2 = " + f"{result['chi2']:.2f}" + " (df = " + str(result["df"])
             + ", " + _("chi2/df ratio: ") + f"{result['chi2_ratio']:.3f}" + ")")
         msg = _("Reinert classification: ") + str(result["n_classes"]) + " " + _("classes")
@@ -875,7 +875,7 @@ class DialogTextStats(QtWidgets.QDialog):
                     writer.writerow([f"class {cls['id']}", p["forme"], p["frequence"],
                                      round(p["chi2"], 6), round(p["valeur"], 6)])
             writer.writerow([])
-            writer.writerow([_("Class"), _("Representative initial context units")])
+            writer.writerow([_("Class"), _("Representative text segments")])
             for cls in result["classes"]:
                 for rep in cls["representative_ucis"]:
                     writer.writerow([f"class {cls['id']}", rep["text"]])
