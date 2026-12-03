@@ -184,7 +184,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
 
-    # --- setup --- 2026-12-02
+    # --- setup --- 
 
     def _setup_toolbar(self):
         """ Icons and connections of the top button bar. """
@@ -330,7 +330,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
                 continue
         return result
 
-    # --- loading --- 2026-12-02
+    # --- loading --- 
 
     def reload_links(self):
         """ Refresh button: re-read links and drop cached images. """
@@ -469,7 +469,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         target = self._segment_summary(link['target'], 60)
         return f"{source}  → {link['reltype']} →  {target}"
 
-    # --- relation list --- 2026-12-02
+    # --- relation list --- 
 
     def _fill_relations_tree(self):
         """ All links item plus one item per relation, with link counts. """
@@ -585,7 +585,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         self._emit_project_table_changes(["coded_links"])
         self.load_links()
 
-    # --- link table --- 2026-12-02
+    # --- link table --- 
 
     def _fill_links_table(self):
         """ One row per link. Sorting is paused while filling. """
@@ -845,7 +845,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         self._update_header_filter_icons()
         self._apply_link_filter()
 
-    # --- column filters --- 2026-12-02
+    # --- column filters --- 
 
     def _segment_kind_key(self, segment):
         if segment is None:
@@ -1034,7 +1034,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         table.setColumnHidden(col, not action.isChecked())
         self._save_layout()
 
-    # --- details pane --- 2026-12-02
+    # --- details pane --- 
 
     def _update_details(self):
         """ Previews of both segments and editors for the selected links. """
@@ -1241,7 +1241,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         image.setDevicePixelRatio(image.width() / size.width())
         return image
 
-    # --- editing --- 2026-12-02
+    # --- editing --- 
 
     def _now(self):
         return datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
@@ -1478,7 +1478,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         self._emit_project_table_changes(["coded_links"])
         self.load_links()
 
-    # --- context and navigation --- 2026-12-02
+    # --- context and navigation --- 
 
     def _context_data(self, segment):
         """ Data dictionary expected by the Code in all files context dialogs. """
@@ -1709,7 +1709,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         if attempts > 0:
             QtCore.QTimer.singleShot(200, lambda: self._seek_when_media_ready(dialog, msecs, attempts - 1))
 
-    # --- export --- 2026-12-02
+    # --- export --- 
 
     def export_links_to_excel(self):
         """ Export the displayed links, with full segment text, to an Excel file. """
@@ -1755,7 +1755,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         Message(self.app, _("Export"), msg).exec()
         self.parent_text_edit.append(msg)
 
-    # --- events --- 2026-12-02
+    # --- events --- 
 
     def _emit_project_table_changes(self, tables):
         """ Notify other open dialogs about changed project tables. """
