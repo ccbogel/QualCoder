@@ -1321,18 +1321,18 @@ Bblue points = forms. R red = columns. Point size = frequency.</string>
             </size>
            </property>
            <property name="toolTip">
-            <string>Initial context unit size in occurrences.
+            <string>Text segments size in occurrences.
 The corpus is split into segments of about this many words, cut at sentence boundaries when possible</string>
            </property>
            <property name="text">
-            <string>Initial context unit size (occurrences):</string>
+            <string>Text segments size (occurrences):</string>
            </property>
           </widget>
          </item>
          <item>
           <widget class="QSpinBox" name="spinBox_reinert_size">
            <property name="toolTip">
-            <string>Initial context unit size in occurrences.
+            <string>Text segments size in occurrences.
 The corpus is split into segments of about this many words, cut at sentence boundaries when possible</string>
            </property>
            <property name="minimum">
@@ -1356,7 +1356,7 @@ The corpus is split into segments of about this many words, cut at sentence boun
            </property>
            <property name="toolTip">
             <string>Minimum frequency for a form to be an 'active' form.
-Used in the forms x initial context unit table (default 3, as in IRaMuTeQ)</string>
+Used in the forms x text segments table (default 3)</string>
            </property>
            <property name="text">
             <string>Min active forms:</string>
@@ -1367,7 +1367,7 @@ Used in the forms x initial context unit table (default 3, as in IRaMuTeQ)</stri
           <widget class="QSpinBox" name="spinBox_reinert_min_freq">
            <property name="toolTip">
             <string>Minimum frequency for a form to be an 'active' form.
-Used in the forms x initial context unit table (default 3, as in IRaMuTeQ)</string>
+Used in the forms x text segments table (default 3)</string>
            </property>
            <property name="minimum">
             <number>1</number>
@@ -1421,17 +1421,17 @@ Used in the forms x initial context unit table (default 3, as in IRaMuTeQ)</stri
             </size>
            </property>
            <property name="toolTip">
-            <string>Minimum number of initial context units in each side of a split.</string>
+            <string>Minimum number of text segments in each side of a split.</string>
            </property>
            <property name="text">
-            <string>Min initial context units per class:</string>
+            <string>Min text segments per class:</string>
            </property>
           </widget>
          </item>
          <item>
           <widget class="QSpinBox" name="spinBox_reinert_min_size">
            <property name="toolTip">
-            <string>Minimum number of initial context units in each side of a split.</string>
+            <string>Minimum number of text segments in each side of a split.</string>
            </property>
            <property name="minimum">
             <number>1</number>
@@ -1481,7 +1481,7 @@ Used in the forms x initial context unit table (default 3, as in IRaMuTeQ)</stri
             </size>
            </property>
            <property name="toolTip">
-            <string>Export the classes, profiles and representative initial context units (CSV)</string>
+            <string>Export the classes, profiles and representative text segments (CSV)</string>
            </property>
            <property name="text">
             <string>Export CSV</string>
@@ -1600,10 +1600,10 @@ Used in the forms x initial context unit table (default 3, as in IRaMuTeQ)</stri
           </size>
          </property>
          <property name="toolTip">
-          <string>Reinert CHD: the corpus is split into initial context units (segments of about the initial context unit size in occurrences), then into classes by successive binary splits maximizing the chi-square between classes. Click a class in the tree to see its characteristic forms (profile) and its most representative initial context units.</string>
+          <string>Reinert CHD: the corpus is split into text segments (segments of about the text segments size in occurrences), then into classes by successive binary splits maximizing the chi-square between classes. Click a class in the tree to see its characteristic forms (profile) and its most representative text segments.</string>
          </property>
          <property name="text">
-          <string>Reinert CHD: the corpus is split into initial context units (segments of about the initial context unit size in occurrences), then into classes by successive binary splits maximizing the chi-square between classes. Click a class in the tree to see its characteristic forms (profile) and its most representative initial context units.</string>
+          <string>Reinert CHD: the corpus is split into text segments (segments of about the text segments size in occurrences), then into classes by successive binary splits maximizing the chi-square between classes. Click a class in the tree to see its characteristic forms (profile) and its most representative text segments.</string>
          </property>
          <property name="wordWrap">
           <bool>true</bool>
@@ -1613,7 +1613,7 @@ Used in the forms x initial context unit table (default 3, as in IRaMuTeQ)</stri
        <item>
         <widget class="QLabel" name="label_reinert_info">
          <property name="toolTip">
-          <string>Summary of the last classification: classes, initial context units, chi-square</string>
+          <string>Summary of the last classification: classes, text segments, chi-square</string>
          </property>
          <property name="text">
           <string/>
@@ -1630,7 +1630,7 @@ Used in the forms x initial context unit table (default 3, as in IRaMuTeQ)</stri
          </property>
          <widget class="QTreeWidget" name="treeWidget_reinert">
           <property name="toolTip">
-           <string>Classes of the CHD; click one to show its characteristic forms and representative initial context units</string>
+           <string>Classes of the CHD; click one to show its characteristic forms and representative text segments</string>
           </property>
           <property name="editTriggers">
            <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
@@ -1703,17 +1703,17 @@ Used in the forms x initial context unit table (default 3, as in IRaMuTeQ)</stri
            <item>
             <widget class="QLabel" name="label_reinert_repr_uci">
              <property name="toolTip">
-              <string>Initial context units (segments of about the initial context unit size in occurrences) most characteristic of the selected class</string>
+              <string>Text segments (segments of about the initial text segments size in occurrences) most characteristic of the selected class</string>
              </property>
              <property name="text">
-              <string>Most representative initial context units:</string>
+              <string>Most representative initial text segments:</string>
              </property>
             </widget>
            </item>
            <item>
             <widget class="QTextBrowser" name="textBrowser_reinert_uci">
              <property name="toolTip">
-              <string>Most representative initial context units of the selected class</string>
+              <string>Most representative initial text segments of the selected class</string>
              </property>
             </widget>
            </item>
@@ -1759,7 +1759,7 @@ Used in the forms x initial context unit table (default 3, as in IRaMuTeQ)</stri
          <item>
           <widget class="QLabel" name="label_bertopic_unit">
            <property name="toolTip">
-            <string>Unit of analysis: coded segments, whole documents, or initial context units (~40 occurrences, as in the Reinert classification)</string>
+            <string>Unit of analysis: coded segments, whole documents, or text segments (~40 occurrences, as in the Reinert classification)</string>
            </property>
            <property name="text">
             <string>Unit of analysis:</string>
@@ -1775,7 +1775,7 @@ Used in the forms x initial context unit table (default 3, as in IRaMuTeQ)</stri
             </size>
            </property>
            <property name="toolTip">
-            <string>Unit of analysis: coded segments, whole documents, or initial context units (~40 occurrences, as in the Reinert classification)</string>
+            <string>Unit of analysis: coded segments, whole documents, or text segments (~40 occurrences, as in the Reinert classification)</string>
            </property>
           </widget>
          </item>
