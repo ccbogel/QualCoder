@@ -2337,142 +2337,120 @@ msgstr "この仮名はすでに登録されています。"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:94
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4771
 msgid "AI: Starting up..."
-msgstr "人工知能が始動..."
+msgstr "AI：起動中…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:96
-#, fuzzy
 msgid "AI: Disabled"
-msgstr "人工知能は使用不可"
+msgstr "AI：無効"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:98
-#, fuzzy
 msgid "AI: Components could not be loaded."
-msgstr "ファイルが保存できません。"
+msgstr "AI：コンポーネントを読み込めませんでした。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:102
-#, fuzzy
 msgid "AI: Reading data"
-msgstr "読書データ"
+msgstr "AI：データを読み込み中"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:106
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4925
 msgid "AI: Ready"
-msgstr "人工知能：準備完了"
+msgstr "AI：準備完了"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:108
-#, fuzzy
 msgid "AI: Busy"
-msgstr "人工知能"
+msgstr "AI：処理中"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:110
-#, fuzzy
 msgid "AI: No data"
-msgstr "データなし"
+msgstr "AI：データなし"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:112
-#, fuzzy
 msgid "AI: Closed"
-msgstr "閉じる"
+msgstr "AI：終了済み"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:114
-#, fuzzy
 msgid "AI: Closing"
-msgstr "AI:クローズ"
+msgstr "AI：終了中"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:116
-#, fuzzy
 msgid "AI: "
-msgstr "人工知能"
+msgstr "AI："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:119
-#, fuzzy
 msgid "MCP active"
-msgstr "ネイティヴ"
+msgstr "MCP稼働中"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:133
-#, fuzzy
 msgid ""
 "No project is open. Open or create a project in QualCoder, then try again."
-msgstr "プロジェクトは開いていません。 QualCoderでプロジェクトを開くか、または作成します。"
+msgstr "プロジェクトが開かれていません。QualCoderでプロジェクトを開くか作成してから、もう一度お試しください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:135
-#, fuzzy
 msgid ""
 "The AI components could not be loaded. Please restart QualCoder or check the"
 " log for details."
-msgstr "AIコンポーネントは読み込められません。 QualCoderを再起動するか、詳細はログを確認してください。"
+msgstr "AIコンポーネントを読み込めませんでした。QualCoderを再起動するか、ログで詳細を確認してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:137
-#, fuzzy
 msgid "The AI is disabled. Enable it in the AI Setup Wizard or AI Settings."
-msgstr "人工知能が無効になっています。まず「人工知能 > セットアップウィザード」に進んでください。"
+msgstr "AIは無効になっています。AIセットアップウィザードまたはAI設定で有効にしてください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:139
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6643
 msgid "The AI is busy. Please wait a moment and retry."
-msgstr "人工知能がビジー状態です。しばらく待ってから再試行してください。"
+msgstr "AIは処理中です。しばらく待ってから、もう一度お試しください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:141
-#, fuzzy
 msgid ""
 "The project search index is not available yet. Please retry in a moment."
-msgstr "プロジェクトの検索インデックスはまだ利用できません。 しばらくお待ちください。"
+msgstr "プロジェクトの検索インデックスはまだ利用できません。しばらくしてから、もう一度お試しください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:143
-#, fuzzy
 msgid "The AI is still preparing the project data. Please retry in a moment."
-msgstr "AIはプロジェクトデータを準備しています。 しばらくお待ちください。"
+msgstr "AIはプロジェクトのデータを準備中です。しばらくしてから、もう一度お試しください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_runtime.py:145
-#, fuzzy
 msgid ""
 "The AI components are still loading in the background. Please retry in a "
 "moment."
-msgstr "背景にAIコンポーネントが読み込まれています。 しばらくお待ちください。"
+msgstr "AIコンポーネントをバックグラウンドで読み込み中です。しばらくしてから、もう一度お試しください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:256
-#, fuzzy
 msgid "expires "
-msgstr "有効期限"
+msgstr "有効期限 "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:258
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:259
-#, fuzzy
 msgid "Authenticated"
-msgstr "認証"
+msgstr "認証済み"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:269
-#, fuzzy
 msgid "Not authenticated"
-msgstr "認証なし"
+msgstr "未認証"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:271
-#, fuzzy
 msgid "Authentication expired. Please renew it."
-msgstr "認証期限が切れました。 お問い合わせ"
+msgstr "認証の有効期限が切れました。認証を更新してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:273
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:283
-#, fuzzy
 msgid "Authentication error"
 msgstr "認証エラー"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:290
-#, fuzzy
 msgid ""
 "ChatGPT authentication expired or could not be renewed. Open the settings "
 "dialog and click \"Renew\" to authenticate again."
-msgstr "ChatGPT認証の有効期限が切れるか、更新できません。 設定ダイアログを開き、「更新」をクリックして再度認証します。"
+msgstr "ChatGPTの認証の有効期限が切れたか、認証を更新できませんでした。設定ダイアログを開き、「更新」をクリックして再認証してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:303
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/settings.py:767
-#, fuzzy
 msgid "AI Models"
 msgstr "AIモデル"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:303
 msgid "Loading list of available AI models..."
-msgstr "利用可能な AI モデルのリストを読み込んでいます"
+msgstr "利用可能なAIモデルの一覧を読み込み中…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:1350
 msgid ""
@@ -2489,354 +2467,291 @@ msgstr ""
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4781
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:339
 msgid "AI Setup"
-msgstr "人工知能のセットアップ"
+msgstr "AIのセットアップ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2548
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid " (+{0} more)"
-msgstr "(+{0} 以上)"
+msgstr " （他{0}件）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2556
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2968
-#, fuzzy
 msgid "category(ies)"
-msgstr "カテゴリー(ies)"
+msgstr "カテゴリー"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2558
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2970
-#, fuzzy
 msgid "code(s)"
-msgstr "コード(s)"
+msgstr "コード"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2560
-#, fuzzy
 msgid "coding(s)"
-msgstr "コーディング(s)"
+msgstr "コーディング"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2572
-#, fuzzy
 msgid "Created category: "
-msgstr "作成したカテゴリ:"
+msgstr "カテゴリーを作成: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2576
-#, fuzzy
 msgid "Created code: "
-msgstr "作成したコード:"
+msgstr "コードを作成: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2589
-#, fuzzy
 msgid "Text coding"
-msgstr "テキストコーディング"
+msgstr "テキストのコード"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2590
-#, fuzzy
 msgid "Created text coding: "
-msgstr "作成されたテキストのコーディング:"
+msgstr "テキストをコーディング: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2596
-#, fuzzy
 msgid "Created annotation: "
-msgstr "注釈を削除"
+msgstr "注釈を作成: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2596
-#, fuzzy
 msgid "Created annotation"
-msgstr "注釈を削除"
+msgstr "注釈を作成"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2600
-#, fuzzy
 msgid "Created case: "
-msgstr "作成されたケース:"
+msgstr "ケースを作成: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2604
-#, fuzzy
 msgid "Created case attribute: "
-msgstr "作成した case 属性:"
+msgstr "ケース属性を作成: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2608
-#, fuzzy
 msgid "Created document attribute: "
-msgstr "作成したドキュメント属性:"
+msgstr "文書ファイルの属性を作成: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2625
-#, fuzzy
 msgid "Linked text to case: "
-msgstr "必要に応じてテキストをリンク:"
+msgstr "ケースにテキストを追加: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2625
-#, fuzzy
 msgid "Linked text to case"
-msgstr "ケースにテキストをリンク"
+msgstr "ケースにテキストを追加"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2631
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2633
-#, fuzzy
 msgid "Updated case: "
-msgstr "更新された場合:"
+msgstr "ケースを更新: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2634
-#, fuzzy
 msgid "Updated case"
-msgstr "更新された場合"
+msgstr "ケースを更新"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2641
-#, fuzzy
 msgid "Updated document: "
-msgstr "更新された文書:"
+msgstr "文書ファイルを更新: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2642
-#, fuzzy
 msgid "Updated document"
-msgstr "ドキュメントの更新"
+msgstr "文書ファイルを更新"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2650
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2652
-#, fuzzy
 msgid "Updated case attributes: "
-msgstr "更新された case 属性:"
+msgstr "ケース属性を更新: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2653
-#, fuzzy
 msgid "Updated case attributes"
-msgstr "更新された case 属性"
+msgstr "ケース属性を更新"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2661
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2663
-#, fuzzy
 msgid "Updated document attributes: "
-msgstr "ドキュメント属性の更新:"
+msgstr "文書ファイルの属性を更新: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2664
-#, fuzzy
 msgid "Updated document attributes"
-msgstr "ドキュメント属性の更新"
+msgstr "文書ファイルの属性を更新"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2672
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2674
-#, fuzzy
 msgid "Updated category: "
-msgstr "更新されたカテゴリ:"
+msgstr "カテゴリーを更新: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2675
-#, fuzzy
 msgid "Updated category"
-msgstr "更新されたカテゴリ"
+msgstr "カテゴリーを更新"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2683
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2685
-#, fuzzy
 msgid "Updated code: "
-msgstr "コードの更新:"
+msgstr "コードを更新: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2686
-#, fuzzy
 msgid "Updated code"
-msgstr "コードの更新"
+msgstr "コードを更新"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2689
-#, fuzzy
 msgid "Updated text coding"
-msgstr "更新されたテキストのコーディング"
+msgstr "テキストのコードを更新"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2692
-#, fuzzy
 msgid "Updated annotation"
-msgstr "注釈の編集"
+msgstr "注釈を更新"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2701
-#, fuzzy
 msgid "Renamed category: "
-msgstr "名称:"
+msgstr "カテゴリー名を変更: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2710
-#, fuzzy
 msgid "Renamed code: "
-msgstr "コードの名前を変更:"
+msgstr "コード名を変更: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2726
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2727
-#, fuzzy
 msgid "Moved category tree: "
-msgstr "カテゴリツリーの移動:"
+msgstr "カテゴリーツリーを移動: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2743
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2744
-#, fuzzy
 msgid "Moved code tree: "
-msgstr "コードツリーの移動:"
+msgstr "コードツリーを移動: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2745
-#, fuzzy
 msgid "Moved code: "
-msgstr "コードの移動:"
+msgstr "コードを移動: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2753
-#, fuzzy
 msgid "Moved text coding: "
-msgstr "テキストのコーディングの移動:"
+msgstr "テキストのコードを付け替え: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2754
-#, fuzzy
 msgid "Moved text coding"
-msgstr "テキストコーディングの移動"
+msgstr "テキストのコードを付け替え"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2771
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2772
-#, fuzzy
 msgid "Deleted category tree: "
-msgstr "削除されたカテゴリツリー:"
+msgstr "カテゴリーツリーを削除: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2791
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2792
-#, fuzzy
 msgid "Deleted code tree: "
-msgstr "削除されたコードツリー:"
+msgstr "コードツリーを削除: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2794
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2795
-#, fuzzy
 msgid "Deleted code: "
-msgstr "削除されたコード:"
+msgstr "コードを削除: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2807
-#, fuzzy
 msgid "Deleted text coding: "
-msgstr "削除されたテキストのコーディング:"
+msgstr "テキストからコードを解除: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2808
-#, fuzzy
 msgid "Deleted text coding"
-msgstr "削除されたテキストコーディング"
+msgstr "テキストからコードを解除"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2828
-#, fuzzy
 msgid "Removed case link: "
-msgstr "削除された場合のリンク:"
+msgstr "ケースとのリンクを解除: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2829
-#, fuzzy
 msgid "Removed case link"
-msgstr "ケースリンクを削除"
+msgstr "ケースとのリンクを解除"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2841
-#, fuzzy
 msgid "Deleted annotation: "
-msgstr "注釈を削除"
+msgstr "注釈を削除: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2842
-#, fuzzy
 msgid "Deleted annotation"
 msgstr "注釈を削除"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2866
-#, fuzzy
 msgid "1 day ago"
 msgstr "1日前"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2867
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "{0} days ago"
-msgstr "{0} 日前"
+msgstr "{0}日前"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2873
-#, fuzzy
 msgid "1 minute ago"
-msgstr "1日前"
+msgstr "1分前"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2874
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "{0} minutes ago"
-msgstr "{0} 分前"
+msgstr "{0}分前"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2878
-#, fuzzy
 msgid "1 hour ago"
-msgstr "1 時間前"
+msgstr "1時間前"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2879
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "{0} hours ago"
-msgstr "{0} 時間 前に"
+msgstr "{0}時間前"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2972
-#, fuzzy
 msgid "case(s)"
-msgstr "ケース(s)"
+msgstr "ケース"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2974
-#, fuzzy
 msgid "text coding(s)"
-msgstr "テキストのコーディング(s)"
+msgstr "テキストのコーディング"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2976
-#, fuzzy
 msgid "document(s)"
-msgstr "ドキュメント"
+msgstr "文書ファイル"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2978
-#, fuzzy
 msgid "case link(s)"
-msgstr "ケースリンク"
+msgstr "ケースとのリンク"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2980
-#, fuzzy
 msgid "annotation(s)"
-msgstr "注釈:"
+msgstr "注釈"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:2982
-#, fuzzy
 msgid "attribute action(s)"
-msgstr "属性アクション(s)"
+msgstr "属性の操作"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3014
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3022
-#, fuzzy
 msgid "Additional actions: "
-msgstr "追加アクション:"
+msgstr "その他の操作: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3622
-#, fuzzy
 msgid "Stored AI change"
-msgstr "保存されたAI変更"
+msgstr "記録されたAIによる変更"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3626
-#, fuzzy
 msgid ""
 "Could not be undone because the affected item no longer matches the recorded"
 " state. It may have been edited afterwards or still be blocked by dependent "
 "data."
-msgstr ""
-"影響を受けた項目が記録された状態に一致しないため、元に戻りません。 "
-"依存したデータによって、後方またはまだブロックされている編集がされている可能性があります。"
+msgstr "対象の項目が記録時の状態と一致しないため、元に戻せませんでした。その後に編集されたか、関連するデータによって妨げられている可能性があります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3631
-#, fuzzy
 msgid "Could not be undone because the affected item is already missing."
-msgstr "影響を受けた項目が既に欠落しているため、元に戻りません。"
+msgstr "対象の項目がすでに存在しないため、元に戻せませんでした。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3635
-#, fuzzy
 msgid ""
 "Could not be undone because the stored undo information is incomplete or "
 "inconsistent."
-msgstr "保存されていない情報が不完全であるか、または矛盾しているので、元に戻すことはできません。"
+msgstr "保存されている取り消し用の情報が不完全か矛盾しているため、元に戻せませんでした。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3640
-#, fuzzy
 msgid ""
 "This undo step remains in the list so you can remove the blocking condition "
 "and try again later."
-msgstr "この undo ステップはリストに残りますので、ブロック条件を削除し、後でもう一度試すことができます。"
+msgstr "この取り消し操作は一覧に残っています。妨げとなっている状態を解消してから、もう一度お試しください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3644
-#, fuzzy
 msgid "This undo step was removed from the list."
-msgstr "この undo ステップはリストから削除されました。"
+msgstr "この取り消し操作は一覧から削除されました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3647
-#, fuzzy
 msgid "Reason: "
-msgstr "理由:"
+msgstr "理由: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3903
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3913
@@ -2845,217 +2760,179 @@ msgstr "理由:"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3929
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3931
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3933
-#, fuzzy
 msgid "Undo will remove "
-msgstr "Undoは削除します"
+msgstr "元に戻すと削除されるもの: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3903
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3914
-#, fuzzy
 msgid " code(s) and "
-msgstr "コードとコード"
+msgstr "件のコードと"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3904
-#, fuzzy
 msgid " related coding(s)."
-msgstr "関連するコーディング。"
+msgstr "件の関連するコーディング。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3908
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3923
-#, fuzzy
 msgid "Warning: "
-msgstr "警告:"
+msgstr "警告："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3909
-#, fuzzy
 msgid ""
 " of these codings belong to another user or agent and will also be deleted."
-msgstr "ファイルが別のプログラムで使われ、削除されていない:"
+msgstr "件は他のユーザーまたはエージェントによるコーディングですが、これらも削除されます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3913
-#, fuzzy
 msgid " category(ies). "
-msgstr "カテゴリー(ies)."
+msgstr "件のカテゴリー。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3915
-#, fuzzy
 msgid " subcategory(ies) would be detached, not deleted."
-msgstr "subcategory(ies) は削除されず、削除されます。"
+msgstr "件のサブカテゴリーは、削除されずに切り離されます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3919
-#, fuzzy
 msgid " standalone text coding(s)."
-msgstr "スタンドアローンテキストコーディング(s)。"
+msgstr "件の個別のテキストのコーディング。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3924
-#, fuzzy
 msgid ""
 " standalone coding(s) belong to another user or agent and will also be "
 "deleted."
-msgstr "スタンドアローンのコーディング(s)は、別のユーザーまたはエージェントに属し、削除されます。"
+msgstr "件の個別のコーディングは他のユーザーまたはエージェントによるものですが、これらも削除されます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3927
-#, fuzzy
 msgid " case(s)."
-msgstr "ケース"
+msgstr "件のケース。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3929
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3944
-#, fuzzy
 msgid " case link(s)."
-msgstr "ケースリンク"
+msgstr "件のケースとのリンク。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3931
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3946
-#, fuzzy
 msgid " annotation(s)."
-msgstr "注釈:"
+msgstr "件の注釈。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3933
-#, fuzzy
 msgid " attribute definition(s)."
-msgstr "属性定義。"
+msgstr "件の属性の定義。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3942
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3944
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3946
-#, fuzzy
 msgid "Undo will restore "
-msgstr "Undoは復元します"
+msgstr "元に戻すと復元されるもの: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3948
-#, fuzzy
 msgid " updated category(ies) would be restored to their previous values."
-msgstr "更新されたカテゴリ(ies)は、以前の値に復元されます。"
+msgstr "件の更新されたカテゴリーが、変更前の内容に戻ります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3950
-#, fuzzy
 msgid " updated code(s) would be restored to their previous values."
-msgstr "更新されたコードは、以前の値に復元されます。"
+msgstr "件の更新されたコードが、変更前の内容に戻ります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3952
-#, fuzzy
 msgid " updated case(s) would be restored to their previous values."
-msgstr "更新されたケースは、以前の値に復元されます。"
+msgstr "件の更新されたケースが、変更前の内容に戻ります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3954
-#, fuzzy
 msgid " updated document(s) would be restored to their previous values."
-msgstr "更新されたドキュメントは、以前の値に復元されます。"
+msgstr "件の更新された文書ファイルが、変更前の内容に戻ります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3956
-#, fuzzy
 msgid " updated text coding(s) would be restored to their previous values."
-msgstr "更新されたテキストコーディングは、以前の値に復元されます。"
+msgstr "件の更新されたテキストのコードが、変更前の内容に戻ります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3958
-#, fuzzy
 msgid " updated annotation(s) would be restored to their previous values."
-msgstr "更新されたコードは、以前の値に復元されます。"
+msgstr "件の更新された注釈が、変更前の内容に戻ります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3960
-#, fuzzy
 msgid " attribute update(s) would be restored to their previous values."
-msgstr "属性 update(s) は以前の値に復元されます。"
+msgstr "件の属性の値が、変更前の値に戻ります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3962
-#, fuzzy
 msgid " moved category tree(s) would be moved back to their previous parent."
-msgstr "カテゴリツリーを移動させると、以前の親に戻ります。"
+msgstr "件の移動されたカテゴリーツリーが、元の親カテゴリーの下に戻ります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3964
-#, fuzzy
 msgid " moved code(s) would be moved back to their previous parent."
-msgstr "前の親にコードを移動させる。"
+msgstr "件の移動されたコードが、元の親カテゴリーの下に戻ります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3966
-#, fuzzy
 msgid " moved text coding(s) would be moved back to their previous code."
-msgstr "テキスト コーディング(s) は、以前のコードに戻ります。"
+msgstr "件の付け替えられたテキストのコードが、元のコードに戻ります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3969
-#, fuzzy
 msgid " operation(s) appear changed since creation and may be skipped."
-msgstr "作成から操作が変更され、スキップされる場合があります。"
+msgstr "件の操作は、実行後に対象が変更されているため、スキップされる可能性があります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:3973
-#, fuzzy
 msgid " operation(s) are already missing and may be skipped."
-msgstr "操作は既に欠落しており、スキップする場合があります。"
+msgstr "件の操作は、対象がすでに存在しないため、スキップされる可能性があります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4629
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4663
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4695
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4717
-#, fuzzy
 msgid "Undo AI changes"
-msgstr "ユニドAIの変更"
+msgstr "AIによる変更を元に戻す"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4629
-#, fuzzy
 msgid "No AI changes available to undo."
-msgstr "AI が変更できない"
+msgstr "元に戻せるAIによる変更はありません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4632
-#, fuzzy
 msgid "Select AI changes to undo"
-msgstr "AI の変更を undo に選択する"
+msgstr "元に戻すAIによる変更を選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4650
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Undo {count} AI change set(s)?"
-msgstr "Undo {count} AI 変更セット?"
+msgstr "AIによる変更{count}件を元に戻しますか？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4662
-#, fuzzy
 msgid "Do you want to continue?"
-msgstr "続行したいですか?"
+msgstr "続行しますか？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4696
-#, fuzzy
 msgid "Selected change sets: "
-msgstr "選択された変更セット:"
+msgstr "選択した変更: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4697
-#, fuzzy
 msgid "Undone operations: "
-msgstr "不要な操作:"
+msgstr "元に戻した操作: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4700
-#, fuzzy
 msgid "Skipped operations: "
-msgstr "スキップされた操作:"
+msgstr "スキップした操作: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4703
-#, fuzzy
 msgid "Blocked operations kept for retry: "
-msgstr "再試行のために保たれた操作:"
+msgstr "再試行のため一覧に残した操作: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4706
-#, fuzzy
 msgid "Skipped operations removed from the list: "
-msgstr "リストから削除された操作をスキップ:"
+msgstr "一覧から削除したスキップ済みの操作: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4709
-#, fuzzy
 msgid ""
 "Warning: codings belonging to another user or agent were also deleted: "
-msgstr "警告: 別のユーザーまたはエージェントに属するコーディングも削除されました。"
+msgstr "警告：他のユーザーまたはエージェントによるコーディングも削除されました: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4711
-#, fuzzy
 msgid "Undo details:"
-msgstr "Undoの細部:"
+msgstr "取り消しの詳細:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4752
-#, fuzzy
 msgid "AI: Legacy prompt migration failed."
-msgstr "AI:レガシープロンプト移行が失敗しました。"
+msgstr "AI：以前の形式のプロンプトの移行に失敗しました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4760
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "AI: Migrated {count} {scope} prompts to Markdown format."
-msgstr "AI: {count} {scope} をマークダウン形式に移行しました。"
+msgstr "AI：{scope}のプロンプト{count}件をMarkdown形式に移行しました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4780
 msgid "AI: In the follwoing window, please set up the AI model."
@@ -3063,118 +2940,105 @@ msgstr "AI：次のウィンドウで、AIモデルを設定してください�
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4787
 msgid "AI: No model selected, AI is disabled."
-msgstr "人工知能： モデルが選択されていない。"
+msgstr "AI：モデルが選択されていないため、AIを無効にしました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4799
 msgid ""
 "AI: You are still using the outdated GPT-4 turbo. Consider switching to a "
 "newer model, such as GPT 4.1. Go to Project > Settings to change the AI "
 "profile and model."
-msgstr ""
-"AI：あなたはまだ時代遅れのGPT-4ターボを使用しています。GPT4.1など、より新しいモデルへの変更を検討してください。プロジェクト＞設定でAIプロファイルとモデルを変更してください。"
+msgstr "AI：古いモデルのGPT-4 Turboを使用しています。GPT-4.1などの新しいモデルへの切り替えを検討してください。AIプロファイルとモデルは「プロジェクト > 設定」で変更できます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4803
-#, fuzzy
 msgid ""
 "AI: You are using the outdated Claude Opus 4 model from Anthropic. Consider "
 "switching to a newer model, such as Opus 4.1. Go to Project > Settings to "
 "change the AI profile and model."
-msgstr ""
-"AI: Anthropicの古いClaude Opus 4モデルを使っています。 Opus 4.1 などの新しいモデルへの切り替えを検討してください。 "
-"プロジェクトに移動 > AIプロファイルとモデルを変更する設定。"
+msgstr "AI：Anthropicの古いモデルのClaude Opus 4を使用しています。Opus 4.1などの新しいモデルへの切り替えを検討してください。AIプロファイルとモデルは「プロジェクト > 設定」で変更できます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4814
 msgid "Please enter an API-key for the AI in the following dialog."
-msgstr "以下のダイアログにAIのAPIキーを入力してください。"
+msgstr "次のダイアログで、AIのAPIキーを入力してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4815
 msgid "AI API-key"
-msgstr "人工知能： APIキー"
+msgstr "AIのAPIキー"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4822
 msgid "AI: No API key set, AI is disabled."
-msgstr "人工知能： APIキーが設定されていません。人工知能は無効です。"
+msgstr "AI：APIキーが設定されていないため、AIを無効にしました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4830
 msgid ""
 "In the following dialog, go to \"Advanced AI Options\" and select a large "
 "and a fast AI model (both can be the same)."
-msgstr "次のダイアログで、「Advanced AI Options 」に進み、大型AIモデルと高速AIモデルを選択する（両方とも同じでもよい）。"
+msgstr "次のダイアログで「高度なAIオプション」を開き、大型モデルと高速モデルを選択してください（同じモデルでもかまいません）。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4831
 msgid "AI Model Selection"
-msgstr "人工知能モデルの選択"
+msgstr "AIモデルの選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4837
 msgid "AI: No large/fast model selected, AI is disabled."
-msgstr "人工知能： 大型/高速モデルが選択されていないため、人工知能は無効。"
+msgstr "AI：大型モデルまたは高速モデルが選択されていないため、AIを無効にしました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4936
 msgid ""
 "An error occured during AI initialization. The AI features will be disabled."
 " Click on Project > Settings to reenable them."
-msgstr "人工知能の初期化中にエラーが発生しました。人工知能機能が無効になります。プロジェクト＞設定をクリックして、再度有効にしてください。"
+msgstr "AIの初期化中にエラーが発生しました。AI機能を無効にします。再び有効にするには、「プロジェクト > 設定」を開いてください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4937
 msgid "AI Initialization"
-msgstr "人工知能の初期化"
+msgstr "AIの初期化"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4961
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2493
 msgid "Do you really want to cancel the AI operation?"
-msgstr "人工知能の操作をキャンセルしますか？"
+msgstr "AIの処理を中止しますか？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4969
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2504
 msgid ""
 "The AI operation could not be aborted immediately. It may take a moment for "
 "the AI to be ready again."
-msgstr "人工知能の作動はすぐには中止できなかった。人工知能の準備が再び整うまで、しばらく時間がかかる場合があります。"
+msgstr "AIの処理をすぐには中止できませんでした。AIが再び使えるようになるまで、しばらく時間がかかる場合があります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:5025
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:5027
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:5030
-#, fuzzy
 msgid "AI Error:\n"
-msgstr "AIの間違い:"
+msgstr "AIエラー：\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:5040
-#, fuzzy
 msgid "Uncaught exception while handling AI error: "
-msgstr "AI のエラーを処理するときに例外を破棄:"
+msgstr "AIエラーの処理中に捕捉されない例外が発生しました: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:5071
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:5195
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/settings.py:871
-#, fuzzy
 msgid "Authentication"
 msgstr "認証"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:5349
-#, fuzzy
 msgid "AI generate_code_descriptions\n"
-msgstr "AIの生成 code descriptions"
+msgstr "AI generate_code_descriptions\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:5350
-#, fuzzy
 msgid "Prompt:\n"
-msgstr "プロンプト:"
+msgstr "プロンプト:\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:5408
 msgid ""
 "Stage 1:\n"
 "Searching data related to \""
-msgstr ""
-"第1段階\n"
-"\"に関連するデータの検索"
+msgstr "第1段階：\n次に関連するデータを検索中: \""
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:5455
 msgid ""
 "Stage 2:\n"
 "Inspecting the data more closely..."
-msgstr ""
-"第2段階\n"
-"データをより詳細に検査する..."
+msgstr "第2段階：\nデータをさらに詳しく確認中…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/settings.py:244
 #, fuzzy
