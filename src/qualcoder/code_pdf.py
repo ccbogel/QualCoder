@@ -3059,10 +3059,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             act.setData(item['cid'])
         action = menu.exec(QtGui.QCursor.pos())
         if action:
-            cid = action.data()
-            self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), 
-                                            next(c['name'] for c in self.codes if c['cid'] == cid))
-            self.mark()
+            self._mark_with_code_id(action.data())
 
     def mark_with_new_code(self, in_vivo=False):
         """        Creates a new code and marks with it. In vivo: the name is the selected text.
@@ -3072,17 +3069,16 @@ class DialogCodePdf(QtWidgets.QWidget):
         # nothing, neither open the new-code dialog nor fail (e.g. the V shortcut in area mode).
         if in_vivo and (self.selection is None or not self.extracted_ok):
             return
-        codes_copy = deepcopy(self.codes)
         if in_vivo and self.selection is not None and self.extracted_ok:
             name = " ".join(self.text[self.selection[0]:self.selection[1]].split())[:40]
             if name == "":
                 return
-            self.code_tree.add_code(catid=None, code_name=name)
+            new_cid = self.code_tree.add_code(catid=None, code_name=name)
         else:
-            self.code_tree.add_code()
+            new_cid = self.code_tree.add_code()
         new_code = None
         for code_ in self.codes:
-            if code_ not in codes_copy:
+            if code_['cid'] == new_cid:
                 new_code = code_
         if new_code is None and in_vivo:
             name = " ".join(self.text[self.selection[0]:self.selection[1]].split())[:40]
@@ -3091,7 +3087,22 @@ class DialogCodePdf(QtWidgets.QWidget):
                     new_code = code_
         if new_code is None:
             return
-        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), new_code['name'])
+        self._mark_with_code_id(new_code['cid'])
+
+    def _mark_with_code_id(self, cid):
+        """ Select the code with this id in the tree, then mark the selection with it.
+        Never falls back to whatever code was already selected in the tree.
+        Args:
+            cid : Integer code id, or None
+        """
+
+        code_ = next((c for c in self.codes if c['cid'] == cid), None)
+        if code_ is None:
+            return
+        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), code_['name'])
+        current = self.ui.treeWidget.currentItem()
+        if current is None or current.text(1) != f"cid:{cid}":
+            return
         self.mark()
 
     def recursive_set_current_item(self, item, text_):
@@ -3100,8 +3111,10 @@ class DialogCodePdf(QtWidgets.QWidget):
 
         child_count = item.childCount()
         for i in range(child_count):
+            # Empty tooltips must not match, a blank name would select the last code
+            tooltip = item.child(i).toolTip(0)
             if item.child(i).text(1)[0:3] == "cid" and \
-                    (item.child(i).text(0) == text_ or item.child(i).toolTip(0) == text_):
+                    (item.child(i).text(0) == text_ or (tooltip != "" and tooltip == text_)):
                 self.ui.treeWidget.setCurrentItem(item.child(i))
             self.recursive_set_current_item(item.child(i), text_)
 
@@ -4406,10 +4419,7 @@ class DialogCodePdf(QtWidgets.QWidget):
                 self._delete_annotation(note)
             return
         if action in recent_actions:
-            cid = action.data()
-            self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(),
-                                            next(c['name'] for c in self.codes if c['cid'] == cid))
-            self.mark()
+            self._mark_with_code_id(action.data())
             return
         if action == action_mark_new:
             self.mark_with_new_code()
@@ -4703,6 +4713,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         """ Reload codes and categories from the database. """
 
         self.codes, self.categories = self.app.get_codes_categories()
+        # Keep recent codes in step with the reloaded codes: current names, deleted codes dropped
+        self.recent_codes = [c for r in self.recent_codes for c in self.codes if c['cid'] == r['cid']]
 
     def get_recent_codes(self):
         """ Recently used codes, saved as space-separated ids in the project table. Requires self.codes already loaded.

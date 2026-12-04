@@ -772,7 +772,7 @@ class CodeTreeController(QtCore.QObject):
 
     # add
 
-    def add_code(self, catid:int|None=None, code_name:str="", supercid:int|None=None) -> bool:
+    def add_code(self, catid:int|None=None, code_name:str="", supercid:int|None=None) -> int|None:
         """
         Use add_item dialog to get new code text. Add_code_name dialog checks for
         duplicate code name. A random color is selected for the code, or a color has been pre-set by the user.
@@ -782,7 +782,7 @@ class CodeTreeController(QtCore.QObject):
             code_name : String : Used for 'in vivo' coding where name is preset by in vivo text selection.
             supercid : None, or Integer to add the code as a sub-code of another code.
         Returns:
-            True  - new code added, False - code exists or could not be added
+            Integer cid of the new code, or None if cancelled, blank, or the code exists
         """
 
         # Mutual exclusivity: a sub-code never belongs to a category as well.
@@ -793,7 +793,10 @@ class CodeTreeController(QtCore.QObject):
             ui.exec()
             code_name = ui.get_new_name()
             if code_name is None:
-                return False
+                return None
+        # Never create a nameless code, e.g. in vivo on a whitespace-only selection
+        if code_name.strip() == "":
+            return None
         code_color = colors[randint(0, len(colors) - 1)]
         default_color = getattr(self.host, 'default_new_code_color', None)
         if default_color:
@@ -816,9 +819,9 @@ class CodeTreeController(QtCore.QObject):
             # Can occur with in vivo coding
             self.app.conn.rollback()
             logger.debug("in vivo coding. Code already exists")
-            return False
+            return None
         self.codes_changed.emit(["code_name"])
-        return True
+        return cid
 
     def add_category(self, supercatid:int|None=None):
         """

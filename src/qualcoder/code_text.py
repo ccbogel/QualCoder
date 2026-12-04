@@ -1789,6 +1789,8 @@ class DialogCodeText(QtWidgets.QWidget):
         Also called on other coding dialogs in the dialog_list. """
 
         self.codes, self.categories = self.app.get_codes_categories()
+        # Keep recent codes in step with the reloaded codes: current names, deleted codes dropped
+        self.recent_codes = [c for r in self.recent_codes for c in self.codes if c['cid'] == r['cid']]
 
     # Right Hand Side splitter details for code rule, project memo # And Journal <- L
     def show_code_rule(self):
@@ -2132,13 +2134,13 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         menu = QtWidgets.QMenu()
         for i, item in enumerate(self.recent_codes):
-            menu.addAction(item['name'] + f' &{i + 1}')
+            # Mnemonics 1 to 9 only, the code is identified by its id, not by the label
+            action_recent = menu.addAction(item['name'] + (f' &{i + 1}' if i < 9 else ''))
+            action_recent.setData(item['cid'])
         action = menu.exec(self.ui.plainTextEdit.mapToGlobal(position))
         if action is None:
             return
-        # Remaining actions will be the submenu codes
-        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), action.text()[:-3])
-        self.mark()
+        self._mark_with_code_id(action.data())
 
     def text_edit_menu(self, position):
         """ Context menu for textEdit.
@@ -2186,7 +2188,8 @@ class DialogCodeText(QtWidgets.QWidget):
             if len(self.recent_codes) > 0:
                 submenu = menu.addMenu(_("Mark with recent code (R)"))
                 for item in self.recent_codes:
-                    submenu.addAction(item['name'])
+                    action_recent = submenu.addAction(item['name'])
+                    action_recent.setData(item['cid'])
             action_new_code = menu.addAction(_("Mark with new code (N)"))
             action_new_invivo_code = menu.addAction(_("in vivo code (V)"))
         if action_unmark:
@@ -2318,9 +2321,9 @@ class DialogCodeText(QtWidgets.QWidget):
 
             DialogAiEditPrompts(self.app, 'text_analysis').exec()
             return
-        # Remaining actions will be the submenu codes
-        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), action.text())
-        self.mark()
+        # Remaining actions: recent codes carry their code id, any other action marks nothing
+        if isinstance(action.data(), int):
+            self._mark_with_code_id(action.data())
 
     def mark_with_new_code(self, in_vivo: bool = False):
         """ Create new code. If text selected, mark selected text.
@@ -2333,14 +2336,13 @@ class DialogCodeText(QtWidgets.QWidget):
         catid = None
         if tree_item is not None and tree_item.text(1)[0:3] == 'cat':
             catid = int(tree_item.text(1)[6:])
-        codes_copy = deepcopy(self.codes)
         if not in_vivo:
-            self.code_tree.add_code(catid)
+            new_cid = self.code_tree.add_code(catid)
         else:
-            self.code_tree.add_code(catid, code_name=self.ui.plainTextEdit.textCursor().selectedText())
+            new_cid = self.code_tree.add_code(catid, code_name=self.ui.plainTextEdit.textCursor().selectedText())
         new_code = None
         for c in self.codes:
-            if c not in codes_copy:
+            if c['cid'] == new_cid:
                 new_code = c
         if new_code is None and not in_vivo:
             # Not a new code and not an in vivo coding
@@ -2353,7 +2355,22 @@ class DialogCodeText(QtWidgets.QWidget):
                     new_code = c
         if new_code is None:  # in vivo add cancelled or selection not found as a code
             return
-        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), new_code['name'])
+        self._mark_with_code_id(new_code['cid'])
+
+    def _mark_with_code_id(self, cid):
+        """ Select the code with this id in the tree, then mark the selected text with it.
+        Never falls back to whatever code was already selected in the tree.
+        Args:
+            cid : Integer code id, or None
+        """
+
+        code_ = next((c for c in self.codes if c['cid'] == cid), None)
+        if code_ is None:
+            return
+        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), code_['name'])
+        current = self.ui.treeWidget.currentItem()
+        if current is None or current.text(1) != f"cid:{cid}":
+            return
         self.mark()
 
     def link_coded_segment(self, position):
@@ -2501,8 +2518,10 @@ class DialogCodeText(QtWidgets.QWidget):
 
         child_count = item.childCount()
         for i in range(child_count):
+            # Empty tooltips must not match, a blank name would select the last code
+            tooltip = item.child(i).toolTip(0)
             if item.child(i).text(1)[0:3] == "cid" and (item.child(i).text(0) == text_
-                                                        or item.child(i).toolTip(0) == text_):
+                                                        or (tooltip != "" and tooltip == text_)):
                 self.ui.treeWidget.setCurrentItem(item.child(i))
             self.recursive_set_current_item(item.child(i), text_)
 
@@ -3173,7 +3192,10 @@ class DialogCodeText(QtWidgets.QWidget):
         if key == QtCore.Qt.Key.Key_M:
             self.coded_text_memo(cursor_pos)
             return
-        if key == QtCore.Qt.Key.Key_N:  # and self.ui.plainTextEdit.textCursor().selectedText() != '':
+        # N and V not with Ctrl, Alt or Cmd: read-only text passes Ctrl+V and Ctrl+N up to here
+        if key == QtCore.Qt.Key.Key_N and not mods & (
+                QtCore.Qt.KeyboardModifier.ControlModifier | QtCore.Qt.KeyboardModifier.AltModifier |
+                QtCore.Qt.KeyboardModifier.MetaModifier):
             self.mark_with_new_code(False)
             return
         # Overlapping codes cycle
@@ -3192,7 +3214,9 @@ class DialogCodeText(QtWidgets.QWidget):
             self.unmark(cursor_pos)
             return
         # Create or assign in vivo code to selected text
-        if key == QtCore.Qt.Key.Key_V and selected_text != "":
+        if key == QtCore.Qt.Key.Key_V and selected_text != "" and not mods & (
+                QtCore.Qt.KeyboardModifier.ControlModifier | QtCore.Qt.KeyboardModifier.AltModifier |
+                QtCore.Qt.KeyboardModifier.MetaModifier):
             self.mark_with_new_code(in_vivo=True)
             return
         # Recent codes context menu
