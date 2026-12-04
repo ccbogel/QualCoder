@@ -63,7 +63,7 @@ if [[ "$CLEAR" == "y" || "$CLEAR" == "Y" ]]; then
   if [[ -z $mod ]]; then
     echo "Would you like to delete the .pkg.tar.zst?"
     read -r -p "(Y)es or (N)o:" check
-    if [[ "$CLEAR" == "y" || "$CLEAR" == "Y" ]]; then
+    if [[ "$check" == "y" || "$check" == "Y" ]]; then
       local mod=1
     fi
   fi
