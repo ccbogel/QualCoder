@@ -184,7 +184,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
 
-    # --- setup --- 
+    # --- setup ---
 
     def _setup_toolbar(self):
         """ Icons and connections of the top button bar. """

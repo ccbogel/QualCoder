@@ -292,8 +292,7 @@ def show_link_summary(app, title, summary):
     """ Message box with the rich text link summary. """
 
     message = Message(app, title, summary)
-    message.setTextFormat(QtCore.Qt.TextFormat.RichText)
-    message.setStyleSheet(message.styleSheet() + " QLabel { min-width: 440px; }")  # Fewer wrapped lines
+    message.setTextFormat(QtCore.Qt.TextFormat.RichText)  # The message box wraps it to fit the screen
     message.exec()
 
 
