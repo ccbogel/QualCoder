@@ -16,7 +16,7 @@ As of this data QualCoder has a "system package" generator script (PKGBUILD)+[bu
 To install the "Official package" we provide, run the following command:
 
 ```bash
-curl -LsSf https://github.com/ccbogel/QualCoder/tree/master/dev/qualcoder-arch.sh| bash
+curl -LsSf https://raw.githubusercontent.com/ccbogel/QualCoder/master/dev/qualcoder-arch/build-arch.sh| bash
 ```
 
 > Of course `curl` (or `wget`) is required
