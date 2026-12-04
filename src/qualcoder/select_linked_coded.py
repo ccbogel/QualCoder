@@ -364,7 +364,7 @@ class SelectLinkedCodedSegment():
             item = dict(zip(keys, row))
             item['name'] = f"≡ {str(item['from_detail'] or '')[:300]}\n▆ {item['from_codename']} ❒ {item['from_file']}\n→→→\n≡ {str(item['to_detail'] or '')[:300]}\n▆ {item['to_codename']}  ❒ {item['to_file']}\n⚑ {item['memo'] or ''}\n"
             linked_coded.append(item)
-            if prepped_item is not None and prepped_item['fromtype'] == item['fromtype'] and prepped_item['fromid'] == item['fromid'] and prepped_item['totype'] == item['totype'] and prepped_item['toid'] == item['toid']:
+            if prepped_item and prepped_item['fromtype'] == item['fromtype'] and prepped_item['fromid'] == item['fromid'] and prepped_item['totype'] == item['totype'] and prepped_item['toid'] == item['toid']:
                 linked_item = item
                 break
         
