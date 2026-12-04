@@ -57,7 +57,7 @@ from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
-from .select_linked_coded import SelectLinkedCodedSegment
+from .select_linked_coded import SelectLinkedCodedSegment, prepare_link_dialog
 
 
 # If VLC not installed, it will not crash
@@ -2999,18 +2999,17 @@ class DialogReportCodes(QtWidgets.QDialog):
             return
 
 
-        # Get existing reltypes, add to tooltip
+        # Existing relations for the drop-down list
         cur.execute("select distinct reltype from coded_links order by reltype")
         reltypes = [row[0] for row in cur.fetchall()]
-        tooltip = ", ".join(reltypes)
         dialog = QtWidgets.QDialog()
         ui_link = Ui_Dialog_link_coded()
         ui_link.setupUi(dialog)
-        ui_link.lineEdit_reltype.setToolTip(tooltip)
+        prepare_link_dialog(ui_link, reltypes)
         ui_link.checkBox.hide()
         if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
             return
-        reltype = ui_link.lineEdit_reltype.text()
+        reltype = ui_link.comboBox_reltype.currentText().strip()
         if reltype == "":
             Message(self.app, _("Relationship error"), _("Define the relationship using a word or phrase.")).exec()
             return
@@ -3026,6 +3025,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], coded_type,
                               code_here[coded_type], reltype,relstrength,memo,now_date, self.app.settings['codername']])
             self.app.conn.commit()
+            self._emit_project_table_changes(["coded_links"])
         except sqlite3.IntegrityError:
             Message(self.app, _("Link exists"), _("Link already exists.")).exec()
         self.app.link_coded['fromtype'] = None

@@ -675,22 +675,6 @@ odt report: report of the coded text and areas.</string>
        <string/>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_edit_links">
-      <property name="geometry">
-       <rect>
-        <x>620</x>
-        <y>0</y>
-        <width>28</width>
-        <height>28</height>
-       </rect>
-      </property>
-      <property name="toolTip">
-       <string>Edit linked coded segments.</string>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
-     </widget>
     </widget>
    </item>
    <item>

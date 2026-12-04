@@ -924,7 +924,7 @@ class DialogCodeInImage(QtWidgets.QDialog):
         self.setStyleSheet(font)
         abs_path = ""
         if "images:" in self.data['mediapath']:
-            abs_path = self.data['mediapath'].split(':')[1]
+            abs_path = self.data['mediapath'].split(':', 1)[1]  # Keeps a Windows drive letter
         else:
             abs_path = self.app.project_path + self.data['mediapath']
         self.setWindowTitle(abs_path)

@@ -46,6 +46,7 @@ from .color_selector import TextColor, colour_ranges, show_codes_of_colour_range
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_code_av import Ui_Dialog_code_av
 from .GUI.ui_link_coded import Ui_Dialog_link_coded
+from .select_linked_coded import prepare_link_dialog
 from .context_help import open_module_help
 from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ToolTipEventFilter, CodeResizeHandle, \
     init_persistent_tree_header, ExportDirectoryPathDialog
@@ -4202,18 +4203,17 @@ class DialogCodeAV(QtWidgets.QDialog):
                 Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
                 return
             cur = self.app.conn.cursor()
-            # Get existing reltypes, add to tooltip
+            # Existing relations for the drop-down list
             cur.execute("select distinct reltype from coded_links order by reltype")
             reltypes = [row[0] for row in cur.fetchall()]
-            tooltip = ", ".join(reltypes)
             dialog = QtWidgets.QDialog()
             ui_link = Ui_Dialog_link_coded()
             ui_link.setupUi(dialog)
-            ui_link.lineEdit_reltype.setToolTip(tooltip)
+            prepare_link_dialog(ui_link, reltypes)
             ui_link.checkBox.hide()
             if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
                 return
-            reltype = ui_link.lineEdit_reltype.text()
+            reltype = ui_link.comboBox_reltype.currentText().strip()
             if reltype == "":
                 Message(self.app, _("Relatoinship error"), _("Define the relationship using a word or phrase.")).exec()
                 return
@@ -4226,6 +4226,7 @@ class DialogCodeAV(QtWidgets.QDialog):
                 cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], text_item['ctid'],
                                   reltype,relstrength,memo,now_date, self.app.settings['codername']])
                 self.app.conn.commit()
+                self._emit_project_table_changes(["coded_links"])
             except sqlite3.IntegrityError:
                 Message(self.app, _("Link exists"), _("Link already exists.")).exec()
             self.app.link_coded['fromtype'] = None

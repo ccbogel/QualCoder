@@ -63,7 +63,7 @@ from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems  
-from .select_linked_coded import SelectLinkedCodedSegment
+from .select_linked_coded import SelectLinkedCodedSegment, prepare_link_dialog, save_segment_link
 from .speakers import DialogSpeakers, speaker_coder_name
 from .coder_names import DialogCoderNames
 
@@ -312,8 +312,6 @@ class DialogCodeText(QtWidgets.QWidget):
         self.ui.pushButton_default_new_code_color.pressed.connect(self.set_default_new_code_color)
         self.ui.label_exports.setPixmap(qta.icon('mdi6.export').pixmap(22, 22))
         self.ui.label_coder.setPixmap(qta.icon('mdi6.account').pixmap(26, 26))
-        self.ui.pushButton_edit_links.setIcon(qta.icon('mdi6.link-edit', options=[{'scale_factor': 1.3}]))
-        self.ui.pushButton_edit_links.pressed.connect(self.linked_coded_edit)
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
         self.ui.lineEdit_search.setEnabled(False)
         self.ui.checkBox_search_all_files.stateChanged.connect(self.search_for_text)
@@ -920,6 +918,11 @@ class DialogCodeText(QtWidgets.QWidget):
         action_change_code = menu.addAction(_("Change code"))
         action_copy = menu.addAction(_("Copy to clipboard"))
         action_copy_metadata = menu.addAction(_("Copy with metadata"))
+        menu.addSeparator()
+        if self.app.link_coded['fromtype'] is None:
+            action_link = menu.addAction(_("Start link. Coded item"))
+        else:
+            action_link = menu.addAction(_("End link. Coded item"))
 
         global_pos = source_widget.mapToGlobal(position)
         action = menu.exec(global_pos)
@@ -953,6 +956,9 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         if action == action_copy_metadata:
             self._margin_copy_text_ctid(code, True)
+            return
+        if action == action_link:
+            self._margin_link_ctid(code)
             return
 
     # Per-ctid action variants used ONLY by the margin code-actions menu.
@@ -1026,6 +1032,25 @@ class DialogCodeText(QtWidgets.QWidget):
         self.get_coded_text_update_eventfilter_tooltips()
         if changed:
             self._emit_project_table_changes(['code_text'])
+
+    def _margin_link_ctid(self, code):
+        """ Start a link on this exact coded segment, or end the pending link on it. """
+
+        link = self.app.link_coded
+        if link['fromtype'] is None:
+            link['fromtype'], link['fromid'] = "ctid", code['ctid']
+            return
+        fromtype, fromid = link['fromtype'], link['fromid']
+        if (fromtype, fromid) == ("ctid", code['ctid']):
+            link['fromtype'], link['fromid'] = None, None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+        save_segment_link(self.app, fromtype, fromid, "ctid", code['ctid'])
+        cur = self.app.conn.cursor()
+        cur.execute("select 1 from coded_links where fromtype=? and fromid=? and totype=? and toid=?",
+                    [fromtype, fromid, "ctid", code['ctid']])
+        if cur.fetchone() is not None:  # Saved or already linked; a cancelled dialog keeps the start
+            link['fromtype'], link['fromid'] = None, None
 
     def _margin_copy_text_ctid(self, code, metadata: bool = False):
         """ Copy the text of the coded segment clicked in the margin, optionally with metadata. """
@@ -2331,12 +2356,6 @@ class DialogCodeText(QtWidgets.QWidget):
         self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), new_code['name'])
         self.mark()
 
-    def linked_coded_edit(self):
-        """ Select and edit or delete a linked coded segment. """
-
-        SelectLinkedCodedSegment(self.app)
-
-
     def link_coded_segment(self, position):
         """ Set up from or finalise to for the coded segment. """
 
@@ -2384,18 +2403,17 @@ class DialogCodeText(QtWidgets.QWidget):
             self.app.link_coded['fromid'] = None
             return
 
-        # Get existing reltypes, add to tooltip
+        # Existing relations for the drop-down list
         cur.execute("select distinct reltype from coded_links order by reltype")
         reltypes = [row[0] for row in cur.fetchall()]
-        tooltip = ", ".join(reltypes)
         dialog = QtWidgets.QDialog()
         ui_link = Ui_Dialog_link_coded()
         ui_link.setupUi(dialog)
-        ui_link.lineEdit_reltype.setToolTip(tooltip)
+        prepare_link_dialog(ui_link, reltypes)
         ui_link.checkBox.hide()
         if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
             return
-        reltype = ui_link.lineEdit_reltype.text()
+        reltype = ui_link.comboBox_reltype.currentText().strip()
         if reltype == "":
             Message(self.app, _("Relatoinship error"), _("Define the relationship using a word or phrase.")).exec()
             return
@@ -2408,6 +2426,7 @@ class DialogCodeText(QtWidgets.QWidget):
             cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], text_item['ctid'],
                               reltype,relstrength,memo,now_date, self.app.settings['codername']])
             self.app.conn.commit()
+            self._emit_project_table_changes(["coded_links"])
         except sqlite3.IntegrityError as err:
             Message(self.app, _("Link error"), str(err)).exec()
         self.app.link_coded['fromtype'] = None

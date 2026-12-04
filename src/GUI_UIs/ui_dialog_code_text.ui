@@ -666,22 +666,6 @@ Formatted like below for name detection.
        <enum>Qt::Orientation::Horizontal</enum>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_edit_links">
-      <property name="geometry">
-       <rect>
-        <x>770</x>
-        <y>0</y>
-        <width>28</width>
-        <height>28</height>
-       </rect>
-      </property>
-      <property name="toolTip">
-       <string>Edit linked coded segments.</string>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
-     </widget>
     </widget>
    </item>
    <item>

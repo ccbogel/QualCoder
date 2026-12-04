@@ -54,7 +54,7 @@ from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
-from .select_linked_coded import SelectLinkedCodedSegment
+from .select_linked_coded import SelectLinkedCodedSegment, prepare_link_dialog
 
 path = Path(__file__).resolve().parent
 
@@ -134,8 +134,6 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.ui.pushButton_export.setIcon(qta.icon('mdi6.export', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_export.pressed.connect(self.export_html_file)
         self.ui.pushButton_export.setEnabled(False)
-        self.ui.pushButton_edit_links.setIcon(qta.icon('mdi6.link-edit', options=[{'scale_factor': 1.3}]))
-        self.ui.pushButton_edit_links.pressed.connect(self.linked_coded_edit)
         self.ui.listWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.listWidget.customContextMenuRequested.connect(self.file_menu)
         self.ui.listWidget.setStyleSheet(tree_font)
@@ -1856,7 +1854,7 @@ class DialogCodeImage(QtWidgets.QDialog):
             action_important = menu.addAction(_("Add important mark"))
             action_not_important = menu.addAction(_("Remove important mark"))
             if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
-                action_link_coded = men.addAction(_("Link from coded item"))
+                action_link_coded = menu.addAction(_("Link from coded item"))
             else:
                 action_link_coded = menu.addAction(_("Link this to another coded item"))
         action_highlight_gray = menu.addAction(_("Highlight this area - gray"))
@@ -1929,11 +1927,6 @@ class DialogCodeImage(QtWidgets.QDialog):
         items = self.find_coded_areas_for_pos(pos)
         self.fill_coded_area_label(items)
 
-    def linked_coded_edit(self):
-        """ Select and edit or delete a linked coded segment. """
-
-        SelectLinkedCodedSegment(self.app)
-
     def link_coded_segment(self, item):
         """ Set up from or finalise to for the coded segment. """
 
@@ -1960,18 +1953,17 @@ class DialogCodeImage(QtWidgets.QDialog):
             self.app.link_coded['fromid'] = None
             return
 
-        # Get existing reltypes, add to tooltip
+        # Existing relations for the drop-down list
         cur.execute("select distinct reltype from coded_links order by reltype")
         reltypes = [row[0] for row in cur.fetchall()]
-        tooltip = ", ".join(reltypes)
         dialog = QtWidgets.QDialog()
         ui_link = Ui_Dialog_link_coded()
         ui_link.setupUi(dialog)
-        ui_link.lineEdit_reltype.setToolTip(tooltip)
+        prepare_link_dialog(ui_link, reltypes)
         ui_link.checkBox.hide()
         if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
             return
-        reltype = ui_link.lineEdit_reltype.text()
+        reltype = ui_link.comboBox_reltype.currentText().strip()
         if reltype == "":
             Message(self.app, _("Relatoinship error"), _("Define the relationship using a word or phrase.")).exec()
             return
@@ -1984,6 +1976,7 @@ class DialogCodeImage(QtWidgets.QDialog):
             cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], item['imid'],
                                 reltype,relstrength,memo,now_date, self.app.settings['codername']])
             self.app.conn.commit()
+            self._emit_project_table_changes(["coded_links"])
         except sqlite3.IntegrityError:
             Message(self.app, _("Link exists"), _("Link already exists.")).exec()
         self.app.link_coded['fromtype'] = None
