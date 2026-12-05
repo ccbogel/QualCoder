@@ -41,6 +41,228 @@ from .select_items import DialogSelectItems
 logger = logging.getLogger(__name__)
 
 
+class CodeRelationsTableModel(QtCore.QAbstractTableModel):
+    """ Read-only model over the relation dictionaries.
+    Cells are built on demand, so large results do not create one widget item per cell. """
+
+    FILE_ID = 0
+    CODE_0 = 1
+    CODE_1 = 2
+    RELATION = 3
+    MINIMUM = 4
+    MAXIMUM = 5
+    OVERLAP_0 = 6
+    OVERLAP_1 = 7
+    UNION_0 = 8
+    UNION_1 = 9
+    DISTANCE = 10
+    TEXT_BEFORE = 11
+    TEXT_OVERLAP = 12
+    TEXT_AFTER = 13
+    OWNER = 14
+    CTID_0 = 15
+    CTID_1 = 16
+    MEMO_0 = 17
+    MEMO_1 = 18
+    _EMPTY_CELL = object()  # sort marker for cells the old table left without an item
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.relations = []
+        self.headers = []
+        self.sorted_relation_indexes = []
+        self.visible_relation_indexes = []
+        self.keep_relation = None
+
+    def set_relations(self, relations, headers):
+        """ Show a new list of relation dictionaries, unsorted and unfiltered. """
+
+        self.beginResetModel()
+        self.relations = relations
+        self.headers = headers
+        self.sorted_relation_indexes = list(range(len(relations)))
+        self.visible_relation_indexes = self.sorted_relation_indexes
+        self.keep_relation = None
+        self.endResetModel()
+
+    def rowCount(self, parent=QtCore.QModelIndex()):
+        if parent.isValid():
+            return 0
+        return len(self.visible_relation_indexes)
+
+    def columnCount(self, parent=QtCore.QModelIndex()):
+        if parent.isValid():
+            return 0
+        return len(self.headers)
+
+    def headerData(self, section, orientation, role=Qt.ItemDataRole.DisplayRole):
+        if orientation == Qt.Orientation.Horizontal and role == Qt.ItemDataRole.DisplayRole \
+                and 0 <= section < len(self.headers):
+            return self.headers[section]
+        return super().headerData(section, orientation, role)
+
+    def flags(self, index):
+        if not index.isValid():
+            return Qt.ItemFlag.NoItemFlags
+        return Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled
+
+    def data(self, index, role=Qt.ItemDataRole.DisplayRole):
+        if not index.isValid():
+            return None
+        relation = self.relations[self.visible_relation_indexes[index.row()]]
+        if role == Qt.ItemDataRole.DisplayRole:
+            return self._cell_value(relation, index.column())
+        if role == Qt.ItemDataRole.ToolTipRole:
+            return self._cell_tooltip(relation, index.column())
+        if role == Qt.ItemDataRole.UserRole and index.column() == self.FILE_ID:
+            return self.visible_relation_indexes[index.row()]
+        return None
+
+    def relation_index(self, row):
+        """ Index in the relations list for a visible row, or None. """
+
+        if 0 <= row < len(self.visible_relation_indexes):
+            return self.visible_relation_indexes[row]
+        return None
+
+    def cell_text(self, row, col):
+        """ Cell text of a visible row, empty when the cell has no value. """
+
+        relation_index = self.relation_index(row)
+        if relation_index is None:
+            return ""
+        return self.relation_cell_text(relation_index, col)
+
+    def relation_cell_text(self, relation_index, col):
+        """ Cell text for a relation, matching what the table shows. """
+
+        value = self._cell_value(self.relations[relation_index], col)
+        if value is None:
+            return ""
+        return str(value)
+
+    def set_row_filter(self, keep_relation):
+        """ Show only relations where keep_relation(relation_index) is True. None shows all. """
+
+        self.beginResetModel()
+        self.keep_relation = keep_relation
+        self._apply_row_filter()
+        self.endResetModel()
+
+    def sort(self, column, order=Qt.SortOrder.AscendingOrder):
+        """ Stable sort like QTableWidget: empty cells go last, None sorts below any value. """
+
+        if not 0 <= column < len(self.headers):
+            return
+        self.layoutAboutToBeChanged.emit()
+        old_rows = self.visible_relation_indexes
+        persistent_indexes = self.persistentIndexList()
+        with_value = []
+        empty = []
+        for relation_index in self.sorted_relation_indexes:
+            value = self._sort_value(self.relations[relation_index], column)
+            if value is self._EMPTY_CELL:
+                empty.append(relation_index)
+            elif value is None:
+                with_value.append(((0, 0), relation_index))
+            else:
+                with_value.append(((1, value), relation_index))
+        with_value.sort(key=lambda pair: pair[0], reverse=order == Qt.SortOrder.DescendingOrder)
+        self.sorted_relation_indexes = [relation_index for _key, relation_index in with_value] + empty
+        self._apply_row_filter()
+        new_row_of_relation = {relation_index: row for row, relation_index in
+                               enumerate(self.visible_relation_indexes)}
+        new_indexes = []
+        for index in persistent_indexes:
+            new_row = new_row_of_relation.get(old_rows[index.row()]) if index.row() < len(old_rows) else None
+            new_indexes.append(QtCore.QModelIndex() if new_row is None else self.index(new_row, index.column()))
+        self.changePersistentIndexList(persistent_indexes, new_indexes)
+        self.layoutChanged.emit()
+
+    def _apply_row_filter(self):
+        if self.keep_relation is None:
+            self.visible_relation_indexes = self.sorted_relation_indexes
+        else:
+            self.visible_relation_indexes = [i for i in self.sorted_relation_indexes if self.keep_relation(i)]
+
+    def _cell_value(self, relation, col):
+        """ Display value, int for number columns so they show as before. """
+
+        if col == self.FILE_ID:
+            return relation['fid']
+        if col == self.CODE_0:
+            return relation['c0_name']
+        if col == self.CODE_1:
+            return relation['c1_name']
+        if col == self.RELATION:
+            return str(relation['relation'])
+        if col == self.MINIMUM:
+            return relation['whichmin']
+        if col == self.MAXIMUM:
+            return relation['whichmax']
+        if col in (self.OVERLAP_0, self.OVERLAP_1):
+            if relation['overlapindex'] is None:
+                return None
+            return str(relation['overlapindex'][col - self.OVERLAP_0])
+        if col in (self.UNION_0, self.UNION_1):
+            if relation['unionindex'] is None:
+                return None
+            return str(relation['unionindex'][col - self.UNION_0])
+        if col == self.DISTANCE:
+            return relation['distance']
+        if col == self.TEXT_BEFORE:
+            return relation['text_before']
+        if col == self.TEXT_OVERLAP:
+            return relation['text_overlap']
+        if col == self.TEXT_AFTER:
+            return relation['text_after']
+        if col == self.OWNER:
+            return str(relation['owner'])
+        if col == self.CTID_0:
+            return relation['ctid0']
+        if col == self.CTID_1:
+            return relation['ctid1']
+        if col == self.MEMO_0:
+            return relation['coded_memo0']
+        if col == self.MEMO_1:
+            return relation['coded_memo1']
+        return None
+
+    def _cell_tooltip(self, relation, col):
+        if col == self.FILE_ID:
+            return relation['file_name']
+        if col == self.CODE_0:
+            return f"cid:{relation['cid0']}\n{relation['c0_pos0']} - {relation['c0_pos1']}"
+        if col == self.CODE_1:
+            return f"cid:{relation['cid1']}\n{relation['c1_pos0']} - {relation['c1_pos1']}"
+        if col == self.RELATION:
+            return {"O": _("Overlap"), "E": _("Exact"), "I": _("Inclusion")}.get(relation['relation'],
+                                                                                  _("Proximity"))
+        if col in (self.MINIMUM, self.MAXIMUM):
+            code_id = relation['whichmin'] if col == self.MINIMUM else relation['whichmax']
+            if code_id is None:
+                return None
+            return relation['c1_name'] if code_id == relation['cid1'] else relation['c0_name']
+        if col == self.CTID_0:
+            return relation['ctid0_text']
+        if col == self.CTID_1:
+            return relation['ctid1_text']
+        return None
+
+    def _sort_value(self, relation, col):
+        """ Overlap and union positions sort as numbers, other columns by their display value. """
+
+        if col in (self.OVERLAP_0, self.OVERLAP_1):
+            if relation['overlapindex'] is None:
+                return self._EMPTY_CELL
+            return relation['overlapindex'][col - self.OVERLAP_0]
+        if col in (self.UNION_0, self.UNION_1):
+            if relation['unionindex'] is None:
+                return self._EMPTY_CELL
+            return relation['unionindex'][col - self.UNION_0]
+        return self._cell_value(relation, col)
+
+
 class DialogReportRelations(QtWidgets.QDialog):
     """ Show code relations/crossovers for one coder.
     This is for text only. """
@@ -51,6 +273,7 @@ class DialogReportRelations(QtWidgets.QDialog):
         self.parent_textEdit = parent_textedit
         self.result_relations = []
         self.result_summary = []
+        self._source_text_cache = (None, None)  # (fid, fulltext) of the last file read
         self.attributes = []
         self.dataframe = None
         self.coder_names = []
@@ -88,6 +311,8 @@ class DialogReportRelations(QtWidgets.QDialog):
         self.ui.pushButton_search_next.clicked.connect(self.search_text)
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.pressed.connect(self.get_files_from_attributes)
+        self.relations_model = CodeRelationsTableModel(self)
+        self.ui.tableWidget.setModel(self.relations_model)
         self.ui.tableWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget.customContextMenuRequested.connect(self.table_menu)
         self.ui.tableWidget.setTabKeyNavigation(False)
@@ -194,12 +419,20 @@ class DialogReportRelations(QtWidgets.QDialog):
                 qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
             self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
             self.attributes = []
+            # Without attributes the analysis goes back to all coded text files
+            self.files = self._get_coded_text_files()
+            self.all_files_selected = True
+            self.ui.pushButton_select_files.setToolTip(_("All files selected"))
             return
         if not ui.result_file_ids:
             Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
+            # The file selection did not change, keep showing the previous attributes
+            self.attributes = temp_attributes
             self.ui.pushButton_file_attributes.setIcon(
                 qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
             self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+            if self.attributes:
+                self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
             return
 
         # Limit to text files
@@ -207,14 +440,14 @@ class DialogReportRelations(QtWidgets.QDialog):
         self.files = []
         self.all_files_selected = False
         msg = ui.tooltip_msg
-        for i, file_ in enumerate(text_files):
+        for file_ in text_files:
             if file_['id'] in ui.result_file_ids:
                 file_['fid'] = file_['id']  # Need fid key for calucte_code_relations
                 self.files.append(file_)
-                if i < 20:
+                if len(self.files) <= 20:
                     msg += f"\n{file_['name']}"
-        if len(ui.result_file_ids) > 20:
-            msg += f"\nand more. Total files: {len(ui.result_file_ids)}"
+        if len(self.files) > 20:
+            msg += "\n" + _("and more. Total files:") + f" {len(self.files)}"
         Message(self.app, _("Files selected by attributes"), msg).exec()
 
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
@@ -277,11 +510,13 @@ class DialogReportRelations(QtWidgets.QDialog):
         self.ui.label_codes.setText(_("Codes: ") + codes_str)
         self.ui.label_codes.setToolTip(_("Codes: ") + codes_str)
         self.result_relations = []
+        self._source_text_cache = (None, None)
         if self.ui.radioButton_this.isChecked():
             self.calculate_relations_for_coder_and_selected_codes(self.app.settings['codername'], code_ids)
         else:
             for coder_name in self.coder_names:
                 self.calculate_relations_for_coder_and_selected_codes(coder_name, code_ids)
+        self._source_text_cache = (None, None)
         self.fill_table()
         self.summary_statistics()
 
@@ -378,8 +613,8 @@ class DialogReportRelations(QtWidgets.QDialog):
 
         whichmin is the code with the lowest pos0, or None if equal
         whichmax is the code with the highest pos1 or None if equal
-        operlapindex is the combined lowest to the highest positions. Only used for E, O, P
-        unionindex is the lowest and highest positions of the union of overlap. Only used for E, O
+        overlapindex is the part shared by both codings. Used for E, I, O
+        unionindex goes from the lowest pos0 to the highest pos1. Used for E, I, O
 
         Called by:
             calculate_relations_for_coder_and_selected_codes
@@ -396,11 +631,10 @@ class DialogReportRelations(QtWidgets.QDialog):
         cid = 1
         pos0 = 2
         pos1 = 3
+        fid = c0[0]
         result = {"cid0": c0[cid], "cid1": c1[cid], "relation": "", "whichmin": None, "min": 0,
                   "whichmax": None, "max": 0, "overlapindex": None, "unionindex": None, "distance": None,
                   "text_before": "", "text_overlap": "", "text_after": ""}
-
-        cur = self.app.conn.cursor()
 
         # Which min
         if c0[pos0] < c1[pos0]:
@@ -423,13 +657,9 @@ class DialogReportRelations(QtWidgets.QDialog):
             result['relation'] = "E"
             result['overlapindex'] = [c0[pos0], c0[pos1]]
             result['unionindex'] = [c0[pos0], c0[pos1]]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c0[pos0] + 1, c0[pos1] - c0[pos0], c0[0]])
-            txt = cur.fetchone()
+            txt = self._source_text(fid, c0[pos0], c0[pos1])
             if txt is not None:
-                result['text_overlap'] = txt[0]
-                result['text_before'] = ""
-                result['text_after'] = ""
+                result['text_overlap'] = txt
                 result['distance'] = 0
             return result
 
@@ -438,119 +668,66 @@ class DialogReportRelations(QtWidgets.QDialog):
         if c0[pos1] <= c1[pos0]:
             result['relation'] = "P"
             result['distance'] = c1[pos0] - c0[pos1]
-            result['text_overlap'] = ""
-            result['text_before'] = ""
-            result['text_after'] = ""
             return result
         if c0[pos0] >= c1[pos1]:  # >= as above
             result['relation'] = "P"
             result['distance'] = c0[pos0] - c1[pos1]
-            result['text_overlap'] = ""
-            result['text_before'] = ""
-            result['text_after'] = ""
             return result
 
-        # Check for Inclusion
-        # Exact has been resolved above
-        # c0 inside c1
+        # Check for Inclusion, inner coding first. Exact has been resolved above
         if c0[pos0] >= c1[pos0] and c0[pos1] <= c1[pos1]:
+            inner, outer = c0, c1
+        elif c1[pos0] >= c0[pos0] and c1[pos1] <= c0[pos1]:
+            inner, outer = c1, c0
+        else:
+            inner = outer = None
+        if inner is not None:
             result['relation'] = "I"
-            result['overlapindex'] = [c0[pos0], c0[pos1]]
-            result['unionindex'] = [c0[pos0], c0[pos1]]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c0[pos0] + 1, c0[pos1] - c0[pos0], c0[0]])
-            txt = cur.fetchone()
-            if txt is not None:
-                result['text_overlap'] = txt[0]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c1[pos0] + 1, c0[pos0] - c1[pos0], c0[0]])
-            txt_before = cur.fetchone()
-            if txt_before is not None:
-                result['text_before'] = txt_before[0]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c0[pos1] + 1, c1[pos1] - c0[pos1], c0[0]])
-            txt_after = cur.fetchone()
-            if txt_after is not None:
-                result['text_after'] = txt_after[0]
-            result['distance'] = 0
+            result['overlapindex'] = [inner[pos0], inner[pos1]]
+            result['unionindex'] = [outer[pos0], outer[pos1]]
+            self._add_relation_texts(result, fid, outer[pos0], inner[pos0], inner[pos1], outer[pos1])
             return result
 
-        # c1 inside c0
-        if c1[pos0] >= c0[pos0] and c1[pos1] <= c0[pos1]:
-            result['relation'] = "I"
-            result['overlapindex'] = [c1[pos0], c1[pos1]]
-            result['unionindex'] = [c1[pos0], c1[pos1]]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c1[pos0] + 1, c1[pos1] - c1[pos0], c0[0]])
-            txt = cur.fetchone()
-            if txt is not None:
-                result['text_overlap'] = txt[0]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c0[pos0] + 1, c1[pos0] - c0[pos0], c0[0]])
-            txt_before = cur.fetchone()
-            if txt_before is not None:
-                result['text_before'] = txt_before[0]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c1[pos1] + 1, c0[pos1] - c1[pos1], c0[0]])
-            txt_after = cur.fetchone()
-            if txt_after is not None:
-                result['text_after'] = txt_after[0]
-            result['distance'] = 0
-            return result
-
-        # Check for Overlap. Should be all that is remaining
-        # c0 overlaps on the right side, left side is not overlapping
+        # Check for Overlap. Should be all that is remaining, left coding first
         if c0[pos0] < c1[pos0] and c0[pos1] < c1[pos1]:
-            result['relation'] = "O"
-            # Reorder lowest to highest
-            result['overlapindex'] = sorted([c0[pos0], c1[pos1]])
-            result['unionindex'] = sorted([c0[pos1], c1[pos0]])
-            overlap_length = result['unionindex'][1] - result['unionindex'][0]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c1[pos0] + 1, overlap_length, c0[0]])
-            txt = cur.fetchone()
-            if txt is not None:
-                result['text_overlap'] = txt[0]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c0[pos0] + 1, c1[pos0] - c0[pos0], c0[0]])
-            txt_before = cur.fetchone()
-            if txt_before is not None:
-                result['text_before'] = txt_before[0]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c0[pos1] + 1, c1[pos1] - c0[pos1], c0[0]])
-            txt_after = cur.fetchone()
-            if txt_after is not None:
-                result['text_after'] = txt_after[0]
-            result['distance'] = 0
-            return result
+            left, right = c0, c1
+        elif c1[pos0] < c0[pos0] and c1[pos1] < c0[pos1]:
+            left, right = c1, c0
+        else:
+            return result  # incomplete result, backup option
+        result['relation'] = "O"
+        result['overlapindex'] = [right[pos0], left[pos1]]
+        result['unionindex'] = [left[pos0], right[pos1]]
+        self._add_relation_texts(result, fid, left[pos0], right[pos0], left[pos1], right[pos1])
+        return result
 
-        # c1 overlaps on the right side, left side is not overlapping
-        if c1[pos0] < c0[pos0] and c1[pos1] < c0[pos1]:
-            result['relation'] = "O"
-            result['overlapindex'] = sorted([c1[pos0], c0[pos1]])
-            result['unionindex'] = sorted([c1[pos1], c0[pos0]])
-            overlap_length = result['unionindex'][1] - result['unionindex'][0]
-            '''print("TODO c1 overlaps on the right, the left side is not overlapping")
-            print("C0", c0)
-            print("C1", c1)'''
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c0[pos0] + 1, overlap_length, c0[0]])
-            txt = cur.fetchone()
-            if txt is not None:
-                result['text_overlap'] = txt[0]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c1[pos0] + 1, c0[pos0] - c1[pos0], c0[0]])
-            txt_before = cur.fetchone()
-            if txt_before is not None:
-                result['text_before'] = txt_before[0]
-            cur.execute("select substr(fulltext,?,?) from source where source.id=?",
-                        [c1[pos1] + 1, c0[pos1] - c1[pos1], c0[0]])
-            txt_after = cur.fetchone()
-            if txt_after is not None:
-                result['text_after'] = txt_after[0]
-            result['distance'] = 0
-            return result
-        return result  # incomplete result, backup option
+    def _add_relation_texts(self, result, fid, start, overlap_start, overlap_end, end):
+        """ Set text before, overlap and after for an Inclusion or Overlap, and distance 0. """
+
+        txt = self._source_text(fid, overlap_start, overlap_end)
+        if txt is not None:
+            result['text_overlap'] = txt
+        txt_before = self._source_text(fid, start, overlap_start)
+        if txt_before is not None:
+            result['text_before'] = txt_before
+        txt_after = self._source_text(fid, overlap_end, end)
+        if txt_after is not None:
+            result['text_after'] = txt_after
+        result['distance'] = 0
+
+    def _source_text(self, fid, pos0, pos1):
+        """ Text between two positions of a text file, None if the file is not found.
+        Keeps the last file text, as relations are calculated one file at a time. """
+
+        if self._source_text_cache[0] != fid:
+            cur = self.app.conn.cursor()
+            cur.execute("select fulltext from source where id=?", [fid])
+            res = cur.fetchone()
+            self._source_text_cache = (fid, None if res is None else res[0] or "")
+        fulltext = self._source_text_cache[1]
+        if fulltext is None:
+            return None
+        return fulltext[pos0:pos1]
 
     def tree_menu(self, position):
         """ Context menu for treewidget code/category items.
@@ -576,44 +753,26 @@ class DialogReportRelations(QtWidgets.QDialog):
         search_text = self.ui.lineEdit_search_results.text()
         if search_text == "":
             return
-        row_count = self.ui.tableWidget.rowCount()
-        col_count = self.ui.tableWidget.columnCount()
+        row_count = self.relations_model.rowCount()
+        col_count = self.relations_model.columnCount()
         if row_count == 0:
             return
-        current_row = 0
-        current_col = 0
-        try:
-            current_row = self.ui.tableWidget.currentRow()
-            current_col = self.ui.tableWidget.currentColumn()
-        except AttributeError:
-            # No table for table menu
-            return
-        cell_counter_pos = current_row * col_count + current_col
-        found_row = -1
-        found_col = -1
-        for row in range(0, row_count):
-            for col in range(0, col_count):
-                try:
-                    cell = self.ui.tableWidget.item(row, col).text()
-                    if cell_counter_pos < row * col_count + col and found_row == -1 and search_text in cell:
-                        found_row = row
-                        found_col = col
-                        break
-                except AttributeError:
-                    pass
-                if found_row != -1:
-                    break
-        if found_row == -1:
-            return
-        self.ui.tableWidget.setCurrentCell(found_row, found_col)
+        current = self.ui.tableWidget.currentIndex()
+        # Start after the current cell, row by row, and stop at the first match
+        start = max(current.row() * col_count + current.column() + 1, 0)
+        for cell_pos in range(start, row_count * col_count):
+            row, col = divmod(cell_pos, col_count)
+            if search_text in self.relations_model.cell_text(row, col):
+                self.ui.tableWidget.setCurrentIndex(self.relations_model.index(row, col))
+                return
 
     def table_menu(self, position):
         """ Context menu to show row text in original context, row ordering. """
 
         menu = QtWidgets.QMenu()
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
-        row = self.ui.tableWidget.currentRow()
-        col = self.ui.tableWidget.currentColumn()
+        row = self.ui.tableWidget.currentIndex().row()
+        col = self.ui.tableWidget.currentIndex().column()
         if row < 0 or col < 0:
             # No table for table menu
             return
@@ -629,27 +788,23 @@ class DialogReportRelations(QtWidgets.QDialog):
         if action == action_show_context:
             self.show_context()
         if action == action_sort_ascending:
-            self.ui.tableWidget.sortItems(col, QtCore.Qt.SortOrder.AscendingOrder)
+            self.relations_model.sort(col, QtCore.Qt.SortOrder.AscendingOrder)
         if action == action_sort_descending:
-            self.ui.tableWidget.sortItems(col, QtCore.Qt.SortOrder.DescendingOrder)
+            self.relations_model.sort(col, QtCore.Qt.SortOrder.DescendingOrder)
         if action == action_clear_filter:
-            for r in range(0, self.ui.tableWidget.rowCount()):
-                self.ui.tableWidget.setRowHidden(r, False)
+            self.relations_model.set_row_filter(None)
         if action == action_filter_equals:
-            for r in range(0, self.ui.tableWidget.rowCount()):
-                self.ui.tableWidget.setRowHidden(r, self._table_cell_text(r, col) != cell_value)
+            self.relations_model.set_row_filter(
+                lambda relation_index: self.relations_model.relation_cell_text(relation_index, col) == cell_value)
         if action == action_filter_greater:
             self._filter_table_rows_by_comparison(col, cell_value, keep_greater=True)
         if action == action_filter_lower:
             self._filter_table_rows_by_comparison(col, cell_value, keep_greater=False)
 
     def _table_cell_text(self, row, col):
-        """ Text of a results table cell, empty when the cell has no item. """
+        """ Text of a results table cell, empty when the cell has no value. """
 
-        item = self.ui.tableWidget.item(row, col)
-        if item is None:
-            return ""
-        return item.text()
+        return self.relations_model.cell_text(row, col)
 
     def _filter_table_rows_by_comparison(self, col, cell_value, keep_greater):
         """ Hide rows below (keep_greater) or above the cell value.
@@ -661,28 +816,28 @@ class DialogReportRelations(QtWidgets.QDialog):
                 cell_value = int(cell_value)
             except ValueError:
                 return
-        for r in range(0, self.ui.tableWidget.rowCount()):
-            value = self._table_cell_text(r, col)
+
+        def keep_relation(relation_index):
+            value = self.relations_model.relation_cell_text(relation_index, col)
             if numeric:
                 try:
                     value = int(value)
                 except ValueError:
-                    self.ui.tableWidget.setRowHidden(r, True)
-                    continue
+                    return False
             if keep_greater:
-                self.ui.tableWidget.setRowHidden(r, value < cell_value)
-            else:
-                self.ui.tableWidget.setRowHidden(r, value > cell_value)
+                return value >= cell_value
+            return value <= cell_value
+
+        self.relations_model.set_row_filter(keep_relation)
 
     def show_context(self):
         """ Show context of coding in dialog. Called by table_menu. """
 
-        row = self.ui.tableWidget.currentRow()
-        row_item = self.ui.tableWidget.item(row, 0)
-        if row_item is None:
+        relation_index = self.relations_model.relation_index(self.ui.tableWidget.currentIndex().row())
+        if relation_index is None:
             return
-        # Sorting moves table rows, the item keeps its result_relations index
-        d = self.result_relations[row_item.data(QtCore.Qt.ItemDataRole.UserRole)]
+        # Sorting moves table rows, the model keeps the result_relations index
+        d = self.result_relations[relation_index]
         codename0 = ""
         codename1 = ""
         color0 = ""
@@ -713,127 +868,11 @@ class DialogReportRelations(QtWidgets.QDialog):
         id1, id2, overlapindex, unionindex, distance, whichmin, whichmax, fid
         relation is: inclusion, overlap, exact, proximity. """
 
-        fid = 0
-        code0 = 1
-        code1 = 2
-        relation_type = 3
-        min_ = 4
-        max_ = 5
-        overlap0 = 6
-        overlap1 = 7
-        union0 = 8
-        union1 = 9
-        distance = 10
-        text_before = 11
-        text_overlap = 12
-        text_after = 13
-        owner = 14
-        ctid0 = 15
-        ctid1 = 16
-        memo0 = 17
-        memo1 = 18
         col_names = ["FID", _("Code") + " 0", _("Code") + " 1", "Rel", "Min", "Max", _("Overlap") + " 0",
                      _("Overlap") + " 1", _("Union") + " 0", _("Union") + " 1",
                      _("Distance"), _("Text before"), _("Overlap"), _("Text after"), _("Owner"), "ctid0", "ctid1",
                      _("Memo") + "0", _("Memo") + "1"]
-        self.ui.tableWidget.setColumnCount(len(col_names))
-        self.ui.tableWidget.setHorizontalHeaderLabels(col_names)
-        rows = self.ui.tableWidget.rowCount()
-        for r in range(0, rows):
-            self.ui.tableWidget.removeRow(0)
-        for r, i in enumerate(self.result_relations):
-            self.ui.tableWidget.insertRow(r)
-            item = QtWidgets.QTableWidgetItem()
-            item.setData(QtCore.Qt.ItemDataRole.DisplayRole, i['fid'])
-            item.setData(QtCore.Qt.ItemDataRole.UserRole, r)  # result_relations index
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            item.setToolTip(i['file_name'])
-            self.ui.tableWidget.setItem(r, fid, item)
-            item = QtWidgets.QTableWidgetItem()
-            item.setData(QtCore.Qt.ItemDataRole.DisplayRole, i['c0_name'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            item.setToolTip(f"cid:{i['cid0']}\n{i['c0_pos0']} - {i['c0_pos1']}")
-            self.ui.tableWidget.setItem(r, code0, item)
-            item = QtWidgets.QTableWidgetItem()
-            item.setData(QtCore.Qt.ItemDataRole.DisplayRole,i['c1_name'])  # i['cid1'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            item.setToolTip(f"cid:{i['cid1']}\n{i['c1_pos0']} - {i['c1_pos1']}")
-            self.ui.tableWidget.setItem(r, code1, item)
-            item = QtWidgets.QTableWidgetItem(str(i['relation']))
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            ttip = _("Proximity")
-            if i['relation'] == "O":
-                ttip = _("Overlap")
-            if i['relation'] == "E":
-                ttip = _("Exact")
-            if i['relation'] == "I":
-                ttip = _("Inclusion")
-            item.setToolTip(ttip)
-            self.ui.tableWidget.setItem(r, relation_type, item)
-            item = QtWidgets.QTableWidgetItem()
-            item.setData(QtCore.Qt.ItemDataRole.DisplayRole, i['whichmin'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            if i['whichmin'] is not None:
-                ttip = i['c0_name']
-                if i['whichmin'] == i['cid1']:
-                    ttip = i['c1_name']
-                item.setToolTip(ttip)
-            self.ui.tableWidget.setItem(r, min_, item)
-            item = QtWidgets.QTableWidgetItem()
-            item.setData(QtCore.Qt.ItemDataRole.DisplayRole, i['whichmax'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            if i['whichmax'] is not None:
-                ttip = i['c0_name']
-                if i['whichmax'] == i['cid1']:
-                    ttip = i['c1_name']
-                item.setToolTip(ttip)
-            self.ui.tableWidget.setItem(r, max_, item)
-            if i['overlapindex'] is not None:
-                item = QtWidgets.QTableWidgetItem(str(i['overlapindex'][0]))
-                item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-                self.ui.tableWidget.setItem(r, overlap0, item)
-                item = QtWidgets.QTableWidgetItem(str(i['overlapindex'][1]))
-                item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-                self.ui.tableWidget.setItem(r, overlap1, item)
-            if i['unionindex'] is not None:
-                item = QtWidgets.QTableWidgetItem(str(i['unionindex'][0]))
-                item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-                self.ui.tableWidget.setItem(r, union0, item)
-                item = QtWidgets.QTableWidgetItem(str(i['unionindex'][1]))
-                item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-                self.ui.tableWidget.setItem(r, union1, item)
-            item = QtWidgets.QTableWidgetItem()
-            item.setData(QtCore.Qt.ItemDataRole.DisplayRole, i['distance'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            self.ui.tableWidget.setItem(r, distance, item)
-            item = QtWidgets.QTableWidgetItem(i['text_before'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            self.ui.tableWidget.setItem(r, text_before, item)
-            item = QtWidgets.QTableWidgetItem(i['text_overlap'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            self.ui.tableWidget.setItem(r, text_overlap, item)
-            item = QtWidgets.QTableWidgetItem(i['text_after'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            self.ui.tableWidget.setItem(r, text_after, item)
-            item = QtWidgets.QTableWidgetItem(str(i['owner']))
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            self.ui.tableWidget.setItem(r, owner, item)
-            item = QtWidgets.QTableWidgetItem()
-            item.setData(QtCore.Qt.ItemDataRole.DisplayRole, i['ctid0'])
-            item.setToolTip(i['ctid0_text'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            self.ui.tableWidget.setItem(r, ctid0, item)
-            item = QtWidgets.QTableWidgetItem()
-            item.setData(QtCore.Qt.ItemDataRole.DisplayRole, i['ctid1'])
-            item.setToolTip(i['ctid1_text'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            self.ui.tableWidget.setItem(r, ctid1, item)
-            item = QtWidgets.QTableWidgetItem(i['coded_memo0'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            self.ui.tableWidget.setItem(r, memo0, item)
-            item = QtWidgets.QTableWidgetItem(i['coded_memo1'])
-            item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-            self.ui.tableWidget.setItem(r, memo1, item)
+        self.relations_model.set_relations(self.result_relations, col_names)
         self.ui.tableWidget.resizeColumnsToContents()
 
     def export_exact_excel_file(self):
@@ -846,27 +885,16 @@ class DialogReportRelations(QtWidgets.QDialog):
               "order by source.name, code_name.name"
         cur.execute(sql)
         res = cur.fetchall()
-        coded_text0 = []
         keys = 'fid', 'filename', 'cid', 'codename', 'text', 'pos0', 'pos1', 'owner'
+        # Group codings by file and position in one pass, in order of first appearance
+        codings_by_position = {}
         for row in res:
-            coded_text0.append(dict(zip(keys, row)))
-
-        coded_text1 = deepcopy(coded_text0)
+            coding = dict(zip(keys, row))
+            codings_by_position.setdefault((coding['fid'], coding['pos0'], coding['pos1']), []).append(coding)
         result = []
-        for i in coded_text0:
-            tmp_result = []
-            for j in coded_text1:
-                if i != j and i['fid'] == j['fid'] and i['pos0'] == j['pos0'] and i['pos1'] == j['pos1']:
-                    tmp_result.append(j)
-            if tmp_result:
-                result.append(i)
-                # Remove matches from coded_text1 to avoid result duplications
-                coded_text1.remove(i)
-                for t in tmp_result:
-                    result.append(t)
-                    # Remove matches from coded_text1 to avoid result duplications
-                    coded_text1.remove(t)
-            if tmp_result:
+        for codings in codings_by_position.values():
+            if len(codings) > 1:
+                result.extend(codings)
                 result.append({'fid': "", 'filename': "", 'cid': "", 'codename': "", 'text': "", 'pos0': "", 'pos1': "", 'owner': ""})
         if not result:
             msg = _("No exact matches found.")
@@ -921,71 +949,30 @@ class DialogReportRelations(QtWidgets.QDialog):
                      _("Overlap") + " 0", _("Overlap") + " 1", _("Union") + " 0",
                      _("Union") + " 1", _("Distance"), _("Text before"), _("Text overlap"), _("Text after"), _("Owner"),
                      "ctid0", "ctid1", "text0", "text1", _("Memo") + "0", _("Memo") + "1"]
-        wb = openpyxl.Workbook()
-        ws = wb.active
-        ws.title = "Code Relations"
-        wb.create_sheet("Statistics")
-        ws2 = wb["Statistics"]
-        row = 1
-        for col, header in enumerate(col_names):
-            ws.cell(column=col + 1, row=row, value=header)
-        for row, data in enumerate(self.result_relations):
-            ws.cell(column=1, row=row + 2, value=data['fid'])
-            ws.cell(column=2, row=row + 2, value=data['file_name'])
-            ws.cell(column=3, row=row + 2, value=data['cid0'])
-            ws.cell(column=4, row=row + 2, value=data['c0_name'])
-            ws.cell(column=5, row=row + 2, value=data['c0_pos0'])
-            ws.cell(column=6, row=row + 2, value=data['c0_pos1'])
-            ws.cell(column=7, row=row + 2, value=data['cid1'])
-            ws.cell(column=8, row=row + 2, value=data['c1_name'])
-            ws.cell(column=9, row=row + 2, value=data['c1_pos0'])
-            ws.cell(column=10, row=row + 2, value=data['c1_pos1'])
-            ws.cell(column=11, row=row + 2, value=data['relation'])
-            ws.cell(column=12, row=row + 2, value=str(data['whichmin']).replace('None', ''))
-            ws.cell(column=13, row=row + 2, value=str(data['whichmax']).replace('None', ''))
-            if data['overlapindex']:
-                ws.cell(column=14, row=row + 2, value=data['overlapindex'][0])
-                ws.cell(column=15, row=row + 2, value=data['overlapindex'][1])
-            else:
-                ws.cell(column=14, row=row + 2, value='')
-                ws.cell(column=15, row=row + 2, value='')
-            if data['unionindex']:
-                ws.cell(column=16, row=row + 2, value=data['unionindex'][0])
-                ws.cell(column=17, row=row + 2, value=data['unionindex'][1])
-            else:
-                ws.cell(column=16, row=row + 2, value='')
-                ws.cell(column=17, row=row + 2, value='')
-            ws.cell(column=18, row=row + 2, value=str(data['distance']).replace('None', ''))
-            ws.cell(column=19, row=row + 2, value=data['text_before'])
-            ws.cell(column=20, row=row + 2, value=data['text_overlap'])
-            ws.cell(column=21, row=row + 2, value=data['text_after'])
-            ws.cell(column=22, row=row + 2, value=data['owner'])
-            ws.cell(column=23, row=row + 2, value=data['ctid0'])
-            ws.cell(column=24, row=row + 2, value=data['ctid1'])
-            ws.cell(column=25, row=row + 2, value=data['ctid0_text'])
-            ws.cell(column=26, row=row + 2, value=data['ctid1_text'])
-            ws.cell(column=27, row=row + 2, value=data['coded_memo0'])
-            ws.cell(column=28, row=row + 2, value=data['coded_memo1'])
+        # Write-only mode streams rows to disk, keeping memory flat for large results
+        wb = openpyxl.Workbook(write_only=True)
+        ws = wb.create_sheet("Code Relations")
+        ws2 = wb.create_sheet("Statistics")
+        ws.append(col_names)
+        for data in self.result_relations:
+            overlap = data['overlapindex'] or ['', '']
+            union = data['unionindex'] or ['', '']
+            ws.append([data['fid'], data['file_name'], data['cid0'], data['c0_name'], data['c0_pos0'],
+                       data['c0_pos1'], data['cid1'], data['c1_name'], data['c1_pos0'], data['c1_pos1'],
+                       data['relation'], str(data['whichmin']).replace('None', ''),
+                       str(data['whichmax']).replace('None', ''), overlap[0], overlap[1], union[0], union[1],
+                       str(data['distance']).replace('None', ''), data['text_before'], data['text_overlap'],
+                       data['text_after'], data['owner'], data['ctid0'], data['ctid1'], data['ctid0_text'],
+                       data['ctid1_text'], data['coded_memo0'], data['coded_memo1']])
 
         # Write statistical summary to statistics sheet
         stats_col_names = ["Code0", "Code0 " + _("name"), "Code1", "Code1 " + _("name"), "Count", _("Minimum"), "Q1",
                            "Median", "Q3", _("Maximum"), "Mean", "std dev"]
-        row = 1
-        for col, header in enumerate(stats_col_names):
-            ws2.cell(column=col + 1, row=row, value=header)
-        for row, r in enumerate(self.result_summary):
-            ws2.cell(column=1, row=row + 2, value=r['cid0'])
-            ws2.cell(column=2, row=row + 2, value=r['c0_name'])
-            ws2.cell(column=3, row=row + 2, value=r['cid1'])
-            ws2.cell(column=4, row=row + 2, value=r['c1_name'])
-            ws2.cell(column=5, row=row + 2, value=str(r['count']))
-            ws2.cell(column=6, row=row + 2, value=str(r['min']))
-            ws2.cell(column=7, row=row + 2, value=str(r['quantiles'][0]))
-            ws2.cell(column=8, row=row + 2, value=str(r['quantiles'][1]))
-            ws2.cell(column=9, row=row + 2, value=str(r['quantiles'][2]))
-            ws2.cell(column=10, row=row + 2, value=str(r['max']))
-            ws2.cell(column=11, row=row + 2, value=str(r['mean']))
-            ws2.cell(column=12, row=row + 2, value=str(r['stdev']))
+        ws2.append(stats_col_names)
+        for r in self.result_summary:
+            ws2.append([r['cid0'], r['c0_name'], r['cid1'], r['c1_name'], str(r['count']), str(r['min']),
+                        str(r['quantiles'][0]), str(r['quantiles'][1]), str(r['quantiles'][2]), str(r['max']),
+                        str(r['mean']), str(r['stdev'])])
         wb.save(filepath)
         msg = _("Code relations file exported to: ") + filepath
         Message(self.app, _('File export'), msg, "information").exec()
@@ -1004,27 +991,22 @@ class DialogReportRelations(QtWidgets.QDialog):
          Called after the main results are produced. """
 
         self.result_summary = []
-        rows = self.ui.tableWidget_statistics.rowCount()
-        for r in range(0, rows):
-            self.ui.tableWidget_statistics.removeRow(0)
-        # Setup list of dictionaries with cid0 and cid1 as identifiers
-        for i in self.result_relations:
-            relation = {'cid0': i['cid0'], 'cid1': i['cid1']}
-            if relation not in self.result_summary:
-                self.result_summary.append(relation)
-        # Fill each dictionary with data and statistics
+        self.ui.tableWidget_statistics.setRowCount(0)
+        # Group relations by code pair in one pass, in order of first appearance
+        summary_by_pair = {}
+        for res in self.result_relations:
+            pair = (res['cid0'], res['cid1'])
+            if pair not in summary_by_pair:
+                summary_by_pair[pair] = {'cid0': res['cid0'], 'cid1': res['cid1'], 'c0_name': res['c0_name'],
+                                         'c1_name': res['c1_name'], 'data': []}
+            summary_by_pair[pair]['data'].append(res)
+        self.result_summary = list(summary_by_pair.values())
+        # Fill each dictionary with statistics
         pandas_data = []
         for r in self.result_summary:
-            data = []
-            distances = []
-            for res in self.result_relations:
-                if r['cid0'] == res['cid0'] and r['cid1'] == res['cid1']:
-                    r['c0_name'] = res['c0_name']
-                    r['c1_name'] = res['c1_name']
-                    data.append(res)
-                    distances.append(res['distance'])
-                    pandas_data.append([r['c0_name'] + ":" + r['c1_name'], res['distance']])
-            r['data'] = data
+            data = r['data']
+            distances = [res['distance'] for res in data]
+            pandas_data.extend([r['c0_name'] + ":" + r['c1_name'], distance] for distance in distances)
             # Statistics descriptive summary
             r['count'] = len(data)
             r['max'] = max(distances)
@@ -1185,6 +1167,11 @@ class DialogReportRelations(QtWidgets.QDialog):
                 parent_node = cid_item.get(sup)
                 if parent_node is None or node.parent() is parent_node:
                     continue
+                ancestor = parent_node
+                while ancestor is not None and ancestor is not node:
+                    ancestor = ancestor.parent()
+                if ancestor is node:
+                    continue  # Sub-code cycle, moving a code under its own descendant freezes the app
                 cur_parent = node.parent()
                 if cur_parent is None:
                     idx = tree.indexOfTopLevelItem(node)
@@ -1245,42 +1232,49 @@ class DialogReportRelations(QtWidgets.QDialog):
                     item = it.value()
             for item in remove_list:
                 cats.remove(item)
+            if not remove_list:
+                # Parent category missing or in a cycle, show the category at top level
+                c = cats.pop(0)
+                top_item = QtWidgets.QTreeWidgetItem([c['name'], f"catid:{c['catid']}"])
+                top_item.setToolTip(0, c['name'])
+                self.ui.treeWidget.addTopLevelItem(top_item)
+                top_item.setExpanded(f"catid:{c['catid']}" not in self.app.collapsed_categories)
             count += 1
 
         # Add unlinked codes as top level items
         remove_items = []
         for c in codes:
             if c['catid'] is None:
-                top_item = QtWidgets.QTreeWidgetItem([c['name'], f"cid:{c['cid']}"])
-                top_item.setIcon(0, qta.icon('mdi6.square-rounded', color=c['color']))
-                '''top_item.setBackground(0, QBrush(QtGui.QColor(c['color']), Qt.BrushStyle.SolidPattern))
-                color = TextColor(c['color']).recommendation
-                top_item.setForeground(0, QBrush(QtGui.QColor(color)))'''
-                top_item.setFlags(
-                    Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled)
-                top_item.setToolTip(0, c['name'])
-                self.ui.treeWidget.addTopLevelItem(top_item)
+                self.ui.treeWidget.addTopLevelItem(self._code_tree_item(c))
                 remove_items.append(c)
         for item in remove_items:
             codes.remove(item)
 
         # Add codes as children
         for c in codes:
+            parent_item = None
             it = QtWidgets.QTreeWidgetItemIterator(self.ui.treeWidget)
             item = it.value()
             while item:
                 if item.text(1) == f"catid:{c['catid']}":
-                    child = QtWidgets.QTreeWidgetItem([c['name'], f"cid:{c['cid']}"])
-                    child.setIcon(0, qta.icon('mdi6.square-rounded', color=c['color']))
-                    '''child.setBackground(0, QBrush(QtGui.QColor(c['color']), Qt.BrushStyle.SolidPattern))
-                    color = TextColor(c['color']).recommendation
-                    child.setForeground(0, QBrush(QtGui.QColor(color)))'''
-                    child.setFlags(
-                        Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled)
-                    child.setToolTip(0, c['name'])
-                    item.addChild(child)
-                    c['catid'] = -1  # make unmatchable
+                    parent_item = item
+                    break
                 it += 1
                 item = it.value()
+            if parent_item is None:
+                # Category missing, show the code at top level
+                self.ui.treeWidget.addTopLevelItem(self._code_tree_item(c))
+            else:
+                parent_item.addChild(self._code_tree_item(c))
         restore_persistent_tree_widths(self.ui.treeWidget)
         self._nest_subcodes_in_tree()
+
+    @staticmethod
+    def _code_tree_item(code):
+        """ Selectable code item for the code tree. """
+
+        item = QtWidgets.QTreeWidgetItem([code['name'], f"cid:{code['cid']}"])
+        item.setIcon(0, qta.icon('mdi6.square-rounded', color=code['color']))
+        item.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled)
+        item.setToolTip(0, code['name'])
+        return item
