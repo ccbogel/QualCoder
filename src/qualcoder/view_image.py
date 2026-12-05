@@ -536,19 +536,29 @@ class DialogCodeImage(QtWidgets.QDialog):
 
         self.important = not self.important
         if self.important:
-            self.ui.pushButton_important.setToolTip(_("Showing important codings"))
-            self.ui.pushButton_important.setIcon(qta.icon('mdi6.star'))
-        else:
-            self.ui.pushButton_important.setToolTip(_("Show codings flagged important"))
-            self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline'))
+            self.linked_only = False  # One filter at a time
+        self._update_filter_buttons()
         self.redraw_scene()
 
     def show_linked_coded(self):
         """ Show only the coded areas that have links to other coded segments. """
 
         self.linked_only = not self.linked_only
-        set_linked_filter_button_state(self.ui.pushButton_linked, self.linked_only)
+        if self.linked_only:
+            self.important = False  # One filter at a time
+        self._update_filter_buttons()
         self.redraw_scene()
+
+    def _update_filter_buttons(self):
+        """ Icons and tooltips of the important and linked buttons, for the filter that is on. """
+
+        if self.important:
+            self.ui.pushButton_important.setToolTip(_("Showing important codings"))
+            self.ui.pushButton_important.setIcon(qta.icon('mdi6.star'))
+        else:
+            self.ui.pushButton_important.setToolTip(_("Show codings flagged important"))
+            self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline'))
+        set_linked_filter_button_state(self.ui.pushButton_linked, self.linked_only)
 
     def get_coded_areas(self):
         """ Get the coded area details for the rectangles for the image file by all visible coders.

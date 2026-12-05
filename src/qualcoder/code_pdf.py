@@ -3957,6 +3957,23 @@ class DialogCodePdf(QtWidgets.QWidget):
         """ Toggles the filter to show only important codings. """
 
         self.important = not self.important
+        if self.important:
+            self.linked_only = False  # One filter at a time
+        self._update_filter_buttons()
+        self.rebuild_marks()
+
+    def show_linked_coded(self):
+        """ Toggles the filter to show only the codings that have links. """
+
+        self.linked_only = not self.linked_only
+        if self.linked_only:
+            self.important = False  # One filter at a time
+        self._update_filter_buttons()
+        self.rebuild_marks()
+
+    def _update_filter_buttons(self):
+        """ Icons and tooltips of the important and linked buttons, for the filter that is on. """
+
         try:
             if self.important:
                 self.ui.pushButton_important.setToolTip(_("Showing important codings"))
@@ -3964,16 +3981,9 @@ class DialogCodePdf(QtWidgets.QWidget):
             else:
                 self.ui.pushButton_important.setToolTip(_("Show codings flagged important"))
                 self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline', options=[{'scale_factor': 1.3}]))
+            set_linked_filter_button_state(self.ui.pushButton_linked, self.linked_only)
         except Exception as err:
             logger.debug(f"icono important: {err}")
-        self.rebuild_marks()
-
-    def show_linked_coded(self):
-        """ Toggles the filter to show only the codings that have links. """
-
-        self.linked_only = not self.linked_only
-        set_linked_filter_button_state(self.ui.pushButton_linked, self.linked_only)
-        self.rebuild_marks()
 
     def captions_options(self):
         """ Cycles the caption mode over coded areas: 0 hidden, 1 name, 2 name + memo. """

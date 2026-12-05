@@ -2885,19 +2885,29 @@ class DialogCodeText(QtWidgets.QWidget):
 
         self.important = not self.important
         if self.important:
-            self.ui.pushButton_important.setToolTip(_("Showing important codings"))
-            self.ui.pushButton_important.setIcon(qta.icon('mdi6.star'))
-        else:
-            self.ui.pushButton_important.setToolTip(_("Show codings flagged important"))
-            self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline'))
+            self.linked_only = False  # One filter at a time
+        self._update_filter_buttons()
         self.get_coded_text_update_eventfilter_tooltips()
 
     def show_linked_coded(self):
         """ Show only the codings that have links to other coded segments. """
 
         self.linked_only = not self.linked_only
-        set_linked_filter_button_state(self.ui.pushButton_linked, self.linked_only)
+        if self.linked_only:
+            self.important = False  # One filter at a time
+        self._update_filter_buttons()
         self.get_coded_text_update_eventfilter_tooltips()
+
+    def _update_filter_buttons(self):
+        """ Icons and tooltips of the important and linked buttons, for the filter that is on. """
+
+        if self.important:
+            self.ui.pushButton_important.setToolTip(_("Showing important codings"))
+            self.ui.pushButton_important.setIcon(qta.icon('mdi6.star'))
+        else:
+            self.ui.pushButton_important.setToolTip(_("Show codings flagged important"))
+            self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline'))
+        set_linked_filter_button_state(self.ui.pushButton_linked, self.linked_only)
 
     def show_codes_branch(self):
         """  Show categoreis and codes of selected branch. """
