@@ -46,6 +46,7 @@ from .color_selector import TextColor
 from .coder_names import DialogCoderNames  # Coder change as in code_text
 from .speakers import DialogSpeakers, speaker_coder_name  # Mark speakers
 from .code_text_coding_margin import ANNOTATION_ICON_SIZE, LABEL_STEP, annotation_pixmap
+from .confirm_delete import DialogConfirmDelete
 from .helpers import Message, init_persistent_tree_header, annotations_tooltip_html, segment_symbols, \
     single_line_text, DialogGetStartAndEndMarks, coding_is_shown, set_linked_filter_button_state
 from .GUI.ui_dialog_code_pdf import Ui_Dialog_code_pdf
@@ -3111,10 +3112,15 @@ class DialogCodePdf(QtWidgets.QWidget):
         self._emit_project_table_changes(['annotation'])
 
     def _delete_annotation(self, note):
-        """        Deletes an existing annotation without going through the dialog.
+        """        Deletes an existing annotation, after the user confirms.
         """
 
         if note is None or 'anid' not in note:
+            return
+        memo = " ".join(str(note.get('memo') or "").split())
+        ui = DialogConfirmDelete(self.app, _("Annotation: ") + (memo[:80] + "..." if len(memo) > 80 else memo),
+                                 _("Delete annotation"))
+        if not ui.exec():
             return
         cur = self.app.conn.cursor()
         cur.execute("delete from annotation where anid=?", [note['anid']])

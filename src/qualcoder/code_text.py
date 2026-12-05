@@ -920,19 +920,46 @@ class DialogCodeText(QtWidgets.QWidget):
         menu = QtWidgets.QMenu()
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
         action_edit_annotation = menu.addAction(_("Edit annotation"))
-        if menu.exec(source_widget.mapToGlobal(position)) != action_edit_annotation:
+        action_delete_annotation = menu.addAction(_("Delete annotation"))
+        action = menu.exec(source_widget.mapToGlobal(position))
+        if action == action_edit_annotation:
+            annotation = self._choose_annotation(annotations, _("Select annotation to edit"))
+            if annotation is not None:
+                self._edit_annotation(annotation)
+        elif action == action_delete_annotation:
+            annotation = self._choose_annotation(annotations, _("Select annotation to delete"))
+            if annotation is not None:
+                self._delete_annotation(annotation)
+
+    def _choose_annotation(self, annotations, title):
+        """ The only annotation, or the one chosen by the user when there are several. None if cancelled. """
+
+        if len(annotations) == 1:
+            return annotations[0]
+        entries = [{'name': (note.get('memo', '') or '')[:40], 'ref': note} for note in annotations]
+        ui = DialogSelectItems(self.app, entries, title, "single")
+        if not ui.exec():
+            return None
+        selected = ui.get_selected()
+        return selected['ref'] if selected else None
+
+    def _delete_annotation(self, annotation):
+        """ Delete exactly this annotation, also when it overlaps others, after the user confirms. """
+
+        memo = " ".join(str(annotation.get('memo') or "").split())
+        ui = DialogConfirmDelete(self.app, _("Annotation: ") + (memo[:80] + "..." if len(memo) > 80 else memo),
+                                 _("Delete annotation"))
+        if not ui.exec():
             return
-        annotation = annotations[0]
-        if len(annotations) > 1:
-            entries = [{'name': (note.get('memo', '') or '')[:40], 'ref': note} for note in annotations]
-            ui = DialogSelectItems(self.app, entries, _("Select annotation to edit"), "single")
-            if not ui.exec():
-                return
-            selected = ui.get_selected()
-            if not selected:
-                return
-            annotation = selected['ref']
-        self._edit_annotation(annotation)
+        cur = self.app.conn.cursor()
+        cur.execute("delete from annotation where anid=?", (annotation['anid'],))
+        self.app.conn.commit()
+        self.parent_textEdit.append(_("Annotation removed from position ")
+                                    + str(annotation['pos0']) + _(" for: ") + self.file_['name'])
+        self.app.delete_backup = False
+        self.annotations = self.app.get_annotations()
+        self.get_coded_text_update_eventfilter_tooltips()
+        self._emit_project_table_changes(['annotation'])
 
     def _edit_annotation(self, annotation):
         """ Edit exactly this annotation, also when it overlaps others. An empty memo deletes it. """
