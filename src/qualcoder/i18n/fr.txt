@@ -1,0 +1,232 @@
+french translation, created by Justin
+
+GLOSSAIRE TERMINOLOGIQUE — TRADUCTION FRANÇAISE DE QUALCODER
+================================================================
+Fichier de référence établi lors de la relecture complète de fr.po
+(3440 entrées) et fr.ts. Conventions à respecter pour toute
+modification ultérieure de la traduction.
+
+----------------------------------------------------------------
+1. TERMINOLOGIE MÉTHODOLOGIQUE (analyse qualitative)
+----------------------------------------------------------------
+Anglais                    | Français
+---------------------------|--------------------------------------
+code (n.)                  | code
+coding / coded             | codage / codé(e)(s)
+coder (personne)           | codeur⋅se (codeurs⋅ses au pluriel)
+code tree                  | arborescence des codes
+codebook                   | grille de codage
+sub-code                   | sous-code
+parent code / child code   | code parent / code enfant
+category                   | catégorie
+case                       | cas (participant ou site regroupant des fichiers)
+file                       | fichier
+annotation                | annotation
+journal                    | journal (traces réflexives)
+memo (code/file/case/project)| mémo (de code / de fichier / de cas / de projet)
+project memo               | mémo de projet
+reference                  | référence (bibliographique)
+attribute / variable       | attribut / variable
+segment                    | segment (segment codé)
+transcript / transcription | retranscription (jamais « transcription » seule)
+speaker                    | intervenant⋅e (intervenant⋅es au pluriel)
+turn (de parole)           | tour (de parole)
+mark / unmark              | marquer / enlever le marquage
+important flag             | marqueur d'importance (« marquer comme important »)
+bookmark                   | signet
+in vivo code               | code in vivo
+co-occurrence              | cooccurrence (sans trait d'union)
+grounded theory            | théorie ancrée
+axial / open / selective coding | codage axial / ouvert / sélectif
+thematic analysis          | analyse thématique
+content analysis (Mayring) | analyse de contenu (qualitative)
+phenomenology              | phénoménologie
+discourse analysis         | analyse du discours
+inter-coder comparison     | comparaison entre codeurs⋅ses (accord/désaccord)
+agreement / disagreement   | accord / désaccord (jamais « approuver/désapprouver »)
+dual coded / single coded  | en double codage / en codage simple
+occurrence                 | occurrence (réserver « cooccurrence » à co-occurrence)
+form (lexicométrie)        | forme
+active / supplementary forms | formes actives / formes supplémentaires
+hapax                      | hapax
+stemming                   | racinisation
+tokenization               | tokenisation
+corpus                     | corpus
+partition variable         | variable de partition
+specificities              | spécificités
+expected count             | effectif attendu
+word cloud                 | nuage de mots
+stopwords                  | mots vides
+topic / theme              | thème
+BERT embeddings            | plongements BERT
+sunburst                   | sunburst (conservé)
+treemap                    | carte proportionnelle
+
+----------------------------------------------------------------
+2. INTERFACE ET FONCTIONS DU LOGICIEL
+----------------------------------------------------------------
+Anglais                    | Français
+---------------------------|--------------------------------------
+Show / Hide                | Afficher / Masquer (jamais « Montrer »)
+Display                    | Afficher
+View                       | Afficher (ou « Voir » pour consultation)
+Manage files/cases/journals| Gérer les fichiers / les cas / les journaux
+Edit                      | Modifier (jamais « Éditer »)
+Change code to             | Modifier le code en
+Rename                     | Renommer
+Delete                     | Supprimer (« Effacer » pour la touche SUPPR)
+Remove                     | Retirer (ôter d'une liste)
+Undo                       | Annuler
+Update                     | Mettre à jour
+Save (projet, requêtes)    | Enregistrer (dominant) / Sauvegarder
+                           | (sauvegardes et copies de sécurité : backup)
+Backup                     | sauvegarde
+Export / Import            | Exporter / Importer (export : masculin,
+                           | « Export réussi », « Export CSV »)
+Merge                      | Fusionner
+Move                       | Déplacer
+Link / Unlink               | Lier / Délier
+Graph                      | graphe (jamais « graphique », réservé à chart)
+Chart                      | graphique
+Report                     | rapport
+Summary                    | résumé
+Filter                     | filtrer / filtre
+Query / SQL query          | requête (SQL)
+Run query                  | Exécuter la requête
+Prompt (IA)                | instruction (jamais « invite » ni « prompt »)
+Prompt library             | bibliothèque d'instructions
+AI Agent                   | agent IA
+AI chat                    | discussion IA
+A/V                        | audio/vidéo (A/V dans les libellés courts)
+media                      | média / multimédia (fichiers multimédia)
+image area                 | zone d'image
+coded area                 | zone codée
+overlap / overlapping      | chevauchement / qui se chevauchent
+intersection               | intersection
+Rotate clockwise / counter-| Pivoter à droite / Pivoter à gauche
+clockwise                  |
+zoom in / zoom out         | zoomer / dézoomer (ou dézoomer)
+timestamp                  | horodatage
+playback                   | lecture
+Rewind / Forward           | Reculer / Avancer (de X secondes)
+Play / pause               | Lire / pause
+Loop (lecture)             | lire en boucle
+screenshot                 | capture d'écran
+waveform                   | forme d'onde
+keyframes                  | images clés
+dock / sidebar             | panneau / barre latérale
+control panel              | panneau de contrôle
+tooltip                    | infobulle
+tree / branch              | arborescence / branche
+workspace                  | espace de travail
+dialog                     | boîte de dialogue
+dropdown                   | liste déroulante
+check box / tick           | case à cocher / cocher
+clipboard                  | presse-papiers
+keyword search              | recherche par mot-clé
+semantic search             | recherche sémantique
+speech/keyword retrieval   | recherche (recherche de codes)
+Organiser (code organiser) | organisateur de codes
+Action log                 | journal des actions
+Guide                      | guide
+
+----------------------------------------------------------------
+3. UNITÉS ET MESURES
+----------------------------------------------------------------
+Anglais                    | Français
+---------------------------|--------------------------------------
+msecs / milliseconds       | ms / millisecondes (jamais « msecs »)
+seconds (5s)               | secondes (5 s, avec espace)
+characters                 | caractères
+pixels                     | pixels
+dpi                        | dpi
+%                          | % (espace insécable avant % dans le texte)
+
+----------------------------------------------------------------
+4. RÈGLES TYPOGRAPHIQUES
+----------------------------------------------------------------
+- Apostrophe typographique : ’ (U+2019) partout, jamais l'apostrophe
+  droite ' dans les traductions.
+- Guillemets français : « texte » avec espaces fines insécables
+  (ou espaces insécables) à l'intérieur.
+- Espace (insécable si possible) avant : ; ! ? comme en typographie
+  française standard.
+- Deux-points : espace avant et après (« Sauvegarder : ... »).
+- « Pas de X » est proscrit : employer « Aucun(e) X »
+  (« Pas de données » → « Aucune donnée »).
+- Majuscule accentuée obligatoire : É, À, Ô, « CATÉGORIE »,
+  « MÉMO DE CODE », « OÙ ».
+- Trait d'union : « Extra-épais » évité → « Très épais » ;
+  « clic-gauche » → « clic gauche ».
+- Ponctuation finale : conserver le point/le point d'interrogation
+  du msgid anglais (et éviter les caractères parasites).
+
+----------------------------------------------------------------
+5. RÈGLES DE STYLE
+----------------------------------------------------------------
+- Boutons, libellés, infobulles, éléments de menu : INFINITIF.
+  Ex. : « Afficher le mémo », « Exporter le fichier », « Mettre à
+  jour », « Ouvrir », « Saisir le nom du projet ».
+- Phrases d'instruction adressées à l'utilisateur : impératif « vous ».
+  Ex. : « Sélectionnez 2 codes ou plus », « Veuillez patienter ».
+- Messages d'état / noms de progression (verbe en -ing) : nom
+  verbalisé ou nom. Ex. : « Fusion en cours », « Exécution »,
+  « Lecture du projet à fusionner », « Suppression du graphe
+  précédent ».
+- Messages d'information système : forme impersonnelle.
+  Ex. : « Impossible de trouver le codage A/V dans la base de
+  données ».
+- Écriture inclusive réservée aux personnes : codeur⋅se,
+  codeurs⋅ses, intervenant⋅e(s), intervenant⋅es, utilisateur⋅trice,
+  utilisateur⋅trices, participant⋅es, chercheur⋅e, sûr⋅e.
+  Ne pas l'appliquer aux objets (fichier, code, segment...).
+- Ne pas traduire : QualCoder, RQDA, REFI-QDA, Taguette, Sonal,
+  Zotero, Gephi, Draw.io, IRaMuTeQ, BERTopic, BERT, VLC, MCP,
+  SQL, CSV, ODT, HTML, PDF, APA, Vancouver, Word, les noms de
+  touches (Ctrl, Maj, Alt, SUPPR), les codes de programme
+  (msgid de code Python, chemins qualcoder://...).
+
+----------------------------------------------------------------
+6. CORRESPONDANCES À SURVEILLER (erreurs récurrentes corrigées)
+----------------------------------------------------------------
+Anglais                    | À NE PAS écrire         | Écrire
+---------------------------|-------------------------|----------------------
+First coded / Last coded   | Premier code            | Premier codage
+Update (bouton)            | Mise à jour             | Mettre à jour
+Delete coded section       | Supprimer le texte codé | Supprimer la section codée
+Highlights (PDF)           | surlignage → « PDF Surligné » (nom de catégorie)
+Underlines (PDF)           | soulignage → « PDF Souligné » (nom de catégorie)
+Occurrences                | Cooccurrences           | Occurrences
+speaker                    | orateur / conférencier  | intervenant⋅e
+Merge cancelled            | La fusion a échoué      | Fusion annulée
+renamed from               | renommé en              | renommé depuis
+software citation          | Citer le logiciel       | Citation du logiciel
+supports (relation)        | soutien                 | soutient
+legacy (analyse ancienne)  | système existant        | ancienne version
+specificities              | particularités          | spécificités
+chi-square                 | chi-carré              | khi-deux
+Field (table de données)   | Champs                  | Champ
+Field name                 | nom du champ           | champ
+expected count             | nombre prévu           | effectif attendu
+running (statut)           | Exécuter               | Exécution
+Outline                    | Aperçu                 | Plan
+text overlap               | chevauchement (seul)   | chevauchement de texte
+code as                    | code comme              | coder comme
+prompt (bibliothèque)      | invite / phrase         | instruction
+repository/directory       | répertoire              | dossier
+
+----------------------------------------------------------------
+7. RÈGLES TECHNIQUES (PLACEHOLDERS)
+----------------------------------------------------------------
+- Toujours reproduire à l'identique les placeholders :
+  {name}, {count}, {}, %s, %d, {0}, {coverage:.1f}, etc.
+  Ne jamais ajouter d'espace dans un placeholder
+  ({coverage :.1f} est INVALIDE).
+- Les sauts de ligne (\n) et espaces finales du msgid doivent être
+  conservés dans le msgstr.
+- Toute traduction modifiée est marquée « #, fuzzy » dans le PO et
+  type="unfinished" dans le TS jusqu'à relecture humaine.
+
+----------------------------------------------------------------
+Fichier établi le 5 décembre 2026 — relecture complète fr.po/fr.ts
+de QualCoder (version de traduction fr9 + passes de relecture).
