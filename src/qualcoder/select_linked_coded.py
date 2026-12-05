@@ -55,7 +55,8 @@ def fill_relation_combobox(combobox, reltypes, current=""):
 
 
 def prepare_link_dialog(ui_link, reltypes, reltype=""):
-    """ Link dialog: relation list with suggestions and the strength value shown next to its label. """
+    """ Link dialog: relation list with suggestions, the strength value shown next to its label,
+    and OK enabled only when there is a relation name. """
 
     fill_relation_combobox(ui_link.comboBox_reltype, reltypes, reltype)
 
@@ -64,7 +65,136 @@ def prepare_link_dialog(ui_link, reltypes, reltype=""):
 
     ui_link.horizontalSlider.valueChanged.connect(show_strength)
     show_strength(ui_link.horizontalSlider.value())
+    ok_button = ui_link.buttonBox.button(QtWidgets.QDialogButtonBox.StandardButton.Ok)
 
+    def enable_ok_button(*_args):
+        # A link needs a relation name, unless the dialog is being used to delete the link
+        named = ui_link.comboBox_reltype.currentText().strip() != ""
+        ok_button.setEnabled(named or ui_link.checkBox.isChecked())
+
+    ui_link.comboBox_reltype.editTextChanged.connect(enable_ok_button)
+    ui_link.checkBox.toggled.connect(enable_ok_button)
+    enable_ok_button()
+
+
+
+def get_linked_segment_keys(app):
+    """ Coded segments with at least one link, as a set of (type, id), e.g. ('ctid', 12) or ('imid', 3). """
+
+    keys = set()
+    try:
+        cur = app.conn.cursor()
+        cur.execute("select fromtype, fromid, totype, toid from coded_links")
+        for fromtype, fromid, totype, toid in cur.fetchall():
+            keys.add((fromtype, fromid))
+            keys.add((totype, toid))
+    except (sqlite3.Error, AttributeError):  # e.g. no coded_links table yet, or the project was closed
+        pass
+    return keys
+
+
+SEGMENT_TABLES = {'ctid': ('code_text', 'ctid'), 'imid': ('code_image', 'imid'), 'avid': ('code_av', 'avid')}
+LINK_COLUMNS = "fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner"
+
+
+def _segment_creation_stamp(cur, segment_type, segment_id):
+    """ (date, owner) of a coded segment, or None if it does not exist. These never change after creation. """
+
+    table, id_column = SEGMENT_TABLES.get(segment_type, (None, None))
+    if table is None:
+        return None
+    cur.execute(f"select date, owner from {table} where {id_column}=?", [segment_id])
+    return cur.fetchone()
+
+
+def delete_segment_links(app, segment_type, segment_ids):
+    """ Delete the links of coded segments that are being removed, e.g. unmarked. Does not commit.
+    Without this a later coding that gets the same id would inherit the links.
+    Args:
+        segment_type : 'ctid', 'imid' or 'avid'
+        segment_ids : ids of the removed segments
+    Returns:
+        The deleted links, for restore_segment_links if the removal is undone.
+        Each is the link row plus the creation stamps of its two segments.
+    """
+
+    links = []
+    try:
+        cur = app.conn.cursor()
+        for segment_id in segment_ids:
+            ends = [segment_type, segment_id, segment_type, segment_id]
+            cur.execute(f"select {LINK_COLUMNS} from coded_links "
+                        "where (fromtype=? and fromid=?) or (totype=? and toid=?)", ends)
+            for row in cur.fetchall():
+                links.append(tuple(row) + (_segment_creation_stamp(cur, row[0], row[1]),
+                                           _segment_creation_stamp(cur, row[2], row[3])))
+            cur.execute("delete from coded_links where (fromtype=? and fromid=?) or (totype=? and toid=?)", ends)
+    except (sqlite3.Error, AttributeError):  # e.g. no coded_links table yet
+        pass
+    return links
+
+
+def linked_ids_without_segment(app, segment_type):
+    """ Ids of this type used in links whose coded segment does not exist. """
+
+    table, id_column = SEGMENT_TABLES[segment_type]
+    ids = set()
+    try:
+        cur = app.conn.cursor()
+        for side in ("from", "to"):
+            cur.execute(f"select {side}id from coded_links where {side}type=? "
+                        f"and {side}id not in (select {id_column} from {table})", [segment_type])
+            ids.update(row[0] for row in cur.fetchall())
+    except (sqlite3.Error, AttributeError):
+        pass
+    return ids
+
+
+def delete_links_of_removed_segments(app, segment_type, already_without_segment):
+    """ After removing several codings at once: delete the links of the segments that have just gone.
+    Does not commit.
+    Args:
+        segment_type : 'ctid', 'imid' or 'avid'
+        already_without_segment : result of linked_ids_without_segment taken before the removal
+    Returns:
+        The deleted links, as delete_segment_links.
+    """
+
+    removed_ids = linked_ids_without_segment(app, segment_type) - set(already_without_segment)
+    return delete_segment_links(app, segment_type, removed_ids)
+
+
+def restore_segment_links(app, links, new_ids):
+    """ Put back links deleted by delete_segment_links, after their segments were restored. Does not commit.
+    Args:
+        links : links returned by delete_segment_links
+        new_ids : {(type, old id): new id} of the restored segments
+    Returns:
+        Number of links restored. A link whose other segment has gone, or had its id reused, is left out.
+    """
+
+    def current_id(cur, segment_type, old_id, stamp):
+        """ Id the segment has now, or None if it is no longer there. """
+        if (segment_type, old_id) in new_ids:
+            return new_ids[(segment_type, old_id)]
+        if stamp is None or _segment_creation_stamp(cur, segment_type, old_id) != stamp:
+            return None
+        return old_id
+
+    restored = 0
+    try:
+        cur = app.conn.cursor()
+        for fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner, from_stamp, to_stamp in links:
+            fromid = current_id(cur, fromtype, fromid, from_stamp)
+            toid = current_id(cur, totype, toid, to_stamp)
+            if fromid is None or toid is None:
+                continue
+            cur.execute(f"insert or ignore into coded_links ({LINK_COLUMNS}) values (?,?,?,?,?,?,?,?,?)",
+                        [fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner])
+            restored += cur.rowcount
+    except (sqlite3.Error, AttributeError):
+        pass
+    return restored
 
 
 def save_segment_link(app, fromtype, fromid, totype, toid, description=""):
@@ -118,12 +248,14 @@ class SegmentLinkDrag(QtCore.QObject):
 
     EDGE = 28  # Autoscroll zone at the top and bottom of the margin
 
-    def __init__(self, margin, app, scroll_bar, segment_at):
+    def __init__(self, margin, app, scroll_bar, segment_at, segment_top=None):
         """ Args:
             margin : the coding margin widget
             app : App class
             scroll_bar : vertical scroll bar of the text or PDF view, for autoscroll
             segment_at : function returning the coded segment dictionary under a margin point
+            segment_top : function returning the y of the top of a segment's stripe in the margin,
+                or None when the segment is out of view. Keeps the line start on its segment.
         """
 
         super().__init__(margin)
@@ -131,9 +263,11 @@ class SegmentLinkDrag(QtCore.QObject):
         self.app = app
         self.scroll_bar = scroll_bar
         self.segment_at = segment_at
+        self.segment_top = segment_top
         self.source = None
         self.start = QtCore.QPoint()
         self.start_scroll = 0
+        self.start_below_segment_top = None  # Pressed y minus the top of the pressed segment
         self.pos = QtCore.QPoint()
         self.dragging = False
         self.mouse_buttons = QtWidgets.QApplication.mouseButtons  # Replaceable in tests
@@ -159,6 +293,8 @@ class SegmentLinkDrag(QtCore.QObject):
         self.source = self.segment_at(pos)
         self.start = QtCore.QPoint(pos)
         self.start_scroll = self.scroll_bar.value()
+        top = self._source_top()
+        self.start_below_segment_top = None if top is None else pos.y() - top
         self.pos = QtCore.QPoint(pos)
         self.dragging = False
         return self.source
@@ -229,26 +365,56 @@ class SegmentLinkDrag(QtCore.QObject):
         self._show_target()
         self.margin.update()
 
-    def _start_point(self):
-        """ Pressed point, moved with the view when it scrolled during the drag. """
+    def _source_top(self):
+        """ Current y of the top of the pressed segment in the margin, or None. """
 
-        return QtCore.QPoint(self.start.x(), self.start.y() - (self.scroll_bar.value() - self.start_scroll))
+        if self.segment_top is None or self.source is None:
+            return None
+        try:
+            return self.segment_top(self.source)
+        except (AttributeError, KeyError, TypeError, ValueError, RuntimeError):
+            return None
+
+    def _start_point(self):
+        """ Pressed point, kept on its segment when the view scrolls during the drag.
+        When the segment has left the view the point is outside the margin, so the line is cut at that edge. """
+
+        if self.start_below_segment_top is None:  # No segment positions: follow the scroll bar
+            return QtCore.QPoint(self.start.x(), self.start.y() - (self.scroll_bar.value() - self.start_scroll))
+        top = self._source_top()
+        if top is not None:
+            return QtCore.QPoint(self.start.x(), top + self.start_below_segment_top)
+        if self.scroll_bar.value() >= self.start_scroll:
+            return QtCore.QPoint(self.start.x(), -40)
+        return QtCore.QPoint(self.start.x(), self.margin.height() + 40)
 
     def paint(self, painter):
-        """ Dashed line from the pressed segment to the pointer. """
+        """ Dashed line from the pressed segment, marked with a ring, to an arrowhead at the pointer. """
 
         if not self.dragging or self.source is None:
             return
-        start = self._start_point()
+        start = QtCore.QPointF(self._start_point())
+        end = QtCore.QPointF(self.pos)
         color = self.margin.palette().color(QtGui.QPalette.ColorRole.Highlight)  # Readable on any code color
+        painter.save()
         painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
         painter.setPen(QtGui.QPen(color, 2, QtCore.Qt.PenStyle.DashLine))
         painter.setBrush(QtCore.Qt.BrushStyle.NoBrush)
-        painter.drawLine(start, self.pos)
+        painter.drawLine(start, end)
         painter.setPen(QtGui.QPen(color, 2))
-        painter.drawEllipse(QtCore.QPointF(start), 4, 4)
+        painter.setBrush(self.margin.palette().color(QtGui.QPalette.ColorRole.Base))
+        painter.drawEllipse(start, 5, 5)
         painter.setBrush(color)
-        painter.drawEllipse(QtCore.QPointF(self.pos), 4, 4)
+        line = QtCore.QLineF(start, end)
+        if line.length() < 14:
+            painter.drawEllipse(end, 4, 4)
+        else:
+            along = QtCore.QPointF(line.dx() / line.length(), line.dy() / line.length())
+            across = QtCore.QPointF(-along.y(), along.x())
+            base = end - along * 12
+            painter.setPen(QtCore.Qt.PenStyle.NoPen)
+            painter.drawPolygon(QtGui.QPolygonF([end, base + across * 6, base - across * 6]))
+        painter.restore()
 
 
 def link_summary_html(app, item, reltype=None, relstrength=None, memo=None):

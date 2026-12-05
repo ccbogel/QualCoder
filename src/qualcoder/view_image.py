@@ -38,6 +38,8 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt, QBuffer
 from PyQt6.QtGui import QBrush
 
+from .code_image_coding_margin import (ImageCodingMargin, DEFAULT_IMAGE_CODING_MARGIN_WIDTH,
+                                       MINIMUM_IMAGE_CODING_MARGIN_WIDTH)
 from .code_in_all_files import DialogCodeInAllFiles
 from .code_tree import CodeTreeController
 from .coder_names import DialogCoderNames
@@ -49,12 +51,14 @@ from .GUI.ui_dialog_view_image import Ui_Dialog_view_image
 from .context_help import open_module_help
 from .move_resize_rectangle import DialogMoveResizeRectangle
 from .pdf_utils import render_pdf_area_image
-from .helpers import ExportDirectoryPathDialog, Message, init_persistent_tree_header
+from .helpers import ExportDirectoryPathDialog, Message, coding_is_shown, init_persistent_tree_header, \
+    segment_symbols, set_linked_filter_button_state
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
-from .select_linked_coded import SelectLinkedCodedSegment, prepare_link_dialog
+from .select_linked_coded import (SelectLinkedCodedSegment, delete_segment_links, get_linked_segment_keys,
+                                  prepare_link_dialog, restore_segment_links)
 
 path = Path(__file__).resolve().parent
 
@@ -79,7 +83,10 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.categories = []
         self.files = []
         self.code_areas = []
+        self.linked_segment_keys = set()  # Coded areas with links, as (type, id)
+        self.linked_only = False  # Show only the coded areas that have links
         self.undo_deleted_code = None  # Undo last deleted code
+        self.undo_deleted_links = []  # Links of that coded area, restored with it
         self.file_ = None    # Dictionary with name, memo, id, mediapath
         self.pixmap = None
         self.log = ""
@@ -91,6 +98,7 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.active_handle = None          # Identifies the active corner ("TL", "TR", "BL", "BR")
         self.interactive_rect_item = None  # Visual dashed rectangle shown during drag
         self.original_resize_geom = None   # Stores original geometry (x, y, w, h) before drag
+        self.highlight_rect_item = None    # Area highlighted while its name is hovered in the code margin
         self.important = False  # Show/hide important flagged codes
         self.attributes = []
         self.degrees = 0  # For image rotation
@@ -118,6 +126,9 @@ class DialogCodeImage(QtWidgets.QDialog):
         # Need this otherwise small images are centred on screen, and affect context menu position points
         self.ui.graphicsView.setAlignment(QtCore.Qt.AlignmentFlag.AlignLeft | QtCore.Qt.AlignmentFlag.AlignTop)
         self.scene.installEventFilter(self)
+        # Repaint the whole view: coded areas outside the picture left ghost copies when zooming
+        self.ui.graphicsView.setViewportUpdateMode(QtWidgets.QGraphicsView.ViewportUpdateMode.FullViewportUpdate)
+        self._setup_coding_margin()
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(font)
         tree_font = f'font: {self.app.settings["treefontsize"]}pt "{self.app.settings["font"]}";'
@@ -176,6 +187,8 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.ui.pushButton_captions.pressed.connect(self.captions_options)
         self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_important.pressed.connect(self.show_important_coded)
+        set_linked_filter_button_state(self.ui.pushButton_linked, False)
+        self.ui.pushButton_linked.pressed.connect(self.show_linked_coded)
         self.ui.pushButton_find_code.setIcon(qta.icon('mdi6.card-search-outline', options=[{'scale-factor': 1.2}]))
         self.ui.pushButton_find_code.pressed.connect(self.find_code_in_tree)
         self.ui.label_coder.setPixmap(qta.icon('mdi6.account').pixmap(26, 26))
@@ -234,6 +247,182 @@ class DialogCodeImage(QtWidgets.QDialog):
 
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.emit_table_changes(tables, source=self)
+
+    # --- Code stripes margin ---
+    def _setup_coding_margin(self):
+        """ Code stripes margin beside the image, in the splitter of the .ui so its width can be changed.
+        Visibility and side are the preferences shared with the text and PDF coding dialogs. """
+
+        saved_visibility = self.app.settings.get('codetext_show_margin_stripes', 'True')
+        if isinstance(saved_visibility, bool):
+            self.show_margin_stripes = saved_visibility
+        else:
+            self.show_margin_stripes = str(saved_visibility).lower() == 'true'
+        self.margin_side = self.app.settings.get('codetext_margin_side', 'left')
+        if self.margin_side not in ('left', 'right'):
+            self.margin_side = 'left'
+        try:
+            saved_width = int(self.app.settings.get('dialogcodeimage_coding_margin_width',
+                                                    DEFAULT_IMAGE_CODING_MARGIN_WIDTH))
+        except (TypeError, ValueError):
+            saved_width = DEFAULT_IMAGE_CODING_MARGIN_WIDTH
+        self.coding_margin_width = max(MINIMUM_IMAGE_CODING_MARGIN_WIDTH, saved_width)
+        self._coding_margin_width_attempts = 0
+        self.coding_margin = ImageCodingMargin(self.ui.graphicsView, self, side=self.margin_side)
+        self.ui.verticalLayout_code_margin.addWidget(self.coding_margin)  # Fills the place kept for it in the .ui
+        self._place_coding_margin()
+        self.ui.splitter_code_margin.splitterMoved.connect(self._coding_margin_splitter_moved)
+        self.ui.graphicsView.verticalScrollBar().valueChanged.connect(self.coding_margin.update)
+        self.scene.changed.connect(self.coding_margin.update)  # Whatever redraws the image, the margin follows
+        # Hovering a coded area marks its name in the margin
+        self.ui.graphicsView.viewport().setMouseTracking(True)
+        self.ui.widget_code_margin.setVisible(self.show_margin_stripes)
+        QtCore.QTimer.singleShot(0, self._apply_coding_margin_width)
+
+    def _place_coding_margin(self):
+        """ Put the margin on its side of the image view. """
+
+        widgets = [self.ui.widget_code_margin, self.ui.graphicsView]
+        if self.margin_side == 'right':
+            widgets.reverse()
+        for index, widget in enumerate(widgets):
+            self.ui.splitter_code_margin.insertWidget(index, widget)
+            self.ui.splitter_code_margin.setStretchFactor(index, 0 if widget is self.ui.widget_code_margin else 1)
+        self.coding_margin.side = self.margin_side
+
+    def _apply_coding_margin_width(self):
+        """ Give the margin its stored width once the splitter has been laid out. """
+
+        if not self.show_margin_stripes:
+            return
+        total_width = self.ui.splitter_code_margin.width()
+        if total_width < self.coding_margin_width + 100:
+            if self._coding_margin_width_attempts < 20:
+                self._coding_margin_width_attempts += 1
+                QtCore.QTimer.singleShot(30, self._apply_coding_margin_width)
+            return
+        sizes = [self.coding_margin_width, total_width - self.coding_margin_width]
+        if self.margin_side == 'right':
+            sizes.reverse()
+        self.ui.splitter_code_margin.setSizes(sizes)
+
+    def _coding_margin_splitter_moved(self, pos=None, index=None):
+        """ Remember the margin width chosen by the user. """
+
+        width = self.coding_margin.width()
+        if self.show_margin_stripes and width >= MINIMUM_IMAGE_CODING_MARGIN_WIDTH:
+            self.coding_margin_width = width
+            self.app.settings['dialogcodeimage_coding_margin_width'] = width
+
+    def apply_margin_stripe_setting(self, show_margin_stripes: bool | None = None):
+        """ Apply and persist the code stripe margin visibility, shared with code_text and code_pdf. """
+
+        if show_margin_stripes is None:
+            saved_visibility = self.app.settings.get('codetext_show_margin_stripes', True)
+            if isinstance(saved_visibility, bool):
+                show_margin_stripes = saved_visibility
+            else:
+                show_margin_stripes = str(saved_visibility).lower() == 'true'
+        self.show_margin_stripes = show_margin_stripes
+        self.app.settings['codetext_show_margin_stripes'] = 'True' if show_margin_stripes else 'False'
+        self.ui.widget_code_margin.setVisible(show_margin_stripes)
+        if show_margin_stripes:
+            self._coding_margin_width_attempts = 0
+            QtCore.QTimer.singleShot(0, self._apply_coding_margin_width)
+        else:
+            self.highlight_coded_area(None)
+
+    def _set_margin_side(self, side):
+        """ Move the margin to the requested side and persist the shared preference. """
+
+        if side not in ('left', 'right') or side == self.margin_side:
+            return
+        self.margin_side = side
+        self.app.settings['codetext_margin_side'] = side
+        self._place_coding_margin()
+        self._coding_margin_width_attempts = 0
+        self._apply_coding_margin_width()
+        self.coding_margin.update()
+
+    def coding_margin_context_menu(self, position, source_widget):
+        """ Right-click on the margin: the actions of the coded area under the pointer,
+        otherwise the margin options. """
+
+        global_pos = source_widget.mapToGlobal(position)
+        try:
+            area = source_widget._area_at_position(position)
+        except Exception as err:
+            logger.debug(f"Code margin menu hit-test: {err}")
+            area = None
+        if area is not None and self.file_ is not None:
+            self._coded_areas_menu([area], global_pos)
+            return
+        menu = QtWidgets.QMenu()
+        menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
+        action_hide = menu.addAction(_("Hide code stripes margin"))
+        menu.addSeparator()
+        action_move_left = None
+        action_move_right = None
+        if self.margin_side == 'right':
+            action_move_left = menu.addAction(_("Move margin to the left"))
+        else:
+            action_move_right = menu.addAction(_("Move margin to the right"))
+        action = menu.exec(global_pos)
+        if action is None:
+            return
+        if action == action_hide:
+            self.apply_margin_stripe_setting(False)
+        if action == action_move_left:
+            self._set_margin_side('left')
+        if action == action_move_right:
+            self._set_margin_side('right')
+
+    def coded_area_scene_rect(self, area):
+        """ Rectangle of a coded area in scene coordinates, with the current scale and rotation. """
+
+        x = area['x1'] * self.scale
+        y = area['y1'] * self.scale
+        width = area['width'] * self.scale
+        height = area['height'] * self.scale
+        if self.degrees == 90:
+            y = (area['x1']) * self.scale
+            x = (self.pixmap.height() - area['y1'] - area['height']) * self.scale
+            height = area['width'] * self.scale
+            width = area['height'] * self.scale
+        if self.degrees == 180:
+            x = (self.pixmap.width() - area['x1'] - area['width']) * self.scale
+            y = (self.pixmap.height() - area['y1'] - area['height']) * self.scale
+        if self.degrees == 270:
+            y = (self.pixmap.width() - area['x1'] - area['width']) * self.scale
+            x = (area['y1']) * self.scale
+            height = area['width'] * self.scale
+            width = area['height'] * self.scale
+        return QtCore.QRectF(x, y, width, height)
+
+    def highlight_coded_area(self, area):
+        """ Emphasise one coded area in the image, or remove the emphasis when area is None.
+        Called by the code margin while a name or stripe is hovered. """
+
+        if self.highlight_rect_item is not None:
+            if self.highlight_rect_item.scene() is self.scene:
+                self.scene.removeItem(self.highlight_rect_item)
+            self.highlight_rect_item = None
+        if area is None or self.pixmap is None or self.file_ is None:
+            return
+        color = QtGui.QColor(next((c['color'] for c in self.codes if c['cid'] == area['cid']), area['color']))
+        self.highlight_rect_item = QtWidgets.QGraphicsRectItem(self.coded_area_scene_rect(area))
+        self.highlight_rect_item.setPen(QtGui.QPen(color, 4, QtCore.Qt.PenStyle.SolidLine))
+        color.setAlpha(60)
+        self.highlight_rect_item.setBrush(QBrush(color))
+        self.highlight_rect_item.setZValue(900)  # Above the coded rectangles, below the resize handles
+        self.scene.addItem(self.highlight_rect_item)
+
+    def show_coded_area(self, area):
+        """ Bring a coded area into view and show its details. Called by a click in the code margin. """
+
+        self.ui.graphicsView.ensureVisible(self.coded_area_scene_rect(area), 20, 20)
+        self.fill_coded_area_label([area])
+        self.coding_margin.update()
 
     def update_sizes(self):
         """ Called by changed splitter sizes """
@@ -354,6 +543,13 @@ class DialogCodeImage(QtWidgets.QDialog):
             self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline'))
         self.redraw_scene()
 
+    def show_linked_coded(self):
+        """ Show only the coded areas that have links to other coded segments. """
+
+        self.linked_only = not self.linked_only
+        set_linked_filter_button_state(self.ui.pushButton_linked, self.linked_only)
+        self.redraw_scene()
+
     def get_coded_areas(self):
         """ Get the coded area details for the rectangles for the image file by all visible coders.
         Order by area descending so when items are drawn to the scene. First largest to smallest on top.
@@ -364,6 +560,7 @@ class DialogCodeImage(QtWidgets.QDialog):
             return
         cur = self.app.conn.cursor()
         self.code_areas = []
+        self.linked_segment_keys = get_linked_segment_keys(self.app)
         if self.pdf_page is not None:
             sql = "select imid,id,x1, y1, width, height, code_image_visible.memo, code_image_visible.date, " \
                   "code_image_visible.owner, code_image_visible.cid, " \
@@ -859,9 +1056,11 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.active_handle = None
         self.interactive_rect_item = None
         self.original_resize_geom = None
+        self.highlight_rect_item = None
         items = list(self.scene.items())
         for i in range(items.__len__()):
             self.scene.removeItem(items[i])
+        self.coding_margin.update()
         self.setWindowTitle(_("Image coding"))
 
     def pdf_controls_toggle(self, active=False):
@@ -874,14 +1073,14 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.ui.pushButton_previous_page.setEnabled(active)
 
     def goto_page(self):
-        text, ok = QtWidgets.QInputDialog.getInt(None, 'Go to page', f'1 - {self.pdf_total_pages}')
-        if not ok or not text:
+        if not self.pdf_total_pages:
             return
-        self.pdf_page = int(text) - 1
-        if self.pdf_page < 1:
-            self.pdf_page = 0
-        if self.pdf_page > self.pdf_total_pages - 1:
-            self.pdf_page = self.pdf_total_pages - 1
+        current_page = min(max(1, (self.pdf_page or 0) + 1), self.pdf_total_pages)
+        page_number, ok = QtWidgets.QInputDialog.getInt(None, 'Go to page', f'1 - {self.pdf_total_pages}',
+                                                        current_page, 1, self.pdf_total_pages)
+        if not ok:
+            return
+        self.pdf_page = page_number - 1
         self.ui.label_pages.setText(f"{self.pdf_page + 1}/{self.pdf_total_pages}")
         self.load_file()
 
@@ -989,6 +1188,7 @@ class DialogCodeImage(QtWidgets.QDialog):
             return
         self.loaded_file_id = self.file_['id']
 
+        self.highlight_rect_item = None
         items = list(self.scene.items())
         for i in range(items.__len__()):
             self.scene.removeItem(items[i])
@@ -1038,6 +1238,13 @@ class DialogCodeImage(QtWidgets.QDialog):
             source: Event emitter, ignored when it is this dialog.
         """
 
+        if isinstance(tables, list) and "coded_links" in tables:  # Also the links made in this dialog
+            try:
+                self.linked_segment_keys = get_linked_segment_keys(self.app)
+                if self.file_ is not None:
+                    self.redraw_scene()
+            except RuntimeError:  # Dialog already closed
+                return
         if source is self or not isinstance(tables, list):
             return
         tables = set(tables)
@@ -1083,7 +1290,10 @@ class DialogCodeImage(QtWidgets.QDialog):
         pixmap_item = QtWidgets.QGraphicsPixmapItem(pixmap)
         pixmap_item.setPos(0, 0)
         self.scene.clear()
+        self.highlight_rect_item = None
         self.scene.addItem(pixmap_item)
+        # Scrolling reaches the whole picture at any zoom and rotation
+        self.scene.setSceneRect(QtCore.QRectF(pixmap.rect()))
         self.draw_coded_areas()
         scale_text = _("Scale: ") + f"{int(self.scale * 100)}%"
         self.ui.horizontalSlider.setToolTip(scale_text)
@@ -1097,6 +1307,7 @@ class DialogCodeImage(QtWidgets.QDialog):
         Remove items first, as this is called after a coded area is unmarked. """
 
         if self.file_ is None:
+            self.coding_margin.areas_redrawn()
             return
         # Error catch re pdf coded areas. some coded areas still present even if page changed by 1
         if self.pdf_page is not None:
@@ -1112,11 +1323,12 @@ class DialogCodeImage(QtWidgets.QDialog):
                 tooltip = ""
                 code_name = ""
                 code_memo = ""
+                link_symbol = segment_symbols(coded, self.linked_segment_keys, with_memo=False)
                 for c in self.codes:
                     if c['cid'] == coded['cid']:
                         code_name = c['name']
                         code_memo = c['memo']
-                        tooltip = f"{c['name']} ({coded['owner']})"
+                        tooltip = f"{link_symbol}{c['name']} ({coded['owner']})"
                         if self.app.settings['showids']:
                             tooltip += f"[imid:{coded['imid']}]"
                         if coded['memo'] != "":
@@ -1140,35 +1352,16 @@ class DialogCodeImage(QtWidgets.QDialog):
                 if overlaps:
                     tooltip += overlaps
 
-                # Degrees 0
-                x = coded['x1'] * self.scale
-                y = coded['y1'] * self.scale
-                width = coded['width'] * self.scale
-                height = coded['height'] * self.scale
-                if self.degrees == 90:
-                    y = (coded['x1']) * self.scale
-                    x = (self.pixmap.height() - coded['y1'] - coded['height']) * self.scale
-                    height = coded['width'] * self.scale
-                    width = coded['height'] * self.scale
-                if self.degrees == 180:
-                    x = (self.pixmap.width() - coded['x1'] - coded['width']) * self.scale
-                    y = (self.pixmap.height() - coded['y1'] - coded['height']) * self.scale
-                    width = coded['width'] * self.scale
-                    height = coded['height'] * self.scale
-                if self.degrees == 270:
-                    y = (self.pixmap.width() - coded['x1'] - coded['width']) * self.scale
-                    x = (coded['y1']) * self.scale
-                    height = coded['width'] * self.scale
-                    width = coded['height'] * self.scale
+                area_rect = self.coded_area_scene_rect(coded)
+                x, y, width, height = area_rect.x(), area_rect.y(), area_rect.width(), area_rect.height()
                 rect_item = QtWidgets.QGraphicsRectItem(x, y, width, height)
                 if coded['owner'] == self.app.settings['codername']:
                     rect_item.setPen(QtGui.QPen(color, 2, QtCore.Qt.PenStyle.DashLine))
                 else:
                     rect_item.setPen(QtGui.QPen(color, 2, QtCore.Qt.PenStyle.DotLine))
                 rect_item.setToolTip(tooltip)
-                if self.important and coded['important'] == 1:
-                    self.scene.addItem(rect_item)
-                if not self.important:
+                shown = coding_is_shown(self, coded)  # The important and linked buttons show only those areas
+                if shown:
                     self.scene.addItem(rect_item)
                 # Draw 4 handles (red squares) on the corners of the active segment
                 if hasattr(self, 'item_to_resize') and self.item_to_resize and self.item_to_resize['imid'] == coded['imid']:
@@ -1189,10 +1382,11 @@ class DialogCodeImage(QtWidgets.QDialog):
                         handle_item.setData(1, h_type)          # Identifies the specific corner
                         handle_item.setZValue(1000)  # keep handles above all coded rectangles so they are always clickable
                         self.scene.addItem(handle_item)
-                if self.show_code_captions == 1:
-                    self.caption(x, y, code_name)
-                if self.show_code_captions == 2:
-                    self.caption(x, y, code_name + code_memo)
+                if shown and self.show_code_captions == 1:
+                    self.caption(x, y, segment_symbols(coded, self.linked_segment_keys) + code_name)
+                if shown and self.show_code_captions == 2:
+                    self.caption(x, y, link_symbol + code_name + code_memo)
+        self.coding_margin.areas_redrawn()
 
     def captions_options(self):
         """ Hide captions (0). Show captions (1). Show captions with memos (2) """
@@ -1708,6 +1902,12 @@ class DialogCodeImage(QtWidgets.QDialog):
                     # Call function to recalculate boundaries based on cursor movement
                     self.update_interactive_resize(event.scenePos())
                     return True
+                if event.buttons() == Qt.MouseButton.NoButton and self.pixmap is not None:
+                    # Mark the names of the coded areas under the pointer in the code margin
+                    areas_here = self.find_coded_areas_for_pos(event.scenePos()) or []
+                    self.coding_margin.set_highlighted_areas(area['imid'] for area in areas_here)
+            if event.type() == QtCore.QEvent.Type.GraphicsSceneLeave:
+                self.coding_margin.set_highlighted_areas([])
             if type(event) == QtWidgets.QGraphicsSceneMouseEvent and event.button() == Qt.MouseButton.LeftButton:
                 pos = event.buttonDownScenePos(Qt.MouseButton.LeftButton)
                 # Intercept left click to initiate handle dragging or cancel it
@@ -1803,9 +2003,15 @@ class DialogCodeImage(QtWidgets.QDialog):
                 action_show_top_groupbox = menu.addAction(_("Show control panel"))
             if not self.ui.groupBox_2.isHidden():
                 action_hide_top_groupbox = menu.addAction(_("Hide control panel"))
+            if self.show_margin_stripes:
+                action_margin_visibility = menu.addAction(_("Hide code stripes margin"))
+            else:
+                action_margin_visibility = menu.addAction(_("Show code stripes margin"))
             action = menu.exec(global_pos)
             if action is None:
                 return
+            if action == action_margin_visibility:
+                self.apply_margin_stripe_setting(not self.show_margin_stripes)
             if action == action_highlight_gray:
                 self.image_highlight()
             if action == action_highlight_solarize:
@@ -1821,6 +2027,16 @@ class DialogCodeImage(QtWidgets.QDialog):
             if action == action_rotate_counter:
                 self.rotate_counter()
             return
+        self._coded_areas_menu(items, global_pos, pos)
+
+    def _coded_areas_menu(self, items, global_pos, pos=None):
+        """ Menu of actions for coded areas: those under a scene position, or the one chosen in the code margin.
+        Args:
+            items : List of coded area dictionaries
+            global_pos : QPoint where the menu opens
+            pos : Scene position of the click, None when called from the code margin
+        """
+
         # build and show the context menu FIRST, before resolving which
         # segment to act on. The segment is only disambiguated after an action that
         # needs a specific segment is chosen (see below).
@@ -1886,7 +2102,7 @@ class DialogCodeImage(QtWidgets.QDialog):
             if not ok:
                 return
             selected = ui.get_selected()
-            if selected is None:
+            if not selected:  # Accepted with nothing chosen
                 return
             # Map back to original item (so we keep full dict as stored)
             for it in items:
@@ -1924,7 +2140,10 @@ class DialogCodeImage(QtWidgets.QDialog):
         if action == action_interactive_resize:
             self.item_to_resize = item
             self.redraw_scene()  # Redrawing triggers draw_coded_areas, showing the handles
-        items = self.find_coded_areas_for_pos(pos)
+        if pos is not None:
+            items = self.find_coded_areas_for_pos(pos)
+        else:  # The area chosen in the margin, when it still exists
+            items = [area for area in self.code_areas if area['imid'] == item['imid']]
         self.fill_coded_area_label(items)
 
     def link_coded_segment(self, item):
@@ -2189,9 +2408,14 @@ class DialogCodeImage(QtWidgets.QDialog):
             "values(?,?,?,?,?,?,?,?,?,?,?)",
             (item['id'], item['x1'], item['y1'], item['width'], item['height'], item['cid'], item['memo'],
              item['date'], item['owner'], item['important'], item['pdf_page']))
+        restored_links = restore_segment_links(self.app, self.undo_deleted_links,
+                                               {('imid', item['imid']): cur.lastrowid})
         self.app.conn.commit()
         self._emit_code_image_changed()
+        if restored_links:
+            self._emit_project_table_changes(['coded_links'])
         self.undo_deleted_code = []
+        self.undo_deleted_links = []
         self.get_coded_areas()
         self.redraw_scene()
         self.fill_code_counts_in_tree()
@@ -2203,10 +2427,13 @@ class DialogCodeImage(QtWidgets.QDialog):
             item : dictionary of coded area """
 
         self.undo_deleted_code = deepcopy(item)
+        self.undo_deleted_links = delete_segment_links(self.app, 'imid', [item['imid']])
         cur = self.app.conn.cursor()
         cur.execute("delete from code_image where imid=?", [item['imid'], ])
         self.app.conn.commit()
         self._emit_code_image_changed()
+        if self.undo_deleted_links:
+            self._emit_project_table_changes(['coded_links'])
         self.get_coded_areas()
         self.redraw_scene()
         self.fill_code_counts_in_tree()
