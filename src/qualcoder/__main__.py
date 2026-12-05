@@ -2962,7 +2962,7 @@ Click "Yes" to start now.')
             self.close_project()
 
     def refresh_open_code_display_settings(self):
-        """Apply saved code stripe and highlight settings to open code text and PDF dialogs."""
+        """Apply saved code stripe and highlight settings to open code text, PDF and image dialogs."""
 
         for tab_widget in (self.ui.tab_coding, self.ui.tab_reports, self.ui.tab_manage):
             layout = tab_widget.layout()
@@ -2973,6 +2973,8 @@ Click "Yes" to start now.')
                 if isinstance(widget, (DialogCodeText, DialogCodePdf)):
                     widget.apply_margin_stripe_setting()
                     widget.apply_highlight_style_setting()
+                elif isinstance(widget, DialogCodeImage):
+                    widget.apply_margin_stripe_setting()
 
     def codebook(self):
         """ Export a text file code book of categories and codes. """

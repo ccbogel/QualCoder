@@ -38,12 +38,14 @@ Code resize handles for text coding
 """
 
 import datetime
+import html
 import pymupdf
 from io import BytesIO
 import logging
 from pathlib import Path
 from PIL import Image, ImageOps, ImageFilter
 import platform
+import qtawesome as qta
 
 from PyQt6 import QtCore, QtGui, QtWidgets, sip  # sip: detect deleted C++ objects in deferred callbacks
 
@@ -1548,6 +1550,65 @@ class CodeResizeHandle(QtWidgets.QWidget):
                                                                           self.orig_pos1)'''
 
 
+LINK_SYMBOL = "\U0001F517\uFE0E"  # The variation selector asks for a monochrome glyph
+MEMO_SYMBOL = "\u2709\uFE0E"
+
+
+def segment_symbols(segment, linked_segment_keys, with_memo=True):
+    """ Link and memo symbols shown before the code name of a coded text segment or image area.
+    Args:
+        segment : Dictionary with ctid or imid, and memo
+        linked_segment_keys : Set of (type, id) from get_linked_segment_keys
+    """
+
+    key = ('ctid', segment['ctid']) if segment.get('ctid') is not None else ('imid', segment.get('imid'))
+    symbols = LINK_SYMBOL if key in linked_segment_keys else ""
+    if with_memo and segment.get('memo'):
+        symbols += MEMO_SYMBOL
+    return symbols + " " if symbols else ""
+
+
+def coding_is_shown(dialog, segment):
+    """ False when the important or the linked filter of a coding dialog hides the coded segment. """
+
+    if getattr(dialog, 'important', False) and segment.get('important') != 1:
+        return False
+    if getattr(dialog, 'linked_only', False):
+        key = ('ctid', segment['ctid']) if segment.get('ctid') is not None else ('imid', segment.get('imid'))
+        return key in getattr(dialog, 'linked_segment_keys', ())
+    return True
+
+
+def set_linked_filter_button_state(button, active):
+    """ Icon and tooltip of the button that shows only the linked codings. """
+
+    if active:
+        button.setToolTip(_("Showing linked codings"))
+        button.setIcon(qta.icon('mdi6.link-box-variant', options=[{'scale_factor': 1.3}]))
+    else:
+        button.setToolTip(_("Show linked codings"))
+        button.setIcon(qta.icon('mdi6.link-box-variant-outline', options=[{'scale_factor': 1.3}]))
+
+
+def single_line_text(text):
+    """ Text without line breaks or tabs, for names drawn on one line. """
+
+    return " ".join(str(text or "").split())
+
+
+def annotations_tooltip_html(annotations):
+    """ Tooltip of the annotation icon in a coding margin. """
+
+    text_ = ""
+    for note in annotations:
+        memo = str(note.get('memo', '') or '')
+        if len(memo) > 300:
+            memo = memo[:300] + "..."
+        text_ += "<p>" + _("ANNOTATED") + " (" + html.escape(str(note.get('owner', ''))) + "): "
+        text_ += html.escape(memo).replace("\n", "<br />") + "</p>"
+    return text_
+
+
 class ToolTipEventFilter(QtCore.QObject):
     """ Used to add a dynamic tooltip for the textEdit.
     The tool top text is changed according to its position in the text.
@@ -1561,6 +1622,7 @@ class ToolTipEventFilter(QtCore.QObject):
     file_id = None
     offset = 0
     app = None
+    linked_segment_keys = frozenset()  # Coded segments with links, set by the coding dialog
 
     def set_codes_and_annotations(self, app, code_text, codes, annotations, file_):
         """ Code_text contains the coded text to be displayed in a tooltip.
@@ -1621,6 +1683,7 @@ class ToolTipEventFilter(QtCore.QObject):
                     try:
                         color = TextColor(item['color']).recommendation
                         text_ += '<p style="background-color:' + item['color'] + "; color:" + color + '"><em>'
+                        text_ += segment_symbols(item, self.linked_segment_keys, with_memo=False)
                         text_ += item['name'] + "</em>"
                         if self.app.settings['showids']:
                             text_ += " [ctid:" + str(item['ctid']) + "]"
