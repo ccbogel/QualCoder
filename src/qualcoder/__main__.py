@@ -899,7 +899,7 @@ Click "Yes" to start now.')
         """ Set up menu triggers """
 
         # Project menu
-        self.ui.actionCreate_New_Project.triggered.connect(self.new_project)
+        self.ui.actionCreate_New_Project.triggered.connect(self.new_project_requested)
         self.ui.actionCreate_New_Project.setShortcut('Ctrl+N')
         self.ui.actionOpen_Project.triggered.connect(self.open_project)
         self.ui.actionOpen_Project.setShortcut('Ctrl+O')
@@ -3016,18 +3016,18 @@ Click "Yes" to start now.')
          NEED TO TEST RELATIVE EXPORTS, TIMESTAMPS AND TRANSCRIPTION
         """
 
+        if not self._confirm_project_import_when_project_open():
+            return
         if not self.confirm_leave_unsaved():
             return
-        self.close_project()
-        self.ui.textEdit.append(_("IMPORTING REFI-QDA PROJECT"))
         msg = _(
             "Step 1: You will be asked for a new QualCoder project name.\nStep 2: You will be asked for the QDPX file.")
         Message(self.app, _('REFI-QDA import steps'), msg).exec()
-        self.new_project()
         # Check project created successfully
-        if self.app.project_name == "":
+        if not self.new_project():
             Message(self.app, _("Project creation"), _("REFI-QDA Project not successfully created"), "warning").exec()
             return
+        self.ui.textEdit.append(_("IMPORTING REFI-QDA PROJECT"))
         RefiImport(self.app, self.ui.textEdit, "qdpx")
         if self.app.settings['ai_enable'] == 'True' and self.app.ai is not None:
             self.app.ai.init_llm(self, rebuild_vectorstore=True)
@@ -3036,15 +3036,15 @@ Click "Yes" to start now.')
     def taguette_project_import(self):
         """ Import a Taguette project into a new project space. """
 
+        if not self._confirm_project_import_when_project_open():
+            return
         if not self.confirm_leave_unsaved():
             return
-        self.close_project()
         msg = _(
             "Step 1: You will be asked for a new QualCoder project name.\nStep 2: You will be asked for the Taguette.sqlite3 file.")
-        Message(self.app, _('RQDA import steps'), msg).exec()
-        self.new_project()
+        Message(self.app, _('Taguette import steps'), msg).exec()
         # Check project created successfully
-        if self.app.project_name == "":
+        if not self.new_project():
             Message(self.app, _('Project creation'), _("Project not successfully created"), "critical").exec()
             return
         TaguetteImport(self.app, self.ui.textEdit)
@@ -3053,36 +3053,36 @@ Click "Yes" to start now.')
     def sonal_project_import(self):
         """ Import a Sonal (SonalPi) project into a new project space. """
 
+        if not self._confirm_project_import_when_project_open():
+            return
         if not self.confirm_leave_unsaved():
             return
-        self.close_project()
-        self.ui.textEdit.append(_("IMPORTING SONAL PROJECT"))
         msg = _(
             "Step 1: You will be asked for a new QualCoder project name.\nStep 2: You will be asked for the Sonal corpus file (.crp or .zip).")
         Message(self.app, _('Sonal import steps'), msg).exec()
-        self.new_project()
         # Check project created successfully
-        if self.app.project_name == "":
+        if not self.new_project():
             Message(self.app, _('Project creation'), _("Project not successfully created"), "critical").exec()
             return
+        self.ui.textEdit.append(_("IMPORTING SONAL PROJECT"))
         SonalImport(self.app, self.ui.textEdit)
         self.project_summary_report()
   
     def rqda_project_import(self):
         """ Import an RQDA format project into a new project space. """
 
+        if not self._confirm_project_import_when_project_open():
+            return
         if not self.confirm_leave_unsaved():
             return
-        self.close_project()
-        self.ui.textEdit.append(_("IMPORTING RQDA PROJECT"))
         msg = _(
             "Step 1: You will be asked for a new QualCoder project name.\nStep 2: You will be asked for the RQDA file.")
         Message(self.app, _('RQDA import steps'), msg).exec()
-        self.new_project()
         # Check project created successfully
-        if self.app.project_name == "":
+        if not self.new_project():
             Message(self.app, _('Project creation'), _("Project not successfully created"), "critical").exec()
             return
+        self.ui.textEdit.append(_("IMPORTING RQDA PROJECT"))
         RqdaImport(self.app, self.ui.textEdit)
         self.project_summary_report()
 
@@ -3140,7 +3140,47 @@ Click "Yes" to start now.')
         # Let pending deleteLaters run before loop exits
         QtCore.QTimer.singleShot(0, QtCore.QCoreApplication.processEvents)
 
-    def new_project(self):
+    def _confirm_closing_open_project(self, title: str, consequence: str, question: str) -> bool:
+        """ Ask before an action that closes the open project. Default button is No. """
+
+        if self.app.project_name == "" and self.app.conn is None:
+            return True
+        msg = _("A project is open: ") + self.app.project_name + "\n"
+        msg += consequence + "\n" + question
+        msg_box = QtWidgets.QMessageBox(
+            QtWidgets.QMessageBox.Icon.Question, title, msg,
+            QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No, self)
+        msg_box.setTextFormat(QtCore.Qt.TextFormat.PlainText)  # Project name may look like markup
+        msg_box.setDefaultButton(QtWidgets.QMessageBox.StandardButton.No)
+        msg_box.exec()
+        return msg_box.clickedButton() is msg_box.button(QtWidgets.QMessageBox.StandardButton.Yes)
+
+    def _confirm_new_project_when_project_open(self) -> bool:
+        """ Ask before creating a new project while another project is open. """
+
+        return self._confirm_closing_open_project(
+            _("New project"),
+            _("It will be closed and a new project will be created."),
+            _("Create a new project?"))
+
+    def _confirm_project_import_when_project_open(self) -> bool:
+        """ Ask before importing a project while another project is open. """
+
+        return self._confirm_closing_open_project(
+            _("Import project"),
+            _("It will be closed and the import will be created as a new project."),
+            _("Import a project?"))
+
+    def new_project_requested(self):
+        """ Create a new project from the menu, asking first if a project is open or there is unsaved work. """
+
+        if not self._confirm_new_project_when_project_open():
+            return
+        if not self.confirm_leave_unsaved():
+            return
+        self.new_project()
+
+    def new_project(self) -> bool:
         """ Create a new project folder with data.qda (sqlite) and folders for documents,
         images, audio and video.
         Note the database does not keep a table specifically for users (coders), instead
@@ -3161,10 +3201,18 @@ Click "Yes" to start now.')
         v13 creates table files_filter?
         v14 has coder_names table added to store codernames and their visibility status
         v18 coded_links - link ocded text/image/av segments
+        An open project is only closed after the new project name is entered.
+        Returns:
+            True if the project was created and opened
         """
 
-        if not self.confirm_leave_unsaved():
-            return
+        directory = self.app.settings['directory']
+        if directory == "":
+            directory = get_default_user_directory()
+        project_path, ok = QtWidgets.QFileDialog.getSaveFileName(self, _("Enter project name"), directory)
+        if project_path == "":
+            Message(self.app, _("Project"), _("No project created."), "critical").exec()
+            return False
         self.close_project()
         self.journal_display = None
         previous_app = self.app
@@ -3177,12 +3225,6 @@ Click "Yes" to start now.')
             from qualcoder.ai_llm import AiLLM
 
             self.app.ai = AiLLM(self.app, self.ui.textEdit)
-        project_path, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Enter project name"), self.app.settings['directory'])
-        if project_path == "":
-            self.app = previous_app
-            Message(self.app, _("Project"), _("No project created."), "critical").exec()
-            return
 
         # Add suffix to project name if it already exists
         counter = 0
@@ -3213,7 +3255,7 @@ Click "Yes" to start now.')
                 from qualcoder.ai_llm import AiLLM
 
                 self.app.ai = AiLLM(self.app, self.ui.textEdit)
-            return
+            return False
         self.app.project_name = self.app.project_path.rpartition('/')[2]
         self.app.settings['directory'] = self.app.project_path.rpartition('/')[0]
         self.app.create_connection(self.app.project_path)
@@ -3328,12 +3370,13 @@ Click "Yes" to start now.')
             self.ui.textEdit.append(str(err))
             print(err)
             self.close_project()
-            return
+            return False
         # New project, so tell open project NOT to back up, as there will be nothing in there to back up
         self.open_project(self.app.project_path, "yes")
         self.ui.tabWidget.setCurrentWidget(self.ui.tab_action_log)
         for tab_widget in (self.ui.tab_reports, self.ui.tab_coding, self.ui.tab_manage):
             self.clear_tab_widgets(tab_widget, show_placeholder=True)
+        return self.app.project_name != ""
 
     def change_settings(self, section: Optional[str] = None, enable_ai: bool = False) -> None:
         """Change settings, closing other dialogs if coder names change.
