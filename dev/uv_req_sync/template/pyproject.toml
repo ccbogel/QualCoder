@@ -117,6 +117,11 @@ builtins = [
   "_",
 ]
 
+[tool.ruff.lint]
+ignore=[
+  "BLE001"
+]
+
 [tool.ruff.lint.flake8-gettext]
 function-names = [
   "_",
