@@ -1,0 +1,150 @@
+# Maintainer: BetoNetu <beto.rebonatto.neto@gmail.com>
+
+# ---
+#
+# This file is part of QualCoder.
+#
+# QualCoder is free software: you can redistribute it and/or modify it under the
+# terms of the GNU Lesser General Public License as published by the Free Software
+# Foundation, either version 3 of the License, or (at your option) any later version.
+#
+# QualCoder is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+# without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU General Public License for more details.
+#
+# Author Alberto Antonio Rebonatto Neto (BetoNetu)
+#
+# You should have received a copy of the GNU Lesser General Public License along with QualCoder.
+# If not, see <https://www.gnu.org/licenses/>.
+#
+# https://github.com/ccbogel/QualCoder
+# https://qualcoder-org.github.io
+# https://qualcoder.wordpress.com/
+# https://qualcoder.org/
+
+pkgname=qualcoder
+_srcname="QualCoder"
+pkgver=4.0
+pkgrel=1
+pkgdesc="Qualitative data analysis for text, images, audio and video"
+url="https://github.com/ccbogel/QualCoder"
+license=('LGPL-3.0-or-later')
+arch=('x86_64')
+
+optdepends=(
+  'vlc: A/V coding'
+  'ffmpeg: speech to text and waveform image'
+)
+
+makedepends=(
+  'python'
+  'python-pip'
+)
+
+source=(
+  "$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/$pkgver.tar.gz"
+)
+
+sha256sums=('131240428e88c974b45294648c0ece07a20f5c000a54e5b7d5d300f66f03b619')
+
+prepare() {
+  cd "$srcdir/$_srcname-$pkgver"
+  python -m venv ./.venv
+  ./.venv/bin/python -m pip install --upgrade pip
+  ./.venv/bin/python -m pip install -r requirements.txt
+  ./.venv/bin/python -m pip install pyinstaller
+}
+
+# Build must not have internet access
+build() {
+  cd "$srcdir/$_srcname-$pkgver"
+  ./.venv/bin/python -m PyInstaller --noconfirm \
+    --log-level=INFO \
+    qualcoder.spec
+}
+
+# Disabled Tests because as of 4.0
+# some are broken
+#
+#check() {
+#  cd "$srcdir/$_srcname-$pkgver"
+#  python -m unittest discover -v .
+#}
+
+package() {
+  local _root="$srcdir/$_srcname-$pkgver"
+  install -dm 755 "$pkgdir/opt/$pkgname"
+  cp -a "$_root/dist/QualCoder/." "$pkgdir/opt/$pkgname/"
+
+  install -dm 755 "$pkgdir/usr/bin"
+  cat >"$pkgdir/usr/bin/qualcoder" <<WRAP
+#!/bin/sh
+
+# /usr/bin/qualcoder - A wrapper for the --one-dir
+# pyinstaller binary
+# ---
+# This file is part of QualCoder.
+# 
+# QualCoder is free software: you can redistribute it and/or modify it under the
+# terms of the GNU Lesser General Public License as published by the Free Software
+# Foundation, either version 3 of the License, or (at your option) any later version.
+# 
+# QualCoder is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+# without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU Lesser General Public License along with QualCoder.
+# If not, see <https://www.gnu.org/licenses/>.
+# 
+# Author: Alberto Antonio Rebonatto Neto (BetoNetu)
+#
+# https://github.com/ccbogel/QualCoder
+# https://qualcoder-org.github.io
+# https://qualcoder.wordpress.com/
+# https://qualcoder.org/
+cd /opt/qualcoder/|| exit 1
+exec ./QualCoder "\$@"
+WRAP
+  chmod 755 "$pkgdir/usr/bin/qualcoder"
+
+  install -Dm644 "$_root/LICENSE.txt" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+
+  install -Dm644 "$_root/qualcoder.png" \
+    "$pkgdir/usr/share/pixmaps/qualcoder.png"
+
+  install -dm 755 "$pkgdir/usr/share/applications"
+  cat >"$pkgdir/usr/share/applications/qualcoder.desktop" <<EOF
+# /usr/share/applications/qualcoder.desktop"
+# ---
+# This file is part of QualCoder.
+# 
+# QualCoder is free software: you can redistribute it and/or modify it under the
+# terms of the GNU Lesser General Public License as published by the Free Software
+# Foundation, either version 3 of the License, or (at your option) any later version.
+# 
+# QualCoder is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+# without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU Lesser General Public License along with QualCoder.
+# If not, see <https://www.gnu.org/licenses/>.
+# 
+# Author: Alberto Antonio Rebonatto Neto (BetoNetu)
+#
+# https://github.com/ccbogel/QualCoder
+# https://qualcoder-org.github.io
+# https://qualcoder.wordpress.com/
+# https://qualcoder.org/
+[Desktop Entry]
+Name=$_srcname
+Icon=qualcoder
+Comment=Qualitative data analysis for text, images, audio and video
+Exec=qualcoder
+Terminal=false
+Type=Application
+Categories=Science;Education;
+StartupWMClass=$_srcname
+EOF
+  chmod 644 "$pkgdir/usr/share/applications/qualcoder.desktop"
+}
