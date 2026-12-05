@@ -319,9 +319,9 @@ Alt F (macOS Option F) {_("Manage files")}</td></tr>\n\
 <tr><td>Alt T {_("Code text")}</td><td>Alt K {_("Code retrieval")}</td><td>Alt H {_("Help contents")}</td></tr>\n\
 <tr><td>Alt I {_("Code image")}</td><td>Alt L {_("Code comparison")}</td><td>Alt Y {_("About")}</td></tr>\n\
 <tr><td>Alt V {_("Code audio/video")}</td><td>Alt M {_("Code comparison by file")}</td><td>Alt Z {_("Special functions")}</td></tr>\n\
-<tr><td>Alt E {_("Colour scheme")}</td><td>Alt N {_("Code frequencies")}</td><td></td></tr>\n\
-<tr><td></td><td>Alt O {_("File summary")}</td><td></td></tr>\n\
-<tr><td></td><td>Alt P {_("Code summary")}</td><td></td></tr>\n\
+<tr><td>Alt P {_("Code pdf")}</td><td>Alt N {_("Code frequencies")}</td><td></td></tr>\n\
+<tr><td>Alt E {_("Colour scheme")}</td><td>Alt O {_("File summary")}</td><td></td></tr>\n\
+<tr><td></td><td>Alt W {_("Code summary")}</td><td></td></tr>\n\
 <tr><td></td><td>Alt Q {_("Code relations")}</td><td></td></tr>\n\
 <tr><td></td><td>Alt G {_("Open Graph")}</td><td></td></tr>\n\
 <tr><td></td><td>Alt U {_("Charts")}</td><td></td></tr>\n\
