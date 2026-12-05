@@ -28,7 +28,7 @@ project memo               | mémo de projet
 reference                  | référence (bibliographique)
 attribute / variable       | attribut / variable
 segment                    | segment (segment codé)
-transcript / transcription | transcription (jamais « retranscription »)
+transcript / transcription | retranscription (jamais « transcription » seule)
 speaker                    | intervenant⋅e (intervenant⋅es au pluriel)
 turn (de parole)           | tour (de parole)
 mark / unmark              | marquer / enlever le marquage
