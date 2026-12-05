@@ -349,7 +349,7 @@ Ordered by file name and code name.</string>
               </property>
              </column>
             </widget>
-            <widget class="QTableWidget" name="tableWidget"/>
+            <widget class="QTableView" name="tableWidget"/>
            </widget>
           </item>
          </layout>
