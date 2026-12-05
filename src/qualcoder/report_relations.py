@@ -24,6 +24,7 @@ https://qualcoder.org/
 from copy import copy, deepcopy
 import logging
 import openpyxl
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 import pandas as pd
 import plotly.express as px
 from PyQt6 import QtGui, QtWidgets, QtCore
@@ -39,6 +40,14 @@ from .report_attributes import DialogSelectAttributeParameters
 from .select_items import DialogSelectItems
 
 logger = logging.getLogger(__name__)
+
+
+def _xlsx_safe(value):
+    """ Remove control characters that openpyxl refuses in cells. """
+
+    if isinstance(value, str):
+        return ILLEGAL_CHARACTERS_RE.sub("", value)
+    return value
 
 
 class CodeRelationsTableModel(QtCore.QAbstractTableModel):
@@ -107,7 +116,7 @@ class CodeRelationsTableModel(QtCore.QAbstractTableModel):
         return Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsEnabled
 
     def data(self, index, role=Qt.ItemDataRole.DisplayRole):
-        if not index.isValid():
+        if not index.isValid() or index.row() >= len(self.visible_relation_indexes):
             return None
         relation = self.relations[self.visible_relation_indexes[index.row()]]
         if role == Qt.ItemDataRole.DisplayRole:
@@ -117,6 +126,23 @@ class CodeRelationsTableModel(QtCore.QAbstractTableModel):
         if role == Qt.ItemDataRole.UserRole and index.column() == self.FILE_ID:
             return self.visible_relation_indexes[index.row()]
         return None
+
+    def match(self, start, role, value, hits=1, flags=Qt.MatchFlag.MatchStartsWith | Qt.MatchFlag.MatchWrap):
+        """ Typing in the table jumps to the next cell of the column starting with those letters.
+        Done on the relations here, the generic search is slow on large results. """
+
+        if role != Qt.ItemDataRole.DisplayRole or hits != 1 or not isinstance(value, str) or not start.isValid() \
+                or flags != Qt.MatchFlag.MatchStartsWith | Qt.MatchFlag.MatchWrap:
+            return super().match(start, role, value, hits, flags)
+        typed = value.lower()
+        col = start.column()
+        row_count = len(self.visible_relation_indexes)
+        for offset in range(row_count):
+            row = (start.row() + offset) % row_count
+            cell = self._cell_value(self.relations[self.visible_relation_indexes[row]], col)
+            if cell is not None and str(cell).lower().startswith(typed):
+                return [self.index(row, col)]
+        return []
 
     def relation_index(self, row):
         """ Index in the relations list for a visible row, or None. """
@@ -144,10 +170,12 @@ class CodeRelationsTableModel(QtCore.QAbstractTableModel):
     def set_row_filter(self, keep_relation):
         """ Show only relations where keep_relation(relation_index) is True. None shows all. """
 
-        self.beginResetModel()
+        self.layoutAboutToBeChanged.emit()
+        old_rows = self.visible_relation_indexes
         self.keep_relation = keep_relation
         self._apply_row_filter()
-        self.endResetModel()
+        self._move_persistent_indexes(old_rows)
+        self.layoutChanged.emit()
 
     def sort(self, column, order=Qt.SortOrder.AscendingOrder):
         """ Stable sort like QTableWidget: empty cells go last, None sorts below any value. """
@@ -156,7 +184,6 @@ class CodeRelationsTableModel(QtCore.QAbstractTableModel):
             return
         self.layoutAboutToBeChanged.emit()
         old_rows = self.visible_relation_indexes
-        persistent_indexes = self.persistentIndexList()
         with_value = []
         empty = []
         for relation_index in self.sorted_relation_indexes:
@@ -170,6 +197,15 @@ class CodeRelationsTableModel(QtCore.QAbstractTableModel):
         with_value.sort(key=lambda pair: pair[0], reverse=order == Qt.SortOrder.DescendingOrder)
         self.sorted_relation_indexes = [relation_index for _key, relation_index in with_value] + empty
         self._apply_row_filter()
+        self._move_persistent_indexes(old_rows)
+        self.layoutChanged.emit()
+
+    def _move_persistent_indexes(self, old_rows):
+        """ Keep the current cell and the selection on their relations after rows move or hide. """
+
+        persistent_indexes = self.persistentIndexList()
+        if not persistent_indexes:
+            return
         new_row_of_relation = {relation_index: row for row, relation_index in
                                enumerate(self.visible_relation_indexes)}
         new_indexes = []
@@ -177,7 +213,6 @@ class CodeRelationsTableModel(QtCore.QAbstractTableModel):
             new_row = new_row_of_relation.get(old_rows[index.row()]) if index.row() < len(old_rows) else None
             new_indexes.append(QtCore.QModelIndex() if new_row is None else self.index(new_row, index.column()))
         self.changePersistentIndexList(persistent_indexes, new_indexes)
-        self.layoutChanged.emit()
 
     def _apply_row_filter(self):
         if self.keep_relation is None:
@@ -266,6 +301,8 @@ class CodeRelationsTableModel(QtCore.QAbstractTableModel):
 class DialogReportRelations(QtWidgets.QDialog):
     """ Show code relations/crossovers for one coder.
     This is for text only. """
+
+    EXCEL_MAX_DATA_ROWS = 1048575  # Excel sheet limit of 1,048,576 rows, less the header row
 
     def __init__(self, app, parent_textedit):
 
@@ -424,7 +461,9 @@ class DialogReportRelations(QtWidgets.QDialog):
             self.all_files_selected = True
             self.ui.pushButton_select_files.setToolTip(_("All files selected"))
             return
-        if not ui.result_file_ids:
+        # Limit to text files
+        matching_text_files = [f for f in self.app.get_text_filenames() if f['id'] in ui.result_file_ids]
+        if not matching_text_files:
             Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
             # The file selection did not change, keep showing the previous attributes
             self.attributes = temp_attributes
@@ -435,17 +474,14 @@ class DialogReportRelations(QtWidgets.QDialog):
                 self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
             return
 
-        # Limit to text files
-        text_files = self.app.get_text_filenames()
         self.files = []
         self.all_files_selected = False
         msg = ui.tooltip_msg
-        for file_ in text_files:
-            if file_['id'] in ui.result_file_ids:
-                file_['fid'] = file_['id']  # Need fid key for calucte_code_relations
-                self.files.append(file_)
-                if len(self.files) <= 20:
-                    msg += f"\n{file_['name']}"
+        for file_ in matching_text_files:
+            file_['fid'] = file_['id']  # Need fid key for calucte_code_relations
+            self.files.append(file_)
+            if len(self.files) <= 20:
+                msg += f"\n{file_['name']}"
         if len(self.files) > 20:
             msg += "\n" + _("and more. Total files:") + f" {len(self.files)}"
         Message(self.app, _("Files selected by attributes"), msg).exec()
@@ -511,14 +547,18 @@ class DialogReportRelations(QtWidgets.QDialog):
         self.ui.label_codes.setToolTip(_("Codes: ") + codes_str)
         self.result_relations = []
         self._source_text_cache = (None, None)
-        if self.ui.radioButton_this.isChecked():
-            self.calculate_relations_for_coder_and_selected_codes(self.app.settings['codername'], code_ids)
-        else:
-            for coder_name in self.coder_names:
-                self.calculate_relations_for_coder_and_selected_codes(coder_name, code_ids)
-        self._source_text_cache = (None, None)
-        self.fill_table()
-        self.summary_statistics()
+        QtWidgets.QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            if self.ui.radioButton_this.isChecked():
+                self.calculate_relations_for_coder_and_selected_codes(self.app.settings['codername'], code_ids)
+            else:
+                for coder_name in self.coder_names:
+                    self.calculate_relations_for_coder_and_selected_codes(coder_name, code_ids)
+            self._source_text_cache = (None, None)
+            self.fill_table()
+            self.summary_statistics()
+        finally:
+            QtWidgets.QApplication.restoreOverrideCursor()
 
     def calculate_relations_for_coder_and_selected_codes(self, coder_name:str, code_ids:str):
         """ Calculate the relations for selected codes for selected coder in text data only.
@@ -546,13 +586,9 @@ class DialogReportRelations(QtWidgets.QDialog):
         if index == 6:  # Overlap Inclusion Exact
             selected_relations = ['O', 'I', 'E']
 
-        selected_fids = ""
-        for f in self.files:
-            selected_fids += "," + str(f['fid'])
-        try:
-            selected_fids = selected_fids[1:]
-        except IndexError:
+        if not self.files:
             return
+        selected_fids = ",".join(str(f['fid']) for f in self.files)
 
         cur = self.app.conn.cursor()
         sql = "select distinct fid, name from code_text join source on source.id=code_text.fid " \
@@ -727,7 +763,7 @@ class DialogReportRelations(QtWidgets.QDialog):
         fulltext = self._source_text_cache[1]
         if fulltext is None:
             return None
-        return fulltext[pos0:pos1]
+        return fulltext[max(pos0, 0):max(pos1, 0)]  # A negative position would count from the end
 
     def tree_menu(self, position):
         """ Context menu for treewidget code/category items.
@@ -908,12 +944,12 @@ class DialogReportRelations(QtWidgets.QDialog):
         for col, code in enumerate(col_headings):
             ws.cell(column=col + 1, row=row, value=code)
         for row, data in enumerate(result):
-            ws.cell(column=1, row=row + 2, value=data['filename'])
-            ws.cell(column=2, row=row + 2, value=data['codename'])
+            ws.cell(column=1, row=row + 2, value=_xlsx_safe(data['filename']))
+            ws.cell(column=2, row=row + 2, value=_xlsx_safe(data['codename']))
             ws.cell(column=3, row=row + 2, value=data['pos0'])
             ws.cell(column=4, row=row + 2, value=data['pos1'])
-            ws.cell(column=5, row=row + 2, value=data['text'])
-            ws.cell(column=6, row=row + 2, value=data['owner'])
+            ws.cell(column=5, row=row + 2, value=_xlsx_safe(data['text']))
+            ws.cell(column=6, row=row + 2, value=_xlsx_safe(data['owner']))
         filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
                                                              _("Save Excel File"), self.app.settings['directory'],
                                                              "XLSX Files(*.xlsx)")
@@ -949,34 +985,53 @@ class DialogReportRelations(QtWidgets.QDialog):
                      _("Overlap") + " 0", _("Overlap") + " 1", _("Union") + " 0",
                      _("Union") + " 1", _("Distance"), _("Text before"), _("Text overlap"), _("Text after"), _("Owner"),
                      "ctid0", "ctid1", "text0", "text1", _("Memo") + "0", _("Memo") + "1"]
+        QtWidgets.QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+        try:
+            self._write_relations_workbook(filepath, col_names)
+        finally:
+            QtWidgets.QApplication.restoreOverrideCursor()
+        msg = _("Code relations file exported to: ") + filepath
+        Message(self.app, _('File export'), msg, "information").exec()
+        self.parent_textEdit.append(msg)
+
+    def _write_relations_workbook(self, filepath, col_names):
+        """ Write the relations and the statistics sheets of the Excel export. """
+
         # Write-only mode streams rows to disk, keeping memory flat for large results
         wb = openpyxl.Workbook(write_only=True)
         ws = wb.create_sheet("Code Relations")
-        ws2 = wb.create_sheet("Statistics")
         ws.append(col_names)
+        sheet_number = 1
+        rows_in_sheet = 0
         for data in self.result_relations:
+            if rows_in_sheet == self.EXCEL_MAX_DATA_ROWS:
+                # Sheet is full, the relations continue in a new sheet
+                sheet_number += 1
+                ws = wb.create_sheet(f"Code Relations {sheet_number}")
+                ws.append(col_names)
+                rows_in_sheet = 0
+            rows_in_sheet += 1
             overlap = data['overlapindex'] or ['', '']
             union = data['unionindex'] or ['', '']
-            ws.append([data['fid'], data['file_name'], data['cid0'], data['c0_name'], data['c0_pos0'],
-                       data['c0_pos1'], data['cid1'], data['c1_name'], data['c1_pos0'], data['c1_pos1'],
-                       data['relation'], str(data['whichmin']).replace('None', ''),
-                       str(data['whichmax']).replace('None', ''), overlap[0], overlap[1], union[0], union[1],
-                       str(data['distance']).replace('None', ''), data['text_before'], data['text_overlap'],
-                       data['text_after'], data['owner'], data['ctid0'], data['ctid1'], data['ctid0_text'],
-                       data['ctid1_text'], data['coded_memo0'], data['coded_memo1']])
+            row = [data['fid'], data['file_name'], data['cid0'], data['c0_name'], data['c0_pos0'],
+                   data['c0_pos1'], data['cid1'], data['c1_name'], data['c1_pos0'], data['c1_pos1'],
+                   data['relation'], str(data['whichmin']).replace('None', ''),
+                   str(data['whichmax']).replace('None', ''), overlap[0], overlap[1], union[0], union[1],
+                   str(data['distance']).replace('None', ''), data['text_before'], data['text_overlap'],
+                   data['text_after'], data['owner'], data['ctid0'], data['ctid1'], data['ctid0_text'],
+                   data['ctid1_text'], data['coded_memo0'], data['coded_memo1']]
+            ws.append([_xlsx_safe(value) for value in row])
 
         # Write statistical summary to statistics sheet
         stats_col_names = ["Code0", "Code0 " + _("name"), "Code1", "Code1 " + _("name"), "Count", _("Minimum"), "Q1",
                            "Median", "Q3", _("Maximum"), "Mean", "std dev"]
+        ws2 = wb.create_sheet("Statistics")
         ws2.append(stats_col_names)
         for r in self.result_summary:
-            ws2.append([r['cid0'], r['c0_name'], r['cid1'], r['c1_name'], str(r['count']), str(r['min']),
-                        str(r['quantiles'][0]), str(r['quantiles'][1]), str(r['quantiles'][2]), str(r['max']),
-                        str(r['mean']), str(r['stdev'])])
+            ws2.append([r['cid0'], _xlsx_safe(r['c0_name']), r['cid1'], _xlsx_safe(r['c1_name']), str(r['count']),
+                        str(r['min']), str(r['quantiles'][0]), str(r['quantiles'][1]), str(r['quantiles'][2]),
+                        str(r['max']), str(r['mean']), str(r['stdev'])])
         wb.save(filepath)
-        msg = _("Code relations file exported to: ") + filepath
-        Message(self.app, _('File export'), msg, "information").exec()
-        self.parent_textEdit.append(msg)
 
     def closeEvent(self, event):
         """ Save splitter dimensions. """
@@ -1027,7 +1082,7 @@ class DialogReportRelations(QtWidgets.QDialog):
     def create_boxplots(self):
         """ Create multiple boxplots. """
 
-        if self.dataframe is None:
+        if self.dataframe is None or self.dataframe.empty:
             return
         fig = px.box(self.dataframe, x=_("Code pair"), y=_("Distance (characters)"), title=_("Code relations"))
         fig.update_traces(quartilemethod="inclusive")  # or "inclusive", or "linear" by default
