@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # -*- coding: utf-8 -*-
 
 """
@@ -21,23 +20,26 @@ https://qualcoder-org.github.io
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
-
 import base64
 import datetime
 import gettext
 import html
 import logging
-from logging.handlers import RotatingFileHandler
 import multiprocessing
 import os
-from pathlib import Path
 import platform
 import shutil
 import sqlite3
 import sys
 import traceback
-from typing import Any, Optional
 import webbrowser
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
+from typing import Any
+
+from PyQt6.QtWidgets import QLayoutItem
+
+from qualcoder.ai_chat import DialogAIChat
 
 if __name__ == "__main__":
     # Handle frozen child processes and stdio before importing the GUI.
@@ -50,20 +52,20 @@ if __name__ == "__main__":
 # outlive the Qt window in frozen macOS builds and crash during QApplication teardown.
 os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
 
-from PyQt6 import QtCore, QtGui, QtWidgets
 import qtawesome as qta
-from qualcoder.app import App
+from PyQt6 import QtCore, QtGui, QtWidgets
+
 from qualcoder.ai_runtime import (
     AI_DISABLED,
     AI_FAILED,
     AI_INITIALIZING,
     AI_LOADING,
     AI_READY,
-    AiImportThread,
     VECTORSTORE_DISABLED,
     VECTORSTORE_FAILED,
     VECTORSTORE_LOADING,
     VECTORSTORE_UNLOADED,
+    AiImportThread,
     VectorstoreImportThread,
     ai_runtime_ready,
     ensure_ai_loaded,
@@ -71,51 +73,68 @@ from qualcoder.ai_runtime import (
     show_ai_runtime_not_ready,
     vectorstore_required,
 )
-from qualcoder.error_dlg import qt_exception_hook
-from qualcoder.external_mcp import ExternalMcpController
+from qualcoder.app import App
 from qualcoder.attributes import DialogManageAttributes
 from qualcoder.cases import DialogCases
 from qualcoder.code_av import DialogCodeAV
 from qualcoder.code_color_scheme import DialogCodeColorScheme
 from qualcoder.code_organiser import CodeOrganiser
-from qualcoder.code_text import DialogCodeText
 from qualcoder.code_pdf import DialogCodePdf
+from qualcoder.code_text import DialogCodeText
 from qualcoder.codebook import Codebook, ImportPlainTextCodes
-from qualcoder.coder_names import DialogCoderNames
 from qualcoder.context_help import ContextHelp
+from qualcoder.dialog_text_stats import DialogTextStats
+from qualcoder.error_dlg import qt_exception_hook
+from qualcoder.external_mcp import ExternalMcpController
 from qualcoder.GUI.base64_droidsansmono_helper import DroidSansMono
 from qualcoder.GUI.base64_notosans_helper import NotoSans
 from qualcoder.GUI.ui_main import Ui_MainWindow
-from qualcoder.helpers import ComboWheelGuard, ElidedLabel, get_default_user_directory, Message
+from qualcoder.helpers import (
+    ComboWheelGuard,
+    ElidedLabel,
+    Message,
+    get_default_user_directory,
+)
 from qualcoder.import_survey import DialogImportSurvey
-from qualcoder.information import DialogInformation, menu_shortcuts_display, coding_shortcuts_display
-from qualcoder.information import project_tab_info, manage_tab_info, coding_tab_info, reports_tab_info, render_tab_info_markdown
-from qualcoder.journals import DialogJournals, JID_COLUMN
+from qualcoder.information import (
+    DialogInformation,
+    coding_shortcuts_display,
+    coding_tab_info,
+    manage_tab_info,
+    menu_shortcuts_display,
+    project_tab_info,
+    render_tab_info_markdown,
+    reports_tab_info,
+)
+from qualcoder.journals import JID_COLUMN, DialogJournals
 from qualcoder.main_tab_rail import MainTabRail
-from qualcoder.recent_projects_delegate import RecentProjectDelegate, DATE_ROLE, PATH_ROLE
 from qualcoder.manage_files import DialogManageFiles
 from qualcoder.manage_links import DialogManageLinks
 from qualcoder.manage_references import DialogReferenceManager
 from qualcoder.manage_segment_links import DialogManageSegmentLinks
 from qualcoder.memo import DialogMemo
+from qualcoder.recent_projects_delegate import (
+    DATE_ROLE,
+    PATH_ROLE,
+    RecentProjectDelegate,
+)
 from qualcoder.refi import RefiExport, RefiImport
-from qualcoder.reports import DialogReportCoderComparisons, DialogReportCodeFrequencies
 from qualcoder.report_code_summary import DialogReportCodeSummary
-from qualcoder.report_compare_coder_file import DialogCompareCoderByFile
-from qualcoder.report_comparison_table import DialogReportComparisonTable
 from qualcoder.report_codes import DialogReportCodes
 from qualcoder.report_codes_by_segments import DialogCodesBySegments
+from qualcoder.report_compare_coder_file import DialogCompareCoderByFile
+from qualcoder.report_comparison_table import DialogReportComparisonTable
 from qualcoder.report_cooccurrence import DialogReportCooccurrence
-from qualcoder.report_file_summary import DialogReportFileSummary
 from qualcoder.report_exact_matches import DialogReportExactTextMatches
+from qualcoder.report_file_summary import DialogReportFileSummary
 from qualcoder.report_relations import DialogReportRelations
 from qualcoder.report_sql import DialogSQL
-from qualcoder.dialog_text_stats import DialogTextStats
+from qualcoder.reports import DialogReportCodeFrequencies, DialogReportCoderComparisons
 from qualcoder.rqda import RqdaImport
 from qualcoder.settings import DialogSettings
+from qualcoder.sonal_import import SonalImport
 from qualcoder.special_functions import DialogSpecialFunctions
 from qualcoder.taguette_import import TaguetteImport
-from qualcoder.sonal_import import SonalImport
 from qualcoder.view_charts import ViewCharts
 from qualcoder.view_graph import ViewGraph
 from qualcoder.view_image import DialogCodeImage
@@ -139,14 +158,13 @@ logfile = qc_config_folder / 'QualCoder.log'
 log_maxBytes = 500000  # 500 KB: max length of the logfile before old entries are discarded
 # Hack for Windows 10 PermissionError that stops the rotating file handler, will produce massive files.
 try:
-    log_file = open(logfile, "r")
-    data = log_file.read()
-    log_file.close()
+    with open(logfile, "r") as log_file:
+        data = log_file.read()
+        
     if len(data) > log_maxBytes:
         logfile.unlink()
-        log_file = open(logfile, "w")
+    with open(logfile, "w") as log_file:
         log_file.write(data[len(data) - (log_maxBytes // 2):])  # frees up half of log_maxBytes
-        log_file.close()
 except Exception as e:
     print(e)
 logging.basicConfig(format='%(asctime)s %(levelname)s %(name)s.%(funcName)s %(message)s',
@@ -315,10 +333,10 @@ class MainWindow(QtWidgets.QMainWindow):
         self.app.write_config_ini(self.app.settings, self.app.ai_models)
         self.app.pending_ai_model_upgrade_offer = None
 
-    def __init__(self, app, force_quit=False):
+    def __init__(self, app:App, force_quit=False):
         """ Set up user interface from ui_main.py file. """
         self.app = app
-        self.force_quit = force_quit
+        self.force_quit:bool = force_quit
         self.journal_display = None
         self.segment_links_window = None
         self.ai_chat_window = None
@@ -382,7 +400,7 @@ class MainWindow(QtWidgets.QMainWindow):
         """Load and initialize the shared vectorstore when a consumer needs it."""
 
         if not vectorstore_required(self.app):
-            if getattr(self.app, "vectorstore", None) is not None:
+            if getattr(self.app, "vectorstore", None) is not None and self.app.vectorstore is not None:
                 self.app.vectorstore.close()
             self.app.vectorstore_runtime_state = VECTORSTORE_DISABLED
             self.app.vectorstore_runtime_error = ""
@@ -509,7 +527,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.textEdit.append(_("AI: Components could not be loaded. See the log for details."))
 
     def load_ai_runtime_modal(
-            self, title: str, parent: Optional[QtWidgets.QWidget] = None) -> bool:
+            self, title: str, parent: QtWidgets.QWidget | None = None) -> bool:
         """Load AI packages in the background while displaying a modal step."""
 
         if ai_runtime_ready(self.app):
@@ -716,7 +734,7 @@ Click "Yes" to start now.')
             QtCore.QUrl(f"qualcoder://menu/{'/'.join(path_segments)}")
         )
         if isinstance(resolved, QtWidgets.QMenu):
-            raise ValueError(_("Action link must end with a menu action."))
+            raise TypeError(_("Action link must end with a menu action."))
         return resolved, menu_chain
 
     def _popup_menu_chain(self, menu_chain, active_action=None):
@@ -822,14 +840,20 @@ Click "Yes" to start now.')
                 border: none;
             }}
         """
-        for tab_widget, placeholder in self.tab_placeholders.items():
+        for placeholder in self.tab_placeholders.values():
             placeholder.setFrameShape(QtWidgets.QFrame.Shape.NoFrame)
             placeholder.setFrameShadow(QtWidgets.QFrame.Shadow.Plain)
-            placeholder.viewport().setStyleSheet(
+            placeholder_viewport=placeholder.viewport()
+            if placeholder_viewport is None:
+                continue
+            placeholder_viewport.setStyleSheet(
                 f"background-color: {workspace_background}; border: none;"
             )
             placeholder.setStyleSheet(browser_style)
-            placeholder.document().setDefaultStyleSheet(
+            placeholder_document=placeholder.document()
+            if placeholder_document is None:
+                continue
+            placeholder_document.setDefaultStyleSheet(
                 f"a {{ color: {text_color}; }} "
                 f"a:visited {{ color: {text_color}; }}"
             )
@@ -1004,7 +1028,9 @@ Click "Yes" to start now.')
         self.ui.actionSpecial_functions.triggered.connect(self.special_functions)
         self.ui.actionMenu_Key_Shortcuts.triggered.connect(self.display_menu_key_shortcuts)
         # Ensure the action_log always scrolls to the very bottom once new log entries are added:
-        self.ui.textEdit.verticalScrollBar().rangeChanged.connect(self.action_log_scroll_bottom)
+        verticalScrollBar=self.ui.textEdit.verticalScrollBar()
+        if verticalScrollBar is not None:
+            verticalScrollBar.rangeChanged.connect(self.action_log_scroll_bottom)
         self.ui.textEdit.setReadOnly(True)
         self.ui.splitter.setChildrenCollapsible(False)
         self.ui.splitter.setCollapsible(1, False)
@@ -1024,7 +1050,7 @@ Click "Yes" to start now.')
             self.ui.tabWidget.setTabIcon(3, qta.icon('mdi6.format-list-group', color=self.app.highlight_color()))  # Reports
             self.ui.tabWidget.setTabIcon(4, qta.icon('mdi6.message-processing-outline', color=self.app.highlight_color()))  # Ai Chat
         except Exception as e_:
-            logger.log(e_)
+            logger.log(msg=f"{e_}",level=1)
         self.ai_tab_icon = self.ui.tabWidget.tabIcon(self.ui.tabWidget.indexOf(self.ui.tab_ai_agent))
         self.main_tab_rail = MainTabRail(self.ui.tabWidget, lambda: self.app.highlight_color())
         self._setup_main_tab_context_menu()
@@ -1091,7 +1117,10 @@ Click "Yes" to start now.')
 
         if not hasattr(self.ui, "frame_new_project"):
             return
-        palette = self.ui.textEdit.viewport().palette()
+        _ui_textEdit_viewport=self.ui.textEdit.viewport()
+        if _ui_textEdit_viewport is None:
+            return
+        palette = _ui_textEdit_viewport.palette()
         base = palette.color(QtGui.QPalette.ColorRole.Base)
         text = palette.color(QtGui.QPalette.ColorRole.Text)
         highlight = QtGui.QColor(self.app.highlight_color())
@@ -1140,8 +1169,9 @@ Click "Yes" to start now.')
             label.setStyleSheet(f"color: {secondary}; background-color: transparent; border: none;")
         self.project_panel_colors["highlight"] = highlight.name()
         self.project_panel_colors["base"] = base.name()
-        self.ui.textEdit.document().setDefaultStyleSheet(
-            f"p {{margin-top: 0; margin-bottom: 8px;}} a {{color: {highlight.name()};}}")
+        _ui_textEdit_document=self.ui.textEdit.document()
+        if _ui_textEdit_document is not None:
+            _ui_textEdit_document.setDefaultStyleSheet(f"p {{margin-top: 0; margin-bottom: 8px;}} a {{color: {highlight.name()};}}")
         tint = f"rgba({highlight.red()}, {highlight.green()}, {highlight.blue()}, 18)"
         self.ui.comboBox_recent_projects.setStyleSheet(
             f"QComboBox#comboBox_recent_projects {{background-color: {base.name()}; color: {text.name()};"
@@ -1247,7 +1277,8 @@ Click "Yes" to start now.')
         """Clear the drop-down outline after popup focus restoration, including cancellation."""
 
         combo = self.ui.comboBox_recent_projects
-        if combo.hasFocus() and not combo.view().isVisible():
+        combo_view=combo.view()
+        if combo_view is not None and combo.hasFocus() and not combo_view.isVisible():
             self.ui.label_recent_projects.setFocus(QtCore.Qt.FocusReason.OtherFocusReason)
 
     def connect_project_summary_events(self):
@@ -1316,7 +1347,8 @@ Click "Yes" to start now.')
 
         Linked files are covered by App.check_bad_file_links; imported text lives in the database.
         """
-
+        if self.app.conn is None:
+            return ""
         cur = self.app.conn.cursor()
         cur.execute("select mediapath from source where mediapath like '/images/%' or mediapath like '/audio/%' "
                     "or mediapath like '/video/%' or (mediapath like '/docs/%' and mediapath like '%.pdf')")
@@ -1396,7 +1428,7 @@ Click "Yes" to start now.')
                     self.project_cards[tile] = self.open_ai_chats_from_summary
                 else:
                     self.project_cards[tile] = lambda menu_action=action: self.activate_project_panel_action(
-                        menu_action, self.ui.label_project_summary)
+                        menu_action, self.ui.label_project_summary)  # ty: ignore[invalid-argument-type]
             tile_layout = QtWidgets.QHBoxLayout(tile)
             tile_layout.setContentsMargins(8, 6, 8, 6)
             tile_layout.setSpacing(8)
@@ -1469,7 +1501,7 @@ Click "Yes" to start now.')
             row["detail"].setStyleSheet(f"color: {colors.get('secondary')};")
 
     @staticmethod
-    def format_activity_date(date_text: Optional[str]) -> str:
+    def format_activity_date(date_text: str | None) -> str:
         """Short date for the recent activity list: today, yesterday or the date."""
 
         try:
@@ -1483,14 +1515,15 @@ Click "Yes" to start now.')
             return _("yesterday {0}").format(moment.strftime("%H:%M"))
         return moment.strftime("%Y-%m-%d %H:%M")
 
-    def collect_recent_activity(self) -> dict[str, tuple[str, str, Any, Optional[str]]]:
+    def collect_recent_activity(self) -> dict[str, tuple[str, str, Any, str | None]]|None:
         """Find where the current coder left off: last coding, bookmarks, last journal and AI chat."""
-
+        if self.app.conn is None:
+            return None
         cur = self.app.conn.cursor()
         coder = self.app.settings['codername']
         activity = {}
 
-        def source_name(file_id: int) -> Optional[str]:
+        def source_name(file_id: int) -> str | None:
             cur.execute("select name from source where id=?", [file_id])
             res = cur.fetchone()
             return res[0] if res else None
@@ -1524,9 +1557,9 @@ Click "Yes" to start now.')
             if chat[2]:
                 detail = _("AI chat, last changed {0}").format(self.format_activity_date(chat[2]))
             activity["ai_chat"] = (chat[1], detail, chat[0], chat[2])
-        return activity
+        return activity  # ty: ignore[invalid-explicit-return]
 
-    def last_ai_chat(self) -> Optional[tuple[int, str, Optional[str]]]:
+    def last_ai_chat(self) -> tuple[int, str, str | None] | None:
         """Return the latest AI chat, using its creation date for undated messages."""
 
         if self.app.settings.get('ai_enable', 'False') != 'True':
@@ -1556,7 +1589,7 @@ Click "Yes" to start now.')
             name = self.ai_chat_window._display_chat_name(res[1], res[2])
         return res[0], name or _("AI chat"), res[3]
 
-    def show_recent_activity(self, activity: dict[str, tuple[str, str, Any, Optional[str]]]) -> None:
+    def show_recent_activity(self, activity: dict[str, tuple[str, str, Any, str | None]|None]) -> None:
         """Fill and sort activity rows by date, placing undated entries last.
 
         Args:
@@ -1579,7 +1612,7 @@ Click "Yes" to start now.')
             row["row"].setAccessibleName(f"{title}, {detail}")
             self.recent_activity_targets[key] = target
         ordered_keys = sorted(self.recent_activity_targets,
-                              key=lambda activity_key: activity[activity_key][3] or "", reverse=True)
+                              key=lambda activity_key: activity[activity_key][3] or "", reverse=True)  # ty: ignore[not-subscriptable]
         previous_row = None
         for position, key in enumerate(ordered_keys):
             activity_row = rows[key]["row"]
@@ -1628,7 +1661,7 @@ Click "Yes" to start now.')
             destination = self.ai_chat_window
         self.focus_project_navigation_destination(destination)
 
-    def focus_project_navigation_destination(self, destination: Optional[QtWidgets.QWidget]) -> None:
+    def focus_project_navigation_destination(self, destination: QtWidgets.QWidget | None) -> None:
         """Focus opened content, keeping any child that already has focus.
 
         Args:
@@ -1649,7 +1682,10 @@ Click "Yes" to start now.')
         if layout is None:
             return
         for i in range(layout.count()):
-            widget = layout.itemAt(i).widget()
+            _layout_itemAt_i=layout.itemAt(i)
+            if _layout_itemAt_i is None:
+                continue
+            widget = _layout_itemAt_i.widget()
             if isinstance(widget, widget_class):
                 try:
                     getattr(widget, method_name)()
@@ -1762,7 +1798,7 @@ Click "Yes" to start now.')
         self.ui.label_project_summary_empty.setVisible(not project_open)
         self.ui.label_project_summary_files.setVisible(project_open)
         self.ui.label_project_summary_warning.setVisible(bool(bad_links or missing_files))
-        self.show_recent_activity(activity if project_open else {})
+        self.show_recent_activity(activity if project_open else {})  # ty: ignore[invalid-argument-type]
         for key, tile in tiles.items():
             value = counts.get(key, 0)
             visible = project_open
@@ -1821,8 +1857,8 @@ Click "Yes" to start now.')
                         and watched.rect().contains(event.position().toPoint())):
                     handler()
                     return True
-            elif event_type == QtCore.QEvent.Type.KeyPress:
-                if event.key() in (QtCore.Qt.Key.Key_Return, QtCore.Qt.Key.Key_Enter, QtCore.Qt.Key.Key_Space):
+            elif event_type == QtCore.QEvent.Type.KeyPress\
+            and event.key() in (QtCore.Qt.Key.Key_Return, QtCore.Qt.Key.Key_Enter, QtCore.Qt.Key.Key_Space):
                     handler()
                     return True
         return super().eventFilter(watched, event)
@@ -1838,8 +1874,9 @@ Click "Yes" to start now.')
             button.blockSignals(True)
             button.setChecked(visible)
             button.blockSignals(False)
-        if visible:
-            self.ui.textEdit.verticalScrollBar().setValue(self.ui.textEdit.verticalScrollBar().maximum())
+        _ui_text_edit_verticalScrollBar=self.ui.textEdit.verticalScrollBar()
+        if visible and _ui_text_edit_verticalScrollBar is not None:
+            _ui_text_edit_verticalScrollBar.setValue(_ui_text_edit_verticalScrollBar.maximum())
         if visible and persist and not self.ui.frame_log_panel.isVisibleTo(self):
             self.set_side_panel_visible(True)  # Menu actions that write to the log bring the panel back
         self.update_side_panel_header()
@@ -2204,8 +2241,10 @@ Click "Yes" to start now.')
 
         self.ui.textEdit.setOpenLinks(False)
         self.ui.textEdit.anchorClicked.connect(self.action_log_link_clicked)
-        self.ui.textEdit.document().setDefaultStyleSheet("p {margin-top: 0; margin-bottom: 8px;}")
-        self.ui.textEdit.document().setDocumentMargin(8)
+        _ui_textEdit_document=self.ui.textEdit.document()
+        if _ui_textEdit_document is not None:
+            _ui_textEdit_document.setDefaultStyleSheet("p {margin-top: 0; margin-bottom: 8px;}")
+            _ui_textEdit_document.setDocumentMargin(8)
 
     def action_log_link_clicked(self, url: QtCore.QUrl) -> None:
         """Open backup folders, websites or QualCoder actions from the log.
@@ -2221,7 +2260,9 @@ Click "Yes" to start now.')
 
     def action_log_scroll_bottom(self):
         """Scroll the action log to the bottom to show new entries."""
-        self.ui.textEdit.verticalScrollBar().setValue(self.ui.textEdit.verticalScrollBar().maximum())
+        _ui_textEdit_verticalScrollBar=self.ui.textEdit.verticalScrollBar()
+        if _ui_textEdit_verticalScrollBar is not None:
+            _ui_textEdit_verticalScrollBar.setValue(_ui_textEdit_verticalScrollBar.maximum())
 
     def about(self):
         """ About dialog. """
@@ -2339,9 +2380,9 @@ Click "Yes" to start now.')
         self.journal_display = ui
         ui.show()
 
-    def text_coding(self, task: str = 'documents', doc_id: Optional[int] = None,
+    def text_coding(self, task: str = 'documents', doc_id: int | None = None,
                     doc_sel_start: int = 0, doc_sel_end: int = 0,
-                    doc_ids: Optional[list[int]] = None) -> None:
+                    doc_ids: list[int] | None = None) -> None:
         """Show text coding, reusing the open dialog to preserve its context.
 
         Args:
@@ -2359,7 +2400,7 @@ Click "Yes" to start now.')
         # Central redirection: if the referred document is a PDF, open the PDF coding
         # view. Covers all callers at once: mark speakers from Manage files, AI chat
         # internal references and qualcoder:// links (PDFs no longer load in code_text).
-        if doc_id is not None:
+        if doc_id is not None and self.app.conn is not None:
             cur = self.app.conn.cursor()
             cur.execute("select mediapath from source where id=?", [int(doc_id)])
             res_mp = cur.fetchone()
@@ -2373,7 +2414,10 @@ Click "Yes" to start now.')
             contents = self.ui.tab_coding.layout()
             if contents is not None:
                 for i in range(contents.count()):
-                    widget = contents.itemAt(i).widget()
+                    _contents_itemAt_i=contents.itemAt(i)
+                    if _contents_itemAt_i is None:
+                        continue
+                    widget = _contents_itemAt_i.widget()
                     if not isinstance(widget, DialogCodeText):
                         continue
                     try:
@@ -2424,7 +2468,10 @@ Click "Yes" to start now.')
             contents = self.ui.tab_coding.layout()
             if contents is not None:
                 for i in range(contents.count()):
-                    widget = contents.itemAt(i).widget()
+                    _contents_itemAt_i=contents.itemAt(i)
+                    if _contents_itemAt_i is None:
+                        continue
+                    widget = _contents_itemAt_i.widget()
                     if isinstance(widget, DialogCodePdf):
                         try:
                             widget.ui.treeWidget.objectName()  # Detects a deleted C++ object.
@@ -2533,7 +2580,7 @@ Click "Yes" to start now.')
         if tab_index < 0:
             return
         tab_bar = self.ui.tabWidget.tabBar()
-        if not rail_mode:
+        if not rail_mode and tab_bar is not None:
             tab_label = QtWidgets.QWidget(tab_bar)
             tab_label.setAttribute(QtCore.Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             tab_label.setStyleSheet("QWidget {background-color: transparent; border: none;}")
@@ -2568,22 +2615,23 @@ Click "Yes" to start now.')
             "QToolButton:hover {background-color: transparent; border: 1px solid #8a8a8a; border-radius: 3px;}"
             "QToolButton:pressed {background-color: transparent; border: 1px solid #707070; border-radius: 3px;}"
         )
-        icon_color = tab_bar.tabTextColor(tab_index)
-        if not icon_color.isValid():
-            icon_color = tab_bar.palette().color(QtGui.QPalette.ColorRole.WindowText)
-        try:
-            button.setIcon(qta.icon('mdi6.arrow-right-bold-outline', color=icon_color))
-            button.setIconSize(QtCore.QSize(12, 12))
-        except Exception:
-            button.setText(">")
-        button.clicked.connect(self.open_ai_chat_sidebar_from_tab_button)
+        if tab_bar is not None:
+            icon_color = tab_bar.tabTextColor(tab_index)
+            if not icon_color.isValid():
+                icon_color = tab_bar.palette().color(QtGui.QPalette.ColorRole.WindowText)
+            try:
+                button.setIcon(qta.icon('mdi6.arrow-right-bold-outline', color=icon_color))
+                button.setIconSize(QtCore.QSize(12, 12))
+            except Exception:
+                button.setText(">")
+            button.clicked.connect(self.open_ai_chat_sidebar_from_tab_button)
 
-        self.ai_chat_tab_sidebar_button = button
-        if rail_mode:
-            self.main_tab_rail.attach_button_below_icon(self.ui.tab_ai_agent, button)
-        else:
-            tab_bar.setTabButton(tab_index, QtWidgets.QTabBar.ButtonPosition.RightSide, button)
-        self._sync_ai_chat_tab_widget_visibility()
+            self.ai_chat_tab_sidebar_button = button
+            if rail_mode:
+                self.main_tab_rail.attach_button_below_icon(self.ui.tab_ai_agent, button)
+            else:
+                tab_bar.setTabButton(tab_index, QtWidgets.QTabBar.ButtonPosition.RightSide, button)
+            self._sync_ai_chat_tab_widget_visibility()
 
     def apply_main_tabs_position(self):
         """Show the main tabs on top or as an icon-only column on the left, as chosen in Settings."""
@@ -2621,7 +2669,13 @@ Click "Yes" to start now.')
         if not hasattr(self, "tab_tools"):
             self.build_help_settings_buttons()
         size = 40 if rail_mode else 28
-        color = self.ui.textEdit.viewport().palette().color(QtGui.QPalette.ColorRole.Text).name()
+        palette=None
+        viewport=self.ui.textEdit.viewport()
+        if viewport is not None:
+            palette=viewport.palette()
+        if palette is None:
+            return
+        color = palette.color(QtGui.QPalette.ColorRole.Text).name()
         for button in self.tab_tool_buttons:
             button.setFixedSize(size, size)
             button.setIconSize(QtCore.QSize(size - 16, size - 16) if rail_mode else QtCore.QSize(18, 18))
@@ -2646,39 +2700,44 @@ Click "Yes" to start now.')
         if tab_index < 0:
             return
         tab_bar = self.ui.tabWidget.tabBar()
-        self.main_tab_rail.detach_button_below_icon(self.ui.tab_ai_agent)
-        tab_bar.setTabButton(tab_index, QtWidgets.QTabBar.ButtonPosition.LeftSide, None)
-        tab_bar.setTabButton(tab_index, QtWidgets.QTabBar.ButtonPosition.RightSide, None)
-        had_label = self.ai_chat_tab_label is not None
-        for widget in (self.ai_chat_tab_label, self.ai_chat_tab_sidebar_button):
-            if widget is not None:
-                widget.deleteLater()
-        self.ai_chat_tab_label = None
-        self.ai_chat_tab_sidebar_button = None
-        if had_label:
-            # The label replaced the tab title and icon, so put them back
-            tab_bar.setTabText(tab_index, _('AI Agent'))
-            tab_bar.setTabIcon(tab_index, self.ai_tab_icon)
-            tab_bar.setTabToolTip(tab_index, "")
+        if tab_bar is not None:
+            self.main_tab_rail.detach_button_below_icon(self.ui.tab_ai_agent)
+            tab_bar.setTabButton(tab_index, QtWidgets.QTabBar.ButtonPosition.LeftSide, None)
+            tab_bar.setTabButton(tab_index, QtWidgets.QTabBar.ButtonPosition.RightSide, None)
+            had_label = self.ai_chat_tab_label is not None
+            for widget in (self.ai_chat_tab_label, self.ai_chat_tab_sidebar_button):
+                if widget is not None:
+                    widget.deleteLater()
+            self.ai_chat_tab_label = None
+            self.ai_chat_tab_sidebar_button = None
+            if had_label:
+                # The label replaced the tab title and icon, so put them back
+                tab_bar.setTabText(tab_index, _('AI Agent'))
+                tab_bar.setTabIcon(tab_index, self.ai_tab_icon)
+                tab_bar.setTabToolTip(tab_index, "")
 
     def _setup_main_tab_context_menu(self):
         """Offer the AI sidebar switch from a right-click on the AI Agent tab."""
 
         tab_bar = self.ui.tabWidget.tabBar()
-        tab_bar.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
-        tab_bar.customContextMenuRequested.connect(self._main_tab_context_menu)
+        if tab_bar is not None:
+            tab_bar.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
+            tab_bar.customContextMenuRequested.connect(self._main_tab_context_menu)
 
     def _main_tab_context_menu(self, position):
         """Show the context menu for the main tab rail."""
 
         tab_bar = self.ui.tabWidget.tabBar()
+        if tab_bar is None:
+            return
         if self.ui.tabWidget.widget(tab_bar.tabAt(position)) != self.ui.tab_ai_agent:
             return
         menu = QtWidgets.QMenu(self)
         action_sidebar = menu.addAction(_('Move AI Agent to sidebar view'))
-        action_sidebar.setEnabled(self.ui.actionAI_Agent_Sidebar.isEnabled())
-        chosen = menu.exec(tab_bar.mapToGlobal(position))
-        menu.deleteLater()
+        if action_sidebar is not None:
+            action_sidebar.setEnabled(self.ui.actionAI_Agent_Sidebar.isEnabled())
+            chosen = menu.exec(tab_bar.mapToGlobal(position))
+            menu.deleteLater()
         if chosen == action_sidebar:
             self.open_ai_chat_sidebar_from_tab_button()
 
@@ -2929,7 +2988,10 @@ Click "Yes" to start now.')
             if layout is None:
                 continue
             for i in range(layout.count()):
-                widget = layout.itemAt(i).widget()
+                layout_itemAt_i=layout.itemAt(i)
+                if not isinstance(layout_itemAt_i, QLayoutItem):
+                    continue
+                widget = layout_itemAt_i.widget()
                 if isinstance(widget, ViewGraph):
                     title = _("Unsaved graph")
                     msg = _("The graph has unsaved changes.") + "\n"
@@ -2969,7 +3031,10 @@ Click "Yes" to start now.')
             if layout is None:
                 continue
             for i in range(layout.count()):
-                widget = layout.itemAt(i).widget()
+                layout_itemAt_i=layout.itemAt(i)
+                if layout_itemAt_i is None:
+                    continue
+                widget = layout_itemAt_i.widget()
                 if isinstance(widget, (DialogCodeText, DialogCodePdf)):
                     widget.apply_margin_stripe_setting()
                     widget.apply_highlight_style_setting()
@@ -2999,7 +3064,7 @@ Click "Yes" to start now.')
         """ Export the codebook as .qdc
         Follows the REFI standard version 1.0. https://www.qdasoftware.org/
         """
-        #
+        
         RefiExport(self.app, self.ui.textEdit, "codebook")
 
     def refi_codebook_import(self):
@@ -3209,7 +3274,7 @@ Click "Yes" to start now.')
         directory = self.app.settings['directory']
         if directory == "":
             directory = get_default_user_directory()
-        project_path, ok = QtWidgets.QFileDialog.getSaveFileName(self, _("Enter project name"), directory)
+        project_path, _dummy = QtWidgets.QFileDialog.getSaveFileName(self, _("Enter project name"), directory)
         if project_path == "":
             Message(self.app, _("Project"), _("No project created."), "critical").exec()
             return False
@@ -3259,6 +3324,8 @@ Click "Yes" to start now.')
         self.app.project_name = self.app.project_path.rpartition('/')[2]
         self.app.settings['directory'] = self.app.project_path.rpartition('/')[0]
         self.app.create_connection(self.app.project_path)
+        if self.app.conn is None:
+            raise sqlite3.DataError
         cur = self.app.conn.cursor()
         cur.execute(
             "CREATE TABLE project (databaseversion text, date text, memo text,about text, bookmarkfile integer, "
@@ -3378,15 +3445,16 @@ Click "Yes" to start now.')
             self.clear_tab_widgets(tab_widget, show_placeholder=True)
         return self.app.project_name != ""
 
-    def change_settings(self, section: Optional[str] = None, enable_ai: bool = False) -> None:
+    def change_settings(self, section: str | None = None, enable_ai: bool = False) -> None:
         """Change settings, closing other dialogs if coder names change.
 
         Args:
             section: 'AI' or 'advanced AI' scrolls to the requested AI settings.
             enable_ai: Whether to enable AI in the settings dialog.
         """
-        if (enable_ai or self.app.settings['ai_enable'] == 'True') and not ai_runtime_ready(self.app):
-            if not self.load_ai_runtime_modal(_("AI Settings")):
+        if (enable_ai or self.app.settings['ai_enable'] == 'True') \
+            and not ai_runtime_ready(self.app) \
+            and not self.load_ai_runtime_modal(_("AI Settings")):
                 return
         current_coder = self.app.settings['codername']
         ui = DialogSettings(
@@ -3444,7 +3512,7 @@ Click "Yes" to start now.')
         ui = DialogMemo(self.app, _("Memo for project ") + self.app.project_name,
                         memo, entity_type="project")
         ui.exec()
-        if memo != ui.memo:
+        if memo != ui.memo and self.app.conn is not None:
             cur = self.app.conn.cursor()
             cur.execute('update project set memo=?', (ui.memo,))
             self.app.conn.commit()
@@ -3559,15 +3627,14 @@ Click "Yes" to start now.')
         # If not then user is asked if they want to switch.
         # Database version 5 (QualCoder 2.8 and newer) stores the current coder in the project table
         last_project_coder = self.app.get_last_project_coder()
-        if last_project_coder != "" and last_project_coder != self.app.settings['codername']:
-            msg = _('Your current coder name ("{}") differs from the one last used in the project ("{}"). Do you want to keep your current name or switch to the one from the project?'.format(
-                self.app.settings['codername'], last_project_coder)
-            )
+        if last_project_coder != "" and last_project_coder is not None and last_project_coder != self.app.settings['codername']:
+            msg_str=f'Your current coder name ({self.app.settings['codername']}) differs from the one last used in the project ("{last_project_coder}"). Do you want to keep your current name or switch to the one from the project?'
+            msg = _(msg_str)
             msg_box = Message(self.app, _('Coder name'), msg, 'warning')
             msg_box.setStandardButtons(QtWidgets.QMessageBox.StandardButton.NoButton)  # Clear default buttons
             keep_button = msg_box.addButton(_('Keep'), QtWidgets.QMessageBox.ButtonRole.YesRole)
             switch_button = msg_box.addButton(_('Switch'), QtWidgets.QMessageBox.ButtonRole.NoRole)
-            cancel_button = msg_box.addButton(_('Cancel'), QtWidgets.QMessageBox.ButtonRole.RejectRole)
+            #cancel_button = msg_box.addButton(_('Cancel'), QtWidgets.QMessageBox.ButtonRole.RejectRole)
             msg_box.setDefaultButton(keep_button) 
             msg_box.exec()
             res = msg_box.clickedButton()
@@ -3799,7 +3866,7 @@ Click "Yes" to start now.')
         try:
             cur.execute("select pdf_page from code_image")
         except sqlite3.OperationalError:
-            cur.execute('ALTER TABLE code_image ADD pdf_page integer')  #
+            cur.execute('ALTER TABLE code_image ADD pdf_page integer') 
             cur.execute('update project set databaseversion="v10", about=?', [self.app.version])
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v10")
@@ -3807,7 +3874,7 @@ Click "Yes" to start now.')
         try:
             cur.execute("select pdf_page from gr_pix_item")
         except sqlite3.OperationalError:
-            cur.execute('ALTER TABLE gr_pix_item ADD pdf_page integer')  #
+            cur.execute('ALTER TABLE gr_pix_item ADD pdf_page integer')
             cur.execute('update project set databaseversion="v11", about=?', [self.app.version])
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v11")
@@ -3990,9 +4057,6 @@ Click "Yes" to start now.')
         cur.execute('update project set codername=?', [self.app.settings['codername']])
         self.app.conn.commit()
         
-        # Fix missing folders within QualCoder project. Otherwise, will cause import errors.
-        span = '<span style="color:red">'
-        end_span = "</span>"
         documents_folder = Path(self.app.project_path) / "documents"
         documents_folder.mkdir(exist_ok=True)
         audio_folder = Path(self.app.project_path) / "audio"
@@ -4109,7 +4173,9 @@ Click "Yes" to start now.')
         self.ui.textEdit.append(msg)
         self.request_project_summary_update()
         self.ui.tabWidget.setCurrentWidget(self.ui.tab_action_log)
-        self.ui.textEdit.verticalScrollBar().setValue(self.ui.textEdit.verticalScrollBar().maximum())
+        vertScrollBar= self.ui.textEdit.verticalScrollBar()
+        if vertScrollBar is not None:
+            vertScrollBar.setValue(vertScrollBar.maximum())
 
     def close_project(self):
         """ Close an open project.
@@ -4156,7 +4222,9 @@ Click "Yes" to start now.')
         self.setWindowTitle("QualCoder")
         self.app.write_config_ini(self.app.settings, self.app.ai_models)
         self.ui.tabWidget.setCurrentWidget(self.ui.tab_action_log)
-        self.ui.textEdit.verticalScrollBar().setValue(self.ui.textEdit.verticalScrollBar().maximum())
+        _ui_textEdit_verticalScrollBar=self.ui.textEdit.verticalScrollBar()
+        if _ui_textEdit_verticalScrollBar is not None:
+            _ui_textEdit_verticalScrollBar.setValue(_ui_textEdit_verticalScrollBar.maximum())
 
     def delete_backup_folders(self) -> None:
         """ Delete the most current backup created on opening a project,
@@ -4217,20 +4285,23 @@ Click "Yes" to start now.')
             return
         self.ui.textEdit.append(_('AI: Setup Wizard'))
         QtWidgets.QApplication.processEvents()  # update ui
+        if self.app.ai is None:
+            return
         self.app.ai.init_llm(self, rebuild_vectorstore=False, enable_ai=True)
         self._show_pending_ai_model_upgrade_offer()
         self.update_ai_menu_options()
-        self.ai_chat_window.refresh_placeholder_if_visible()
-        self.ui.textEdit.append(_('AI: Setup Wizard finished'))
-        if self.app.settings['ai_enable'] == 'True':
-            ai_status = self.app.get_ai_status()
-            if ai_status == 'reading data':
-                msg = _('The AI setup is complete. The AI is now reading your project data in the background.')
-            elif ai_status == 'ready':
-                msg = _('The AI setup is complete and the AI is ready to use.')
-            else:
-                msg = _('The AI setup is complete.')
-            Message(self.app, _('AI Setup Wizard'), msg).exec()
+        if self.ai_chat_window is not None:
+            self.ai_chat_window.refresh_placeholder_if_visible()
+            self.ui.textEdit.append(_('AI: Setup Wizard finished'))
+            if self.app.settings['ai_enable'] == 'True':
+                ai_status = self.app.get_ai_status()
+                if ai_status == 'reading data':
+                    msg = _('The AI setup is complete. The AI is now reading your project data in the background.')
+                elif ai_status == 'ready':
+                    msg = _('The AI setup is complete and the AI is ready to use.')
+                else:
+                    msg = _('The AI setup is complete.')
+                Message(self.app, _('AI Setup Wizard'), msg).exec()
         
     def ai_settings(self):
         """ Action triggered by AI Settings menu item."""
@@ -4248,7 +4319,7 @@ Click "Yes" to start now.')
         mb.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok |
                             QtWidgets.QMessageBox.StandardButton.Abort)
         mb.setStyleSheet(f'* {{font-size: {self.app.settings["fontsize"]}pt}}')
-        if mb.exec() == QtWidgets.QMessageBox.StandardButton.Ok: 
+        if mb.exec() == QtWidgets.QMessageBox.StandardButton.Ok and self.app.ai is not None: 
             self.ui.tabWidget.setCurrentIndex(0)  # Show action log
             self.app.ai.sources_vectorstore.init_vectorstore(rebuild=True)
     
@@ -4317,7 +4388,8 @@ Click "Yes" to start now.')
         else:
             self.set_ai_chat_sidebar_mode(False, persist=False)
             self.ui.tabWidget.setCurrentWidget(self.ui.tab_ai_agent)
-        self.ai_chat_window.new_help_support_chat()
+        if isinstance(self.ai_chat_window , DialogAIChat):
+            self.ai_chat_window.new_help_support_chat()
 
     def ai_go_search(self):
         """ Action triggered by AI Search and Coding menu item."""
@@ -4365,7 +4437,7 @@ def gui():
     # print("Qt version: " + str(QtCore.qVersion()))
     qual_app = App()
     settings = qual_app.settings
-    ai_models = qual_app.ai_models
+    #ai_models = qual_app.ai_models
     project_path = qual_app.get_most_recent_projectpath()
     
     if sys.platform in ["linux", "bsd"]: 
@@ -4378,10 +4450,10 @@ def gui():
         QtCore.Qt.ApplicationAttribute.AA_DontCreateNativeWidgetSiblings)
     app = QtWidgets.QApplication(sys.argv)
     app.setStyle("Fusion")
-    app._qc_installed_translators = []
+    app._qc_installed_translators = []  # ty: ignore[missing-attribute]
     # Mouse wheel must not change closed comboboxes by accident, in any dialog
-    app._qc_combo_wheel_guard = ComboWheelGuard(app)
-    app.installEventFilter(app._qc_combo_wheel_guard)
+    app._qc_combo_wheel_guard = ComboWheelGuard(app)  # ty: ignore[missing-attribute]
+    app.installEventFilter(app._qc_combo_wheel_guard)  # ty: ignore[missing-attribute]
     # Noto Sans - for general application
     install_noto_sans()
     QtGui.QFontDatabase.addApplicationFont(str(qc_config_folder / "NotoSans-Regular.ttf"))
@@ -4421,7 +4493,7 @@ def gui():
             with open(mo_path, 'rb') as file_:
                 translator = gettext.GNUTranslations(file_)
             app.installTranslator(qt_translator)
-            app._qc_installed_translators.append(qt_translator)
+            app._qc_installed_translators.append(qt_translator)  # ty: ignore[missing-attribute]
 
             qt_translations_path = QtCore.QLibraryInfo.path(QtCore.QLibraryInfo.LibraryPath.TranslationsPath)
             qt_base_candidates = [f"qtbase_{lang}"]
@@ -4434,7 +4506,7 @@ def gui():
             for candidate in qt_base_candidates:
                 if qt_base_translator.load(candidate, qt_translations_path):
                     app.installTranslator(qt_base_translator)
-                    app._qc_installed_translators.append(qt_base_translator)
+                    app._qc_installed_translators.append(qt_base_translator) #Maybe add safe typing  # ty: ignore[missing-attribute]
                     qt_base_loaded = True
                     break
             if not qt_base_loaded:
