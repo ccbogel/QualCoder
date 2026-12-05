@@ -98,22 +98,6 @@
        <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_important">
-      <property name="geometry">
-       <rect>
-        <x>470</x>
-        <y>50</y>
-        <width>28</width>
-        <height>28</height>
-       </rect>
-      </property>
-      <property name="toolTip">
-       <string>Show codings flagged important</string>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
-     </widget>
      <widget class="QPushButton" name="pushButton_export">
       <property name="geometry">
        <rect>
@@ -133,7 +117,7 @@
      <widget class="QPushButton" name="pushButton_captions">
       <property name="geometry">
        <rect>
-        <x>500</x>
+        <x>470</x>
         <y>50</y>
         <width>28</width>
         <height>28</height>
@@ -461,31 +445,6 @@
      </widget>
     </widget>
    </item>
-   <item row="4" column="0">
-    <widget class="QSlider" name="horizontalSlider">
-     <property name="minimum">
-      <number>9</number>
-     </property>
-     <property name="maximum">
-      <number>132</number>
-     </property>
-     <property name="singleStep">
-      <number>3</number>
-     </property>
-     <property name="value">
-      <number>99</number>
-     </property>
-     <property name="orientation">
-      <enum>Qt::Orientation::Horizontal</enum>
-     </property>
-     <property name="tickPosition">
-      <enum>QSlider::TickPosition::TicksBelow</enum>
-     </property>
-     <property name="tickInterval">
-      <number>10</number>
-     </property>
-    </widget>
-   </item>
    <item row="3" column="0">
     <widget class="QGroupBox" name="groupBox">
      <property name="title">
@@ -625,10 +584,45 @@
           <property name="title">
            <string/>
           </property>
+          <widget class="QPushButton" name="pushButton_important">
+           <property name="geometry">
+            <rect>
+             <x>10</x>
+             <y>0</y>
+             <width>28</width>
+             <height>28</height>
+            </rect>
+           </property>
+           <property name="toolTip">
+            <string>Show codings flagged important</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+          <widget class="QPushButton" name="pushButton_linked">
+           <property name="geometry">
+            <rect>
+             <x>40</x>
+             <y>0</y>
+             <width>28</width>
+             <height>28</height>
+            </rect>
+           </property>
+           <property name="toolTip">
+            <string>Show linked codings</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+           <property name="autoDefault">
+            <bool>false</bool>
+           </property>
+          </widget>
           <widget class="QPushButton" name="pushButton_clear_filter_code">
            <property name="geometry">
             <rect>
-             <x>0</x>
+             <x>71</x>
              <y>0</y>
              <width>28</width>
              <height>28</height>
@@ -644,7 +638,7 @@
           <widget class="QLineEdit" name="lineEdit_code_filter">
            <property name="geometry">
             <rect>
-             <x>30</x>
+             <x>106</x>
              <y>1</y>
              <width>113</width>
              <height>26</height>
@@ -671,7 +665,62 @@
           </property>
           <layout class="QGridLayout" name="gridLayout_3">
            <item row="0" column="0">
-            <widget class="QGraphicsView" name="graphicsView"/>
+            <widget class="QSplitter" name="splitter_code_margin">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="handleWidth">
+              <number>4</number>
+             </property>
+             <property name="childrenCollapsible">
+              <bool>false</bool>
+             </property>
+             <widget class="QWidget" name="widget_code_margin" native="true">
+              <layout class="QVBoxLayout" name="verticalLayout_code_margin">
+               <property name="spacing">
+                <number>0</number>
+               </property>
+               <property name="leftMargin">
+                <number>0</number>
+               </property>
+               <property name="topMargin">
+                <number>0</number>
+               </property>
+               <property name="rightMargin">
+                <number>0</number>
+               </property>
+               <property name="bottomMargin">
+                <number>0</number>
+               </property>
+              </layout>
+             </widget>
+             <widget class="QGraphicsView" name="graphicsView"/>
+            </widget>
+           </item>
+           <item row="1" column="0">
+            <widget class="QSlider" name="horizontalSlider">
+             <property name="minimum">
+              <number>9</number>
+             </property>
+             <property name="maximum">
+              <number>132</number>
+             </property>
+             <property name="singleStep">
+              <number>3</number>
+             </property>
+             <property name="value">
+              <number>99</number>
+             </property>
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="tickPosition">
+              <enum>QSlider::TickPosition::TicksBelow</enum>
+             </property>
+             <property name="tickInterval">
+              <number>10</number>
+             </property>
+            </widget>
            </item>
           </layout>
          </widget>
@@ -683,6 +732,36 @@
    </item>
   </layout>
  </widget>
+ <tabstops>
+  <tabstop>pushButton_important</tabstop>
+  <tabstop>pushButton_linked</tabstop>
+  <tabstop>pushButton_export</tabstop>
+  <tabstop>pushButton_captions</tabstop>
+  <tabstop>pushButton_zoom_in</tabstop>
+  <tabstop>pushButton_zoom_out</tabstop>
+  <tabstop>pushButton_rotate_counter</tabstop>
+  <tabstop>pushButton_rotate_clock</tabstop>
+  <tabstop>pushButton_previous_page</tabstop>
+  <tabstop>pushButton_next_page</tabstop>
+  <tabstop>pushButton_last_page</tabstop>
+  <tabstop>pushButton_goto_page</tabstop>
+  <tabstop>pushButton_default_new_code_color</tabstop>
+  <tabstop>pushButton_find_code</tabstop>
+  <tabstop>lineEdit_coder</tabstop>
+  <tabstop>pushButton_coder</tabstop>
+  <tabstop>horizontalSlider</tabstop>
+  <tabstop>listWidget</tabstop>
+  <tabstop>pushButton_latest</tabstop>
+  <tabstop>pushButton_next_file</tabstop>
+  <tabstop>pushButton_document_memo</tabstop>
+  <tabstop>pushButton_file_attributes</tabstop>
+  <tabstop>pushButton_clear_filter_file</tabstop>
+  <tabstop>treeWidget</tabstop>
+  <tabstop>pushButton_clear_filter_code</tabstop>
+  <tabstop>lineEdit_code_filter</tabstop>
+  <tabstop>scrollArea</tabstop>
+  <tabstop>graphicsView</tabstop>
+ </tabstops>
  <resources/>
  <connections/>
 </ui>
