@@ -41,6 +41,7 @@ from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_organiser import Ui_DialogOrganiser
 from .helpers import ExportDirectoryPathDialog, Message
 from .memo import DialogMemo
+from .relations import hooks as relations_hooks  # FORK-HOOK(DAT-03)
 from .select_items import DialogSelectItems
 
 path = os.path.abspath(os.path.dirname(__file__))
@@ -1588,6 +1589,7 @@ class CodeOrganiser(QDialog):
                 model.remove(item)
             for item in categories_to_delete:
                 logger.debug(f"Category to delete {item['original_name']} {item['catid']}")
+                relations_hooks.before_category_merge(cur, item['catid'], item.get('merged_into_catid'))  # FORK-HOOK(DAT-03)
                 cur.execute("delete from code_cat where catid=?", [item['catid']])
 
             # Delete pre-existing codes flagged for deletion (canvas 'Delete
@@ -1729,6 +1731,7 @@ class CodeOrganiser(QDialog):
         """
 
         cur = self.app.conn.cursor()
+        relations_hooks.before_code_merge(cur, old_cid, new_cid)  # FORK-HOOK(DAT-03)
         ct_sql = "select ctid from code_text where cid=?"
         cur.execute(ct_sql, [old_cid])
         ct_res = cur.fetchall()

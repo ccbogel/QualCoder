@@ -111,6 +111,7 @@ from qualcoder.report_exact_matches import DialogReportExactTextMatches
 from qualcoder.report_relations import DialogReportRelations
 from qualcoder.report_sql import DialogSQL
 from qualcoder.dialog_text_stats import DialogTextStats
+from qualcoder import fork_migrations  # FORK-HOOK(DAT-05)
 from qualcoder.rqda import RqdaImport
 from qualcoder.settings import DialogSettings
 from qualcoder.special_functions import DialogSpecialFunctions
@@ -3587,6 +3588,7 @@ Click "Yes" to start now.')
         self.fill_recent_projects_menu_actions()
         self.setWindowTitle("QualCoder " + self.app.project_name)
         self._project_open_step(progress, 1, _("Checking the project database"))
+        fork_migrations.before_upstream_upgrades(self.app, self.ui.textEdit.append)  # FORK-HOOK(DAT-06)
 
         # Check avid column in code_text table, Database version v2
         cur = self.app.conn.cursor()
@@ -3889,6 +3891,7 @@ Click "Yes" to start now.')
             cur.execute('update project set databaseversion="v18", about=?', [self.app.version])
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v18")
+        fork_migrations.on_project_open(self.app, newproject, self.ui.textEdit.append)  # FORK-HOOK(DAT-05)
 
         # Delete codings (fid, id) that do not have a matching source id
         sql = "select fid from code_text where fid not in (select source.id from source)"

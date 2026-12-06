@@ -31,6 +31,7 @@ import sqlite3
 from PyQt6 import QtCore, QtWidgets
 
 from .helpers import Message
+from .relations import hooks as relations_hooks  # FORK-HOOK(DAT-08)
 
 logger = logging.getLogger(__name__)
 
@@ -267,6 +268,7 @@ class MergeProjects:
             self.insert_cases()
             self.insert_new_attribute_types()
             self.insert_attributes()
+            relations_hooks.merge_projects(self)  # FORK-HOOK(DAT-08)
             self.conn_d.commit()  # One transaction for the whole merge
         except MergeCancelled:
             self.conn_d.rollback()

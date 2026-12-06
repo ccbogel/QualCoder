@@ -38,6 +38,7 @@ from .color_selector import DialogColorSelect, colors, TextColor
 from .confirm_delete import DialogConfirmDelete
 from .helpers import Message, restore_persistent_tree_widths
 from .memo import DialogMemo
+from .relations import hooks as relations_hooks  # FORK-HOOK(DAT-03)
 from .select_items import DialogSelectItems
 
 logger = logging.getLogger(__name__)
@@ -1476,6 +1477,7 @@ class CodeTreeController(QtCore.QObject):
             for code in self.codes:
                 if code['catid'] == catid:
                     cur.execute("update code_name set catid=? where catid=?", [category['catid'], catid])
+            relations_hooks.before_category_merge(cur, catid, category['catid'])  # FORK-HOOK(DAT-03)
             cur.execute("delete from code_cat where catid=?", [catid])
             # Saved graphs: drop rows pointing at the merged-away category
             cur.execute("delete from gr_cdct_text_item where catid=?", [catid, ])
@@ -1593,6 +1595,7 @@ class CodeTreeController(QtCore.QObject):
                 cur.execute("update code_name set memo=? where cid=?", [new_memo, new_cid])
                 target_code['memo'] = new_memo
             # Update cid for each coded segment in text, av, image. Delete where there is an Integrity error
+            relations_hooks.before_code_merge(cur, old_cid, new_cid)  # FORK-HOOK(DAT-03)
             ct_sql = "select ctid from code_text where cid=?"
             cur.execute(ct_sql, [old_cid])
             ct_res = cur.fetchall()
