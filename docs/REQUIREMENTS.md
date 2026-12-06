@@ -2,6 +2,8 @@
 
 Dec 6, 2026 · @Volker Peter Strauß
 
+> **Stand 6.12.2026, nach Codeprüfung:** Die Fakten zum Ist-Stand wurden gegen QualCoder `8570cbe` geprüft und korrigiert (Abschnitte „Ausgangslage“, „Datenmodell und Migration“, „Design und Auslieferung“). Entschieden: Fundstellen liegen in einer gemeinsamen Tabelle `rel_passage` und können Beleg und Beteiligter sein. Neue offene Fragen ab Nr. 11. Die Fundstellen im Code stehen in `docs/architecture-notes.md`.
+
 ## Zweck und Arbeitsweise
 
 Der Fork erweitert QualCoder um vier Dinge: mehr Quellenarten wie in MAXQDA, eine zweite Codeebene mit benannten n:m-Relationen, die Übernahme von MAXQDA-Projekten über REFI-QDA und eine moderne Oberfläche. Er bleibt ein eigenständiges Desktop-Programm und läuft nicht im Browser. Dieses Dokument ist die Grundlage für die Umsetzung mit Claude Code; es liegt im Repo als `docs/REQUIREMENTS.md`, und `CLAUDE.md` verweist darauf.
@@ -15,36 +17,38 @@ Prioritäten: **MUSS** = ohne das ist der Meilenstein nicht fertig, **SOLL** = g
 3. Upstream-fähig bleiben: Neue Funktionen in neue Module (z. B. `relations/`, `importers/`), bestehende Dateien nur minimal anfassen, damit sich Updates von QualCoder weiter einmergen lassen.
 4. Bestehende QualCoder-Tabellen nicht umbauen, sondern neue Tabellen ergänzen. Schemaänderungen nur über versionierte Migrationen; ältere Projekte werden beim Öffnen nach automatischem Backup hochgestuft.
 5. Nichts Bestehendes brechen: Text-, Bild-, A/V- und PDF-Codierung, Berichte und der REFI-QDA-Export funktionieren nach jedem PR wie vorher.
-6. Tests: `pytest` für Datenmodell und Datenbank, Round-Trip-Tests für Import/Export mit kleinen Beispieldateien unter `tests/fixtures/`, `pytest-qt` für Oberflächen-Smoke-Tests, wo es geht.
+6. Tests: `pytest` für Datenmodell und Datenbank, Round-Trip-Tests für Import/Export mit kleinen Beispieldateien unter `tests/fixtures/`, `pytest-qt` für Oberflächen-Smoke-Tests, wo es geht. Die vorhandenen QualCoder-Tests sind `unittest`-Tests; `pytest` führt sie mit aus. Neue Tests des Forks liegen in `tests/fork/`.
 7. Neue Oberflächentexte übersetzbar anlegen (Deutsch und Englisch), wie die vorhandenen Texte in QualCoder.
 8. Bei fachlichen Unklarheiten nicht raten, sondern die Frage im Abschnitt „Offene Fragen“ ergänzen und mich fragen.
 
 ## Ausgangslage: QualCoder 4.0
 
-Basis ist [QualCoder](https://github.com/ccbogel/QualCoder) 4.0 (Branch `master`, Commit `8570cbe` vom 6. Dezember 2026): Python ab 3.12, PyQt6, eine SQLite-Datenbank pro Projekt, Datenbankversion v18, Lizenz LGPL-3.0. Wichtig für den Fork: QualCoder hat bereits eine einfache Form von Ebene 2, nämlich binäre, benannte Links zwischen codierten Segmenten.
+Basis ist [QualCoder](https://github.com/ccbogel/QualCoder) (Branch `master`, Commit `8570cbe` vom 5. Dezember 2026, 23:31 MEZ): Python ab 3.12 (README empfiehlt 3.13, CI nutzt 3.14), PyQt6, eine SQLite-Datenbank pro Projekt, Datenbankversion v18, Lizenz LGPL-3.0-or-later. Das ist **4.1 in Entwicklung**, nicht 4.0: `pyproject.toml` sagt noch 4.0, die Anwendung meldet sich als „QualCoder 4.1“ (`app.py`), und v18 mit `coded_links` kam erst nach dem Tag `4.0`. Wichtig für den Fork: QualCoder hat bereits eine einfache Form von Ebene 2, nämlich binäre, benannte Links zwischen codierten Segmenten, und gespeicherte, beschriftete Linien zwischen Codes in Graphen.
 
 | Bereich | Ist-Stand im Code | Bedeutung für den Fork |
 | --- | --- | --- |
 | Projekt | Ordner `<name>.qda` mit `data.qda` (SQLite) und Unterordnern für Dokumente, Bilder, Audio, Video | bleibt so |
-| Migrationen | Inline in `__main__.py`: prüft Spalten/Tabellen per `try/except` und setzt `project.databaseversion` hoch (v1–v18) | eigene Migrationen sauber getrennt ergänzen (siehe Datenmodell) |
-| Quellen | Tabelle `source` (`fulltext` für Text, `mediapath` für Medien und PDF, `av_text_id` verknüpft Transkript mit Medium) | erweitern, nicht ersetzen |
-| Textformate | docx, odt, rtf, tex, txt, htm/html, epub, md | Basis für Web-Import |
-| PDF | Import über PyMuPDF; Codierung als Text und als Fläche (`code_image.pdf_page`) | reicht weitgehend |
+| Migrationen | Inline in `MainWindow._open_project_steps()` (`__main__.py`): prüft Spalten/Tabellen per `try/except` und setzt `project.databaseversion` hoch (v1–v18). **Nicht transaktional**, und die Sicherung entsteht erst **nach** den Upgrades. Beim Öffnen wird nur geprüft, ob `project.about` „QualCoder“ enthält. | eigene Migrationen sauber getrennt ergänzen; Sicherung vor den QualCoder-Upgrades selbst anstoßen (siehe Datenmodell) |
+| Quellen | Tabelle `source` (`fulltext` für Text, `mediapath` für Medien und PDF, `av_text_id` verknüpft Transkript mit Medium); keine Hashes, keine Herkunftsdaten außer `owner`/`date`. Import in `manage_files.import_files()` per if/elif nach Endung, ohne Registry und **nicht atomar** (erst Datei kopieren, dann zeilenweise committen) | erweitern, nicht ersetzen; Herkunftsdaten in neue Tabelle `source_meta` |
+| Textformate | docx, odt, rtf, tex, txt, htm/html, epub, md; Formatierung geht beim Import verloren | Basis für Web-Import |
+| PDF | Import über PyMuPDF; Codierung als Text und als Fläche (`code_image.pdf_page`); PDF-Notizen landen im Datei-Memo, Markierungen optional als Codierungen (`pdf_utils.py`); keine OCR | reicht weitgehend |
 | Bilder | nur jpg, jpeg, png | erweitern |
-| Audio/Video | flac, m4a, mp3, ogg, wav / mkv, mov, mp4, m4v, wmv, webm; Abspielen über `python-vlc` | erweitern um Transkription |
-| Transkripte | txt, srt, vtt, an Medium gekoppelt | Basis für Zeitstempel-Sync |
-| Umfragen | csv, xlsx (`import_survey.py`) | Fallbasis vorhanden |
+| Audio/Video | flac, m4a, mp3, ogg, wav / mkv, mov, mp4, m4v, wmv, webm; Abspielen wahlweise über `python-vlc` oder QtMultimedia (`media_player_qt.py`), mit automatischem Rückfall auf Qt; keine Spracherkennung (nur Import von noScribe-Transkripten) | erweitern um Transkription |
+| Transkripte | txt, srt, vtt, md, html über eigene Dialoge, an Medium gekoppelt (`av_text_id`). Zeitmarken: `[mm:ss]`, `[hh:mm:ss]`, Punkt-Varianten, `{hh:mm:ss}`, `#hh:mm:ss.sss#`, SRT; **nicht** VTT und **nicht** f4/f5 `#00:01:23-4#`. Parser dreifach kopiert (`view_av.py`, `code_av.py`, `refi.py`); nur Klick auf eine Zeitmarke springt im Medium | Basis für Zeitstempel-Sync |
+| Umfragen | `import_survey.py`: csv, xlsx; `manage_files.import_survey`: zusätzlich tsv, ods, xls | Fallbasis vorhanden |
+| Sprecher | `speakers.py` erkennt Sprecherzeilen und legt **Codes** in einer Kategorie „Speakers“ an, keine Fälle | Basis für Fokusgruppen |
 | Literatur | RIS und Zotero (`ris.py`, `manage_references_import_zotero.py`) | vorhanden |
-| Projektimport | REFI-QDA (`refi.py`), RQDA, Taguette, Sonal | REFI-Import prüfen und härten |
-| Codes | `code_name` (mit `catid` und `supercid` für Untercodes), `code_cat` (Hierarchie über `supercatid`) | Ebene 1, bleibt |
-| Codierungen | `code_text` (Zeichen-Offsets `pos0`/`pos1`), `code_image` (Rechteck, optional PDF-Seite), `code_av` (Millisekunden `pos0`/`pos1`) | Belege für Ebene 2 |
-| Segment-Links | `coded_links` (seit v18): genau 1 Quelle → 1 Ziel zwischen Segmenten (`ctid`, `imid`, `avid`), Relation als Freitext `reltype`, Stärke, Memo; Oberfläche in `manage_segment_links.py`, `select_linked_coded.py` | Vorläufer von Ebene 2, wird migriert |
-| Graph | `graph` und `gr_*`-Tabellen; Linien zwischen Codes mit Beschriftung (`gr_cdct_line_item.label`) | rein visuell, pro Graph, keine Daten-Relation |
-| Relationen-Bericht | `report_relations.py` berechnet Überlappungen zwischen Codes im Text | Analyse, keine benannten Relationen |
-| KI | LangChain, OpenAI/Blablador, lokale Embeddings | Datenschutz: standardmäßig aus |
-| Tests | `tests/` mit `pytest` und `fixtures/` | dort weiter aufbauen |
+| Projektimport | REFI-QDA (`refi.py`, „experimentell“, mit MAXQDA-Sonderfällen), RQDA, Taguette, Sonal; `merge_projects.py` kopiert eine feste Tabellenliste (ohne `coded_links` und ohne unbekannte Tabellen) | REFI-Import prüfen und härten; Projekt-Zusammenführung muss Ebene 2 mitnehmen |
+| Codes | `code_name` (mit `catid` und `supercid` für Untercodes), `code_cat` (Hierarchie über `supercatid`). Zusammenführen und Löschen in `code_tree.py`, aber auch in `code_organiser.py` und in den KI-Funktionen (`ai_llm.py`, `ai_mcp_server.py`); Löschen eines Codes löscht seinen ganzen Untercode-Zweig | Ebene 1, bleibt |
+| Codierungen | `code_text` (Zeichen-Offsets `pos0`/`pos1`), `code_image` (Rechteck, optional PDF-Seite), `code_av` (Millisekunden `pos0`/`pos1`). IDs werden wiederverwendet (kein `AUTOINCREMENT`). Textpositionen ändern `edit_textfile.py`, `text_file_replacement.py` und `special_functions.py` | Belege für Ebene 2 |
+| Segment-Links | `coded_links` (seit v18, nach 4.0): genau 1 Quelle → 1 Ziel zwischen Segmenten (`ctid`, `imid`, `avid`), Relation als Freitext `reltype`, Stärke **−1 bis +1**, Memo, Datum, Besitzer; kein Primärschlüssel (nur `UNIQUE(fromtype, fromid, totype, toid)`); Aufräumen beim Löschen von Codierungen lückenhaft. Oberfläche in `manage_segment_links.py`, `select_linked_coded.py` | Vorläufer von Ebene 2, wird migriert |
+| Graph | `graph` und `gr_*`-Tabellen; Linien zwischen Codes und Kategorien werden **gespeichert** mit Beschriftung und Pfeilrichtung (`gr_free_line_item`, `gr_cdct_line_item`), aber nur pro Graph. Relationsvorlagen (u. a. Grounded Theory nach Strauss und Corbin) in `view_graph_relations.py`, eigene je Nutzer in `~/.qualcoder/node_relations.json` | keine projektweite Relation; Vorlagen für `REL-04` wiederverwenden |
+| Relationen-Bericht | `report_relations.py` berechnet Überlappungen zwischen Codierungen im Text (genau, Einschluss, Überlappung, Nähe) | Analyse, keine benannten Relationen |
+| KI | LangChain, OpenAI/Blablador u. a., lokale Embeddings; standardmäßig aus, aber beim ersten Start fragt ein Dialog nach KI. torch, transformers und langchain sind **feste** Abhängigkeiten | Datenschutz: standardmäßig aus |
+| MCP | `ai_mcp_server.py` läuft nur intern ohne Netzwerk; `external_mcp.py` (uvicorn, `127.0.0.1:47363`) startet nur nach ausdrücklichem Einschalten | `APP-03` ist erfüllt, Regressionstest ergänzen |
+| Tests | `tests/` mit `unittest`-Tests (CI: `coverage … unittest discover`, nur Ubuntu); `tests/fixtures/` enthält nur zwei Konfigurationsdateien; kein `conftest.py`, kein `pytest-qt` | mit `pytest` und `pytest-qt` weiter aufbauen |
 
-Was fehlt für Ebene 2: ein verwalteter Katalog von Relationstypen, Relationen mit mehr als zwei Beteiligten (n:m), Codes und Kategorien als Beteiligte statt nur Segmente, Rollen der Beteiligten und Belege aus den Daten.
+Was fehlt für Ebene 2: ein verwalteter Katalog von Relationstypen im Projekt, Relationen mit mehr als zwei Beteiligten (n:m), Codes und Kategorien als Beteiligte statt nur Segmente, nicht codierte Fundstellen als Beteiligte, Rollen der Beteiligten und Belege aus den Daten.
 
 ## Begriffe
 
@@ -52,14 +56,15 @@ Zwei Ebenen: Auf Ebene 1 hängen Konzeptcodes an Datenstellen, auf Ebene 2 verbi
 
 | Begriff | Bedeutung | Beispiel |
 | --- | --- | --- |
-| Segment | Codierte Stelle in einer Quelle: Textbereich, Bildregion, PDF-Fläche oder Zeitbereich in Audio/Video | Interview 3, Zeichen 1204–1388 |
+| Segment | Codierte Stelle in einer Quelle: Textbereich, Bildregion, PDF-Fläche oder Zeitbereich in Audio/Video (technisch eine Codierung: `ctid`, `imid` oder `avid`) | Interview 3, Zeichen 1204–1388, codiert mit „Zeitdruck“ |
+| Fundstelle | Markierte Stelle in einer Quelle, unabhängig davon, ob sie auf Ebene 1 codiert ist (Tabelle `rel_passage`); kann Beleg und Beteiligter sein | Ende eines internen MAXQDA-Links |
 | Konzeptcode (Ebene 1) | Code im Codebaum, der an Segmenten hängt; entspricht dem Konzept im offenen Codieren der Grounded Theory | „Intransparente Entscheidungen“ |
 | Kategorie | Gruppe von Konzeptcodes im Codebaum (QualCoder: `code_cat`) | „Führungskultur“ |
 | Relationstyp | Benannte Art von Beziehung aus einem verwalteten Katalog, mit Definition, Richtung und Rollen | „verursacht“ (umgekehrt: „wird verursacht von“) |
 | Rolle | Platz, den ein Beteiligter in einem Relationstyp einnimmt | bei „verursacht“: Ursache, Wirkung; beim Paradigma-Modell: Bedingung, Kontext, Strategie, Konsequenz |
 | Relation (Ebene 2) | Konkrete Aussage, die Beteiligte über einen Relationstyp verbindet; hat Titel, Memo, Status | {Intransparenz, Zeitdruck} → verursacht → {Vertrauensverlust, Rückzug} |
-| Beteiligter | Element in einer Rolle einer Relation: Konzeptcode, Kategorie, Segment oder (später) eine andere Relation | „Zeitdruck“ in der Rolle Ursache |
-| Beleg | Segment, das eine Relation in den Daten begründet, ohne selbst Beteiligter zu sein | „Weil keiner was erklärt, vertrau ich denen nicht mehr“ |
+| Beteiligter | Element in einer Rolle einer Relation: Konzeptcode, Kategorie, Segment, Fundstelle oder (später) eine andere Relation | „Zeitdruck“ in der Rolle Ursache |
+| Beleg | Fundstelle, die eine Relation in den Daten begründet, ohne selbst Beteiligter sein zu müssen | „Weil keiner was erklärt, vertrau ich denen nicht mehr“ |
 | Relation codieren | Eine Datenstelle markieren und ihr eine Relation zuweisen; die Stelle wird zum Beleg | wie Codieren auf Ebene 1, nur mit einer Relation |
 
 **n:m heißt hier zweierlei:** Eine Relation hat in jeder Rolle beliebig viele Beteiligte (nicht nur eins zu eins), und jedes Element kann in beliebig vielen Relationen vorkommen. Beteiligte dürfen aus verschiedenen Zweigen des Codebaums, verschiedenen Quellen und verschiedenen Medientypen stammen; genau das erlaubt es, über ein Thema hinaus zu codieren.
@@ -135,9 +140,9 @@ Links und rechts stehen Konzeptcodes aus vier verschiedenen Kategorien (Ebene 1)
 | `REL-10` | Belege: beliebig viele pro Relation, jeder mit kurzem Kommentar; ein Segment kann Beleg für mehrere Relationen sein. | MUSS |
 | `REL-11` | Status pro Relation: Hypothese, gestützt, verworfen; daneben die Zahl der Belege und der Quellen, aus denen sie stammen. | SOLL |
 | `REL-12` | Metarelationen: eine Relation als Beteiligte einer anderen („Relation A verstärkt Relation B“). Das Datenmodell erlaubt das von Anfang an; Oberfläche später. | KANN |
-| `REL-13` | Integrität: Wird ein Code, eine Kategorie oder ein Segment gelöscht, verschwindet nur die Beteiligung bzw. der Beleg. Relationen, denen dadurch eine Pflichtrolle fehlt, werden als „unvollständig“ markiert und nie stillschweigend gelöscht. Beim Zusammenführen von Codes werden Beteiligungen umgehängt und Doppelungen zusammengefasst. | MUSS |
-| `REL-14` | Übernahme von `coded_links`: Beim ersten Öffnen wird jede Zeile einmalig zu einer Relation mit zwei Segment-Beteiligten; der Freitext `reltype` wird zum gerichteten Relationstyp mit den Rollen Quelle und Ziel, Memo und Datum werden übernommen. Die alte Tabelle bleibt unverändert bestehen. | MUSS |
-| `REL-15` | Optionales Gewicht pro Relation (0 bis 1), damit die Stärke aus `coded_links.relstrength` erhalten bleibt. | SOLL |
+| `REL-13` | Integrität: Wird ein Code, eine Kategorie, ein Segment oder eine Fundstelle gelöscht, verschwindet nur die Beteiligung bzw. der Beleg. Relationen, denen dadurch eine Pflichtrolle fehlt, werden als „unvollständig“ markiert und nie stillschweigend gelöscht. Beim Zusammenführen von Codes werden Beteiligungen umgehängt und Doppelungen zusammengefasst; Segment-Beteiligte, deren Codierung beim Zusammenführen als Duplikat gelöscht wird, wandern auf die verbleibende Codierung. Da QualCoder beim Löschen eines Codes den ganzen Untercode-Zweig löscht, nennt der Löschdialog auch die Relationen der Untercodes. | MUSS |
+| `REL-14` | Übernahme von `coded_links`: Beim Öffnen wird jede noch nicht übernommene Zeile zu einer Relation mit zwei Segment-Beteiligten; der Freitext `reltype` wird zum gerichteten Relationstyp mit den Rollen Quelle und Ziel, Memo, Datum und Besitzer werden übernommen. Erkannt wird eine übernommene Zeile an ihrem natürlichen Schlüssel (`fromtype`, `fromid`, `totype`, `toid`) in `relation.origin`, nicht an der `rowid` (die `vacuum` neu nummerieren kann). Links auf nicht mehr vorhandene Codierungen werden übersprungen und in einem Journal-Eintrag aufgelistet. Die alte Tabelle bleibt unverändert bestehen. | MUSS |
+| `REL-15` | Optionales Gewicht pro Relation (−1 bis +1, wie `coded_links.relstrength`), damit die Stärke verlustfrei erhalten bleibt. | SOLL |
 
 ### Auswerten
 
@@ -151,12 +156,14 @@ Links und rechts stehen Konzeptcodes aus vier verschiedenen Kategorien (Ebene 1)
 
 ## Datenmodell und Migration
 
-Ebene 2 kommt in fünf neue Tabellen plus eine Versionstabelle; keine bestehende QualCoder-Tabelle wird verändert. Ein Fork-Projekt lässt sich dadurch weiter im normalen QualCoder öffnen (die Relationen sind dort nur unsichtbar), und Updates von QualCoder kollidieren nicht mit dem Schema.
+Ebene 2 kommt in sechs neue Tabellen plus eine Versionstabelle; keine bestehende QualCoder-Tabelle wird in ihrer Struktur verändert (nur Trigger hängen an ihnen, siehe `DAT-02`). Ein Fork-Projekt lässt sich dadurch weiter im normalen QualCoder öffnen (die Relationen sind dort nur unsichtbar), und Updates von QualCoder kollidieren nicht mit dem Schema.
+
+Geändert gegenüber der ersten Fassung (Entscheidung 6.12.2026): Fundstellen liegen in einer gemeinsamen Tabelle `rel_passage`. Eine Fundstelle kann Beleg und zugleich Beteiligter sein (`item_type = 'passage'`), auch ohne Codierung auf Ebene 1; das braucht unter anderem die Übernahme interner MAXQDA-Links (`RFI-02`), deren Enden bloße Textstellen sind. Alle Fork-Tabellen nutzen `AUTOINCREMENT`, damit IDs nie wiederverwendet werden.
 
 ```sql
 -- Katalog der Relationstypen
 CREATE TABLE rel_type (
-  rtid          INTEGER PRIMARY KEY,
+  rtid          INTEGER PRIMARY KEY AUTOINCREMENT,
   name          TEXT NOT NULL UNIQUE,
   inverse_name  TEXT,                       -- NULL bei ungerichteten Typen
   directed      INTEGER NOT NULL DEFAULT 1,
@@ -167,7 +174,7 @@ CREATE TABLE rel_type (
 );
 
 CREATE TABLE rel_role (
-  roleid     INTEGER PRIMARY KEY,
+  roleid     INTEGER PRIMARY KEY AUTOINCREMENT,
   rtid       INTEGER NOT NULL,              -- -> rel_type
   name       TEXT NOT NULL,
   sortorder  INTEGER NOT NULL DEFAULT 0,
@@ -178,55 +185,68 @@ CREATE TABLE rel_role (
 
 -- Relationen = Hyperkanten
 CREATE TABLE relation (
-  relid       INTEGER PRIMARY KEY,
+  relid       INTEGER PRIMARY KEY AUTOINCREMENT,
   rtid        INTEGER NOT NULL,             -- -> rel_type
   title       TEXT,
   memo        TEXT,
   status      TEXT NOT NULL DEFAULT 'hypothesis',  -- hypothesis | supported | rejected
-  weight      REAL,                         -- 0..1, optional
+  weight      REAL,                         -- -1..+1, optional
   incomplete  INTEGER NOT NULL DEFAULT 0,
+  origin      TEXT UNIQUE,                  -- Herkunft, z. B. 'coded_links:ctid:12>imid:4', 'maxqda-link:<guid>'
   owner TEXT, date TEXT
 );
 
+-- Fundstellen: Ort in einer Quelle, unabhängig von Ebene-1-Codierungen
+CREATE TABLE rel_passage (
+  psid      INTEGER PRIMARY KEY AUTOINCREMENT,
+  fid       INTEGER NOT NULL,               -- -> source
+  kind      TEXT NOT NULL,                  -- text | image | av
+  pos0 INTEGER, pos1 INTEGER,               -- text: Zeichen, av: Millisekunden
+  x1 INTEGER, y1 INTEGER, width INTEGER, height INTEGER, pdf_page INTEGER,
+  seltext   TEXT,
+  needs_review INTEGER NOT NULL DEFAULT 0,  -- 1 = Position nach Textänderung nicht sicher wiedergefunden
+  owner TEXT, date TEXT
+);
+CREATE INDEX idx_rel_passage_fid ON rel_passage (fid);
+
 -- Beteiligte: beliebig viele pro Rolle (n:m)
 CREATE TABLE relation_member (
-  rmid       INTEGER PRIMARY KEY,
+  rmid       INTEGER PRIMARY KEY AUTOINCREMENT,
   relid      INTEGER NOT NULL,              -- -> relation
   roleid     INTEGER NOT NULL,              -- -> rel_role
-  item_type  TEXT NOT NULL,                 -- code | category | ctid | imid | avid | relation
+  item_type  TEXT NOT NULL,                 -- code | category | ctid | imid | avid | passage | relation
   item_id    INTEGER NOT NULL,
   owner TEXT, date TEXT,
   UNIQUE (relid, roleid, item_type, item_id)
 );
 CREATE INDEX idx_relation_member_item ON relation_member (item_type, item_id);
 
--- Belege: eigene Fundstelle, unabhängig von Ebene-1-Codierungen
+-- Belege: verweisen auf Fundstellen
 CREATE TABLE relation_evidence (
-  reid      INTEGER PRIMARY KEY,
+  reid      INTEGER PRIMARY KEY AUTOINCREMENT,
   relid     INTEGER NOT NULL,               -- -> relation
-  fid       INTEGER NOT NULL,               -- -> source
-  kind      TEXT NOT NULL,                  -- text | image | av
-  pos0 INTEGER, pos1 INTEGER,               -- text: Zeichen, av: Millisekunden
-  x1 INTEGER, y1 INTEGER, width INTEGER, height INTEGER, pdf_page INTEGER,
-  seltext   TEXT,
+  psid      INTEGER NOT NULL,               -- -> rel_passage
   comment   TEXT,
-  owner TEXT, date TEXT
+  owner TEXT, date TEXT,
+  UNIQUE (relid, psid)
 );
-CREATE INDEX idx_relation_evidence_fid ON relation_evidence (fid);
 
 -- Eigene Versionsführung des Forks
 CREATE TABLE fork_meta (key TEXT PRIMARY KEY, value TEXT);
 ```
 
+Weitere Fork-Tabellen kommen mit späteren Meilensteinen als eigene Migrationen dazu, weil `source` und `code_name` nicht verändert werden: `source_meta` (Hash, Originalformat, Importweg, URL, Abrufzeit; `QUE-01`, `QUE-02`), `code_memo_history` (`KON-04`) und `code_status` (`KON-05`).
+
 **Regeln fürs Datenmodell**
 
-1. `DAT-01` Belege speichern ihre Fundstelle selbst (wie `code_text`, `code_image`, `code_av`), damit eine Stelle Beleg sein kann, ohne vorher auf Ebene 1 codiert zu sein.
-2. `DAT-02` Referenzen auf Codes, Kategorien, Segmente und Quellen werden per SQLite-Trigger sauber gehalten (`AFTER DELETE` auf `code_name`, `code_cat`, `code_text`, `code_image`, `code_av`, `source`), nicht über `PRAGMA foreign_keys`. So bleibt die Datenbank auch dann konsistent, wenn unveränderter QualCoder-Code löscht. Nach dem Entfernen einer Beteiligung prüft die Anwendung die Pflichtrollen und setzt `incomplete`.
-3. `DAT-03` Zusammenführen von Codes hängt `relation_member` um, bevor der alte Code gelöscht wird (sonst entfernt der Trigger die Beteiligung). Die Merge-Funktionen in `code_tree.py` dafür gezielt erweitern.
-4. `DAT-04` Wird ein Text in `edit_textfile.py` bearbeitet, werden die Positionen in `relation_evidence` genauso nachgeführt wie die in `code_text`.
-5. `DAT-05` Migrationen des Forks liegen in einem eigenen Modul (z. B. `fork_migrations.py`) als geordnete Liste, laufen nach den QualCoder-eigenen Upgrades und führen ihre Version in `fork_meta`, nie in `project.databaseversion`.
-6. `DAT-06` Vor jeder Migration wird `data.qda` mit Zeitstempel gesichert; jede Migration läuft in einer Transaktion.
-7. `DAT-07` Zugriff auf die neuen Tabellen nur über eine kleine Datenschicht (z. B. `relations/model.py`) mit Unit-Tests, nicht verstreut in Dialogen.
+1. `DAT-01` Belege und Beteiligte vom Typ `passage` speichern ihre Fundstelle in `rel_passage` (wie `code_text`, `code_image`, `code_av`), damit eine Stelle Beleg oder Beteiligter sein kann, ohne vorher auf Ebene 1 codiert zu sein.
+2. `DAT-02` Referenzen auf Codes, Kategorien, Segmente, Quellen und Fundstellen werden per SQLite-Trigger sauber gehalten (`AFTER DELETE` auf `code_name`, `code_cat`, `code_text`, `code_image`, `code_av`, `source`, `rel_passage`, `relation`), nicht über `PRAGMA foreign_keys`. So bleibt die Datenbank auch dann konsistent, wenn unveränderter QualCoder-Code löscht. `incomplete` wird ebenfalls per Trigger auf `relation_member` neu berechnet (Vergleich mit `rel_role.min_count`), damit es auch nach Löschungen im normalen QualCoder stimmt. Die Trigger werden bei jedem Öffnen idempotent angelegt (`CREATE TRIGGER IF NOT EXISTS`), weil ein späteres QualCoder-Upgrade, das eine Tabelle neu aufbaut, ihre Trigger verwirft.
+3. `DAT-03` Zusammenführen von Codes und Kategorien hängt `relation_member` um, bevor der alte Code gelöscht wird (sonst entfernt der Trigger die Beteiligung). Dafür bekommen alle Zusammenführungs-Wege einen Haken: `code_tree.py` (`merge_codes`, `merge_category`), `code_organiser.py` und die KI-Funktionen (`ai_llm.py`, `ai_mcp_server.py`).
+4. `DAT-04` Wird ein Text bearbeitet, werden die Positionen in `rel_passage` genauso nachgeführt wie die in `code_text`: in `edit_textfile.py`, `text_file_replacement.py` und `special_functions.py`. Hat jemand den Text im normalen QualCoder geändert, findet der Fork die Fundstellen beim nächsten Öffnen über `seltext` wieder (erst exakt, dann unscharf); was nicht sicher gelingt, wird mit `needs_review` markiert.
+5. `DAT-05` Migrationen des Forks liegen in einem eigenen Modul (`fork_migrations.py`) als geordnete Liste, laufen nach den QualCoder-eigenen Upgrades und führen ihre Version in `fork_meta`, nie in `project.databaseversion`.
+6. `DAT-06` Vor jeder Migration wird `data.qda` mit Zeitstempel gesichert; jede Migration des Forks läuft in einer Transaktion. Weil QualCoder selbst erst nach seinen Upgrades sichert, legt der Fork die Sicherung auch schon vor den QualCoder-Upgrades an, wenn ein älteres Projekt geöffnet wird.
+7. `DAT-07` Zugriff auf die neuen Tabellen nur über eine kleine Datenschicht (`relations/model.py`) mit Unit-Tests, nicht verstreut in Dialogen.
+8. `DAT-08` Das Zusammenführen von Projekten (`merge_projects.py`) übernimmt die Tabellen von Ebene 2 und rechnet ihre IDs um; bisher kopiert QualCoder dort nur eine feste Liste eigener Tabellen.
 
 ## Oberfläche und Arbeitsabläufe
 
@@ -242,13 +262,13 @@ Der wichtigste Ablauf ist das Verbinden über Dokumente und Themen hinweg: eine 
 | `UI-06` | Netzwerkansicht (`REL-22`) als eigener Reiter; vorhandene Graph-Bausteine aus `view_graph.py` wiederverwenden, wo es passt. | SOLL |
 | `UI-07` | Ebene 2 lässt sich in den Einstellungen ausblenden, damit die Oberfläche schlank bleibt, wenn man nur offen codiert. | SOLL |
 
-Neue Tastenkürzel dürfen keine vorhandenen QualCoder-Kürzel überschreiben; Claude Code prüft die bestehende Belegung vorher und schlägt freie Kürzel vor.
+Neue Tastenkürzel dürfen keine vorhandenen QualCoder-Kürzel überschreiben; Claude Code prüft die bestehende Belegung vorher und schlägt freie Kürzel vor. Geprüft am 6.12.2026: In allen vier Codieransichten und im Hauptfenster frei sind Strg+B/H/J/K/L/T/U/W/Y, Strg+Umschalt+Taste (außer U, >, <) und Alt+B. Vorschlag: **Strg+Umschalt+R** = Relation codieren, **Strg+Umschalt+A** = zur Ablage „Relation in Arbeit“, **Strg/Cmd+K** = Befehlspalette (unter Linux fängt ein Eingabefeld mit Fokus Strg+K ab).
 
 ## Design und Auslieferung
 
 Der Fork bleibt ein eigenständiges Desktop-Programm auf Basis von PyQt6, mit eigenem Fenster und eigenem Installer, ohne Bedienung im Browser und ohne lokalen Webserver. Modern heißt hier: eine ruhige, klare Oberfläche aus einem einheitlichen Design-System, hell und dunkel, mit weniger verschachtelten Dialogen.
 
-Ist-Stand in QualCoder 4.0: Die Oberflächen kommen aus Qt-Designer-Dateien (`GUI/`, `rebuild_ui.py`), das Aussehen aus dem Fusion-Stil mit drei Farbpaletten (System, hell, dunkel) in `themes.py`, und viele Funktionen öffnen eigene Dialogfenster. Installer-Bausteine gibt es schon: `qualcoder.spec` (PyInstaller), `mac_build-dmg.sh`, `debian_build-deb.sh`. Außerdem kann QualCoder einen lokalen MCP-Server für KI-Werkzeuge starten (`ai_mcp_server.py` mit uvicorn).
+Ist-Stand in QualCoder (`8570cbe`): Die Oberflächen kommen aus Qt-Designer-Dateien (`src/GUI_UIs/*.ui`, übersetzt nach `src/qualcoder/GUI/` mit `rebuild_ui.py`); Reiterleiste, Kontextmenüs und viele Bereiche entstehen im Code. Das Aussehen kommt aus dem Fusion-Stil (gesetzt in `__main__.gui()`) mit drei Paletten `native`, `original` und `dark` in `themes.py`, Akzent `#f89407`, plus etwas QSS und rund 400 einzelnen `setStyleSheet`-Aufrufen. `tests/test_themes.py` legt die drei Namen und den Akzent fest und verbietet QSS auf Standard-Bedienelementen. Das Hauptfenster besteht aus Reitern (Projekt, Verwalten, Codieren, Berichte, KI), wahlweise als Leiste links (`main_tab_rail.py`); es gibt **keine andockbaren Bereiche**. Codieransichten werden einzeln in den Reiter „Codieren“ eingebettet; viele kleinere Funktionen öffnen modale Dialoge. Schrift: Noto Sans ist eingebettet. Installer-Bausteine gibt es schon: `qualcoder.spec` und `qualcoder_onefile.spec` (PyInstaller), `mac_build-dmg.sh`, `debian_build-deb.sh`; ein Windows-Installer-Skript fehlt, nichts wird in CI gebaut, nichts wird signiert. Der Einstellungsordner `~/.qualcoder` ist an etwa acht Stellen fest eingetragen. QualCoder kann einen lokalen MCP-Server für KI-Werkzeuge starten (`external_mcp.py` mit uvicorn auf `127.0.0.1:47363`); standardmäßig ist er aus.
 
 ### Eigenständiges Programm
 
@@ -258,14 +278,14 @@ Ist-Stand in QualCoder 4.0: Die Oberflächen kommen aus Qt-Designer-Dateien (`GU
 | `APP-02` | Installer für Windows (.exe), macOS (.dmg, Apple Silicon und Intel) und Linux (AppImage oder .deb), gebaut mit den vorhandenen PyInstaller-Skripten in GitHub Actions bei jedem Versions-Tag; Installation ohne Python-Kenntnisse. | MUSS |
 | `APP-03` | Der lokale MCP-Server und alle KI-Dienste sind standardmäßig aus; ohne ausdrückliches Einschalten öffnet das Programm keinen Netzwerk-Port. | MUSS |
 | `APP-04` | Eingebettete Web-Technik (`PyQt6-WebEngine`) nur intern, etwa für den Webseiten-Import (`QUE-10`), nie als Grundlage der Oberfläche. | MUSS |
-| `APP-05` | Eigener Name, eigenes Icon und eigener Einstellungsordner, damit der Fork neben einem normalen QualCoder installiert sein kann. | SOLL |
+| `APP-05` | Eigener Name, eigenes Icon und eigener Einstellungsordner, damit der Fork neben einem normalen QualCoder installiert sein kann. Die interne Kennung `App.version` muss weiter mit „QualCoder “ beginnen, weil der normale QualCoder ein Projekt nur öffnet, wenn `project.about` „QualCoder“ enthält. | SOLL |
 | `APP-06` | Start in unter 5 Sekunden auf einem aktuellen Laptop (Zielwert); schwere Bibliotheken wie KI-Modelle oder Whisper werden erst bei Bedarf geladen. | SOLL |
 
 ### Modernes Design
 
 | ID | Anforderung | Priorität |
 | --- | --- | --- |
-| `DES-01` | Design-System an einer Stelle: Farben, Schriftgrößen, Abstände und Eckenradien als Tokens in einer Datei (z. B. `design/tokens.py`), daraus erzeugt ein Qt-Stylesheet (QSS) und die Palette. Neue Ansichten enthalten keine fest eingetragenen Farben. | MUSS |
+| `DES-01` | Design-System an einer Stelle: Farben, Schriftgrößen, Abstände und Eckenradien als Tokens in einer Datei (z. B. `design/tokens.py`), daraus erzeugt ein Qt-Stylesheet (QSS) und die Palette. Neue Ansichten enthalten keine fest eingetragenen Farben. Das QSS gilt nur für Bausteine des Forks, damit die Theme-Tests von QualCoder grün bleiben. | MUSS |
 | `DES-02` | Hell und dunkel, standardmäßig nach Systemeinstellung, umschaltbar; ein ruhiger Akzentton; Code- und Relationsfarben bleiben in beiden Modi gut lesbar. | MUSS |
 | `DES-03` | Eine moderne Schrift wird mitgeliefert (z. B. Inter, freie OFL-Lizenz) mit System-Fallback; klare Abstufung von Titel, Text und Hilfstext; die Schriftgröße bleibt einstellbar. | MUSS |
 | `DES-04` | Einheitliche Linien-Icons über das schon eingebundene `qtawesome` (Material Design Icons), keine gemischten Icon-Stile. | MUSS |
@@ -280,12 +300,12 @@ Ist-Stand in QualCoder 4.0: Die Oberflächen kommen aus Qt-Designer-Dateien (`GU
 
 MAXQDA-Projekte kommen über das offene Format REFI-QDA (.qdpx) herein, das `refi.py` schon liest; der Fork härtet diesen Import mit echten MAXQDA-24-Exporten und schließt die bekannten Lücken durch Nachimporte.
 
-Laut [MAXQDA-Handbuch](https://www.maxqda.com/help-mx24/reports/export-and-import-refi-qda-projects) enthält der Export Dokumente, Dokumentgruppen, Codes, codierte Segmente mit Kommentaren, Memos, interne Links und Dokumentvariablen. Es fehlen: Text-Codierungen auf PDFs, mit Medien verknüpfte Transkripte, Formatierung (Texte kommen als Plain Text), Fokusgruppen-Sprecher, Paraphrasen, Summaries, Dokumentsets sowie Code- und Sprechervariablen. Die Spezifikation steht in [REFI-QDA 1.5](https://openqda.github.io/refi-tools/docs/standard/REFI-QDA-1-5.pdf).
+Laut [MAXQDA-Handbuch](https://www.maxqda.com/help-mx24/reports/export-and-import-refi-qda-projects) enthält der Export Dokumente, Dokumentgruppen, Codes, codierte Segmente mit Kommentaren, Memos, interne Links und Dokumentvariablen. Es fehlen: Text-Codierungen auf PDFs, mit Medien verknüpfte Transkripte, Formatierung (Texte kommen als Plain Text), Fokusgruppen-Sprecher, Paraphrasen, Summaries, Dokumentsets, Tabellendokumente sowie Code- und Sprechervariablen. Ein REFI-`Link` ist immer binär (`originGUID` → `targetGUID`, mit `name` und `direction`) und darf auf Codes wie auf Textstellen zeigen. `refi.py` verwirft beim Import bisher die Zeitmarken der Transkripte (`SyncPoint`) und schreibt beim Export keine Links, Sets oder Graphen. Die Spezifikation steht in [REFI-QDA 1.5](https://openqda.github.io/refi-tools/docs/standard/REFI-QDA-1-5.pdf).
 
 | ID | Anforderung | Priorität |
 | --- | --- | --- |
 | `RFI-01` | Import einer MAXQDA-24-.qdpx mit `refi.py` an echten Testprojekten prüfen (Text, PDF mit Flächen, Bild, Audio, Video, Memos, Variablen); Abweichungen in `docs/refi-maxqda.md` festhalten und beheben. Testdateien als Fixtures ablegen. | MUSS |
-| `RFI-02` | Interne Links aus MAXQDA (im .qdpx als `Link`-Elemente) als Ebene-2-Relationen übernehmen: Typ „MAXQDA-Link“, zwei Segment-Beteiligte. Bisher liest `refi.py` Links nur für NVivo-Anmerkungen. | MUSS |
+| `RFI-02` | Interne Links aus MAXQDA (im .qdpx als `Link`-Elemente) als Ebene-2-Relationen übernehmen: Typ „MAXQDA-Link“, zwei Beteiligte (Fundstellen oder, wenn die Stelle codiert ist, Segmente). Bisher liest `refi.py` Links nur für NVivo-Anmerkungen. | MUSS |
 | `RFI-03` | Nachimport von PDF-Codierungen: die aus MAXQDA als Excel exportierte Liste codierter Segmente (Dokument, Code, Segmenttext) einlesen, den Segmenttext im Text des PDFs suchen (Leerraum normalisiert, unscharfe Suche mit dem schon eingebundenen `diff-match-patch`) und als Codierung anlegen. Nicht eindeutige Treffer kommen in eine Prüfliste. | SOLL |
 | `RFI-04` | Transkripte nachträglich koppeln: aus MAXQDA exportierte Transkripte mit Zeitmarken über `QUE-14` einlesen und dem bereits importierten Medium zuordnen. | SOLL |
 | `RFI-05` | Export von Ebene 2 in .qdpx: jede Relation als binäre `Link`-Elemente zwischen ihren Beteiligten (Name = Relationstyp), damit andere Programme zumindest die Verbindungen sehen. Das ist verlustbehaftet und wird beim Export so angezeigt. | SOLL |
@@ -299,10 +319,10 @@ Alles läuft lokal, und keine Forschungsdaten verlassen den Rechner, ohne dass i
 2. `NFR-02` Datenschutz: Transkription und OCR laufen lokal. Die vorhandenen KI-Funktionen (OpenAI, Blablador) sind im Fork standardmäßig ausgeschaltet und als externe Dienste gekennzeichnet.
 3. `NFR-03` Leistung, Zielwerte für ein Projekt mit 200 Quellen, 20.000 Segmenten und 2.000 Relationen: Relationsübersicht und Code-Steckbrief öffnen in unter 1 Sekunde, Markierungen in Codieransichten bleiben flüssig. Ein Testskript erzeugt ein solches Projekt.
 4. `NFR-04` Plattformen: Windows, macOS und Linux wie QualCoder, jeweils als installierbares Desktop-Programm (siehe APP-02).
-5. `NFR-05` Kompatibilität in beide Richtungen: Fork-Projekte öffnen sich im normalen QualCoder 4.0 (Relationen werden ignoriert), normale QualCoder-Projekte öffnen sich im Fork (Migration mit Backup).
+5. `NFR-05` Kompatibilität in beide Richtungen: Fork-Projekte öffnen sich im normalen QualCoder der Version, auf der der Fork beruht (Relationen werden ignoriert), normale QualCoder-Projekte öffnen sich im Fork (Migration mit Backup).
 6. `NFR-06` Schwere Abhängigkeiten (`faster-whisper`, OCRmyPDF, `PyQt6-WebEngine`, `trafilatura`) sind optional. Ohne sie startet die Anwendung normal, und die betroffenen Funktionen zeigen einen Installationshinweis.
 7. `NFR-07` Tests und CI: `pytest` läuft bei jedem PR in GitHub Actions; die Datenschicht `relations/model.py` ist zu mindestens 80 % durch Tests abgedeckt.
-8. `NFR-08` Lizenz: Der Fork bleibt LGPL-3.0. Neue Dateien tragen denselben Lizenzkopf wie die vorhandenen; Lizenzen neuer Abhängigkeiten stehen in `docs/dependencies.md`.
+8. `NFR-08` Lizenz: Der Quellcode des Forks bleibt LGPL-3.0-or-later wie QualCoder. Neue Dateien tragen denselben Lizenzkopf wie die vorhandenen; Lizenzen neuer Abhängigkeiten stehen in der vorhandenen `docs/DEPENDENCY_LICENSES.md`. Die Installer bündeln PyQt6 (GPL-3.0) sowie PyMuPDF und EbookLib (AGPL-3.0); das steht im Installer-Hinweis.
 9. `NFR-09` Fehler und Protokoll über den vorhandenen `logging`-Mechanismus; Fehlermeldungen in der Oberfläche sind verständlich und nennen, was zu tun ist.
 
 ## Meilensteine und Akzeptanzkriterien
@@ -314,7 +334,7 @@ Zuerst kommt das Datenmodell für Ebene 2, dann die Kernoberfläche, danach die 
    - Fertig, wenn: die Notizen existieren, die bestehenden Tests in CI grün laufen, für Windows, macOS und Linux je ein startfähiger Installer entsteht und offene Punkte in „Offene Fragen“ stehen.
 2. **M1 Datenmodell Ebene 2**
    - Inhalt: `DAT-01` bis `DAT-07`, `REL-14`, `REL-15`, `RFI-06`, `relations/model.py`.
-   - Fertig, wenn: Tests zeigen, dass eine Relation mit je 3 Beteiligten in 2 Rollen gespeichert und gelesen wird; das Löschen eines Codes entfernt nur seine Beteiligung und setzt `incomplete`; das Zusammenführen zweier Codes hängt Beteiligungen um; `coded_links` werden übernommen; der JSON-Round-Trip ist verlustfrei; ein Fork-Projekt öffnet sich im normalen QualCoder 4.0.
+   - Fertig, wenn: Tests zeigen, dass eine Relation mit je 3 Beteiligten in 2 Rollen gespeichert und gelesen wird; das Löschen eines Codes entfernt nur seine Beteiligung und setzt `incomplete`; das Zusammenführen zweier Codes hängt Beteiligungen um; `coded_links` werden übernommen; der JSON-Round-Trip ist verlustfrei; ein Fork-Projekt öffnet sich im normalen QualCoder (Stand des Fork-Ursprungs).
 3. **M2 Kernoberfläche Ebene 2 (Text und PDF)**
    - Inhalt: `REL-01` bis `REL-11`, `REL-13`, `REL-20`, `REL-21`, `UI-01` bis `UI-05`, `KON-02`; vorher `DES-01` bis `DES-07` mit dem Vorschaufenster zur Freigabe, alle neuen Ansichten bauen darauf auf.
    - Fertig, wenn: dieser Ablauf ohne Fehler geht: Typ „verursacht“ anlegen, aus zwei Kategorien je einen Code als Ursache und aus zwei anderen je einen Code als Wirkung zuordnen, Belege aus zwei verschiedenen Dokumenten codieren, die Relation erscheint im Code-Steckbrief aller vier Codes und in der Übersicht. Das Vorschaufenster des Design-Systems ist von mir freigegeben, und alle neuen Ansichten folgen ihm in hell und dunkel.
@@ -349,3 +369,11 @@ Bis zu meiner Antwort arbeitet Claude Code mit der jeweils genannten Annahme wei
 | 8 | Gibt es ein MAXQDA-24-Testprojekt, das ich als .qdpx und als Excel-Liste der codierten Segmente exportiere? | Ohne Testdatei bleibt `M3` offen. |
 | 9 | Wie sollen Programm und Icon des Forks heißen? | Ein Arbeitstitel bis zur Entscheidung; Einstellungsordner getrennt von QualCoder (APP-05). |
 | 10 | Welche Stilrichtung: schlicht und ruhig wie moderne Schreib- und Notizprogramme, oder farbiger? | Schlicht: neutrale Grautöne, ein Akzentton, Farbe vor allem für Codes und Relationen. |
+| 11 | Ziel der Kompatibilität: „QualCoder 4.0“ oder der aktuelle Stand? `master` ist 4.1 in Entwicklung mit Datenbank v18, und `coded_links` gibt es erst seit v18. | Der QualCoder-Stand, auf dem der Fork beruht; zusätzlich ein Rauchtest mit dem Tag `4.0`. |
+| 12 | Gewicht einer Relation 0 bis 1 oder −1 bis +1 wie `coded_links.relstrength`? | −1 bis +1, damit nichts verloren geht. |
+| 13 | Sollen beschriftete Linien aus Graphen (`gr_free_line_item`, `gr_cdct_line_item`) in Relationen umgewandelt werden? | Keine automatische Umwandlung; später als KANN-Funktion. |
+| 14 | Das Design-System kollidiert mit den Theme-Tests von QualCoder (drei feste Themes, kein QSS auf Standard-Bedienelementen). | QSS nur für Bausteine des Forks; bestehende Ansichten ändern sich nur über die Palette. |
+| 15 | torch, transformers und langchain sind feste Abhängigkeiten; Installer werden über 1 GB groß und der Start langsamer. Soll es einen Installer ohne KI geben? | Bis M5 wie QualCoder, dann entscheiden (`APP-06`, `NFR-06`). |
+| 16 | Die Installer sind wegen PyQt6 (GPL) und PyMuPDF (AGPL) praktisch an GPL/AGPL gebunden. | Quellcode bleibt LGPL-3.0-or-later; der Installer nennt die GPL/AGPL-Bestandteile. Keine Rechtsberatung. |
+| 17 | Sollen `coded_links`, die später im normalen QualCoder entstehen, bei jedem Öffnen nachgezogen werden? | Ja, idempotent über `relation.origin`. |
+| 18 | Soll der Fork den KI-Abfragedialog beim ersten Start von QualCoder unterdrücken (`NFR-02`)? | Ja, in M5; KI-Funktionen werden als „externer Dienst“ gekennzeichnet. |
