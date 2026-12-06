@@ -4575,4 +4575,9 @@ def install_noto_sans():
 
 
 if __name__ == "__main__":
-    sys.exit(gui())
+    try:
+        sys.exit(gui())
+    except KeyboardInterrupt:
+        print("\nCtrl+C pressed")
+        print("Exiting the programm")
+

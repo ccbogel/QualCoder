@@ -21,44 +21,57 @@ https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
-from copy import deepcopy, copy
 import datetime
-import pymupdf
 import html
-from io import BytesIO
 import logging
-from pathlib import Path
-import PIL.Image
-from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
-import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 import sqlite3
+from copy import copy, deepcopy
+from io import BytesIO
+from pathlib import Path
 from typing import Any
 
+import PIL.Image
+import pymupdf
+import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 from PyQt6 import QtCore, QtGui, QtWidgets
-from PyQt6.QtCore import Qt, QBuffer
+from PyQt6.QtCore import QBuffer, Qt
 from PyQt6.QtGui import QBrush
 
-from .code_image_coding_margin import (ImageCodingMargin, DEFAULT_IMAGE_CODING_MARGIN_WIDTH,
-                                       MINIMUM_IMAGE_CODING_MARGIN_WIDTH)
+from .code_image_coding_margin import (
+    DEFAULT_IMAGE_CODING_MARGIN_WIDTH,
+    MINIMUM_IMAGE_CODING_MARGIN_WIDTH,
+    ImageCodingMargin,
+)
 from .code_in_all_files import DialogCodeInAllFiles
 from .code_tree import CodeTreeController
 from .coder_names import DialogCoderNames
-from .color_selector import DialogColorSelect
-from .color_selector import colour_ranges, show_codes_of_colour_range
-from .GUI.ui_dialog_code_image import Ui_Dialog_code_image
-from .GUI.ui_link_coded import Ui_Dialog_link_coded
-from .GUI.ui_dialog_view_image import Ui_Dialog_view_image
+from .color_selector import DialogColorSelect, colour_ranges, show_codes_of_colour_range
 from .context_help import open_module_help
+from .GUI.ui_dialog_code_image import Ui_Dialog_code_image
+from .GUI.ui_dialog_view_image import Ui_Dialog_view_image
+from .GUI.ui_link_coded import Ui_Dialog_link_coded
+from .helpers import (
+    ExportDirectoryPathDialog,
+    Message,
+    coding_is_shown,
+    init_persistent_tree_header,
+    segment_symbols,
+    set_linked_filter_button_state,
+)
+from .memo import DialogMemo
 from .move_resize_rectangle import DialogMoveResizeRectangle
 from .pdf_utils import render_pdf_area_image
-from .helpers import ExportDirectoryPathDialog, Message, coding_is_shown, init_persistent_tree_header, \
-    segment_symbols, set_linked_filter_button_state
-from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
-from .select_linked_coded import (SelectLinkedCodedSegment, delete_segment_links, get_linked_segment_keys,
-                                  prepare_link_dialog, restore_segment_links)
+from .select_linked_coded import (
+    SelectLinkedCodedSegment,
+    delete_segment_links,
+    get_linked_segment_keys,
+    prepare_link_dialog,
+    restore_segment_links,
+)
 
 path = Path(__file__).resolve().parent
 
