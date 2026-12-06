@@ -2,6 +2,8 @@
 # GitHub release. Uses upstream's qualcoder.spec unchanged; installer/ renames the result.
 #   Windows: Inno Setup .exe   macOS (Apple Silicon): .dmg   Linux: AppImage
 # Every build is started once offscreen (tools/smoke_start.py) before it is uploaded.
+# Only macOS is built for now (open question 21 in docs/REQUIREMENTS.md); the Windows and
+# Linux steps stay in place, so adding their matrix entries back is enough to build them.
 name: Release installers
 
 on:
@@ -28,9 +30,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: windows, os: windows-latest }
           - { name: macos-arm64, os: macos-15 }
-          - { name: linux, os: ubuntu-22.04 }   # older glibc: the AppImage runs on more systems
+          # - { name: windows, os: windows-latest }
+          # - { name: linux, os: ubuntu-22.04 }   # older glibc: the AppImage runs on more systems
     steps:
       - uses: actions/checkout@v4
 

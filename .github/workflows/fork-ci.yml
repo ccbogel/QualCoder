@@ -1,5 +1,7 @@
 # CI of the fork (upstream's python-app.yml stays untouched and still runs on Ubuntu).
-# fork-tests:     the fork's own tests (tests/fork), must pass on all three systems.
+# Runs on macOS only for now (open question 21 in docs/REQUIREMENTS.md). To test Windows and
+# Linux again, add windows-latest and ubuntu-latest to matrix.os.
+# fork-tests:     the fork's own tests (tests/fork).
 # upstream-tests: upstream's tests, one process per file; fails only on failures that are
 #                 not listed in tests/upstream_known_failures.txt.
 name: Fork CI
@@ -29,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ ubuntu-latest, windows-latest, macos-15 ]
+        os: [ macos-15 ]   # later maybe: ubuntu-latest, windows-latest
         suite: [ fork-tests, upstream-tests ]
     steps:
       - uses: actions/checkout@v4

@@ -332,6 +332,7 @@ Zuerst kommt das Datenmodell für Ebene 2, dann die Kernoberfläche, danach die 
 1. **M0 Bestandsaufnahme**
    - Inhalt: Entwicklungsumgebung, `docs/architecture-notes.md` mit Andockpunkten für jede Anforderung, CI mit den vorhandenen Tests und Installer-Builds für alle drei Systeme (`APP-02`, `APP-03`).
    - Fertig, wenn: die Notizen existieren, die bestehenden Tests in CI grün laufen, für Windows, macOS und Linux je ein startfähiger Installer entsteht und offene Punkte in „Offene Fragen“ stehen.
+   - Stand 6.12.2026 (offene Frage 21): CI und Installer-Bau vorerst nur für macOS (Apple Silicon); Windows und Linux sind vorbereitet, aber abgeschaltet.
 2. **M1 Datenmodell Ebene 2**
    - Inhalt: `DAT-01` bis `DAT-07`, `REL-14`, `REL-15`, `RFI-06`, `relations/model.py`.
    - Fertig, wenn: Tests zeigen, dass eine Relation mit je 3 Beteiligten in 2 Rollen gespeichert und gelesen wird; das Löschen eines Codes entfernt nur seine Beteiligung und setzt `incomplete`; das Zusammenführen zweier Codes hängt Beteiligungen um; `coded_links` werden übernommen; der JSON-Round-Trip ist verlustfrei; ein Fork-Projekt öffnet sich im normalen QualCoder (Stand des Fork-Ursprungs).
@@ -379,3 +380,4 @@ Bis zu meiner Antwort arbeitet Claude Code mit der jeweils genannten Annahme wei
 | 18 | Soll der Fork den KI-Abfragedialog beim ersten Start von QualCoder unterdrücken (`NFR-02`)? | Ja, in M5; KI-Funktionen werden als „externer Dienst“ gekennzeichnet. |
 | 19 | `APP-02` verlangt macOS für Apple Silicon und Intel. PyTorch liefert für Intel-Macs nur bis Version 2.2.2 Pakete, QualCoder braucht torch aber fest (transformers verlangt mindestens 2.4). Intel-Installer weglassen oder erst bauen, wenn die KI-Abhängigkeiten optional sind (offene Frage 15)? | Vorerst nur Apple Silicon; Intel erst mit optionaler KI in M5. |
 | 20 | Linux-Installer als AppImage oder .deb? Das vorhandene `debian_build-deb.sh` baut ein Paket namens `qualcoder`, das mit einem normalen QualCoder kollidieren würde. | AppImage (installiert nichts systemweit, läuft neben QualCoder). |
+| 21 | Werden Windows und Linux überhaupt gebraucht (`APP-02`, `NFR-04`)? Volker, 6.12.2026: vorerst ignorieren, vielleicht nicht nötig. | CI und Installer-Bau laufen vorerst nur auf macOS (Apple Silicon). Die Windows- und Linux-Teile (`installer/windows/`, `installer/linux/`, die Linux-Schritte in den Workflows) bleiben im Repo und lassen sich über die Matrix in `.github/workflows/` wieder einschalten. Upstream-Tests auf Windows und Linux werden nicht gepflegt. |
