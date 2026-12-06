@@ -1,0 +1,6 @@
+# Test tools of the fork, installed on top of `uv sync --group dev`:
+#   uv pip install -r dev/fork/requirements-dev.txt
+# Kept out of pyproject.toml, which upstream regenerates (dev/uv_req_sync).
+pytest-qt>=4.4
+pytest-cov>=6.0
+polib>=1.2        # needed by upstream tests/test_rebuild_lang.py
