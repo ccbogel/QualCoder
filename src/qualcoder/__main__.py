@@ -37,8 +37,6 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any
 
-from PyQt6.QtWidgets import QLayoutItem
-
 from qualcoder.ai_chat import DialogAIChat
 
 if __name__ == "__main__":
@@ -2990,7 +2988,7 @@ Click "Yes" to start now.')
                 continue
             for i in range(layout.count()):
                 layout_itemAt_i=layout.itemAt(i)
-                if not isinstance(layout_itemAt_i, QLayoutItem):
+                if layout_itemAt_i is None:
                     continue
                 widget = layout_itemAt_i.widget()
                 if isinstance(widget, ViewGraph):
