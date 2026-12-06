@@ -1,0 +1,64 @@
+# CI of the fork (upstream's python-app.yml stays untouched and still runs on Ubuntu).
+# Runs on macOS only for now (open question 21 in docs/REQUIREMENTS.md). To test Windows and
+# Linux again, add windows-latest and ubuntu-latest to matrix.os.
+# fork-tests:     the fork's own tests (tests/fork).
+# upstream-tests: upstream's tests, one process per file; fails only on failures that are
+#                 not listed in tests/upstream_known_failures.txt.
+name: Fork CI
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  QT_QPA_PLATFORM: offscreen
+  PYTHONUNBUFFERED: "1"
+
+jobs:
+  tests:
+    name: ${{ matrix.suite }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ macos-15 ]   # later maybe: ubuntu-latest, windows-latest
+        suite: [ fork-tests, upstream-tests ]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Qt system libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxcb-cursor0 libegl1 libgl1 libxkbcommon-x11-0 libdbus-1-3 libfontconfig1
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            dev/fork/requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          uv sync --group dev --python 3.13
+          uv pip install -r dev/fork/requirements-dev.txt
+
+      - name: Fork tests
+        if: matrix.suite == 'fork-tests'
+        run: uv run --no-sync pytest tests/fork -v
+
+      - name: Upstream tests against known failures
+        if: matrix.suite == 'upstream-tests'
+        run: uv run --no-sync python tools/run_upstream_tests.py
