@@ -163,8 +163,8 @@ try:
         
     if len(data) > log_maxBytes:
         logfile.unlink()
-    with open(logfile, "w") as log_file:
-        log_file.write(data[len(data) - (log_maxBytes // 2):])  # frees up half of log_maxBytes
+        with open(logfile, "w") as log_file:
+            log_file.write(data[len(data) - (log_maxBytes // 2):])  # frees up half of log_maxBytes
 except Exception as e:
     print(e)
 logging.basicConfig(format='%(asctime)s %(levelname)s %(name)s.%(funcName)s %(message)s',
