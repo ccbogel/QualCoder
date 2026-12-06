@@ -37,8 +37,6 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 from typing import Any
 
-from qualcoder.ai_chat import DialogAIChat
-
 if __name__ == "__main__":
     # Handle frozen child processes and stdio before importing the GUI.
     multiprocessing.freeze_support()
@@ -4389,7 +4387,7 @@ Click "Yes" to start now.')
         else:
             self.set_ai_chat_sidebar_mode(False, persist=False)
             self.ui.tabWidget.setCurrentWidget(self.ui.tab_ai_agent)
-        if isinstance(self.ai_chat_window , DialogAIChat):
+        if self.ai_chat_window is not None:
             self.ai_chat_window.new_help_support_chat()
 
     def ai_go_search(self):
