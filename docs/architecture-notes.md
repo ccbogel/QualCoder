@@ -96,7 +96,7 @@ Art: **neu** = nur neue Module, **Haken** = einzeiliger Aufruf in Upstream-Code,
 
 | ID | QualCoder-Code | Fork | Art |
 | --- | --- | --- | --- |
-| `APP-02` | `qualcoder.spec`, `qualcoder_onefile.spec`, `mac_build-dmg.sh`, `debian_build-deb.sh`; kein Windows-Installer, keine CI-Builds | `.github/workflows/release.yml`, `installer/windows/` | neu |
+| `APP-02` | `qualcoder.spec`, `qualcoder_onefile.spec`, `mac_build-dmg.sh`, `debian_build-deb.sh`; kein Windows-Installer, keine CI-Builds | `.github/workflows/release.yml` baut mit dem unveränderten `qualcoder.spec`; `installer/` benennt das Ergebnis um (Name und Kennungen in `installer/identity.env`): Inno Setup (Windows), `hdiutil` mit Ad-hoc-Signatur (macOS, nur Apple Silicon, offene Frage 19), AppImage (Linux, offene Frage 20); `tools/smoke_start.py` startet jeden Build einmal | neu |
 | `APP-03`, `NFR-02` | `external_mcp.py` (uvicorn, `127.0.0.1:47363`) nur bei `mcp_external_enabled`; `ai_enable` standardmäßig aus; Abfrage beim ersten Start (`ai_first_startup`) | Regressionstest; Abfrage in M5 abschalten | neu |
 | `APP-05` | `~/.qualcoder` fest eingetragen: `__main__.py:130`, `app.py:58`, `ai_help_index.py:69`, `refi.py:2117`, `report_code_summary.py:508`, `report_file_summary.py:610`, `simple_wordcloud.py:110/113/193`, `view_graph_relations.py:525`; macOS-Bundle-ID `org.ccbogel.qualcoder`; MCP-Port 47363 | ein zentraler Ordnername | Änderung (M5) |
 | `APP-06`, `NFR-06` | torch, transformers, langchain sind feste Abhängigkeiten; KI wird erst bei Bedarf geladen (`ai_runtime.py:28-35`) | Entscheidung in M5 (offene Frage 15) | – |
@@ -137,3 +137,5 @@ Art: **neu** = nur neue Module, **Haken** = einzeiliger Aufruf in Upstream-Code,
 - **Codieransichten** werden einzeln in den Reiter „Codieren“ eingebettet (`tab_layout_helper`, `__main__.py:2895`); nur eine ist gleichzeitig offen.
 - **Zwei Übersetzungssysteme:** gettext für Python-Texte, Qt `.ts` für .ui-Dateien.
 - **Tests von QualCoder** sind `unittest`-Klassen; viele bauen das Schema per SQL im `setUp` nach. `tests/test_rebuild_lang.py` braucht `polib`, das nicht in den Abhängigkeiten steht.
+- **Upstream-Tests sind teils veraltet:** Einige Tests prüfen Methoden oder Spalten, die es im Code nicht mehr gibt (z. B. in `test_qualcoder.py`, `test_irastats_report_html.py`), und einige Qt-Tests lassen den Interpreter auf macOS beim Beenden abstürzen. `tools/run_upstream_tests.py` startet deshalb jede Testdatei in einem eigenen Prozess und schlägt nur bei Fehlern fehl, die nicht in `tests/upstream_known_failures.txt` stehen.
+- **Kein Intel-macOS-Build:** PyTorch hat ab 2.3 keine Pakete für Intel-Macs mehr, und torch ist bei QualCoder eine feste Abhängigkeit (offene Frage 19).

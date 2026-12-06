@@ -322,7 +322,7 @@ Alles läuft lokal, und keine Forschungsdaten verlassen den Rechner, ohne dass i
 5. `NFR-05` Kompatibilität in beide Richtungen: Fork-Projekte öffnen sich im normalen QualCoder der Version, auf der der Fork beruht (Relationen werden ignoriert), normale QualCoder-Projekte öffnen sich im Fork (Migration mit Backup).
 6. `NFR-06` Schwere Abhängigkeiten (`faster-whisper`, OCRmyPDF, `PyQt6-WebEngine`, `trafilatura`) sind optional. Ohne sie startet die Anwendung normal, und die betroffenen Funktionen zeigen einen Installationshinweis.
 7. `NFR-07` Tests und CI: `pytest` läuft bei jedem PR in GitHub Actions; die Datenschicht `relations/model.py` ist zu mindestens 80 % durch Tests abgedeckt.
-8. `NFR-08` Lizenz: Der Quellcode des Forks bleibt LGPL-3.0-or-later wie QualCoder. Neue Dateien tragen denselben Lizenzkopf wie die vorhandenen; Lizenzen neuer Abhängigkeiten stehen in der vorhandenen `docs/DEPENDENCY_LICENSES.md`. Die Installer bündeln PyQt6 (GPL-3.0) sowie PyMuPDF und EbookLib (AGPL-3.0); das steht im Installer-Hinweis.
+8. `NFR-08` Lizenz: Der Quellcode des Forks bleibt LGPL-3.0-or-later wie QualCoder. Neue Dateien tragen denselben Lizenzkopf wie die vorhandenen; Lizenzen neuer Abhängigkeiten stehen in `docs/DEPENDENCY_LICENSES-fork.md`; die vorhandene `docs/DEPENDENCY_LICENSES.md` pflegt Upstream und bleibt unverändert. Die Installer bündeln PyQt6 (GPL-3.0) sowie PyMuPDF und EbookLib (AGPL-3.0); das steht im Installer-Hinweis.
 9. `NFR-09` Fehler und Protokoll über den vorhandenen `logging`-Mechanismus; Fehlermeldungen in der Oberfläche sind verständlich und nennen, was zu tun ist.
 
 ## Meilensteine und Akzeptanzkriterien
@@ -377,3 +377,5 @@ Bis zu meiner Antwort arbeitet Claude Code mit der jeweils genannten Annahme wei
 | 16 | Die Installer sind wegen PyQt6 (GPL) und PyMuPDF (AGPL) praktisch an GPL/AGPL gebunden. | Quellcode bleibt LGPL-3.0-or-later; der Installer nennt die GPL/AGPL-Bestandteile. Keine Rechtsberatung. |
 | 17 | Sollen `coded_links`, die später im normalen QualCoder entstehen, bei jedem Öffnen nachgezogen werden? | Ja, idempotent über `relation.origin`. |
 | 18 | Soll der Fork den KI-Abfragedialog beim ersten Start von QualCoder unterdrücken (`NFR-02`)? | Ja, in M5; KI-Funktionen werden als „externer Dienst“ gekennzeichnet. |
+| 19 | `APP-02` verlangt macOS für Apple Silicon und Intel. PyTorch liefert für Intel-Macs nur bis Version 2.2.2 Pakete, QualCoder braucht torch aber fest (transformers verlangt mindestens 2.4). Intel-Installer weglassen oder erst bauen, wenn die KI-Abhängigkeiten optional sind (offene Frage 15)? | Vorerst nur Apple Silicon; Intel erst mit optionaler KI in M5. |
+| 20 | Linux-Installer als AppImage oder .deb? Das vorhandene `debian_build-deb.sh` baut ein Paket namens `qualcoder`, das mit einem normalen QualCoder kollidieren würde. | AppImage (installiert nichts systemweit, läuft neben QualCoder). |
