@@ -1,0 +1,21 @@
+# Upstream QualCoder tests that already fail at the fork's base (8570cbe), without any
+# fork change. tools/run_upstream_tests.py fails only on failures NOT listed here.
+# Format: test id, optionally followed by the platforms it applies to: [linux, macos, windows]
+# Remove an entry as soon as the runner reports "known failure now passes".
+
+# Tests out of step with the code (missing methods/columns, changed report text)
+tests/test_irastats_report_html.py::TestReportHtml::test_statistics_html_combines_both_reports
+tests/test_irastats_report_html.py::TestReportHtml::test_statistics_html_without_variable
+tests/test_qualcoder.py::TestApp::test_get_codenames
+tests/test_qualcoder.py::TestApp::test_get_coder_names_in_project
+tests/test_qualcoder.py::TestApp::test_load_config_ini
+tests/test_qualcoder.py::TestMainWindowAiActions::test_ai_action_asks_user_to_retry_while_runtime_loads
+tests/test_qualcoder.py::TestMainWindowAiActions::test_ai_analysis_actions_share_handler
+tests/test_qualcoder.py::TestMainWindowAiActions::test_ai_dialog_rejects_new_chat_while_runtime_loads
+tests/test_qualcoder.py::TestMainWindowAiActions::test_ai_dialog_restores_startup_status_while_runtime_loads
+tests/test_qualcoder.py::TestMainWindowAiActions::test_ai_startup_status_only_clears_its_own_message
+
+# Qt tests that crash the interpreter on macOS (offscreen platform)
+tests/test_ai_reasoning_effort.py::CRASH  [macos]
+tests/test_highlight_style_settings.py::CRASH  [macos]
+tests/test_recent_activity_navigation.py::CRASH  [macos]
