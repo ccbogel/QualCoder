@@ -12,8 +12,10 @@ debian/qualcoder
 .pybuild/
 *.egg-info
 *.deb
+*.lock
 uv.lock
-*/uv.lock
+dev/uv_req_sync/uv.lock
+dev/run_tests/uv.lock
 */__pycache__
 __pycache__
 build
