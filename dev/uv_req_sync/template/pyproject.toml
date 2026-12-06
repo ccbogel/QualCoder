@@ -114,6 +114,12 @@ torchaudio = [
     { index = "pytorch-cpu" },
 ]
 
+[tool.uv.workspace]
+members = [
+    "tests/run_test",
+    "dev/uv_req_sync"
+]
+
 # So ruff stops flaging gettetx syntax as a problemm
 [tool.ruff]
 builtins = [
