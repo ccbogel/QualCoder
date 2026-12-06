@@ -817,7 +817,7 @@ Click "Yes" to start now.')
                 target.trigger()
                 return
             raise ValueError(_("Unsupported QualCoder link target: ") + url.host())
-        except ValueError as err:
+        except (TypeError,ValueError) as err:
             self._show_placeholder_link_error(url_text, str(err))
 
     def update_placeholder_tab_styles(self):
