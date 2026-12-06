@@ -12,8 +12,7 @@ debian/qualcoder
 .pybuild/
 *.egg-info
 *.deb
-/uv.lock
-/dev/uv_req_sync/uv.lock
+*/uv.lock
 */__pycache__
 __pycache__
 build
@@ -32,3 +31,5 @@ tools/mcpb/node_modules/
 AGENTS.md
 windows_run_from_conda_*.bat
 *.code-workspace
+*.log
+log/

@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-uv-req-sync = "uv_req_sync.__main__:main"
+req-sync = "uv_req_sync.__main__:main"
 force-req-sync = "uv_req_sync.__main__:process"
 
 [build-system]

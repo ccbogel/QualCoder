@@ -69,6 +69,7 @@ dependencies = [
   "torch",
   "torchvision",
   "torchaudio",
+  "polib",
   "python-vlc",
   "pyyaml",
   "qtawesome",
@@ -84,6 +85,7 @@ dependencies = [
 
 [project.scripts]
 qualcoder = "qualcoder.__main__:gui"
+run-tests = "tests.run_test:__main__:main"
 
 [build-system]
 requires = ["uv_build>=0.12.21,<13"]
@@ -91,11 +93,10 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "appimage>=4.1.0",
-    "pytest>=9.2.0",
+    "uv-req-sync",
+    "qualcoder-run-tests",
     "ruff>=0.17.3",
-    "ty>=0.0.96",
-    "uv>=0.13.6",
+    "ty>=1.0",
 ]
 
 [tool.uv]
@@ -103,7 +104,16 @@ index = [
     { name = "pytorch-cpu", url = "https://download.pytorch.org/whl/cpu", explicit = true },
 ]
 
+[tool.uv.workspace]
+members = [
+  "dev/run_test",
+  "dev/uv_req_synq"
+]
+
 [tool.uv.sources]
+qualcoder-run-test = { path = "dev/run_test", editable=true }
+uv-req-sync = { path = "dev/uv_req_sync", editable=true }
+
 torch = [
     { index = "pytorch-cpu" },
 ]
@@ -112,12 +122,6 @@ torchvision = [
 ]
 torchaudio = [
     { index = "pytorch-cpu" },
-]
-
-[tool.uv.workspace]
-members = [
-    "tests/run_test",
-    "dev/uv_req_sync"
 ]
 
 # So ruff stops flaging gettetx syntax as a problemm

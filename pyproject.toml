@@ -61,6 +61,7 @@ dependencies = [
 # by anti virus software, so, it's safer to use a version that has been released a few months ago.
     "pefile<2024.8.26", # see: https://github.com/pyinstaller/pyinstaller/issues/8832#issuecomment-2413203254
     "pillow",
+    "polib",
     "plotly",
     "ply",
     "pyinstaller<=6.15",
@@ -87,6 +88,7 @@ dependencies = [
 
 [project.scripts]
 qualcoder = "qualcoder.__main__:gui"
+run-tests = "tests.run_tests.__main__:main"
 
 [build-system]
 requires = [
@@ -96,11 +98,8 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "appimage>=4.1.0",
-    "pytest>=9.2.0",
     "ruff>=0.17.3",
-    "ty>=0.0.96",
-    "uv>=0.13.6",
+    "ty>=1",
 ]
 
 #  make sure that torch CPU is installed instead of CUDA, this saves space
@@ -118,12 +117,6 @@ torchvision = [
 ]
 torchaudio = [
     { index = "pytorch-cpu" },
-]
-
-[tool.uv.workspace]
-members = [
-    "tests/run_test",
-    "dev/uv_req_sync"
 ]
 
 [tool.ruff]

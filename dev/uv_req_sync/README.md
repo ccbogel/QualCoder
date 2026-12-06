@@ -64,7 +64,7 @@ One can run the utility with uv in two ways:
 1. By going into utility's root (`cd dev/uv_req_sync/`) before before running it
 ```bash
 cd dev/uv_req_sync # Goes to utility root
-uv run uv-req-sync # Just run the utility, uv will download the 
+uv run req-sync # Just run the utility, uv will download the 
                    # dependencies and build them on the first run
 uv run force-req-sync # This command is the same as -f|--force
                       # for regular python
@@ -74,7 +74,7 @@ uv run force-req-sync # This command is the same as -f|--force
 
 ```bash
 # cd path/to/QualCoder/
-uv run --project dev/uv_req_sync uv-req-sync
+uv run --project dev/uv_req_sync req-sync
 ```
 
 > [!TIP]
