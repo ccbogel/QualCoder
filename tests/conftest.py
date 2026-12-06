@@ -60,6 +60,12 @@ def copy_empty_project(target_dir: Path, name: str = "test") -> Path:
 
 
 @pytest.fixture
+def empty_project_copier():
+    """copy_empty_project as a fixture, for test files that cannot import conftest."""
+    return copy_empty_project
+
+
+@pytest.fixture
 def test_home() -> Path:
     """The throwaway home folder used for this test session."""
     return _TEST_HOME

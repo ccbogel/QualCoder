@@ -1,0 +1,240 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: QualCoder fork\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: relations/model.py:538
+msgid "A relation cannot be a member of itself."
+msgstr "Eine Relation kann nicht Beteiligte ihrer selbst sein."
+
+#: relations/model.py:247 relations/model.py:321
+msgid "A relation type needs a name."
+msgstr "Ein Relationstyp braucht einen Namen."
+
+#: relations/model.py:254
+msgid "A relation type needs at least one role."
+msgstr "Ein Relationstyp braucht mindestens eine Rolle."
+
+#: relations/model.py:262 relations/model.py:333
+msgid "A relation type with this name exists already: "
+msgstr "Es gibt schon einen Relationstyp mit diesem Namen: "
+
+#: relations/model.py:424
+msgid "A relation with this origin exists already: "
+msgstr "Es gibt schon eine Relation mit dieser Herkunft: "
+
+#: relations/model.py:274
+msgid "A role needs a name."
+msgstr "Eine Rolle braucht einen Namen."
+
+#: fork_migrations.py:194
+msgid "Backup before QualCoder's database update: "
+msgstr "Sicherung vor dem Datenbank-Update von QualCoder: "
+
+#: fork_migrations.py:125
+msgid "Backup before the relations database update: "
+msgstr "Sicherung vor dem Datenbank-Update der Relationen: "
+
+#: relations/exchange.py:353
+msgid "Evidence not found: "
+msgstr "Beleg nicht gefunden: "
+
+#: relations/model.py:276 relations/model.py:386
+msgid "Invalid number of members for role: "
+msgstr "Ungültige Anzahl von Beteiligten für die Rolle: "
+
+#: relations/model.py:589
+msgid "Invalid passage area."
+msgstr "Ungültiger Bereich der Fundstelle."
+
+#: relations/model.py:650 relations/model.py:582 relations/model.py:586
+msgid "Invalid passage position."
+msgstr "Ungültige Position der Fundstelle."
+
+#: relations/coded_links.py:120
+msgid "Links between coded segments (coded_links) taken over as relations: "
+msgstr ""
+"Als Relationen übernommene Verknüpfungen codierter Segmente (coded_links): "
+
+#: relations/exchange.py:345
+msgid "Member not found: "
+msgstr "Beteiligter nicht gefunden: "
+
+#: relations/model.py:364
+msgid "Merged from relation type:"
+msgstr "Zusammengeführt aus Relationstyp:"
+
+#: relations/coded_links.py:122 relations/exchange.py:374
+msgid "New relation types: "
+msgstr "Neue Relationstypen: "
+
+#: fork_migrations.py:198
+msgid "No backup before QualCoder's database update: "
+msgstr "Keine Sicherung vor dem Datenbank-Update von QualCoder: "
+
+#: fork_migrations.py:128
+msgid "No backup possible, the relations database update was skipped: "
+msgstr ""
+"Keine Sicherung möglich, das Datenbank-Update der Relationen wurde "
+"ausgelassen: "
+
+#: relations/exchange.py:376
+msgid "Not found in this project:"
+msgstr "In diesem Projekt nicht gefunden:"
+
+#: relations/model.py:252
+msgid "Participants"
+msgstr "Beteiligte"
+
+#: relations/exchange.py:292
+msgid "Passage, file missing: "
+msgstr "Fundstelle, Datei fehlt: "
+
+#: relations/model.py:457 relations/model.py:520 relations/model.py:663
+msgid "Relation not found."
+msgstr "Relation nicht gefunden."
+
+#: relations/exchange.py:312
+msgid "Relation type missing: "
+msgstr "Relationstyp fehlt: "
+
+#: relations/model.py:352 relations/model.py:416
+msgid "Relation type not found."
+msgstr "Relationstyp nicht gefunden."
+
+#: relations/exchange.py:370
+msgid "Relations added: "
+msgstr "Hinzugefügte Relationen: "
+
+#: relations/exchange.py:372
+msgid "Relations already present: "
+msgstr "Bereits vorhandene Relationen: "
+
+#: fork_migrations.py:214
+msgid "Relations could not be prepared: "
+msgstr "Die Relationen konnten nicht vorbereitet werden: "
+
+#: fork_migrations.py:140
+msgid "Relations database update failed, nothing was changed: "
+msgstr ""
+"Datenbank-Update der Relationen fehlgeschlagen, nichts wurde geändert: "
+
+#: fork_migrations.py:136
+msgid "Relations database update: "
+msgstr "Datenbank-Update der Relationen: "
+
+#: fork_migrations.py:147
+msgid "Relations update"
+msgstr "Relationen-Update"
+
+#: fork_migrations.py:175
+msgid "Relations: checking failed: "
+msgstr "Relationen: Prüfung fehlgeschlagen: "
+
+#: fork_migrations.py:181
+msgid "Relations: links between coded segments taken over: "
+msgstr "Relationen: übernommene Verknüpfungen codierter Segmente: "
+
+#: fork_migrations.py:179
+msgid "Relations: passages to check after text edits: "
+msgstr "Relationen: nach Textänderungen zu prüfende Fundstellen: "
+
+#: relations/model.py:382
+msgid "Role not found."
+msgstr "Rolle nicht gefunden."
+
+#: relations/coded_links.py:124
+msgid "Skipped because a linked segment no longer exists:"
+msgstr "Ausgelassen, weil ein verknüpftes Segment nicht mehr existiert:"
+
+#: relations/coded_links.py:64 relations/model.py:250
+msgid "Source"
+msgstr "Quelle"
+
+#: relations/coded_links.py:65
+msgid "Taken over from QualCoder's links between coded segments."
+msgstr "Übernommen aus den Verknüpfungen codierter Segmente von QualCoder."
+
+#: relations/coded_links.py:64 relations/model.py:250
+msgid "Target"
+msgstr "Ziel"
+
+#: relations/model.py:647
+msgid "Text passage not found."
+msgstr "Textfundstelle nicht gefunden."
+
+#: relations/model.py:620 relations/model.py:536
+msgid "The item does not exist: "
+msgstr "Das Element existiert nicht: "
+
+#: relations/model.py:665
+msgid "The passage does not exist: "
+msgstr "Die Fundstelle existiert nicht: "
+
+#: relations/model.py:339
+msgid "The relation type is still used by relations."
+msgstr "Der Relationstyp wird noch von Relationen verwendet."
+
+#: relations/exchange.py:365
+msgid "The relations file cannot be read: "
+msgstr "Die Relationsdatei kann nicht gelesen werden: "
+
+#: relations/exchange.py:261
+msgid "The relations file was written by a newer version of the program."
+msgstr "Die Relationsdatei stammt von einer neueren Programmversion."
+
+#: relations/model.py:524
+msgid "The role does not belong to the relation's type: "
+msgstr "Die Rolle gehört nicht zum Typ der Relation: "
+
+#: relations/model.py:547
+msgid "The role is full: "
+msgstr "Die Rolle ist voll: "
+
+#: relations/model.py:399
+msgid "The role still has members."
+msgstr "Die Rolle hat noch Beteiligte."
+
+#: relations/model.py:579
+msgid "The source does not exist: "
+msgstr "Die Quelle existiert nicht: "
+
+#: relations/model.py:435
+msgid "The weight must lie between -1 and +1."
+msgstr "Das Gewicht muss zwischen -1 und +1 liegen."
+
+#: relations/exchange.py:259
+msgid "This is not a relations file of QualCoder."
+msgstr "Das ist keine Relationsdatei von QualCoder."
+
+#: fork_migrations.py:117
+msgid ""
+"This project was saved by a newer version of the program; its relations are "
+"left unchanged."
+msgstr ""
+"Dieses Projekt wurde mit einer neueren Programmversion gespeichert; seine "
+"Relationen bleiben unverändert."
+
+#: relations/model.py:281 relations/model.py:394
+msgid "This relation type has a role with this name already: "
+msgstr "Dieser Relationstyp hat schon eine Rolle mit diesem Namen: "
+
+#: relations/model.py:219 relations/model.py:619
+msgid "Unknown item type: "
+msgstr "Unbekannte Elementart: "
+
+#: relations/model.py:576
+msgid "Unknown passage kind: "
+msgstr "Unbekannte Art der Fundstelle: "
+
+#: relations/model.py:433
+msgid "Unknown status: "
+msgstr "Unbekannter Status: "
+
+#: relations/coded_links.py:60
+msgid "linked with"
+msgstr "verknüpft mit"
