@@ -123,19 +123,14 @@ torchaudio = [
 [tool.ruff]
 builtins = [
     "_",
-    "gettext",
-    "ngettext",
-    "ugettext",
-    "pgettext",
-    "my_gettext",
+]
+
+[tool.ruff.lint]
+ignore=[
+  "BLE001"
 ]
 
 [tool.ruff.lint.flake8-gettext]
 function-names = [
-    "_",
-    "gettext",
-    "ngettext",
-    "ugettext",
-    "pgettext",
-    "my_gettext",
+  "_",
 ]

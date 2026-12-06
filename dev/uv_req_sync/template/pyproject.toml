@@ -91,11 +91,8 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "appimage>=4.1.0",
-    "pytest>=9.2.0",
     "ruff>=0.17.3",
     "ty>=0.0.96",
-    "uv>=0.13.6",
 ]
 
 [tool.uv]
@@ -118,19 +115,14 @@ torchaudio = [
 [tool.ruff]
 builtins = [
   "_",
-  "gettext",
-  "ngettext",
-  "ugettext",
-  "pgettext",
-  "my_gettext",
+]
+
+[tool.ruff.lint]
+ignore=[
+  "BLE001"
 ]
 
 [tool.ruff.lint.flake8-gettext]
 function-names = [
   "_",
-  "gettext",
-  "ngettext",
-  "ugettext",
-  "pgettext",
-  "my_gettext",
 ]

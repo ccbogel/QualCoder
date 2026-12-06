@@ -1,4 +1,3 @@
-#!/usr/bin/python
 # -*- coding: utf-8 -*-
 
 """
@@ -36,12 +35,12 @@ import webbrowser
 import zipfile
 from copy import copy
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from PyQt6 import QtCore, QtGui, QtWidgets
 
-from qualcoder.ai_mcp_server import AiMcpServer
 from qualcoder.ai_llm import get_default_ai_models, update_ai_models
+from qualcoder.ai_mcp_server import AiMcpServer
 from qualcoder.ai_runtime import (
     AI_DISABLED,
     AI_INITIALIZING,
@@ -51,8 +50,9 @@ from qualcoder.ai_runtime import (
     VECTORSTORE_UNLOADED,
     vectorstore_required,
 )
-from qualcoder.helpers import get_default_user_directory, Message
+from qualcoder.helpers import Message, get_default_user_directory
 from qualcoder.speakers import speaker_coder_name
+
 from .themes import AI_RESPONSE_COLORS, normalize_theme, palette_is_dark, theme_palette
 
 qc_config_folder = Path('~').expanduser() / '.qualcoder'
@@ -70,12 +70,12 @@ class ProjectEventBus(QtCore.QObject):
     This is used to notify other dialogs (e.g. reports) of changes to the project database,
     so they can update their UI (e.g the code tree)."""
 
-    project_data_changed = QtCore.pyqtSignal(list, object)
+    project_data_changed = QtCore.pyqtSignal(list, object)  # ty: ignore[missing-argument]
 
     def __init__(self, parent=None):
         """Queue project change notifications until the next event-loop turn."""
 
-        super().__init__(parent)
+        super().__init__(parent)  # ty: ignore[invalid-argument-type]
         self._pending_table_changes = []
         self._dispatch_scheduled = False
 
@@ -111,7 +111,7 @@ class ProjectEventBus(QtCore.QObject):
 
 
 
-class App(object):
+class App:
     """ General methods for loading settings and recent project stored in .qualcoder folder.
     Savable settings does not contain project name, project path or db connection.
     """
@@ -120,7 +120,7 @@ class App(object):
         self.version = "QualCoder 4.1"  # Must start with 'QualCoder '
         self.citation = f"Citation:\nCurtain C, Dröge K, Missaghieh--Poncet J, Salomón L. (2026) {self.version} [Computer software].\n"
         self.citation += f"Retrieved from https://github.com/ccbogel/QualCoder/releases/tag/{self.version}"
-        self.conn = None
+        self.conn:sqlite3.Connection|None = None
         self.project_path = ""
         self.project_name = ""
         self.collapsed_categories = []  # Collapsed categories in report dialogs
@@ -143,7 +143,7 @@ class App(object):
         self.ai = None
         # The project vectorstore is shared by AI and external MCP. Expensive
         # dependencies are imported only when a consumer constructs the store.
-        self.vectorstore = None
+        self.vectorstore:Any = None
         self.vectorstore_runtime_state = (
             VECTORSTORE_UNLOADED if vectorstore_required(self) else VECTORSTORE_DISABLED
         )
@@ -162,7 +162,7 @@ class App(object):
             return AI_INITIALIZING
         return self.ai.get_status()
 
-    def _active_vectorstore(self) -> Optional[Any]:
+    def _active_vectorstore(self) -> Any | None:
         """Return the shared vectorstore when a configured consumer needs it."""
 
         if not vectorstore_required(self):
@@ -170,7 +170,7 @@ class App(object):
         return self.vectorstore
 
     def vectorstore_import_document(
-            self, source_id: int, source_name: str, text: Optional[str]) -> None:
+            self, source_id: int, source_name: str, text: str | None) -> None:
         """Queue one changed source document for indexing when search is active.
 
         Args:
@@ -352,20 +352,20 @@ class App(object):
             for entry in QtCore.QLocale.system().uiLanguages():
                 if entry:
                     candidates.append(entry)
-        except Exception:
-            pass
+        except Exception as err:
+            logger.warning(f"Something Went Wrong: {err}")
         try:
             locale_name = QtCore.QLocale.system().name()
             if locale_name:
                 candidates.append(locale_name)
-        except Exception:
-            pass
+        except Exception as err:
+            logger.warning(f"Something Went Wrong: {err}")
         try:
             default_locale = py_locale.getdefaultlocale()[0]
             if default_locale:
                 candidates.append(default_locale)
-        except Exception:
-            pass
+        except Exception as err:
+            logger.warning(f"Something Went Wrong: {err}")
 
         seen = set()
         for candidate in candidates:
@@ -502,7 +502,7 @@ class App(object):
 
         self.project_path = project_path
         self.project_name = Path(project_path).name
-        self.conn = sqlite3.connect(Path(project_path) / 'data.qda')
+        self.conn: sqlite3.Connection = sqlite3.connect(Path(project_path) / 'data.qda')
 
     def get_project_memo(self) -> str:
         # Might be called from a different thread (ai asynch operations), so have to create a new database connection
@@ -517,14 +517,15 @@ class App(object):
         Returns:
             List of dictionaries of catid, name memo, date, supercatid, owner
         """
-        cur = self.conn.cursor()
-        cur.execute("select name, ifnull(memo,''), owner, date, catid, supercatid from code_cat order by lower(name)")
-        result = cur.fetchall()
-        res = []
-        keys = 'name', 'memo', 'owner', 'date', 'catid', 'supercatid'
-        for row in result:
-            res.append(dict(zip(keys, row)))
-        return res
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            cur.execute("select name, ifnull(memo,''), owner, date, catid, supercatid from code_cat order by lower(name)")
+            result = cur.fetchall()
+            res = []
+            keys = 'name', 'memo', 'owner', 'date', 'catid', 'supercatid'
+            for row in result:
+                res.append(dict(zip(keys, row)))
+            return res
 
     def get_code_names(self, cids: list[int] | None = None):
         """
@@ -533,22 +534,22 @@ class App(object):
         Returns:
             List of dictionaries of cid, name memo, date, catid, color, owner
         """
-
-        cur = self.conn.cursor()
-        if not cids:
-            cur.execute(
-                "select name, ifnull(memo,''), owner, date, cid, catid, color, supercid from code_name order by lower(name)")
-        if cids:
-            cids_str = ",".join(map(str, cids))
-            sql = "select name, ifnull(memo,''), owner, date, cid, catid, color, supercid from code_name where "
-            sql += f"cid in ({cids_str}) order by lower(name)"
-            cur.execute(sql)
-        result = cur.fetchall()
-        res = []
-        keys = 'name', 'memo', 'owner', 'date', 'cid', 'catid', 'color', 'supercid'
-        for row in result:
-            res.append(dict(zip(keys, row)))
-        return res
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            if not cids:
+                cur.execute(
+                    "select name, ifnull(memo,''), owner, date, cid, catid, color, supercid from code_name order by lower(name)")
+            if cids:
+                cids_str = ",".join(map(str, cids))
+                sql = "select name, ifnull(memo,''), owner, date, cid, catid, color, supercid from code_name where "
+                sql += f"cid in ({cids_str}) order by lower(name)"
+                cur.execute(sql)
+            result = cur.fetchall()
+            res = []
+            keys = 'name', 'memo', 'owner', 'date', 'cid', 'catid', 'color', 'supercid'
+            for row in result:
+                res.append(dict(zip(keys, row)))
+            return res
 
     def get_filenames(self, ids: list[int] | None = None):
         """ Get all filenames.
@@ -566,29 +567,30 @@ class App(object):
             ids_str = ",".join(map(str, ids))
             sql += f" where id in ({ids_str}) "
         sql += "order by lower(name)"
-        cur = self.conn.cursor()
-        cur.execute(sql)
-        result = cur.fetchall()
-        res = []
-        keys = 'id', 'name', 'memo', 'date'
-        for row in result:
-            res.append(dict(zip(keys, row)))
-        return res
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            cur.execute(sql)
+            result = cur.fetchall()
+            res = []
+            keys = 'id', 'name', 'memo', 'date'
+            for row in result:
+                res.append(dict(zip(keys, row)))
+            return res
 
     def get_casenames(self):
         """ Get all case names. As id, name, memo.
         Returns:
             List of dictionaries of name memo, id, date
         """
-
-        cur = self.conn.cursor()
-        cur.execute("select caseid, name, ifnull(memo,''), date from cases order by lower(name)")
-        result = cur.fetchall()
-        res = []
-        keys = 'id', 'name', 'memo', 'date'
-        for row in result:
-            res.append(dict(zip(keys, row)))
-        return res
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            cur.execute("select caseid, name, ifnull(memo,''), date from cases order by lower(name)")
+            result = cur.fetchall()
+            res = []
+            keys = 'id', 'name', 'memo', 'date'
+            for row in result:
+                res.append(dict(zip(keys, row)))
+            return res
 
     def get_text_filenames(self, ids: list[int] | None = None):
         """ Get filenames, id, memo and mediapath of text files.
@@ -606,14 +608,15 @@ class App(object):
             ids_str = ",".join(map(str, ids))
             sql += f" and id in ({ids_str}) "
         sql += "order by lower(name)"
-        cur = self.conn.cursor()
-        cur.execute(sql)
-        result = cur.fetchall()
-        res = []
-        keys = 'id', 'name', 'memo', 'mediapath', 'date', 'risid'
-        for row in result:
-            res.append(dict(zip(keys, row)))
-        return res
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            cur.execute(sql)
+            result = cur.fetchall()
+            res = []
+            keys = 'id', 'name', 'memo', 'mediapath', 'date', 'risid'
+            for row in result:
+                res.append(dict(zip(keys, row)))
+            return res
 
     def get_text_fulltext(self, id_, start_pos=None, length=None) -> str:
         """Extracts text from the database in the document with the given id_.
@@ -624,18 +627,18 @@ class App(object):
         Returns:
             str: text
         """
-        cur = self.conn.cursor()
-        sql = f"SELECT fulltext FROM source WHERE id={id_}"
-        cur.execute(sql)
-        res = cur.fetchone()
-        if res is None:
-            return ''
-        else:
-            if start_pos is None:
-                start_pos = 0
-            if length is None:
-                length = len(res[0])
-            return res[0][start_pos:start_pos + length]
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            sql = f"SELECT fulltext FROM source WHERE id={id_}"
+            cur.execute(sql)
+            res = cur.fetchone()
+            if res is not None:    
+                if start_pos is None:
+                    start_pos = 0
+                if length is None:
+                    length = len(res[0])
+                return res[0][start_pos:start_pos + length]
+        return ''
 
     def get_line_numbers(self, full_text: str, quote_start: int, quote_end: int):
         """Determines line numbers of a quote
@@ -683,14 +686,15 @@ class App(object):
             ids_str = ",".join(map(str, ids))
             sql += f" and id in ({ids_str})"
         sql += "order by lower(name)"
-        cur = self.conn.cursor()
-        cur.execute(sql)
-        result = cur.fetchall()
-        res = []
-        keys = 'id', 'name', 'memo', 'mediapath', 'date', 'risid'
-        for row in result:
-            res.append(dict(zip(keys, row)))
-        return res
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            cur.execute(sql)
+            result = cur.fetchall()
+            res = []
+            keys = 'id', 'name', 'memo', 'mediapath', 'date', 'risid'
+            for row in result:
+                res.append(dict(zip(keys, row)))
+            return res
 
     def get_image_filenames(self, ids: list[int] | None = None):
         """ Get filenames of image files only.
@@ -708,14 +712,15 @@ class App(object):
             ids_str = ",".join(map(str, ids))
             sql += f" and id in ({ids_str})"
         sql += " order by lower(name)"
-        cur = self.conn.cursor()
-        cur.execute(sql)
-        result = cur.fetchall()
-        res = []
-        keys = 'id', 'name', 'memo', 'mediapath', 'date', 'risid'
-        for row in result:
-            res.append(dict(zip(keys, row)))
-        return res
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            cur.execute(sql)
+            result = cur.fetchall()
+            res = []
+            keys = 'id', 'name', 'memo', 'mediapath', 'date', 'risid'
+            for row in result:
+                res.append(dict(zip(keys, row)))
+            return res
 
     def get_image_and_pdf_filenames(self, ids: list[int] | None = None):
         """ Get filenames of image and pdf files.
@@ -736,14 +741,15 @@ class App(object):
             ids_str = ",".join(map(str, ids))
             sql += f" and id in ({ids_str})"
         sql += " order by lower(name)"
-        cur = self.conn.cursor()
-        cur.execute(sql)
-        result = cur.fetchall()
-        res = []
-        keys = 'id', 'name', 'memo', 'mediapath', 'date', 'risid'
-        for row in result:
-            res.append(dict(zip(keys, row)))
-        return res
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            cur.execute(sql)
+            result = cur.fetchall()
+            res = []
+            keys = 'id', 'name', 'memo', 'mediapath', 'date', 'risid'
+            for row in result:
+                res.append(dict(zip(keys, row)))
+            return res
 
     def get_av_filenames(self, ids: list[int] | None = None):
         """ Get filenames of audio video files only.
@@ -762,29 +768,30 @@ class App(object):
             ids_str = ",".join(map(str, ids))
             sql += f" and id in ({ids_str})"
         sql += " order by lower(name)"
-        cur = self.conn.cursor()
-        cur.execute(sql)
-        result = cur.fetchall()
-        res = []
-        keys = 'id', 'name', 'memo', 'mediapath', 'date', 'risid'
-        for row in result:
-            res.append(dict(zip(keys, row)))
-        return res
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            cur.execute(sql)
+            result = cur.fetchall()
+            res = []
+            keys = 'id', 'name', 'memo', 'mediapath', 'date', 'risid'
+            for row in result:
+                res.append(dict(zip(keys, row)))
+            return res
 
     def get_annotations(self):
         """ Get annotations for text files for all visible coders.
         Returns:
             List of dictionaries of anid, fid, memo, date, pos0, pos1, owner
         """
-
-        cur = self.conn.cursor()
-        cur.execute("select anid, fid, pos0, pos1, memo, owner, date from annotation_visible")
-        result = cur.fetchall()
-        res = []
-        keys = 'anid', 'fid', 'pos0', 'pos1', 'memo', 'owner', 'date'
-        for row in result:
-            res.append(dict(zip(keys, row)))
-        return res
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            cur.execute("select anid, fid, pos0, pos1, memo, owner, date from annotation_visible")
+            result = cur.fetchall()
+            res = []
+            keys = 'anid', 'fid', 'pos0', 'pos1', 'memo', 'owner', 'date'
+            for row in result:
+                res.append(dict(zip(keys, row)))
+            return res
 
     def get_codes_categories(self):
         """ Gets all the codes, categories.
@@ -793,23 +800,23 @@ class App(object):
             List of dictionaries of Codes cid, name, memo, date, catid, color, owner
             List of dictionaries of Categories catid, name, memo, date, supercatid, owner
         """
-
-        cur = self.conn.cursor()
-        categories = []
-        cur.execute("select name, catid, owner, date, ifnull(memo,''), supercatid from code_cat order by lower(name)")
-        result = cur.fetchall()
-        keys = 'name', 'catid', 'owner', 'date', 'memo', 'supercatid'
-        for row in result:
-            categories.append(dict(zip(keys, row)))
-        codes = []
-        cur = self.conn.cursor()
-        cur.execute(
-            "select name, ifnull(memo,''), owner, date, cid, catid, color, supercid from code_name order by lower(name)")
-        result = cur.fetchall()
-        keys = 'name', 'memo', 'owner', 'date', 'cid', 'catid', 'color', 'supercid'
-        for row in result:
-            codes.append(dict(zip(keys, row)))
-        return codes, categories
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            categories = []
+            cur.execute("select name, catid, owner, date, ifnull(memo,''), supercatid from code_cat order by lower(name)")
+            result = cur.fetchall()
+            keys = 'name', 'catid', 'owner', 'date', 'memo', 'supercatid'
+            for row in result:
+                categories.append(dict(zip(keys, row)))
+            codes = []
+            cur = self.conn.cursor()
+            cur.execute(
+                "select name, ifnull(memo,''), owner, date, cid, catid, color, supercid from code_name order by lower(name)")
+            result = cur.fetchall()
+            keys = 'name', 'memo', 'owner', 'date', 'cid', 'catid', 'color', 'supercid'
+            for row in result:
+                codes.append(dict(zip(keys, row)))
+            return codes, categories
 
     def check_bad_file_links(self, id_: int | None = None):
         """ Check all linked files are present.
@@ -820,31 +827,32 @@ class App(object):
          Returns:
              dictionary of id,name, mediapath for bad links
          """
-        cur = self.conn.cursor()
-        sql = "select id, name, mediapath from source where \
-                substr(mediapath,1,6) = 'audio:' \
-                or substr(mediapath,1,5) = 'docs:' \
-                or substr(mediapath,1,7) = 'images:' \
-                or substr(mediapath,1,6) = 'video:' order by name"
-        if id_ is not None:
-            sql = "select id, name, mediapath from source where id=?"
-            cur.execute(sql, [id_])
-        else:
-            cur.execute(sql)
-        result = cur.fetchall()
-        bad_links = []
-        for r in result:
-            if r[2] is None:  # Internally created text file
-                continue
-            if r[2][0:5] == "docs:" and not Path(r[2][5:]).exists():
-                bad_links.append({'name': r[1], 'mediapath': r[2], 'id': r[0]})
-            if r[2][0:7] == "images:" and not Path(r[2][7:]).exists():
-                bad_links.append({'name': r[1], 'mediapath': r[2], 'id': r[0]})
-            if r[2][0:6] == "video:" and not Path(r[2][6:]).exists():
-                bad_links.append({'name': r[1], 'mediapath': r[2], 'id': r[0]})
-            if r[2][0:6] == "audio:" and not Path(r[2][6:]).exists():
-                bad_links.append({'name': r[1], 'mediapath': r[2], 'id': r[0]})
-        return bad_links
+        if self.conn is not None:
+            cur = self.conn.cursor()
+            sql = "select id, name, mediapath from source where \
+                    substr(mediapath,1,6) = 'audio:' \
+                    or substr(mediapath,1,5) = 'docs:' \
+                    or substr(mediapath,1,7) = 'images:' \
+                    or substr(mediapath,1,6) = 'video:' order by name"
+            if id_ is not None:
+                sql = "select id, name, mediapath from source where id=?"
+                cur.execute(sql, [id_])
+            else:
+                cur.execute(sql)
+            result = cur.fetchall()
+            bad_links = []
+            for r in result:
+                if r[2] is None:  # Internally created text file
+                    continue
+                if r[2][0:5] == "docs:" and not Path(r[2][5:]).exists():
+                    bad_links.append({'name': r[1], 'mediapath': r[2], 'id': r[0]})
+                if r[2][0:7] == "images:" and not Path(r[2][7:]).exists():
+                    bad_links.append({'name': r[1], 'mediapath': r[2], 'id': r[0]})
+                if r[2][0:6] == "video:" and not Path(r[2][6:]).exists():
+                    bad_links.append({'name': r[1], 'mediapath': r[2], 'id': r[0]})
+                if r[2][0:6] == "audio:" and not Path(r[2][6:]).exists():
+                    bad_links.append({'name': r[1], 'mediapath': r[2], 'id': r[0]})
+            return bad_links
 
     def write_config_ini(self, settings, ai_models):
         """ Stores settings for fonts, current coder, directory, and window sizes in .qualcoder folder
@@ -879,7 +887,7 @@ class App(object):
         try:
             config.read(self.configpath, 'utf-8')
             default = config['DEFAULT']
-            result = dict(default)
+            result:dict[str,Any] = dict(default)
         except UnicodeDecodeError as err:
             logger.warning(f"_load_config_init, character decoding error: {err}")
             print(f"Could not load config.ini\n{err}")
@@ -1148,8 +1156,8 @@ class App(object):
     def load_settings(self):
         result, ai_models = self._load_config_ini()
         # Check keys
-        if (not len(result) or 'codername' not in result.keys() or 'stylesheet' not in result.keys() or
-                'speakernameformat' not in result.keys()):
+        if (not len(result) or 'codername' not in result or 'stylesheet' not in result or
+                'speakernameformat' not in result):
             # create default:
             ai_models = get_default_ai_models()
             self.write_config_ini(self.default_settings, ai_models)
@@ -1279,7 +1287,8 @@ class App(object):
         Returns:
             List of Dictionaries of file details
         """
-
+        if self.conn is None:
+            return ""
         cur = self.conn.cursor()
         if file_ids is not None:
             cur.execute(
@@ -1304,6 +1313,8 @@ class App(object):
             List of Dictionaries of pdf file details
         """
 
+        if self.conn is None:
+            return ""
         cur = self.conn.cursor()
         if file_ids is not None:
             cur.execute(
@@ -1332,6 +1343,8 @@ class App(object):
             List of Dictionaries of journal data
         """
 
+        if self.conn is None:
+            return ""
         cur = self.conn.cursor()
         if journal_ids is not None:
             cur.execute(
@@ -1346,7 +1359,7 @@ class App(object):
             result.append(dict(zip(keys, row)))
         return result
 
-    def get_last_project_coder(self) -> str:
+    def get_last_project_coder(self) -> str|None:
         """Returns the last coder name stored in the project table or
         an empty string if nothing is found there (old dab version 1-4)"""
         if self.conn is None:
