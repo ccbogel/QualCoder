@@ -35,6 +35,8 @@ jobs:
         suite: [ fork-tests, upstream-tests ]
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # tools/check_vanilla_compat.py checks out upstream's base commit
 
       - name: Install Qt system libraries (Linux)
         if: runner.os == 'Linux'
@@ -57,7 +59,11 @@ jobs:
 
       - name: Fork tests
         if: matrix.suite == 'fork-tests'
-        run: uv run --no-sync pytest tests/fork -v
+        run: uv run --no-sync pytest tests/fork -v --cov=qualcoder.relations --cov-report=term --cov-fail-under=80
+
+      - name: Vanilla QualCoder opens fork projects (NFR-05)
+        if: matrix.suite == 'fork-tests'
+        run: uv run --no-sync python tools/check_vanilla_compat.py
 
       - name: Upstream tests against known failures
         if: matrix.suite == 'upstream-tests'

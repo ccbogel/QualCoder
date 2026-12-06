@@ -25,13 +25,22 @@ uv pip install -r dev/fork/requirements-dev.txt  # fork test tools (pytest-qt, p
 uv run qualcoder                                # start the app from source
 uv run pytest tests/fork                        # fork tests
 uv run pytest tests                             # all tests, including upstream's unittest tests
+uv run python tools/run_upstream_tests.py       # upstream tests against tests/upstream_known_failures.txt
+uv run python tools/check_vanilla_compat.py     # vanilla QualCoder (upstream base commit) opens a fork project
+uv run python tools/build_fork_i18n.py          # extract fork strings, update i18n/fork/de.po, compile .mo
+uv run python tools/make_perf_project.py        # NFR-03 timings with 200 sources, 20,000 segments, 2,000 relations
 ```
 `tests/conftest.py` sets `QT_QPA_PLATFORM=offscreen` and points `HOME` at a temporary folder, so tests never touch `~/.qualcoder`.
 
 ## Tests
 - Fork tests live in `tests/fork/` (pytest, pytest-qt). Upstream tests stay unchanged and must stay green.
 - Use the `qda_project` fixture for a fresh project; it copies the empty v18 project in `tests/fixtures/empty_v18.qda/`, created from upstream code by `tools/make_fixture_project.py`.
-- `relations/model.py` needs at least 80 % test coverage.
+- `relations/model.py` needs at least 80 % test coverage (CI fails below 80 % for `qualcoder.relations`).
+- Fixtures in `tests/fork/conftest.py`: `rel_project` (filled project with the fork schema: path, conn, ids), `model` (a `RelationsModel` on it), `headless_main_window`.
+
+## Level 2 in code
+- Read and write relation tables only through `relations/model.py` (`RelationsModel`), never with SQL in dialogs.
+- Fork strings use `tr()` from `fork_i18n.py`; run `tools/build_fork_i18n.py` and add the German text to `i18n/fork/de.po` (a test fails on untranslated strings).
 
 ## Remotes
 - `origin` = github.com/v-strauss/QualCoder (the fork), `upstream` = github.com/ccbogel/QualCoder.

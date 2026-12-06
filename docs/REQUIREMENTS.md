@@ -3,6 +3,8 @@
 Dec 6, 2026 · @Volker Peter Strauß
 
 > **Stand 6.12.2026, nach Codeprüfung:** Die Fakten zum Ist-Stand wurden gegen QualCoder `8570cbe` geprüft und korrigiert (Abschnitte „Ausgangslage“, „Datenmodell und Migration“, „Design und Auslieferung“). Entschieden: Fundstellen liegen in einer gemeinsamen Tabelle `rel_passage` und können Beleg und Beteiligter sein. Neue offene Fragen ab Nr. 11. Die Fundstellen im Code stehen in `docs/architecture-notes.md`.
+>
+> **Stand nach M1 (6.12.2026):** Datenmodell von Ebene 2 umgesetzt; Korrekturen an `DAT-03`, `DAT-04`, `DAT-06`, `DAT-08` und die Tabelle `rel_text_pending` stehen direkt bei den Regeln.
 
 ## Zweck und Arbeitsweise
 
@@ -231,9 +233,18 @@ CREATE TABLE relation_evidence (
   UNIQUE (relid, psid)
 );
 
--- Eigene Versionsführung des Forks
+-- Text einer Quelle vor der ersten noch nicht nachgeführten Änderung (DAT-04)
+CREATE TABLE rel_text_pending (
+  fid       INTEGER PRIMARY KEY,            -- -> source
+  old_text  TEXT,
+  date      TEXT
+);
+
+-- Eigene Versionsführung des Forks (schema_version, trigger_version, …)
 CREATE TABLE fork_meta (key TEXT PRIMARY KEY, value TEXT);
 ```
+
+Stand M1: Das Schema steht so in `src/qualcoder/relations/schema.py`, die Trigger ebenfalls; dazu kommen Indizes auf `rel_role.rtid`, `relation.rtid`, `relation_member.roleid` und `relation_evidence.psid`. Ein Relationstyp oder eine Rolle, die noch verwendet werden, lassen sich auch per SQL nicht löschen (Trigger mit `RAISE(ABORT)`).
 
 Weitere Fork-Tabellen kommen mit späteren Meilensteinen als eigene Migrationen dazu, weil `source` und `code_name` nicht verändert werden: `source_meta` (Hash, Originalformat, Importweg, URL, Abrufzeit; `QUE-01`, `QUE-02`), `code_memo_history` (`KON-04`) und `code_status` (`KON-05`).
 
@@ -241,12 +252,12 @@ Weitere Fork-Tabellen kommen mit späteren Meilensteinen als eigene Migrationen 
 
 1. `DAT-01` Belege und Beteiligte vom Typ `passage` speichern ihre Fundstelle in `rel_passage` (wie `code_text`, `code_image`, `code_av`), damit eine Stelle Beleg oder Beteiligter sein kann, ohne vorher auf Ebene 1 codiert zu sein.
 2. `DAT-02` Referenzen auf Codes, Kategorien, Segmente, Quellen und Fundstellen werden per SQLite-Trigger sauber gehalten (`AFTER DELETE` auf `code_name`, `code_cat`, `code_text`, `code_image`, `code_av`, `source`, `rel_passage`, `relation`), nicht über `PRAGMA foreign_keys`. So bleibt die Datenbank auch dann konsistent, wenn unveränderter QualCoder-Code löscht. `incomplete` wird ebenfalls per Trigger auf `relation_member` neu berechnet (Vergleich mit `rel_role.min_count`), damit es auch nach Löschungen im normalen QualCoder stimmt. Die Trigger werden bei jedem Öffnen idempotent angelegt (`CREATE TRIGGER IF NOT EXISTS`), weil ein späteres QualCoder-Upgrade, das eine Tabelle neu aufbaut, ihre Trigger verwirft.
-3. `DAT-03` Zusammenführen von Codes und Kategorien hängt `relation_member` um, bevor der alte Code gelöscht wird (sonst entfernt der Trigger die Beteiligung). Dafür bekommen alle Zusammenführungs-Wege einen Haken: `code_tree.py` (`merge_codes`, `merge_category`), `code_organiser.py` und die KI-Funktionen (`ai_llm.py`, `ai_mcp_server.py`).
-4. `DAT-04` Wird ein Text bearbeitet, werden die Positionen in `rel_passage` genauso nachgeführt wie die in `code_text`: in `edit_textfile.py`, `text_file_replacement.py` und `special_functions.py`. Hat jemand den Text im normalen QualCoder geändert, findet der Fork die Fundstellen beim nächsten Öffnen über `seltext` wieder (erst exakt, dann unscharf); was nicht sicher gelingt, wird mit `needs_review` markiert.
+3. `DAT-03` Zusammenführen von Codes und Kategorien hängt `relation_member` um, bevor der alte Code gelöscht wird (sonst entfernt der Trigger die Beteiligung). Dafür bekommen alle Zusammenführungs-Wege einen Haken: `code_tree.py` (`merge_codes`, `merge_category`) und `code_organiser.py` (`update_merged_coded_segments`, `apply_model_changes`). Korrektur nach M1: Die KI-Funktionen (`ai_llm.py`, `ai_mcp_server.py`) führen keine Codes zusammen, sie löschen nur; das decken die Trigger aus `DAT-02` ab.
+4. `DAT-04` Wird ein Text bearbeitet, werden die Positionen in `rel_passage` genauso nachgeführt wie die in `code_text`. Korrektur nach M1: QualCoder ändert `source.fulltext` an sieben Stellen (`edit_textfile.py`, Bearbeitungsmodus in `code_text.py`, `code_pdf.py`, zwei Stellen in `view_av.py`, `manage_files.py`, `text_file_replacement.py`; `special_functions.py` verschiebt nur Codierungsgrenzen, nicht den Text). Statt sieben Haken merkt sich ein Trigger auf `source` den alten Text in `rel_text_pending`, sobald sich der Text einer Quelle mit Textfundstellen ändert; der Fork bildet die Positionen dann über diff-match-patch auf den neuen Text ab (`relations/text_anchor.py`), bevor er Fundstellen liest, und bei jedem Öffnen. Weil der Trigger in der Datenbank liegt, gilt das auch für Änderungen im normalen QualCoder. Findet sich `seltext` an der abgebildeten Stelle nicht, sucht der Fork erst exakt (nächstes Vorkommen), übernimmt bei einer Änderung innerhalb der Fundstelle den neuen Wortlaut (mindestens 80 % gleich) und markiert sonst `needs_review`.
 5. `DAT-05` Migrationen des Forks liegen in einem eigenen Modul (`fork_migrations.py`) als geordnete Liste, laufen nach den QualCoder-eigenen Upgrades und führen ihre Version in `fork_meta`, nie in `project.databaseversion`.
-6. `DAT-06` Vor jeder Migration wird `data.qda` mit Zeitstempel gesichert; jede Migration des Forks läuft in einer Transaktion. Weil QualCoder selbst erst nach seinen Upgrades sichert, legt der Fork die Sicherung auch schon vor den QualCoder-Upgrades an, wenn ein älteres Projekt geöffnet wird.
+6. `DAT-06` Vor jeder Migration wird `data.qda` mit Zeitstempel gesichert (Stand M1: `<Projekt>_BKUP_fork_<Datum>_<Zeit>_<Anlass>.sqlite` neben dem Projektordner, per SQLite-Backup-API; zum Wiederherstellen die Datei als `data.qda` zurückkopieren); jede Migration des Forks läuft in einer Transaktion. Weil QualCoder selbst erst nach seinen Upgrades sichert, legt der Fork die Sicherung auch schon vor den QualCoder-Upgrades an, wenn ein älteres Projekt geöffnet wird.
 7. `DAT-07` Zugriff auf die neuen Tabellen nur über eine kleine Datenschicht (`relations/model.py`) mit Unit-Tests, nicht verstreut in Dialogen.
-8. `DAT-08` Das Zusammenführen von Projekten (`merge_projects.py`) übernimmt die Tabellen von Ebene 2 und rechnet ihre IDs um; bisher kopiert QualCoder dort nur eine feste Liste eigener Tabellen.
+8. `DAT-08` Das Zusammenführen von Projekten (`merge_projects.py`) übernimmt die Tabellen von Ebene 2 und rechnet ihre IDs um; bisher kopiert QualCoder dort nur eine feste Liste eigener Tabellen. Stand M1: Der Haken nutzt den JSON-Austausch aus `RFI-06`, der Codes, Dateien und Codierungen über Namen und Positionen findet; ein zweites Zusammenführen desselben Projekts fügt keine Relationen doppelt hinzu.
 
 ## Oberfläche und Arbeitsabläufe
 

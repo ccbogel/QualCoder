@@ -44,12 +44,12 @@ Art: **neu** = nur neue Module, **Haken** = einzeiliger Aufruf in Upstream-Code,
 | ID | QualCoder-Code | Fork | Art |
 | --- | --- | --- | --- |
 | `DAT-01`, `DAT-02` | Löschungen in `code_tree.py`, `code_organiser.py`, `manage_files.py` (`delete` 3948, `delete_button_multiple_files` 3805), `ai_llm.py`, `ai_mcp_server.py`, Aufräumen in `__main__.py:3893` | `relations/schema.py`: Trigger auf `code_name`, `code_cat`, `code_text`, `code_image`, `code_av`, `source`, `rel_passage`, `relation`, `relation_member` | neu |
-| `DAT-03` | `code_tree.merge_codes` 1549 (löscht doppelte Codierungen bei `IntegrityError`), `code_tree.merge_category` 1429, `code_organiser.apply_model_changes` 1526 / `update_merged_coded_segments` 1726, `ai_llm.py` ~4566, `ai_mcp_server.py` ~2935 | `relations/hooks.before_code_merge()`, `before_category_merge()` | Haken (5–6 Stellen) |
-| `DAT-04` | `edit_textfile.accept` 590 (Positionen über diff-match-patch in `update_positions` 209), `text_file_replacement.update_code_positions` 144, `special_functions.change_text_code_start_positions` 215 / `change_text_code_end_positions` 261 | `relations/hooks.text_changed(conn, fid, old_text, new_text)`; Rückfall `reanchor_changed_sources()` beim Öffnen | Haken (3 Stellen) + neu |
+| `DAT-03` | `code_tree.merge_codes` 1551 (löscht doppelte Codierungen bei `IntegrityError`; nur `code_text` hat einen Unique-Constraint), `code_tree.merge_category` 1430, `code_organiser.apply_model_changes` 1527 / `update_merged_coded_segments` 1728. `ai_llm.py` und `ai_mcp_server.py` löschen nur (keine Zusammenführung), das decken die Trigger | `relations/hooks.before_code_merge()`, `before_category_merge()` | Haken (4 Stellen) |
+| `DAT-04` | `source.fulltext` wird geschrieben in `edit_textfile.accept` 596, `code_text.py` 6079 / 6246 (Bearbeitungsmodus), `code_pdf.py` 6514, `view_av.py` 739 / 1987, `manage_files.py` 2502 / 2619, `text_file_replacement.load_file_text`; `special_functions` 215/261 ändert nur Codierungsgrenzen | Trigger `fork_source_text_update` → `rel_text_pending`; `relations/text_anchor.py` (`apply_pending` vor dem Lesen von Fundstellen und beim Öffnen, `reanchor_all` als Netz) | neu, kein Haken |
 | `DAT-05`, `DAT-06` | `_open_project_steps` | `fork_migrations.py` | Haken (2 Stellen, Abschnitt 2) |
 | `DAT-07` | – | `relations/model.py` | neu |
-| `DAT-08` | `merge_projects.py`: Ablauf in einer Transaktion, Tabellenliste 186-299, nach `insert_attributes()` (~Z. 268) | `relations/hooks.merge_projects(merger)` | Haken |
-| `REL-14`, `REL-15` | `coded_links` (DDL `__main__.py:3887`), Stärke −1…+1 (`GUI_UIs/ui_link_coded.ui`) | Migration `import_coded_links`, Abgleich bei jedem Öffnen | neu |
+| `DAT-08` | `merge_projects.py`: Ablauf in einer Transaktion, nach `insert_attributes()` (Z. 270) | `relations/hooks.merge_projects(merger)` über `relations/exchange.py` | Haken |
+| `REL-14`, `REL-15` | `coded_links` (DDL `__main__.py:3887`), Stärke −1…+1 (`GUI_UIs/ui_link_coded.ui`) | `relations/coded_links.sync()`, bei jedem Öffnen in `fork_migrations.maintain()` | neu |
 | `RFI-06` | – | `relations/exchange.py` | neu |
 
 ### Ebene 2: Oberfläche (M2, M5)
@@ -110,13 +110,12 @@ Art: **neu** = nur neue Module, **Haken** = einzeiliger Aufruf in Upstream-Code,
 
 | Meilenstein | Datei | Stelle | Aufruf |
 | --- | --- | --- | --- |
-| M1 | `__main__.py` | vor den Upgrades in `_open_project_steps` | `fork_migrations.backup_if_upstream_upgrade` |
-| M1 | `__main__.py` | nach dem v18-Block in `_open_project_steps` | `fork_migrations.run` |
-| M1 | `code_tree.py` | `merge_codes`, `merge_category` | `relations.hooks.before_code_merge`, `before_category_merge` |
-| M1 | `code_organiser.py` | `update_merged_coded_segments` | `relations.hooks.before_code_merge` |
-| M1 | `ai_llm.py`, `ai_mcp_server.py` | Zusammenführen von Codes | `relations.hooks.before_code_merge` |
-| M1 | `edit_textfile.py`, `text_file_replacement.py`, `special_functions.py` | nach dem Speichern neuer Positionen | `relations.hooks.text_changed` |
-| M1 | `merge_projects.py` | nach `insert_attributes()` | `relations.hooks.merge_projects` |
+| M1 | `__main__.py` | Import (Z. 114) | `from qualcoder import fork_migrations` |
+| M1 | `__main__.py` | `_open_project_steps`, vor den Upgrades (Z. 3591) | `fork_migrations.before_upstream_upgrades` |
+| M1 | `__main__.py` | `_open_project_steps`, nach dem v18-Block (Z. 3894) | `fork_migrations.on_project_open` |
+| M1 | `code_tree.py` | Import (Z. 41); `merge_category` vor `delete from code_cat` (Z. 1480); `merge_codes` vor dem Umhängen der Codierungen (Z. 1598) | `relations.hooks.before_category_merge`, `before_code_merge` |
+| M1 | `code_organiser.py` | Import (Z. 44); `apply_model_changes` vor `delete from code_cat` (Z. 1592); `update_merged_coded_segments` (Z. 1734) | `relations.hooks.before_category_merge`, `before_code_merge` |
+| M1 | `merge_projects.py` | Import (Z. 34); nach `insert_attributes()` (Z. 271) | `relations.hooks.merge_projects` |
 | M2 | `__main__.py` | Ende von `init_ui` | Docks des Forks |
 | M2 | `code_text.py`, `code_pdf.py` | Kontextmenü, Tasten | „Relation codieren …“ |
 | M2 | `code_tree.py` | `delete_code`, `delete_category_branch` | Dialog betroffene Relationen |
@@ -139,3 +138,7 @@ Art: **neu** = nur neue Module, **Haken** = einzeiliger Aufruf in Upstream-Code,
 - **Tests von QualCoder** sind `unittest`-Klassen; viele bauen das Schema per SQL im `setUp` nach. `tests/test_rebuild_lang.py` braucht `polib`, das nicht in den Abhängigkeiten steht.
 - **Upstream-Tests sind teils veraltet:** Einige Tests prüfen Methoden oder Spalten, die es im Code nicht mehr gibt (z. B. in `test_qualcoder.py`, `test_irastats_report_html.py`), und einige Qt-Tests lassen den Interpreter auf macOS beim Beenden abstürzen. `tools/run_upstream_tests.py` startet deshalb jede Testdatei in einem eigenen Prozess und schlägt nur bei Fehlern fehl, die nicht in `tests/upstream_known_failures.txt` stehen.
 - **Kein Intel-macOS-Build:** PyTorch hat ab 2.3 keine Pakete für Intel-Macs mehr, und torch ist bei QualCoder eine feste Abhängigkeit (offene Frage 19).
+- **Trigger liegen in der Datenbank:** Sie wirken auch im normalen QualCoder und in SQL-Werkzeugen. Deshalb dürfen sie nie mit Fehler abbrechen, außer beim Löschen eines Relationstyps oder einer Rolle, die noch verwendet werden. `fork_migrations.maintain()` legt fehlende Trigger bei jedem Öffnen neu an; ändert sich ein Trigger, `TRIGGER_VERSION` in `relations/schema.py` erhöhen.
+- **Hooks committen nie:** Funktionen in `relations/hooks.py` laufen in der Transaktion der aufrufenden QualCoder-Funktion (`RelationsModel(autocommit=False)`); rollt QualCoder zurück, rollt auch der Fork zurück.
+- **Fork-Texte** stehen in einem eigenen gettext-Katalog (`src/qualcoder/i18n/fork/de.po`, Domäne `qualcoder_fork`), werden mit `tr()` aus `fork_i18n.py` übersetzt und mit `tools/build_fork_i18n.py` erzeugt. Die Sprache ist modulweiter Zustand und wird beim Öffnen eines Projekts aus den Einstellungen gesetzt.
+- **Vanilla-Prüfung:** `tools/check_vanilla_compat.py` öffnet ein Fork-Projekt mit dem unveränderten Upstream-Stand (git worktree, Standard `8570cbe`) und prüft danach im Fork die Ebene 2. Nach jedem Upstream-Merge mit `--base <neuer Stand>` laufen lassen; in CI läuft sie mit.
