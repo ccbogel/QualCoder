@@ -3634,7 +3634,9 @@ Click "Yes" to start now.')
             msg_box.setStandardButtons(QtWidgets.QMessageBox.StandardButton.NoButton)  # Clear default buttons
             keep_button = msg_box.addButton(_('Keep'), QtWidgets.QMessageBox.ButtonRole.YesRole)
             switch_button = msg_box.addButton(_('Switch'), QtWidgets.QMessageBox.ButtonRole.NoRole)
-            #cancel_button = msg_box.addButton(_('Cancel'), QtWidgets.QMessageBox.ButtonRole.RejectRole)
+            cancel_button = msg_box.addButton(_('Cancel'), QtWidgets.QMessageBox.ButtonRole.RejectRole)  # noqa: F841 ;  
+            #the variable is unused, but that call also creates the button. Without it, pressing Esc or closing the window acts as "Switch", 
+            # so the coder name changes and gets saved to config.ini. Keeping the call without the assignment solves it.
             msg_box.setDefaultButton(keep_button) 
             msg_box.exec()
             res = msg_box.clickedButton()
