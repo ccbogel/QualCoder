@@ -5,7 +5,7 @@
 
 echo "Starting"
 # Create venv
-if [ -d ".env" ]; then
+if [ -d ".venv" ]; then
     echo "Virtual environment exists."
 else
     echo "Creating virtual environment."

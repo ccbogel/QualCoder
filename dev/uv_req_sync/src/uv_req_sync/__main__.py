@@ -214,7 +214,7 @@ def process(metadata:bool=False) -> None:
     print("Finlazing")
     print("------------------------")
     try:
-        import tomli_w  # ty: ignore[import-not-found]
+        import tomli_w
     except ImportError as error:
         print(f"{error}. Install tomli-w in the sync utility's virtual environment.")
         exit(1)

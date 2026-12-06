@@ -1,0 +1,20 @@
+[project]
+name = "run_tests"
+version = "1.0"
+description = "Internal per-test runner for QualCoder (dev only, not shipped)"
+requires-python = ">=3.12"
+dependencies = [
+    "polib"
+]
+authors = [
+    { name = "Alberto Antonio Rebonatto Neto", email = "beto.rebonatto.neto@gmail.com" }
+]
+[project.scripts]
+run-tests = "run_tests:main"
+clear-test-logs = "run_tests:clear_logs"
+
+[build-system]
+requires = [
+    "uv_build>=0.12.21,<13",
+]
+build-backend = "uv_build"

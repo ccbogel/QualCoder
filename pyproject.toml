@@ -2,7 +2,7 @@
 # PyProject.toml - required for uv, ruff and ty
 # ----------------------------------------------
 # This file is generated from dev/uv_req_sync/src/uv_req_sync/_init__.py.
-# Generated on 2026-12-02 09:45:01.336279+00:00
+# Generated on 2026-12-06 22:35:24.328334+00:00
 # ----------------------------------------------
 # This file is part of QualCoder.
 # 
@@ -61,7 +61,6 @@ dependencies = [
 # by anti virus software, so, it's safer to use a version that has been released a few months ago.
     "pefile<2024.8.26", # see: https://github.com/pyinstaller/pyinstaller/issues/8832#issuecomment-2413203254
     "pillow",
-    "polib",
     "plotly",
     "ply",
     "pyinstaller<=6.15",
@@ -88,7 +87,10 @@ dependencies = [
 
 [project.scripts]
 qualcoder = "qualcoder.__main__:gui"
-run-tests = "tests.run_tests.__main__:main"
+run-tests = "run_tests:main"
+clear-test-logs = "run_tests:clear_logs"
+req-sync = "uv_req_sync.__main__:main"
+force-req-sync = "uv_req_sync.__main__:process"
 
 [build-system]
 requires = [
@@ -98,8 +100,12 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "ruff>=0.17.3",
-    "ty>=1",
+    "pip",
+    "uv_req_sync",
+    "run_tests",
+    "ruff",
+    "ty",
+    "uv"
 ]
 
 #  make sure that torch CPU is installed instead of CUDA, this saves space
@@ -119,22 +125,20 @@ torchaudio = [
     { index = "pytorch-cpu" },
 ]
 
+[tool.uv.sources.run_tests]
+path = "dev/run_tests"
+editable = true
+
+[tool.uv.sources.uv_req_sync]
+path = "dev/uv_req_sync"
+editable = true
+
 [tool.ruff]
 builtins = [
     "_",
-    "gettext",
-    "ngettext",
-    "ugettext",
-    "pgettext",
-    "my_gettext",
 ]
 
 [tool.ruff.lint.flake8-gettext]
 function-names = [
     "_",
-    "gettext",
-    "ngettext",
-    "ugettext",
-    "pgettext",
-    "my_gettext",
 ]

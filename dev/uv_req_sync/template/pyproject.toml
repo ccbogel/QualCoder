@@ -85,35 +85,34 @@ dependencies = [
 
 [project.scripts]
 qualcoder = "qualcoder.__main__:gui"
-run-tests = "tests.run_test:__main__:main"
+run-tests = "run_tests:main"
+clear-test-logs = "run_tests:clear_logs"
+req-sync = "uv_req_sync.__main__:main"
+force-req-sync = "uv_req_sync.__main__:process"
 
 [build-system]
-requires = ["uv_build>=0.12.21,<13"]
+requires = [
+    "uv_build>=0.12.21,<13",
+]
 build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "uv-req-sync",
-    "qualcoder-run-tests",
-    "ruff>=0.17.3",
-    "ty>=1.0",
+    "pip",
+    "uv_req_sync",
+    "run_tests",
+    "ruff",
+    "ty",
+    "uv"
 ]
 
+#  make sure that torch CPU is installed instead of CUDA, this saves space
 [tool.uv]
 index = [
     { name = "pytorch-cpu", url = "https://download.pytorch.org/whl/cpu", explicit = true },
 ]
 
-[tool.uv.workspace]
-members = [
-  "dev/run_test",
-  "dev/uv_req_synq"
-]
-
 [tool.uv.sources]
-qualcoder-run-test = { path = "dev/run_test", editable=true }
-uv-req-sync = { path = "dev/uv_req_sync", editable=true }
-
 torch = [
     { index = "pytorch-cpu" },
 ]
@@ -124,23 +123,20 @@ torchaudio = [
     { index = "pytorch-cpu" },
 ]
 
-# So ruff stops flaging gettetx syntax as a problemm
+[tool.uv.sources.run_tests]
+path = "dev/run_tests"
+editable = true
+
+[tool.uv.sources.uv_req_sync]
+path = "dev/uv_req_sync"
+editable = true
+
 [tool.ruff]
 builtins = [
-  "_",
-  "gettext",
-  "ngettext",
-  "ugettext",
-  "pgettext",
-  "my_gettext",
+    "_",
 ]
 
 [tool.ruff.lint.flake8-gettext]
 function-names = [
-  "_",
-  "gettext",
-  "ngettext",
-  "ugettext",
-  "pgettext",
-  "my_gettext",
+    "_",
 ]

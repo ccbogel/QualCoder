@@ -1,3 +1,5 @@
+.benchmarks/
+.pytest_cache/
 .venv/
 venv/
 .env/

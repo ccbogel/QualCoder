@@ -10,9 +10,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from types import ModuleType
 
-TESTS_DIR=Path(__file__).parent.parent.parent.parent
+PROJECT_ROOT=Path(__file__).parent.parent.parent.parent.parent
+TESTS_DIR=PROJECT_ROOT/"tests"
 LOG_DIR=TESTS_DIR/"log"
-PROJECT_ROOT = TESTS_DIR.parent
+
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
