@@ -37,9 +37,12 @@ dependency-light default.
 """
 
 import logging
+import os
+from typing import Optional
 
 import numpy as np
 
+from .irastats.errors import AnalysisCancelled
 from .irastats.text import load_stopwords, tokenize
 
 logger = logging.getLogger(__name__)
@@ -47,14 +50,40 @@ logger = logging.getLogger(__name__)
 DEFAULT_MODEL = "paraphrase-multilingual-MiniLM-L12-v2"
 AI_MODEL = "intfloat/multilingual-e5-large"  # downloaded by QualCoder's AI setup
 
+# default embedding context in tokens; the models used here support up to 512
+# positions, so whole documents are not reduced to their first 128 tokens
+DEFAULT_MAX_TOKENS = 512
 
-def compute_embeddings(texts: list, model_name: str = DEFAULT_MODEL) -> np.ndarray:
+
+def cached_model_folder(model_name: str) -> Optional[str]:
+    """Local folder where QualCoder's AI setup already downloaded a
+    sentence-transformers model (~/.cache/torch/sentence_transformers/<model
+    with '/' replaced by '_>), or None when it is not fully cached. Loading the
+    model from this folder avoids downloading it a second time.
+    """
+
+    folder = os.path.join(os.path.expanduser("~"), ".cache", "torch", "sentence_transformers",
+                          model_name.replace("/", "_"))
+    if os.path.isfile(os.path.join(folder, "modules.json")) and os.path.isfile(os.path.join(folder, "config.json")):
+        return folder
+    return None
+
+
+def compute_embeddings(texts: list, model_name: str = DEFAULT_MODEL,
+                       max_tokens: int = DEFAULT_MAX_TOKENS, cancel_check=None) -> np.ndarray:
     """BERT-based sentence embeddings with sentence-transformers (lazy import).
+
+    The model is loaded from the local AI-setup cache folder when available,
+    and its maximum sequence length is raised to `max_tokens` (the default
+    models truncate at 128 tokens, which would group whole documents by their
+    first lines only).
 
     Raises ImportError with a clear message when sentence-transformers is not
     available (e.g. AI features not set up).
     """
 
+    if cancel_check is not None and cancel_check():
+        raise AnalysisCancelled()
     try:
         from sentence_transformers import SentenceTransformer
     except ImportError as err:
@@ -62,7 +91,12 @@ def compute_embeddings(texts: list, model_name: str = DEFAULT_MODEL) -> np.ndarr
             "sentence-transformers is required for BERT embeddings "
             "(it is installed with QualCoder's AI features)."
         ) from err
-    model = SentenceTransformer(model_name)
+    local_folder = cached_model_folder(model_name)
+    model = SentenceTransformer(local_folder or model_name)
+    if max_tokens:
+        model.max_seq_length = max_tokens
+    if cancel_check is not None and cancel_check():
+        raise AnalysisCancelled()
     return np.asarray(model.encode(list(texts), show_progress_bar=False), dtype=float)
 
 
@@ -199,7 +233,8 @@ def topics_summary(texts: list, labels, top_n: int = 10, stopwords: set = None,
 
 def bertopic_analysis(segments: list, model_name: str = DEFAULT_MODEL, n_clusters: int = None,
                       min_cluster_size: int = 5, top_n: int = 10, language: str = "fr",
-                      stem: bool = False, custom_stopwords_path: str = None, seed: int = 42) -> dict:
+                      stem: bool = False, custom_stopwords_path: str = None, seed: int = 42,
+                      max_tokens: int = DEFAULT_MAX_TOKENS, cancel_check=None) -> dict:
     """Full BERTopic-style analysis of the corpus segments.
 
     Args:
@@ -212,6 +247,9 @@ def bertopic_analysis(segments: list, model_name: str = DEFAULT_MODEL, n_cluster
         stem: apply light stemming before the c-TF-IDF
         custom_stopwords_path: optional editable stopwords file
         seed: random seed (deterministic clustering)
+        max_tokens: embedding context in tokens (whole documents are not
+            truncated at 128 tokens)
+        cancel_check: optional callable returning True to abort (AnalysisCancelled)
     Returns:
         dict with model, n_docs, n_topics, noise count, topics (topics_summary),
         labels (per segment).
@@ -220,7 +258,10 @@ def bertopic_analysis(segments: list, model_name: str = DEFAULT_MODEL, n_cluster
     texts = [segment["text"] for segment in segments]
     if not texts:
         raise ValueError("No segments to analyze")
-    embeddings = compute_embeddings(texts, model_name=model_name)
+    embeddings = compute_embeddings(texts, model_name=model_name, max_tokens=max_tokens,
+                                    cancel_check=cancel_check)
+    if cancel_check is not None and cancel_check():
+        raise AnalysisCancelled()
     labels = cluster_embeddings(embeddings, n_clusters=n_clusters,
                                 min_cluster_size=min_cluster_size, seed=seed)
     stopwords = load_stopwords(language, custom_path=custom_stopwords_path)

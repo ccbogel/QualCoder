@@ -53,14 +53,44 @@ FR_SUFFIXES = (
     "ées", "ée", "és", "é", "ers", "er", "ir", "re", "s",
 )
 EN_SUFFIXES = ("ing", "ed", "es", "s")
+DE_SUFFIXES = (
+    "ungen", "heiten", "keit", "schaft", "ern", "em", "en", "er", "es", "e", "n", "s",
+)
+ES_SUFFIXES = (
+    "aciones", "imiento", "adora", "ador", "idad", "mente", "ando", "aban",
+    "ados", "adas", "ación", "ción", "es", "os", "as", "a", "s",
+)
+IT_SUFFIXES = (
+    "azioni", "amento", "atrice", "atore", "ità", "mente", "ando", "ati",
+    "ate", "iti", "ite", "ano", "ono", "ina", "ine", "ini", "es", "i", "e", "a", "s",
+)
+PT_SUFFIXES = (
+    "ações", "amento", "adora", "ador", "idade", "mente", "ando", "ados",
+    "adas", "ção", "ções", "es", "os", "as", "a", "s",
+)
+
+SUFFIXES_BY_LANGUAGE = {
+    "fr": FR_SUFFIXES,
+    "en": EN_SUFFIXES,
+    "de": DE_SUFFIXES,
+    "es": ES_SUFFIXES,
+    "it": IT_SUFFIXES,
+    "pt": PT_SUFFIXES,
+}
+
+# languages for which no light stemmer exists; stemming them is a no-op and
+# logs a warning once per language
+_WARNED_LANGUAGES = set()
 
 
-def tokenize(text: str, lowercase: bool = True) -> list:
+def tokenize(text: str, lowercase: bool = True, drop_numbers: bool = True) -> list:
     """Split a text into tokens (formes).
 
     Args:
         text: raw text
         lowercase: lowercase the tokens
+        drop_numbers: drop pure number tokens (years, hours, timestamps such as
+            "14:32" which splits into "14" and "32"); they are not lexical forms
     Returns:
         List of tokens; punctuation is removed, intra-word hyphens are kept
         and apostrophes split the word (l'homme -> l, homme).
@@ -69,7 +99,12 @@ def tokenize(text: str, lowercase: bool = True) -> list:
     tokens = TOKEN_RE.findall(text if text else "")
     split = []
     for token in tokens:
-        split.extend(part for part in APOSTROPHE_RE.split(token) if part)
+        for part in APOSTROPHE_RE.split(token):
+            if not part:
+                continue
+            if drop_numbers and part.isdigit():
+                continue
+            split.append(part)
     if lowercase:
         split = [token.lower() for token in split]
     return split
@@ -111,14 +146,11 @@ def light_stem(token: str, language: str = "fr") -> str:
     """Light stemming by suffix stripping (no heavy NLP dependency).
 
     Only one suffix is stripped, and only when the remaining stem is at least
-    4 characters long. Unknown languages are returned unchanged.
+    4 characters long. Languages without a suffix list are returned unchanged.
     """
 
-    if language == "fr":
-        suffixes = FR_SUFFIXES
-    elif language == "en":
-        suffixes = EN_SUFFIXES
-    else:
+    suffixes = SUFFIXES_BY_LANGUAGE.get(language)
+    if suffixes is None:
         return token
     for suffix in suffixes:
         if token.endswith(suffix) and len(token) - len(suffix) >= 4:
@@ -128,9 +160,15 @@ def light_stem(token: str, language: str = "fr") -> str:
 
 def normalize_tokens(tokens: list, stopwords: Optional[set] = None, stem: bool = False,
                      language: str = "fr") -> list:
-    """Apply stopword removal and optional light stemming to tokens. """
+    """Apply stopword removal and optional light stemming to tokens.
+    Stemming a language without a light stemmer is a no-op and logs a warning
+    once per language. """
 
     stopwords = stopwords or set()
+    if stem and language not in SUFFIXES_BY_LANGUAGE and language not in _WARNED_LANGUAGES:
+        _WARNED_LANGUAGES.add(language)
+        logger.warning("Light stemming is not available for language '%s'; "
+                       "surface forms are kept unchanged.", language)
     normalized = []
     for token in tokens:
         if token in stopwords:

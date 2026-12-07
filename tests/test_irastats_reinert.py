@@ -194,6 +194,39 @@ class TestReinertClassification(unittest.TestCase):
         self.assertGreater(chi2, 0)
         self.assertTrue(0 < labels.sum() < 3)
 
+    def test_four_topics_split_balanced(self):
+        # regression: the CHD used to subdivide only one branch (depth-first),
+        # leaving half of the corpus as one big mixed class; with 4 topics of
+        # equal size and max_classes=4 every topic must get its own class
+        vocab = {
+            "t1": "chat chien os patte",
+            "t2": "voiture route moteur roue",
+            "t3": "mer vague sable poisson",
+            "t4": "arbre feuille branche racine",
+        }
+        segments = []
+        for topic, words in vocab.items():
+            for _ in range(8):
+                segments.append({"text": words, "variables": {"code": topic}})
+        result = reinert_from_segments(segments, size=5, min_freq=3, max_classes=4, min_class_size=1)
+        self.assertEqual(result["n_classes"], 4)
+        sizes = sorted(c["size"] for c in result["classes"])
+        self.assertEqual(sizes, [8, 8, 8, 8])
+        # each class is pure: its profile mentions only its own topic words
+        all_words = {w for words in vocab.values() for w in words.split()}
+        for cls in result["classes"]:
+            forms = {p["forme"] for p in cls["profile"] if p["valeur"] > 0}
+            topic_words = {w for w in all_words if w in forms}
+            self.assertTrue(topic_words)
+            own = next(t for t, words in vocab.items() if topic_words <= set(words.split()))
+            self.assertEqual(topic_words, set(vocab[own].split()))
+
+    def test_cancel_check_aborts(self):
+        from qualcoder.irastats import AnalysisCancelled
+        with self.assertRaises(AnalysisCancelled):
+            reinert_from_segments(self.segments, size=5, min_freq=3, max_classes=2,
+                                  min_class_size=1, cancel_check=lambda: True)
+
     def test_draw_dendrogram(self):
         fig = draw_dendrogram(self.result)
         self.assertEqual(len(fig.axes), 1)
