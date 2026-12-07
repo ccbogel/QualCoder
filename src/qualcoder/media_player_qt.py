@@ -374,12 +374,15 @@ def make_vlc_instance(vlc_module):
     flags = ["--quiet", "--no-video-title-show"]
     # Guarding for tiling Wayland in compositors on linux
     if sys.platform == "linux" and os.environ['XDG_SESSION_TYPE'] == 'wayland':
-        print("I am linux wayland")
+        logger.info("User is a wayland linux")
         # Check for pure wayland compositors
         # Adding names as the issue is identified by users
-        if os.environ['XDG_CURRENT_DESKTOP'] in ['niri']:
-            print("I am a pure wayland compositor")
+        compositor=os.environ['XDG_CURRENT_DESKTOP']
+        logger.info(f"Wayland Compositor: {compositor}")
+        if compositor in ['niri']:
+            logger.warning("User is using a pure Wayland Compositor")
             flags.append('--vout=x11')
+        
     try:
         inst = vlc_module.Instance(flags)
         if inst is not None:
