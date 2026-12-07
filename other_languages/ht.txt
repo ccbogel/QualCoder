@@ -1,0 +1,80 @@
+# Glossaire EN > HT (kreyòl ayisyen) — QualCoder / CAQDAS
+# Langue cible : ht (kreyòl ayisyen) | Auteur : Vibe | Contexte : QualCoder, analyse qualitative assistée par ordinateur (CAQDAS)
+# Convention : une entrée par ligne `terme_anglais | traduction`, triée alphabétiquement par section, UTF-8.
+# Ce glossaire prime sur toute intuition : respecter les choix consignés ci-dessous.
+
+## 1. Concepts méthodologiques (sciences sociales / analyse qualitative)
+axial coding                      | kodaj aksyal
+case                              | ka
+codebook                          | liv kòd
+coding                            | kodaj
+coding (grounded theory)          | théorisation ancrée → « Teyori Ankrade »
+co-occurrence                     | kowokourans
+corpus                            | kòpus
+grounded theory                   | Teyori Ankrade
+memo                              | memo (jamais « memwa »)
+open coding                       | kodaj ouvè
+occurrence                        | okourans
+quotation                         | sitasyon
+selective coding                  | kodaj selektif
+speaker (entretien/transcription) | oratè
+theory (framework)                | kad teyorik
+turn (tour de parole)             | toun
+unsupervised clustering           | klasterizasyon ki pa sipevize
+
+## 2. Interface et fonctionnalités de QualCoder
+annotation                        | anòtasyon
+attribute                         | atribi
+bookmark                          | mak
+case file manager                 | jere fichye ka
+category                          | kategori
+character (type d'attribut)       | karaktè (jamais « pèsonaj »)
+chart                             | grafik
+coder                             | kodè (jamais « pwogramè »)
+colour scheme                     | palèt koulè
+file                              | fichye
+folder / directory                | dosye / repertwa
+highlight (zone marquée)         | make
+journal                           | jounal
+mark / unmark                     | make / demake
+prompt (IA)                       | prompt
+reference (bibliographique)       | referans
+report                            | rapò
+segment                           | segman
+stopwords                         | mo sispann
+sub-code                          | sou-kòd
+survey                            | sondaj
+transcript / transcription        | transkripsyon
+undo                               | defè
+waveform                          | fòm ond
+
+## 3. IA / MCP (Vibe AI, QualCoder AI Agent)
+AI agent                          | ajan AI
+API key                           | kle API
+embedding model                   | modèl anbedding
+External MCP                      | MCP ekstèn
+full access                       | aksè total
+read-only                         | li sèlman
+sandboxed                         | anviwònman izole
+topic (BERTopic)                  | sijè
+
+## 4. Statistique textuelle / lexicométrie (IRaMuTeQ, Reinert, BERTopic)
+active forms                      | fòm aktif
+chi-square                        | chi-kare
+class                             | klas
+correspondence analysis           | analiz korespondans
+edges                             | kant
+forms                             | fòm
+hapax                             | hapax
+nodes                             | ne
+partition variable                | varyab patisyon
+specificities                      | espesifisite
+stemming                          | rasinizasyon
+supplementary forms               | fòm siplemantè
+tokenization                      | tokenizasyon
+
+## 5. Conventions orthographiques kreyòl
+- « Kreye » (jamais « Kreyé ») ; « fèmen », « efase », « anviwònman ».
+- Nombres, pourcentages et raccourcis (1, 100%, Ctrl, 1.0x, tab, REGEX, QualCoder, html, csv, odt, xlsx) restent non traduits.
+- Majuscules : étiquettes toutes en majuscules (REF → REF, TEXT → TEKS, FILE → FICHYE).
+- Les espaces de début/fin des msgid sont reproduits à l'identique dans les msgstr.

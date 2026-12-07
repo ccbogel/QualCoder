@@ -1,0 +1,102 @@
+Glossary: English -> Portuguese (pt-BR)
+Author: Vibe (caqdas-l-10-n skill)
+Context: QualCoder (CAQDAS) UI and messages; conventions follow the existing
+pt_BR QualCoder translations (arquivo, projeto, memo, livro de códigos).
+Target language is pt-BR: avoid pt-PT forms (ficheiro, projecto, utilizador,
+seleccionado, carácter, memorando, orador/alto-falante, registo, acção).
+
+--- Core CAQDAS / methodology terms ---
+
+case                          | caso
+code                          | código
+coder                         | codificador
+codebook                      | livro de códigos
+coding (activity)             | codificação
+coded segment                 | segmento codificado
+co-occurrence                 | coocorrência
+corpus                        | corpus
+grounded theory               | teorização fundamentada (keep EN if UI label)
+memo                          | memo
+quote / citation              | citação
+segment                       | segmento
+sub-code                      | subcódigo
+category                      | categoria
+annotation                    | anotação
+attribute                     | atributo
+variable                      | variável
+partition variable            | variável de partição
+breakdown                     | desdobramento
+initial context unit          | unidade de contexto inicial
+active forms                  | formas ativas
+supplementary forms          | formas suplementares
+hapax                         | hapax
+stemming (light)              | stemização (leve)
+lemmatizer                     | lematizador
+tokenization                  | tokenização
+stopwords                     | palavras vazias (stopwords)
+correspondence analysis       | análise de correspondências
+factor map                    | mapa fatorial
+eigenvalue                    | autovalor
+inertia                       | inércia
+chi-square                    | qui-quadrado
+Reinert classification (CHD)  | classificação de Reinert (CHD)
+dendrogram                    | dendrograma
+similarity graph              | grafo de similaridade
+node                          | nó
+edge                          | aresta
+community (graph)            | comunidade
+topic (BERTopic)             | tópico
+embedding                     | embedding
+occurrence                    | ocorrência
+form (word form)             | forma
+speaker (transcription)      | falante
+turn (speaker turn)           | turno
+transcript                    | transcrição
+time stamp                    | marca de tempo
+bookmark                      | marcador
+
+--- UI / software terms ---
+
+file                          | arquivo
+project                       | projeto
+folder                        | pasta
+link                          | vínculo
+to link                       | vincular
+relation(ship)                | relação
+source / target (graph)       | fonte / destino
+strength (relation)          | força
+filter                        | filtro
+to search                     | pesquisar
+case sensitive                | diferenciar maiúsculas de minúsculas
+highlight colour              | cor de destaque
+to transpose                  | transpor
+chart                         | gráfico
+pie chart                     | gráfico de pizza
+bar chart                     | gráfico de barras
+stacked bar chart            | gráfico de barras empilhadas
+heatmap                       | mapa de calor
+word cloud                    | nuvem de palavras
+playback rate                 | velocidade de reprodução
+to rewind                     | retroceder
+to play (media)               | reproduzir
+loop playback                 | reprodução em loop
+wave (audio)                  | onda
+waveform                      | forma de onda
+screenshot                    | captura de tela
+AI agent                      | agente de IA
+sandboxed (AI mode)           | modo restrito
+read-only                     | somente leitura
+full access                   | acesso total
+settings                      | configurações
+to save                       | salvar
+to export                     | exportar
+to import                     | importar
+to delete                     | excluir
+to select                     | selecionar
+to deselect                   | desmarcar
+status                        | status
+page                          | página
+tab                           | aba
+action log                    | registro de ações
+backup                        | cópia de segurança / backup
+pseudonymisation              | pseudonimização
