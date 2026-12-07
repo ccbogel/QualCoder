@@ -20,13 +20,16 @@ https://qualcoder-org.github.io
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
+import subprocess
+import logging
 import os
 import sys
+import threading
 
+import vlc as vlc
 from PyQt6 import QtCore, QtWidgets
-from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
+from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PyQt6.QtMultimediaWidgets import QVideoWidget
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -239,10 +242,29 @@ class MediaPlayer:
         self._want_playing = False
         self.player.pause()
 
+    def stop_vlc_nonblocking(self, timeout=1.5):
+        """Return True if stop() finished; False if libvlc is wedged (abandon the player)."""
+        done = threading.Event()
+        def _run():
+            try:
+                self.player.stop()
+            except Exception:
+                logger.exception("VLC stop failed")
+            finally:
+                done.set()
+        threading.Thread(target=_run, daemon=True, name="vlc-stop").start()
+        return done.wait(timeout)
+
     def stop(self):
         self._want_playing = False
         self._target_ms = None
-        self.player.stop()
+        
+        if sys.platform == 'linux' and \
+        os.environ.get("XDG_SESSION_DESKTOP","None") != "None" and\
+        os.environ.get("XDG_SESSION_DESKTOP","None") == "Wayland":
+            self.stop_vlc_nonblocking()
+        else:
+            self.player.stop()
 
     def release(self):
         """ Free the file handle (stop() alone keeps it open on Windows) and
@@ -364,7 +386,6 @@ class MediaPlayer:
         except Exception as err:
             logger.warning(f"Qt snapshot failed: {err}")
             return -1
-
 
 def make_vlc_instance(vlc_module):
     """ VLC instance for embedded playback: quiet console and no title

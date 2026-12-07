@@ -1627,7 +1627,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         faulthandler.dump_traceback_later(5, exit=False)
         wanted = 'qt' if index == 1 else 'vlc'
         try:
-            self.mediaplayer.stop()
+            self.mediaplayer.stop_vlc_nonblocking()
             faulthandler.cancel_dump_traceback_later()
         except Exception:
             pass
@@ -2714,7 +2714,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Occurs on init , get_files
         if self.mediaplayer is None:
             return
-        self.mediaplayer.stop()
+        self.mediaplayer.stop_vlc_nonblocking()
         self.ui.pushButton_play.setIcon(qta.icon('mdi6.play', options=[{'scale_factor': 1.4}]))
         self.timer.stop()
         self.ui.widget_seekbar.set_position(0)
@@ -2849,10 +2849,22 @@ class DialogCodeAV(QtWidgets.QDialog):
                 self.stop()
 
         # If only playing a segment, need to pause at end of segment
-        if self.play_segment_end is not None:
-            if self.play_segment_end < msecs:
+        if self.play_segment_end is not None and self.play_segment_end < msecs:
                 self.play_segment_end = None
                 self.play_pause()
+
+    def stop_vlc_nonblocking(self, timeout=1.5):
+        """Return True if stop() finished; False if libvlc is wedged (abandon the player)."""
+        done = threading.Event()
+        def _run():
+            try:
+                self.stop()
+            except Exception:
+                logger.exception("VLC stop failed")
+            finally:
+                done.set()
+        threading.Thread(target=_run, daemon=True, name="vlc-stop").start()
+        return done.wait(timeout)
 
     def closeEvent(self, event):
         """ Stop the vlc player on close. """
@@ -2860,7 +2872,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.update_sizes()
         if self.video_window is not None:
             self.reattach_video()
-        self.stop()
+        self.stop_vlc_nonblocking()
         self.app.write_config_ini(self.app.settings, self.app.ai_models)  # persist volume/sizes
 
     def changeEvent(self, event):
@@ -2871,7 +2883,7 @@ class DialogCodeAV(QtWidgets.QDialog):
                     and QtWidgets.QApplication.mouseButtons() == QtCore.Qt.MouseButton.NoButton:
                 self.ui.widget_seekbar.cancel_interaction()
         except Exception:
-            pass
+            logger.exception(Exception)
         super().changeEvent(event)
 
     def update_sizes(self):
