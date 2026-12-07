@@ -1675,8 +1675,11 @@ class DialogCodeAV(QtWidgets.QDialog):
                 self.ui.comboBox_player.setCurrentIndex(1)
                 self.ui.comboBox_player.blockSignals(False)
             QtCore.QTimer.singleShot(0, _revert_combo)
-        self.instance = new_instance
-        self.mediaplayer = self.instance.media_player_new()
+        if self.mediaplayer is not None:
+            self.mediaplayer.stop()
+        if self.instance is None and self.mediaplayer is None:
+            self.instance = new_instance
+            self.mediaplayer = self.instance.media_player_new()
         self.mediaplayer.video_set_mouse_input(False)
         self.mediaplayer.video_set_key_input(False)
         self.mediaplayer.audio_set_volume(self.volume_slider.value())  # keep level across backends
@@ -1725,6 +1728,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Clear comboBox tracks options and reload when playing/pausing
         self.ui.comboBox_tracks.clear()
         # Put the media in the media player
+        if self.mediaplayer is None:
+            return
         self.mediaplayer.set_media(self.media)
         # Parse the metadata of the file
         self.media.parse()
