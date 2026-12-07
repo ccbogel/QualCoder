@@ -28,6 +28,12 @@ If applicable, add screenshots that helps to explain your problem.
  - OS: [e.g. iOS]
  - Version [e.g. 22]
 
+**If running Linux please answer the following question:**
+- Distro:
+- Version:
+- Display Server [X11, Wayland, Don't Know]:
+- Is QualCoder executed with any enviroment Variable? If yes wich one(s) 
+
 **Additional context :**
 <br/>
 Add any other context about the problem here.
