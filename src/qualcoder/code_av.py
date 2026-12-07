@@ -20,9 +20,6 @@ https://qualcoder.wordpress.com/
 https://qualcoder-org.github.io
 https://qualcoder.org/
 """
-from typing import Any
-from encodings.punycode import T
-from biorun.convert import true
 import datetime
 import logging
 import os
@@ -34,10 +31,13 @@ import sys
 import threading
 import time
 from copy import copy, deepcopy
+from encodings.punycode import T
 from pathlib import Path
+from typing import Any
 
 import emoji
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
+from biorun.convert import true
 from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QBrush, QColor
@@ -94,7 +94,7 @@ class DialogCodeAV(QtWidgets.QDialog):
     """ View and code audio and video segments.
     Create codes and categories.  """
 
-    def __init__(self, app:QualCoderApp, parent_text_edit, tab_reports):
+    def __init__(self, app, parent_text_edit, tab_reports):
         """ Show list of audio and video files.
         Can code a transcribed text file for the audio / video. """
 
@@ -362,70 +362,17 @@ class DialogCodeAV(QtWidgets.QDialog):
             self.ui.frame_video.setAttribute(QtCore.Qt.WidgetAttribute.WA_NativeWindow, True)
         
         # Player backend combo (VLC / Qt), takes effect on the next media load
-
-        if self.ui.comboBox_player.isHidden():
-            self.ui.comboBox_player.show()
-
-        if self.ui.pushButton_play.isHidden():
-            self.ui.pushButton_play.show()
-
-        if self.ui.comboBox_player is not None:
-            self.ui.comboBox_player.addItems(["VLC", "Qt"])
-        
+        self.ui.comboBox_player.addItems(["VLC", "Qt"])
         if vlc is None:
             # python-vlc not installed: the VLC entry cannot be selected at all
-            if self.ui.comboBox_player.model() is not None:
-                self.ui.comboBox_player.model().item(0).setEnabled(False)  # ty: ignore[missing-attribute]
+            self.ui.comboBox_player.model().item(0).setEnabled(False)  # ty: ignore[missing-attribute]
             self.ui.comboBox_player.setItemData(
                 0, _("python-vlc is not installed"), QtCore.Qt.ItemDataRole.ToolTipRole)
             self.ui.comboBox_player.setCurrentIndex(1)
         else:
             self.ui.comboBox_player.setCurrentIndex(
                 1 if self.app.settings.get('av_player', 'vlc') == 'qt' else 0)
-        
-        # Linux pure wayland logic
-        VLC_EXIST=True
-        if sys.platform == 'linux': 
-            if os.environ['XDG_SESSION_TYPE'] == 'wayland':
-                logger.warning("User is using a linux Wayland Session")
-                # Check for the existence of VLC (the programm)
-                vlc_cmd_args=['command','vlc','-h']
-                result=subprocess.run(vlc_cmd_args, check=False, stderr=True)
-                
-                # if it does not exist
-                if result.returncode != 0:
-                    VLC_EXIST=False
-                    
-                if os.environ['XDG_SESSION_DESKTOP'] in ['niri']: # just one to test
-                    if VLC_EXIST is False:
-                        _ui_comboBox_player_model=self.ui.comboBox_player.model()
-                        if self.ui.comboBox_player.model() is not None:
-                            _ui_comboBox_player_model.item(0).setEnabled(False)  # ty: ignore[missing-attribute]
-                        self.ui.comboBox_player.setItemData(
-                            0, _("Warning: You are using a Pure Wayland Compositor on linux\n\
-                            And VLC is not installed, the Video Coding resources are not available"), QtCore.Qt.ItemDataRole.ToolTipRole)
-                        self.ui.comboBox_player.setCurrentIndex(1)
-                        self.ui.comboBox_player.removeItem(0) # Removes vlc if it is not on the list
-                        if self.file_ is None:
-                            pass
-                        else: # May appear dead, but this will run whenever a file is selected
-                            file_path=Path(self.file_['mediapath']) 
-                            # I was not hable to determine what Type is the file_ object
-                            if file_path.suffix in ['.mp4','.avi','.webm', '.mov']: # just a sample of files
-                                self.ui.comboBox_player.removeItem(1) # Remove items
-                                self.ui.comboBox_player.hide() # hide buttons
-                                self.ui.pushButton_play.hide()
-                    else:
-                        _ui_comboBox_player_model=self.ui.comboBox_player.model()
-                        if _ui_comboBox_player_model is not None:
-                            _ui_comboBox_player_model.item(0).setEnabled(False)  # ty: ignore[missing-attribute]
-                        self.ui.comboBox_player.setItemData(
-                            0, _("Warning: You are using a Pure Wayland Compositor on linux"), QtCore.Qt.ItemDataRole.ToolTipRole)
-                        self.ui.comboBox_player.setCurrentIndex(
-                        1 if self.app.settings.get('av_player', 'vlc') == 'qt' else 0)
-                        self.ui.comboBox_player.removeItem(0 if self.app.settings.get('av_player', 'vlc') == 'qt' else 1)
-
-
+                        
         self.ui.comboBox_player.currentIndexChanged.connect(self.change_player_backend)
         
         # Designer-only minimums from the .ui, released for a shrinkable window

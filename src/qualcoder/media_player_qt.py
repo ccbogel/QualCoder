@@ -378,9 +378,9 @@ def make_vlc_instance(vlc_module):
         # Check for pure wayland compositors
         # Adding names as the issue is identified by users
         # As of now only niri presented such issue
-        compositor=os.environ['XDG_CURRENT_DESKTOP']
+        compositor=os.environ.get('XDG_SESSION_DESKTOP', "None")
         logger.info(f"Wayland Compositor: {compositor}")
-        if compositor in ['niri']:
+        if compositor in ['niri'] and os.environ.get('DISPLAY', "None") != "None":
             logger.warning("User is using a Tiling Pure Wayland Compositor")
             flags.append('--vout=x11')
     try:
