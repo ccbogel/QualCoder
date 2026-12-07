@@ -81,8 +81,11 @@ TILING_WAYLAND_DESKTOPS = [
     "miracle-wm",
     "cagebreak",
     "velox",
+    "Velox",
+    "VELOX",
     "Mangowm",
     "niri",
+    "wlroots",
     "dwl",
     "qtile",
 ]
