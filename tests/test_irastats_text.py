@@ -14,8 +14,9 @@ class TestTokenize(unittest.TestCase):
     def test_lowercase_and_punctuation(self):
         self.assertEqual(tokenize("Le Chat, mange!"), ["le", "chat", "mange"])
 
-    def test_apostrophes_and_hyphens_kept(self):
-        self.assertEqual(tokenize("L'homme porte-monnaie."), ["l'homme", "porte-monnaie"])
+    def test_apostrophes_split_and_hyphens_kept(self):
+        self.assertEqual(tokenize("L'homme porte-monnaie."), ["l", "homme", "porte-monnaie"])
+        self.assertEqual(tokenize("L\u2019homme"), ["l", "homme"])
 
     def test_no_lowercase(self):
         self.assertEqual(tokenize("Le Chat", lowercase=False), ["Le", "Chat"])
@@ -23,6 +24,11 @@ class TestTokenize(unittest.TestCase):
     def test_empty(self):
         self.assertEqual(tokenize(""), [])
         self.assertEqual(tokenize(None), [])
+
+    def test_numbers_and_timestamps_dropped(self):
+        self.assertEqual(tokenize("à 14:32 il a 3 chats"), ["à", "il", "a", "chats"])
+        self.assertEqual(tokenize("en 2024, 100%", drop_numbers=False), ["en", "2024", "100"])
+        self.assertEqual(tokenize("en 2024"), ["en"])
 
 
 class TestStopwords(unittest.TestCase):
@@ -65,8 +71,21 @@ class TestLightStem(unittest.TestCase):
         self.assertEqual(light_stem("houses", "en"), "hous")
         self.assertEqual(light_stem("cats", "en"), "cats")  # stem would be too short
 
+    def test_other_languages(self):
+        # light stemmers exist for de/es/it/pt as well
+        self.assertNotEqual(light_stem("häuser", "de"), "häuser")
+        self.assertNotEqual(light_stem("casas", "es"), "casas")
+        self.assertNotEqual(light_stem("macchine", "it"), "macchine")
+        self.assertNotEqual(light_stem("casas", "pt"), "casas")
+
     def test_unknown_language_unchanged(self):
-        self.assertEqual(light_stem("manger", "de"), "manger")
+        self.assertEqual(light_stem("manger", "xx"), "manger")
+
+    def test_stem_warning_for_unknown_language(self):
+        tokens = tokenize("manger mangé")
+        with self.assertLogs("qualcoder.irastats.text", level="WARNING") as logs:
+            normalize_tokens(tokens, stem=True, language="xx")
+        self.assertTrue(any("xx" in message for message in logs.output))
 
 
 class TestNormalize(unittest.TestCase):

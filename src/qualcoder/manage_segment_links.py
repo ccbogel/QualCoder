@@ -1721,8 +1721,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         if not links:
             Message(self.app, _("Export"), _("No links to export")).exec()
             return
-        shortname = self.app.project_name.split(".qda")[0]
-        filepath = ExportDirectoryPathDialog(self.app, f"{shortname}_segment_links.xlsx").filepath
+        filepath = ExportDirectoryPathDialog(self.app, "segment_links.xlsx").filepath
         if filepath is None:
             return
         header = [_("Source file"), _("Source code"), _("Source"), _("Relation"), _("Strength"),

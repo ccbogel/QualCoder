@@ -34,7 +34,7 @@ from PyQt6.QtGui import QIcon
 import shutil
 
 from .GUI.ui_dialog_charts import Ui_DialogCharts
-from .helpers import ExportDirectoryPathDialog, Message
+from .helpers import ExportDirectoryPathDialog, Message, select_file_to_open, select_file_to_save
 from .report_attributes import DialogSelectAttributeParameters
 from .simple_wordcloud import Wordcloud
 from . import stopwords
@@ -58,7 +58,6 @@ class ViewCharts(QDialog):
         self.attribute_case_ids_and_names = []  # Used for Case heatmaps based on attribute selection
 
         self.stopwords_filepath = None
-        self.last_wordcloud_dir = self.app.settings['directory']  # Remember the last save location for WordCloud
         # Set up the user interface from Designer.
         self.ui = Ui_DialogCharts()
         self.ui.setupUi(self)
@@ -452,19 +451,14 @@ class ViewCharts(QDialog):
          This overrides existing stops words in the simple stopwords,
          and overrides stops words file in .qualcoder configuration folder."""
 
-        default_import_directory = str(Path('~').expanduser())
-        response = QtWidgets.QFileDialog.getOpenFileName(None, _('Select stopwords file'),
-                                                         default_import_directory,
-                                                         "Text Files (*.txt)",
-                                                         options=QtWidgets.QFileDialog.Option.DontUseNativeDialog
-                                                         )
-        if response[0] == "":
+        stopwords_filepath = select_file_to_open(self.app, _('Select stopwords file'), "Text Files (*.txt)")
+        if stopwords_filepath == "":
             self.stopwords_filepath = None
             self.ui.pushButton_stopwords.setIcon(QIcon())
             # Si se cancela, resetear al combo box por defecto
             return
-        self.stopwords_filepath = response[0]
-        self.ui.pushButton_stopwords.setToolTip(response[0])
+        self.stopwords_filepath = stopwords_filepath
+        self.ui.pushButton_stopwords.setToolTip(stopwords_filepath)
         self.ui.pushButton_stopwords.setIcon(qta.icon('mdi6.file-check-outline', options=[{'scale_factor': 1.3}]))
 
     def get_file_ids(self):
@@ -603,11 +597,14 @@ class ViewCharts(QDialog):
             return ""
         return cutoff_text
 
-    def helper_export_html(self, fig):
-        """ Export chart. Used for all created charts to save an image to the default directory. """
+    def helper_export_html(self, fig, chart_name):
+        """ Export chart as html. Used for all created charts.
+        Args:
+            fig : plotly figure
+            chart_name : String of chart type for the suggested file name, e.g. Pie_chart_code_count """
 
         if self.ui.checkBox_export_html.isChecked():
-            export_path = ExportDirectoryPathDialog(self.app, "Chart.html")
+            export_path = ExportDirectoryPathDialog(self.app, f"{chart_name}.html")
             filepath = export_path.filepath
             if filepath is None:
                 return
@@ -671,19 +668,9 @@ class ViewCharts(QDialog):
             return
 
         # Export the wordcloud
-        export_dir = QtWidgets.QFileDialog.getExistingDirectory(
-            None, _('Select folder to save Wordcloud'),
-            self.last_wordcloud_dir, options=QtWidgets.QFileDialog.Option.ShowDirsOnly)
-        if not export_dir:
+        file_path = select_file_to_save(self.app, "QualCoder_Wordcloud.png")
+        if not file_path:
             return
-        self.last_wordcloud_dir = export_dir
-        base_name = "QualCoder_Wordcloud"
-        extension = ".png"
-        file_path = Path(export_dir) / f"{base_name}{extension}"
-        counter = 0
-        while Path(file_path).exists():
-            file_path = Path(export_dir) / f"{base_name}_{counter}{extension}"
-            counter += 1
         try:
             # Copy, the image viewer opened by Wordcloud still shows tmp_path
             shutil.copyfile(tmp_path, file_path)
@@ -842,7 +829,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Stacked_bar_chart_codes_by_cases")
 
     def stacked_barchart_cases_by_codes(self):
         """ Frequency of codes in each case (file collection), cumulative across codes, for each code row.
@@ -924,7 +911,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Stacked_bar_chart_cases_by_codes")
 
     def stacked_barchart_files_by_codes(self):
         """ Frequency of codes in each file, cumulative across codes, for each code row.
@@ -998,7 +985,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Stacked_bar_chart_files_by_codes")
 
     def stacked_barchart_codes_by_files(self):
         """ Frequency of codes in each file, cumulative across files, for each code row.
@@ -1072,7 +1059,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Stacked_bar_chart_codes_by_files")
 
     def show_bar_chart(self):
         """ https://www.tutorialspoint.com/plotly/plotly_bar_and_pie_chart.htm
@@ -1146,7 +1133,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.bar(df[mask], y='Code names', x='Count', orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Bar_chart_code_count")
 
     def barchart_code_volume_by_characters(self):
         """ Count of codes in files text by character volume. """
@@ -1187,7 +1174,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.bar(df[mask], x='Total characters', y='Code names', orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Bar_chart_code_text_characters")
 
     def barchart_code_volume_by_area(self):
         """ Codes by image area volume. """
@@ -1216,7 +1203,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.bar(df[mask], x='Pixels', y='Code names', orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Bar_chart_code_image_area")
 
     def barchart_code_volume_by_segments(self):
         """ Codes by audio/video segment volume. """
@@ -1245,7 +1232,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.bar(df[mask], x='Total millisecs', y='Code names', orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Bar_chart_code_av_segments")
 
     def show_pie_chart(self):
         """ Various pie chart options.
@@ -1315,7 +1302,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.pie(df[mask], values='Count', names='Code names', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Pie_chart_code_count")
 
     def piechart_code_volume_by_characters(self):
         """ Count of codes in files text by character volume. """
@@ -1356,7 +1343,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.pie(df[mask], values='Total characters', names='Code names', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Pie_chart_code_text_characters")
 
     def piechart_code_volume_by_area(self):
         """ Codes by image area volume. """
@@ -1385,7 +1372,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.pie(df[mask], values='Total pixels', names='Code names', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Pie_chart_code_image_area")
 
     def piechart_code_volume_by_segments(self):
         """ Codes by audio/video segment volume. """
@@ -1414,7 +1401,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.pie(df[mask], values='Total millisecs', names='Code names', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Pie_chart_code_av_segments")
 
     def show_hierarchy_chart(self):
         """ Disp;lay treemaps and sunburst charts.
@@ -1611,14 +1598,14 @@ class ViewCharts(QDialog):
                               title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_count")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_count")
 
     def hierarchy_code_volume_by_characters(self, chart="sunburst"):
         """ Count of code characters across text files.
@@ -1710,14 +1697,14 @@ class ViewCharts(QDialog):
                               title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_text_characters")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_text_characters")
 
     def hierarchy_code_volume_by_area(self, chart="sunburst"):
         """ Count of coded image areas across image files.
@@ -1797,14 +1784,14 @@ class ViewCharts(QDialog):
                               title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_image_area")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_image_area")
 
     def hierarchy_code_volume_by_segments(self, chart="sunburst"):
         """ Count of codes segment durations across audio/video files.
@@ -1884,14 +1871,14 @@ class ViewCharts(QDialog):
                               title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_av_segments")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_av_segments")
 
     # ATTRIBUTES CHARTS SECTION
     def fill_combobox_attributes(self):
@@ -1955,7 +1942,7 @@ class ViewCharts(QDialog):
         df = pd.DataFrame(data)
         fig = px.bar(df, x='Count', y='Value', orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Bar_chart_attribute")
 
     def numeric_attribute_charts(self):
         """ Character attributes are displayed as boxplot charts. """
@@ -1983,7 +1970,7 @@ class ViewCharts(QDialog):
         df = pd.DataFrame(data)
         fig = px.histogram(df, x=attribute, title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, "Histogram_attribute")
 
     # HEATMAP CHARTS SECTION
     def heatmap_counter_by_file_and_code(self, owner, fid, cid, caseid=None):
@@ -2133,7 +2120,7 @@ class ViewCharts(QDialog):
                         )
         fig.update_xaxes(side="top")
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export_html(fig, f"Heatmap_codes_by_{heatmap_type.lower()}")
         self.ui.comboBox_heatmap.blockSignals(True)
         self.ui.comboBox_heatmap.setCurrentIndex(0)
         self.ui.comboBox_heatmap.blockSignals(False)

@@ -43,6 +43,7 @@ from matplotlib.figure import Figure
 from matplotlib.patches import Circle
 from networkx.algorithms.community import louvain_communities
 
+from .errors import AnalysisCancelled
 from .lexicon import LexicalTable
 
 logger = logging.getLogger(__name__)
@@ -113,16 +114,23 @@ def similarity_matrix(labels, cooc, doc_freq, n_segments: int, method: str = "ja
     return sim
 
 
-def build_graph(labels, sim, freq, threshold: float = 0.2) -> nx.Graph:
+def build_graph(labels, sim, freq, threshold: float = 0.2, cancel_check=None) -> nx.Graph:
     """Undirected similarity graph: one node per form (attribute "freq"), one
-    edge per pair with similarity >= threshold (attribute "weight"). """
+    edge per pair with similarity >= threshold (attribute "weight").
+
+    cancel_check: optional callable returning True to abort (AnalysisCancelled),
+    checked once per node row (the pair loop is O(n^2)).
+    """
 
     graph = nx.Graph()
     for i, label in enumerate(labels):
         graph.add_node(label, freq=int(freq[i]))
     for i in range(len(labels)):
+        if cancel_check is not None and cancel_check():
+            raise AnalysisCancelled()
+        row = sim[i]
         for j in range(i + 1, len(labels)):
-            weight = float(sim[i, j])
+            weight = float(row[j])
             if weight >= threshold and weight > 0:
                 graph.add_edge(labels[i], labels[j], weight=weight)
     return graph

@@ -48,7 +48,8 @@ from .speakers import DialogSpeakers, speaker_coder_name  # Mark speakers
 from .code_text_coding_margin import ANNOTATION_ICON_SIZE, LABEL_STEP, annotation_pixmap
 from .confirm_delete import DialogConfirmDelete
 from .helpers import Message, init_persistent_tree_header, annotations_tooltip_html, segment_symbols, \
-    single_line_text, DialogGetStartAndEndMarks, coding_is_shown, set_linked_filter_button_state
+    single_line_text, DialogGetStartAndEndMarks, coding_is_shown, set_linked_filter_button_state, \
+    select_file_to_save
 from .GUI.ui_dialog_code_pdf import Ui_Dialog_code_pdf
 from .GUI.ui_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
@@ -4843,9 +4844,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
         page_idx = self.view.center_page_index()
         suggested = f"{os.path.splitext(self.file_['name'])[0]}_p{page_idx + 1}.png"
-        out_path, _filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Export current page as image"),
-            os.path.join(os.path.expanduser("~"), suggested), "PNG (*.png)")
+        out_path = select_file_to_save(self.app, suggested, _("Export current page as image"), "PNG (*.png)", self)
         if not out_path:
             return
         try:
@@ -6636,9 +6635,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
 
         suggested = f"{os.path.splitext(self.file_['name'])[0]}_highlighted.pdf"
-        out_path, _filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Export highlighted PDF"),
-            os.path.join(os.path.expanduser("~"), suggested), "PDF (*.pdf)")
+        out_path = select_file_to_save(self.app, suggested, _("Export highlighted PDF"), "PDF (*.pdf)", self)
         if not out_path:
             return
 
@@ -6720,9 +6717,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
 
         suggested = f"{os.path.splitext(self.file_['name'])[0]}_report.odt"
-        out_path, _filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Export ODT Report"),
-            os.path.join(os.path.expanduser("~"), suggested), "ODT (*.odt)")
+        out_path = select_file_to_save(self.app, suggested, _("Export ODT Report"), "ODT (*.odt)", self)
         if not out_path:
             return
 

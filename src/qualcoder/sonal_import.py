@@ -30,9 +30,8 @@ import tempfile
 import zipfile
 from html.parser import HTMLParser
 
-from PyQt6 import QtWidgets
 
-from .helpers import Message
+from .helpers import Message, select_file_to_open
 
 logger = logging.getLogger(__name__)
 
@@ -58,13 +57,9 @@ class SonalImport:
 
         self.app = app
         self.parent_textEdit = parent_textedit
-        response = QtWidgets.QFileDialog.getOpenFileName(
-            None, _('Select Sonal corpus file'),
-            self.app.settings['directory'],
-            "Sonal corpus (*.crp *.zip)")
-        if response[0] == "":
+        self.selected_path = select_file_to_open(self.app, _('Select Sonal corpus file'), "Sonal corpus (*.crp *.zip)")
+        if self.selected_path == "":
             return
-        self.selected_path = response[0]
         self.parent_textEdit.append(_('Beginning import from Sonal project'))
         self.parent_textEdit.append(self.selected_path)
         try:

@@ -106,6 +106,32 @@ class TestBuildCodedSegments(unittest.TestCase):
         segments = build_coded_segments(self.conn, owner="nobody")
         self.assertEqual(segments, [])
 
+    def test_owners_filter_excludes_hidden_coders(self):
+        self.conn.executescript(
+            "INSERT INTO code_text VALUES (4, 1, 1, 'le chien dort', 15, 28, 'eve');")
+        self.assertEqual(len(build_coded_segments(self.conn)), 3)
+        visible = build_coded_segments(self.conn, owners=["bob"])
+        self.assertEqual(len(visible), 2)
+        self.assertTrue(all("eve" not in s["codes"] for s in visible))
+
+    def test_overlapping_segments_merged_and_counted_once(self):
+        # regression: overlapping coded spans used to be counted several times
+        self.conn.executescript(
+            "INSERT INTO code_text VALUES (4, 2, 1, 'chat mange. le chien', 3, 20, 'bob');")
+        segments = build_coded_segments(self.conn)
+        doc1 = [s for s in segments if s["fid"] == 1]
+        self.assertEqual(len(doc1), 1)
+        self.assertEqual((doc1[0]["pos0"], doc1[0]["pos1"]), (0, 20))
+        self.assertEqual(sorted(doc1[0]["codes"]), ["alpha", "beta"])
+        # the merged text is the union span of the document, not the first seltext
+        self.assertEqual(doc1[0]["text"], "le chat mange. le chien dort."[0:20])
+        # non-overlapping segments of the same file stay separate
+        self.conn.executescript(
+            "INSERT INTO code_text VALUES (5, 1, 1, 'dort', 25, 29, 'bob');")
+        segments = build_coded_segments(self.conn)
+        doc1 = [s for s in segments if s["fid"] == 1]
+        self.assertEqual(len(doc1), 2)
+
 
 class TestBuildDocumentSegments(unittest.TestCase):
 
@@ -126,6 +152,17 @@ class TestBuildDocumentSegments(unittest.TestCase):
         segments = build_document_segments(self.conn, file_ids=[2])
         self.assertEqual(len(segments), 1)
         self.assertEqual(segments[0]["document"], "doc2.txt")
+
+    def test_documents_case_filter_and_case_variables(self):
+        # regression: the case filter had no effect on whole documents and case
+        # attributes were not offered as variables
+        segments = build_document_segments(self.conn, case_ids=[1])
+        self.assertEqual(len(segments), 1)
+        self.assertEqual(segments[0]["document"], "doc1.txt")
+        self.assertEqual(segments[0]["case"], "caseA")
+        self.assertEqual(segments[0]["variables"]["case"], "caseA")
+        self.assertEqual(segments[0]["variables"]["case:sexe"], "F")
+        self.assertIn("case:sexe", available_variables(segments))
 
     def test_build_segments_include_documents(self):
         coded = build_segments(self.conn)
