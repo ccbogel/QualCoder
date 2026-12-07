@@ -20,6 +20,8 @@ https://qualcoder-org.github.io
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
+import os
+import sys
 
 from PyQt6 import QtCore, QtWidgets
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
@@ -370,6 +372,14 @@ def make_vlc_instance(vlc_module):
     if vlc_module is None:
         return None
     flags = ["--quiet", "--no-video-title-show"]
+    # Guarding for tiling Wayland in compositors on linux
+    if sys.platform == "linux" and os.environ['XDG_SESSION_TYPE'] == 'wayland':
+        print("I am linux wayland")
+        # Check for pure wayland compositors
+        # Adding names as the issue is identified by users
+        if os.environ['XDG_CURRENT_DESKTOP'] in ['niri']:
+            print("I am a pure wayland compositor")
+            flags.append('--vout=x11')
     try:
         inst = vlc_module.Instance(flags)
         if inst is not None:
