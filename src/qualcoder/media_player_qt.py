@@ -382,7 +382,6 @@ def make_vlc_instance(vlc_module):
         if compositor in ['niri']:
             logger.warning("User is using a pure Wayland Compositor")
             flags.append('--vout=x11')
-        
     try:
         inst = vlc_module.Instance(flags)
         if inst is not None:
