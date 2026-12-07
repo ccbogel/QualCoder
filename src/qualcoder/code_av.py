@@ -21,6 +21,7 @@ https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 import datetime
+import faulthandler
 import logging
 import os
 import platform
@@ -372,7 +373,12 @@ class DialogCodeAV(QtWidgets.QDialog):
         else:
             self.ui.comboBox_player.setCurrentIndex(
                 1 if self.app.settings.get('av_player', 'vlc') == 'qt' else 0)
-                        
+
+        if sys.platform == 'linux' and \
+        os.environ.get("XDG_SESSION_TYPE","None") == "wayland" and \
+        os.environ.get("XDG_SESSION_DESKTOP","None") in ["niri"]:
+            self.ui.comboBox_player.removeItem(0 if self.app.settings.get('av_player', 'vlc') == 'qt' else 1)
+
         self.ui.comboBox_player.currentIndexChanged.connect(self.change_player_backend)
         
         # Designer-only minimums from the .ui, released for a shrinkable window
@@ -1618,10 +1624,11 @@ class DialogCodeAV(QtWidgets.QDialog):
     def change_player_backend(self, index):
         """ Rebuild the player with the chosen backend and reload the media;
         without python-vlc it reverts to Qt with a message."""
-
+        faulthandler.dump_traceback_later(5, exit=False)
         wanted = 'qt' if index == 1 else 'vlc'
         try:
             self.mediaplayer.stop()
+            faulthandler.cancel_dump_traceback_later()
         except Exception:
             pass
         # Full teardown of the outgoing backend so video surfaces never stack:
