@@ -380,7 +380,7 @@ def make_vlc_instance(vlc_module):
         compositor=os.environ['XDG_CURRENT_DESKTOP']
         logger.info(f"Wayland Compositor: {compositor}")
         if compositor in ['niri']:
-            logger.warning("User is using a pure Wayland Compositor")
+            logger.warning("User is using a Tiling Pure Wayland Compositor")
             flags.append('--vout=x11')
     try:
         inst = vlc_module.Instance(flags)
