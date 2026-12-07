@@ -29,7 +29,7 @@ from PyQt6 import QtCore, QtWidgets
 from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PyQt6.QtMultimediaWidgets import QVideoWidget
 
-from .importable import TILING_WAYLAND_DESKTOPS
+from .importable_wayland_compositors import TILING_WAYLAND_DESKTOPS
 
 logger = logging.getLogger(__name__)
 

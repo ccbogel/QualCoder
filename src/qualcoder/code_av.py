@@ -64,7 +64,7 @@ from .helpers import (
     msecs_to_hours_mins_secs,
     select_file_to_save,
 )
-from .importable import TILING_WAYLAND_DESKTOPS
+from .importable_wayland_compositors import TILING_WAYLAND_DESKTOPS
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
