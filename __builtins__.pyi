@@ -23,4 +23,15 @@ https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
 
+from qualcoder.app import App
+
 def _(message: str, /) -> str: ...
+"""
+A definition for gettext.gettext()
+"""
+
+class QualCoderApp(App): 
+    def __init__():
+        """
+        A definition class for the App class in qualcoder.app
+        """
