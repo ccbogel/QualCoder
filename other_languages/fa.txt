@@ -1,0 +1,138 @@
+Glossaire anglais > persan (farsi / فارسی)
+================================================================
+Langue    : persan (fa, Iran) — alphabet perso-arabe, sens RTL
+Contexte  : QualCoder (CAQDAS d'analyse qualitative), v3.x, 2026-12
+Auteur    : avec Vibe (Mistral) — retraduction humaine
+            complète des fichiers fa.po et fa.ts (Argostranslate écarté)
+Fichier   : créé lors de la retraduction de fa.po (3 448 entrées) et
+            fa.ts (1 234 messages). Tous les strings restent fuzzy /
+            unfinished en attendant la validation humaine.
+
+Conventions générales
+----------------------------------------------------------------
+- Écriture : utilisation systématique du ZWNJ (نیم‌فاصله, U+200C)
+  pour les affixes : می‌، ‌ها، ‌های، بی‌، هم‌.
+- Noms propres et sigiles restent en latin : QualCoder, AI, PDF,
+  VLC, Zotero, Gephi, Draw.io, REFI-QDA, RQDA, Taguette, Sonal,
+  IRaMuTeQ, MAXQDA, BERTopic, BERT, ChatGPT, Claude, MCP, SQL.
+- Chiffres persans (۰-۹) dans les textes d'aide, chiffres latins
+  conservés dans les valeurs techniques/paramètres (1.0x, 100%…).
+- Marques typographiques persanes : « » pour les citations.
+- Formatage markdown/HTML, placeholders ({count}, %s, {}), mnémoniques
+  et échappements (\n, \") préservés tels quels.
+
+1. Terminologie CAQDAS / méthodologie
+----------------------------------------------------------------
+active form                    | شکل فعال
+analysis                       | تحلیل
+annotation                     | حاشیه‌نویسی
+attribute                      | ویژگی
+axial coding                  | کدگذاری محوری
+case                           | پرونده
+case management                | مدیریت پرونده‌ها
+category                       | مقوله
+chi-square                     | کای‌اسکور
+coding (activity)              | کدگذاری
+coding (instance, plural)      | کدگذاری‌ها
+coder (person)                 | کدگذار
+code (the object)              | کد
+codebook                       | کتاب کد
+co-occurrence                  | هم‌وقوعی
+corpus                         | پیکره
+deductive                      | قیاسی
+empirical data                 | داده‌های تجربی
+grounded theory                | نظریه داده‌بنیاد
+hapax                          | هپاکس (شکل یک‌بار)
+highlight (PDF)                | برجسته‌سازی
+in vivo code                   | کد درون‌زی
+inductive                      | استقرایی
+inter-coder comparison         | مقایسه میان‌کدگذار
+journal                        | روزنگار
+memo                           | یادداشت
+open coding                    | کدگذاری باز
+overlap (codes)                | هم‌پوشانی
+participant                    | شرکت‌کننده
+partition variable             | متغیر بخش‌بندی
+qualitative                    | کیفی
+quotation / quote              | نقل‌قول
+reflexive thematic analysis    | تحلیل مضمونی بازاندیشانه
+relation (between codes)       | رابطه
+report                         | گزارش
+saturation                     | اشباع
+selective coding               | کدگذاری گزینشی
+segment                        | قطعه
+specificity (IRaMuTeQ)         | خاصیت (specificités)
+stemming / lemmatization       | ریشه‌یابی / ریشه‌یابی
+stopwords                       | ایست‌واژه‌ها
+sub-code                       | زیرکد
+text mining                    | کاوش متن
+theme                          | مضمون
+topic                          | موضوع
+transcript / transcription     | رونوشت / رونویسی
+word cloud                     | ابر واژه‌ها
+
+2. Interface / fichier / données
+----------------------------------------------------------------
+assign                        | انتساب
+backup                        | پشتیبان (پشتیبان‌گیری)
+blank value                   | مقدار خالی
+bookmark                      | نشانک
+breakdown                     | تفکیک
+button                        | دکمه
+check box / tick              | مربع تیک / تیک‌زدن
+clipboard                     | کلیپ‌بورد
+column                        | ستون
+dashboard/drop-down           | کشو
+delete                        | حذف
+dialog                        | گفت‌وو
+docking / floating window     | سوار/جدا کردن / پنجره شناور
+export                        | صادر کردن (صادر کردن فایل)
+filter                        | پالایه / پالایش
+frequency                     | بسامد
+import                        | درون‌ریزی
+link                          | پیوند
+location / position           | جایگاه
+merge                         | ادغام
+pseudonymisation              | نام‌گردانی (زدودن هویت داده‌ها)
+rename                        | بازنام‌گذاری
+row                           | سطر
+scope                         | دامنه
+search                        | جست‌وجو
+select / selection            | برگزیدن / برگزینش
+settings                      | تنظیم‌ها
+sort                          | مرتب‌سازی
+survey                        | پیمایش
+table / matrix                | جدول / ماتریس
+toolbar / canvas / view       | نوار ابزار / بوم / نما
+tree (codes)                  | درخت
+undo / redo                   | بازگردانی
+variable                      | متغیر
+wave (A/V)                    | موج
+word                          | واژه
+
+3. IA (fonctions IA de QualCoder)
+----------------------------------------------------------------
+AI agent                      | عامل هوش مصنوعی
+AI assisted coding            | کدگذاری با کمک هوش مصنوعی
+AI topic exploration          | کاوش موضوع با هوش مصنوعی
+AI code analysis              | تحلیل کد با هوش مصنوعی
+embedding model               | مدل نهان‌سازی (embedding)
+large / fast model            | مدل بزرگ / مدل سریع
+permissions (read-only…)      | مجوزها (فقط‌خواندنی، محصورشده، دسترسی کامل)
+prompt                        | پرامپت
+prompt library                | کتابخانه پرامپت
+retrieval plan                | طرح بازیابی
+reasoning                     | استدلال
+temperature / top_p           | دما (Temperature) / Top_p
+
+4. Choix à arbitrer / variantes possibles
+----------------------------------------------------------------
+- category = « مقوله » retenu (variante courante : « دسته »,
+  utilisé uniquement pour « file categories » = دسته‌های فایل).
+- journal = « روزنگار » retenu (variante : « دفترچه یادداشت »).
+- case = « پرونده » retenu (variante : « مورد »).
+- attribute = « ویژگی » (variante : « مشخصه »).
+- mark/unmark (code) = « کدگذاری / حذف کدگذاری ».
+- transcript = « رونوشت » ; transcription (action) = « رونویسی ».
+- OK = « تأیید » ; Cancel = « لغو » ; Apply = « اعمال ».
+- Character (type d'attribut) = « نویسه‌ای » ; Numeric = « عددی ».
