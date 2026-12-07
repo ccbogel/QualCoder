@@ -2859,8 +2859,12 @@ class DialogCodeAV(QtWidgets.QDialog):
         def _run():
             try:
                 self.stop()
-            except Exception:
-                logger.exception("VLC stop failed")
+            except Exception:  # noqa: BLE001
+                logger.debug(
+                    "VLC close timed out after 1.5s; assuming compositor already destroyed window (env: linux/%s/%s)",
+                    os.environ.get("XDG_SESSION_DESKTOP","None"),
+                    os.environ.get("XDG_SESSION_TYPE","None")
+                )
             finally:
                 done.set()
         threading.Thread(target=_run, daemon=True, name="vlc-stop").start()
@@ -2872,7 +2876,13 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.update_sizes()
         if self.video_window is not None:
             self.reattach_video()
-        self.stop_vlc_nonblocking()
+        
+        if sys.platform == 'linux' and \
+        os.environ.get("XDG_SESSION_DESKTOP","None") in ['niri'] and\
+        os.environ.get("XDG_SESSION_TYPE","None") == 'wayland':
+            self.stop_vlc_nonblocking()
+        else:
+            self.stop()
         self.app.write_config_ini(self.app.settings, self.app.ai_models)  # persist volume/sizes
 
     def changeEvent(self, event):

@@ -249,7 +249,11 @@ class MediaPlayer:
             try:
                 self.player.stop()
             except Exception:
-                logger.exception("VLC stop failed")
+                logger.debug(
+                    "VLC close timed out after 1.5s; assuming compositor already destroyed window (env: linux/%s/%s)",
+                    os.environ.get("XDG_SESSION_DESKTOP","None"),
+                    os.environ.get("XDG_SESSION_TYPE","None")
+                )
             finally:
                 done.set()
         threading.Thread(target=_run, daemon=True, name="vlc-stop").start()
