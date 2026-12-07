@@ -32,7 +32,8 @@ import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 from .code_in_all_files import DialogCodeInAllFiles
 from .color_selector import TextColor
 from .GUI.ui_report_matching_segments import Ui_DialogMatchingTextSegments
-from .helpers import DialogCodeInText, Message, init_persistent_tree_header, restore_persistent_tree_widths
+from .helpers import DialogCodeInText, Message, init_persistent_tree_header, restore_persistent_tree_widths, \
+    select_file_to_save
 from .report_attributes import DialogSelectAttributeParameters
 
 logger = logging.getLogger(__name__)
@@ -610,14 +611,10 @@ class DialogReportExactTextMatches(QtWidgets.QDialog):
             ws.cell(column=5, row=row + 2, value=data[4])
             ws.cell(column=6, row=row + 2, value=data[5])
             ws.cell(column=7, row=row + 2, value=data[7])
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save Excel File"), self.app.settings['directory'],
-                                                             "XLSX Files(*.xlsx)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Exact_matches.xlsx", _("Save Excel File"),
+                                       "XLSX Files (*.xlsx)", self)
+        if not filepath:
             return
-        if filepath[-4:] != ".xlsx":
-            filepath += ".xlsx"
         wb.save(filepath)
         msg = _("Report of exact matches for text codings for file") + "\n"
         msg += _('Report exported to: ') + filepath

@@ -29,7 +29,7 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 from .GUI.ui_dialog_text_stats import Ui_DialogTextStats
-from .helpers import ExportDirectoryPathDialog, Message
+from .helpers import ExportDirectoryPathDialog, Message, select_file_to_save
 from .information import DialogInformation, lexicometry_information
 from .irastats import (
     available_variables,
@@ -590,8 +590,6 @@ class DialogTextStats(QtWidgets.QDialog):
         filepath = e.filepath
         if filepath is None:
             return
-        if not filepath.lower().endswith(".odt"):
-            filepath += ".odt"
         try:
             doc = descstats_odt(self.descstats, variable=variable)
             doc.save(filepath)
@@ -673,12 +671,10 @@ class DialogTextStats(QtWidgets.QDialog):
         if not self.segments:
             Message(self.app, _("Nothing found"), _("No coded segments or documents found")).exec()
             return
-        filepath, _selected_filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Save IRaMuTeQ file"), self.app.settings.get("directory", ""), "Text Files (*.txt)")
+        filepath = select_file_to_save(self.app, "IRaMuTeQ_corpus.txt", _("Save IRaMuTeQ file"),
+                                       "Text Files (*.txt)", self)
         if not filepath:
             return
-        if not filepath.lower().endswith(".txt"):
-            filepath += ".txt"
         try:
             count = export_iramuteq(self.segments, filepath)
         except Exception as err:
@@ -1163,8 +1159,7 @@ class DialogFigure(QtWidgets.QDialog):
         self.resize(900, 700)
 
     def save_png(self):
-        filepath, _selected_filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Save figure"), self.app.settings.get("directory", ""), "PNG (*.png)")
+        filepath = select_file_to_save(self.app, "Figure.png", _("Save figure"), "PNG (*.png)", self)
         if filepath:
             self.figure.savefig(filepath, dpi=150)
             Message(self.app, _("Figure saved"), _("Figure saved to: ") + filepath).exec()

@@ -31,7 +31,7 @@ from PyQt6 import QtCore, QtWidgets, QtGui
 from .code_text import DialogCodeText  # for isinstance()
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_manage_links import Ui_Dialog_manage_links
-from .helpers import Message
+from .helpers import Message, select_file_to_open
 from .code_av import DialogCodeAV  # for isinstance()
 from .view_image import DialogCodeImage  # DialogCodeImage for isinstance()
 
@@ -189,9 +189,8 @@ class DialogManageLinks(QtWidgets.QDialog):
         param: row : Integer of selected QTableWidget row
         """
 
-        file_path, ok = QtWidgets.QFileDialog.getOpenFileName(None, _('Select file'),
-                                                              self.app.settings['directory'])
-        if not ok or file_path == []:
+        file_path = select_file_to_open(self.app, _('Select file'))
+        if not file_path:
             return
         if len(file_path) < 4:
             return

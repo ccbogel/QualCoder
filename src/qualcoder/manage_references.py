@@ -771,7 +771,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
     def export_references(self):
         """ Export references to .ris file. """
 
-        exp_directory = ExportDirectoryPathDialog(self.app, "QC_references.ris")
+        exp_directory = ExportDirectoryPathDialog(self.app, "QualCoder_references.ris")
         filepath = exp_directory.filepath
         if filepath is None:
             return

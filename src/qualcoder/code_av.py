@@ -49,7 +49,7 @@ from .GUI.ui_link_coded import Ui_Dialog_link_coded
 from .select_linked_coded import prepare_link_dialog
 from .context_help import open_module_help
 from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ToolTipEventFilter, CodeResizeHandle, \
-    init_persistent_tree_header, ExportDirectoryPathDialog
+    init_persistent_tree_header, ExportDirectoryPathDialog, select_file_to_save
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .select_items import DialogSelectItems
@@ -5513,17 +5513,11 @@ class SegmentGraphicsItem(QtWidgets.QGraphicsLineItem):
         msecs_to = msecs_to_hours_mins_secs(self.segment['pos1'])
         msecs_to = msecs_to.replace('.', "H", 1)
         msecs_to = msecs_to.replace('.', "M", 1) + "S"
-        filename = self.code_av_dialog.file_['name'][:-4] + "_"
-        filename += msecs_from + "_to_" + msecs_to + "_"
-        filename += self.code_av_dialog.file_['name'][-4:]
-        filename = str(Path(self.app.settings['directory']) / filename)
-        file_suffix = self.code_av_dialog.file_['mediapath'][-4:]
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(None,
-                                                            _("Export segment"), filename, file_suffix)
-        if filepath == "" or not ok:
+        file_suffix = Path(self.code_av_dialog.file_['mediapath']).suffix
+        filename = f"{Path(self.code_av_dialog.file_['name']).stem}_{msecs_from}_to_{msecs_to}{file_suffix}"
+        filepath = select_file_to_save(self.app, filename, _("Export segment"))
+        if filepath == "":
             return
-        if filepath[-4:].lower() != file_suffix.lower():
-            filepath += file_suffix
         mediapath = ""
         try:
             if self.code_av_dialog.file_['mediapath'][0:6] in ('/audio', '/video'):
