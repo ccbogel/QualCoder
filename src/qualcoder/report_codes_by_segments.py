@@ -32,7 +32,7 @@ import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 from .code_in_all_files import DialogCodeInAllFiles
 from .color_selector import TextColor
 from .GUI.ui_report_codes_by_segments import Ui_DialogSegmentCodings
-from .helpers import Message, init_persistent_tree_header, restore_persistent_tree_widths
+from .helpers import Message, init_persistent_tree_header, restore_persistent_tree_widths, select_file_to_save
 from .report_attributes import DialogSelectAttributeParameters
 
 logger = logging.getLogger(__name__)
@@ -689,11 +689,9 @@ class DialogCodesBySegments(QtWidgets.QDialog):
             for col, data in enumerate(xlsx_row):
                 ws.cell(column=1 + col, row=2 + row, value=data)
 
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                            _("Save Excel File"), self.app.settings['directory'],
-                                                            "XLSX Files(*.xlsx)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Codes_by_segments.xlsx", _("Save Excel File"),
+                                       "XLSX Files (*.xlsx)", self)
+        if not filepath:
             return
         wb.save(filepath)
         msg = _('Report exported: ') + filepath

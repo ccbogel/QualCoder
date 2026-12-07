@@ -62,8 +62,8 @@ def tokenize(text: str, lowercase: bool = True) -> list:
         text: raw text
         lowercase: lowercase the tokens
     Returns:
-        List of tokens; punctuation is removed, intra-word apostrophes and
-        hyphens are kept.
+        List of tokens; punctuation is removed, intra-word hyphens are kept
+        and apostrophes split the word (l'homme -> l, homme).
     """
 
     tokens = TOKEN_RE.findall(text if text else "")

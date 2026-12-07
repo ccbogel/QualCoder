@@ -35,7 +35,7 @@ import sqlite3
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 from .color_selector import colors
-from .helpers import ExportDirectoryPathDialog, Message
+from .helpers import ExportDirectoryPathDialog, Message, select_file_to_open
 
 path = Path(__file__).resolve().parent
 logger = logging.getLogger(__name__)
@@ -136,15 +136,10 @@ class ImportPlainTextCodes:
     def __init__(self, app, text_edit):
         self.app = app
         self.text_edit = text_edit
-        response = QtWidgets.QFileDialog.getOpenFileNames(None, _('Select plain text codes file'),
-                                                          self.app.settings['directory'], "Text (*.txt *.csv)",
-                                                          options=QtWidgets.QFileDialog.Option.DontUseNativeDialog
-                                                          )
-        filepath = response[0]
+        filepath = select_file_to_open(self.app, _('Select plain text codes file'), "Text (*.txt *.csv)")
         if not filepath:
             self.text_edit.append(_("Codes list text file not imported"))
             return
-        filepath = filepath[0]  # List to string of file path
         self.text_edit.append("\n" + _("Importing codes from: ") + filepath)
         try:
             rows = read_codebook_rows(filepath)

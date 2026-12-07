@@ -35,7 +35,7 @@ from typing import Any
 
 from .GUI.ui_dialog_code_relations import Ui_Dialog_CodeRelations
 from .helpers import DialogCodeInText, ExportDirectoryPathDialog, Message, init_persistent_tree_header, \
-    restore_persistent_tree_widths
+    restore_persistent_tree_widths, select_file_to_save
 from .report_attributes import DialogSelectAttributeParameters
 from .select_items import DialogSelectItems
 
@@ -950,14 +950,9 @@ class DialogReportRelations(QtWidgets.QDialog):
             ws.cell(column=4, row=row + 2, value=data['pos1'])
             ws.cell(column=5, row=row + 2, value=_xlsx_safe(data['text']))
             ws.cell(column=6, row=row + 2, value=_xlsx_safe(data['owner']))
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save Excel File"), self.app.settings['directory'],
-                                                             "XLSX Files(*.xlsx)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Exact_matches.xlsx", _("Save Excel File"), "XLSX Files (*.xlsx)", self)
+        if not filepath:
             return
-        if filepath[-5:] != ".xlsx":
-            filepath += ".xlsx"
         wb.save(filepath)
         msg = _("Report of exact matches for text codings by file and code") + "\n"
         msg += _("Each row contains filename, codename, pos0, pos1, text, owner.") + "\n"

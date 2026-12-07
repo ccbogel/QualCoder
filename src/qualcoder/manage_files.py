@@ -57,7 +57,7 @@ from .docx import opendocx, getdocumenttext
 from .edit_textfile import DialogEditTextFile
 from .GUI.ui_dialog_manage_files import Ui_Dialog_manage_files
 from .helpers import ExportDirectoryPathDialog, Message, msecs_to_hours_mins_secs, \
-    extract_epub_fulltext
+    extract_epub_fulltext, confirm_replace_existing_files, select_file_to_open, select_files_to_open, select_folder
 from .html_parser import *
 from .irastats.corpus import iramuteq_to_rows, parse_iramuteq
 from .latex_import import LatexImportError, tex_file_to_plain_text
@@ -269,7 +269,6 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.rows_hidden = []  # For save display profile, as column_name \t operator \t value
         self.source = []  # Dictionaries of source files
         self.header_labels = []
-        self.default_import_directory = str(Path.home())
         self.attribute_names = []  # list of dictionary name:value for AddAttribute dialog
         self.attribute_labels_ordered = []  # helps with filling table data
         self.files_renamed = []  # list of dictionaries of old and new names and fid
@@ -279,7 +278,6 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.ui = Ui_Dialog_manage_files()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
-        self.default_import_directory = self.app.settings['directory']
         self.attribute_labels_ordered = []
         self.av_dialog_open = None  # Used for opened AV dialog
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
@@ -1308,9 +1306,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         extended_mediapath = bad_link['mediapath']
         file_typer, mediapath = extended_mediapath.split(':', 1)
         file_extension = Path(mediapath).suffix
-        folder = self.app.settings['directory']
-        new_file_path, filter_ = QtWidgets.QFileDialog.getOpenFileName(self, _("Update file path"), folder,
-                                                              f"*{file_extension}")
+        new_file_path = select_file_to_open(self.app, _("Update file path"), f"*{file_extension}", self)
         if new_file_path:
             new_file_path_extended = f"{file_typer}:{new_file_path}"
             cur = self.app.conn.cursor()
@@ -1665,15 +1661,10 @@ class DialogManageFiles(QtWidgets.QDialog):
             if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
                 self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
-        options = QtWidgets.QFileDialog.Option.DontResolveSymlinks | QtWidgets.QFileDialog.Option.ShowDirsOnly
-        directory = QtWidgets.QFileDialog.getExistingDirectory(None,
-                                                               _("Select directory to save file"),
-                                                               self.app.last_export_directory, options)
+        directory = select_folder(self.app, _("Select directory to save file"))
         if directory == "":
             return
-        if directory != self.app.last_export_directory:
-            self.app.last_export_directory = directory
-        destination = self.app.last_export_directory
+        destination = directory
         file_directory = ""
         if mediapath is not None and mediapath[:6] == "/docs/":
             mediapath = "/documents/" + mediapath[6:]
@@ -1687,7 +1678,9 @@ class DialogManageFiles(QtWidgets.QDialog):
             name = cur.fetchone()[0]
             file_directory = "documents"
             mediapath = "/documents/" + name
-            destination = Path(directory) / name
+            destination = directory + "/" + name
+        if not confirm_replace_existing_files(self.app, [destination]):
+            return
         msg = f'{_("Export to")} {destination}\n'
         try:
             move(self.app.project_path + mediapath, destination)
@@ -2461,8 +2454,7 @@ class DialogManageFiles(QtWidgets.QDialog):
 
     def import_matching_transcriptions(self, media):
         """Fill empty linked transcripts from same-basename files in a chosen folder."""
-        directory = QtWidgets.QFileDialog.getExistingDirectory(
-            self, _("Select folder containing transcriptions"), str(Path(self.app.project_path).parent))
+        directory = select_folder(self.app, _("Select folder containing transcriptions"), self, for_import=True)
         if not directory:
             return
         sidecars = defaultdict(list)
@@ -2579,10 +2571,9 @@ class DialogManageFiles(QtWidgets.QDialog):
                 return
 
         # --- Choose the transcription file
-        start_dir = str(Path(self.app.project_path).parent)
-        filepath, _filter = QtWidgets.QFileDialog.getOpenFileName(
-            self, _("Select transcription file"), start_dir,
-            _("Transcript files") + " (*.txt *.srt *.vtt *.md *.html *.htm);;" + _("All files") + " (*.*)")
+        filepath = select_file_to_open(
+            self.app, _("Select transcription file"),
+            _("Transcript files") + " (*.txt *.srt *.vtt *.md *.html *.htm);;" + _("All files") + " (*.*)", self)
         if not filepath:
             return
 
@@ -2741,9 +2732,10 @@ class DialogManageFiles(QtWidgets.QDialog):
         its starred variables (*variable_modality) become attributes.
         """
 
-        filepath, filter_type = QtWidgets.QFileDialog.getOpenFileName(None, _("Select Survey"), "",
-                                                                      _("Data files") + " (*.csv *.CSV *.tsv *.TSV *.ods *.ODS *.xlsx *.XLSX *.xls *.XLS)"
-                                                                      + ";;" + _("IRaMuTeQ corpus") + " (*.txt *.TXT)")
+        filepath = select_file_to_open(
+            self.app, _("Select Survey"),
+            _("Data files") + " (*.csv *.CSV *.tsv *.TSV *.ods *.ODS *.xlsx *.XLSX *.xls *.XLS)"
+            + ";;" + _("IRaMuTeQ corpus") + " (*.txt *.TXT)")
         if not filepath: return
 
         msg = _("Import from survey: ") + f"{filepath}"
@@ -3022,12 +3014,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
                 self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
-        response = QtWidgets.QFileDialog.getOpenFileNames(
-            None, 
-            _('Open file'),
-            self.default_import_directory
-        )
-        imports = response[0]
+        imports = select_files_to_open(self.app, _('Open file'))
         if not imports:
             return
 
@@ -3043,7 +3030,6 @@ class DialogManageFiles(QtWidgets.QDialog):
         progress.setAutoReset(False)
         progress.setAutoClose(False)
         progress.show()
-        self.default_import_directory = str(Path(imports[0]).parent)
         pdf_msg = ""
         # Highlight coding option, asked ONCE per batch and only when the first PDF
         # with highlight annotations is detected (tri-state: None = not asked yet).
@@ -3603,6 +3589,18 @@ class DialogManageFiles(QtWidgets.QDialog):
         text_ = text_.replace("&amp;", '&')
         return text_
 
+    def _export_target_filenames(self, row):
+        """ File names that export writes for this row, used to ask before replacing existing files. """
+
+        filename = self.source[row]['name']
+        mediapath = self.source[row]['mediapath']
+        text_filename = filename if filename.endswith(".txt") else filename + ".txt"
+        if mediapath is None or (':' in mediapath and self.source[row]['fulltext'] != ""):
+            return [text_filename]
+        if mediapath[0:6] != "/docs/":
+            return [filename]
+        return [mediapath[6:], text_filename]
+
     def export(self):
         """ Export selected files to selected directory.
         If an imported file was from a docx, odt, pdf, html, epub then export the original file
@@ -3618,7 +3616,14 @@ class DialogManageFiles(QtWidgets.QDialog):
         if len(rows) == 0:
             return
 
-        destination = self.app.settings['directory']
+        destination = ""
+        while destination == "":
+            destination = select_folder(self.app, _("Select directory to save file"), self)
+            if destination == "":
+                return
+            targets = [Path(destination) / name for row in rows for name in self._export_target_filenames(row)]
+            if not confirm_replace_existing_files(self.app, targets):
+                destination = ""  # Select another folder
 
         export_msg = _("Export to") + f" {destination}\n"
         files_failed = 0
@@ -3652,7 +3657,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     else:
                         export_msg += f"{filename} " + _("exported.") + "\n"
                 except FileNotFoundError:
-                    Message(self.app, _("Error"), _("File not found: ") + file_path).exec()
+                    Message(self.app, _("Error"), _("File not found: ") + str(file_path)).exec()
                     export_msg += f"{file_path} - " + _("Media file NOT exported.") + "\n"
                     files_failed += 1
                 continue
@@ -3686,7 +3691,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                         export_msg += f"{filename} " + _("exported.") + "\n"
                 except (FileNotFoundError, PermissionError) as err:
                     files_failed += 1
-                    msg = f"{err}\n{file_path} - " + _("File NOT exported.") + "\n"
+                    msg = f"{err}\n{source_path} - " + _("File NOT exported.") + "\n"
                     logger.warning(msg)
                     print(msg)
                     Message(self.app, _("Error"), msg).exec()
@@ -3694,7 +3699,7 @@ class DialogManageFiles(QtWidgets.QDialog):
 
         msg = f"{len(rows) - files_failed} " + _(" files exported. ") + _("Exported to: ") + destination
         if files_failed > 0:
-            msg += _("Files not exported: ") + len(files_failed)
+            msg += "\n" + _("Files not exported: ") + str(files_failed)
         Message(self.app, _("Files exported"), msg).exec()
         export_msg += "\n" + msg
         self.parent_text_edit.append(export_msg)

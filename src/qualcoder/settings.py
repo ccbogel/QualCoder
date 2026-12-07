@@ -43,7 +43,7 @@ from .ai_runtime import ai_runtime_ready, show_ai_runtime_not_ready
 from .coder_names import DialogCoderNames
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_settings import Ui_Dialog_settings
-from .helpers import get_default_user_directory, Message
+from .helpers import get_default_user_directory, Message, select_folder
 from .themes import STYLE_OPTIONS
 
 home = os.path.expanduser('~')
@@ -892,8 +892,7 @@ class DialogSettings(QtWidgets.QDialog):
     def choose_directory(self):
         """ Choose default project output folder. """
 
-        directory = QtWidgets.QFileDialog.getExistingDirectory(self,
-            _('Choose a default output folder'), self.settings['directory'])
+        directory = select_folder(self.app, _('Choose a default output folder'), self, self.settings['directory'])
         if directory == "":
             return
         if directory.endswith(".qualcoder"):

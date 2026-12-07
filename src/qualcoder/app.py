@@ -126,6 +126,7 @@ class App(object):
         self.collapsed_categories = []  # Collapsed categories in report dialogs
         self.coding_tree_collapsed = set()  # Collapsed branches in coding dialogs, cleared on project close
         self.last_export_directory = ""  # Default export location, which may be different from the working directory
+        self.last_import_directory = ""  # Last folder used to import, starting folder of the open file dialogs
         self.delete_backup = True  # Can delete the most current back up if the project has not been altered
         self.delete_backup_path_name = ""
         self.userhome = str(Path('~').expanduser())
@@ -139,6 +140,7 @@ class App(object):
             AI_UNLOADED if self.settings['ai_enable'] == 'True' else AI_DISABLED
         )
         self.last_export_directory = copy(self.settings['directory'])
+        self.last_import_directory = copy(self.settings['directory'])
         self.link_coded = {"fromtype": None, "fromid":None}  # Used to directly link related coded segments
         self.ai = None
         # The project vectorstore is shared by AI and external MCP. Expensive

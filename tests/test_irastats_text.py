@@ -14,8 +14,9 @@ class TestTokenize(unittest.TestCase):
     def test_lowercase_and_punctuation(self):
         self.assertEqual(tokenize("Le Chat, mange!"), ["le", "chat", "mange"])
 
-    def test_apostrophes_and_hyphens_kept(self):
-        self.assertEqual(tokenize("L'homme porte-monnaie."), ["l'homme", "porte-monnaie"])
+    def test_apostrophes_split_and_hyphens_kept(self):
+        self.assertEqual(tokenize("L'homme porte-monnaie."), ["l", "homme", "porte-monnaie"])
+        self.assertEqual(tokenize("L\u2019homme"), ["l", "homme"])
 
     def test_no_lowercase(self):
         self.assertEqual(tokenize("Le Chat", lowercase=False), ["Le", "Chat"])

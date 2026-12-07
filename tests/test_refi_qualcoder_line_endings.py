@@ -48,6 +48,8 @@ except ImportError:
     sys.modules["qualcoder.color_selector"] = _color_selector
     _helpers = ModuleType("qualcoder.helpers")
     _helpers.Message = MagicMock()
+    _helpers.select_file_to_open = MagicMock()
+    _helpers.select_file_to_save = MagicMock()
     sys.modules["qualcoder.helpers"] = _helpers
     from qualcoder.refi import RefiImport
 
