@@ -40,17 +40,22 @@ Code resize handles for text coding
 
 import datetime
 import html
-import pymupdf
-from io import BytesIO
 import logging
 import os
-from pathlib import Path
-from PIL import Image, ImageOps, ImageFilter
 import platform
-import qtawesome as qta
 import re
+from io import BytesIO
+from pathlib import Path
 
-from PyQt6 import QtCore, QtGui, QtWidgets, sip  # sip: detect deleted C++ objects in deferred callbacks
+import pymupdf
+import qtawesome as qta
+from PIL import Image, ImageFilter, ImageOps
+from PyQt6 import (  # sip: detect deleted C++ objects in deferred callbacks
+    QtCore,
+    QtGui,
+    QtWidgets,
+    sip,
+)
 
 from .color_selector import TextColor
 from .GUI.ui_dialog_code_context_image import Ui_Dialog_code_context_image
@@ -58,7 +63,9 @@ from .GUI.ui_dialog_start_and_end_marks import Ui_Dialog_StartAndEndMarks
 
 # If VLC not installed, it will not crash
 vlc = None
-from .media_player_qt import MediaInstance as QtMediaInstance, make_vlc_instance
+from .media_player_qt import MediaInstance as QtMediaInstance
+from .media_player_qt import make_vlc_instance
+
 try:
     import vlc
 except Exception as e:
@@ -66,7 +73,6 @@ except Exception as e:
 
 
 logger = logging.getLogger(__name__)
-
 
 def get_default_user_directory():
     """Return a usable default directory for project dialogs and exports."""

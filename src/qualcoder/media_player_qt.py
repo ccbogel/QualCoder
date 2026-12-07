@@ -20,11 +20,16 @@ https://qualcoder-org.github.io
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
+import logging
+import os
+import sys
+import threading
 
 from PyQt6 import QtCore, QtWidgets
-from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
+from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PyQt6.QtMultimediaWidgets import QVideoWidget
-import logging
+
+from .importable_wayland_compositors import TILING_WAYLAND_DESKTOPS
 
 logger = logging.getLogger(__name__)
 
@@ -237,10 +242,33 @@ class MediaPlayer:
         self._want_playing = False
         self.player.pause()
 
+    def stop_vlc_nonblocking(self, timeout=1.5):
+        """Return True if stop() finished; False if libvlc is wedged (abandon the player)."""
+        done = threading.Event()
+        def _run():
+            try:
+                self.player.stop()
+            except Exception:
+                logger.debug(
+                    "VLC close timed out after 1.5s; assuming compositor already destroyed window (env: linux/%s/%s)",
+                    os.environ.get("XDG_SESSION_DESKTOP","None"),
+                    os.environ.get("XDG_SESSION_TYPE","None")
+                )
+            finally:
+                done.set()
+        threading.Thread(target=_run, daemon=True, name="vlc-stop").start()
+        return done.wait(timeout)
+
     def stop(self):
         self._want_playing = False
         self._target_ms = None
-        self.player.stop()
+        
+        if sys.platform == 'linux' and \
+        os.environ.get("XDG_SESSION_DESKTOP","None") in TILING_WAYLAND_DESKTOPS and\
+        os.environ.get("XDG_SESSION_TYPE","None") == 'wayland':
+            self.stop_vlc_nonblocking()
+        else:
+            self.player.stop()
 
     def release(self):
         """ Free the file handle (stop() alone keeps it open on Windows) and
@@ -363,13 +391,22 @@ class MediaPlayer:
             logger.warning(f"Qt snapshot failed: {err}")
             return -1
 
-
 def make_vlc_instance(vlc_module):
     """ VLC instance for embedded playback: quiet console and no title
     overlay. Decoder and video output are left to VLC. """
     if vlc_module is None:
         return None
     flags = ["--quiet", "--no-video-title-show"]
+    # Guarding for tiling Wayland in compositors on linux
+    if sys.platform == "linux" and os.environ['XDG_SESSION_TYPE'] == 'wayland':
+        logger.info("User is a wayland linux")
+        # Check for pure wayland compositors
+        # Adding names as the issue is identified by users
+        compositor=os.environ.get('XDG_SESSION_DESKTOP', "None")
+        logger.info(f"Wayland Compositor: {compositor}")
+        if compositor in TILING_WAYLAND_DESKTOPS and os.environ.get('DISPLAY', "None") != "None":
+            logger.warning("User is using a Tiling Pure Wayland Compositor")
+            flags.append('--vout=x11')
     try:
         inst = vlc_module.Instance(flags)
         if inst is not None:
