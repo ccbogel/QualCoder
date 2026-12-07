@@ -260,8 +260,8 @@ class MediaPlayer:
         self._target_ms = None
         
         if sys.platform == 'linux' and \
-        os.environ.get("XDG_SESSION_DESKTOP","None") != "None" and\
-        os.environ.get("XDG_SESSION_DESKTOP","None") == "Wayland":
+        os.environ.get("XDG_SESSION_DESKTOP","None") in ['niri'] and\
+        os.environ.get("XDG_SESSION_TYPE","None") == 'wayland':
             self.stop_vlc_nonblocking()
         else:
             self.player.stop()
