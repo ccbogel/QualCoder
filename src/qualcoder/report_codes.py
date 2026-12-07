@@ -51,7 +51,7 @@ from .GUI.ui_link_coded import Ui_Dialog_link_coded
 from .GUI.ui_dialog_report_codings import Ui_Dialog_reportCodings
 from .helpers import Message, msecs_to_hours_mins_secs, DialogCodeInImage, DialogCodeInAV, DialogCodeInText, \
     ExportDirectoryPathDialog, init_persistent_tree_header, restore_persistent_tree_widths, \
-    doc_end_position, doc_position_from_index
+    doc_end_position, doc_position_from_index, select_file_to_save
 from .irastats.corpus import iramuteq_token as _iramuteq_token  # shared with the IRaMuTeQ export of irastats
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
@@ -864,14 +864,9 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         if len(self.ui.textEdit.document().toPlainText()) == 0:
             return
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save Text File"), self.app.settings['directory'],
-                                                             "Text Files(*.txt)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.txt", _("Save Text File"), "Text Files (*.txt)", self)
+        if not filepath:
             return
-        if filepath[-4:] != ".txt":
-            filepath += ".txt"
         ''' https://stackoverflow.com/questions/39422573/python-writing-weird-unicode-to-csv
         Using a byte order mark so that other software recognises UTF-8
         '''
@@ -889,13 +884,9 @@ class DialogReportCodes(QtWidgets.QDialog):
         if not self.results:
             return
         # Demander à l'utilisateur où sauvegarder le fichier
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(
-            self,
-            _("Save IRaMuTeQ File"),
-            self.app.settings['directory'],
-            "Text Files (*.txt)"
-        )
-        if not filepath or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes_IRaMuTeQ.txt", _("Save IRaMuTeQ File"),
+                                       "Text Files (*.txt)", self)
+        if not filepath:
             return
 
         with open(filepath, 'w', encoding='utf-8') as f:
@@ -952,17 +943,9 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         if len(self.ui.textEdit.document().toPlainText()) == 0:
             return
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save Open Document Text File"),
-                                                             self.app.settings['directory'],
-                                                             "ODT Files(*.odt)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
-            return
-        if filepath[-4:] != ".odt":
-            filepath += ".odt"
-
-        if filepath is None:
+        filepath = select_file_to_save(self.app, "Report_codes.odt", _("Save Open Document Text File"),
+                                       "ODT Files (*.odt)", self)
+        if not filepath:
             return
         tw = QtGui.QTextDocumentWriter()
         tw.setFileName(filepath)
@@ -1066,14 +1049,9 @@ class DialogReportCodes(QtWidgets.QDialog):
                     csv_data_row.append(value)
             csv_data.append(csv_data_row)
 
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save CSV File"), self.app.settings['directory'],
-                                                             "CSV Files(*.csv)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.csv", _("Save CSV File"), "CSV Files (*.csv)", self)
+        if not filepath:
             return
-        if filepath[-4:] != ".csv":
-            filepath += ".csv"
         with open(filepath, 'w', encoding='utf-8-sig', newline='') as csvfile:
             filewriter = csv.writer(csvfile, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
             filewriter.writerow(col_headings)
@@ -1191,11 +1169,8 @@ class DialogReportCodes(QtWidgets.QDialog):
                         value = case_var_value[0]
                     ws.cell(column=case_vars_start_column + case_var_pos, row=row + 2, value=_xlsx_safe(value))
 
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save Excel File"), self.app.settings['directory'],
-                                                             "XLSX Files(*.xlsx)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.xlsx", _("Save Excel File"), "XLSX Files (*.xlsx)", self)
+        if not filepath:
             return
         wb.save(filepath)
         msg = _("Each row contains filename, coder, coded, codename and categories.") + "\n"
@@ -1322,14 +1297,9 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         if len(self.ui.textEdit.document().toPlainText()) == 0:
             return
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save HTML File"), self.app.settings['directory'],
-                                                             "HTML Files(*.html)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.html", _("Save HTML File"), "HTML Files (*.html)", self)
+        if not filepath:
             return
-        if filepath[-5:] != ".html":
-            filepath += ".html"
 
         need_media_folders = False
         for item in self.html_links:

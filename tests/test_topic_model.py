@@ -170,5 +170,32 @@ class TestBertopicEndToEnd(unittest.TestCase):
         self.assertEqual(counts.sum(), 10)
 
 
+class TestCachedModelFolder(unittest.TestCase):
+
+    def test_reuses_ai_setup_folder(self):
+        import os
+        import tempfile
+        from unittest.mock import patch
+        import qualcoder.topic_model as tm
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = os.path.join(tmp, ".cache", "torch", "sentence_transformers",
+                                  "intfloat_multilingual-e5-large")
+            os.makedirs(folder)
+            with patch.dict(os.environ, {"HOME": tmp}):
+                # not cached yet: only the folder exists, no model files
+                self.assertIsNone(tm.cached_model_folder(tm.AI_MODEL))
+                open(os.path.join(folder, "modules.json"), "w").close()
+                open(os.path.join(folder, "config.json"), "w").close()
+                self.assertEqual(tm.cached_model_folder(tm.AI_MODEL), folder)
+                # unknown model: never cached
+                self.assertIsNone(tm.cached_model_folder("some/other-model"))
+
+    def test_bertopic_cancel_check(self):
+        from qualcoder.irastats import AnalysisCancelled
+        segments = [{"text": "chat chien", "variables": {}} for _ in range(4)]
+        with self.assertRaises(AnalysisCancelled):
+            bertopic_analysis(segments, cancel_check=lambda: True)
+
+
 if __name__ == "__main__":
     unittest.main()

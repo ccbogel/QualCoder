@@ -32,7 +32,7 @@ import sqlite3
 from .code_text import DialogCodeText  # for isinstance()
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_special_functions import Ui_Dialog_special_functions
-from .helpers import Message
+from .helpers import Message, select_file_to_open, select_file_to_save, select_folder
 from .merge_projects import MergeProjects
 from .select_items import DialogSelectItems
 from .text_file_replacement import ReplaceTextFile
@@ -109,12 +109,7 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
 
         self.merge_project_path = ""
         self.ui.pushButton_merge.setEnabled(False)
-        default_directory = self.app.settings['directory']
-        if default_directory == "":
-            default_directory = Path('~').expanduser()
-        selected_path = QtWidgets.QFileDialog.getExistingDirectory(
-            self, _('Open project directory'), default_directory
-        )
+        selected_path = select_folder(self.app, _('Open project directory'), self, self.app.settings['directory'])
         if not selected_path:
             return
         project_directory = Path(selected_path)
@@ -186,13 +181,11 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
         """ Select replacement updated text file. """
 
         file_types = "Text Files (*.docx *.epub *.html *.htm *.md *.odt *.pdf *.txt)"
-        filepath, ok = QtWidgets.QFileDialog.getOpenFileNames(None, _('Replacement file'),
-                                                              self.app.settings['directory'], file_types)
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if not ok or filepath == []:
+        filepath = select_file_to_open(self.app, _('Replacement file'), file_types)
+        if not filepath:
             self.ui.pushButton_select_replacement_text_file.setToolTip(_("Select replacement text file"))
             return
-        self.file_replacement = filepath[0]
+        self.file_replacement = filepath
         self.ui.pushButton_select_replacement_text_file.setToolTip(_("Replacement file: ") + self.file_replacement)
         if self.file_to_replace and self.file_replacement:
             self.ui.pushButton_text_update.setEnabled(True)
@@ -355,9 +348,9 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
         if fixes_text == "":
             Message(self.app, _('No changes'), _("No inconsistencies found"), "information").exec()
             return
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Save changes for review"), self.app.settings['directory'],"Text Files (*.txt)")
-        if not filepath or not ok:
+        filepath = select_file_to_save(self.app, "Changes_for_review.txt", _("Save changes for review"),
+                                       "Text Files (*.txt)", self)
+        if not filepath:
             return
         with open(filepath, 'w', encoding='utf-8') as f:
             f.write(fixes_text)

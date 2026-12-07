@@ -46,6 +46,7 @@ import numpy as np
 from scipy import sparse
 
 from .ca import correspondence_analysis
+from .errors import AnalysisCancelled
 from .lexicon import LexicalTable, build_lexical_table
 from .specificites import chi2_statistic
 from .text import TOKEN_RE
@@ -124,24 +125,21 @@ def chi2_contingency(counts: np.ndarray) -> float:
     return float(((counts[mask] - expected[mask]) ** 2 / expected[mask]).sum())
 
 
-def _chi2_two_classes(matrix: sparse.csr_matrix, labels: np.ndarray) -> float:
-    """Chi-square between two classes of UCI for a forms x UCI matrix. """
-
-    counts = np.zeros((2, matrix.shape[0]))
-    for cls in (0, 1):
-        cols = np.where(labels == cls)[0]
-        if len(cols):
-            counts[cls] = np.asarray(matrix[:, cols].sum(axis=1)).ravel()
-    return chi2_contingency(counts)
-
-
-def best_binary_split(matrix: sparse.csr_matrix, max_iter: int = 100):
+def best_binary_split(matrix: sparse.csr_matrix, max_iter: int = 100, cancel_check=None):
     """Binary partition of the columns (UCI) of `matrix` maximizing the
     chi-square between the two classes.
 
     Deterministic initialisation from the first axis of a correspondence
     analysis of the matrix, then iterative single-UCI reassignment while the
-    chi-square increases (Reinert's iterative reaffectation).
+    chi-square increases (Reinert's iterative reaffectation). The two class
+    count vectors are updated incrementally, so each reassignment costs
+    O(n_forms) instead of re-summing half of the matrix.
+
+    Args:
+        matrix: forms x UCI sparse matrix
+        max_iter: maximum reassignment passes
+        cancel_check: optional callable returning True when the computation
+            must be aborted (raises AnalysisCancelled)
     Returns:
         (labels, chi2) with labels a 0/1 array over the columns, or
         (None, 0.0) if fewer than 2 columns.
@@ -166,17 +164,33 @@ def best_binary_split(matrix: sparse.csr_matrix, max_iter: int = 100):
     if labels.sum() == 0 or labels.sum() == n:
         labels = np.zeros(n, dtype=int)
         labels[: n // 2] = 1
-    current = _chi2_two_classes(matrix, labels)
+    counts = np.zeros((2, matrix.shape[0]), dtype=float)
+    for cls in (0, 1):
+        cols = np.where(labels == cls)[0]
+        if len(cols):
+            counts[cls] = np.asarray(matrix[:, cols].sum(axis=1)).ravel()
+    sizes = [int((labels == 0).sum()), int((labels == 1).sum())]
+    current = chi2_contingency(counts)
     for _ in range(max_iter):
         improved = False
         for k in range(n):
-            candidate = labels.copy()
-            candidate[k] = 1 - candidate[k]
-            if candidate.sum() == 0 or candidate.sum() == n:
+            if cancel_check is not None and cancel_check():
+                raise AnalysisCancelled()
+            old_label = labels[k]
+            new_label = 1 - old_label
+            # reject flips that would empty one of the two classes
+            if sizes[old_label] - 1 == 0 or sizes[new_label] + 1 == n:
                 continue
-            value = _chi2_two_classes(matrix, candidate)
+            col_k = np.asarray(matrix[:, k].todense()).ravel()
+            candidate = counts.copy()
+            candidate[old_label] -= col_k
+            candidate[new_label] += col_k
+            value = chi2_contingency(candidate)
             if value > current + 1e-12:
-                labels = candidate
+                counts = candidate
+                sizes[old_label] -= 1
+                sizes[new_label] += 1
+                labels[k] = new_label
                 current = value
                 improved = True
         if not improved:
@@ -185,8 +199,13 @@ def best_binary_split(matrix: sparse.csr_matrix, max_iter: int = 100):
 
 
 def reinert_classification(table: LexicalTable, uci_texts: list = None, max_classes: int = 10,
-                           min_class_size: int = 3, max_iter: int = 100) -> dict:
+                           min_class_size: int = 3, max_iter: int = 100, cancel_check=None) -> dict:
     """Reinert CHD on a forms x UCI lexical table.
+
+    Best-first dichotomic classification (as in Reinert 1983 / IRaMuTeQ): at
+    each step the current class whose binary split has the highest chi-square
+    is split, so the classes stay balanced instead of only one branch of the
+    tree being subdivided.
 
     Args:
         table: LexicalTable whose columns are UCI (built with
@@ -194,8 +213,10 @@ def reinert_classification(table: LexicalTable, uci_texts: list = None, max_clas
         uci_texts: text of each UCI (defaults to table.segment_texts)
         max_classes: maximum number of classes (IRaMuTeQ default ~10)
         min_class_size: a class is split only if it has at least
-            2 * min_class_size UCI
+            2 * min_class_size UCI, and both resulting classes reach
+            min_class_size UCI
         max_iter: maximum reassignment iterations per split
+        cancel_check: optional callable returning True to abort (AnalysisCancelled)
     Returns:
         dict with n_classes, uci_texts, class_of_uci, chi2, df, chi2_ratio,
         classes (list of dicts: id, uci_indices, size, chi2, profile, representative_ucis),
@@ -210,25 +231,43 @@ def reinert_classification(table: LexicalTable, uci_texts: list = None, max_clas
     if n == 0 or matrix.shape[0] == 0:
         raise ValueError("Empty forms x UCI matrix")
 
-    leaf_count = [0]
+    def try_split(node):
+        """(left, right, chi2) of the best binary split of the node, or None
+        when the node is too small, not separable, or the split would create
+        a class below min_class_size. """
 
-    def recurse(indices):
-        node = {"indices": list(indices), "children": None, "chi2": 0.0}
-        if len(indices) >= 2 * min_class_size and leaf_count[0] + 1 < max_classes:
-            sub = matrix[:, indices]
-            labels, chi2 = best_binary_split(sub, max_iter=max_iter)
-            if labels is not None and chi2 > 0:
-                left = [indices[k] for k in range(len(indices)) if labels[k] == 0]
-                right = [indices[k] for k in range(len(indices)) if labels[k] == 1]
-                # accept the split only if both classes reach min_class_size and
-                # the split is a real separation (positive chi-square)
-                if min(len(left), len(right)) >= min_class_size:
-                    node["chi2"] = chi2
-                    leaf_count[0] += 1
-                    node["children"] = [recurse(left), recurse(right)]
-        return node
+        indices = node["indices"]
+        if len(indices) < 2 * min_class_size:
+            return None
+        labels, chi2 = best_binary_split(matrix[:, indices], max_iter=max_iter,
+                                         cancel_check=cancel_check)
+        if labels is None or chi2 <= 0:
+            return None
+        left = [indices[k] for k in range(len(indices)) if labels[k] == 0]
+        right = [indices[k] for k in range(len(indices)) if labels[k] == 1]
+        if min(len(left), len(right)) < min_class_size:
+            return None
+        return left, right, chi2
 
-    tree = recurse(list(range(n)))
+    root = {"indices": list(range(n)), "children": None, "chi2": 0.0}
+    leaves = [root]
+    while len(leaves) < max_classes:
+        if cancel_check is not None and cancel_check():
+            raise AnalysisCancelled()
+        best = None
+        for leaf in leaves:
+            candidate = try_split(leaf)
+            if candidate is not None and (best is None or candidate[2] > best[1][2]):
+                best = (leaf, candidate)
+        if best is None:
+            break
+        leaf, (left, right, chi2) = best
+        leaf["chi2"] = chi2
+        leaf["children"] = [{"indices": left, "children": None, "chi2": 0.0},
+                            {"indices": right, "children": None, "chi2": 0.0}]
+        leaves.remove(leaf)
+        leaves.extend(leaf["children"])
+    tree = root
 
     # collect leaves (classes) in traversal order, keeping the parent split chi2
     leaves = []
@@ -264,14 +303,12 @@ def reinert_classification(table: LexicalTable, uci_texts: list = None, max_clas
 
     # class profiles and representative UCI, via signed chi-square specificities
     # of each form for each class (form x class contingency on presence)
-    variables = [{"class": str(class_of_uci[j])} for j in range(n)]
-    profile_table = LexicalTable(forms=forms, matrix=matrix, segment_texts=uci_texts,
-                                 segment_variables=variables, active_indices=list(range(len(forms))),
-                                 supplementary_indices=[])
     for cls in classes:
         cls_id = str(cls["id"])
         profile = []
         for row, form in enumerate(forms):
+            if cancel_check is not None and cancel_check():
+                raise AnalysisCancelled()
             counts_row = np.asarray(matrix[row].todense()).ravel()
             total_form = int(counts_row.sum())
             mask = np.array([class_of_uci[j] == cls["id"] for j in range(n)])
@@ -406,7 +443,7 @@ def draw_dendrogram(result: dict, figsize=(10, 7), top_forms: int = 5):
 def reinert_from_segments(segments: list, size: int = 40, min_freq: int = 3, max_classes: int = 10,
                           min_class_size: int = 3, max_iter: int = 100, language: str = "fr",
                           stem: bool = False, stopwords: set = None,
-                          custom_stopwords_path: str = None) -> dict:
+                          custom_stopwords_path: str = None, cancel_check=None) -> dict:
     """Full Reinert pipeline from corpus segments: UCI segmentation, forms x UCI
     matrix of the active forms (frequency >= min_freq), then the CHD.
 
@@ -421,4 +458,4 @@ def reinert_from_segments(segments: list, size: int = 40, min_freq: int = 3, max
                                 stopwords=stopwords, custom_stopwords_path=custom_stopwords_path)
     return reinert_classification(table, uci_texts=[s["text"] for s in uci_segments],
                                   max_classes=max_classes, min_class_size=min_class_size,
-                                  max_iter=max_iter)
+                                  max_iter=max_iter, cancel_check=cancel_check)
