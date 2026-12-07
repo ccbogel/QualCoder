@@ -377,6 +377,7 @@ def make_vlc_instance(vlc_module):
         logger.info("User is a wayland linux")
         # Check for pure wayland compositors
         # Adding names as the issue is identified by users
+        # As of now only niri presented such issue
         compositor=os.environ['XDG_CURRENT_DESKTOP']
         logger.info(f"Wayland Compositor: {compositor}")
         if compositor in ['niri']:
