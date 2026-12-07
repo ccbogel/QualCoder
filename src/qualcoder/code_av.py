@@ -20,7 +20,9 @@ https://qualcoder.wordpress.com/
 https://qualcoder-org.github.io
 https://qualcoder.org/
 """
-
+from typing import Any
+from encodings.punycode import T
+from biorun.convert import true
 import datetime
 import logging
 import os
@@ -28,6 +30,7 @@ import platform
 import re
 import sqlite3
 import subprocess
+import sys
 import threading
 import time
 from copy import copy, deepcopy
@@ -91,7 +94,7 @@ class DialogCodeAV(QtWidgets.QDialog):
     """ View and code audio and video segments.
     Create codes and categories.  """
 
-    def __init__(self, app, parent_text_edit, tab_reports):
+    def __init__(self, app:QualCoderApp, parent_text_edit, tab_reports):
         """ Show list of audio and video files.
         Can code a transcribed text file for the audio / video. """
 
@@ -101,7 +104,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.tab_reports = tab_reports
         self.files = []
         self.attributes = []  # Show selected files in list widget
-        self.file_ = None  # Current file
+        self.file_:dict[str,Any]|None = None  # Current file
         self.show_codes_like_filter = ""  # gets filled when text strings are used to show specific code names
         self.show_codes_colour_filter = ""  # gets filled when a code colur is selected
         self.show_codes_branch_filter = ""  # gets filled when a category or code branch is selected
@@ -121,8 +124,10 @@ class DialogCodeAV(QtWidgets.QDialog):
 
         # Segment variables
         self.segments = []
-        self.segment = {'start': None, 'end': None, 'start_msecs': None, 'end_msecs': None, 'memo': "", 'important': 0,
-                        'seltext': ""}
+        self.segment = {
+            'start': None, 'end': None, 'start_msecs': None, 
+            'end_msecs': None, 'memo': "", 'important': 0,'seltext': ""
+        }
         self.play_segment_end = None  # End msecs of a segment that is played
         self.media_duration_text = ""
         self.segment_for_text = None  # When linking segment to text
@@ -264,16 +269,20 @@ class DialogCodeAV(QtWidgets.QDialog):
             Qt.TextInteractionFlag.TextSelectableByKeyboard)
         self.eventFilterTT = ToolTipEventFilter()
         self.ui.plainTextEdit.installEventFilter(self.eventFilterTT)
-        self.ui.plainTextEdit.viewport().installEventFilter(self)  # click on a timestamp -> seek
+        ui_plainTextEdit_viewport=self.ui.plainTextEdit.viewport()
+        if ui_plainTextEdit_viewport is not None:
+            ui_plainTextEdit_viewport.installEventFilter(self)  # click on a timestamp -> seek
         self.ui.plainTextEdit.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         # Line numbers in the transcript, as in the transcription area.
         # NumberBar in the .ui lineNumbers container, as code_text does
-        self.number_bar = NumberBar(self.ui.plainTextEdit)
+        self.number_bar = NumberBar(self.ui.plainTextEdit)  # ty: ignore[invalid-argument-type]
         _ln_layout = QtWidgets.QVBoxLayout(self.ui.lineNumbers)
         _ln_layout.setContentsMargins(0, 0, 0, 0)
         _ln_layout.addWidget(self.number_bar)
         self.ui.plainTextEdit.customContextMenuRequested.connect(self.textedit_menu)
-        self.ui.plainTextEdit.verticalScrollBar().valueChanged.connect(self.hide_resize_handles)
+        _vert_scrollbar=self.ui.plainTextEdit.verticalScrollBar()
+        if _vert_scrollbar is not None:
+            _vert_scrollbar.valueChanged.connect(self.hide_resize_handles)
         self.ui.plainTextEdit.cursorPositionChanged.connect(self.hide_handles_if_cursor_outside)
 
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
@@ -315,7 +324,9 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.treeWidget.setDragEnabled(True)
         self.ui.treeWidget.setAcceptDrops(True)
         self.ui.treeWidget.setDragDropMode(QtWidgets.QAbstractItemView.DragDropMode.InternalMove)
-        self.ui.treeWidget.viewport().installEventFilter(self)
+        _treeWidget_viewport=self.ui.treeWidget.viewport()
+        if _treeWidget_viewport is not None:
+            _treeWidget_viewport.installEventFilter(self)
         self.ui.treeWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         # Shared code tree controller (code_tree.py): loading, context menu, drag and drop,
         # F2-F6 shortcuts and category branch deletion.
@@ -349,26 +360,84 @@ class DialogCodeAV(QtWidgets.QDialog):
         if self.app.settings.get('av_player', 'vlc') != 'qt' and vlc is not None:
             # VLC backend: realize the native window pre-show so the layout pass positions it
             self.ui.frame_video.setAttribute(QtCore.Qt.WidgetAttribute.WA_NativeWindow, True)
+        
         # Player backend combo (VLC / Qt), takes effect on the next media load
-        self.ui.comboBox_player.addItems(["VLC", "Qt"])
+
+        if self.ui.comboBox_player.isHidden():
+            self.ui.comboBox_player.show()
+
+        if self.ui.pushButton_play.isHidden():
+            self.ui.pushButton_play.show()
+
+        if self.ui.comboBox_player is not None:
+            self.ui.comboBox_player.addItems(["VLC", "Qt"])
+        
         if vlc is None:
             # python-vlc not installed: the VLC entry cannot be selected at all
-            self.ui.comboBox_player.model().item(0).setEnabled(False)
+            if self.ui.comboBox_player.model() is not None:
+                self.ui.comboBox_player.model().item(0).setEnabled(False)  # ty: ignore[missing-attribute]
             self.ui.comboBox_player.setItemData(
                 0, _("python-vlc is not installed"), QtCore.Qt.ItemDataRole.ToolTipRole)
             self.ui.comboBox_player.setCurrentIndex(1)
         else:
             self.ui.comboBox_player.setCurrentIndex(
                 1 if self.app.settings.get('av_player', 'vlc') == 'qt' else 0)
+        
+        # Linux pure wayland logic
+        VLC_EXIST=True
+        if sys.platform == 'linux': 
+            if os.environ['XDG_SESSION_TYPE'] == 'wayland':
+                logger.warning("User is using a linux Wayland Session")
+                # Check for the existence of VLC (the programm)
+                vlc_cmd_args=['command','vlc','-h']
+                result=subprocess.run(vlc_cmd_args, check=False, stderr=True)
+                
+                # if it does not exist
+                if result.returncode != 0:
+                    VLC_EXIST=False
+                    
+                if os.environ['XDG_SESSION_DESKTOP'] in ['niri']: # just one to test
+                    if VLC_EXIST is False:
+                        _ui_comboBox_player_model=self.ui.comboBox_player.model()
+                        if self.ui.comboBox_player.model() is not None:
+                            _ui_comboBox_player_model.item(0).setEnabled(False)  # ty: ignore[missing-attribute]
+                        self.ui.comboBox_player.setItemData(
+                            0, _("Warning: You are using a Pure Wayland Compositor on linux\n\
+                            And VLC is not installed, the Video Coding resources are not available"), QtCore.Qt.ItemDataRole.ToolTipRole)
+                        self.ui.comboBox_player.setCurrentIndex(1)
+                        self.ui.comboBox_player.removeItem(0) # Removes vlc if it is not on the list
+                        if self.file_ is None:
+                            pass
+                        else: # May appear dead, but this will run whenever a file is selected
+                            file_path=Path(self.file_['mediapath']) 
+                            # I was not hable to determine what Type is the file_ object
+                            if file_path.suffix in ['.mp4','.avi','.webm', '.mov']: # just a sample of files
+                                self.ui.comboBox_player.removeItem(1) # Remove items
+                                self.ui.comboBox_player.hide() # hide buttons
+                                self.ui.pushButton_play.hide()
+                    else:
+                        _ui_comboBox_player_model=self.ui.comboBox_player.model()
+                        if _ui_comboBox_player_model is not None:
+                            _ui_comboBox_player_model.item(0).setEnabled(False)  # ty: ignore[missing-attribute]
+                        self.ui.comboBox_player.setItemData(
+                            0, _("Warning: You are using a Pure Wayland Compositor on linux"), QtCore.Qt.ItemDataRole.ToolTipRole)
+                        self.ui.comboBox_player.setCurrentIndex(
+                        1 if self.app.settings.get('av_player', 'vlc') == 'qt' else 0)
+                        self.ui.comboBox_player.removeItem(0 if self.app.settings.get('av_player', 'vlc') == 'qt' else 1)
+
+
         self.ui.comboBox_player.currentIndexChanged.connect(self.change_player_backend)
+        
         # Designer-only minimums from the .ui, released for a shrinkable window
         for widget_ in (self.ui.topPanel, self.ui.frame_video, self.ui.widget_media,
                         self.ui.plainTextEdit):
             widget_.setMinimumSize(0, 0)
+        
         # Botón para desacoplar el video a una ventana flotante
         self.ui.pushButton_detach.setIcon(qta.icon('mdi6.open-in-new'))
         self.ui.pushButton_detach.setToolTip(_("Detach video to a window"))
         self.ui.pushButton_detach.clicked.connect(self.toggle_detach_video)
+        
         # Splitter entre el video y los controles (redimensionable)
         try:
             v0 = int(self.app.settings['dialogcodeav_splitter_v0'])
@@ -1165,7 +1234,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         coding is not working on a per-file basis.
         """
 
-        if self.file_ is None:
+        if self.file_ or self.app.conn is None:
             return
         cur = self.app.conn.cursor()
         code_counts = []
@@ -1173,6 +1242,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         visible = self._visible_coders()
         owner_marks = ",".join("?" * len(visible))
         for c in self.codes:
+            if self.file_ is None:
+                continue
             parameters = [c['cid']] + visible + [self.file_['id']]
             sql = "select code_name.catid, count(code_av.cid) from code_av join code_name " \
                 "on code_name.cid=code_av.cid where code_av.cid=? and code_av.owner in (" + owner_marks + ") " \
@@ -1262,6 +1333,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         iterator = QtWidgets.QTreeWidgetItemIterator(self.ui.treeWidget)
         while iterator.value():
             item = iterator.value()
+            if item is None:
+                continue
             if item.text(1).startswith("catid"):
                 catid = int(item.text(1)[6:])
                 for category in categories:
@@ -1342,6 +1415,8 @@ class DialogCodeAV(QtWidgets.QDialog):
                     return
         if action == action_latest:
             sql = "select id from code_av where owner=? order by date desc limit 1"
+            if self.app.conn is None:
+                return ""
             cur = self.app.conn.cursor()
             cur.execute(sql, [self.app.settings['codername'], ])
             result = cur.fetchone()
@@ -2876,6 +2951,8 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         time_ = self.ui.label_time.text()
         time_ = time_.split(" / ")[0]
+        if self.mediaplayer is None:
+            return ""
         time_msecs = self.mediaplayer.get_time()
         if self.segment['start'] is None:
             self.segment['start'] = time_
