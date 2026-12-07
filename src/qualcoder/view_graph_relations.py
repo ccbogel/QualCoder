@@ -1116,7 +1116,7 @@ class DialogNodeRelations(QtWidgets.QDialog):
         """
         Export the User framework to a JSON file.
         """
-        filepath = select_file_to_save(self.app, "qualcoder_user_relations.json", _("Export user relations"),
+        filepath = select_file_to_save(self.app, "QualCoder_user_relations.json", _("Export user relations"),
                                        "JSON Files (*.json)", self)
         if not filepath:
             return

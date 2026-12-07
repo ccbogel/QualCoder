@@ -202,7 +202,8 @@ class RefiImport:
                 cur = self.app.conn.cursor()
                 # Check for duplicate name and add suffix _n
                 candidate, n = name, 1
-                while cur.execute("select 1 from code_name where name=?", [candidate]).fetchone():
+                while cur.execute("select 1 from code_cat where name=? union select 1 from code_name where name=?",
+                                  [candidate, candidate]).fetchone():
                     n += 1
                     candidate = f"{name}_{n}"
                 if candidate != name:

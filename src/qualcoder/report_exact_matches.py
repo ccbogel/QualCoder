@@ -611,7 +611,8 @@ class DialogReportExactTextMatches(QtWidgets.QDialog):
             ws.cell(column=5, row=row + 2, value=data[4])
             ws.cell(column=6, row=row + 2, value=data[5])
             ws.cell(column=7, row=row + 2, value=data[7])
-        filepath = select_file_to_save(self.app, "Exact_matches.xlsx", _("Save Excel File"), "XLSX Files (*.xlsx)", self)
+        filepath = select_file_to_save(self.app, "Exact_matches.xlsx", _("Save Excel File"),
+                                       "XLSX Files (*.xlsx)", self)
         if not filepath:
             return
         wb.save(filepath)

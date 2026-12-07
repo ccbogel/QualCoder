@@ -1662,7 +1662,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
         directory = select_folder(self.app, _("Select directory to save file"))
-        if directory == "":
+        if directory == "" or self._folder_is_inside_project(directory):
             return
         destination = directory
         file_directory = ""
@@ -3588,13 +3588,21 @@ class DialogManageFiles(QtWidgets.QDialog):
         text_ = text_.replace("&amp;", '&')
         return text_
 
+    def _folder_is_inside_project(self, folder):
+        """ Exports must go outside the project folder, never over the project's own files. """
+
+        if not Path(folder).resolve().is_relative_to(Path(self.app.project_path).resolve()):
+            return False
+        Message(self.app, _("Export"), _("Select a folder outside the project folder."), "warning").exec()
+        return True
+
     def _export_target_filenames(self, row):
         """ File names that export writes for this row, used to ask before replacing existing files. """
 
         filename = self.source[row]['name']
         mediapath = self.source[row]['mediapath']
         text_filename = filename if filename.endswith(".txt") else filename + ".txt"
-        if mediapath is None or (':' in mediapath and self.source[row]['fulltext'] != ""):
+        if mediapath is None or (':' in mediapath and self.source[row]['fulltext']):
             return [text_filename]
         if mediapath[0:6] != "/docs/":
             return [filename]
@@ -3621,7 +3629,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if destination == "":
                 return
             targets = [Path(destination) / name for row in rows for name in self._export_target_filenames(row)]
-            if not confirm_replace_existing_files(self.app, targets):
+            if self._folder_is_inside_project(destination) or not confirm_replace_existing_files(self.app, targets):
                 destination = ""  # Select another folder
 
         export_msg = _("Export to") + f" {destination}\n"
@@ -3636,7 +3644,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 Message(self.app, _("Warning"), msg, "warning").exec()
                 return
             # Export text representation of linked files (e.g. odt, docx, txt, md, pdf)
-            if mediapath is not None and ':' in mediapath and self.source[row]['fulltext'] != "":
+            if mediapath is not None and ':' in mediapath and self.source[row]['fulltext']:
                 export_msg += f"{filename} - " + _("Linked file. Exported text representation.") + "\n"
                 filedata = self.source[row]['fulltext']
                 if not filename.endswith(".txt"):
@@ -3649,6 +3657,8 @@ class DialogManageFiles(QtWidgets.QDialog):
             if mediapath is not None and mediapath[0:6] != "/docs/":
                 # Note: [1:] must remove leading slash
                 file_path = Path(self.app.project_path) / mediapath[1:]
+                if ':' in mediapath:  # Linked file without text, e.g. image, audio, video
+                    file_path = Path(mediapath.split(':', 1)[1])
                 try:
                     copyfile(file_path, Path(destination)/ filename)
                     if filename != mediapath[6:]:

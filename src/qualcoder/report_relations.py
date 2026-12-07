@@ -950,7 +950,8 @@ class DialogReportRelations(QtWidgets.QDialog):
             ws.cell(column=4, row=row + 2, value=data['pos1'])
             ws.cell(column=5, row=row + 2, value=_xlsx_safe(data['text']))
             ws.cell(column=6, row=row + 2, value=_xlsx_safe(data['owner']))
-        filepath = select_file_to_save(self.app, "Exact_matches.xlsx", _("Save Excel File"), "XLSX Files (*.xlsx)", self)
+        filepath = select_file_to_save(self.app, "Exact_matches.xlsx", _("Save Excel File"),
+                                       "XLSX Files (*.xlsx)", self)
         if not filepath:
             return
         wb.save(filepath)

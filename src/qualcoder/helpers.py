@@ -596,14 +596,44 @@ def _filepath_with_extension(filepath, file_filter, selected_filter, default_ext
     """ Add the extension when the file name does not end with one of the filter extensions. """
 
     extensions = re.findall(r'\*(\.\w+)', file_filter)
-    if default_extension:
-        extensions.append(default_extension)
     if not extensions or filepath.lower().endswith(tuple(ext.lower() for ext in extensions)):
         return filepath
     selected_extensions = re.findall(r'\*(\.\w+)', selected_filter or "")
     if selected_extensions:
         return filepath + selected_extensions[0]
-    return filepath + (default_extension or extensions[0])
+    if default_extension.lower() in [ext.lower() for ext in extensions]:
+        return filepath + default_extension
+    return filepath + extensions[0]
+
+
+def _unused_filename(directory, filename, file_filter):
+    """ Add _1, _2 ... before the extension when the directory already has a file with this name. """
+
+    stem, extension = filename, ""
+    filter_extensions = re.findall(r'\*(\.\w+)', file_filter)
+    for filter_extension in filter_extensions:
+        if filename.lower().endswith(filter_extension.lower()):
+            stem, extension = filename[:-len(filter_extension)], filename[-len(filter_extension):]
+            break
+    # A name without extension gets one of the filter extensions when it is saved
+    saved_extensions = [extension] if extension else [""] + filter_extensions
+    unused_stem, counter = stem, 0
+    while any(os.path.exists(os.path.join(directory, unused_stem + ext)) for ext in saved_extensions):
+        counter += 1
+        unused_stem = f"{stem}_{counter}"
+    return unused_stem + extension
+
+
+def _existing_file_can_be_replaced(filepath):
+    """ False when an existing file cannot be written, e.g. it is read only or open in another program. """
+
+    if not os.path.isfile(filepath):
+        return True
+    try:
+        with open(filepath, "ab"):
+            return True
+    except OSError:
+        return False
 
 
 def project_name_for_filenames(app, max_words=4):
@@ -611,7 +641,7 @@ def project_name_for_filenames(app, max_words=4):
 
     project_name = (getattr(app, "project_name", "") or "").strip()
     if project_name.lower().endswith(".qda"):
-        project_name = project_name[:-4]
+        project_name = project_name[:-4].strip()
     words_and_separators = re.split(r'([\s_-]+)', project_name)
     return "".join(words_and_separators[:max_words * 2 - 1])
 
@@ -619,6 +649,7 @@ def project_name_for_filenames(app, max_words=4):
 def select_file_to_save(app, suggested_filename, title="", file_filter="", parent=None, add_project_name=True):
     """ Operating system Save dialog with an editable suggested file name.
     The suggested name starts with the project name. Opens in the last folder used to export.
+    A number is added to the suggested name when that folder already has a file with the name.
     Adds the extension when it is missing.
     The system dialog asks before replacing an existing file. Declining returns to the dialog to edit the name.
     Args:
@@ -633,16 +664,22 @@ def select_file_to_save(app, suggested_filename, title="", file_filter="", paren
 
     suggested_filename = str(suggested_filename)
     project_name = project_name_for_filenames(app)
-    if add_project_name and project_name and not suggested_filename.lower().startswith(project_name.lower()):
+    # No project name twice, e.g. for the project export itself
+    has_project_name = suggested_filename.lower().startswith(project_name.lower()) and \
+        not suggested_filename[len(project_name):len(project_name) + 1].isalnum()
+    if add_project_name and project_name and not has_project_name:
         suggested_filename = f"{project_name}_{suggested_filename}"
-    suggested_filename = re.sub(r'[\\/:*?"<>|]', "_", suggested_filename)
+    suggested_filename = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", suggested_filename).strip()
     default_extension = Path(suggested_filename).suffix
+    if not re.fullmatch(r'\.\w+', default_extension):
+        default_extension = ""  # A dot inside a name without extension, e.g. a chat title
     if not file_filter and default_extension:
         file_filter = f"{default_extension[1:].upper()} (*{default_extension})"
     if not title:
         title = _("Save file")
     directory = _dialog_start_directory(app.last_export_directory)
     while True:
+        suggested_filename = _unused_filename(directory, suggested_filename, file_filter)
         filepath, selected_filter = QtWidgets.QFileDialog.getSaveFileName(
             parent, title, os.path.join(directory, suggested_filename), file_filter)
         if not filepath:
@@ -650,10 +687,14 @@ def select_file_to_save(app, suggested_filename, title="", file_filter="", paren
         directory = os.path.dirname(filepath)
         app.last_export_directory = directory
         completed_filepath = _filepath_with_extension(filepath, file_filter, selected_filter, default_extension)
+        suggested_filename = os.path.basename(completed_filepath)
+        if not _existing_file_can_be_replaced(completed_filepath):
+            msg = _("This file cannot be replaced. It may be open in another program.")
+            Message(app, _("File exists"), f"{msg}\n{completed_filepath}", "warning").exec()
+            continue
         # The system dialog only checked the name as typed, before the extension was added
         if completed_filepath == filepath or confirm_replace_existing_files(app, [completed_filepath]):
             return completed_filepath
-        suggested_filename = os.path.basename(completed_filepath)
 
 
 class ExportDirectoryPathDialog:
