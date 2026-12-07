@@ -62,8 +62,9 @@ from .helpers import (
     ToolTipEventFilter,
     init_persistent_tree_header,
     msecs_to_hours_mins_secs,
-    select_file_to_save, TILING_WAYLAND_DESKTOPS,
+    select_file_to_save,
 )
+from .importable import TILING_WAYLAND_DESKTOPS
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
@@ -376,7 +377,7 @@ class DialogCodeAV(QtWidgets.QDialog):
 
         if sys.platform == 'linux' and \
         os.environ.get("XDG_SESSION_TYPE","None") == "wayland" and \
-        os.environ.get("XDG_SESSION_DESKTOP","None") in ["niri"]:
+        os.environ.get("XDG_SESSION_DESKTOP","None") in TILING_WAYLAND_DESKTOPS:
             self.ui.comboBox_player.removeItem(0 if self.app.settings.get('av_player', 'vlc') == 'qt' else 1)
 
         self.ui.comboBox_player.currentIndexChanged.connect(self.change_player_backend)
