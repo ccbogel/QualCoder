@@ -62,7 +62,7 @@ from .helpers import (
     ToolTipEventFilter,
     init_persistent_tree_header,
     msecs_to_hours_mins_secs,
-    select_file_to_save,
+    select_file_to_save, TILING_WAYLAND_DESKTOPS,
 )
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
@@ -2878,7 +2878,7 @@ class DialogCodeAV(QtWidgets.QDialog):
             self.reattach_video()
         
         if sys.platform == 'linux' and \
-        os.environ.get("XDG_SESSION_DESKTOP","None") in ['niri'] and\
+        os.environ.get("XDG_SESSION_DESKTOP","None") in TILING_WAYLAND_DESKTOPS and\
         os.environ.get("XDG_SESSION_TYPE","None") == 'wayland':
             self.stop_vlc_nonblocking()
         else:

@@ -20,16 +20,16 @@ https://qualcoder-org.github.io
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
-import subprocess
 import logging
 import os
 import sys
 import threading
 
-import vlc as vlc
 from PyQt6 import QtCore, QtWidgets
 from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PyQt6.QtMultimediaWidgets import QVideoWidget
+
+from qualcoder.helpers import TILING_WAYLAND_DESKTOPS
 
 logger = logging.getLogger(__name__)
 
@@ -264,7 +264,7 @@ class MediaPlayer:
         self._target_ms = None
         
         if sys.platform == 'linux' and \
-        os.environ.get("XDG_SESSION_DESKTOP","None") in ['niri'] and\
+        os.environ.get("XDG_SESSION_DESKTOP","None") in TILING_WAYLAND_DESKTOPS and\
         os.environ.get("XDG_SESSION_TYPE","None") == 'wayland':
             self.stop_vlc_nonblocking()
         else:
@@ -402,10 +402,9 @@ def make_vlc_instance(vlc_module):
         logger.info("User is a wayland linux")
         # Check for pure wayland compositors
         # Adding names as the issue is identified by users
-        # As of now only niri presented such issue
         compositor=os.environ.get('XDG_SESSION_DESKTOP', "None")
         logger.info(f"Wayland Compositor: {compositor}")
-        if compositor in ['niri'] and os.environ.get('DISPLAY', "None") != "None":
+        if compositor in TILING_WAYLAND_DESKTOPS and os.environ.get('DISPLAY', "None") != "None":
             logger.warning("User is using a Tiling Pure Wayland Compositor")
             flags.append('--vout=x11')
     try:
