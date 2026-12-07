@@ -360,7 +360,7 @@ class Codebook:
     def export_odt(self):
         """ Export ODT version of the codebook """
 
-        filename = "Codebook.odt"
+        filename = "Codebook_with_memos.odt" if self.memos else "Codebook.odt"
         exp_path = ExportDirectoryPathDialog(self.app, filename)
         filepath = exp_path.filepath
         if filepath is None:

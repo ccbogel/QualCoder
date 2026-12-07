@@ -606,9 +606,20 @@ def _filepath_with_extension(filepath, file_filter, selected_filter, default_ext
     return filepath + (default_extension or extensions[0])
 
 
-def select_file_to_save(app, suggested_filename, title="", file_filter="", parent=None):
+def project_name_for_filenames(app, max_words=4):
+    """ Project name without .qda, at most the first four words, to start suggested file names. """
+
+    project_name = (getattr(app, "project_name", "") or "").strip()
+    if project_name.lower().endswith(".qda"):
+        project_name = project_name[:-4]
+    words_and_separators = re.split(r'([\s_-]+)', project_name)
+    return "".join(words_and_separators[:max_words * 2 - 1])
+
+
+def select_file_to_save(app, suggested_filename, title="", file_filter="", parent=None, add_project_name=True):
     """ Operating system Save dialog with an editable suggested file name.
-    Opens in the last folder used to export. Adds the extension when it is missing.
+    The suggested name starts with the project name. Opens in the last folder used to export.
+    Adds the extension when it is missing.
     The system dialog asks before replacing an existing file. Declining returns to the dialog to edit the name.
     Args:
         app : App class
@@ -616,10 +627,15 @@ def select_file_to_save(app, suggested_filename, title="", file_filter="", paren
         title : String
         file_filter : String, Qt filter. Default is built from the suggested file name extension.
         parent : QWidget or None
+        add_project_name : Boolean, False to keep the suggested name as given
     Returns:
         String of file path, empty if cancelled """
 
-    suggested_filename = re.sub(r'[\\/:*?"<>|]', "_", str(suggested_filename))
+    suggested_filename = str(suggested_filename)
+    project_name = project_name_for_filenames(app)
+    if add_project_name and project_name and not suggested_filename.lower().startswith(project_name.lower()):
+        suggested_filename = f"{project_name}_{suggested_filename}"
+    suggested_filename = re.sub(r'[\\/:*?"<>|]', "_", suggested_filename)
     default_extension = Path(suggested_filename).suffix
     if not file_filter and default_extension:
         file_filter = f"{default_extension[1:].upper()} (*{default_extension})"

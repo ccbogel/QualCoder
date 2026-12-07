@@ -968,8 +968,7 @@ class DialogReportRelations(QtWidgets.QDialog):
 
         if not self.result_relations:
             return
-        shortname = self.app.project_name.split(".qda")[0]
-        filename = shortname + "_relations.xlsx"
+        filename = "relations.xlsx"
         export_dir = ExportDirectoryPathDialog(self.app, filename)
         filepath = export_dir.filepath
         if filepath is None:

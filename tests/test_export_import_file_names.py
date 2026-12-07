@@ -15,6 +15,7 @@ from PyQt6 import QtWidgets
 
 from qualcoder import code_av, helpers, import_survey, manage_files
 from qualcoder.code_av import SegmentGraphicsItem
+from qualcoder.codebook import Codebook
 from qualcoder.import_survey import DialogImportSurvey
 from qualcoder.manage_files import DialogManageFiles
 
@@ -103,9 +104,16 @@ class TestExportImportFileNames(TestCase):
                     patch.object(code_av, "Message"):
                 SegmentGraphicsItem.export_segment(segment_item)
             names[name] = Path(dialog.call_args.args[2]).name
-        self.assertRegex(names["clip.webm"], r"^clip_\w+_to_\w+\.webm$")
-        self.assertRegex(names["song.flac"], r"^song_\w+_to_\w+\.flac$")
-        self.assertRegex(names["talk.mp3"], r"^talk_\w+_to_\w+\.mp3$")
+        self.assertRegex(names["clip.webm"], r"^project_clip_\w+_to_\w+\.webm$")
+        self.assertRegex(names["song.flac"], r"^project_song_\w+_to_\w+\.flac$")
+        self.assertRegex(names["talk.mp3"], r"^project_talk_\w+_to_\w+\.mp3$")
+
+    def test_codebook_export_names_include_the_project_and_with_memos(self):
+        for memos, expected in ((False, "project_Codebook.odt"), (True, "project_Codebook_with_memos.odt")):
+            codebook = SimpleNamespace(app=self.app, memos=memos)
+            with patch.object(QtWidgets.QFileDialog, "getSaveFileName", return_value=("", "")) as dialog:
+                Codebook.export_odt(codebook)
+            self.assertEqual(expected, Path(dialog.call_args.args[2]).name)
 
     def test_survey_file_is_copied_with_its_name_and_never_replaces_a_project_file(self):
         survey = self.base / "survey answers.csv"

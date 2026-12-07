@@ -272,8 +272,7 @@ class DialogCases(QtWidgets.QDialog):
     def export_attributes(self):
         """ Export attributes from table as an Excel file. """
 
-        shortname = self.app.project_name.split(".qda")[0]
-        filename = shortname + "_case_attributes.xlsx"
+        filename = "case_attributes.xlsx"
         export_dialog = ExportDirectoryPathDialog(self.app, filename)
         filepath = export_dialog.filepath
         if filepath is None:

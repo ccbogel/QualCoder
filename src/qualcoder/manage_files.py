@@ -1849,8 +1849,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
                 self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
-        shortname = self.app.project_name.split(".qda")[0]
-        filename = f"{shortname}_file_attributes.xlsx"
+        filename = "file_attributes.xlsx"
         exp_dlg = ExportDirectoryPathDialog(self.app, filename)
         filepath = exp_dlg.filepath
         if filepath is None:

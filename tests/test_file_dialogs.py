@@ -95,6 +95,27 @@ class TestFileDialogs(TestCase):
         self.assertEqual("Journal_ 1_2 _a__.odt", start_path.name)
         self.assertTrue(start_path.parent.is_dir())
 
+    def test_save_suggestion_starts_with_the_project_name(self):
+        self.app.project_name = "Study.qda"
+        dialog = self.save([("", "")])[1]
+        self.assertEqual("Study_Report.xlsx", Path(dialog.call_args.args[2]).name)
+        dialog = self.save([("", "")], "study_relations.xlsx")[1]
+        self.assertEqual("study_relations.xlsx", Path(dialog.call_args.args[2]).name)
+        with patch.object(QtWidgets.QFileDialog, "getSaveFileName", return_value=("", "")) as dialog:
+            helpers.select_file_to_save(self.app, "Report.xlsx", add_project_name=False)
+        self.assertEqual("Report.xlsx", Path(dialog.call_args.args[2]).name)
+
+    def test_project_name_in_suggestions_is_cut_to_four_words(self):
+        for project_name, expected in (("Study.qda", "Study"), ("", ""),
+                                       ("My long project name about teaching.qda", "My long project name"),
+                                       ("Estudio_migracion-Sinaloa 2026_version_final.qda", "Estudio_migracion-Sinaloa 2026"),
+                                       ("Uno dos tres cuatro.qda", "Uno dos tres cuatro")):
+            self.app.project_name = project_name
+            self.assertEqual(expected, helpers.project_name_for_filenames(self.app))
+        self.app.project_name = "My long project name about teaching.qda"
+        dialog = self.save([("", "")])[1]
+        self.assertEqual("My long project name_Report.xlsx", Path(dialog.call_args.args[2]).name)
+
     def test_open_starts_in_and_remembers_the_last_import_folder(self):
         selected = f"{self.other_directory}/data.csv"
         with patch.object(QtWidgets.QFileDialog, "getOpenFileName", return_value=(selected, "")) as dialog:

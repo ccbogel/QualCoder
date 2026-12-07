@@ -42,7 +42,7 @@ from PyQt6 import QtWidgets, QtCore
 from .color_selector import colors, color_matcher
 # from .xsd import xsd_codebook, xsd_project  # Not used
 from .GUI.ui_dialog_refi_export_endings import Ui_Dialog_refi_export_line_endings
-from .helpers import Message, select_file_to_open, select_file_to_save
+from .helpers import Message, project_name_for_filenames, select_file_to_open, select_file_to_save
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -2169,7 +2169,7 @@ class RefiExport(QtWidgets.QDialog):
         for notefile in self.note_files:
             with open(os.path.join(prep_path, 'sources', notefile[0]), "w", encoding="utf-8", newline='\n') as f:  # was utf-8-sig
                 f.write(notefile[1])
-        export_filepath = select_file_to_save(self.app, f"{self.app.project_name[:-4]}.qdpx")
+        export_filepath = select_file_to_save(self.app, f"{project_name_for_filenames(self.app)}.qdpx")
         if export_filepath == "":
             shutil.rmtree(prep_path, ignore_errors=True)
             return
@@ -2207,8 +2207,7 @@ class RefiExport(QtWidgets.QDialog):
     def export_codebook(self):
         """ Export REFI format codebook. """
 
-        filename = "Codebook-" + self.app.project_name[:-4] + ".qdc"
-        filename = select_file_to_save(self.app, filename)
+        filename = select_file_to_save(self.app, "Codebook.qdc")
         if filename == "":
             return
         try:
