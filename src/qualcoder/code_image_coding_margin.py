@@ -30,7 +30,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from .code_text_coding_margin import CodingMargin, LABEL_STEP
 from .color_selector import TextColor
 from .helpers import coding_is_shown, draw_margin_label, margin_label_width, segment_symbols, \
-    segment_symbols_html, single_line_text
+    segment_symbols_html, single_line_text, symbols_that_fit
 from .select_linked_coded import SegmentLinkDrag
 
 logger = logging.getLogger(__name__)
@@ -191,7 +191,7 @@ class ImageCodingMargin(QtWidgets.QWidget):
             label_top = top if next_free_top is None else max(top, next_free_top)
             next_free_top = label_top + label_step
             name, color = codes.get(area['cid'], (area['name'], area['color']))
-            symbols = segment_symbols(area, linked_keys)
+            symbols = symbols_that_fit(font_metrics, segment_symbols(area, linked_keys), max(0, names_width))
             name_width = max(0, names_width - margin_label_width(font_metrics, symbols))
             text = font_metrics.elidedText(single_line_text(name), QtCore.Qt.TextElideMode.ElideRight, name_width)
             label_rect = QtCore.QRect(names_left, label_top, max(0, names_width), label_height)

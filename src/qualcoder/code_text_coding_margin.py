@@ -27,7 +27,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 import qtawesome as qta
 from .color_selector import TextColor
 from .helpers import annotations_tooltip_html, coding_is_shown, draw_margin_label, margin_label_width, \
-    segment_symbols, single_line_text
+    segment_symbols, single_line_text, symbols_that_fit
 from .select_linked_coded import SegmentLinkDrag
 
 
@@ -361,7 +361,8 @@ class CodingMargin(QtWidgets.QWidget):
             available_width = margin_width - (STRIPES_GAP + (col_index + 1) * LANE_STEP) - 5
         else:  # 'left'
             available_width = margin_width - STRIPES_GAP - BAR_WIDTH - (col_index + 1) * LANE_STEP - 10
-        symbols = segment_symbols(code, linked_keys)
+        available_width = max(0, available_width)
+        symbols = symbols_that_fit(font_metrics, segment_symbols(code, linked_keys), available_width)
         available_width = max(0, available_width - margin_label_width(font_metrics, symbols))
         text = font_metrics.elidedText(single_line_text(code.get('name')),
                                        QtCore.Qt.TextElideMode.ElideRight, available_width)

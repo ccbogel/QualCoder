@@ -1768,6 +1768,14 @@ def margin_label_width(font_metrics, symbols, name=""):
     return width
 
 
+def symbols_that_fit(font_metrics, symbols, width):
+    """ The link and memo symbols that fit in width; the memo symbol is dropped first. """
+
+    while symbols and margin_label_width(font_metrics, symbols) > width:
+        symbols = symbols[:-1]
+    return symbols
+
+
 def draw_margin_label(painter, x, top, symbols, name):
     """ Draws the symbols and the code name of a coding margin label, with the pen and font of the painter. """
 

@@ -50,7 +50,7 @@ from .code_text_coding_margin import ANNOTATION_ICON_SIZE, LABEL_STEP, STRIPES_G
 from .confirm_delete import DialogConfirmDelete
 from .helpers import Message, init_persistent_tree_header, annotations_tooltip_html, segment_symbols, \
     single_line_text, DialogGetStartAndEndMarks, coding_is_shown, set_linked_filter_button_state, \
-    select_file_to_save, draw_margin_label, margin_label_width, segment_symbols_html
+    select_file_to_save, draw_margin_label, margin_label_width, segment_symbols_html, symbols_that_fit
 from .GUI.ui_dialog_code_pdf import Ui_Dialog_code_pdf
 from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
@@ -1391,6 +1391,7 @@ class PdfCodingMargin(QtWidgets.QWidget):
             lanes_start_x = margin_width - STRIPES_GAP - self.BAR_W - (col_index + 1) * self.LANE_STEP
             available_w = max(0, lanes_start_x - 5 - 5)
         symbols = segment_symbols(code, getattr(self.dialog, 'linked_segment_keys', ()))
+        symbols = symbols_that_fit(fm, symbols, available_w)
         available_w = max(0, available_w - margin_label_width(fm, symbols))
         name = fm.elidedText(single_line_text(code.get('name')), QtCore.Qt.TextElideMode.ElideRight, available_w)
         if self.side == 'right':

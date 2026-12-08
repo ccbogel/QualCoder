@@ -2922,29 +2922,34 @@ class DialogReportCodes(QtWidgets.QDialog):
         fmt_bold.setFontWeight(QtGui.QFont.Weight.Bold)
         cursor = self.ui.textEdit.textCursor()
         cursor.movePosition(QtGui.QTextCursor.MoveOperation.End)
-        # Indented paragraphs, so the links stand apart from the coded text and wrapped lines stay aligned
-        block_normal = cursor.blockFormat()
-        block_indented = QtGui.QTextBlockFormat(block_normal)
-        block_indented.setLeftMargin(LINKS_LEFT_MARGIN)
-        if cursor.atBlockStart():
-            cursor.setBlockFormat(block_indented)
-        else:  # After an image without memo
-            cursor.insertBlock(block_indented, fmt_normal)
-        cursor.insertText(_("Links:"), fmt_normal)
-        for link in item['segment_links']:
-            relation, codename, detail = self._segment_link_text_parts(link)
-            cursor.insertBlock(block_indented, fmt_normal)
-            start = cursor.position()
-            cursor.insertText(relation, fmt_bold)
-            fmt_code = QtGui.QTextCharFormat()
-            if link['other'] is not None:  # Code color, as in the result headings
-                fmt_code.setBackground(QBrush(QtGui.QColor(link['other']['color'])))
-                fmt_code.setForeground(QBrush(QtGui.QColor(TextColor(link['other']['color']).recommendation)))
-            cursor.insertText(codename, fmt_code)
-            cursor.insertText(detail, fmt_normal)
-            self.link_lines.append({'textedit_start': start, 'textedit_end': cursor.position(), 'link': link,
-                                    'result': item})
-        cursor.insertBlock(block_normal, fmt_normal)  # The next result starts without the indent
+        # One edit block, so the document is laid out once per result and not after every insert
+        cursor.beginEditBlock()
+        try:
+            # Indented paragraphs, so the links stand apart from the coded text and wrapped lines stay aligned
+            block_normal = cursor.blockFormat()
+            block_indented = QtGui.QTextBlockFormat(block_normal)
+            block_indented.setLeftMargin(LINKS_LEFT_MARGIN)
+            if cursor.atBlockStart():
+                cursor.setBlockFormat(block_indented)
+            else:  # After an image without memo
+                cursor.insertBlock(block_indented, fmt_normal)
+            cursor.insertText(_("Links:"), fmt_normal)
+            for link in item['segment_links']:
+                relation, codename, detail = self._segment_link_text_parts(link)
+                cursor.insertBlock(block_indented, fmt_normal)
+                start = cursor.position()
+                cursor.insertText(relation, fmt_bold)
+                fmt_code = QtGui.QTextCharFormat()
+                if link['other'] is not None:  # Code color, as in the result headings
+                    fmt_code.setBackground(QBrush(QtGui.QColor(link['other']['color'])))
+                    fmt_code.setForeground(QBrush(QtGui.QColor(TextColor(link['other']['color']).recommendation)))
+                cursor.insertText(codename, fmt_code)
+                cursor.insertText(detail, fmt_normal)
+                self.link_lines.append({'textedit_start': start, 'textedit_end': cursor.position(), 'link': link,
+                                        'result': item})
+            cursor.insertBlock(block_normal, fmt_normal)  # The next result starts without the indent
+        finally:
+            cursor.endEditBlock()
 
     def _link_still_exists(self, link):
         """ True when the link is still in the project. The report keeps the links it found when it was run.
