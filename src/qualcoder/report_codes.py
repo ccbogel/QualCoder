@@ -47,7 +47,6 @@ from urllib.parse import quote
 from .code_in_all_files import DialogCodedIds
 from .color_selector import TextColor
 from .confirm_delete import DialogConfirmDelete
-from .GUI.ui_link_coded import Ui_Dialog_link_coded
 from .GUI.ui_dialog_report_codings import Ui_Dialog_reportCodings
 from .helpers import Message, msecs_to_hours_mins_secs, DialogCodeInImage, DialogCodeInAV, DialogCodeInText, \
     ExportDirectoryPathDialog, init_persistent_tree_header, restore_persistent_tree_widths, \
@@ -57,7 +56,8 @@ from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
-from .select_linked_coded import SelectLinkedCodedSegment, prepare_link_dialog
+from .select_linked_coded import SelectLinkedCodedSegment, delete_segment_links, get_linked_segment_keys, \
+    get_links_of_segments, link_direction_symbol, save_segment_link, segment_context_data
 
 
 # If VLC not installed, it will not crash
@@ -69,6 +69,7 @@ except Exception as e:
 
 path = os.path.abspath(os.path.dirname(__file__))
 logger = logging.getLogger(__name__)
+LINKS_LEFT_MARGIN = 40  # Pixels, indent of the segment links listed below a result
 
 
 def _escape_like_qt_html(text: str) -> str:
@@ -128,6 +129,8 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Text positions in the matrix textEdits for right-click context menu to View original file
         # list of dictionaries of row, col, textEdit, list of links
         self.matrix_links = []
+        # Text positions of the link lines below the results, for the right-click context menu
+        self.link_lines = []
         # Variables for search restrictions
         self.file_ids_string = ""
         self.case_ids_string = ""
@@ -180,6 +183,8 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.ui.label_sort.setPixmap(qta.icon('mdi6.sort').pixmap(26, 26))
         self.ui.label_text_context.setPixmap(qta.icon('mdi6.text-shadow').pixmap(26, 26))
         self.ui.label_important.setPixmap(qta.icon('mdi6.star-outline').pixmap(26, 26))
+        self.ui.label_linked_only.setPixmap(qta.icon('mdi6.link-box-variant-outline').pixmap(26, 26))
+        self.ui.label_show_links.setPixmap(qta.icon('mdi6.link-variant').pixmap(26, 26))
         self.ui.label_statistics.setPixmap(qta.icon('mdi6.chart-bar').pixmap(26, 26))
         self.ui.label_references.setPixmap(qta.icon('mdi6.book-open-variant').pixmap(26, 26))
         self.ui.label_image_size.setPixmap(qta.icon('mdi6.image-size-select-large').pixmap(26, 26))
@@ -1001,6 +1006,10 @@ class DialogReportCodes(QtWidgets.QDialog):
                 for var_heading in result:
                     col_headings.append("CaseVar_" + var_heading[0])
                     case_variables.append(var_heading[0])
+        # Links column last, when the report lists the segment links
+        with_links = any('segment_links' in data for data in self.results)
+        if with_links:
+            col_headings.append("Links")
 
         # Create data rows
         csv_data = []
@@ -1047,6 +1056,8 @@ class DialogReportCodes(QtWidgets.QDialog):
                     if case_var_value:  # Could potentially be None
                         value = case_var_value[0]
                     csv_data_row.append(value)
+            if with_links:
+                csv_data_row.append(self._segment_links_text(data))
             csv_data.append(csv_data_row)
 
         filepath = select_file_to_save(self.app, "Report_codes.csv", _("Save CSV File"), "CSV Files (*.csv)", self)
@@ -1112,6 +1123,10 @@ class DialogReportCodes(QtWidgets.QDialog):
                 for var_heading in result:
                     col_headings.append("CaseVar_" + var_heading[0])
                     case_variables.append(var_heading[0])
+        # Links column last, when the report lists the segment links
+        with_links = any('segment_links' in data for data in self.results)
+        if with_links:
+            col_headings.append("Links")
 
         for col, col_heading in enumerate(col_headings):
             ws.cell(column=col + 1, row=1, value=_xlsx_safe(col_heading))
@@ -1168,6 +1183,8 @@ class DialogReportCodes(QtWidgets.QDialog):
                     if case_var_value:  # Could potentially be None
                         value = case_var_value[0]
                     ws.cell(column=case_vars_start_column + case_var_pos, row=row + 2, value=_xlsx_safe(value))
+            if with_links:
+                ws.cell(column=len(col_headings), row=row + 2, value=_xlsx_safe(self._segment_links_text(data)))
 
         filepath = select_file_to_save(self.app, "Report_codes.xlsx", _("Save Excel File"), "XLSX Files (*.xlsx)", self)
         if not filepath:
@@ -1444,6 +1461,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.html_links = []
         self.text_links = []
         self.matrix_links = []
+        self.link_lines = []
         self.eventFilterTT.set_positions([])
 
     def search_codebook(self):
@@ -1727,6 +1745,8 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.ui.textEdit.insertPlainText(f"{parameters_display}\n")
         if self.ui.lineEdit.text() != "":
             self.ui.textEdit.insertPlainText(f"\n{_('Search text: ')} {self.ui.lineEdit.text()}\n")
+        if self.ui.checkBox_linked_only.isChecked():
+            self.ui.textEdit.insertPlainText(f"\n{_('Only coded segments that have links')}\n")
         self.ui.textEdit.insertPlainText("\n==========\n")
 
         # Get selected codes as comma separated String of cids
@@ -1748,6 +1768,10 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         QtCore.QCoreApplication.processEvents()
         prog_dialog.setValue(2)
+        # Trim results for option: Only linked segments
+        if self.ui.checkBox_linked_only.isChecked():
+            linked_keys = get_linked_segment_keys(self.app)
+            self.results = [r for r in self.results if self._segment_link_key(r) in linked_keys]
         # Trim results for option: Only coded memos
         if self.ui.comboBox_memos.currentData() in ("only_memos", "only_coded"):  # canonical key
             tmp = []
@@ -2450,6 +2474,12 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         self.text_links = []
         self.matrix_links = []
+        self.link_lines = []
+        # Links are read once for all results, and kept on each result for the csv and xlsx exports
+        show_links = self.ui.checkBox_show_links.isChecked()
+        links_by_segment = {}
+        if show_links:
+            links_by_segment = get_links_of_segments(self.app, [self._segment_link_key(r) for r in self.results])
         if self.ui.checkBox_show_stats.isChecked():
             self.fill_text_edit_stats_results()
 
@@ -2528,8 +2558,15 @@ class DialogReportCodes(QtWidgets.QDialog):
                 if overlaps:
                     self.ui.textEdit.insertPlainText(f"{_('Overlapping codes:')} [{', '.join(overlaps)}]\n")
 
+            # Links to other coded segments, at the end of the result
+            if show_links:
+                row['segment_links'] = links_by_segment.get(self._segment_link_key(row), [])
+                self._insert_segment_links(row)
+            else:
+                row.pop('segment_links', None)
+
             self.text_links.append(row)
-        self.eventFilterTT.set_positions(self.text_links)
+        self.eventFilterTT.set_positions(self.text_links + self.link_lines)
 
         # Fill matrix or clear third splitter pane.
         self.ui.tableWidget.setColumnCount(0)
@@ -2817,6 +2854,174 @@ class DialogReportCodes(QtWidgets.QDialog):
             # Upper case label, as the report's memo labels
             self.ui.textEdit.insertPlainText(_("REFERENCE: ") + reference)
 
+    @staticmethod
+    def _segment_link_key(row):
+        """ Key of a result as used in the coded_links table, e.g. ('ctid', 12), ('imid', 3) or ('avid', 5).
+        Args:
+            row: dictionary of the result row
+        """
+
+        for id_name in ('ctid', 'imid', 'avid'):
+            if row.get(id_name) is not None:
+                return id_name, row[id_name]
+        return None
+
+    @staticmethod
+    def _segment_link_text_parts(link):
+        """ Text of one link in three parts: relation with its direction, name of the linked code, and where it is.
+        Used for the report text and for the csv and xlsx exports.
+        Args:
+            link: dictionary from get_links_of_segments
+        """
+
+        # Arrow by direction: away from this segment when it is the source, double when the link goes both ways
+        symbol = link_direction_symbol(link['direction'], link['outgoing'])
+        relation = f"{symbol} {link['reltype']} "
+        if link['relstrength']:
+            relation += f"({link['relstrength']:.1f}) "
+        relation += f"{symbol} "
+        other = link['other']
+        if other is None:
+            return relation, _("Deleted segment"), ""
+        detail = ", " + _("File: ") + other['file_name']
+        if other['kind'] == 'text':
+            excerpt = " ".join(other['text'].split())
+            if len(excerpt) > 150:
+                excerpt = excerpt[:150] + "..."
+            detail += f" [{other['pos0']}-{other['pos1']}] {excerpt}"
+        elif other['kind'] == 'image':
+            if other['mediapath'].lower().endswith(".pdf"):
+                detail += ", " + _("Page") + f": {(other['pdf_page'] or 0) + 1}"
+            detail += ", " + _("Area") + " x{:.0f} y{:.0f} w{:.0f} h{:.0f}".format(
+                other['x1'], other['y1'], other['width'], other['height'])
+        else:
+            detail += f" [{msecs_to_hours_mins_secs(other['pos0'])} - {msecs_to_hours_mins_secs(other['pos1'])}]"
+        if link['memo']:
+            detail += f". {_('MEMO:')} " + " ".join(link['memo'].split())
+        return relation, other['codename'], detail
+
+    def _segment_links_text(self, item):
+        """ Links of a result as plain text, one line per link, for the csv and xlsx exports.
+        Args:
+            item: dictionary of the result row
+        """
+
+        return "\n".join("".join(self._segment_link_text_parts(link)) for link in item.get('segment_links', []))
+
+    def _insert_segment_links(self, item):
+        """ Lists the links of a coded segment below it, one line per link: relation, linked code and where it is.
+        Records the text position of each line for the right-click context menu.
+        Args:
+            item: dictionary of the result row, with segment_links
+        """
+
+        if not item['segment_links']:
+            return
+        fmt_normal = QtGui.QTextCharFormat()
+        fmt_bold = QtGui.QTextCharFormat()
+        fmt_bold.setFontWeight(QtGui.QFont.Weight.Bold)
+        cursor = self.ui.textEdit.textCursor()
+        cursor.movePosition(QtGui.QTextCursor.MoveOperation.End)
+        # Indented paragraphs, so the links stand apart from the coded text and wrapped lines stay aligned
+        block_normal = cursor.blockFormat()
+        block_indented = QtGui.QTextBlockFormat(block_normal)
+        block_indented.setLeftMargin(LINKS_LEFT_MARGIN)
+        if cursor.atBlockStart():
+            cursor.setBlockFormat(block_indented)
+        else:  # After an image without memo
+            cursor.insertBlock(block_indented, fmt_normal)
+        cursor.insertText(_("Links:"), fmt_normal)
+        for link in item['segment_links']:
+            relation, codename, detail = self._segment_link_text_parts(link)
+            cursor.insertBlock(block_indented, fmt_normal)
+            start = cursor.position()
+            cursor.insertText(relation, fmt_bold)
+            fmt_code = QtGui.QTextCharFormat()
+            if link['other'] is not None:  # Code color, as in the result headings
+                fmt_code.setBackground(QBrush(QtGui.QColor(link['other']['color'])))
+                fmt_code.setForeground(QBrush(QtGui.QColor(TextColor(link['other']['color']).recommendation)))
+            cursor.insertText(codename, fmt_code)
+            cursor.insertText(detail, fmt_normal)
+            self.link_lines.append({'textedit_start': start, 'textedit_end': cursor.position(), 'link': link,
+                                    'result': item})
+        cursor.insertBlock(block_normal, fmt_normal)  # The next result starts without the indent
+
+    def _link_still_exists(self, link):
+        """ True when the link is still in the project. The report keeps the links it found when it was run.
+        Args:
+            link: dictionary from get_links_of_segments
+        """
+
+        cur = self.app.conn.cursor()
+        cur.execute("select 1 from coded_links where fromtype=? and fromid=? and totype=? and toid=?", link['key'])
+        if cur.fetchone() is not None:
+            return True
+        Message(self.app, _("Segment links"), _("This link no longer exists. Run the report again."), "warning").exec()
+        return False
+
+    def _view_linked_segment(self, link):
+        """ Show the coded segment at the other end of a link in its file.
+        Args:
+            link: dictionary from get_links_of_segments
+        """
+
+        if link['other'] is None or not self._link_still_exists(link):
+            return
+        self.show_context_from_text_edit(segment_context_data(link['other']))
+
+    def _edit_segment_link(self, link):
+        """ Edit the relation, strength and memo of a link, or delete it.
+        Args:
+            link: dictionary from get_links_of_segments
+        """
+
+        if not self._link_still_exists(link):
+            return
+        fromtype, fromid, totype, toid = link['key']
+        SelectLinkedCodedSegment(self.app, {"fromtype": fromtype, "fromid": fromid, "totype": totype, "toid": toid})
+
+    def _show_in_segment_links(self, links):
+        """ Open the Segment links window with these links selected.
+        Args:
+            links: list of dictionaries from get_links_of_segments
+        """
+
+        main_window = self.window()
+        if not hasattr(main_window, 'segment_links'):
+            return
+        main_window.segment_links()
+        segment_links_window = getattr(main_window, 'segment_links_window', None)
+        if segment_links_window is not None:
+            segment_links_window.show_links([link['key'] for link in links])
+
+    def _link_line_menu(self, link_line, global_position):
+        """ Context menu for a link line below a result.
+        Args:
+            link_line: dictionary of textedit_start, textedit_end, link, result
+            global_position: QPoint
+        """
+
+        link = link_line['link']
+        menu = QtWidgets.QMenu()
+        menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}}")
+        action_view = menu.addAction(_("View linked segment in context"))
+        action_view.setEnabled(link['other'] is not None)
+        action_edit = menu.addAction(_("Edit link"))
+        # The link editor covers coded text and image areas
+        action_edit.setEnabled('avid' not in (link['key'][0], link['key'][2]))
+        action_segment_links = None
+        if hasattr(self.window(), 'segment_links'):
+            action_segment_links = menu.addAction(_("Show in Segment links"))
+        action = menu.exec(global_position)
+        if action is None:
+            return
+        if action == action_view:
+            self._view_linked_segment(link)
+        if action == action_edit:
+            self._edit_segment_link(link)
+        if action == action_segment_links:
+            self._show_in_segment_links([link])
+
     def text_edit_menu(self, position):
         """ Context menu for textEdit.
         To view coded in context. """
@@ -2838,6 +3043,11 @@ class DialogReportCodes(QtWidgets.QDialog):
                     break
 
         pos = cursor_context_pos.position()
+        for link_line in self.link_lines:
+            if link_line['textedit_start'] <= pos < link_line['textedit_end'] \
+                    and link_line['result']['result_type'] != "deleted":
+                self._link_line_menu(link_line, self.ui.textEdit.mapToGlobal(position))
+                return
         selected_text = self.ui.textEdit.textCursor().selectedText()
         menu = QtWidgets.QMenu()
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}}")
@@ -2851,6 +3061,9 @@ class DialogReportCodes(QtWidgets.QDialog):
         action_apply_additional_code = None
         action_show_overlaps = None
         action_link_coded = None
+        action_segment_links = None
+        linked_segment_actions = {}
+        links_here = []
         code_here:dict[str,Any]|None = None
         for row in self.results:
             if row['textedit_start'] <= pos < row['textedit_end']:
@@ -2865,10 +3078,27 @@ class DialogReportCodes(QtWidgets.QDialog):
             action_apply_additional_code = menu.addAction(_("Apply additional code"))
             if 'overlaps' in code_here:
                 action_show_overlaps = menu.addAction(_("Show overlapping codes"))
+            menu.addSeparator()
             if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
                 action_link_coded = menu.addAction(_("End link. Coded item"))
             else:
                 action_link_coded = menu.addAction(_("Start link. Coded item"))
+            # Current links of this segment, also when the report does not list them
+            segment_key = self._segment_link_key(code_here)
+            links_here = get_links_of_segments(self.app, [segment_key]).get(segment_key, [])
+            if links_here:
+                linked_menu = menu.addMenu(_("View linked segment"))
+                for link in links_here:
+                    relation, codename, detail = self._segment_link_text_parts(link)
+                    label = relation + codename + detail
+                    if len(label) > 90:
+                        label = label[:90] + "..."
+                    action_linked = linked_menu.addAction(label.replace("&", "&&"))
+                    action_linked.setEnabled(link['other'] is not None)
+                    linked_segment_actions[action_linked] = link
+                if hasattr(self.window(), 'segment_links'):
+                    action_segment_links = menu.addAction(_("Show in Segment links"))
+            menu.addSeparator()
         action_copy = None
         if selected_text != "":
             action_copy = menu.addAction(_("Copy to clipboard"))
@@ -2906,6 +3136,12 @@ class DialogReportCodes(QtWidgets.QDialog):
         if action == action_link_coded:
             self.link_coded_segment(code_here)
             return
+        if action in linked_segment_actions:
+            self._view_linked_segment(linked_segment_actions[action])
+            return
+        if action == action_segment_links:
+            self._show_in_segment_links(links_here)
+            return
         if action == action_copy:
             cb = QtWidgets.QApplication.clipboard()
             cb.setText(selected_text)
@@ -2929,77 +3165,27 @@ class DialogReportCodes(QtWidgets.QDialog):
             return
 
     def link_coded_segment(self, code_here):
-        """ Set up from or finalise to for the coded segment. """
+        """ Start a link on this coded segment, or end the pending link on it. """
 
         if code_here['result_type'] == 'av':
             Message(self.app, _("Cannot link to here"), _("Currently, linking segments is limited to text and images.")).exec()
             return
-        if code_here['result_type'] == 'text' and self.app.link_coded['fromtype'] is None:
-            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "ctid", code_here['ctid']
+        totype, toid = self._segment_link_key(code_here)
+        link = self.app.link_coded
+        if link['fromtype'] is None:
+            link['fromtype'], link['fromid'] = totype, toid
             return
-        if code_here['result_type'] == 'image' and self.app.link_coded['fromtype'] is None:
-            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "imid", code_here['imid']
-            return
-
-        # Cannot link to same coded segment
-        if code_here['result_type'] == 'text' and self.app.link_coded['fromtype'] =='ctid' and self.app.link_coded['fromid'] == code_here['ctid']:
-            self.app.link_coded['fromtype'] = None
-            self.app.link_coded['fromid'] = None
+        fromtype, fromid = link['fromtype'], link['fromid']
+        if (fromtype, fromid) == (totype, toid):
+            link['fromtype'], link['fromid'] = None, None
             Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
             return
-        if code_here['result_type'] == 'image' and self.app.link_coded['fromtype'] =='imid' and self.app.link_coded['fromid'] == code_here['imid']:
-            self.app.link_coded['fromtype'] = None
-            self.app.link_coded['fromid'] = None
-            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
-            return
-
+        save_segment_link(self.app, fromtype, fromid, totype, toid)
         cur = self.app.conn.cursor()
-        # Check if this link between coded items already exists
-        totype = 'ctid'
-        if code_here['result_type'] == 'image': totype = 'imid'
-        cur.execute("select * from coded_links where fromtype=? and fromid=? and totype=? and toid=?", 
-                    [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], totype, code_here[totype]])
-        res = cur.fetchone()
-        if res:
-            Message(self.app, _("Link warning"), _("Link already exists."), "warning").exec()
-            item = {"fromtype":self.app.link_coded['fromtype'], "fromid": self.app.link_coded['fromid'], "totype":totype, "toid": code_here[totype]}
-            SelectLinkedCodedSegment(self.app, item)
-            self.app.link_coded['fromtype'] = None
-            self.app.link_coded['fromid'] = None
-            return
-
-
-        # Existing relations for the drop-down list
-        cur.execute("select distinct reltype from coded_links order by reltype")
-        reltypes = [row[0] for row in cur.fetchall()]
-        dialog = QtWidgets.QDialog()
-        ui_link = Ui_Dialog_link_coded()
-        ui_link.setupUi(dialog)
-        prepare_link_dialog(ui_link, reltypes)
-        ui_link.checkBox.hide()
-        if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
-            return
-        reltype = ui_link.comboBox_reltype.currentText().strip()
-        if reltype == "":
-            Message(self.app, _("Relationship error"), _("Define the relationship using a word or phrase.")).exec()
-            return
-        relstrength = ui_link.horizontalSlider.value() / 10
-        memo = ui_link.textEdit.toPlainText()
-        now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
-        coded_type = 'ctid'
-        if code_here['result_type'] == 'image': coded_type = 'imid'
-
-        sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
-               "relstrength, memo, date, owner) values (?,?,?,?,?,?,?,?,?)")
-        try:
-            cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], coded_type,
-                              code_here[coded_type], reltype,relstrength,memo,now_date, self.app.settings['codername']])
-            self.app.conn.commit()
-            self._emit_project_table_changes(["coded_links"])
-        except sqlite3.IntegrityError:
-            Message(self.app, _("Link exists"), _("Link already exists.")).exec()
-        self.app.link_coded['fromtype'] = None
-        self.app.link_coded['fromid'] = None
+        cur.execute("select 1 from coded_links where fromtype=? and fromid=? and totype=? and toid=?",
+                    [fromtype, fromid, totype, toid])
+        if cur.fetchone() is not None:  # Saved or already linked; a cancelled dialog keeps the start
+            link['fromtype'], link['fromid'] = None, None
 
     def mark_important(self, code:dict[str, Any]):
         """ Add important mark to coding.
@@ -3170,6 +3356,10 @@ class DialogReportCodes(QtWidgets.QDialog):
         if not ok:
             return
         cur = self.app.conn.cursor()
+        result_type = code['result_type']
+        id_key = {'text': 'ctid', 'image': 'imid', 'av': 'avid'}[result_type]
+        # Links go with the coding, or a later coding that gets the same id would inherit them
+        deleted_links = delete_segment_links(self.app, id_key, [code[id_key]])
         if code['result_type'] == 'text':
             cur.execute("delete from code_text where ctid=?", [code['ctid']])
         if code['result_type'] == 'image':
@@ -3178,9 +3368,9 @@ class DialogReportCodes(QtWidgets.QDialog):
             cur.execute("delete from code_av where avid=?", [code['avid']])
         self.app.conn.commit()
         self.emit_coding_change(code['result_type'])  # before result_type is overwritten
+        if deleted_links:
+            self._emit_project_table_changes(["coded_links"])
         self.app.delete_backup = False
-        result_type = code['result_type']
-        id_key = {'text': 'ctid', 'image': 'imid', 'av': 'avid'}[result_type]
         code['result_type'] = "deleted"
 
         # Compare ids only within the same type, text rows have no imid or avid
@@ -3195,6 +3385,14 @@ class DialogReportCodes(QtWidgets.QDialog):
         fmt = QtGui.QTextCharFormat()
         fmt.setFontStrikeOut(True)
         cursor.mergeCharFormat(fmt)
+        # Also its link lines, and the lines of other results that point to it
+        removed_key = (id_key, code[id_key])
+        for link_line in self.link_lines:
+            link_key = link_line['link']['key']
+            if link_line['result'] is code or removed_key in (link_key[:2], link_key[2:]):
+                cursor.setPosition(link_line['textedit_start'], QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(link_line['textedit_end'], QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.mergeCharFormat(fmt)
 
         # Remove widgets from coding layout
         contents = self.tab_coding.layout()

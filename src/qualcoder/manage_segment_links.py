@@ -40,12 +40,13 @@ from .manage_files import FilterHeaderView, HeaderFilterPopup
 from .helpers import DialogCodeInAV, DialogCodeInImage, DialogCodeInText, ExportDirectoryPathDialog, Message, \
     msecs_to_mins_and_secs
 from .memo import DialogMemo
-from .select_linked_coded import fill_relation_combobox
+from .select_linked_coded import LINK_DIRECTION_ICONS, LINK_DIRECTIONS, SEGMENT_KINDS, fill_direction_combobox, \
+    fill_relation_combobox, link_direction_label, link_direction_symbol, load_coded_segments, \
+    normalized_link_direction, segment_context_data
 
 logger = logging.getLogger(__name__)
 
 LINK_KEY_ROLE = QtCore.Qt.ItemDataRole.UserRole
-SEGMENT_KINDS = {'ctid': 'text', 'imid': 'image', 'avid': 'av'}
 SEGMENT_ICONS = {'text': 'mdi6.text-box-outline', 'image': 'mdi6.image-outline', 'av': 'mdi6.filmstrip'}
 CODE_ICON = 'mdi6.square-rounded'  # Same code icon as the code trees
 LINKED_MEDIA_PREFIXES = ("images:", "audio:", "video:", "docs:")
@@ -53,39 +54,11 @@ PREVIEW_IMAGE_MAX = 300
 THUMBNAIL_SIZE = QtCore.QSize(64, 48)
 SMALL_ICON = 16
 NO_VALUE_KEY = "\x00none"  # Header filter key for empty values
-SQL_CHUNK = 500
 IMAGE_CACHE_SIZE = 8
 IMAGE_CACHE_BYTES = 200 * 1024 * 1024  # Rendered PDF pages kept in memory
 SETTINGS_PREFIX = "dialogmanagesegmentlinks_"
 TOOLTIP_MEMO_CHARS = 600  # Long memos are cut in tooltips; the full text is in the details pane
 
-# Segment query per link type: sql with id placeholders and result keys
-SEGMENT_SQL = {
-    'ctid': ("select code_text.ctid, code_text.cid, code_text.fid, ifnull(code_text.seltext,''), ifnull(code_text.pos0,0), "
-             "ifnull(code_text.pos1,0), ifnull(code_text.memo,''), ifnull(code_text.owner,''), ifnull(code_text.date,''), "
-             "code_text.important, ifnull(code_name.name,''), ifnull(code_name.color,'#AAAAAA'), "
-             "ifnull(source.name,''), ifnull(source.mediapath,'') "
-             "from code_text left join code_name on code_name.cid=code_text.cid "
-             "left join source on source.id=code_text.fid where code_text.ctid in ({})",
-             ('id', 'cid', 'fid', 'text', 'pos0', 'pos1', 'memo', 'owner', 'date', 'important',
-              'codename', 'color', 'file_name', 'mediapath')),
-    'imid': ("select code_image.imid, code_image.cid, code_image.id, ifnull(code_image.x1,0), ifnull(code_image.y1,0), "
-             "ifnull(code_image.width,0), ifnull(code_image.height,0), code_image.pdf_page, ifnull(code_image.memo,''), "
-             "ifnull(code_image.owner,''), ifnull(code_image.date,''), code_image.important, "
-             "ifnull(code_name.name,''), ifnull(code_name.color,'#AAAAAA'), ifnull(source.name,''), "
-             "ifnull(source.mediapath,'') "
-             "from code_image left join code_name on code_name.cid=code_image.cid "
-             "left join source on source.id=code_image.id where code_image.imid in ({})",
-             ('id', 'cid', 'fid', 'x1', 'y1', 'width', 'height', 'pdf_page', 'memo', 'owner', 'date',
-              'important', 'codename', 'color', 'file_name', 'mediapath')),
-    'avid': ("select code_av.avid, code_av.cid, code_av.id, ifnull(code_av.pos0,0), ifnull(code_av.pos1,0), ifnull(code_av.memo,''), "
-             "ifnull(code_av.owner,''), ifnull(code_av.date,''), code_av.important, ifnull(code_name.name,''), "
-             "ifnull(code_name.color,'#AAAAAA'), ifnull(source.name,''), ifnull(source.mediapath,'') "
-             "from code_av left join code_name on code_name.cid=code_av.cid "
-             "left join source on source.id=code_av.id where code_av.avid in ({})",
-             ('id', 'cid', 'fid', 'pos0', 'pos1', 'memo', 'owner', 'date', 'important',
-              'codename', 'color', 'file_name', 'mediapath')),
-}
 
 
 class NumericTableItem(QtWidgets.QTableWidgetItem):
@@ -265,10 +238,13 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             table.setColumnWidth(col, max(width + FilterHeaderView.ICON_SIZE, header_width))
 
     def _setup_details(self):
-        """ Relation, strength and memo editors under the table. """
+        """ Relation, direction, strength and memo editors under the table. """
 
         self.ui.comboBox_relation.activated.connect(lambda _index: self._schedule_relation_apply())
         self.ui.comboBox_relation.lineEdit().returnPressed.connect(self._schedule_relation_apply)
+        fill_direction_combobox(self.ui.comboBox_direction)
+        self.ui.comboBox_direction.activated.connect(
+            lambda index: self.set_direction_of_selected(self.ui.comboBox_direction.itemData(index)))
         self.ui.horizontalSlider_strength.valueChanged.connect(self._strength_slider_changed)
         self.ui.textEdit_memo.textChanged.connect(self._memo_text_changed)
         for side, browser in (('source', self.ui.textBrowser_source), ('target', self.ui.textBrowser_target)):
@@ -350,7 +326,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         cur = self.app.conn.cursor()
         try:
             cur.execute("select fromtype, fromid, totype, toid, ifnull(reltype,''), relstrength, ifnull(memo,''), "
-                        "ifnull(date,''), ifnull(owner,'') from coded_links")
+                        "ifnull(date,''), ifnull(owner,''), direction from coded_links")
             rows = cur.fetchall()
         except sqlite3.OperationalError as err:
             logger.warning(f"coded_links: {err}")
@@ -361,12 +337,12 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
                 wanted[row[0]].add(row[1])
             if row[2] in wanted and row[3] is not None:
                 wanted[row[2]].add(row[3])
-        segments = self._load_segments(wanted)
+        segments = load_coded_segments(self.app, wanted)
         self.links = []
         for row in rows:
             link = {'key': (row[0], row[1], row[2], row[3]), 'reltype': str(row[4]),
                     'relstrength': self._to_strength(row[5]), 'memo': str(row[6]), 'date': str(row[7]),
-                    'owner': str(row[8]),
+                    'owner': str(row[8]), 'direction': normalized_link_direction(row[9]),
                     'source': segments.get((row[0], row[1])), 'target': segments.get((row[2], row[3]))}
             link['search_text'] = self._link_search_text(link)
             self.links.append(link)
@@ -376,29 +352,6 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         self._prune_header_filters()
         self._restore_selection(selected_keys, current_key)
         self._apply_link_filter()
-
-    def _load_segments(self, wanted):
-        """ Coded segments by (type, id), queried in chunks.
-        Args:
-            wanted : dictionary of segment type to set of ids
-        Returns:
-            dictionary of (type, id) to segment dictionary
-        """
-
-        segments = {}
-        cur = self.app.conn.cursor()
-        for seg_type, ids in wanted.items():
-            sql, keys = SEGMENT_SQL[seg_type]
-            id_list = sorted(ids)
-            for start in range(0, len(id_list), SQL_CHUNK):
-                chunk = id_list[start:start + SQL_CHUNK]
-                cur.execute(sql.format(",".join("?" * len(chunk))), chunk)
-                for row in cur.fetchall():
-                    segment = dict(zip(keys, row))
-                    segment['type'] = seg_type
-                    segment['kind'] = SEGMENT_KINDS[seg_type]
-                    segments[(seg_type, segment['id'])] = segment
-        return segments
 
     @staticmethod
     def _is_orphan(link):
@@ -455,7 +408,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
     def _link_search_text(self, link):
         """ Lower case text used by the link search. """
 
-        parts = [link['reltype'], link['memo'], link['owner']]
+        parts = [link['reltype'], link_direction_label(link['direction']), link['memo'], link['owner']]
         for segment in (link['source'], link['target']):
             parts.append(self._segment_summary(segment, max_chars=100000))
             if segment is not None:
@@ -463,11 +416,12 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         return "\n".join(parts).lower()
 
     def _link_description(self, link):
-        """ Short text for confirmations: source, relation, target. """
+        """ Short text for confirmations: source, relation with its direction, target. """
 
         source = self._segment_summary(link['source'], 60)
         target = self._segment_summary(link['target'], 60)
-        return f"{source}  → {link['reltype']} →  {target}"
+        symbol = link_direction_symbol(link['direction'])
+        return f"{source}  {symbol} {link['reltype']} {symbol}  {target}"
 
     # --- relation list --- 
 
@@ -646,6 +600,8 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
                 file_item.setText(segment['file_name'])
             items[segment_col], items[code_col], items[file_col] = segment_item, code_item, file_item
         relation_item = QtWidgets.QTableWidgetItem(link['reltype'])
+        relation_item.setIcon(self._icon(LINK_DIRECTION_ICONS[link['direction']]))
+        relation_item.setToolTip(f"{link['reltype']} ({link_direction_label(link['direction'])})")
         strength_item = NumericTableItem(link['relstrength'], f"{link['relstrength']:.1f}")
         strength_item.setTextAlignment(QtCore.Qt.AlignmentFlag.AlignRight | QtCore.Qt.AlignmentFlag.AlignVCenter)
         memo_item = QtWidgets.QTableWidgetItem(" ".join(link['memo'].split())[:120])
@@ -768,6 +724,27 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             table.setCurrentCell(current_row, self.COL_SOURCE, QtCore.QItemSelectionModel.SelectionFlag.NoUpdate)
         table.selectionModel().select(selection, QtCore.QItemSelectionModel.SelectionFlag.Select)
         table.blockSignals(False)
+
+    def show_links(self, keys):
+        """ Select these links and scroll to the first one. Filters are cleared if they hide any of them.
+        Called from other dialogs, e.g. Code retrieval.
+        Args:
+            keys : list of link keys (fromtype, fromid, totype, toid)
+        """
+
+        self._save_pending_edits()
+        if self.reload_timer.isActive() or self._reload_when_shown or any(key not in self.links_by_key for key in keys):
+            self.load_links()
+        keys = [key for key in keys if key in self.links_by_key]
+        if not keys:
+            return
+        if not all(self._link_passes_filters(self.links_by_key[key]) for key in keys):
+            self.clear_filters()
+        self._restore_selection(keys, keys[0])
+        table = self.ui.tableWidget_links
+        if table.currentRow() >= 0:
+            table.scrollToItem(table.item(table.currentRow(), self.COL_SOURCE))
+        self._update_details()
 
     def _apply_link_filter(self):
         """ Show the links that pass the relation list, the search words and the column filters.
@@ -995,6 +972,15 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         menu.addSeparator()
         action_relation = menu.addAction(_("Change relation"))
         action_invert = menu.addAction(_("Invert direction"))
+        direction_menu = menu.addMenu(_("Direction"))
+        direction_actions = {}
+        selected_directions = {self.links_by_key[key]['direction'] for key in keys if key in self.links_by_key}
+        for direction in LINK_DIRECTIONS:
+            action_direction = direction_menu.addAction(qta.icon(LINK_DIRECTION_ICONS[direction]),
+                                                        link_direction_label(direction))
+            action_direction.setCheckable(True)
+            action_direction.setChecked(selected_directions == {direction})
+            direction_actions[action_direction] = direction
         action_memo = menu.addAction(_("Edit memo"))
         action_memo.setEnabled(len(keys) == 1)
         menu.addSeparator()
@@ -1002,6 +988,9 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         action = menu.exec(self.ui.tableWidget_links.viewport().mapToGlobal(position))
         menu.deleteLater()
         if action is None:
+            return
+        if action in direction_actions:
+            self.set_direction_of_selected(direction_actions[action])
             return
         handlers = {action_source_context: lambda: self.view_segment_in_context('source'),
                     action_target_context: lambda: self.view_segment_in_context('target'),
@@ -1047,6 +1036,10 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         self.ui.comboBox_relation.setEditText(link['reltype'] if link else "")
         self.ui.horizontalSlider_strength.setValue(round(link['relstrength'] * 10) if link else 0)
         self.ui.label_strength_value.setText(f"{self.ui.horizontalSlider_strength.value() / 10:.1f}")
+        # Blank when the selected links have different directions
+        directions = {self.links_by_key[key]['direction'] for key in keys if key in self.links_by_key}
+        direction_index = LINK_DIRECTIONS.index(directions.pop()) if len(directions) == 1 else -1
+        self.ui.comboBox_direction.setCurrentIndex(direction_index)
         self.ui.textEdit_memo.blockSignals(True)
         if len(keys) == 1:
             self.ui.textEdit_memo.setPlainText(link['memo'])
@@ -1063,6 +1056,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             relation_label += " " + _("({} links)").format(len(keys))
         self.ui.label_relation.setText(relation_label)
         self.ui.comboBox_relation.setEnabled(bool(keys))
+        self.ui.comboBox_direction.setEnabled(bool(keys))
         self.ui.horizontalSlider_strength.setEnabled(bool(keys))
         self.ui.textEdit_memo.setEnabled(len(keys) == 1)
         for button in (self.ui.pushButton_change_relation, self.ui.pushButton_invert, self.ui.pushButton_unlink):
@@ -1247,7 +1241,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         return datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
 
     def _write_link_fields(self, keys, **fields):
-        """ Update reltype, relstrength or memo of these links in one transaction.
+        """ Update reltype, direction, relstrength or memo of these links in one transaction.
         Returns:
             True if saved
         """
@@ -1331,6 +1325,16 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         keys = [key for key in keys if self.links_by_key[key]['reltype'] != reltype]
         if keys and self._write_link_fields(keys, reltype=reltype):
             self.load_links()
+
+    def set_direction_of_selected(self, direction):
+        """ Set the direction of the selected links: forward, both or none. """
+
+        self._save_pending_edits()
+        keys = [key for key in self._selected_keys()
+                if key in self.links_by_key and self.links_by_key[key]['direction'] != direction]
+        if direction in LINK_DIRECTIONS and keys and self._write_link_fields(keys, direction=direction):
+            self._refresh_rows(keys)
+        self._update_details()
 
     def _strength_slider_changed(self, value):
         self.ui.label_strength_value.setText(f"{value / 10:.1f}")
@@ -1480,23 +1484,6 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
 
     # --- context and navigation --- 
 
-    def _context_data(self, segment):
-        """ Data dictionary expected by the Code in all files context dialogs. """
-
-        data = {'codename': segment['codename'], 'color': segment['color'], 'cid': segment['cid'],
-                'fid': segment['fid'], 'file_or_case': "File", 'file_or_casename': segment['file_name'],
-                'source_name': segment['file_name'], 'memo': segment['memo'], 'owner': segment['owner'],
-                'coder': segment['owner'], 'important': segment['important'], 'mediapath': segment['mediapath']}
-        if segment['kind'] == 'text':
-            data.update({'ctid': segment['id'], 'pos0': segment['pos0'], 'pos1': segment['pos1'],
-                         'text': segment['text']})
-        elif segment['kind'] == 'image':
-            data.update({'imid': segment['id'], 'x1': segment['x1'], 'y1': segment['y1'],
-                         'width': segment['width'], 'height': segment['height'], 'pdf_page': segment['pdf_page']})
-        else:
-            data.update({'avid': segment['id'], 'pos0': segment['pos0'], 'pos1': segment['pos1']})
-        return data
-
     def view_segment_in_context(self, side):
         """ Show the segment in its file. The linked segment is also shown when it is in the same file. """
 
@@ -1509,19 +1496,19 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         same_file = other is not None and other['kind'] == segment['kind'] and other['fid'] == segment['fid']
         try:
             if segment['kind'] == 'text':
-                ui = DialogCodeInText(self.app, self._context_data(segment))
+                ui = DialogCodeInText(self.app, segment_context_data(segment))
                 if same_file:
-                    ui.add_coded_text(self._context_data(other))
+                    ui.add_coded_text(segment_context_data(other))
             elif segment['kind'] == 'image':
-                ui = DialogCodeInImage(self.app, self._context_data(segment))
+                ui = DialogCodeInImage(self.app, segment_context_data(segment))
                 if getattr(ui, 'scene', None) is None:  # Image could not be opened; already reported
                     return
                 if same_file and other['pdf_page'] == segment['pdf_page']:
-                    ui.add_coded_area(self._context_data(other))
+                    ui.add_coded_area(segment_context_data(other))
             else:
-                ui = DialogCodeInAV(self.app, self._context_data(segment))
+                ui = DialogCodeInAV(self.app, segment_context_data(segment))
                 if same_file:
-                    ui.add_coded_segment(self._context_data(other))
+                    ui.add_coded_segment(segment_context_data(other))
             ui.exec()
         except Exception as err:
             logger.warning(f"Segment link context: {err}")
@@ -1724,7 +1711,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         filepath = ExportDirectoryPathDialog(self.app, "segment_links.xlsx").filepath
         if filepath is None:
             return
-        header = [_("Source file"), _("Source code"), _("Source"), _("Relation"), _("Strength"),
+        header = [_("Source file"), _("Source code"), _("Source"), _("Relation"), _("Direction"), _("Strength"),
                   _("Target file"), _("Target code"), _("Target"), _("Memo"), _("Coder"), _("Date")]
         wb = openpyxl.Workbook()
         ws = wb.active
@@ -1739,11 +1726,11 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
                 row.extend([segment['file_name'] if segment else "", segment['codename'] if segment else "",
                             self._segment_full_text(segment)])
                 if side == 'source':
-                    row.extend([link['reltype'], link['relstrength']])
+                    row.extend([link['reltype'], link_direction_label(link['direction']), link['relstrength']])
             row.extend([link['memo'], link['owner'], link['date']])
             ws.append([ILLEGAL_CHARACTERS_RE.sub("", value) if isinstance(value, str) else value
                        for value in row])  # Control characters from PDF or transcript text are refused by Excel
-        for col_letter, width in zip("ABCDEFGHIJK", (20, 20, 50, 16, 9, 20, 20, 50, 40, 14, 20)):
+        for col_letter, width in zip("ABCDEFGHIJKL", (20, 20, 50, 16, 16, 9, 20, 20, 50, 40, 14, 20)):
             ws.column_dimensions[col_letter].width = width
         try:
             wb.save(filepath)

@@ -45,7 +45,7 @@ from .coder_names import DialogCoderNames
 from .color_selector import TextColor, colour_ranges, show_codes_of_colour_range
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_code_av import Ui_Dialog_code_av
-from .GUI.ui_link_coded import Ui_Dialog_link_coded
+from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .select_linked_coded import prepare_link_dialog
 from .context_help import open_module_help
 from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ToolTipEventFilter, CodeResizeHandle, \
@@ -4231,10 +4231,11 @@ class DialogCodeAV(QtWidgets.QDialog):
             memo = ui_link.textEdit.toPlainText()
             now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
             sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
-                   "relstrength, memo, date, owner) values (?,?,'ctid',?,?,?,?,?,?)")
+                   "relstrength, memo, date, owner, direction) values (?,?,'ctid',?,?,?,?,?,?,?)")
             try:
                 cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], text_item['ctid'],
-                                  reltype,relstrength,memo,now_date, self.app.settings['codername']])
+                                  reltype,relstrength,memo,now_date, self.app.settings['codername'],
+                                  ui_link.comboBox_direction.currentData()])
                 self.app.conn.commit()
                 self._emit_project_table_changes(["coded_links"])
             except sqlite3.IntegrityError:

@@ -46,13 +46,13 @@ from .coder_names import DialogCoderNames
 from .color_selector import DialogColorSelect
 from .color_selector import colour_ranges, show_codes_of_colour_range
 from .GUI.ui_dialog_code_image import Ui_Dialog_code_image
-from .GUI.ui_link_coded import Ui_Dialog_link_coded
+from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .GUI.ui_dialog_view_image import Ui_Dialog_view_image
 from .context_help import open_module_help
 from .move_resize_rectangle import DialogMoveResizeRectangle
 from .pdf_utils import render_pdf_area_image
 from .helpers import ExportDirectoryPathDialog, Message, coding_is_shown, init_persistent_tree_header, \
-    segment_symbols, set_linked_filter_button_state
+    segment_symbols_html, set_linked_filter_button_state
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
@@ -1333,12 +1333,12 @@ class DialogCodeImage(QtWidgets.QDialog):
                 tooltip = ""
                 code_name = ""
                 code_memo = ""
-                link_symbol = segment_symbols(coded, self.linked_segment_keys, with_memo=False)
+                link_symbol = segment_symbols_html(coded, self.linked_segment_keys, with_memo=False)
                 for c in self.codes:
                     if c['cid'] == coded['cid']:
                         code_name = c['name']
                         code_memo = c['memo']
-                        tooltip = f"{link_symbol}{c['name']} ({coded['owner']})"
+                        tooltip = f"{c['name']} ({coded['owner']})"
                         if self.app.settings['showids']:
                             tooltip += f"[imid:{coded['imid']}]"
                         if coded['memo'] != "":
@@ -1361,6 +1361,8 @@ class DialogCodeImage(QtWidgets.QDialog):
                         overlaps += "\n" + _("Overlaps exactly with") + f": {code_name2}\n"
                 if overlaps:
                     tooltip += overlaps
+                if link_symbol:  # Rich text for the link icon, keeping the line breaks of the plain tooltip
+                    tooltip = '<p style="white-space:pre">' + link_symbol + html.escape(tooltip) + '</p>'
 
                 area_rect = self.coded_area_scene_rect(coded)
                 x, y, width, height = area_rect.x(), area_rect.y(), area_rect.width(), area_rect.height()
@@ -1393,7 +1395,7 @@ class DialogCodeImage(QtWidgets.QDialog):
                         handle_item.setZValue(1000)  # keep handles above all coded rectangles so they are always clickable
                         self.scene.addItem(handle_item)
                 if shown and self.show_code_captions == 1:
-                    self.caption(x, y, segment_symbols(coded, self.linked_segment_keys) + code_name)
+                    self.caption(x, y, segment_symbols_html(coded, self.linked_segment_keys) + code_name)
                 if shown and self.show_code_captions == 2:
                     self.caption(x, y, link_symbol + code_name + code_memo)
         self.coding_margin.areas_redrawn()
@@ -2200,10 +2202,11 @@ class DialogCodeImage(QtWidgets.QDialog):
         memo = ui_link.textEdit.toPlainText()
         now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
         sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
-                "relstrength, memo, date, owner) values (?,?,'imid',?,?,?,?,?,?)")
+                "relstrength, memo, date, owner, direction) values (?,?,'imid',?,?,?,?,?,?,?)")
         try:
             cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], item['imid'],
-                                reltype,relstrength,memo,now_date, self.app.settings['codername']])
+                                reltype,relstrength,memo,now_date, self.app.settings['codername'],
+                                ui_link.comboBox_direction.currentData()])
             self.app.conn.commit()
             self._emit_project_table_changes(["coded_links"])
         except sqlite3.IntegrityError:

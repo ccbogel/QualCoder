@@ -1724,22 +1724,65 @@ class CodeResizeHandle(QtWidgets.QWidget):
                                                                           self.orig_pos1)'''
 
 
-LINK_SYMBOL = "\U0001F517\uFE0E"  # The variation selector asks for a monochrome glyph
-MEMO_SYMBOL = "\u2709\uFE0E"
+LINK_ICON = 'mdi6.link-variant'
+MEMO_ICON = 'mdi6.email-outline'
+SYMBOLS_GAP = 3  # Pixels between the symbols and the code name
 
 
 def segment_symbols(segment, linked_segment_keys, with_memo=True):
-    """ Link and memo symbols shown before the code name of a coded text segment or image area.
+    """ Link and memo icon characters of a coded text segment or image area, to draw with the icon font.
     Args:
         segment : Dictionary with ctid or imid, and memo
         linked_segment_keys : Set of (type, id) from get_linked_segment_keys
     """
 
     key = ('ctid', segment['ctid']) if segment.get('ctid') is not None else ('imid', segment.get('imid'))
-    symbols = LINK_SYMBOL if key in linked_segment_keys else ""
+    symbols = qta.charmap(LINK_ICON) if key in linked_segment_keys else ""
     if with_memo and segment.get('memo'):
-        symbols += MEMO_SYMBOL
-    return symbols + " " if symbols else ""
+        symbols += qta.charmap(MEMO_ICON)
+    return symbols
+
+
+def segment_symbols_html(segment, linked_segment_keys, with_memo=True):
+    """ Link and memo icons shown before the code name in html text, such as tooltips. """
+
+    symbols = segment_symbols(segment, linked_segment_keys, with_memo)
+    if not symbols:
+        return ""
+    family = qta.font('mdi6', 10).family()
+    return f'<span style="font-family:\'{family}\'; font-style:normal">{symbols}</span> '
+
+
+def symbol_icon_size(font_metrics):
+    """ Pixel size of the symbols drawn next to code names in the font of font_metrics. """
+
+    return font_metrics.height() - 1
+
+
+def margin_label_width(font_metrics, symbols, name=""):
+    """ Width of a coding margin label: the symbols, the gap and the code name. """
+
+    width = font_metrics.horizontalAdvance(name)
+    if symbols:
+        width += len(symbols) * symbol_icon_size(font_metrics) + SYMBOLS_GAP
+    return width
+
+
+def draw_margin_label(painter, x, top, symbols, name):
+    """ Draws the symbols and the code name of a coding margin label, with the pen and font of the painter. """
+
+    font_metrics = painter.fontMetrics()
+    if symbols:
+        name_font = painter.font()
+        icon_size = symbol_icon_size(font_metrics)
+        painter.setFont(qta.font('mdi6', icon_size))
+        for symbol in symbols:
+            painter.drawText(QtCore.QRect(x, top, icon_size, font_metrics.height()),
+                             QtCore.Qt.AlignmentFlag.AlignCenter, symbol)
+            x += icon_size
+        painter.setFont(name_font)
+        x += SYMBOLS_GAP
+    painter.drawText(x, top + font_metrics.ascent(), name)
 
 
 def coding_is_shown(dialog, segment):
@@ -1857,7 +1900,7 @@ class ToolTipEventFilter(QtCore.QObject):
                     try:
                         color = TextColor(item['color']).recommendation
                         text_ += '<p style="background-color:' + item['color'] + "; color:" + color + '"><em>'
-                        text_ += segment_symbols(item, self.linked_segment_keys, with_memo=False)
+                        text_ += segment_symbols_html(item, self.linked_segment_keys, with_memo=False)
                         text_ += item['name'] + "</em>"
                         if self.app.settings['showids']:
                             text_ += " [ctid:" + str(item['ctid']) + "]"

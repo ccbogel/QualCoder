@@ -56,9 +56,10 @@ from .color_selector import DialogColorSelect, colour_ranges, TextColor, show_co
 from .confirm_delete import DialogConfirmDelete
 from .context_help import open_module_help
 from .helpers import Message, DialogGetStartAndEndMarks, ExportDirectoryPathDialog, NumberBar, CodeResizeHandle, \
-    ToolTipEventFilter, coding_is_shown, init_persistent_tree_header, segment_symbols, set_linked_filter_button_state
+    ToolTipEventFilter, coding_is_shown, init_persistent_tree_header, segment_symbols_html, \
+    set_linked_filter_button_state
 from .GUI.ui_dialog_code_text import Ui_Dialog_code_text
-from .GUI.ui_link_coded import Ui_Dialog_link_coded
+from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
@@ -690,7 +691,7 @@ class DialogCodeText(QtWidgets.QWidget):
 
         color = TextColor(code.get('color', '#cccccc')).recommendation
         text_ = '<p style="background-color:' + code.get('color', '#cccccc') + "; color:" + color + '"><em>'
-        text_ += segment_symbols(code, self.linked_segment_keys, with_memo=False)
+        text_ += segment_symbols_html(code, self.linked_segment_keys, with_memo=False)
         text_ += code.get('name', '') + "</em>"
         if self.app.settings['showids']:
             text_ += " [ctid:" + str(code.get('ctid', '')) + "]"
@@ -2527,10 +2528,11 @@ class DialogCodeText(QtWidgets.QWidget):
         memo = ui_link.textEdit.toPlainText()
         now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
         sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
-               "relstrength, memo, date, owner) values (?,?,'ctid',?,?,?,?,?,?)")
+               "relstrength, memo, date, owner, direction) values (?,?,'ctid',?,?,?,?,?,?,?)")
         try:
             cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], text_item['ctid'],
-                              reltype,relstrength,memo,now_date, self.app.settings['codername']])
+                              reltype,relstrength,memo,now_date, self.app.settings['codername'],
+                              ui_link.comboBox_direction.currentData()])
             self.app.conn.commit()
             self._emit_project_table_changes(["coded_links"])
         except sqlite3.IntegrityError as err:

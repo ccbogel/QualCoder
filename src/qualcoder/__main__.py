@@ -3202,6 +3202,7 @@ Click "Yes" to start now.')
         v13 creates table files_filter?
         v14 has coder_names table added to store codernames and their visibility status
         v18 coded_links - link ocded text/image/av segments
+        v19 has coded_links.direction text added: forward, both or none
         An open project is only closed after the new project name is entered.
         Returns:
             True if the project was created and opened
@@ -3338,11 +3339,11 @@ Click "Yes" to start now.')
         cur.execute("CREATE TABLE manage_files_display (mfid integer primary key, name text, tblrows text, tblcolumns text, owner text);")
         cur.execute("CREATE TABLE files_filter (filterid integer primary key, name text, filter text, owner text);")
         cur.execute("create table coded_links (fromtype text, fromid integer, totype text, toid integer, reltype, relstrength real," 
-                    " memo text, date text, owner text, unique(fromtype,fromid,totype,toid));")
+                    " memo text, date text, owner text, direction text, unique(fromtype,fromid,totype,toid));")
 
         self.app.update_coder_names()  # Create table coder_names, add current coder, create views, etc.
         cur.execute("INSERT INTO project VALUES(?,?,?,?,?,?,?,?,null,null,null)",
-                    ('v18', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
+                    ('v19', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
                      0, self.app.settings['codername'], ""))
         self.app.conn.commit()
         try:
@@ -3889,6 +3890,15 @@ Click "Yes" to start now.')
             cur.execute('update project set databaseversion="v18", about=?', [self.app.version])
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v18")
+        # Database version v19. Direction of a link between coded segments: forward, both or none
+        try:
+            cur.execute("select direction from coded_links")
+        except sqlite3.OperationalError:
+            cur.execute("alter table coded_links add direction text")
+            cur.execute("update coded_links set direction='forward'")
+            cur.execute('update project set databaseversion="v19", about=?', [self.app.version])
+            self.app.conn.commit()
+            self.ui.textEdit.append(_("Updating database to version") + " v19")
 
         # Delete codings (fid, id) that do not have a matching source id
         sql = "select fid from code_text where fid not in (select source.id from source)"
