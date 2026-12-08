@@ -20,73 +20,53 @@ https://qualcoder.wordpress.com/
 https://qualcoder-org.github.io
 https://qualcoder.org/
 """
+
+import sqlite3
+from copy import copy, deepcopy
 import datetime
-import faulthandler
+import emoji
 import logging
 import os
+from pathlib import Path
 import platform
+import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 import re
-import sqlite3
 import subprocess
-import sys
 import threading
 import time
-from copy import copy, deepcopy
-from encodings.punycode import T
-from pathlib import Path
-from typing import Any
 
-import emoji
-import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
-from biorun.convert import true
 from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QBrush, QColor
 
-from .ai_agent_prompts import AiAgentPromptsCatalog
-from .ai_runtime import ensure_ai_ready
-from .ai_ui import ai_chat_signal_emitter
 from .code_in_all_files import DialogCodeInAllFiles
 from .code_tree import CodeTreeController
 from .coder_names import DialogCoderNames
 from .color_selector import TextColor, colour_ranges, show_codes_of_colour_range
 from .confirm_delete import DialogConfirmDelete
-from .context_help import open_module_help
 from .GUI.ui_dialog_code_av import Ui_Dialog_code_av
 from .GUI.ui_link_coded import Ui_Dialog_link_coded
-from .helpers import (
-    CodeResizeHandle,
-    ExportDirectoryPathDialog,
-    Message,
-    NumberBar,
-    ToolTipEventFilter,
-    init_persistent_tree_header,
-    msecs_to_hours_mins_secs,
-    select_file_to_save,
-)
-from .importable_wayland_compositors import TILING_WAYLAND_DESKTOPS
+from .select_linked_coded import prepare_link_dialog
+from .context_help import open_module_help
+from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ToolTipEventFilter, CodeResizeHandle, \
+    init_persistent_tree_header, ExportDirectoryPathDialog, select_file_to_save
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
-from .ris import Ris
 from .select_items import DialogSelectItems
-from .select_linked_coded import prepare_link_dialog
 from .speakers import DialogSpeakers, speaker_coder_name
-from .view_av_waveform import (
-    generate_waveform_png_async,
-    keyframe_interval_seconds,
-    waveform_backend_available,
-    waveform_colour,  #  (WaveformSeekBar used via the promoted .ui widget)
-    waveform_png_is_current,
-)
+from .ris import Ris
+from .ai_agent_prompts import AiAgentPromptsCatalog
+from .ai_runtime import ensure_ai_ready
+from .ai_ui import ai_chat_signal_emitter
+from .view_av_waveform import waveform_backend_available, waveform_png_is_current, generate_waveform_png_async, \
+    waveform_colour, keyframe_interval_seconds  # noqa: F401  (WaveformSeekBar used via the promoted .ui widget)
 
 # If VLC not installed, it will not crash
 vlc = None
-from .media_player_qt import MediaInstance as QtMediaInstance
-from .media_player_qt import make_vlc_instance
-
+from .media_player_qt import MediaInstance as QtMediaInstance, make_vlc_instance
 try:
     import vlc
-except (ModuleNotFoundError,ImportError) as e:  # python-vlc missing: Qt backend takes over, no console noise
+except Exception as e:  # python-vlc missing: Qt backend takes over, no console noise
     logging.getLogger(__name__).debug(f"python-vlc unavailable: {e}")
 
 logger = logging.getLogger(__name__)
@@ -100,13 +80,13 @@ class DialogCodeAV(QtWidgets.QDialog):
         """ Show list of audio and video files.
         Can code a transcribed text file for the audio / video. """
 
-        super().__init__()
+        super(DialogCodeAV, self).__init__()
         self.app = app
         self.parent_textEdit = parent_text_edit
         self.tab_reports = tab_reports
         self.files = []
         self.attributes = []  # Show selected files in list widget
-        self.file_:dict[str,Any]|None = None  # Current file
+        self.file_ = None  # Current file
         self.show_codes_like_filter = ""  # gets filled when text strings are used to show specific code names
         self.show_codes_colour_filter = ""  # gets filled when a code colur is selected
         self.show_codes_branch_filter = ""  # gets filled when a category or code branch is selected
@@ -126,10 +106,8 @@ class DialogCodeAV(QtWidgets.QDialog):
 
         # Segment variables
         self.segments = []
-        self.segment = {
-            'start': None, 'end': None, 'start_msecs': None, 
-            'end_msecs': None, 'memo': "", 'important': 0,'seltext': ""
-        }
+        self.segment = {'start': None, 'end': None, 'start_msecs': None, 'end_msecs': None, 'memo': "", 'important': 0,
+                        'seltext': ""}
         self.play_segment_end = None  # End msecs of a segment that is played
         self.media_duration_text = ""
         self.segment_for_text = None  # When linking segment to text
@@ -271,20 +249,16 @@ class DialogCodeAV(QtWidgets.QDialog):
             Qt.TextInteractionFlag.TextSelectableByKeyboard)
         self.eventFilterTT = ToolTipEventFilter()
         self.ui.plainTextEdit.installEventFilter(self.eventFilterTT)
-        ui_plainTextEdit_viewport=self.ui.plainTextEdit.viewport()
-        if ui_plainTextEdit_viewport is not None:
-            ui_plainTextEdit_viewport.installEventFilter(self)  # click on a timestamp -> seek
+        self.ui.plainTextEdit.viewport().installEventFilter(self)  # click on a timestamp -> seek
         self.ui.plainTextEdit.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         # Line numbers in the transcript, as in the transcription area.
         # NumberBar in the .ui lineNumbers container, as code_text does
-        self.number_bar = NumberBar(self.ui.plainTextEdit)  # ty: ignore[invalid-argument-type]
+        self.number_bar = NumberBar(self.ui.plainTextEdit)
         _ln_layout = QtWidgets.QVBoxLayout(self.ui.lineNumbers)
         _ln_layout.setContentsMargins(0, 0, 0, 0)
         _ln_layout.addWidget(self.number_bar)
         self.ui.plainTextEdit.customContextMenuRequested.connect(self.textedit_menu)
-        _vert_scrollbar=self.ui.plainTextEdit.verticalScrollBar()
-        if _vert_scrollbar is not None:
-            _vert_scrollbar.valueChanged.connect(self.hide_resize_handles)
+        self.ui.plainTextEdit.verticalScrollBar().valueChanged.connect(self.hide_resize_handles)
         self.ui.plainTextEdit.cursorPositionChanged.connect(self.hide_handles_if_cursor_outside)
 
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
@@ -326,9 +300,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.treeWidget.setDragEnabled(True)
         self.ui.treeWidget.setAcceptDrops(True)
         self.ui.treeWidget.setDragDropMode(QtWidgets.QAbstractItemView.DragDropMode.InternalMove)
-        _treeWidget_viewport=self.ui.treeWidget.viewport()
-        if _treeWidget_viewport is not None:
-            _treeWidget_viewport.installEventFilter(self)
+        self.ui.treeWidget.viewport().installEventFilter(self)
         self.ui.treeWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         # Shared code tree controller (code_tree.py): loading, context menu, drag and drop,
         # F2-F6 shortcuts and category branch deletion.
@@ -362,36 +334,26 @@ class DialogCodeAV(QtWidgets.QDialog):
         if self.app.settings.get('av_player', 'vlc') != 'qt' and vlc is not None:
             # VLC backend: realize the native window pre-show so the layout pass positions it
             self.ui.frame_video.setAttribute(QtCore.Qt.WidgetAttribute.WA_NativeWindow, True)
-        
         # Player backend combo (VLC / Qt), takes effect on the next media load
         self.ui.comboBox_player.addItems(["VLC", "Qt"])
         if vlc is None:
             # python-vlc not installed: the VLC entry cannot be selected at all
-            self.ui.comboBox_player.model().item(0).setEnabled(False)  # ty: ignore[missing-attribute]
+            self.ui.comboBox_player.model().item(0).setEnabled(False)
             self.ui.comboBox_player.setItemData(
                 0, _("python-vlc is not installed"), QtCore.Qt.ItemDataRole.ToolTipRole)
             self.ui.comboBox_player.setCurrentIndex(1)
         else:
             self.ui.comboBox_player.setCurrentIndex(
                 1 if self.app.settings.get('av_player', 'vlc') == 'qt' else 0)
-
-        if sys.platform == 'linux' and \
-        os.environ.get("XDG_SESSION_TYPE","None") == "wayland" and \
-        os.environ.get("XDG_SESSION_DESKTOP","None") in TILING_WAYLAND_DESKTOPS:
-            self.ui.comboBox_player.removeItem(0 if self.app.settings.get('av_player', 'vlc') == 'qt' else 1)
-
         self.ui.comboBox_player.currentIndexChanged.connect(self.change_player_backend)
-        
         # Designer-only minimums from the .ui, released for a shrinkable window
         for widget_ in (self.ui.topPanel, self.ui.frame_video, self.ui.widget_media,
                         self.ui.plainTextEdit):
             widget_.setMinimumSize(0, 0)
-        
         # Botón para desacoplar el video a una ventana flotante
         self.ui.pushButton_detach.setIcon(qta.icon('mdi6.open-in-new'))
         self.ui.pushButton_detach.setToolTip(_("Detach video to a window"))
         self.ui.pushButton_detach.clicked.connect(self.toggle_detach_video)
-        
         # Splitter entre el video y los controles (redimensionable)
         try:
             v0 = int(self.app.settings['dialogcodeav_splitter_v0'])
@@ -1188,7 +1150,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         coding is not working on a per-file basis.
         """
 
-        if self.file_ or self.app.conn is None:
+        if self.file_ is None:
             return
         cur = self.app.conn.cursor()
         code_counts = []
@@ -1196,8 +1158,6 @@ class DialogCodeAV(QtWidgets.QDialog):
         visible = self._visible_coders()
         owner_marks = ",".join("?" * len(visible))
         for c in self.codes:
-            if self.file_ is None:
-                continue
             parameters = [c['cid']] + visible + [self.file_['id']]
             sql = "select code_name.catid, count(code_av.cid) from code_av join code_name " \
                 "on code_name.cid=code_av.cid where code_av.cid=? and code_av.owner in (" + owner_marks + ") " \
@@ -1287,8 +1247,6 @@ class DialogCodeAV(QtWidgets.QDialog):
         iterator = QtWidgets.QTreeWidgetItemIterator(self.ui.treeWidget)
         while iterator.value():
             item = iterator.value()
-            if item is None:
-                continue
             if item.text(1).startswith("catid"):
                 catid = int(item.text(1)[6:])
                 for category in categories:
@@ -1369,8 +1327,6 @@ class DialogCodeAV(QtWidgets.QDialog):
                     return
         if action == action_latest:
             sql = "select id from code_av where owner=? order by date desc limit 1"
-            if self.app.conn is None:
-                return ""
             cur = self.app.conn.cursor()
             cur.execute(sql, [self.app.settings['codername'], ])
             result = cur.fetchone()
@@ -1625,11 +1581,10 @@ class DialogCodeAV(QtWidgets.QDialog):
     def change_player_backend(self, index):
         """ Rebuild the player with the chosen backend and reload the media;
         without python-vlc it reverts to Qt with a message."""
-        faulthandler.dump_traceback_later(5, exit=False)
+
         wanted = 'qt' if index == 1 else 'vlc'
         try:
-            self.mediaplayer.stop_vlc_nonblocking()
-            faulthandler.cancel_dump_traceback_later()
+            self.mediaplayer.stop()
         except Exception:
             pass
         # Full teardown of the outgoing backend so video surfaces never stack:
@@ -1675,11 +1630,8 @@ class DialogCodeAV(QtWidgets.QDialog):
                 self.ui.comboBox_player.setCurrentIndex(1)
                 self.ui.comboBox_player.blockSignals(False)
             QtCore.QTimer.singleShot(0, _revert_combo)
-        if self.mediaplayer is not None:
-            self.mediaplayer.stop()
-        if self.instance is None and self.mediaplayer is None:
-            self.instance = new_instance
-            self.mediaplayer = self.instance.media_player_new()
+        self.instance = new_instance
+        self.mediaplayer = self.instance.media_player_new()
         self.mediaplayer.video_set_mouse_input(False)
         self.mediaplayer.video_set_key_input(False)
         self.mediaplayer.audio_set_volume(self.volume_slider.value())  # keep level across backends
@@ -1728,8 +1680,6 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Clear comboBox tracks options and reload when playing/pausing
         self.ui.comboBox_tracks.clear()
         # Put the media in the media player
-        if self.mediaplayer is None:
-            return
         self.mediaplayer.set_media(self.media)
         # Parse the metadata of the file
         self.media.parse()
@@ -2720,7 +2670,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Occurs on init , get_files
         if self.mediaplayer is None:
             return
-        self.mediaplayer.stop_vlc_nonblocking()
+        self.mediaplayer.stop()
         self.ui.pushButton_play.setIcon(qta.icon('mdi6.play', options=[{'scale_factor': 1.4}]))
         self.timer.stop()
         self.ui.widget_seekbar.set_position(0)
@@ -2855,26 +2805,10 @@ class DialogCodeAV(QtWidgets.QDialog):
                 self.stop()
 
         # If only playing a segment, need to pause at end of segment
-        if self.play_segment_end is not None and self.play_segment_end < msecs:
+        if self.play_segment_end is not None:
+            if self.play_segment_end < msecs:
                 self.play_segment_end = None
                 self.play_pause()
-
-    def stop_vlc_nonblocking(self, timeout=1.5):
-        """Return True if stop() finished; False if libvlc is wedged (abandon the player)."""
-        done = threading.Event()
-        def _run():
-            try:
-                self.stop()
-            except Exception:  # noqa: BLE001
-                logger.debug(
-                    "VLC close timed out after 1.5s; assuming compositor already destroyed window (env: linux/%s/%s)",
-                    os.environ.get("XDG_SESSION_DESKTOP","None"),
-                    os.environ.get("XDG_SESSION_TYPE","None")
-                )
-            finally:
-                done.set()
-        threading.Thread(target=_run, daemon=True, name="vlc-stop").start()
-        return done.wait(timeout)
 
     def closeEvent(self, event):
         """ Stop the vlc player on close. """
@@ -2882,13 +2816,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.update_sizes()
         if self.video_window is not None:
             self.reattach_video()
-        
-        if sys.platform == 'linux' and \
-        os.environ.get("XDG_SESSION_DESKTOP","None") in TILING_WAYLAND_DESKTOPS and\
-        os.environ.get("XDG_SESSION_TYPE","None") == 'wayland':
-            self.stop_vlc_nonblocking()
-        else:
-            self.stop()
+        self.stop()
         self.app.write_config_ini(self.app.settings, self.app.ai_models)  # persist volume/sizes
 
     def changeEvent(self, event):
@@ -2899,7 +2827,7 @@ class DialogCodeAV(QtWidgets.QDialog):
                     and QtWidgets.QApplication.mouseButtons() == QtCore.Qt.MouseButton.NoButton:
                 self.ui.widget_seekbar.cancel_interaction()
         except Exception:
-            logger.exception(Exception)
+            pass
         super().changeEvent(event)
 
     def update_sizes(self):
@@ -2933,8 +2861,6 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         time_ = self.ui.label_time.text()
         time_ = time_.split(" / ")[0]
-        if self.mediaplayer is None:
-            return ""
         time_msecs = self.mediaplayer.get_time()
         if self.segment['start'] is None:
             self.segment['start'] = time_
