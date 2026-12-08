@@ -38,3 +38,5 @@ uv.lock
 *.AppDir/
 *.AppImage
 squashfs-root/
+*.log
+*.log*
