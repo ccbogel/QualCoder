@@ -27,6 +27,7 @@ from pathlib import Path
 import rispy
 from PyQt6 import QtWidgets
 
+from .helpers import select_file_to_open
 from .manage_references_import import ATTACHMENT_TAGS, existing_reference_signatures, \
     import_progress_dialog, reference_signature
 
@@ -334,12 +335,9 @@ class RisImport:
         self.parent_text_edit = parent_text_edit
         self.refs_dialog = refs_dialog
         self.imported_filepath = ""
-        response = QtWidgets.QFileDialog.getOpenFileNames(None, _('Select RIS or NBIB references file'),
-                                                          self.app.settings['directory'],
-                                                          "(*.ris *.RIS *.nbib *.txt)")  # native OS dialog
-        imports = response[0]
-        if imports:
-            file_path = imports[0]
+        file_path = select_file_to_open(self.app, _('Select RIS or NBIB references file'),
+                                        "(*.ris *.RIS *.nbib *.txt)")
+        if file_path:
             self.imported_filepath = file_path  # Original path.
             if file_path.endswith(".nbib"):
                 file_path = self.nbib_to_ris(file_path)

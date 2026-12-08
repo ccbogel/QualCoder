@@ -13,6 +13,8 @@ _internal/
 .pybuild/
 *.egg-info
 *.deb
+/uv.lock
+/dev/uv_req_sync/uv.lock
 */__pycache__
 __pycache__
 build

@@ -52,6 +52,7 @@ class CodeTreeController(QtCore.QObject):
         fill_counts_callback() - fill the Count column after fill_tree
         coded_files_callback(code_or_codes, title) - one code dict, or a list for a category branch
         find_code_callback(), show_codes_like_callback(), show_codes_of_colour_callback()
+        show_codes_branch_callback(),
         on_codes_deleted(cids), on_code_renamed(old_name, new_name) - host cache cleanup
     Signals:
         menu_requested(menu, selected_item) - emitted before the context menu is shown
@@ -86,6 +87,7 @@ class CodeTreeController(QtCore.QObject):
         self.find_code_callback = None
         self.show_codes_like_callback = None
         self.show_codes_of_colour_callback = None
+        self.show_codes_branch_callback = None
         self.on_codes_deleted = None
         self.on_code_renamed = None
         # Collapsed branches are tracked in app.coding_tree_collapsed, shared by coding dialogs only
@@ -372,7 +374,9 @@ class CodeTreeController(QtCore.QObject):
             action_find_code = menu.addAction(_("Find code"))
         action_show_codes_like = None
         action_show_codes_colour = None
-        if self.show_codes_like_callback is not None or self.show_codes_of_colour_callback is not None:
+        action_show_codes_branch = None
+        if self.show_codes_like_callback is not None or self.show_codes_of_colour_callback is not None or \
+            self.show_codes_branch_callback is not None:
             filter_menu = menu.addMenu(_("Filter"))
             if self.show_codes_like_callback is not None:
                 like_filter = getattr(self.host, 'show_codes_like_filter', "")
@@ -380,6 +384,8 @@ class CodeTreeController(QtCore.QObject):
             if self.show_codes_of_colour_callback is not None:
                 colour_filter = getattr(self.host, 'show_codes_colour_filter', "")
                 action_show_codes_colour = filter_menu.addAction(_("Show codes by colour") + f": {colour_filter} F10")
+            if selected is not None and getattr(self.host, 'show_codes_branch_filter', "") == "":
+                action_show_codes_branch = filter_menu.addAction(_("Codes branch filter"))
         sort_menu = menu.addMenu(_("Sort"))
         action_all_asc = sort_menu.addAction(_("Sort ascending F11"))
         action_all_desc = sort_menu.addAction(_("Sort descending F12"))
@@ -412,6 +418,9 @@ class CodeTreeController(QtCore.QObject):
             return
         if action == action_show_codes_colour:
             self.show_codes_of_colour_callback()
+            return
+        if action == action_show_codes_branch:
+            self.show_codes_branch_callback()
             return
         if action == action_find_code:
             self.find_code_callback()
@@ -763,7 +772,7 @@ class CodeTreeController(QtCore.QObject):
 
     # add
 
-    def add_code(self, catid:int|None=None, code_name:str="", supercid:int|None=None) -> bool:
+    def add_code(self, catid:int|None=None, code_name:str="", supercid:int|None=None) -> int|None:
         """
         Use add_item dialog to get new code text. Add_code_name dialog checks for
         duplicate code name. A random color is selected for the code, or a color has been pre-set by the user.
@@ -773,7 +782,7 @@ class CodeTreeController(QtCore.QObject):
             code_name : String : Used for 'in vivo' coding where name is preset by in vivo text selection.
             supercid : None, or Integer to add the code as a sub-code of another code.
         Returns:
-            True  - new code added, False - code exists or could not be added
+            Integer cid of the new code, or None if cancelled, blank, or the code exists
         """
 
         # Mutual exclusivity: a sub-code never belongs to a category as well.
@@ -784,7 +793,10 @@ class CodeTreeController(QtCore.QObject):
             ui.exec()
             code_name = ui.get_new_name()
             if code_name is None:
-                return False
+                return None
+        # Never create a nameless code, e.g. in vivo on a whitespace-only selection
+        if code_name.strip() == "":
+            return None
         code_color = colors[randint(0, len(colors) - 1)]
         default_color = getattr(self.host, 'default_new_code_color', None)
         if default_color:
@@ -807,9 +819,9 @@ class CodeTreeController(QtCore.QObject):
             # Can occur with in vivo coding
             self.app.conn.rollback()
             logger.debug("in vivo coding. Code already exists")
-            return False
+            return None
         self.codes_changed.emit(["code_name"])
-        return True
+        return cid
 
     def add_category(self, supercatid:int|None=None):
         """

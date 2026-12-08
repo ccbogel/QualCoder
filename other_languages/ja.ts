@@ -1568,7 +1568,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_assign_attribute.ui" line="0"/>
 <source>Journals</source>
-<translation>雑誌</translation>
+<translation>研究日誌</translation>
 </message>
 </context>
 <context>
@@ -2869,7 +2869,7 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Current journal</source>
-<translation>現在のジャーナル</translation>
+<translation>現在の研究日誌</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -3102,7 +3102,7 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Journals</source>
-<translation>雑誌</translation>
+<translation>研究日誌</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3122,17 +3122,17 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Journal:</source>
-<translation>ジャーナル:</translation>
+<translation>研究日誌：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Journals: </source>
-<translation>雑誌: </translation>
+<translation>研究日誌数：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Export all journals as single text file.</source>
-<translation>すべてのジャーナルを単一のテキストファイルとしてエクスポート</translation>
+<translation>すべての研究日誌を単一のテキストファイルとしてエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3164,13 +3164,13 @@ Regexチートシート:www.rexegg.com/regex-quickstart.html</translation>
 <source>Search for text.
 check All journals for searching all journals</source>
 <translation type="unfinished">テキスト検索
-すべてのジャーナルを検索するためのすべてのジャーナルをチェック</translation>
+すべての研究日誌を検索するためのすべての研究日誌をチェック</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Search all journals</source>
-<translation>すべてのジャーナルを検索</translation>
+<translation>すべての研究日誌を検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3666,29 +3666,29 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_pseudonyms.ui" line="0"/>
 <source>Pseudonyms</source>
-<translation>ペンネーム</translation>
+<translation>仮名化</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_pseudonyms.ui" line="0"/>
 <source>Pseudonyms. Data de-identification applied on file import. Does not apply for PDF imports.
 Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</source>
-<translation>仮名。ファイルインポート時に適用されるデータ匿名化処理。PDFインポートには適用されません。
-大文字小文字を区別します。それぞれについて複数のエントリを追加してください：例：Tom Jones と TOM JONES</translation>
+<translation>ファイルをインポートするときに、登録した文字列を仮名に置き換えます。PDFのインポートには適用されません。
+大文字と小文字は区別されます。たとえば「Tom Jones」と「TOM JONES」は別々に登録してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_pseudonyms.ui" line="0"/>
 <source>Original</source>
-<translation>オリジナル</translation>
+<translation>元の文字列</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_pseudonyms.ui" line="0"/>
 <source>Pseudonym</source>
-<translation>ペンネーム</translation>
+<translation>仮名</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_pseudonyms.ui" line="0"/>
 <source>Add to pseudonyms</source>
-<translation>別名に追加</translation>
+<translation>仮名を追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_pseudonyms.ui" line="0"/>
@@ -5511,7 +5511,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Journals</source>
-<translation>雑誌</translation>
+<translation>研究日誌</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>

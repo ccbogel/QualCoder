@@ -24,7 +24,10 @@ https://qualcoder.org/
 
 import logging
 from PyQt6 import QtCore, QtGui, QtWidgets
+import qtawesome as qta
 from .color_selector import TextColor
+from .helpers import annotations_tooltip_html, coding_is_shown, segment_symbols, single_line_text
+from .select_linked_coded import SegmentLinkDrag
 
 
 logger = logging.getLogger(__name__)
@@ -33,6 +36,20 @@ logger = logging.getLogger(__name__)
 DEFAULT_CODING_MARGIN_WIDTH = 100
 MINIMUM_CODING_MARGIN_WIDTH = 30
 MINIMUM_CODING_MARGIN_LABEL_WIDTH = 60
+BAR_WIDTH = 3
+LANE_STEP = 10
+LABEL_STEP = 12  # Minimum vertical distance between two code names
+LOOK_BACK_BLOCKS = 200
+ANNOTATION_ICON = 'mdi6.comment-text'
+ANNOTATION_ICON_SIZE = 11
+
+
+def annotation_pixmap(color, device_pixel_ratio):
+    """ Annotation icon of the coding margins. """
+
+    size = QtCore.QSize(ANNOTATION_ICON_SIZE, ANNOTATION_ICON_SIZE)
+    return qta.icon(ANNOTATION_ICON, color=color).pixmap(size, device_pixel_ratio)
+
 
 class CodingMargin(QtWidgets.QWidget):
     """ Draws side bars adjacent to the text and code names.
@@ -53,14 +70,27 @@ class CodingMargin(QtWidgets.QWidget):
         self.dialog = dialog_code_text
         self.side = side  # 'left' or 'right'
         self._hovered_tooltip_code_key = None
+        self._pressed_annotations = []
+        self._annotation_pixmap_key = None
+        self._annotation_pixmap_cached = None
         self.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._emit_context_menu_to_dialog)
         self.setMouseTracking(True)
         self.setMinimumWidth(MINIMUM_CODING_MARGIN_WIDTH)
+        # Drag one segment onto another to link them
+        self.link_drag = SegmentLinkDrag(self, dialog_code_text.app, editor.verticalScrollBar(),
+                                         self._code_at_position, self._stripe_top)
 
     def _emit_context_menu_to_dialog(self, position):
         if hasattr(self.dialog, 'coding_margin_context_menu'):
             self.dialog.coding_margin_context_menu(position, self)
+
+    def _stripe_top(self, code):
+        """ y of the top of the stripe of a coded segment, or None when none of it is in view. """
+
+        stripes = self._margin_geometry(QtGui.QFontMetrics(self._label_font()))[0]
+        tops = [rect.top() for rect, stripe_code in stripes if stripe_code.get('ctid') == code.get('ctid')]
+        return min(tops) if tops else None
 
     def _set_tooltip_style_for_code(self, code):
         """Match the tooltip widget colors to the hovered code."""
@@ -102,12 +132,10 @@ class CodingMargin(QtWidgets.QWidget):
             return None, [], None
 
         current_fid = self.dialog.file_['id']
-        important_only = getattr(self.dialog, 'important', False)
 
         sorted_codes = sorted(
             [c for c in self.dialog.code_text
-             if c.get('fid') == current_fid
-             and (not important_only or c.get('important') == 1)],
+             if c.get('fid') == current_fid and coding_is_shown(self.dialog, c)],
             key=lambda x: x.get('pos0', 0)
         )
 
@@ -197,262 +225,232 @@ class CodingMargin(QtWidgets.QWidget):
             painter = QtGui.QPainter(self)
             background_color = self.editor.viewport().palette().color(QtGui.QPalette.ColorRole.Base)
             painter.fillRect(event.rect(), background_color)
-            if not self.dialog.file_ or not self.dialog.code_text:
-                return
-            if getattr(self.dialog, 'ai_search_message_shown', False):
-                return
-            font = QtGui.QFont(self.dialog.app.settings['font'], 9)
-            painter.setFont(font)
-            offset = self.editor.contentOffset()
-            block = self.editor.firstVisibleBlock()
-
-            ctid_columns, _sorted_codes, current_fid = self._compute_lane_layout()
-            if current_fid is None:
-                return
-
-            drawn_ctids = set()
-
-            while block.isValid():
-                rect = self.editor.blockBoundingGeometry(block).translated(offset)
-                if rect.top() > self.height():
-                    break
-                if rect.bottom() >= 0:
-                    self.draw_code_bars(painter, block, rect, drawn_ctids, current_fid, ctid_columns)
-                block = block.next()
+            painter.setFont(self._label_font())
+            font_metrics = painter.fontMetrics()
+            stripes, labels, note_marks = self._margin_geometry(font_metrics)
+            painter.setPen(QtCore.Qt.PenStyle.NoPen)
+            for stripe_rect, code in stripes:
+                painter.setBrush(QtGui.QColor(code.get('color', '#cccccc')))
+                painter.drawRect(stripe_rect)
+            for label_rect, text, code in labels:
+                color = QtGui.QColor(code.get('color', '#cccccc'))
+                painter.setPen(self._label_color_for_background(color, background_color))
+                painter.drawText(label_rect.left(), label_rect.top() + font_metrics.ascent(), text)
+            for icon_rect, _notes in note_marks:
+                painter.drawPixmap(icon_rect.topLeft(), self._annotation_pixmap(background_color))
+            self.link_drag.paint(painter)
         except Exception as e:
             logger.debug(f"CodingMargin paintEvent error: {e}")
 
-    def draw_code_bars(self, painter, block, rect, drawn_ctids, current_fid, ctid_columns):
-        """ Draw a coloured vertical bar per overlapping code on this block,
-        plus the code name at the appropriate edge (only once per segment) """
+    def _label_font(self):
+        return QtGui.QFont(self.dialog.app.settings['font'], 9)
 
-        file_start = self.dialog.file_.get('start', 0)
-        block_start = block.position() + file_start
-        block_end = block_start + block.length()
+    def _lane_x(self, col_index):
+        """ Left edge of the stripe of a lane. """
 
-        names_drawn_by_line = {}
-        margin_width = self.width()
-        show_labels = margin_width >= MINIMUM_CODING_MARGIN_LABEL_WIDTH
-        background_color = self.editor.viewport().palette().color(QtGui.QPalette.ColorRole.Base)
+        if self.side == 'right':
+            return 12 + (col_index * LANE_STEP)
+        return self.width() - 15 - (col_index * LANE_STEP)
 
-        important_only = getattr(self.dialog, 'important', False)
-        layout = block.layout()
+    def _blocks_to_lay_out(self):
+        """ (block, rect, on_screen) for the visible blocks, preceded by the blocks up to one viewport above.
+        The blocks above keep code names pushed down by earlier names in place while scrolling. """
 
-        bar_w = 3
-        lane_step = 10
+        first_block = self.editor.firstVisibleBlock()
+        if not first_block.isValid():
+            return []
+        offset = self.editor.contentOffset()
+        first_top = self.editor.blockBoundingGeometry(first_block).translated(offset).top()
+        blocks = []
+        block, top = first_block.previous(), first_top
+        while block.isValid() and first_top - top < self.height() and len(blocks) < LOOK_BACK_BLOCKS:
+            size = self.editor.blockBoundingRect(block)
+            top -= size.height()
+            blocks.insert(0, (block, QtCore.QRectF(0, top, size.width(), size.height()), False))
+            block = block.previous()
+        block = first_block
+        while block.isValid():
+            rect = self.editor.blockBoundingGeometry(block).translated(offset)
+            if rect.top() > self.height():
+                break
+            blocks.append((block, rect, rect.bottom() >= 0))
+            block = block.next()
+        return blocks
 
-        for code in self.dialog.code_text:
-            if code.get('fid') != current_fid:
-                continue
-            if important_only and code.get('important') != 1:
-                continue
-            ctid = code.get('ctid')
-            if ctid is None:
-                continue
+    def _margin_geometry(self, font_metrics):
+        """ What the margin shows now, shared by painting and hit tests.
+        Returns (stripes, labels, note_marks):
+        [(QRect, code)], [(QRect, text, code)], [(QRect, [annotation, ...])] """
 
-            if code['pos0'] < block_end and code['pos1'] > block_start:
-                col_index = ctid_columns.get(ctid, 0)
-
-                if self.side == 'right':
-                    offset_x = 12 + (col_index * lane_step)
-                else:  # 'left'
-                    offset_x = margin_width - 15 - (col_index * lane_step)
-
-                color_hex = code.get('color', '#cccccc')
-                color = QtGui.QColor(color_hex)
-                painter.setPen(QtCore.Qt.PenStyle.NoPen)
-                painter.setBrush(color)
-
+        stripes, labels, note_marks = [], [], []
+        file_ = self.dialog.file_
+        if not file_ or getattr(self.dialog, 'ai_search_message_shown', False):
+            return stripes, labels, note_marks
+        ctid_columns, _sorted_codes, current_fid = self._compute_lane_layout()
+        codes = []
+        if current_fid is not None:
+            codes = [c for c in self.dialog.code_text
+                     if c.get('fid') == current_fid and c.get('ctid') is not None
+                     and coding_is_shown(self.dialog, c)]
+        file_start = file_.get('start', 0)
+        # Same test as the bold marks in the text: annotations inside the loaded part of the file
+        loaded_end = file_start + self.editor.document().characterCount() - 1
+        annotations = [n for n in getattr(self.dialog, 'annotations', None) or []
+                       if n.get('fid') == file_.get('id') and n.get('pos0') is not None and n.get('pos1') is not None
+                       and file_start <= int(n['pos0']) < int(n['pos1']) <= loaded_end]
+        show_labels = self.width() >= MINIMUM_CODING_MARGIN_LABEL_WIDTH
+        blocks = self._blocks_to_lay_out()
+        if not blocks:
+            return stripes, labels, note_marks
+        # Only the codings that reach the laid out text, to keep long files fast
+        laid_out_start = blocks[0][0].position() + file_start
+        laid_out_end = blocks[-1][0].position() + blocks[-1][0].length() + file_start
+        codes = [c for c in codes if c['pos0'] < laid_out_end and c['pos1'] > laid_out_start]
+        pending_labels = []  # (wanted top, order in code_text, code, lane)
+        for block, rect, on_screen in blocks:
+            block_start = block.position() + file_start
+            block_end = block_start + block.length()
+            layout = block.layout()
+            for order, code in enumerate(codes):
+                if not (code['pos0'] < block_end and code['pos1'] > block_start):
+                    continue
+                col_index = ctid_columns.get(code['ctid'], 0)
                 start_rel = max(code['pos0'], block_start) - block_start
                 end_rel = min(code['pos1'], block_end) - block_start
                 start_rel = max(0, min(start_rel, max(0, block.length() - 1)))
                 end_rel = max(start_rel + 1, min(end_rel, block.length()))
                 start_line = layout.lineForTextPosition(start_rel)
                 end_line = layout.lineForTextPosition(max(start_rel, end_rel - 1))
-
-                if start_line.isValid() and end_line.isValid():
-                    first_line = start_line.lineNumber()
-                    last_line = end_line.lineNumber()
-                    for line_number in range(first_line, last_line + 1):
+                lines_valid = start_line.isValid() and end_line.isValid()
+                if on_screen and lines_valid:
+                    for line_number in range(start_line.lineNumber(), end_line.lineNumber() + 1):
                         line = layout.lineAt(line_number)
-                        if not line.isValid():
-                            continue
-                        painter.drawRect(
-                            offset_x,
-                            int(rect.top() + line.y()),
-                            bar_w,
-                            max(1, int(line.height()))
-                        )
-                else:
-                    painter.drawRect(offset_x, int(rect.top()), bar_w, int(rect.height()))
+                        if line.isValid():
+                            stripes.append((QtCore.QRect(self._lane_x(col_index), int(rect.top() + line.y()),
+                                                         BAR_WIDTH, max(1, int(line.height()))), code))
+                elif on_screen:
+                    stripes.append((QtCore.QRect(self._lane_x(col_index), int(rect.top()),
+                                                 BAR_WIDTH, int(rect.height())), code))
+                if show_labels and code['pos0'] >= block_start:  # The segment starts in this block
+                    line_top = start_line.y() if start_line.isValid() else 0
+                    pending_labels.append((int(rect.top() + line_top), order, code, col_index))
+            if on_screen and annotations:
+                note_marks.extend(self._annotation_marks_in_block(annotations, layout, rect, block_start, block_end))
+        # Names go top to bottom, each one below the previous when they would overlap
+        linked_keys = getattr(self.dialog, 'linked_segment_keys', ())
+        label_height = font_metrics.height()
+        label_step = max(LABEL_STEP, label_height - 2)
+        next_free_top = None
+        for wanted_top, _order, code, col_index in sorted(pending_labels, key=lambda label: label[:2]):
+            top = wanted_top if next_free_top is None else max(wanted_top, next_free_top)
+            next_free_top = top + label_step
+            if top > self.height() or top + label_height < 0:
+                continue
+            text, x_pos = self._label_text_and_x(font_metrics, code, col_index, linked_keys)
+            labels.append((QtCore.QRect(x_pos, top, font_metrics.horizontalAdvance(text), label_height), text, code))
+        return stripes, labels, note_marks
 
-                if show_labels and ctid not in drawn_ctids and code['pos0'] >= block_start:
-                    painter.setPen(self._label_color_for_background(color, background_color))
-                    raw_name = code.get('name', '')
-                    _fm = painter.fontMetrics()
-                    if self.side == 'right':
-                        _lanes_end_x = 12 + (col_index + 1) * lane_step
-                        _available_w = max(0, margin_width - _lanes_end_x - 5)
-                    else:  # 'left'
-                        _lanes_start_x = margin_width - 15 - (col_index + 1) * lane_step
-                        _available_w = max(0, _lanes_start_x - 5 - 5)
-                    name = _fm.elidedText(
-                        raw_name, QtCore.Qt.TextElideMode.ElideRight, _available_w)
+    def _label_text_and_x(self, font_metrics, code, col_index, linked_keys):
+        """ Link and memo symbols plus the code name, shortened to the free width, and its x position. """
 
-                    if start_line.isValid():
-                        line_number = start_line.lineNumber()
-                        names_on_line = names_drawn_by_line.get(line_number, 0)
-                        y_pos = int(rect.top() + start_line.y()
-                                    + painter.fontMetrics().ascent()
-                                    + (names_on_line * 12))
-                        names_drawn_by_line[line_number] = names_on_line + 1
-                    else:
-                        names_on_line = names_drawn_by_line.get(-1, 0)
-                        y_pos = int(rect.top() + painter.fontMetrics().ascent()
-                                    + (names_on_line * 12))
-                        names_drawn_by_line[-1] = names_on_line + 1
+        margin_width = self.width()
+        if self.side == 'right':
+            available_width = margin_width - (12 + (col_index + 1) * LANE_STEP) - 5
+        else:  # 'left'
+            available_width = margin_width - 15 - (col_index + 1) * LANE_STEP - 10
+        symbols = segment_symbols(code, linked_keys)
+        available_width = max(0, available_width - font_metrics.horizontalAdvance(symbols))
+        text = symbols + font_metrics.elidedText(single_line_text(code.get('name')),
+                                                 QtCore.Qt.TextElideMode.ElideRight, available_width)
+        if self.side == 'right':
+            return text, max(margin_width - font_metrics.horizontalAdvance(text) - 5, 18)
+        return text, 5
 
-                    if self.side == 'right':
-                        name_w = painter.fontMetrics().horizontalAdvance(name)
-                        x_pos = max(margin_width - name_w - 5, 18)
-                    else:  # 'left'
-                        x_pos = 5
+    def _annotation_marks_in_block(self, annotations, layout, rect, block_start, block_end):
+        """ One icon per line where annotations start, in the gap between the text and the first stripe. """
 
-                    painter.drawText(x_pos, y_pos, name)
-                    drawn_ctids.add(ctid)
+        marks = {}
+        x_pos = 0 if self.side == 'right' else self.width() - ANNOTATION_ICON_SIZE
+        for note in annotations:
+            pos0 = int(note['pos0'])
+            if not block_start <= pos0 < block_end:
+                continue
+            line = layout.lineForTextPosition(pos0 - block_start)
+            if not line.isValid():
+                continue
+            if line.lineNumber() not in marks:
+                y_pos = int(rect.top() + line.y() + (line.height() - ANNOTATION_ICON_SIZE) / 2)
+                icon_rect = QtCore.QRect(x_pos, y_pos, ANNOTATION_ICON_SIZE, ANNOTATION_ICON_SIZE)
+                marks[line.lineNumber()] = (icon_rect, [])
+            marks[line.lineNumber()][1].append(note)
+        return list(marks.values())
+
+    def _annotation_pixmap(self, background_color):
+        """ Annotation icon in a color readable on the margin background. """
+
+        text_color = self.editor.viewport().palette().color(QtGui.QPalette.ColorRole.Text)
+        color = self._label_color_for_background(text_color, background_color)
+        ratio = self.devicePixelRatioF()
+        if self._annotation_pixmap_key != (color.name(), ratio):
+            self._annotation_pixmap_key = (color.name(), ratio)
+            self._annotation_pixmap_cached = annotation_pixmap(color, ratio)
+        return self._annotation_pixmap_cached
 
     def _code_at_position(self, pos):
         """ Return the code_text item under the given QPoint, or None.
         Matches both the coloured stripe and the code name label"""
 
-        if not self.dialog.file_ or not self.dialog.code_text:
-            return None
-        if getattr(self.dialog, 'ai_search_message_shown', False):
-            return None
-
-        ctid_columns, _sorted, current_fid = self._compute_lane_layout()
-        if current_fid is None:
-            return None
-
-        margin_width = self.width()
-        show_labels = margin_width >= MINIMUM_CODING_MARGIN_LABEL_WIDTH
-        bar_w = 3
-        lane_step = 10
-
-        offset = self.editor.contentOffset()
-        block = self.editor.firstVisibleBlock()
-        file_start = self.dialog.file_.get('start', 0)
-        important_only = getattr(self.dialog, 'important', False)
-
+        stripes, labels, _note_marks = self._margin_geometry(QtGui.QFontMetrics(self._label_font()))
         stripe_hit = None
+        for stripe_rect, code in stripes:
+            if stripe_rect.contains(pos):
+                stripe_hit = code
+        if stripe_hit is not None:
+            return stripe_hit
         label_hit = None
+        for label_rect, _text, code in labels:
+            if label_rect.contains(pos):
+                label_hit = code
+        return label_hit
 
-        font = QtGui.QFont(self.dialog.app.settings['font'], 9)
-        fm = QtGui.QFontMetrics(font)
+    def _annotations_at_position(self, pos):
+        """ Annotations of the icon under the given QPoint, or an empty list. """
 
-        while block.isValid():
-            rect = self.editor.blockBoundingGeometry(block).translated(offset)
-            if rect.top() > self.height():
-                break
-            if rect.bottom() < 0:
-                block = block.next()
-                continue
+        _stripes, _labels, note_marks = self._margin_geometry(QtGui.QFontMetrics(self._label_font()))
+        for icon_rect, notes in note_marks:
+            if icon_rect.contains(pos):
+                return notes
+        return []
 
-            block_start = block.position() + file_start
-            block_end = block_start + block.length()
-            layout = block.layout()
+    def _show_annotation_tooltip(self, notes, global_pos):
+        """ Tooltip with the annotations that start on the hovered line. """
 
-            seen_ctids_in_block = set()
-            names_drawn_by_line = {}
-
-            for code in self.dialog.code_text:
-                if code.get('fid') != current_fid:
-                    continue
-                if important_only and code.get('important') != 1:
-                    continue
-                ctid = code.get('ctid')
-                if ctid is None:
-                    continue
-                if not (code['pos0'] < block_end and code['pos1'] > block_start):
-                    continue
-
-                col_index = ctid_columns.get(ctid, 0)
-                if self.side == 'right':
-                    offset_x = 12 + (col_index * lane_step)
-                else:
-                    offset_x = margin_width - 15 - (col_index * lane_step)
-
-                start_rel = max(code['pos0'], block_start) - block_start
-                end_rel = min(code['pos1'], block_end) - block_start
-                start_rel = max(0, min(start_rel, max(0, block.length() - 1)))
-                end_rel = max(start_rel + 1, min(end_rel, block.length()))
-                start_line = layout.lineForTextPosition(start_rel)
-                end_line = layout.lineForTextPosition(max(start_rel, end_rel - 1))
-
-                if start_line.isValid() and end_line.isValid():
-                    first_line = start_line.lineNumber()
-                    last_line = end_line.lineNumber()
-                    for line_number in range(first_line, last_line + 1):
-                        line = layout.lineAt(line_number)
-                        if not line.isValid():
-                            continue
-                        stripe_rect = QtCore.QRect(
-                            offset_x,
-                            int(rect.top() + line.y()),
-                            bar_w,
-                            max(1, int(line.height())))
-                        if stripe_rect.contains(pos):
-                            stripe_hit = code
-
-                if show_labels and ctid not in seen_ctids_in_block and code['pos0'] >= block_start:
-                    raw_name = code.get('name', '')
-                    if self.side == 'right':
-                        _lanes_end_x = 12 + (col_index + 1) * lane_step
-                        _available_w = max(0, margin_width - _lanes_end_x - 5)
-                    else:  # 'left'
-                        _lanes_start_x = margin_width - 15 - (col_index + 1) * lane_step
-                        _available_w = max(0, _lanes_start_x - 5 - 5)
-                    name = fm.elidedText(
-                        raw_name, QtCore.Qt.TextElideMode.ElideRight, _available_w)
-                    if start_line.isValid():
-                        line_number = start_line.lineNumber()
-                        names_on_line = names_drawn_by_line.get(line_number, 0)
-                        y_pos = int(rect.top() + start_line.y()
-                                    + fm.ascent()
-                                    + (names_on_line * 12))
-                        names_drawn_by_line[line_number] = names_on_line + 1
-                    else:
-                        names_on_line = names_drawn_by_line.get(-1, 0)
-                        y_pos = int(rect.top() + fm.ascent() + (names_on_line * 12))
-                        names_drawn_by_line[-1] = names_on_line + 1
-
-                    name_w = fm.horizontalAdvance(name)
-                    if self.side == 'right':
-                        x_pos = max(margin_width - name_w - 5, 18)
-                    else:
-                        x_pos = 5
-
-                    label_rect = QtCore.QRect(
-                        x_pos,
-                        y_pos - fm.ascent(),
-                        name_w,
-                        fm.height())
-                    if label_rect.contains(pos):
-                        label_hit = code
-                    seen_ctids_in_block.add(ctid)
-
-            block = block.next()
-
-        return stripe_hit if stripe_hit is not None else label_hit
+        key = ('annotation',) + tuple(note.get('anid') for note in notes)
+        if key == self._hovered_tooltip_code_key:
+            return
+        self._clear_tooltip_style()
+        QtWidgets.QToolTip.showText(global_pos, annotations_tooltip_html(notes), self)
+        self._hovered_tooltip_code_key = key
 
     def mouseMoveEvent(self, event):
-        """ hover over a code -> show tooltip """
+        """ hover over a code or an annotation icon -> show tooltip; with the button down -> drag to link """
 
+        if event.buttons() & QtCore.Qt.MouseButton.LeftButton and self.link_drag.move(event.pos()):
+            event.accept()
+            return
         try:
             code = self._code_at_position(event.pos())
+            notes = [] if code is not None else self._annotations_at_position(event.pos())
         except Exception as e:
             logger.debug(f"CodingMargin hit-test error: {e}")
             code = None
+            notes = []
+
+        if notes:
+            self._show_annotation_tooltip(notes, event.globalPosition().toPoint())
+            self.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
+            super().mouseMoveEvent(event)
+            return
 
         if code is None:
             if self._hovered_tooltip_code_key is not None:
@@ -492,30 +490,56 @@ class CodingMargin(QtWidgets.QWidget):
         super().wheelEvent(event)
 
     def mousePressEvent(self, event):
-        """ left-click on stripe/label -> select that exact coded segment in editor. """
+        """ left press on stripe/label -> start of a click or of a drag to link segments. """
 
         if event.button() == QtCore.Qt.MouseButton.LeftButton:
             try:
-                code = self._code_at_position(event.pos())
+                code = self.link_drag.press(event.pos())
             except Exception as e:
                 logger.debug(f"CodingMargin click hit-test error: {e}")
                 code = None
-            if code is not None and self.dialog.file_ is not None:
-                file_start = self.dialog.file_.get('start', 0)
-                pos0 = code['pos0'] - file_start
-                pos1 = code['pos1'] - file_start
-                text_len = len(self.dialog.ui.plainTextEdit.toPlainText())
-                pos0 = max(0, min(pos0, text_len))
-                pos1 = max(0, min(pos1, text_len))
-                cursor = self.dialog.ui.plainTextEdit.textCursor()
-                cursor.setPosition(pos0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(pos1, QtGui.QTextCursor.MoveMode.KeepAnchor)
-                self.dialog.ui.plainTextEdit.setTextCursor(cursor)
-                self.dialog.ui.plainTextEdit.setFocus(QtCore.Qt.FocusReason.MouseFocusReason)
-                self.dialog.ui.plainTextEdit.ensureCursorVisible()
+            if code is not None:
+                event.accept()
+                return
+            try:
+                self._pressed_annotations = self._annotations_at_position(event.pos())
+            except Exception as e:
+                logger.debug(f"CodingMargin click hit-test error: {e}")
+                self._pressed_annotations = []
+            if self._pressed_annotations:
                 event.accept()
                 return
         super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        """ released without dragging -> select that exact coded segment, or the annotated text, in editor. """
+
+        if event.button() == QtCore.Qt.MouseButton.LeftButton:
+            code = self.link_drag.release(event.pos())
+            notes, self._pressed_annotations = self._pressed_annotations, []
+            if code is not None and self.dialog.file_ is not None:
+                self._select_segment_in_editor(code)
+            elif notes and self.dialog.file_ is not None:
+                self._select_segment_in_editor(notes[0])
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+    def _select_segment_in_editor(self, code):
+        """ Select the coded segment, or the annotated text, in the editor and show it. """
+
+        file_start = self.dialog.file_.get('start', 0)
+        pos0 = code['pos0'] - file_start
+        pos1 = code['pos1'] - file_start
+        text_len = len(self.dialog.ui.plainTextEdit.toPlainText())
+        pos0 = max(0, min(pos0, text_len))
+        pos1 = max(0, min(pos1, text_len))
+        cursor = self.dialog.ui.plainTextEdit.textCursor()
+        cursor.setPosition(pos0, QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(pos1, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        self.dialog.ui.plainTextEdit.setTextCursor(cursor)
+        self.dialog.ui.plainTextEdit.setFocus(QtCore.Qt.FocusReason.MouseFocusReason)
+        self.dialog.ui.plainTextEdit.ensureCursorVisible()
 
     def leaveEvent(self, event):
         QtWidgets.QToolTip.hideText()

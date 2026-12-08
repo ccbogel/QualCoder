@@ -27,7 +27,8 @@ msecs to mins and secs, or to hours mins and secs
 Message
 
 Dialogs for:
-Export Directory Path - export directory path, but also to check for existing file and add suffix
+File dialogs - shared open file, select folder and save file dialogs, using the operating system dialog
+Export Directory Path - save dialog with a suggested file name, kept for existing callers
 Get start and end marks - used to automatically assign to selected case or a code
 Code in text - View the coded text in context of the original file
 Code in A/V - View the coded A/V and text in context of the original file
@@ -38,12 +39,16 @@ Code resize handles for text coding
 """
 
 import datetime
+import html
 import pymupdf
 from io import BytesIO
 import logging
+import os
 from pathlib import Path
 from PIL import Image, ImageOps, ImageFilter
 import platform
+import qtawesome as qta
+import re
 
 from PyQt6 import QtCore, QtGui, QtWidgets, sip  # sip: detect deleted C++ objects in deferred callbacks
 
@@ -505,32 +510,203 @@ class Message(QtWidgets.QMessageBox):
             self.setIcon(QtWidgets.QMessageBox.Icon.Critical)
 
 
+# --- Shared file dialogs ---
+def _dialog_start_directory(directory):
+    """ Return the directory if it exists, otherwise the default user directory. """
+
+    if directory and Path(directory).is_dir():
+        return str(directory)
+    return str(get_default_user_directory())
+
+
+def select_file_to_open(app, title, file_filter="", parent=None, directory=None):
+    """ Operating system dialog to select one existing file.
+    Opens in the last folder used to import and remembers it, unless a directory is given.
+    Args:
+        app : App class
+        title : String
+        file_filter : String, Qt filter e.g. "Text (*.txt *.csv)"
+        parent : QWidget or None
+        directory : String or None
+    Returns:
+        String of file path, empty if cancelled """
+
+    start_directory = getattr(app, "last_import_directory", "") if directory is None else directory
+    filepath, _selected_filter = QtWidgets.QFileDialog.getOpenFileName(
+        parent, title, _dialog_start_directory(start_directory), file_filter)
+    if filepath and directory is None:
+        app.last_import_directory = os.path.dirname(filepath)
+    return filepath
+
+
+def select_files_to_open(app, title, file_filter="", parent=None, directory=None):
+    """ Operating system dialog to select one or more existing files.
+    Opens in the last folder used to import and remembers it, unless a directory is given.
+    Returns:
+        List of file path Strings, empty if cancelled """
+
+    start_directory = getattr(app, "last_import_directory", "") if directory is None else directory
+    filepaths, _selected_filter = QtWidgets.QFileDialog.getOpenFileNames(
+        parent, title, _dialog_start_directory(start_directory), file_filter)
+    if filepaths and directory is None:
+        app.last_import_directory = os.path.dirname(filepaths[0])
+    return filepaths
+
+
+def select_folder(app, title, parent=None, directory=None, for_import=False):
+    """ Operating system dialog to select a folder.
+    Opens in the last folder used to export, or to import if for_import, and remembers it,
+    unless a directory is given.
+    Returns:
+        String of folder path, empty if cancelled """
+
+    last_directory_name = "last_import_directory" if for_import else "last_export_directory"
+    start_directory = getattr(app, last_directory_name, "") if directory is None else directory
+    options = QtWidgets.QFileDialog.Option.DontResolveSymlinks | QtWidgets.QFileDialog.Option.ShowDirsOnly
+    folder = QtWidgets.QFileDialog.getExistingDirectory(
+        parent, title, _dialog_start_directory(start_directory), options)
+    if folder and directory is None:
+        setattr(app, last_directory_name, folder)
+    return folder
+
+
+def confirm_replace_existing_files(app, filepaths):
+    """ Ask before replacing files that already exist.
+    Args:
+        filepaths : List of file paths about to be written
+    Returns:
+        True if no file exists or the user accepts replacing them """
+
+    existing = [str(filepath) for filepath in filepaths if Path(filepath).exists()]
+    if not existing:
+        return True
+    msg = _("This file already exists. Do you want to replace it?")
+    if len(existing) > 1:
+        msg = _("These files already exist. Do you want to replace them?")
+    msg += "\n" + "\n".join(existing[:10])
+    if len(existing) > 10:
+        msg += f"\n... ({len(existing)})"
+    msg_box = Message(app, _("File exists"), msg, "warning")
+    msg_box.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No)
+    msg_box.setDefaultButton(QtWidgets.QMessageBox.StandardButton.No)
+    return msg_box.exec() == QtWidgets.QMessageBox.StandardButton.Yes
+
+
+def _filepath_with_extension(filepath, file_filter, selected_filter, default_extension):
+    """ Add the extension when the file name does not end with one of the filter extensions. """
+
+    extensions = re.findall(r'\*(\.\w+)', file_filter)
+    if not extensions or filepath.lower().endswith(tuple(ext.lower() for ext in extensions)):
+        return filepath
+    selected_extensions = re.findall(r'\*(\.\w+)', selected_filter or "")
+    if selected_extensions:
+        return filepath + selected_extensions[0]
+    if default_extension.lower() in [ext.lower() for ext in extensions]:
+        return filepath + default_extension
+    return filepath + extensions[0]
+
+
+def _unused_filename(directory, filename, file_filter):
+    """ Add _1, _2 ... before the extension when the directory already has a file with this name. """
+
+    stem, extension = filename, ""
+    filter_extensions = re.findall(r'\*(\.\w+)', file_filter)
+    for filter_extension in filter_extensions:
+        if filename.lower().endswith(filter_extension.lower()):
+            stem, extension = filename[:-len(filter_extension)], filename[-len(filter_extension):]
+            break
+    # A name without extension gets one of the filter extensions when it is saved
+    saved_extensions = [extension] if extension else [""] + filter_extensions
+    unused_stem, counter = stem, 0
+    while any(os.path.exists(os.path.join(directory, unused_stem + ext)) for ext in saved_extensions):
+        counter += 1
+        unused_stem = f"{stem}_{counter}"
+    return unused_stem + extension
+
+
+def _existing_file_can_be_replaced(filepath):
+    """ False when an existing file cannot be written, e.g. it is read only or open in another program. """
+
+    if not os.path.isfile(filepath):
+        return True
+    try:
+        with open(filepath, "ab"):
+            return True
+    except OSError:
+        return False
+
+
+def project_name_for_filenames(app, max_words=4):
+    """ Project name without .qda, at most the first four words, to start suggested file names. """
+
+    project_name = (getattr(app, "project_name", "") or "").strip()
+    if project_name.lower().endswith(".qda"):
+        project_name = project_name[:-4].strip()
+    words_and_separators = re.split(r'([\s_-]+)', project_name)
+    return "".join(words_and_separators[:max_words * 2 - 1])
+
+
+def select_file_to_save(app, suggested_filename, title="", file_filter="", parent=None, add_project_name=True):
+    """ Operating system Save dialog with an editable suggested file name.
+    The suggested name starts with the project name. Opens in the last folder used to export.
+    A number is added to the suggested name when that folder already has a file with the name.
+    Adds the extension when it is missing.
+    The system dialog asks before replacing an existing file. Declining returns to the dialog to edit the name.
+    Args:
+        app : App class
+        suggested_filename : String of file name with extension, no path
+        title : String
+        file_filter : String, Qt filter. Default is built from the suggested file name extension.
+        parent : QWidget or None
+        add_project_name : Boolean, False to keep the suggested name as given
+    Returns:
+        String of file path, empty if cancelled """
+
+    suggested_filename = str(suggested_filename)
+    project_name = project_name_for_filenames(app)
+    # No project name twice, e.g. for the project export itself
+    has_project_name = suggested_filename.lower().startswith(project_name.lower()) and \
+        not suggested_filename[len(project_name):len(project_name) + 1].isalnum()
+    if add_project_name and project_name and not has_project_name:
+        suggested_filename = f"{project_name}_{suggested_filename}"
+    suggested_filename = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", suggested_filename).strip()
+    default_extension = Path(suggested_filename).suffix
+    if not re.fullmatch(r'\.\w+', default_extension):
+        default_extension = ""  # A dot inside a name without extension, e.g. a chat title
+    if not file_filter and default_extension:
+        file_filter = f"{default_extension[1:].upper()} (*{default_extension})"
+    if not title:
+        title = _("Save file")
+    directory = _dialog_start_directory(app.last_export_directory)
+    while True:
+        suggested_filename = _unused_filename(directory, suggested_filename, file_filter)
+        filepath, selected_filter = QtWidgets.QFileDialog.getSaveFileName(
+            parent, title, os.path.join(directory, suggested_filename), file_filter)
+        if not filepath:
+            return ""
+        directory = os.path.dirname(filepath)
+        app.last_export_directory = directory
+        completed_filepath = _filepath_with_extension(filepath, file_filter, selected_filter, default_extension)
+        suggested_filename = os.path.basename(completed_filepath)
+        if not _existing_file_can_be_replaced(completed_filepath):
+            msg = _("This file cannot be replaced. It may be open in another program.")
+            Message(app, _("File exists"), f"{msg}\n{completed_filepath}", "warning").exec()
+            continue
+        # The system dialog only checked the name as typed, before the extension was added
+        if completed_filepath == filepath or confirm_replace_existing_files(app, [completed_filepath]):
+            return completed_filepath
+
+
 class ExportDirectoryPathDialog:
-    """ Dialog to get export directory path, but also to check for existing file.
-    If an existing file found, add a counter to the file name until a new file name is made.
-     Counter in format _1, _2, etc. """
+    """ Save dialog with a suggested file name. Kept for existing callers, see select_file_to_save.
+    The name is historic, it used to select a folder only and add a counter to the fixed file name. """
 
     def __init__(self, app, filename):
         """ Args:
                 app : App class
-                 filename: String of filename with extension only"""
+                 filename: String of suggested filename with extension only"""
 
-        self.filepath = None
-        extension = filename.split('.')[-1]
-        filename_only = filename[0:-len(extension) - 1]
-        options = QtWidgets.QFileDialog.Option.DontResolveSymlinks | QtWidgets.QFileDialog.Option.ShowDirsOnly
-        directory = QtWidgets.QFileDialog.getExistingDirectory(None,
-                                                               _("Select directory to save file"),
-                                                               str(app.last_export_directory or ""), options)
-        if directory:
-            app.last_export_directory = directory
-            self.filepath = directory + "/" + filename_only + "." + extension
-            counter = 0
-            while Path(self.filepath).exists():
-                self.filepath = directory + f"/{filename_only}_{counter}.{extension}"
-                counter += 1
-        else:
-            self.filepath = None
+        self.filepath = select_file_to_save(app, filename) or None
 
 
 class DialogGetStartAndEndMarks(QtWidgets.QDialog):
@@ -924,7 +1100,7 @@ class DialogCodeInImage(QtWidgets.QDialog):
         self.setStyleSheet(font)
         abs_path = ""
         if "images:" in self.data['mediapath']:
-            abs_path = self.data['mediapath'].split(':')[1]
+            abs_path = self.data['mediapath'].split(':', 1)[1]  # Keeps a Windows drive letter
         else:
             abs_path = self.app.project_path + self.data['mediapath']
         self.setWindowTitle(abs_path)
@@ -1548,6 +1724,65 @@ class CodeResizeHandle(QtWidgets.QWidget):
                                                                           self.orig_pos1)'''
 
 
+LINK_SYMBOL = "\U0001F517\uFE0E"  # The variation selector asks for a monochrome glyph
+MEMO_SYMBOL = "\u2709\uFE0E"
+
+
+def segment_symbols(segment, linked_segment_keys, with_memo=True):
+    """ Link and memo symbols shown before the code name of a coded text segment or image area.
+    Args:
+        segment : Dictionary with ctid or imid, and memo
+        linked_segment_keys : Set of (type, id) from get_linked_segment_keys
+    """
+
+    key = ('ctid', segment['ctid']) if segment.get('ctid') is not None else ('imid', segment.get('imid'))
+    symbols = LINK_SYMBOL if key in linked_segment_keys else ""
+    if with_memo and segment.get('memo'):
+        symbols += MEMO_SYMBOL
+    return symbols + " " if symbols else ""
+
+
+def coding_is_shown(dialog, segment):
+    """ False when the important or the linked filter of a coding dialog hides the coded segment. """
+
+    if getattr(dialog, 'important', False) and segment.get('important') != 1:
+        return False
+    if getattr(dialog, 'linked_only', False):
+        key = ('ctid', segment['ctid']) if segment.get('ctid') is not None else ('imid', segment.get('imid'))
+        return key in getattr(dialog, 'linked_segment_keys', ())
+    return True
+
+
+def set_linked_filter_button_state(button, active):
+    """ Icon and tooltip of the button that shows only the linked codings. """
+
+    if active:
+        button.setToolTip(_("Showing linked codings"))
+        button.setIcon(qta.icon('mdi6.link-box-variant', options=[{'scale_factor': 1.3}]))
+    else:
+        button.setToolTip(_("Show linked codings"))
+        button.setIcon(qta.icon('mdi6.link-box-variant-outline', options=[{'scale_factor': 1.3}]))
+
+
+def single_line_text(text):
+    """ Text without line breaks or tabs, for names drawn on one line. """
+
+    return " ".join(str(text or "").split())
+
+
+def annotations_tooltip_html(annotations):
+    """ Tooltip of the annotation icon in a coding margin. """
+
+    text_ = ""
+    for note in annotations:
+        memo = str(note.get('memo', '') or '')
+        if len(memo) > 300:
+            memo = memo[:300] + "..."
+        text_ += "<p>" + _("ANNOTATED") + " (" + html.escape(str(note.get('owner', ''))) + "): "
+        text_ += html.escape(memo).replace("\n", "<br />") + "</p>"
+    return text_
+
+
 class ToolTipEventFilter(QtCore.QObject):
     """ Used to add a dynamic tooltip for the textEdit.
     The tool top text is changed according to its position in the text.
@@ -1561,6 +1796,7 @@ class ToolTipEventFilter(QtCore.QObject):
     file_id = None
     offset = 0
     app = None
+    linked_segment_keys = frozenset()  # Coded segments with links, set by the coding dialog
 
     def set_codes_and_annotations(self, app, code_text, codes, annotations, file_):
         """ Code_text contains the coded text to be displayed in a tooltip.
@@ -1621,6 +1857,7 @@ class ToolTipEventFilter(QtCore.QObject):
                     try:
                         color = TextColor(item['color']).recommendation
                         text_ += '<p style="background-color:' + item['color'] + "; color:" + color + '"><em>'
+                        text_ += segment_symbols(item, self.linked_segment_keys, with_memo=False)
                         text_ += item['name'] + "</em>"
                         if self.app.settings['showids']:
                             text_ += " [ctid:" + str(item['ctid']) + "]"

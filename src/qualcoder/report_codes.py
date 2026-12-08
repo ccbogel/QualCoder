@@ -47,14 +47,18 @@ from urllib.parse import quote
 from .code_in_all_files import DialogCodedIds
 from .color_selector import TextColor
 from .confirm_delete import DialogConfirmDelete
+from .GUI.ui_link_coded import Ui_Dialog_link_coded
 from .GUI.ui_dialog_report_codings import Ui_Dialog_reportCodings
 from .helpers import Message, msecs_to_hours_mins_secs, DialogCodeInImage, DialogCodeInAV, DialogCodeInText, \
     ExportDirectoryPathDialog, init_persistent_tree_header, restore_persistent_tree_widths, \
-    doc_end_position, doc_position_from_index
+    doc_end_position, doc_position_from_index, select_file_to_save
+from .irastats.corpus import iramuteq_token as _iramuteq_token  # shared with the IRaMuTeQ export of irastats
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
+from .select_linked_coded import SelectLinkedCodedSegment, prepare_link_dialog
+
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -93,11 +97,6 @@ def _xlsx_safe(value):
     if isinstance(value, str):
         return ILLEGAL_CHARACTERS_RE.sub("", value)
     return value
-
-
-def _iramuteq_token(text) -> str:
-    """ IRaMuTeQ separates starred variables by spaces, so none can contain whitespace. """
-    return re.sub(r"\s+", "_", str(text).strip())
 
 
 class DialogReportCodes(QtWidgets.QDialog):
@@ -865,14 +864,9 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         if len(self.ui.textEdit.document().toPlainText()) == 0:
             return
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save Text File"), self.app.settings['directory'],
-                                                             "Text Files(*.txt)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.txt", _("Save Text File"), "Text Files (*.txt)", self)
+        if not filepath:
             return
-        if filepath[-4:] != ".txt":
-            filepath += ".txt"
         ''' https://stackoverflow.com/questions/39422573/python-writing-weird-unicode-to-csv
         Using a byte order mark so that other software recognises UTF-8
         '''
@@ -890,13 +884,9 @@ class DialogReportCodes(QtWidgets.QDialog):
         if not self.results:
             return
         # Demander à l'utilisateur où sauvegarder le fichier
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(
-            self,
-            _("Save IRaMuTeQ File"),
-            self.app.settings['directory'],
-            "Text Files (*.txt)"
-        )
-        if not filepath or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes_IRaMuTeQ.txt", _("Save IRaMuTeQ File"),
+                                       "Text Files (*.txt)", self)
+        if not filepath:
             return
 
         with open(filepath, 'w', encoding='utf-8') as f:
@@ -953,17 +943,9 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         if len(self.ui.textEdit.document().toPlainText()) == 0:
             return
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save Open Document Text File"),
-                                                             self.app.settings['directory'],
-                                                             "ODT Files(*.odt)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
-            return
-        if filepath[-4:] != ".odt":
-            filepath += ".odt"
-
-        if filepath is None:
+        filepath = select_file_to_save(self.app, "Report_codes.odt", _("Save Open Document Text File"),
+                                       "ODT Files (*.odt)", self)
+        if not filepath:
             return
         tw = QtGui.QTextDocumentWriter()
         tw.setFileName(filepath)
@@ -1067,14 +1049,9 @@ class DialogReportCodes(QtWidgets.QDialog):
                     csv_data_row.append(value)
             csv_data.append(csv_data_row)
 
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save CSV File"), self.app.settings['directory'],
-                                                             "CSV Files(*.csv)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.csv", _("Save CSV File"), "CSV Files (*.csv)", self)
+        if not filepath:
             return
-        if filepath[-4:] != ".csv":
-            filepath += ".csv"
         with open(filepath, 'w', encoding='utf-8-sig', newline='') as csvfile:
             filewriter = csv.writer(csvfile, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
             filewriter.writerow(col_headings)
@@ -1192,11 +1169,8 @@ class DialogReportCodes(QtWidgets.QDialog):
                         value = case_var_value[0]
                     ws.cell(column=case_vars_start_column + case_var_pos, row=row + 2, value=_xlsx_safe(value))
 
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save Excel File"), self.app.settings['directory'],
-                                                             "XLSX Files(*.xlsx)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.xlsx", _("Save Excel File"), "XLSX Files (*.xlsx)", self)
+        if not filepath:
             return
         wb.save(filepath)
         msg = _("Each row contains filename, coder, coded, codename and categories.") + "\n"
@@ -1323,14 +1297,9 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         if len(self.ui.textEdit.document().toPlainText()) == 0:
             return
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save HTML File"), self.app.settings['directory'],
-                                                             "HTML Files(*.html)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.html", _("Save HTML File"), "HTML Files (*.html)", self)
+        if not filepath:
             return
-        if filepath[-5:] != ".html":
-            filepath += ".html"
 
         need_media_folders = False
         for item in self.html_links:
@@ -2881,6 +2850,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         action_change_code_to = None
         action_apply_additional_code = None
         action_show_overlaps = None
+        action_link_coded = None
         code_here:dict[str,Any]|None = None
         for row in self.results:
             if row['textedit_start'] <= pos < row['textedit_end']:
@@ -2895,6 +2865,10 @@ class DialogReportCodes(QtWidgets.QDialog):
             action_apply_additional_code = menu.addAction(_("Apply additional code"))
             if 'overlaps' in code_here:
                 action_show_overlaps = menu.addAction(_("Show overlapping codes"))
+            if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
+                action_link_coded = menu.addAction(_("End link. Coded item"))
+            else:
+                action_link_coded = menu.addAction(_("Start link. Coded item"))
         action_copy = None
         if selected_text != "":
             action_copy = menu.addAction(_("Copy to clipboard"))
@@ -2929,6 +2903,9 @@ class DialogReportCodes(QtWidgets.QDialog):
         if action == action_apply_additional_code:
             self.apply_additional_code(code_here)
             return
+        if action == action_link_coded:
+            self.link_coded_segment(code_here)
+            return
         if action == action_copy:
             cb = QtWidgets.QApplication.clipboard()
             cb.setText(selected_text)
@@ -2950,6 +2927,79 @@ class DialogReportCodes(QtWidgets.QDialog):
         if action == action_show_overlaps:
             DialogCodedIds(self.app, code_here)  # removed redundant .exec(); DialogCodedIds.__init__ already calls self.exec()
             return
+
+    def link_coded_segment(self, code_here):
+        """ Set up from or finalise to for the coded segment. """
+
+        if code_here['result_type'] == 'av':
+            Message(self.app, _("Cannot link to here"), _("Currently, linking segments is limited to text and images.")).exec()
+            return
+        if code_here['result_type'] == 'text' and self.app.link_coded['fromtype'] is None:
+            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "ctid", code_here['ctid']
+            return
+        if code_here['result_type'] == 'image' and self.app.link_coded['fromtype'] is None:
+            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "imid", code_here['imid']
+            return
+
+        # Cannot link to same coded segment
+        if code_here['result_type'] == 'text' and self.app.link_coded['fromtype'] =='ctid' and self.app.link_coded['fromid'] == code_here['ctid']:
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+        if code_here['result_type'] == 'image' and self.app.link_coded['fromtype'] =='imid' and self.app.link_coded['fromid'] == code_here['imid']:
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+
+        cur = self.app.conn.cursor()
+        # Check if this link between coded items already exists
+        totype = 'ctid'
+        if code_here['result_type'] == 'image': totype = 'imid'
+        cur.execute("select * from coded_links where fromtype=? and fromid=? and totype=? and toid=?", 
+                    [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], totype, code_here[totype]])
+        res = cur.fetchone()
+        if res:
+            Message(self.app, _("Link warning"), _("Link already exists."), "warning").exec()
+            item = {"fromtype":self.app.link_coded['fromtype'], "fromid": self.app.link_coded['fromid'], "totype":totype, "toid": code_here[totype]}
+            SelectLinkedCodedSegment(self.app, item)
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            return
+
+
+        # Existing relations for the drop-down list
+        cur.execute("select distinct reltype from coded_links order by reltype")
+        reltypes = [row[0] for row in cur.fetchall()]
+        dialog = QtWidgets.QDialog()
+        ui_link = Ui_Dialog_link_coded()
+        ui_link.setupUi(dialog)
+        prepare_link_dialog(ui_link, reltypes)
+        ui_link.checkBox.hide()
+        if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+            return
+        reltype = ui_link.comboBox_reltype.currentText().strip()
+        if reltype == "":
+            Message(self.app, _("Relationship error"), _("Define the relationship using a word or phrase.")).exec()
+            return
+        relstrength = ui_link.horizontalSlider.value() / 10
+        memo = ui_link.textEdit.toPlainText()
+        now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+        coded_type = 'ctid'
+        if code_here['result_type'] == 'image': coded_type = 'imid'
+
+        sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
+               "relstrength, memo, date, owner) values (?,?,?,?,?,?,?,?,?)")
+        try:
+            cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], coded_type,
+                              code_here[coded_type], reltype,relstrength,memo,now_date, self.app.settings['codername']])
+            self.app.conn.commit()
+            self._emit_project_table_changes(["coded_links"])
+        except sqlite3.IntegrityError:
+            Message(self.app, _("Link exists"), _("Link already exists.")).exec()
+        self.app.link_coded['fromtype'] = None
+        self.app.link_coded['fromid'] = None
 
     def mark_important(self, code:dict[str, Any]):
         """ Add important mark to coding.

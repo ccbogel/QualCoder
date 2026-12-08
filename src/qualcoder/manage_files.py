@@ -20,6 +20,7 @@ https://qualcoder.wordpress.com/
 https://qualcoder-org.github.io
 https://qualcoder.org/
 """
+from collections import defaultdict
 import datetime
 import pymupdf
 import json
@@ -56,8 +57,9 @@ from .docx import opendocx, getdocumenttext
 from .edit_textfile import DialogEditTextFile
 from .GUI.ui_dialog_manage_files import Ui_Dialog_manage_files
 from .helpers import ExportDirectoryPathDialog, Message, msecs_to_hours_mins_secs, \
-    extract_epub_fulltext
+    extract_epub_fulltext, confirm_replace_existing_files, select_file_to_open, select_files_to_open, select_folder
 from .html_parser import *
+from .irastats.corpus import iramuteq_to_rows, parse_iramuteq
 from .latex_import import LatexImportError, tex_file_to_plain_text
 from .memo import DialogMemo
 from .pdf_preview import DialogPdfPagesToImages, DialogPdfPreview
@@ -267,7 +269,6 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.rows_hidden = []  # For save display profile, as column_name \t operator \t value
         self.source = []  # Dictionaries of source files
         self.header_labels = []
-        self.default_import_directory = str(Path.home())
         self.attribute_names = []  # list of dictionary name:value for AddAttribute dialog
         self.attribute_labels_ordered = []  # helps with filling table data
         self.files_renamed = []  # list of dictionaries of old and new names and fid
@@ -277,7 +278,6 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.ui = Ui_Dialog_manage_files()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
-        self.default_import_directory = self.app.settings['directory']
         self.attribute_labels_ordered = []
         self.av_dialog_open = None  # Used for opened AV dialog
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
@@ -1022,9 +1022,16 @@ class DialogManageFiles(QtWidgets.QDialog):
         # Import a transcription from an external file (e.g. a noScribe .txt or .html export)
         # into the empty .txt transcription auto-created for an audio/video file.
         action_import_transcription = None
+        action_batch_transcriptions = None
         if mediapath is not None and len(mediapath) > 5 and \
                 mediapath[:6] in ("/audio", "audio:", "/video", "video:"):
             action_import_transcription = menu.addAction(_("Import transcription from file"))
+            selected_ids = {int(self.ui.tableWidget.item(r, self.ID_COLUMN).text())
+                            for r in self.visible_selected_rows()}
+            selected_media = [s for s in self.source if s['id'] in selected_ids and
+                              (s['mediapath'] or '').startswith(("/audio/", "audio:", "/video/", "video:"))]
+            if len(selected_media) > 1:
+                action_batch_transcriptions = menu.addAction(_("Import matching transcriptions from folder"))
         action_view_original_text = None
         action_pdf_to_images = None
         action_extract_pdf_text = None
@@ -1118,6 +1125,9 @@ class DialogManageFiles(QtWidgets.QDialog):
             return
         if action == action_view:
             self.view()
+            return
+        if action == action_batch_transcriptions:
+            self.import_matching_transcriptions(selected_media)
             return
         if action == action_import_transcription:
             self.import_transcription_from_file(id_)
@@ -1296,9 +1306,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         extended_mediapath = bad_link['mediapath']
         file_typer, mediapath = extended_mediapath.split(':', 1)
         file_extension = Path(mediapath).suffix
-        folder = self.app.settings['directory']
-        new_file_path, filter_ = QtWidgets.QFileDialog.getOpenFileName(self, _("Update file path"), folder,
-                                                              f"*{file_extension}")
+        new_file_path = select_file_to_open(self.app, _("Update file path"), f"*{file_extension}", self)
         if new_file_path:
             new_file_path_extended = f"{file_typer}:{new_file_path}"
             cur = self.app.conn.cursor()
@@ -1653,15 +1661,10 @@ class DialogManageFiles(QtWidgets.QDialog):
             if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
                 self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
-        options = QtWidgets.QFileDialog.Option.DontResolveSymlinks | QtWidgets.QFileDialog.Option.ShowDirsOnly
-        directory = QtWidgets.QFileDialog.getExistingDirectory(None,
-                                                               _("Select directory to save file"),
-                                                               self.app.last_export_directory, options)
-        if directory == "":
+        directory = select_folder(self.app, _("Select directory to save file"))
+        if directory == "" or self._folder_is_inside_project(directory):
             return
-        if directory != self.app.last_export_directory:
-            self.app.last_export_directory = directory
-        destination = self.app.last_export_directory
+        destination = directory
         file_directory = ""
         if mediapath is not None and mediapath[:6] == "/docs/":
             mediapath = "/documents/" + mediapath[6:]
@@ -1675,7 +1678,9 @@ class DialogManageFiles(QtWidgets.QDialog):
             name = cur.fetchone()[0]
             file_directory = "documents"
             mediapath = "/documents/" + name
-            destination = Path(directory) / name
+            destination = directory + "/" + name
+        if not confirm_replace_existing_files(self.app, [destination]):
+            return
         msg = f'{_("Export to")} {destination}\n'
         try:
             move(self.app.project_path + mediapath, destination)
@@ -1844,8 +1849,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
                 self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
-        shortname = self.app.project_name.split(".qda")[0]
-        filename = f"{shortname}_file_attributes.xlsx"
+        filename = "file_attributes.xlsx"
         exp_dlg = ExportDirectoryPathDialog(self.app, filename)
         filepath = exp_dlg.filepath
         if filepath is None:
@@ -2435,6 +2439,80 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.parent_text_edit.append(tr_name + _(" created."))
         return tr_id, tr_name
 
+    def read_transcription(self, filepath, pseudonyms):
+        """Read transcript text using the same conversions for single and batch imports."""
+        if Path(filepath).suffix.lower() in (".html", ".htm"):
+            text = html_to_text(Path(filepath).read_text(encoding="utf-8", errors="surrogateescape"))
+        else:
+            text, detected_encoding = self.decode_text_with_best_encoding(filepath)
+            logger.debug(f"Import transcription from {filepath} decoded as {detected_encoding}")
+        text = (text or "").replace("\r\n", "\n").replace("\r", "\n").removeprefix("\ufeff")
+        for pseudonym in pseudonyms:
+            text = re.sub(rf"(?<!\w){re.escape(pseudonym['original'])}(?!\w)", pseudonym['pseudonym'], text)
+        return text
+
+    def import_matching_transcriptions(self, media):
+        """Fill empty linked transcripts from same-basename files in a chosen folder."""
+        directory = select_folder(self.app, _("Select folder containing transcriptions"), self, for_import=True)
+        if not directory:
+            return
+        sidecars = defaultdict(list)
+        try:
+            for path in Path(directory).iterdir():
+                if path.suffix.lower() in (".txt", ".srt", ".vtt", ".md", ".html", ".htm") and path.is_file():
+                    sidecars[path.stem].append(path)
+        except OSError as err:
+            Message(self.app, _("Warning"), str(err), "warning").exec()
+            return
+        # Distinct source IDs (e.g. an .mp3 and .mp4) can share the same basename.
+        stems = defaultdict(list)
+        for source in media:
+            stems[Path(source['name']).stem].append(source)
+        imported = []
+        skipped = []
+        pseudonyms = self.load_pseudonyms()
+        with self.app.conn:
+            for stem, sources in stems.items():
+                if not sidecars[stem]:
+                    skipped.extend(s['name'] + " — " + _("No matching file") for s in sources)
+                    continue
+                if len(sources) != 1 or len(sidecars[stem]) != 1:
+                    skipped.extend(s['name'] + " — " + _("Ambiguous match") for s in sources)
+                    continue
+                source = sources[0]
+                try:
+                    text = self.read_transcription(sidecars[stem][0], pseudonyms)
+                    text.encode("utf-8")  # SQLite cannot store surrogate bytes from a malformed HTML export.
+                except Exception as err:
+                    skipped.append(source['name'] + " — " + str(err))
+                    continue
+                if not text.strip():
+                    skipped.append(source['name'] + " — " + _("No readable text"))
+                    continue
+                cur = self.app.conn.execute(
+                    "update source set fulltext=? where id=(select av_text_id from source where id=?) "
+                    "and mediapath is null and ifnull(fulltext, '')='' "
+                    "and not exists (select 1 from source other where other.av_text_id=source.id and other.id<>?) "
+                    "and not exists (select 1 from code_text where fid=source.id) "
+                    "and not exists (select 1 from annotation where fid=source.id) returning id, name",
+                    (text, source['id'], source['id']))
+                target = cur.fetchone()
+                if target is None:
+                    skipped.append(source['name'] + " — " + _("No empty, uncoded linked transcription"))
+                else:
+                    imported.append((*target, text))
+        if imported:
+            self.app.delete_backup = False
+            for target_id, name, text in imported:
+                self.app.vectorstore_import_document(target_id, name, text)
+            self.load_file_data()
+            self._emit_project_table_changes(["source"])
+        summary = _("Imported: ") + str(len(imported)) + "\n" + _("Skipped: ") + str(len(skipped))
+        message = Message(self.app, _("Import transcriptions"), summary)
+        if skipped:
+            message.setDetailedText("\n".join(skipped))
+        message.exec()
+
     def import_transcription_from_file(self, id_):
         """ Load transcript text from an external file (e.g. a noScribe .txt or .html export)
         into the .txt transcription that QualCoder auto-creates for an audio or video file.
@@ -2492,41 +2570,22 @@ class DialogManageFiles(QtWidgets.QDialog):
                 return
 
         # --- Choose the transcription file
-        start_dir = str(Path(self.app.project_path).parent)
-        filepath, _filter = QtWidgets.QFileDialog.getOpenFileName(
-            self, _("Select transcription file"), start_dir,
-            _("Transcript files") + " (*.txt *.srt *.vtt *.md *.html *.htm);;" + _("All files") + " (*.*)")
+        filepath = select_file_to_open(
+            self.app, _("Select transcription file"),
+            _("Transcript files") + " (*.txt *.srt *.vtt *.md *.html *.htm);;" + _("All files") + " (*.*)", self)
         if not filepath:
             return
 
-        # --- Read the file (same logic as load_file_text for txt and html)
-        text_ = ""
         try:
-            if filepath[-5:].lower() == ".html" or filepath[-4:].lower() == ".htm":
-                with open(filepath, "r", encoding="utf-8", errors="surrogateescape") as sourcefile:
-                    html_text = sourcefile.read()
-                text_ = html_to_text(html_text)
-            else:
-                text_, detected_encoding = self.decode_text_with_best_encoding(filepath)
-                logger.debug(f"Import transcription from {filepath} decoded as {detected_encoding}")
+            text_ = self.read_transcription(filepath, self.load_pseudonyms())
         except Exception as err:
             logger.warning(str(err))
             Message(self.app, _("Warning"), _("Cannot read file") + f"\n{filepath}\n{err}", "warning").exec()
             return
-        if text_ is None:
-            text_ = ""
-        # Normalise line endings and strip BOM so stored positions match the editor (see load_file_text)
-        text_ = text_.replace("\r\n", "\n").replace("\r", "\n")
-        if text_ and text_[0] == "\ufeff":
-            text_ = text_[1:]
-        if text_.strip() == "":
+        if not text_.strip():
             Message(self.app, _("Warning"),
                     _("The selected file has no readable text.") + f"\n{filepath}", "warning").exec()
             return
-
-        # --- Apply pseudonyms, consistent with text import
-        for pseudonym in self.load_pseudonyms():
-            text_ = re.sub(rf"(?<!\w){re.escape(pseudonym['original'])}(?!\w)", pseudonym['pseudonym'], text_)
 
         # --- Warn before overwriting existing transcription, codings or annotations
         cur.execute("select length(ifnull(fulltext,'')) from source where id=?", [tr_id])
@@ -2668,13 +2727,18 @@ class DialogManageFiles(QtWidgets.QDialog):
         The Case name can be absent. Or can be from one primary column, or can also collate values from additional columns.
         Qualitative texts from multiple columns are collated into one file.
         The header for each block of text is the column name from the survey.
+        Also imports IRaMuTeQ native text files (*.txt): each "****" text becomes a file,
+        its starred variables (*variable_modality) become attributes.
         """
 
-        filepath, filter_type = QtWidgets.QFileDialog.getOpenFileName(None, _("Select Survey"), "",
-                                                                      _("Data files") + " (*.csv *.CSV *.tsv *.TSV *.ods *.ODS *.xlsx *.XLSX *.xls *.XLS)")
+        filepath = select_file_to_open(
+            self.app, _("Select Survey"),
+            _("Data files") + " (*.csv *.CSV *.tsv *.TSV *.ods *.ODS *.xlsx *.XLSX *.xls *.XLS)"
+            + ";;" + _("IRaMuTeQ corpus") + " (*.txt *.TXT)")
         if not filepath: return
 
         msg = _("Import from survey: ") + f"{filepath}"
+        preselect_text, preselect_case, preselect_attr = None, None, None
         if filepath.lower().endswith('.csv') or filepath.lower().endswith('.tsv'):
             delimiter = ','
             try:
@@ -2697,6 +2761,31 @@ class DialogManageFiles(QtWidgets.QDialog):
             except UnicodeDecodeError:
                 df = pd.read_csv(filepath, sep=delimiter, encoding='latin1', dtype=str)
 
+        elif filepath.lower().endswith('.txt'):
+            # IRaMuTeQ native corpus: each text starts with a "**** *variable_modality ..." line
+            try:
+                with open(filepath, 'r', encoding='utf-8-sig') as f:
+                    content = f.read()
+            except UnicodeDecodeError:
+                with open(filepath, 'r', encoding='latin1') as f:
+                    content = f.read()
+            segments = parse_iramuteq(content)
+            if not segments:
+                msg += "\n" + _("Not an IRaMuTeQ file: no **** text header found.")
+                self.parent_text_edit.append(msg)
+                Message(self.app, _("Import failed"),
+                        _("The selected text file is not in IRaMuTeQ format (no **** header lines)."),
+                        "warning").exec()
+                return
+            iramuteq_cols, iramuteq_rows = iramuteq_to_rows(segments)
+            df = pd.DataFrame(iramuteq_rows, columns=iramuteq_cols)
+            # The text body is the qualitative column, the document name the case,
+            # and every IRaMuTeQ variable an attribute
+            preselect_text = ["text"]
+            preselect_case = ["doc"]
+            preselect_attr = [c for c in iramuteq_cols if c not in ("doc", "text", "cas")]
+            msg += "\n" + _("IRaMuTeQ format: ") + f"{len(segments)} " + _("texts, ") \
+                   + f"{len(preselect_attr)} " + _("variables as attributes")
         elif filepath.lower().endswith('.ods'):
             df = pd.read_excel(filepath, engine='odf', dtype=str)
         else:
@@ -2704,7 +2793,8 @@ class DialogManageFiles(QtWidgets.QDialog):
 
         # User determines: Case, Attributes, Qual text, code texts, attributes as case or file.
         columns = [str(c) for c in df.columns]
-        dialog = DialogSurveyImport(columns, self)
+        dialog = DialogSurveyImport(columns, self, text_cols=preselect_text,
+                                    case_cols=preselect_case, attr_cols=preselect_attr)
         if not dialog.exec(): return
         text_cols, case_cols, attr_cols = dialog.get_selections()
         #filename_col = dialog.get_filename_column()
@@ -2923,12 +3013,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
                 self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
-        response = QtWidgets.QFileDialog.getOpenFileNames(
-            None, 
-            _('Open file'),
-            self.default_import_directory
-        )
-        imports = response[0]
+        imports = select_files_to_open(self.app, _('Open file'))
         if not imports:
             return
 
@@ -2944,7 +3029,6 @@ class DialogManageFiles(QtWidgets.QDialog):
         progress.setAutoReset(False)
         progress.setAutoClose(False)
         progress.show()
-        self.default_import_directory = str(Path(imports[0]).parent)
         pdf_msg = ""
         # Highlight coding option, asked ONCE per batch and only when the first PDF
         # with highlight annotations is detected (tri-state: None = not asked yet).
@@ -3504,6 +3588,26 @@ class DialogManageFiles(QtWidgets.QDialog):
         text_ = text_.replace("&amp;", '&')
         return text_
 
+    def _folder_is_inside_project(self, folder):
+        """ Exports must go outside the project folder, never over the project's own files. """
+
+        if not Path(folder).resolve().is_relative_to(Path(self.app.project_path).resolve()):
+            return False
+        Message(self.app, _("Export"), _("Select a folder outside the project folder."), "warning").exec()
+        return True
+
+    def _export_target_filenames(self, row):
+        """ File names that export writes for this row, used to ask before replacing existing files. """
+
+        filename = self.source[row]['name']
+        mediapath = self.source[row]['mediapath']
+        text_filename = filename if filename.endswith(".txt") else filename + ".txt"
+        if mediapath is None or (':' in mediapath and self.source[row]['fulltext']):
+            return [text_filename]
+        if mediapath[0:6] != "/docs/":
+            return [filename]
+        return [mediapath[6:], text_filename]
+
     def export(self):
         """ Export selected files to selected directory.
         If an imported file was from a docx, odt, pdf, html, epub then export the original file
@@ -3519,7 +3623,14 @@ class DialogManageFiles(QtWidgets.QDialog):
         if len(rows) == 0:
             return
 
-        destination = self.app.settings['directory']
+        destination = ""
+        while destination == "":
+            destination = select_folder(self.app, _("Select directory to save file"), self)
+            if destination == "":
+                return
+            targets = [Path(destination) / name for row in rows for name in self._export_target_filenames(row)]
+            if self._folder_is_inside_project(destination) or not confirm_replace_existing_files(self.app, targets):
+                destination = ""  # Select another folder
 
         export_msg = _("Export to") + f" {destination}\n"
         files_failed = 0
@@ -3533,7 +3644,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 Message(self.app, _("Warning"), msg, "warning").exec()
                 return
             # Export text representation of linked files (e.g. odt, docx, txt, md, pdf)
-            if mediapath is not None and ':' in mediapath and self.source[row]['fulltext'] != "":
+            if mediapath is not None and ':' in mediapath and self.source[row]['fulltext']:
                 export_msg += f"{filename} - " + _("Linked file. Exported text representation.") + "\n"
                 filedata = self.source[row]['fulltext']
                 if not filename.endswith(".txt"):
@@ -3546,6 +3657,8 @@ class DialogManageFiles(QtWidgets.QDialog):
             if mediapath is not None and mediapath[0:6] != "/docs/":
                 # Note: [1:] must remove leading slash
                 file_path = Path(self.app.project_path) / mediapath[1:]
+                if ':' in mediapath:  # Linked file without text, e.g. image, audio, video
+                    file_path = Path(mediapath.split(':', 1)[1])
                 try:
                     copyfile(file_path, Path(destination)/ filename)
                     if filename != mediapath[6:]:
@@ -3553,7 +3666,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     else:
                         export_msg += f"{filename} " + _("exported.") + "\n"
                 except FileNotFoundError:
-                    Message(self.app, _("Error"), _("File not found: ") + file_path).exec()
+                    Message(self.app, _("Error"), _("File not found: ") + str(file_path)).exec()
                     export_msg += f"{file_path} - " + _("Media file NOT exported.") + "\n"
                     files_failed += 1
                 continue
@@ -3587,7 +3700,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                         export_msg += f"{filename} " + _("exported.") + "\n"
                 except (FileNotFoundError, PermissionError) as err:
                     files_failed += 1
-                    msg = f"{err}\n{file_path} - " + _("File NOT exported.") + "\n"
+                    msg = f"{err}\n{source_path} - " + _("File NOT exported.") + "\n"
                     logger.warning(msg)
                     print(msg)
                     Message(self.app, _("Error"), msg).exec()
@@ -3595,7 +3708,7 @@ class DialogManageFiles(QtWidgets.QDialog):
 
         msg = f"{len(rows) - files_failed} " + _(" files exported. ") + _("Exported to: ") + destination
         if files_failed > 0:
-            msg += _("Files not exported: ") + len(files_failed)
+            msg += "\n" + _("Files not exported: ") + str(files_failed)
         Message(self.app, _("Files exported"), msg).exec()
         export_msg += "\n" + msg
         self.parent_text_edit.append(export_msg)
@@ -4086,7 +4199,7 @@ class DialogManageFiles(QtWidgets.QDialog):
 class DialogSurveyImport(QtWidgets.QDialog):
     """ Survey import dialog. To assign cases, attributes and qualitative text. """
 
-    def __init__(self, columns:list[str], parent=None):
+    def __init__(self, columns:list[str], parent=None, text_cols=None, case_cols=None, attr_cols=None):
         super().__init__(parent)
         self.setWindowTitle(_("Survey Import Assistant"))
         self.resize(780, 500)
@@ -4199,6 +4312,19 @@ class DialogSurveyImport(QtWidgets.QDialog):
 
         self.btn_text_add.clicked.connect(lambda: self.move_items(self.list_available, self.list_text))
         self.btn_text_rem.clicked.connect(lambda: self.move_items(self.list_text, self.list_available))
+
+        # Pre-selected columns, e.g. IRaMuTeQ import: text body, document name, variables as attributes
+        for name in case_cols or []:
+            self._move_named(self.list_available, self.list_case, name)
+        for name in attr_cols or []:
+            self._move_named(self.list_available, self.list_attr, name)
+        for name in text_cols or []:
+            self._move_named(self.list_available, self.list_text, name)
+        self.cb_case.setEnabled(self.list_case.count() > 0)
+
+    def _move_named(self, source, dest, name):
+        for item in source.findItems(name, QtCore.Qt.MatchFlag.MatchExactly):
+            dest.addItem(source.takeItem(source.row(item)))
 
     def move_items(self, source, dest):
         for item in source.selectedItems():

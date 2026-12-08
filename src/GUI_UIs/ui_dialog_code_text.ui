@@ -1292,10 +1292,26 @@ Formatted like below for name detection.
                <string/>
               </property>
              </widget>
+             <widget class="QPushButton" name="pushButton_linked">
+              <property name="geometry">
+               <rect>
+                <x>160</x>
+                <y>0</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Show linked codings</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
              <widget class="QLabel" name="label_code">
               <property name="geometry">
                <rect>
-                <x>161</x>
+                <x>191</x>
                 <y>0</y>
                 <width>28</width>
                 <height>28</height>
@@ -1330,7 +1346,7 @@ Formatted like below for name detection.
              <widget class="QPushButton" name="pushButton_clear_filter_code">
               <property name="geometry">
                <rect>
-                <x>191</x>
+                <x>221</x>
                 <y>0</y>
                 <width>28</width>
                 <height>28</height>
@@ -1346,7 +1362,7 @@ Formatted like below for name detection.
              <widget class="QLineEdit" name="lineEdit_code_filter">
               <property name="geometry">
                <rect>
-                <x>226</x>
+                <x>256</x>
                 <y>1</y>
                 <width>113</width>
                 <height>26</height>

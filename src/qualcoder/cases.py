@@ -40,7 +40,7 @@ from .case_file_manager import DialogCaseFileManager
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_cases import Ui_Dialog_cases
 from .context_help import open_module_help
-from .helpers import Message, ExportDirectoryPathDialog
+from .helpers import Message, ExportDirectoryPathDialog, select_file_to_open
 
 from .memo import DialogMemo
 from .view_av import DialogViewAV
@@ -272,8 +272,7 @@ class DialogCases(QtWidgets.QDialog):
     def export_attributes(self):
         """ Export attributes from table as an Excel file. """
 
-        shortname = self.app.project_name.split(".qda")[0]
-        filename = shortname + "_case_attributes.xlsx"
+        filename = "case_attributes.xlsx"
         export_dialog = ExportDirectoryPathDialog(self.app, filename)
         filepath = export_dialog.filepath
         if filepath is None:
@@ -439,12 +438,7 @@ class DialogCases(QtWidgets.QDialog):
         """ Get user chosen file as xlsx or csv for importation """
 
         self.overwrite_attributes_on_import = False
-        filepath, ok = QtWidgets.QFileDialog.getOpenFileName(None,
-                                                             _('Select cases file'),
-                                                             self.app.settings['directory'],
-                                                             "(*.csv *.CSV *.xlsx *.XLSX)",
-                                                             options=QtWidgets.QFileDialog.Option.DontUseNativeDialog
-                                                             )
+        filepath = select_file_to_open(self.app, _('Select cases file'), "(*.csv *.CSV *.xlsx *.XLSX)")
         if filepath == "":
             return
         if self.cases:

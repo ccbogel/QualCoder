@@ -45,13 +45,20 @@ from .color_selector import DialogColorSelect
 from .color_selector import TextColor
 from .coder_names import DialogCoderNames  # Coder change as in code_text
 from .speakers import DialogSpeakers, speaker_coder_name  # Mark speakers
-from .helpers import Message, init_persistent_tree_header, \
-    DialogGetStartAndEndMarks  # tree width persistence and autocode marks
+from .code_text_coding_margin import ANNOTATION_ICON_SIZE, LABEL_STEP, annotation_pixmap
+from .confirm_delete import DialogConfirmDelete
+from .helpers import Message, init_persistent_tree_header, annotations_tooltip_html, segment_symbols, \
+    single_line_text, DialogGetStartAndEndMarks, coding_is_shown, set_linked_filter_button_state, \
+    select_file_to_save
 from .GUI.ui_dialog_code_pdf import Ui_Dialog_code_pdf
+from .GUI.ui_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
+from .select_linked_coded import (SegmentLinkDrag, SelectLinkedCodedSegment, delete_links_of_removed_segments,
+                                  delete_segment_links, get_linked_segment_keys, linked_ids_without_segment,
+                                  prepare_link_dialog, restore_segment_links)
 # AI
 from .ai_agent_prompts import AiAgentPromptsCatalog  # PromptsList removed; new Markdown-based catalog
 from .ai_runtime import ensure_ai_ready
@@ -1105,14 +1112,29 @@ class PdfCodingMargin(QtWidgets.QWidget):
         self.dialog = dialog
         self.side = side  # 'left' o 'right'
         self._hovered_tooltip_code_key = None
+        self._pressed_annotations = []
+        self._annotation_pixmap_key = None
+        self._annotation_pixmap_cached = None
         self.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.customContextMenuRequested.connect(self._emit_context_menu_to_dialog)
         self.setMouseTracking(True)
         self.setMinimumWidth(MINIMUM_PDF_CODING_MARGIN_WIDTH)
+        # Drag one coding (text or area) onto another to link them
+        self.link_drag = SegmentLinkDrag(self, dialog.app, view.verticalScrollBar(), self._code_at_position,
+                                         self._stripe_top)
 
     def _emit_context_menu_to_dialog(self, position):
         if hasattr(self.dialog, 'coding_margin_context_menu'):
             self.dialog.coding_margin_context_menu(position, self)
+
+    def _stripe_top(self, code):
+        """ y of the top of the stripe of a coding (text or area), or None when it is not laid out. """
+
+        key = SegmentLinkDrag.segment_key(code)
+        for laid_out_code, _lane, segments in self._compute_layout():
+            if segments and SegmentLinkDrag.segment_key(laid_out_code) == key:
+                return int(min(top for top, _height, _is_start in segments))
+        return None
 
     # Contrast helpers, mirror of CodingMargin in code_text: hue-preserving label
     # colors that stay readable on light and dark backgrounds (WCAG ratio).
@@ -1241,8 +1263,8 @@ class PdfCodingMargin(QtWidgets.QWidget):
             return segments, None, 0.0
         pages = self.dialog._pages_spanning(code['pos0'], code['pos1'])
         for k, page_idx in enumerate(pages):
-            if page_idx >= len(self.view.items_):
-                continue
+            if page_idx >= len(self.view.items_) or not self.view.items_[page_idx].isVisible():
+                continue  # Missing page, or hidden in the single-page view
             rects = self.dialog.rects_for_range(page_idx, code['pos0'], code['pos1'])
             if not rects:
                 continue
@@ -1280,7 +1302,7 @@ class PdfCodingMargin(QtWidgets.QWidget):
         if not self.view.items_:
             return [], None, 0.0
         page_idx = area.get('pdf_page')
-        if page_idx is None or page_idx >= len(self.view.items_):
+        if page_idx is None or page_idx >= len(self.view.items_) or not self.view.items_[page_idx].isVisible():
             return [], None, 0.0
         x0 = float(area.get('x1', 0) or 0)
         y0 = float(area.get('y1', 0) or 0)
@@ -1310,14 +1332,13 @@ class PdfCodingMargin(QtWidgets.QWidget):
         if not self.dialog.file_:
             return []
         current_fid = self.dialog.file_['id']
-        important_only = getattr(self.dialog, 'important', False)
         # (top_escena, bot_escena, x_izq_escena, code, segmentos)
         raw = []
         # Text codings
         for code in self.dialog.code_text:
             if code.get('fid') != current_fid or code.get('ctid') is None:
                 continue
-            if important_only and code.get('important') != 1:
+            if not coding_is_shown(self.dialog, code):
                 continue
             segments, span, left_x = self._text_segments_and_span(code)
             if span is not None:
@@ -1326,7 +1347,7 @@ class PdfCodingMargin(QtWidgets.QWidget):
         for area in self.dialog.code_areas:
             if area.get('id') != current_fid:
                 continue
-            if important_only and area.get('important') != 1:
+            if not coding_is_shown(self.dialog, area):
                 continue
             segments, span, left_x = self._area_segments_and_span(area)
             if span is not None:
@@ -1355,9 +1376,9 @@ class PdfCodingMargin(QtWidgets.QWidget):
             return 12 + (col_index * self.LANE_STEP)
         return self.width() - 15 - (col_index * self.LANE_STEP)
 
-    def _name_geometry(self, painter_or_fm, col_index, raw_name):
+    def _name_geometry(self, painter_or_fm, col_index, code):
         """
-        (elided text, x) of the name depending on the side, formulas from code_text.
+        (link and memo symbols plus the elided name, x) depending on the side, formulas from code_text.
         """
 
         margin_width = self.width()
@@ -1368,15 +1389,83 @@ class PdfCodingMargin(QtWidgets.QWidget):
         else:
             lanes_start_x = margin_width - 15 - (col_index + 1) * self.LANE_STEP
             available_w = max(0, lanes_start_x - 5 - 5)
-        name = fm.elidedText(raw_name, QtCore.Qt.TextElideMode.ElideRight, available_w)
+        symbols = segment_symbols(code, getattr(self.dialog, 'linked_segment_keys', ()))
+        available_w = max(0, available_w - fm.horizontalAdvance(symbols))
+        name = symbols + fm.elidedText(single_line_text(code.get('name')), QtCore.Qt.TextElideMode.ElideRight,
+                                       available_w)
         if self.side == 'right':
             x_pos = max(margin_width - fm.horizontalAdvance(name) - 5, 18)
         else:
             x_pos = 5
         return name, x_pos
 
+    def _name_labels(self, font_metrics, layout):
+        """
+        [(QRect, text, code)] of the code names, one per coding, next to the start of its segment.
+        Names go top to bottom, each one below the previous when they would overlap.
+        """
+
+        starts = [(int(segments[0][0]), order, code, col_index)
+                  for order, (code, col_index, segments) in enumerate(layout) if segments and segments[0][2]]
+        labels = []
+        label_height = font_metrics.height()
+        label_step = max(LABEL_STEP, label_height - 2)
+        next_free_top = None
+        for wanted_top, _order, code, col_index in sorted(starts, key=lambda label: label[:2]):
+            top = wanted_top if next_free_top is None else max(wanted_top, next_free_top)
+            next_free_top = top + label_step
+            if top > self.height() or top + label_height < 0:
+                continue
+            name, x_pos = self._name_geometry(font_metrics, col_index, code)
+            labels.append((QtCore.QRect(x_pos, top, font_metrics.horizontalAdvance(name), label_height), name, code))
+        return labels
+
+    def _annotation_marks(self):
+        """
+        [(QRect, [annotation, ...])] icons at the height where annotations start, in the gap
+        between the page and the first stripe.
+        """
+
+        dialog = self.dialog
+        if not (dialog.file_ and dialog.annotations and dialog.pages and dialog.extracted_ok and self.view.items_):
+            return []
+        marks = {}
+        x_pos = 0 if self.side == 'right' else self.width() - ANNOTATION_ICON_SIZE
+        first_page, last_page = self.view._visible_range()  # Only the pages in view, to keep long files fast
+        for note in dialog.annotations:
+            pos0, pos1 = note.get('pos0'), note.get('pos1')
+            if note.get('fid') != dialog.file_['id'] or pos0 is None or pos1 is None or pos1 <= pos0:
+                continue
+            pages = dialog._pages_spanning(pos0, pos1)
+            if not pages or not first_page <= pages[0] <= last_page or not self.view.items_[pages[0]].isVisible():
+                continue
+            rects = dialog.rects_for_range(pages[0], pos0, pos1)
+            if not rects:
+                continue
+            start_rect = self.view.items_[pages[0]].mapRectToScene(rects[0])
+            center_y = self.view.mapFromScene(start_rect.center()).y()
+            if not -ANNOTATION_ICON_SIZE <= center_y <= self.height() + ANNOTATION_ICON_SIZE:
+                continue
+            y_pos = int(center_y - ANNOTATION_ICON_SIZE / 2)
+            slot = y_pos // ANNOTATION_ICON_SIZE  # Annotations starting at the same height share one icon
+            if slot not in marks:
+                marks[slot] = (QtCore.QRect(x_pos, y_pos, ANNOTATION_ICON_SIZE, ANNOTATION_ICON_SIZE), [])
+            marks[slot][1].append(note)
+        return list(marks.values())
+
+    def _annotation_pixmap(self, background_color):
+        """ Annotation icon in a color readable on the margin background. """
+
+        text_color = self.view.viewport().palette().color(QtGui.QPalette.ColorRole.Text)
+        color = self._label_color_for_background(text_color, background_color)
+        ratio = self.devicePixelRatioF()
+        if self._annotation_pixmap_key != (color.name(), ratio):
+            self._annotation_pixmap_key = (color.name(), ratio)
+            self._annotation_pixmap_cached = annotation_pixmap(color, ratio)
+        return self._annotation_pixmap_cached
+
     def paintEvent(self, event):
-        if not self.dialog.file_ or not (self.dialog.code_text or self.dialog.code_areas):
+        if not self.dialog.file_ or not (self.dialog.code_text or self.dialog.code_areas or self.dialog.annotations):
             return
         try:
             painter = QtGui.QPainter(self)
@@ -1385,29 +1474,24 @@ class PdfCodingMargin(QtWidgets.QWidget):
             fm = painter.fontMetrics()
             background_color = self.view.viewport().palette().color(
                 QtGui.QPalette.ColorRole.Base)
-            names_drawn_at = {}
-            for code, col_index, segments in self._compute_layout():
+            layout = self._compute_layout()
+            for code, col_index, segments in layout:
                 offset_x = self._offset_x(col_index)
                 color = QtGui.QColor(code.get('color', '#cccccc'))
                 painter.setPen(QtCore.Qt.PenStyle.NoPen)
                 painter.setBrush(color)
-                drew_any = False
                 for top_v, height_v, _is_start in segments:
                     if top_v > self.height() or top_v + height_v < 0:
                         continue
                     painter.drawRect(offset_x, int(top_v), self.BAR_W, int(height_v))
-                    drew_any = True
-                # Name displayed once, next to the start of the segment (like code_text).
-                if drew_any and segments:
-                    top_v = segments[0][0]
-                    if segments[0][2] and -12 <= top_v <= self.height():
-                        slot = int(top_v // 12)
-                        stack = names_drawn_at.get(slot, 0)
-                        y_pos = int(top_v + fm.ascent() + stack * 12)
-                        names_drawn_at[slot] = stack + 1
-                        name, x_pos = self._name_geometry(fm, col_index, code.get('name', ''))
-                        painter.setPen(self._label_color_for_background(color, background_color))
-                        painter.drawText(x_pos, y_pos, name)
+            # Name displayed once, next to the start of the segment (like code_text).
+            for label_rect, name, code in self._name_labels(fm, layout):
+                color = QtGui.QColor(code.get('color', '#cccccc'))
+                painter.setPen(self._label_color_for_background(color, background_color))
+                painter.drawText(label_rect.left(), label_rect.top() + fm.ascent(), name)
+            for icon_rect, _notes in self._annotation_marks():
+                painter.drawPixmap(icon_rect.topLeft(), self._annotation_pixmap(background_color))
+            self.link_drag.paint(painter)
         except Exception as err:
             logger.debug(f"PdfCodingMargin paintEvent: {err}")
 
@@ -1421,39 +1505,61 @@ class PdfCodingMargin(QtWidgets.QWidget):
             return None
         font = QtGui.QFont(self.dialog.app.settings['font'], 9)
         fm = QtGui.QFontMetrics(font)
+        layout = self._compute_layout()
         stripe_hit = None
-        label_hit = None
-        names_drawn_at = {}
-        for code, col_index, segments in self._compute_layout():
+        for code, col_index, segments in layout:
             offset_x = self._offset_x(col_index)
             for top_v, height_v, _is_start in segments:
                 stripe = QtCore.QRect(offset_x - 1, int(top_v), self.BAR_W + 2, int(height_v))
                 if stripe.contains(pos):
                     stripe_hit = code
-            if segments and segments[0][2]:
-                top_v = segments[0][0]
-                if -12 <= top_v <= self.height():
-                    slot = int(top_v // 12)
-                    stack = names_drawn_at.get(slot, 0)
-                    y_pos = int(top_v + fm.ascent() + stack * 12)
-                    names_drawn_at[slot] = stack + 1
-                    name, x_pos = self._name_geometry(fm, col_index, code.get('name', ''))
-                    label = QtCore.QRect(x_pos, y_pos - fm.ascent(),
-                                         fm.horizontalAdvance(name), fm.height())
-                    if label.contains(pos):
-                        label_hit = code
-        return stripe_hit if stripe_hit is not None else label_hit
+        if stripe_hit is not None:
+            return stripe_hit
+        label_hit = None
+        for label_rect, _name, code in self._name_labels(fm, layout):
+            if label_rect.contains(pos):
+                label_hit = code
+        return label_hit
+
+    def _annotations_at_position(self, pos):
+        """ Annotations of the icon under the point, or an empty list. """
+
+        for icon_rect, notes in self._annotation_marks():
+            if icon_rect.contains(pos):
+                return notes
+        return []
+
+    def _show_annotation_tooltip(self, notes, global_pos):
+        """ Tooltip with the annotations that start at the hovered height. """
+
+        key = ('annotation',) + tuple(note.get('anid') for note in notes)
+        if key == self._hovered_tooltip_code_key:
+            return
+        self._clear_tooltip_style()
+        QtWidgets.QToolTip.showText(global_pos, annotations_tooltip_html(notes), self)
+        self._hovered_tooltip_code_key = key
 
     def mouseMoveEvent(self, event):
         """
-        Hovering over a code shows its tooltip. Needs improvement.
+        Hovering over a code or an annotation icon shows its tooltip. Needs improvement.
+        With the button down, drags to link two codings.
         """
 
+        if event.buttons() & QtCore.Qt.MouseButton.LeftButton and self.link_drag.move(event.pos()):
+            event.accept()
+            return
         try:
             code = self._code_at_position(event.pos())
+            notes = [] if code is not None else self._annotations_at_position(event.pos())
         except Exception as err:
             logger.debug(f"PdfCodingMargin hit-test: {err}")
             code = None
+            notes = []
+        if notes:
+            self._show_annotation_tooltip(notes, event.globalPosition().toPoint())
+            self.setCursor(QtCore.Qt.CursorShape.PointingHandCursor)
+            super().mouseMoveEvent(event)
+            return
         if code is None:
             if self._hovered_tooltip_code_key is not None:
                 QtWidgets.QToolTip.hideText()
@@ -1480,41 +1586,69 @@ class PdfCodingMargin(QtWidgets.QWidget):
 
     def mousePressEvent(self, event):
         """
-        Left-click on the stripe or name: selects that exact segment
-        in the viewer and brings it into view.
+        Left press on the stripe or name: start of a click or of a drag to link codings.
         """
 
         if event.button() == QtCore.Qt.MouseButton.LeftButton:
             try:
-                code = self._code_at_position(event.pos())
+                code = self.link_drag.press(event.pos())
             except Exception as err:
                 logger.debug(f"PdfCodingMargin click: {err}")
                 code = None
-            if code is not None and self.dialog.file_ is not None:
-                if 'pos0' in code:
-                    # Text coding: bring into view and select the segment.
-                    pages = self.dialog._pages_spanning(code['pos0'], code['pos1'])
-                    if pages and pages[0] < len(self.view.items_):
-                        rects = self.dialog.rects_for_range(pages[0], code['pos0'], code['pos1'])
-                        if rects:
-                            item = self.view.items_[pages[0]]
-                            self.view.scroll_to_scene_rect(item.mapRectToScene(rects[0]))
-                    if self.dialog.text_ready():
-                        self.dialog.set_selection(code['pos0'], code['pos1'])
-                else:
-                    # Image area: bring its rectangle into view.
-                    page_idx = code.get('pdf_page')
-                    if page_idx is not None and page_idx < len(self.view.items_):
-                        item = self.view.items_[page_idx]
-                        rect = QtCore.QRectF(float(code.get('x1', 0) or 0),
-                                             float(code.get('y1', 0) or 0),
-                                             float(code.get('width', 0) or 0),
-                                             float(code.get('height', 0) or 0))
-                        self.view.scroll_to_scene_rect(item.mapRectToScene(rect))
-                    self.dialog.clear_selection()
+            if code is not None:
+                event.accept()
+                return
+            try:
+                self._pressed_annotations = self._annotations_at_position(event.pos())
+            except Exception as err:
+                logger.debug(f"PdfCodingMargin click: {err}")
+                self._pressed_annotations = []
+            if self._pressed_annotations:
                 event.accept()
                 return
         super().mousePressEvent(event)
+
+    def mouseReleaseEvent(self, event):
+        """
+        Released without dragging: selects that exact segment, or the annotated text, in the viewer
+        and brings it into view.
+        """
+
+        if event.button() == QtCore.Qt.MouseButton.LeftButton:
+            code = self.link_drag.release(event.pos())
+            notes, self._pressed_annotations = self._pressed_annotations, []
+            if code is not None and self.dialog.file_ is not None:
+                self._show_coding_in_viewer(code)
+            elif notes and self.dialog.file_ is not None:
+                self._show_coding_in_viewer(notes[0])
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+    def _show_coding_in_viewer(self, code):
+        """ Select a text coding, or bring an image area into view. """
+
+        if 'pos0' in code:
+            # Text coding: bring into view and select the segment.
+            pages = self.dialog._pages_spanning(code['pos0'], code['pos1'])
+            if pages and pages[0] < len(self.view.items_):
+                rects = self.dialog.rects_for_range(pages[0], code['pos0'], code['pos1'])
+                if rects:
+                    item = self.view.items_[pages[0]]
+                    self.view.scroll_to_scene_rect(item.mapRectToScene(rects[0]))
+            if self.dialog.text_ready():
+                self.dialog.set_selection(code['pos0'], code['pos1'])
+        else:
+            # Image area: bring its rectangle into view.
+            page_idx = code.get('pdf_page')
+            if page_idx is not None and page_idx < len(self.view.items_):
+                item = self.view.items_[page_idx]
+                rect = QtCore.QRectF(float(code.get('x1', 0) or 0),
+                                     float(code.get('y1', 0) or 0),
+                                     float(code.get('width', 0) or 0),
+                                     float(code.get('height', 0) or 0))
+                self.view.scroll_to_scene_rect(item.mapRectToScene(rect))
+            self.dialog.clear_selection()
 
     def leaveEvent(self, event):
         QtWidgets.QToolTip.hideText()
@@ -1550,6 +1684,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.default_new_code_color = None
         self.show_code_captions = 0  # 0 hidden, 1 name, 2 name+memo
         self.important = False  # Filter: show only important codings
+        self.linked_only = False  # Filter: show only the codings that have links
         # Files and status of the loaded document
         self.files = []
         self.file_ = None
@@ -1586,8 +1721,10 @@ class DialogCodePdf(QtWidgets.QWidget):
             self.margin_side = 'left'
         self.code_text = []   # Text codings of the current file.
         self.code_areas = []  # Area codings (code_image with pdf_page).
+        self.linked_segment_keys = set()  # Codings with links, as (type, id)
         self.undo_deleted_codes = []
         self.undo_deleted_areas = []
+        self.undo_deleted_links = []  # Links of the unmarked codings, restored with them
         self.pages = []           # Word map per page (from the worker)
         self._page_starts = []
         self.text = ""            # Extracted full text (== DB when extracted_ok)
@@ -1690,7 +1827,8 @@ class DialogCodePdf(QtWidgets.QWidget):
             pass
         self.ui.splitter.splitterMoved.connect(self.update_sizes)
         self.ui.leftsplitter.splitterMoved.connect(self.update_sizes)
-        
+
+        # Header buttons
         self.ui.pushButton_previous.setIcon(qta.icon('mdi6.arrow-left', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_next.setIcon(qta.icon('mdi6.arrow-right', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_previous_page.setIcon(qta.icon('mdi6.arrow-left', options=[{'scale_factor': 1.3}]))
@@ -1766,6 +1904,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.ui.pushButton_mode_text.setToolTip(_("Code text  (T)"))
         self.ui.pushButton_mode_area.setToolTip(_("Code area / image  (E)"))
         self.ui.pushButton_important.clicked.connect(self.show_important_coded)
+        set_linked_filter_button_state(self.ui.pushButton_linked, False)
+        self.ui.pushButton_linked.clicked.connect(self.show_linked_coded)
         # Captions over areas, default new-code color, and annotation/memo viewers.
         self.ui.pushButton_captions.setIcon(qta.icon('mdi6.closed-caption-outline', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_captions.clicked.connect(self.captions_options)
@@ -1826,6 +1966,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.code_tree.find_code_callback = self.find_code_in_tree
         self.code_tree.show_codes_like_callback = self.show_codes_like
         self.code_tree.show_codes_of_colour_callback = self.show_codes_of_color
+        self.code_tree.show_codes_branch_callback = self.show_codes_branch
         self.code_tree.codes_changed.connect(self.update_dialog_codes_and_categories)
         self.ui.treeWidget.itemClicked.connect(self.tree_item_clicked)
         self.ui.treeWidget.itemSelectionChanged.connect(self.fill_code_label)
@@ -1861,6 +2002,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         # para show codes like
         self.show_codes_like_filter = ""
         self.show_codes_colour_filter = ""
+        self.show_codes_branch_filter = ""
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
 
@@ -2379,6 +2521,7 @@ class DialogCodePdf(QtWidgets.QWidget):
 
         if self.file_ is None:
             return
+        self.linked_segment_keys = get_linked_segment_keys(self.app)
         cur = self.app.conn.cursor()
         sql = ("select code_text_visible.ctid, code_text_visible.cid, code_text_visible.fid, "
                "code_text_visible.seltext, code_text_visible.pos0, code_text_visible.pos1, "
@@ -2475,8 +2618,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         self._marked_pages = set()
         # Text layers (require matching word map)
         if self.pages and self.extracted_ok:
-            visibles = [c for c in self.code_text
-                        if not (self.important and c['important'] != 1)]
+            visibles = [c for c in self.code_text if coding_is_shown(self, c)]
             ordenados = sorted(visibles, key=lambda c: (c['pos0'], c['pos1']))
             # tupla. This tuple's color is NOT used when painting: paint reads info['color']
             # and resolves overlaps with newest-wins clipping; kept only for tuple shape.
@@ -2490,7 +2632,7 @@ class DialogCodePdf(QtWidgets.QWidget):
                         self._marked_pages.add(page_idx)
         # Area layers (independent of text)
         for area in self.code_areas:
-            if self.important and area['important'] != 1:
+            if not coding_is_shown(self, area):
                 continue
             page_idx = area['pdf_page']
             if page_idx is None or page_idx >= len(self.view.items_):
@@ -2746,14 +2888,16 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
         lines = []
         for coding in texts_here:
-            line = f"{coding['name']}  [{coding['owner']}]"
+            line = segment_symbols(coding, self.linked_segment_keys, with_memo=False)
+            line += f"{coding['name']}  [{coding['owner']}]"
             if coding['important'] == 1:
                 line += " *"
             if coding['memo'] != "":
                 line += "\n  " + _("Memo:") + " " + coding['memo'][:120]
             lines.append(line)
         for area in areas_here:
-            line = _("Area:") + f" {area['name']}  [{area['owner']}]"
+            line = _("Area:") + " " + segment_symbols(area, self.linked_segment_keys, with_memo=False)
+            line += f"{area['name']}  [{area['owner']}]"
             if area['important'] == 1:
                 line += " *"
             if area['memo'] != "":
@@ -2969,10 +3113,15 @@ class DialogCodePdf(QtWidgets.QWidget):
         self._emit_project_table_changes(['annotation'])
 
     def _delete_annotation(self, note):
-        """        Deletes an existing annotation without going through the dialog.
+        """        Deletes an existing annotation, after the user confirms.
         """
 
         if note is None or 'anid' not in note:
+            return
+        memo = " ".join(str(note.get('memo') or "").split())
+        ui = DialogConfirmDelete(self.app, _("Annotation: ") + (memo[:80] + "..." if len(memo) > 80 else memo),
+                                 _("Delete annotation"))
+        if not ui.exec():
             return
         cur = self.app.conn.cursor()
         cur.execute("delete from annotation where anid=?", [note['anid']])
@@ -3031,10 +3180,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             act.setData(item['cid'])
         action = menu.exec(QtGui.QCursor.pos())
         if action:
-            cid = action.data()
-            self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), 
-                                            next(c['name'] for c in self.codes if c['cid'] == cid))
-            self.mark()
+            self._mark_with_code_id(action.data())
 
     def mark_with_new_code(self, in_vivo=False):
         """        Creates a new code and marks with it. In vivo: the name is the selected text.
@@ -3044,17 +3190,16 @@ class DialogCodePdf(QtWidgets.QWidget):
         # nothing, neither open the new-code dialog nor fail (e.g. the V shortcut in area mode).
         if in_vivo and (self.selection is None or not self.extracted_ok):
             return
-        codes_copy = deepcopy(self.codes)
         if in_vivo and self.selection is not None and self.extracted_ok:
             name = " ".join(self.text[self.selection[0]:self.selection[1]].split())[:40]
             if name == "":
                 return
-            self.code_tree.add_code(catid=None, code_name=name)
+            new_cid = self.code_tree.add_code(catid=None, code_name=name)
         else:
-            self.code_tree.add_code()
+            new_cid = self.code_tree.add_code()
         new_code = None
         for code_ in self.codes:
-            if code_ not in codes_copy:
+            if code_['cid'] == new_cid:
                 new_code = code_
         if new_code is None and in_vivo:
             name = " ".join(self.text[self.selection[0]:self.selection[1]].split())[:40]
@@ -3063,7 +3208,22 @@ class DialogCodePdf(QtWidgets.QWidget):
                     new_code = code_
         if new_code is None:
             return
-        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), new_code['name'])
+        self._mark_with_code_id(new_code['cid'])
+
+    def _mark_with_code_id(self, cid):
+        """ Select the code with this id in the tree, then mark the selection with it.
+        Never falls back to whatever code was already selected in the tree.
+        Args:
+            cid : Integer code id, or None
+        """
+
+        code_ = next((c for c in self.codes if c['cid'] == cid), None)
+        if code_ is None:
+            return
+        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), code_['name'])
+        current = self.ui.treeWidget.currentItem()
+        if current is None or current.text(1) != f"cid:{cid}":
+            return
         self.mark()
 
     def recursive_set_current_item(self, item, text_):
@@ -3072,8 +3232,10 @@ class DialogCodePdf(QtWidgets.QWidget):
 
         child_count = item.childCount()
         for i in range(child_count):
+            # Empty tooltips must not match, a blank name would select the last code
+            tooltip = item.child(i).toolTip(0)
             if item.child(i).text(1)[0:3] == "cid" and \
-                    (item.child(i).text(0) == text_ or item.child(i).toolTip(0) == text_):
+                    (item.child(i).text(0) == text_ or (tooltip != "" and tooltip == text_)):
                 self.ui.treeWidget.setCurrentItem(item.child(i))
             self.recursive_set_current_item(item.child(i), text_)
 
@@ -3132,15 +3294,20 @@ class DialogCodePdf(QtWidgets.QWidget):
         # "Undo last unmark" never showed in the menu.
         self.undo_deleted_codes = []
         self.undo_deleted_areas = []
+        self.undo_deleted_links = []  # Links of the unmarked codings, restored with them
         for entry in selected:
             if entry['type'] == 'text':
                 self.undo_deleted_codes.append(dict(entry['ref']))
+                self.undo_deleted_links += delete_segment_links(self.app, 'ctid', [entry['ref']['ctid']])
                 cur.execute("delete from code_text where ctid=?", [entry['ref']['ctid']])
                 changed.add('code_text')
             else:
                 self.undo_deleted_areas.append(dict(entry['ref']))
+                self.undo_deleted_links += delete_segment_links(self.app, 'imid', [entry['ref']['imid']])
                 cur.execute("delete from code_image where imid=?", [entry['ref']['imid']])
                 changed.add('code_image')
+        if self.undo_deleted_links:
+            changed.add('coded_links')
         self.app.conn.commit()
         if changed:
             self._emit_project_table_changes(sorted(changed))
@@ -3155,6 +3322,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
         cur = self.app.conn.cursor()
         changed = set()
+        new_ids = {}
         for item in self.undo_deleted_codes:
             cur.execute("insert into code_text (cid,fid,seltext,pos0,pos1,owner,memo,date,important) "
                         "values(?,?,?,?,?,?,?,?,?)",
@@ -3162,6 +3330,7 @@ class DialogCodePdf(QtWidgets.QWidget):
                          item['owner'], item['memo'],
                          datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"),
                          item['important']))
+            new_ids[('ctid', item['ctid'])] = cur.lastrowid
             changed.add('code_text')
         for item in self.undo_deleted_areas:
             cur.execute("insert into code_image (id,x1,y1,width,height,cid,memo,date,owner,"
@@ -3170,12 +3339,16 @@ class DialogCodePdf(QtWidgets.QWidget):
                          item['cid'], item['memo'],
                          datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"),
                          item['owner'], item['important'], item['pdf_page']))
+            new_ids[('imid', item['imid'])] = cur.lastrowid
             changed.add('code_image')
+        if restore_segment_links(self.app, self.undo_deleted_links, new_ids):
+            changed.add('coded_links')
         self.app.conn.commit()
         if changed:
             self._emit_project_table_changes(sorted(changed))
         self.undo_deleted_codes = []
         self.undo_deleted_areas = []
+        self.undo_deleted_links = []
         self.get_coded_text_update_eventfilter_tooltips()
         self.fill_code_counts_in_tree()
         self.update_file_tooltip()
@@ -3773,9 +3946,11 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
         undo = ui.get_selected()
         cur = self.app.conn.cursor()
+        links_without_segment = linked_ids_without_segment(self.app, 'ctid')
         try:
             for i in undo['sql_list']:
                 cur.execute(i['sql'], [i['cid'], i['fid'], i['pos0'], i['pos1'], i['owner']])
+            delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
             self.app.conn.commit()
         except Exception as e_:
             print(e_)
@@ -3789,6 +3964,23 @@ class DialogCodePdf(QtWidgets.QWidget):
         """ Toggles the filter to show only important codings. """
 
         self.important = not self.important
+        if self.important:
+            self.linked_only = False  # One filter at a time
+        self._update_filter_buttons()
+        self.rebuild_marks()
+
+    def show_linked_coded(self):
+        """ Toggles the filter to show only the codings that have links. """
+
+        self.linked_only = not self.linked_only
+        if self.linked_only:
+            self.important = False  # One filter at a time
+        self._update_filter_buttons()
+        self.rebuild_marks()
+
+    def _update_filter_buttons(self):
+        """ Icons and tooltips of the important and linked buttons, for the filter that is on. """
+
         try:
             if self.important:
                 self.ui.pushButton_important.setToolTip(_("Showing important codings"))
@@ -3796,9 +3988,9 @@ class DialogCodePdf(QtWidgets.QWidget):
             else:
                 self.ui.pushButton_important.setToolTip(_("Show codings flagged important"))
                 self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline', options=[{'scale_factor': 1.3}]))
+            set_linked_filter_button_state(self.ui.pushButton_linked, self.linked_only)
         except Exception as err:
             logger.debug(f"icono important: {err}")
-        self.rebuild_marks()
 
     def captions_options(self):
         """ Cycles the caption mode over coded areas: 0 hidden, 1 name, 2 name + memo. """
@@ -4265,13 +4457,19 @@ class DialogCodePdf(QtWidgets.QWidget):
         action_resize_text = None
         action_area_interactive = None
         action_copy_area = None
+        action_link_coded = None
         if texts_here or areas_here:
             menu.addSeparator()
             action_unmark = menu.addAction(_("Unmark (U)"))
             action_memo = menu.addAction(_("Memo for coded segment (M)"))
             action_important = menu.addAction(_("Add important mark (I)"))
+            if self.app.link_coded['fromtype'] is not None: 
+                action_link_coded = menu.addAction(_("End link. Coded item"))
+            else:
+                action_link_coded = menu.addAction(_("Start link. Coded item"))
             if texts_here:
                 action_resize_text = menu.addAction(_("Resize"))
+            
             if areas_here:
                 action_area_interactive = menu.addAction(_("Move or resize area"))
                 action_copy_area = menu.addAction(_("Copy coded area as image"))
@@ -4372,10 +4570,7 @@ class DialogCodePdf(QtWidgets.QWidget):
                 self._delete_annotation(note)
             return
         if action in recent_actions:
-            cid = action.data()
-            self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(),
-                                            next(c['name'] for c in self.codes if c['cid'] == cid))
-            self.mark()
+            self._mark_with_code_id(action.data())
             return
         if action == action_mark_new:
             self.mark_with_new_code()
@@ -4452,6 +4647,9 @@ class DialogCodePdf(QtWidgets.QWidget):
         if action == action_rotate_ccw:
             self.rotate_current_page_ccw()
             return
+        if action == action_link_coded:
+            self.link_coded_segment(texts_here, areas_here)
+            return
         # self.export_page_image()
 
         if action.property('submenu') == 'ai_text_analysis':
@@ -4476,6 +4674,82 @@ class DialogCodePdf(QtWidgets.QWidget):
             ui = DialogAiEditPrompts(self.app, 'text_analysis')
             ui.exec()
             return
+
+    def link_coded_segment(self, texts_here=None, areas_here=None):
+        """ Set up from or finalise to for the coded segment. """
+
+        selected_list_of_dict = self._select_codings(texts_here, areas_here, _("Select code"))
+        if not selected_list_of_dict: return
+        selected = selected_list_of_dict[0]
+        if self.app.link_coded['fromtype'] is None and selected['type'] == "text":
+            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "ctid", selected['ref']['ctid']
+            return
+        if self.app.link_coded['fromtype'] is None and selected['type'] == "area":
+            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "imid", selected['ref']['imid']
+            return
+
+        # Cannot link to same coded text segment
+        if self.app.link_coded['fromtype'] =='ctid' and selected['type'] == 'text' and self.app.link_coded['fromid'] == selected['ref']['ctid']:
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+        # Cannot link to same coded area segment
+        if self.app.link_coded['fromtype'] =='imid' and selected['type'] == 'area' and self.app.link_coded['fromid'] == selected['ref']['imid']:
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded area. Clearing the link.")).exec()
+            return
+
+        totype = 'ctid'
+        if selected['type'] == 'area': totype = 'imid'
+
+        cur = self.app.conn.cursor()
+        # Check if this link between coded items already exists
+
+        print("SELECTED", selected)
+        print("FROM", self.app.link_coded['fromtype'], self.app.link_coded['fromid'], "TO", totype, selected['ref'][totype])
+
+        cur.execute("select * from coded_links where fromtype=? and fromid=? and totype=? and toid=?", 
+                    [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], totype, selected['ref'][totype]])
+        res = cur.fetchone()
+        if res:
+            Message(self.app, _("Link warning"), _("Link already exists."), "warning").exec()
+            item = {"fromtype":self.app.link_coded['fromtype'], "fromid": self.app.link_coded['fromid'], "totype":totype, "toid": selected['ref'][totype]}
+            SelectLinkedCodedSegment(self.app, item)
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            return
+
+        # Existing relations for the drop-down list
+        cur.execute("select distinct reltype from coded_links order by reltype")
+        reltypes = [row[0] for row in cur.fetchall()]
+        dialog = QtWidgets.QDialog()
+        ui_link = Ui_Dialog_link_coded()
+        ui_link.setupUi(dialog)
+        prepare_link_dialog(ui_link, reltypes)
+        ui_link.checkBox.hide()
+        if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+            return
+        reltype = ui_link.comboBox_reltype.currentText().strip()
+        if reltype == "":
+            Message(self.app, _("Relationship error"), _("Define the relationship using a word or phrase.")).exec()
+            return
+        relstrength = ui_link.horizontalSlider.value() / 10
+        memo = ui_link.textEdit.toPlainText()
+        now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+        sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
+               "relstrength, memo, date, owner) values (?,?,?,?,?,?,?,?,?)")
+        try:
+            cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], totype,
+                              selected['ref'][totype], reltype,relstrength,memo,now_date, self.app.settings['codername']])
+            self.app.conn.commit()
+            self._emit_project_table_changes(["coded_links"])
+        except sqlite3.IntegrityError:
+            Message(self.app, _("Link exists"), _("Link already exists.")).exec()
+
+        self.app.link_coded['fromtype'] = None
+        self.app.link_coded['fromid'] = None
 
     def copy_selected_text_to_clipboard(self, metadata: bool = False):
         """ Copies the selected text to the clipboard, optionally with metadata. """
@@ -4570,9 +4844,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
         page_idx = self.view.center_page_index()
         suggested = f"{os.path.splitext(self.file_['name'])[0]}_p{page_idx + 1}.png"
-        out_path, _filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Export current page as image"),
-            os.path.join(os.path.expanduser("~"), suggested), "PNG (*.png)")
+        out_path = select_file_to_save(self.app, suggested, _("Export current page as image"), "PNG (*.png)", self)
         if not out_path:
             return
         try:
@@ -4590,6 +4862,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         """ Reload codes and categories from the database. """
 
         self.codes, self.categories = self.app.get_codes_categories()
+        # Keep recent codes in step with the reloaded codes: current names, deleted codes dropped
+        self.recent_codes = [c for r in self.recent_codes for c in self.codes if c['cid'] == r['cid']]
 
     def get_recent_codes(self):
         """ Recently used codes, saved as space-separated ids in the project table. Requires self.codes already loaded.
@@ -4775,6 +5049,11 @@ class DialogCodePdf(QtWidgets.QWidget):
             self.ui.treeWidget.objectName()
         except RuntimeError:
             return
+        if isinstance(tables, list) and "coded_links" in tables:  # Also the links made in this dialog
+            self.linked_segment_keys = get_linked_segment_keys(self.app)
+            if self.linked_only:  # Which codings are shown depends on the links
+                self.rebuild_marks()
+            self.coding_margin.update()
         if source is self or not isinstance(tables, list):
             return
         tables = set(tables)
@@ -4840,6 +5119,53 @@ class DialogCodePdf(QtWidgets.QWidget):
             return True
         return super().eventFilter(object_, event)
 
+    def show_codes_branch(self):
+        """  Show categories and codes of selected branch. """
+
+        target_item = self.ui.treeWidget.currentItem()
+        if target_item is None:
+            return
+        self.show_codes_like_filter = ""
+        self.show_codes_colour_filter = ""
+        self.show_codes_branch_filter = target_item.text(1)
+
+        # Hide all items initially
+        iterator = QtWidgets.QTreeWidgetItemIterator(self.ui.treeWidget)
+        while iterator.value():
+            iterator.value().setHidden(True)
+            iterator += 1
+        # Show target item and decendents
+        sub_iterator = QtWidgets.QTreeWidgetItemIterator(target_item)
+        while sub_iterator.value():
+            item = sub_iterator.value()
+            # QTreeWidgetItemIterator on a subtree continues to siblings after finishing
+            # the subtree, so stop once we leave the target_item's hierarchy
+            if item is not target_item and not self.is_descendant(target_item, item):
+                break
+            item.setHidden(False)
+            sub_iterator += 1
+        # Walk up the tree to ensure all parent branches are visible
+        parent = target_item.parent()
+        while parent is not None:
+            parent.setHidden(False)
+            parent = parent.parent()
+
+        if self.show_codes_branch_filter == "":
+            self.ui.pushButton_clear_filter_code.setVisible(False)
+            self.ui.pushButton_clear_filter_code.setStyleSheet("")
+        else:
+            self.ui.pushButton_clear_filter_code.setVisible(True)
+            self.ui.pushButton_clear_filter_code.setStyleSheet("background-color: #1e90ff; color: white;")
+
+    def is_descendant(self, ancestor: QtWidgets.QTreeWidgetItem, item: QtWidgets.QTreeWidgetItem) -> bool:
+        """ Used for show codes branch """
+        parent = item.parent()
+        while parent is not None:
+            if parent is ancestor:
+                return True
+            parent = parent.parent()
+        return False
+
     # Filter unification (dialog and real-time in a single method)
     def show_codes_like(self, filter_text=None):
         """        Filters the code tree by name.
@@ -4854,6 +5180,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             if not dialog.exec():
                 return
             text_ = str(dialog.textValue())
+            self.show_codes_branch_filter = ""
             
             # Synchronize the lineEdit for visual consistency.
             self.ui.lineEdit_code_filter.blockSignals(True)
@@ -4861,8 +5188,11 @@ class DialogCodePdf(QtWidgets.QWidget):
             self.ui.lineEdit_code_filter.blockSignals(False)
         else:
             text_ = str(filter_text)
+            self.show_codes_branch_filter = ""
             
         case_sensitive = False 
+        root = self.ui.treeWidget.invisibleRootItem()
+        self.recursive_traverse(root, "")  # Restore categories/codes hidden by branch filter
         root = self.ui.treeWidget.invisibleRootItem()
         self.recursive_traverse(root, text_, case_sensitive)
         
@@ -4884,6 +5214,9 @@ class DialogCodePdf(QtWidgets.QWidget):
         selected = ui.get_selected()
         if not selected:
             return
+        self.show_codes_branch_filter = ""
+        root = self.ui.treeWidget.invisibleRootItem()
+        self.recursive_traverse(root, "")  # Restore categories/codes hidden by branch filter
         show_codes_of_colour_range(self.app, self.ui.treeWidget, self.codes, selected)
         self.ui.pushButton_clear_filter_code.setVisible(True)
         self.ui.pushButton_clear_filter_code.setStyleSheet("background-color: #1e90ff; color: white;")
@@ -4891,7 +5224,13 @@ class DialogCodePdf(QtWidgets.QWidget):
     # Implementación centralizada. Centralized implementation
     def clear_code_filter(self):
         """ Clears the filter and shows the entire tree. """
+
+        self.show_codes_like_filter = ""
+        self.show_codes_colour_filter = ""
+        self.show_codes_branch_filter = ""
+        self.ui.lineEdit_code_filter.blockSignals(True)
         self.ui.lineEdit_code_filter.setText("")
+        self.ui.lineEdit_code_filter.blockSignals(False)
         root = self.ui.treeWidget.invisibleRootItem()
         self.recursive_traverse(root, "")
         self.ui.pushButton_clear_filter_code.setVisible(False)
@@ -5110,8 +5449,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             # Recurse first so we know whether any descendant matches.
             descendant_match = self.recursive_traverse(child, text_, case_sensitive)
             if text_ == "":
-                if is_code:
-                    child.setHidden(False)
+                child.setHidden(False)
                 any_visible_descendant = True
                 continue
             self_match = False
@@ -5294,6 +5632,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         is_area = 'pos0' not in code  # las areas no tienen pos0. Areas have no pos0
         color = TextColor(code.get('color', '#cccccc')).recommendation
         text_ = '<p style="background-color:' + code.get('color', '#cccccc') + "; color:" + color + '"><em>'
+        text_ += segment_symbols(code, self.linked_segment_keys, with_memo=False)
         text_ += code.get('name', '') + "</em>"
         if self.app.settings['showids']:
             if is_area:
@@ -5456,6 +5795,22 @@ class DialogCodePdf(QtWidgets.QWidget):
             self.ui.widget_code_margin_left.setVisible(visible)
             self.ui.widget_code_margin_right.setVisible(False)
 
+    def _coding_margin_annotation_menu(self, annotations, source_widget, position):
+        """ Context menu of an annotation icon in the margin. Asks which annotation when several start there. """
+
+        menu = QtWidgets.QMenu()
+        menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
+        action_edit_annotation = menu.addAction(_("Edit annotation"))
+        action_delete_annotation = menu.addAction(_("Delete annotation"))
+        action = menu.exec(source_widget.mapToGlobal(position))
+        if action not in (action_edit_annotation, action_delete_annotation):
+            return
+        entries = [{'name': (note.get('memo', '') or _("Annotation"))[:40], 'ref': note} for note in annotations]
+        if action == action_edit_annotation:
+            self._edit_annotation(self._select_single(entries, _("Select annotation to edit")))
+        else:
+            self._delete_annotation(self._select_single(entries, _("Select annotation to delete")))
+
     def coding_margin_context_menu(self, position, source_widget):
         """
         Right-click on the margin: if it falls on a stripe or name,
@@ -5473,6 +5828,15 @@ class DialogCodePdf(QtWidgets.QWidget):
         if clicked_code is not None and self.file_ is not None:
             self._coding_margin_code_actions_menu(clicked_code, source_widget, position)
             return
+        if isinstance(source_widget, PdfCodingMargin) and self.file_ is not None:
+            try:
+                clicked_annotations = source_widget._annotations_at_position(position)
+            except Exception as err:
+                logger.debug(f"Margen menu hit-test: {err}")
+                clicked_annotations = []
+            if clicked_annotations:
+                self._coding_margin_annotation_menu(clicked_annotations, source_widget, position)
+                return
 
         menu = QtWidgets.QMenu()
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
@@ -5555,12 +5919,20 @@ class DialogCodePdf(QtWidgets.QWidget):
             action_annotate = menu.addAction(_("Annotate"))
             action_copy = menu.addAction(_("Copy to clipboard"))
             action_copy_metadata = menu.addAction(_("Copy with metadata"))
+        menu.addSeparator()
+        if self.app.link_coded['fromtype'] is None:
+            action_link = menu.addAction(_("Start link. Coded item"))
+        else:
+            action_link = menu.addAction(_("End link. Coded item"))
         global_pos = source_widget.mapToGlobal(position)
         action = menu.exec(global_pos)
         if action is None:
             return
         if is_area:
             target = next((a for a in self.code_areas if a.get('imid') == code.get('imid')), code)
+            if action == action_link:
+                self.link_coded_segment([], [target])  # One segment: no selection prompt
+                return
             if action == action_unmark:
                 self.unmark([], [target])
                 return
@@ -5580,6 +5952,9 @@ class DialogCodePdf(QtWidgets.QWidget):
                 self.toggle_important([], [target])
             return
         target = next((c for c in self.code_text if c.get('ctid') == code.get('ctid')), code)
+        if action == action_link:
+            self.link_coded_segment([target], [])  # One segment: no selection prompt
+            return
         if action == action_unmark:
             self.unmark([target], [])
             return
@@ -6260,9 +6635,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
 
         suggested = f"{os.path.splitext(self.file_['name'])[0]}_highlighted.pdf"
-        out_path, _filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Export highlighted PDF"),
-            os.path.join(os.path.expanduser("~"), suggested), "PDF (*.pdf)")
+        out_path = select_file_to_save(self.app, suggested, _("Export highlighted PDF"), "PDF (*.pdf)", self)
         if not out_path:
             return
 
@@ -6344,9 +6717,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
 
         suggested = f"{os.path.splitext(self.file_['name'])[0]}_report.odt"
-        out_path, _filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Export ODT Report"),
-            os.path.join(os.path.expanduser("~"), suggested), "ODT (*.odt)")
+        out_path = select_file_to_save(self.app, suggested, _("Export ODT Report"), "ODT (*.odt)", self)
         if not out_path:
             return
 

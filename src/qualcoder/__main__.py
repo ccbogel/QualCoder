@@ -26,7 +26,6 @@ import base64
 import datetime
 import gettext
 import html
-#import json  # To get the latest GitHub release information
 import logging
 from logging.handlers import RotatingFileHandler
 import multiprocessing
@@ -38,7 +37,6 @@ import sqlite3
 import sys
 import traceback
 from typing import Any, Optional
-#import urllib.request
 import webbrowser
 
 if __name__ == "__main__":
@@ -98,6 +96,7 @@ from qualcoder.recent_projects_delegate import RecentProjectDelegate, DATE_ROLE,
 from qualcoder.manage_files import DialogManageFiles
 from qualcoder.manage_links import DialogManageLinks
 from qualcoder.manage_references import DialogReferenceManager
+from qualcoder.manage_segment_links import DialogManageSegmentLinks
 from qualcoder.memo import DialogMemo
 from qualcoder.refi import RefiExport, RefiImport
 from qualcoder.reports import DialogReportCoderComparisons, DialogReportCodeFrequencies
@@ -111,6 +110,7 @@ from qualcoder.report_file_summary import DialogReportFileSummary
 from qualcoder.report_exact_matches import DialogReportExactTextMatches
 from qualcoder.report_relations import DialogReportRelations
 from qualcoder.report_sql import DialogSQL
+from qualcoder.dialog_text_stats import DialogTextStats
 from qualcoder.rqda import RqdaImport
 from qualcoder.settings import DialogSettings
 from qualcoder.special_functions import DialogSpecialFunctions
@@ -320,6 +320,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.app = app
         self.force_quit = force_quit
         self.journal_display = None
+        self.segment_links_window = None
         self.ai_chat_window = None
         self.ai_import_thread = None
         self.vectorstore_import_thread = None
@@ -898,7 +899,7 @@ Click "Yes" to start now.')
         """ Set up menu triggers """
 
         # Project menu
-        self.ui.actionCreate_New_Project.triggered.connect(self.new_project)
+        self.ui.actionCreate_New_Project.triggered.connect(self.new_project_requested)
         self.ui.actionCreate_New_Project.setShortcut('Ctrl+N')
         self.ui.actionOpen_Project.triggered.connect(self.open_project)
         self.ui.actionOpen_Project.setShortcut('Ctrl+O')
@@ -945,9 +946,11 @@ Click "Yes" to start now.')
         self.ui.actionCode_audio_video.triggered.connect(self.av_coding)
         self.ui.actionCode_audio_video.setShortcut('Alt+V')
         self.ui.actionCode_pdf.triggered.connect(self.pdf_coding)
+        self.ui.actionCode_pdf.setShortcut('Alt+P')
         self.ui.actionColour_scheme.setShortcut('Alt+E')
         self.ui.actionColour_scheme.triggered.connect(self.code_color_scheme)
         self.ui.actionCode_organiser.triggered.connect(self.code_organiser)
+        self.ui.actionSegment_links.triggered.connect(self.segment_links)
         # Analysis menu
         self.ui.actionCoding_reports.setShortcut('Alt+K')
         self.ui.actionCoding_reports.triggered.connect(self.report_coding)
@@ -956,6 +959,7 @@ Click "Yes" to start now.')
         self.ui.actionCode_relations.triggered.connect(self.report_code_relations)
         self.ui.actionCode_text_exact_matches.triggered.connect(self.report_exact_text_matches)
         self.ui.actionText_segments_by_codes.triggered.connect(self.text_segments_codes_table)
+        self.ui.actionText_statistics.triggered.connect(self.text_stats)
         self.ui.actionView_Graph.setShortcut('Alt+G')
         self.ui.actionView_Graph.triggered.connect(self.view_graph_original)
         self.ui.actionAI_topic_exploration.triggered.connect(self.ai_go_analysis)
@@ -971,13 +975,14 @@ Click "Yes" to start now.')
         self.ui.actionCode_frequencies.triggered.connect(self.report_code_frequencies)
         self.ui.actionFile_summary.setShortcut('Alt+O')
         self.ui.actionFile_summary.triggered.connect(self.report_file_summary)
-        self.ui.actionCode_summary.setShortcut('Alt+P')
+        self.ui.actionCode_summary.setShortcut('Alt+W')
         self.ui.actionCode_summary.triggered.connect(self.report_code_summary)
 
         self.ui.actionCharts.setShortcut('Alt+U')
         self.ui.actionCharts.triggered.connect(self.view_charts)
         self.ui.actionSQL_statements.setShortcut('Alt+D')
         self.ui.actionSQL_statements.triggered.connect(self.report_sql)
+
         # AI menu
         self.ui.actionAI_Setup_wizard.triggered.connect(self.ai_setup_wizard)
         self.ui.actionAI_Configuration.triggered.connect(self.ai_settings)
@@ -1959,11 +1964,13 @@ Click "Yes" to start now.')
         self.ui.actionCode_pdf.setEnabled(False)
         self.ui.actionColour_scheme.setEnabled(False)
         self.ui.actionCode_organiser.setEnabled(False)
+        self.ui.actionSegment_links.setEnabled(False)
         # Analysis menu
         self.ui.actionCoding_reports.setEnabled(False)
         self.ui.actionCode_co_occurrence.setEnabled(False)
         self.ui.actionCode_relations.setEnabled(False)
         self.ui.actionText_segments_by_codes.setEnabled(False)
+        self.ui.actionText_statistics.setEnabled(False)
         self.ui.actionView_Graph.setEnabled(False)
         # Reports menu
         self.ui.actionCoding_comparison.setEnabled(False)
@@ -2009,12 +2016,14 @@ Click "Yes" to start now.')
         self.ui.actionCode_pdf.setEnabled(True)
         self.ui.actionColour_scheme.setEnabled(True)
         self.ui.actionCode_organiser.setEnabled(True)
+        self.ui.actionSegment_links.setEnabled(True)
         # Analysis menu
         self.ui.actionCoding_reports.setEnabled(True)
         self.ui.actionCode_co_occurrence.setEnabled(True)
         self.ui.actionCode_relations.setEnabled(True)
         self.ui.actionCode_text_exact_matches.setEnabled(True)
         self.ui.actionText_segments_by_codes.setEnabled(True)
+        self.ui.actionText_statistics.setEnabled(True)
         self.ui.actionView_Graph.setEnabled(True)
         # Reports menu
         self.ui.actionCoding_comparison.setEnabled(True)
@@ -2085,6 +2094,15 @@ Click "Yes" to start now.')
 
         self.ui.textBrowser_reports.hide()
         ui = DialogSQL(self.app, self.ui.textEdit)
+        self.tab_layout_helper(self.ui.tab_reports, ui)
+
+    def text_stats(self):
+        """ Text statistics in the style of IRaMuTeQ (corpus, descending statistics,
+        specificities, correspondence analysis, similarity graph, Reinert classification,
+        IRaMuTeQ export) on the coded segments or whole documents of the project. """
+
+        self.ui.textBrowser_reports.hide()
+        ui = DialogTextStats(self.app, self.ui.textEdit)
         self.tab_layout_helper(self.ui.tab_reports, ui)
 
     def report_coding_comparison(self):
@@ -2281,6 +2299,37 @@ Click "Yes" to start now.')
         bad_links = self.app.check_bad_file_links()
         if not bad_links:
             self.ui.actionManage_bad_links_to_files.setEnabled(False)
+
+    def segment_links(self):
+        """ View and edit links between coded segments.
+        Own window with a taskbar entry, so it stays open while going to segments in the Coding tab. """
+
+        window = self.segment_links_window
+        try:
+            if window is not None:  # Already open: restore it if minimized and bring it forward
+                if window.isMinimized():
+                    window.showNormal()
+                window.show()
+                window.raise_()
+                window.activateWindow()
+                return
+        except RuntimeError:  # Deleted on close
+            pass
+        ui = DialogManageSegmentLinks(self.app, self.ui.textEdit, self)
+        ui.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.segment_links_window = ui
+        ui.show()
+
+    def close_segment_links(self):
+        """ Close the segment links window, saving its pending edits while the project is open. """
+
+        window = self.segment_links_window
+        self.segment_links_window = None
+        if window is not None:
+            try:
+                window.close()
+            except RuntimeError:
+                pass
 
     def journals(self):
         """ Create and edit journals.
@@ -2914,7 +2963,7 @@ Click "Yes" to start now.')
             self.close_project()
 
     def refresh_open_code_display_settings(self):
-        """Apply saved code stripe and highlight settings to open code text and PDF dialogs."""
+        """Apply saved code stripe and highlight settings to open code text, PDF and image dialogs."""
 
         for tab_widget in (self.ui.tab_coding, self.ui.tab_reports, self.ui.tab_manage):
             layout = tab_widget.layout()
@@ -2925,6 +2974,8 @@ Click "Yes" to start now.')
                 if isinstance(widget, (DialogCodeText, DialogCodePdf)):
                     widget.apply_margin_stripe_setting()
                     widget.apply_highlight_style_setting()
+                elif isinstance(widget, DialogCodeImage):
+                    widget.apply_margin_stripe_setting()
 
     def codebook(self):
         """ Export a text file code book of categories and codes. """
@@ -2966,18 +3017,18 @@ Click "Yes" to start now.')
          NEED TO TEST RELATIVE EXPORTS, TIMESTAMPS AND TRANSCRIPTION
         """
 
+        if not self._confirm_project_import_when_project_open():
+            return
         if not self.confirm_leave_unsaved():
             return
-        self.close_project()
-        self.ui.textEdit.append(_("IMPORTING REFI-QDA PROJECT"))
         msg = _(
             "Step 1: You will be asked for a new QualCoder project name.\nStep 2: You will be asked for the QDPX file.")
         Message(self.app, _('REFI-QDA import steps'), msg).exec()
-        self.new_project()
         # Check project created successfully
-        if self.app.project_name == "":
+        if not self.new_project():
             Message(self.app, _("Project creation"), _("REFI-QDA Project not successfully created"), "warning").exec()
             return
+        self.ui.textEdit.append(_("IMPORTING REFI-QDA PROJECT"))
         RefiImport(self.app, self.ui.textEdit, "qdpx")
         if self.app.settings['ai_enable'] == 'True' and self.app.ai is not None:
             self.app.ai.init_llm(self, rebuild_vectorstore=True)
@@ -2986,15 +3037,15 @@ Click "Yes" to start now.')
     def taguette_project_import(self):
         """ Import a Taguette project into a new project space. """
 
+        if not self._confirm_project_import_when_project_open():
+            return
         if not self.confirm_leave_unsaved():
             return
-        self.close_project()
         msg = _(
             "Step 1: You will be asked for a new QualCoder project name.\nStep 2: You will be asked for the Taguette.sqlite3 file.")
-        Message(self.app, _('RQDA import steps'), msg).exec()
-        self.new_project()
+        Message(self.app, _('Taguette import steps'), msg).exec()
         # Check project created successfully
-        if self.app.project_name == "":
+        if not self.new_project():
             Message(self.app, _('Project creation'), _("Project not successfully created"), "critical").exec()
             return
         TaguetteImport(self.app, self.ui.textEdit)
@@ -3003,36 +3054,36 @@ Click "Yes" to start now.')
     def sonal_project_import(self):
         """ Import a Sonal (SonalPi) project into a new project space. """
 
+        if not self._confirm_project_import_when_project_open():
+            return
         if not self.confirm_leave_unsaved():
             return
-        self.close_project()
-        self.ui.textEdit.append(_("IMPORTING SONAL PROJECT"))
         msg = _(
             "Step 1: You will be asked for a new QualCoder project name.\nStep 2: You will be asked for the Sonal corpus file (.crp or .zip).")
         Message(self.app, _('Sonal import steps'), msg).exec()
-        self.new_project()
         # Check project created successfully
-        if self.app.project_name == "":
+        if not self.new_project():
             Message(self.app, _('Project creation'), _("Project not successfully created"), "critical").exec()
             return
+        self.ui.textEdit.append(_("IMPORTING SONAL PROJECT"))
         SonalImport(self.app, self.ui.textEdit)
         self.project_summary_report()
   
     def rqda_project_import(self):
         """ Import an RQDA format project into a new project space. """
 
+        if not self._confirm_project_import_when_project_open():
+            return
         if not self.confirm_leave_unsaved():
             return
-        self.close_project()
-        self.ui.textEdit.append(_("IMPORTING RQDA PROJECT"))
         msg = _(
             "Step 1: You will be asked for a new QualCoder project name.\nStep 2: You will be asked for the RQDA file.")
         Message(self.app, _('RQDA import steps'), msg).exec()
-        self.new_project()
         # Check project created successfully
-        if self.app.project_name == "":
+        if not self.new_project():
             Message(self.app, _('Project creation'), _("Project not successfully created"), "critical").exec()
             return
+        self.ui.textEdit.append(_("IMPORTING RQDA PROJECT"))
         RqdaImport(self.app, self.ui.textEdit)
         self.project_summary_report()
 
@@ -3090,7 +3141,47 @@ Click "Yes" to start now.')
         # Let pending deleteLaters run before loop exits
         QtCore.QTimer.singleShot(0, QtCore.QCoreApplication.processEvents)
 
-    def new_project(self):
+    def _confirm_closing_open_project(self, title: str, consequence: str, question: str) -> bool:
+        """ Ask before an action that closes the open project. Default button is No. """
+
+        if self.app.project_name == "" and self.app.conn is None:
+            return True
+        msg = _("A project is open: ") + self.app.project_name + "\n"
+        msg += consequence + "\n" + question
+        msg_box = QtWidgets.QMessageBox(
+            QtWidgets.QMessageBox.Icon.Question, title, msg,
+            QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No, self)
+        msg_box.setTextFormat(QtCore.Qt.TextFormat.PlainText)  # Project name may look like markup
+        msg_box.setDefaultButton(QtWidgets.QMessageBox.StandardButton.No)
+        msg_box.exec()
+        return msg_box.clickedButton() is msg_box.button(QtWidgets.QMessageBox.StandardButton.Yes)
+
+    def _confirm_new_project_when_project_open(self) -> bool:
+        """ Ask before creating a new project while another project is open. """
+
+        return self._confirm_closing_open_project(
+            _("New project"),
+            _("It will be closed and a new project will be created."),
+            _("Create a new project?"))
+
+    def _confirm_project_import_when_project_open(self) -> bool:
+        """ Ask before importing a project while another project is open. """
+
+        return self._confirm_closing_open_project(
+            _("Import project"),
+            _("It will be closed and the import will be created as a new project."),
+            _("Import a project?"))
+
+    def new_project_requested(self):
+        """ Create a new project from the menu, asking first if a project is open or there is unsaved work. """
+
+        if not self._confirm_new_project_when_project_open():
+            return
+        if not self.confirm_leave_unsaved():
+            return
+        self.new_project()
+
+    def new_project(self) -> bool:
         """ Create a new project folder with data.qda (sqlite) and folders for documents,
         images, audio and video.
         Note the database does not keep a table specifically for users (coders), instead
@@ -3110,10 +3201,19 @@ Click "Yes" to start now.')
         v12 has manage_files_display table added. For Table display profile.
         v13 creates table files_filter?
         v14 has coder_names table added to store codernames and their visibility status
+        v18 coded_links - link ocded text/image/av segments
+        An open project is only closed after the new project name is entered.
+        Returns:
+            True if the project was created and opened
         """
 
-        if not self.confirm_leave_unsaved():
-            return
+        directory = self.app.settings['directory']
+        if directory == "":
+            directory = get_default_user_directory()
+        project_path, ok = QtWidgets.QFileDialog.getSaveFileName(self, _("Enter project name"), directory)
+        if project_path == "":
+            Message(self.app, _("Project"), _("No project created."), "critical").exec()
+            return False
         self.close_project()
         self.journal_display = None
         previous_app = self.app
@@ -3126,12 +3226,6 @@ Click "Yes" to start now.')
             from qualcoder.ai_llm import AiLLM
 
             self.app.ai = AiLLM(self.app, self.ui.textEdit)
-        project_path, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Enter project name"), self.app.settings['directory'])
-        if project_path == "":
-            self.app = previous_app
-            Message(self.app, _("Project"), _("No project created."), "critical").exec()
-            return
 
         # Add suffix to project name if it already exists
         counter = 0
@@ -3162,7 +3256,7 @@ Click "Yes" to start now.')
                 from qualcoder.ai_llm import AiLLM
 
                 self.app.ai = AiLLM(self.app, self.ui.textEdit)
-            return
+            return False
         self.app.project_name = self.app.project_path.rpartition('/')[2]
         self.app.settings['directory'] = self.app.project_path.rpartition('/')[0]
         self.app.create_connection(self.app.project_path)
@@ -3243,9 +3337,12 @@ Click "Yes" to start now.')
         cur.execute("CREATE TABLE ris (risid integer, tag text, longtag text, value text);")
         cur.execute("CREATE TABLE manage_files_display (mfid integer primary key, name text, tblrows text, tblcolumns text, owner text);")
         cur.execute("CREATE TABLE files_filter (filterid integer primary key, name text, filter text, owner text);")
+        cur.execute("create table coded_links (fromtype text, fromid integer, totype text, toid integer, reltype, relstrength real," 
+                    " memo text, date text, owner text, unique(fromtype,fromid,totype,toid));")
+
         self.app.update_coder_names()  # Create table coder_names, add current coder, create views, etc.
         cur.execute("INSERT INTO project VALUES(?,?,?,?,?,?,?,?,null,null,null)",
-                    ('v17', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
+                    ('v18', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
                      0, self.app.settings['codername'], ""))
         self.app.conn.commit()
         try:
@@ -3274,12 +3371,13 @@ Click "Yes" to start now.')
             self.ui.textEdit.append(str(err))
             print(err)
             self.close_project()
-            return
+            return False
         # New project, so tell open project NOT to back up, as there will be nothing in there to back up
         self.open_project(self.app.project_path, "yes")
         self.ui.tabWidget.setCurrentWidget(self.ui.tab_action_log)
         for tab_widget in (self.ui.tab_reports, self.ui.tab_coding, self.ui.tab_manage):
             self.clear_tab_widgets(tab_widget, show_placeholder=True)
+        return self.app.project_name != ""
 
     def change_settings(self, section: Optional[str] = None, enable_ai: bool = False) -> None:
         """Change settings, closing other dialogs if coder names change.
@@ -3782,6 +3880,16 @@ Click "Yes" to start now.')
             cur.execute('update project set databaseversion="v17", about=?', [self.app.version])
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v17")
+        # Database version v18. Add coded_links table for linking coded text/image/av segments.
+        try:
+            cur.execute("select * from coded_links")
+        except sqlite3.OperationalError:
+            cur.execute("create table coded_links (fromtype text, fromid integer, totype text, toid integer, reltype, relstrength real," 
+                        " memo text, date text, owner text, unique(fromtype,fromid,totype,toid));")
+            cur.execute('update project set databaseversion="v18", about=?', [self.app.version])
+            self.app.conn.commit()
+            self.ui.textEdit.append(_("Updating database to version") + " v18")
+
         # Delete codings (fid, id) that do not have a matching source id
         sql = "select fid from code_text where fid not in (select source.id from source)"
         cur.execute(sql)
@@ -4011,6 +4119,8 @@ Click "Yes" to start now.')
 
         self.app.ai_mcp_server.reset_project_state()
         self.journal_display = None
+        self.close_segment_links()
+        self.app.link_coded['fromtype'] = self.app.link_coded['fromid'] = None  # A started link belongs to this project
         for tab_widget in (self.ui.tab_reports, self.ui.tab_coding, self.ui.tab_manage):
             self.clear_tab_widgets(tab_widget, show_placeholder=True)
         # Added if statement for the first opening of QualCoder. Looks odd closing a project that is not there.
