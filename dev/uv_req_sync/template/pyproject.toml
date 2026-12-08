@@ -118,10 +118,19 @@ torchaudio = [
 [tool.ruff]
 builtins = [
   "_",
-  'QualCoderApp'
+  "gettext",
+  "ngettext",
+  "ugettext",
+  "pgettext",
+  "my_gettext",
 ]
 
 [tool.ruff.lint.flake8-gettext]
 function-names = [
   "_",
+  "gettext",
+  "ngettext",
+  "ugettext",
+  "pgettext",
+  "my_gettext",
 ]

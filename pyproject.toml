@@ -128,7 +128,6 @@ builtins = [
     "ugettext",
     "pgettext",
     "my_gettext",
-    "QualCoderApp",
 ]
 
 [tool.ruff.lint.flake8-gettext]
