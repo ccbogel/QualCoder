@@ -37,7 +37,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
 
 from .GUI.ui_dialog_import import Ui_Dialog_Import
-from .helpers import Message
+from .helpers import Message, select_file_to_open
 
 path = os.path.abspath(os.path.dirname(__file__))
 logger = logging.getLogger(__name__)
@@ -150,21 +150,16 @@ class DialogImportSurvey(QtWidgets.QDialog):
     def select_file(self):
         """ Select csv or Excel file """
 
-        response = QtWidgets.QFileDialog.getOpenFileNames(None, _('Select survey file'),
-                                                          self.app.settings['directory'], "(*.csv *.xlsx)",
-                                                          options=QtWidgets.QFileDialog.Option.DontUseNativeDialog
-                                                          )
-        self.filepath = response[0]
+        self.filepath = select_file_to_open(self.app, _('Select survey file'), "(*.csv *.xlsx)")
         if not self.filepath:
             self.parent_textEdit.append(_("Survey not imported. Survey not a csv or xlsx file: "))
             self.success = False
             return
-        self.filepath = self.filepath[0]  # A list of one name
-        # Copy file into project folder
-        name_split = os.path.split(self.filepath)[1]  # Tail
-        filename = name_split[-1]
+        # Copy file into project folder, never over an existing project file
+        filename = os.path.split(self.filepath)[1]
         destination = os.path.join(self.app.project_path, "documents", filename)
-        copyfile(self.filepath, destination)
+        if not os.path.exists(destination):
+            copyfile(self.filepath, destination)
 
     def read_xlsx_file(self):
         """ Read the data from the xlsx file.

@@ -1,0 +1,81 @@
+Language: Chinese (simplified, zh-CN)
+Author: Vibe (caqdas-l-10-n skill session, 2026-12-07)
+Context: QualCoder CAQDAS UI + Python strings (Qt .ts + gettext .po), lexicometry/text-analysis module (IRaMuTeQ-like)
+
+Conventions decided with the user (2026-12-07):
+- "coder" (person) = 编码员 (never 编码器 "encoder" or 程序员 "programmer")
+- "case" = 案件 (user's explicit choice; replaced 案例/病例 for consistency)
+- corrections are kept fuzzy/unfinished for validation in the user's tool
+
+## Core CAQDAS terms
+
+annotation        | 注释
+attribute         | 属性
+bookmark          | 书签
+case              | 案件
+category          | 类别
+class (cluster)   | 类
+code              | 代码
+coded segment     | 编码片段
+coder             | 编码员
+codebook          | 编码本
+coding            | 编码
+coding (a seg.)   | 编码片段
+corpus            | 语料库
+journal           | 日志
+memo              | 备忘录
+project memo      | 项目备忘录
+quotation / quote | 引文
+relation          | 关系
+speaker           | 发言者
+sub-code          | 子代码
+text segment      | 文本段 (lexicometry); use 编码片段 for coded segment
+transcript        | 文字记录
+turn (dialogue)   | 话轮
+variable          | 变量
+word cloud        | 词汇云
+
+## Lexicometry / text analysis
+
+active form       | 活跃词形
+association       | 关联度
+axis              | 坐标轴 / 轴 (correspondence analysis)
+BERTopic topic    | 主题
+chi-square        | 卡方
+class profile     | 类特征
+co-occurrence     | 共现
+community         | 社群
+correspondence analysis | 对应分析
+dendrogram        | 树状图
+edge              | 边
+embedding model   | 嵌入模型
+factor map       | 因子图
+form (word form)  | 词形
+frequency         | 频率
+hapax             | 唯现词
+inertia           | 惯量
+initial context unit | 初始语境单位
+Jaccard index     | Jaccard 指数
+lemmatization     | 词形还原
+light stemming    | 轻度词干化
+node              | 节点
+occurrence        | 词次
+over-represented  | 过度呈现
+partition variable | 分区变量
+segment (analysed) | 文本段
+similarity graph  | 相似度图
+specificity       | 特异度
+stemming          | 词干化
+token / tokenisation | 词元 / 分词
+topic             | 主题
+under-represented | 呈现不足
+
+## UI / miscellaneous
+
+attachment        | 附件
+character (type)  | 字符 (NOT 人物形象)
+heatmap           | 热力图
+link              | 链接
+reference (biblio)| 参考文献
+treemap           | 矩形树图
+wave (audio)      | 波形

@@ -4526,7 +4526,7 @@ class ViewGraph(QDialog):
         coding frequencies per code, and a software citation.
         """
 
-        # 1. Choose output folder, same as the other graph exports (no overwrite, adds _0, _1...)
+        # 1. Choose the output file, same Save dialog as the other graph exports
         e_dir = ExportDirectoryPathDialog(self.app, "Graph_summary.odt")
         filename = e_dir.filepath
         if filename is None:

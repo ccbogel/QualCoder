@@ -39,7 +39,7 @@ from .codebook import parse_codebook_path, read_codebook_rows
 from .color_selector import TextColor, colors as valid_colors
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_organiser import Ui_DialogOrganiser
-from .helpers import ExportDirectoryPathDialog, Message
+from .helpers import ExportDirectoryPathDialog, Message, select_file_to_open
 from .memo import DialogMemo
 from .select_items import DialogSelectItems
 
@@ -972,8 +972,7 @@ class CodeOrganiser(QDialog):
 
         global model  # noqa: F824
         file_filter = "Codebook files (*.qdc *.txt *.csv)"
-        filepath, _filter = QtWidgets.QFileDialog.getOpenFileName(
-            self, _("Import codebook"), self.app.settings.get('directory', ''), file_filter)
+        filepath = select_file_to_open(self.app, _("Import codebook"), file_filter, self)
         if not filepath:
             return
         # collision pre-check. If names in the file already exist, the

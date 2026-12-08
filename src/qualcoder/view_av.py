@@ -40,7 +40,7 @@ from PyQt6.QtGui import QColor
 
 from .GUI.ui_dialog_view_av import Ui_Dialog_view_av
 from .context_help import open_module_help
-from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ExportDirectoryPathDialog
+from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ExportDirectoryPathDialog, select_file_to_open
 from .html_parser import html_to_text  # Homologate transcript formats with Manage files
 from .select_items import DialogSelectItems
 from .view_av_waveform import waveform_backend_available, waveform_png_is_current, generate_waveform_png_async, \
@@ -685,9 +685,9 @@ class DialogViewAV(QtWidgets.QDialog):
 
         if self.transcription is None:
             return
-        filename, _ok = QtWidgets.QFileDialog.getOpenFileName(
-            self, _("Load transcription"), self.app.project_path,
-            _("Transcript files") + " (*.txt *.srt *.vtt *.md *.html *.htm);;" + _("All files") + " (*)")
+        filename = select_file_to_open(
+            self.app, _("Load transcription"),
+            _("Transcript files") + " (*.txt *.srt *.vtt *.md *.html *.htm);;" + _("All files") + " (*)", self)
         if not filename:
             return
         try:

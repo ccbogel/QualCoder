@@ -150,5 +150,14 @@ class TestCommunitiesAndHalos(unittest.TestCase):
         self.assertGreaterEqual(len(colors), 2)
 
 
+    def test_build_graph_cancel_check(self):
+        from qualcoder.irastats import AnalysisCancelled
+        labels = [f"w{i}" for i in range(10)]
+        sim = np.ones((10, 10)) - np.eye(10)
+        freq = np.ones(10)
+        with self.assertRaises(AnalysisCancelled):
+            build_graph(labels, sim, freq, threshold=0.2, cancel_check=lambda: True)
+
+
 if __name__ == "__main__":
     unittest.main()

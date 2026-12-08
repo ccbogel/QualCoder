@@ -29,6 +29,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
 import qtawesome as qta
 from .GUI.ui_dialog_node_relations import Ui_Dialog_node_relations
+from .helpers import select_file_to_open, select_file_to_save
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
@@ -1053,9 +1054,7 @@ class DialogNodeRelations(QtWidgets.QDialog):
         Import a JSON file (same structure as save_relations) into the User
         framework, skipping duplicates.
         """
-        filepath, _filter = QtWidgets.QFileDialog.getOpenFileName(
-            self, _("Import user relations"), os.path.expanduser("~"),
-            "JSON Files (*.json);;All Files (*)")
+        filepath = select_file_to_open(self.app, _("Import user relations"), "JSON Files (*.json);;All Files (*)", self)
         if not filepath:
             return
         try:
@@ -1117,14 +1116,10 @@ class DialogNodeRelations(QtWidgets.QDialog):
         """
         Export the User framework to a JSON file.
         """
-        filepath, _filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Export user relations"),
-            os.path.join(os.path.expanduser("~"), "qualcoder_user_relations.json"),
-            "JSON Files (*.json);;All Files (*)")
+        filepath = select_file_to_save(self.app, "QualCoder_user_relations.json", _("Export user relations"),
+                                       "JSON Files (*.json)", self)
         if not filepath:
             return
-        if not filepath.lower().endswith(".json"):
-            filepath += ".json"
         user_block = self.frameworks_data.get("User", {
             "description": _("User-defined relation types. Add your own relations here."),
             "relations": []})
