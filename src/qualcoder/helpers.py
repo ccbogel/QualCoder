@@ -1389,7 +1389,7 @@ class MarkdownHighlighter(QtGui.QSyntaxHighlighter):
         """
         param:
             parent : QTextEdit
-            app : App object
+            app : App object, or None to size the headings from the editor font
         """
         QtGui.QSyntaxHighlighter.__init__(self, parent)
         self.parent = parent
@@ -1402,19 +1402,25 @@ class MarkdownHighlighter(QtGui.QSyntaxHighlighter):
         H1 H2 H3 bold and italic
         """
 
+        if self.app is not None:
+            base_size = self.app.settings['docfontsize']
+        else:
+            base_size = self.document().defaultFont().pointSize()
+        if base_size <= 0:  # A font sized in pixels
+            base_size = 10
         # Heading 1
         h1_format = QtGui.QTextCharFormat()
-        h1_format.setFontPointSize(self.app.settings['docfontsize'] + 6)
+        h1_format.setFontPointSize(base_size + 6)
         h1_format.setFontWeight(QtGui.QFont.Weight.Bold)
         self.highlighting_rules += [(QtCore.QRegularExpression("^# [^\n]*"), h1_format)]
         # Heading 2
         h2_format = QtGui.QTextCharFormat()
-        h2_format.setFontPointSize(self.app.settings['docfontsize'] + 4)
+        h2_format.setFontPointSize(base_size + 4)
         h2_format.setFontWeight(QtGui.QFont.Weight.Bold)
         self.highlighting_rules += [(QtCore.QRegularExpression("^## [^\n]*"), h2_format)]
         # Heading 3
         h3_format = QtGui.QTextCharFormat()
-        h3_format.setFontPointSize(self.app.settings['docfontsize'] + 2)
+        h3_format.setFontPointSize(base_size + 2)
         h3_format.setFontWeight(QtGui.QFont.Weight.Bold)
         self.highlighting_rules += [(QtCore.QRegularExpression("^### [^\n]*"), h3_format)]
         # Italic
@@ -1425,6 +1431,8 @@ class MarkdownHighlighter(QtGui.QSyntaxHighlighter):
         bold_format = QtGui.QTextCharFormat()
         bold_format.setFontWeight(QtGui.QFont.Weight.Bold)
         self.highlighting_rules += [(QtCore.QRegularExpression(r"\*\*.*\*\*"), bold_format)]
+        # Underline, added to bold or italic: _text_ but not snake_case names
+        self.underline_rule = QtCore.QRegularExpression(r"(?<![\w_])_[^_\n]+_(?![\w_])")
         # URLs
         ul_format = QtGui.QTextCharFormat()
         ul_format.setUnderlineStyle(QtGui.QTextCharFormat.SingleUnderline)
@@ -1434,6 +1442,18 @@ class MarkdownHighlighter(QtGui.QSyntaxHighlighter):
         self.highlighting_rules += [(QtCore.QRegularExpression(r"https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,63}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&\/=]*)"), ul_format)]
         # Protocol optional
         self.highlighting_rules += [(QtCore.QRegularExpression(r"www\.[a-zA-Z0-9()]{1,63}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&\/=]*)"), ul_format)]
+        # Links to coded segments in memos and journals: text quote, image area, A/V segment
+        self.highlighting_rules += [(QtCore.QRegularExpression(r"\{quote:\d+_\d+_\d+\}"), ul_format)]
+        for pattern, color in ((r"\{imquote:\d+\}", "#9B59B6"), (r"\{avquote:\d+\}", "#B8860B")):
+            link_format = QtGui.QTextCharFormat(ul_format)
+            link_format.setForeground(QtGui.QBrush(QtGui.QColor(color)))
+            self.highlighting_rules += [(QtCore.QRegularExpression(pattern), link_format)]
+        # Links to deleted segments or files
+        deleted_format = QtGui.QTextCharFormat()
+        deleted_format.setForeground(QtGui.QBrush(QtGui.QColor("#808080")))
+        deleted_format.setFontStrikeOut(True)
+        self.highlighting_rules += [(QtCore.QRegularExpression(r"\{(?:quote|imquote|avquote)(?::[\d_]+)? deleted\}"),
+                                     deleted_format)]
 
     def highlightBlock(self, text):
         for pattern, format_ in self.highlighting_rules:
@@ -1442,6 +1462,13 @@ class MarkdownHighlighter(QtGui.QSyntaxHighlighter):
             while i.hasNext():
                 match = i.next()
                 self.setFormat(match.capturedStart(), match.capturedLength(), format_)
+        i = self.underline_rule.globalMatch(text)
+        while i.hasNext():
+            match = i.next()
+            for position in range(match.capturedStart(), match.capturedEnd()):
+                format_ = self.format(position)
+                format_.setFontUnderline(True)
+                self.setFormat(position, 1, format_)
 
 
 class NumberBar(QtWidgets.QFrame):

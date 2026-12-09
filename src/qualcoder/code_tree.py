@@ -37,6 +37,7 @@ from .add_item_name import DialogAddItemName
 from .color_selector import DialogColorSelect, colors, TextColor
 from .confirm_delete import DialogConfirmDelete
 from .helpers import Message, restore_persistent_tree_widths
+from .manage_memos import rename_memo_links
 from .memo import DialogMemo
 from .select_items import DialogSelectItems
 
@@ -1477,6 +1478,8 @@ class CodeTreeController(QtCore.QObject):
                 if code['catid'] == catid:
                     cur.execute("update code_name set catid=? where catid=?", [category['catid'], catid])
             cur.execute("delete from code_cat where catid=?", [catid])
+            if category['catid'] is not None:  # Its memo was added to the target memo
+                rename_memo_links(self.app, "category", catid, category['catid'])
             # Saved graphs: drop rows pointing at the merged-away category
             cur.execute("delete from gr_cdct_text_item where catid=?", [catid, ])
             cur.execute("delete from gr_cdct_line_item where fromcatid=? or tocatid=?", [catid, catid])
@@ -1620,6 +1623,7 @@ class CodeTreeController(QtCore.QObject):
             # Re-parent the merged code's sub-codes onto the target code (no orphans).
             cur.execute("update code_name set supercid=?, catid=null where supercid=?", [new_cid, old_cid])
             cur.execute("delete from code_name where cid=?", [old_cid, ])
+            rename_memo_links(self.app, "code", old_cid, new_cid)  # Its memo was added to the target memo
             # Saved graphs: drop rows pointing at the merged-away code, as in delete_category_branch
             cur.execute("delete from gr_cdct_text_item where cid=?", [old_cid, ])
             cur.execute("delete from gr_cdct_line_item where fromcid=? or tocid=?", [old_cid, old_cid])

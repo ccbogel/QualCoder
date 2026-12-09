@@ -10,19 +10,19 @@
     <x>0</x>
     <y>0</y>
     <width>540</width>
-    <height>340</height>
+    <height>372</height>
    </rect>
   </property>
   <property name="minimumSize">
    <size>
     <width>540</width>
-    <height>340</height>
+    <height>372</height>
    </size>
   </property>
   <property name="maximumSize">
    <size>
     <width>540</width>
-    <height>340</height>
+    <height>372</height>
    </size>
   </property>
   <property name="windowTitle">
@@ -117,13 +117,228 @@
     </layout>
    </item>
    <item row="6" column="0">
-    <widget class="QTextEdit" name="textEdit">
-     <property name="maximumSize">
-      <size>
-       <width>16777215</width>
-       <height>100</height>
-      </size>
+    <widget class="QFrame" name="frame_editor">
+     <property name="styleSheet">
+      <string notr="true">QFrame#frame_editor {border: 1px solid palette(mid); border-radius: 4px; background-color: palette(base);}
+QGroupBox {border: none; border-bottom: 1px solid palette(mid); border-top-left-radius: 3px; border-top-right-radius: 3px; background-color: palette(window);}
+QGroupBox QPushButton {border: 1px solid transparent; border-radius: 4px; background-color: transparent;}
+QGroupBox QPushButton:hover {background-color: palette(button);}
+QGroupBox QPushButton:focus {border-color: palette(highlight);}
+QGroupBox QPushButton:pressed, QGroupBox QPushButton:checked {background-color: palette(button); border-color: palette(dark);}
+QGroupBox QFrame[frameShape=&quot;5&quot;] {border: none; background-color: palette(mid);}
+QTextEdit {border: none; background-color: transparent;}</string>
      </property>
+     <property name="frameShape">
+      <enum>QFrame::Shape::NoFrame</enum>
+     </property>
+     <layout class="QVBoxLayout" name="verticalLayout_memo">
+      <property name="spacing">
+       <number>0</number>
+      </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+      <item>
+       <widget class="QGroupBox" name="groupBox_memo_toolbar">
+        <property name="minimumSize">
+         <size>
+          <width>0</width>
+          <height>32</height>
+         </size>
+        </property>
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>32</height>
+         </size>
+        </property>
+        <property name="title">
+         <string/>
+        </property>
+        <widget class="QPushButton" name="pushButton_heading1">
+         <property name="geometry">
+          <rect>
+           <x>4</x>
+           <y>2</y>
+           <width>28</width>
+           <height>28</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Heading 1</string>
+         </property>
+         <property name="accessibleName">
+          <string>Heading 1</string>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+        <widget class="QPushButton" name="pushButton_heading2">
+         <property name="geometry">
+          <rect>
+           <x>34</x>
+           <y>2</y>
+           <width>28</width>
+           <height>28</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Heading 2</string>
+         </property>
+         <property name="accessibleName">
+          <string>Heading 2</string>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+        <widget class="Line" name="line_toolbar_1">
+         <property name="geometry">
+          <rect>
+           <x>66</x>
+           <y>6</y>
+           <width>1</width>
+           <height>20</height>
+          </rect>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Orientation::Vertical</enum>
+         </property>
+        </widget>
+        <widget class="QPushButton" name="pushButton_bold">
+         <property name="geometry">
+          <rect>
+           <x>70</x>
+           <y>2</y>
+           <width>28</width>
+           <height>28</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Bold</string>
+         </property>
+         <property name="accessibleName">
+          <string>Bold</string>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+        <widget class="QPushButton" name="pushButton_italic">
+         <property name="geometry">
+          <rect>
+           <x>100</x>
+           <y>2</y>
+           <width>28</width>
+           <height>28</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Italic</string>
+         </property>
+         <property name="accessibleName">
+          <string>Italic</string>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+        <widget class="QPushButton" name="pushButton_underline">
+         <property name="geometry">
+          <rect>
+           <x>130</x>
+           <y>2</y>
+           <width>28</width>
+           <height>28</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Underline</string>
+         </property>
+         <property name="accessibleName">
+          <string>Underline</string>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+        <widget class="Line" name="line_toolbar_2">
+         <property name="geometry">
+          <rect>
+           <x>162</x>
+           <y>6</y>
+           <width>1</width>
+           <height>20</height>
+          </rect>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Orientation::Vertical</enum>
+         </property>
+        </widget>
+        <widget class="QPushButton" name="pushButton_list">
+         <property name="geometry">
+          <rect>
+           <x>166</x>
+           <y>2</y>
+           <width>28</width>
+           <height>28</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Bulleted list</string>
+         </property>
+         <property name="accessibleName">
+          <string>Bulleted list</string>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+        <widget class="QPushButton" name="pushButton_numbered_list">
+         <property name="geometry">
+          <rect>
+           <x>196</x>
+           <y>2</y>
+           <width>28</width>
+           <height>28</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Numbered list</string>
+         </property>
+         <property name="accessibleName">
+          <string>Numbered list</string>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+       </widget>
+      </item>
+      <item>
+       <widget class="QTextEdit" name="textEdit">
+        <property name="maximumSize">
+         <size>
+          <width>16777215</width>
+          <height>100</height>
+         </size>
+        </property>
+        <property name="frameShape">
+         <enum>QFrame::Shape::NoFrame</enum>
+        </property>
+       </widget>
+      </item>
+     </layout>
     </widget>
    </item>
    <item row="2" column="0">
@@ -316,6 +531,21 @@
    </item>
   </layout>
  </widget>
+ <tabstops>
+  <tabstop>comboBox_reltype</tabstop>
+  <tabstop>comboBox_direction</tabstop>
+  <tabstop>horizontalSlider</tabstop>
+  <tabstop>pushButton_heading1</tabstop>
+  <tabstop>pushButton_heading2</tabstop>
+  <tabstop>pushButton_bold</tabstop>
+  <tabstop>pushButton_italic</tabstop>
+  <tabstop>pushButton_underline</tabstop>
+  <tabstop>pushButton_list</tabstop>
+  <tabstop>pushButton_numbered_list</tabstop>
+  <tabstop>textEdit</tabstop>
+  <tabstop>checkBox</tabstop>
+  <tabstop>buttonBox</tabstop>
+ </tabstops>
  <resources/>
  <connections>
   <connection>

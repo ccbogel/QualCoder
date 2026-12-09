@@ -95,9 +95,10 @@ from qualcoder.main_tab_rail import MainTabRail
 from qualcoder.recent_projects_delegate import RecentProjectDelegate, DATE_ROLE, PATH_ROLE
 from qualcoder.manage_files import DialogManageFiles
 from qualcoder.manage_links import DialogManageLinks
+from qualcoder.manage_memos import DialogManageMemos, MEMO_OWNER_TABLES, delete_orphan_memo_links
 from qualcoder.manage_references import DialogReferenceManager
 from qualcoder.manage_segment_links import DialogManageSegmentLinks
-from qualcoder.memo import DialogMemo
+from qualcoder.memo import DialogMemo, mark_links_to_deleted_segments
 from qualcoder.refi import RefiExport, RefiImport
 from qualcoder.reports import DialogReportCoderComparisons, DialogReportCodeFrequencies
 from qualcoder.report_code_summary import DialogReportCodeSummary
@@ -321,6 +322,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.force_quit = force_quit
         self.journal_display = None
         self.segment_links_window = None
+        self.memo_manager_window = None
         self.ai_chat_window = None
         self.ai_import_thread = None
         self.vectorstore_import_thread = None
@@ -928,6 +930,7 @@ Click "Yes" to start now.')
         self.ui.actionManage_files.triggered.connect(self.manage_files)
         self.ui.actionManage_journals.triggered.connect(self.journals)
         self.ui.actionManage_journals.setShortcut('Alt+J')
+        self.ui.actionManage_memos.triggered.connect(self.manage_memos)
         self.ui.actionManage_cases.triggered.connect(self.manage_cases)
         self.ui.actionManage_cases.setShortcut('Alt+C')
         self.ui.actionManage_attributes.triggered.connect(self.manage_attributes)
@@ -1258,12 +1261,26 @@ Click "Yes" to start now.')
         if events is None or events is self.project_summary_events:
             return
         if self.project_summary_events is not None:
-            try:
-                self.project_summary_events.project_data_changed.disconnect(self.schedule_project_summary_update)
-            except (TypeError, RuntimeError):
-                pass
+            for slot in (self.schedule_project_summary_update, self.update_memo_links_after_change):
+                try:
+                    self.project_summary_events.project_data_changed.disconnect(slot)
+                except (TypeError, RuntimeError):
+                    pass
         events.project_data_changed.connect(self.schedule_project_summary_update)
+        events.project_data_changed.connect(self.update_memo_links_after_change)
         self.project_summary_events = events
+
+    def update_memo_links_after_change(self, tables=None, source=None):
+        """ After items are deleted, before a new item can reuse the id: drop the links between memos that
+        pointed to them, and mark the coded segment links written in memos and journals as deleted. """
+
+        if self.app.conn is None or not isinstance(tables, list) or source is self:
+            return
+        if not MEMO_OWNER_TABLES.isdisjoint(tables):
+            delete_orphan_memo_links(self.app, tables)
+        marked_tables = mark_links_to_deleted_segments(self.app, tables)
+        if marked_tables:
+            self.app.project_events.emit_table_changes(sorted(marked_tables), source=self)
 
     def schedule_project_summary_update(self, tables=None, source=None):
         """React to database changes that alter the counts shown in the project contents box."""
@@ -1952,6 +1969,7 @@ Click "Yes" to start now.')
         # Manage menu
         self.ui.actionManage_files.setEnabled(False)
         self.ui.actionManage_journals.setEnabled(False)
+        self.ui.actionManage_memos.setEnabled(False)
         self.ui.actionManage_cases.setEnabled(False)
         self.ui.actionManage_attributes.setEnabled(False)
         self.ui.actionImport_survey_2.setEnabled(False)
@@ -2005,6 +2023,7 @@ Click "Yes" to start now.')
         # Manage menu
         self.ui.actionManage_files.setEnabled(True)
         self.ui.actionManage_journals.setEnabled(True)
+        self.ui.actionManage_memos.setEnabled(True)
         self.ui.actionManage_cases.setEnabled(True)
         self.ui.actionManage_attributes.setEnabled(True)
         self.ui.actionImport_survey_2.setEnabled(True)
@@ -2325,6 +2344,43 @@ Click "Yes" to start now.')
 
         window = self.segment_links_window
         self.segment_links_window = None
+        if window is not None:
+            try:
+                window.close()
+            except RuntimeError:
+                pass
+
+    def manage_memos(self, memo_type=None, memo_id=None):
+        """ View, edit, link and export all memos.
+        Own window with a taskbar entry, so it stays open while going to coded segments in the Coding tab.
+        Args:
+            memo_type : memo owner type ('file', 'code', ...) to show at once, or None
+            memo_id : id of that memo owner
+        """
+
+        window = self.memo_manager_window
+        try:
+            if window is not None:  # Already open: restore it if minimized and bring it forward
+                if window.isMinimized():
+                    window.showNormal()
+                window.show()
+                window.raise_()
+                window.activateWindow()
+        except RuntimeError:  # Deleted on close
+            window = None
+        if window is None:
+            window = DialogManageMemos(self.app, self.ui.textEdit, self)
+            window.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
+            self.memo_manager_window = window
+            window.show()
+        if isinstance(memo_type, str):  # The menu action passes its checked state instead
+            window.select_memo(memo_type, memo_id)
+
+    def close_memo_manager(self):
+        """ Close the memo manager, saving its pending edits while the project is open. """
+
+        window = self.memo_manager_window
+        self.memo_manager_window = None
         if window is not None:
             try:
                 window.close()
@@ -3203,6 +3259,7 @@ Click "Yes" to start now.')
         v14 has coder_names table added to store codernames and their visibility status
         v18 coded_links - link ocded text/image/av segments
         v19 has coded_links.direction text added: forward, both or none
+        v20 memo_links - links between memos of project, files, cases, codes, categories, attributes and coded segments
         An open project is only closed after the new project name is entered.
         Returns:
             True if the project was created and opened
@@ -3340,10 +3397,12 @@ Click "Yes" to start now.')
         cur.execute("CREATE TABLE files_filter (filterid integer primary key, name text, filter text, owner text);")
         cur.execute("create table coded_links (fromtype text, fromid integer, totype text, toid integer, reltype, relstrength real," 
                     " memo text, date text, owner text, direction text, unique(fromtype,fromid,totype,toid));")
+        cur.execute("create table memo_links (fromtype text, fromid text, totype text, toid text, date text, owner text, "
+                    "unique(fromtype,fromid,totype,toid));")
 
         self.app.update_coder_names()  # Create table coder_names, add current coder, create views, etc.
         cur.execute("INSERT INTO project VALUES(?,?,?,?,?,?,?,?,null,null,null)",
-                    ('v19', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
+                    ('v20', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
                      0, self.app.settings['codername'], ""))
         self.app.conn.commit()
         try:
@@ -3899,6 +3958,15 @@ Click "Yes" to start now.')
             cur.execute('update project set databaseversion="v19", about=?', [self.app.version])
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v19")
+        # Database version v20. Links between memos, kept apart from the memo text so editing never breaks them
+        try:
+            cur.execute("select * from memo_links")
+        except sqlite3.OperationalError:
+            cur.execute("create table memo_links (fromtype text, fromid text, totype text, toid text, date text, "
+                        "owner text, unique(fromtype,fromid,totype,toid));")
+            cur.execute('update project set databaseversion="v20", about=?', [self.app.version])
+            self.app.conn.commit()
+            self.ui.textEdit.append(_("Updating database to version") + " v20")
 
         # Delete codings (fid, id) that do not have a matching source id
         sql = "select fid from code_text where fid not in (select source.id from source)"
@@ -3945,6 +4013,10 @@ Click "Yes" to start now.')
         for r in res:
             cur.execute("delete from attribute where attr_type='file' and id=?", [r[0]])
         self.app.conn.commit()
+        deleted_memo_links = delete_orphan_memo_links(self.app)
+        if deleted_memo_links:
+            self.ui.textEdit.append(_("Deleting memo links to deleted items: ") + str(deleted_memo_links))
+        mark_links_to_deleted_segments(self.app)
 
         # Fix 'lost' categories if present.
         sql = "update code_cat set supercatid=null where supercatid is not null and supercatid not in "
@@ -4130,6 +4202,7 @@ Click "Yes" to start now.')
         self.app.ai_mcp_server.reset_project_state()
         self.journal_display = None
         self.close_segment_links()
+        self.close_memo_manager()
         self.app.link_coded['fromtype'] = self.app.link_coded['fromid'] = None  # A started link belongs to this project
         for tab_widget in (self.ui.tab_reports, self.ui.tab_coding, self.ui.tab_manage):
             self.clear_tab_widgets(tab_widget, show_placeholder=True)

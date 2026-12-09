@@ -37,7 +37,8 @@ from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_journals import Ui_Dialog_journals
 from .context_help import open_module_help
 from .helpers import Message, ExportDirectoryPathDialog, MarkdownHighlighter
-from .memo import DialogMemo, DialogSelectQuote, DialogSelectReference
+from .memo import DialogMemo, DialogSelectQuote, DialogSelectReference, SegmentLinksInEditor, go_to_segment_link, \
+    setup_markdown_format_buttons
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +113,9 @@ class DialogJournals(QtWidgets.QDialog):
         self.ui.pushButton_insert_reference.setIcon(
             qta.icon('mdi6.book-open-variant', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_insert_reference.clicked.connect(self.insert_reference)
+        setup_markdown_format_buttons(self.ui.textEdit, self.ui)
+        SegmentLinksInEditor(self.ui.textEdit, lambda kind, values: go_to_segment_link(self.app, kind, values),
+                             self.app)
 
         # Search text in journals
         self.ui.label_search_regex.setPixmap(qta.icon('mdi6.text-search').pixmap(22, 22))

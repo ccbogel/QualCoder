@@ -29,6 +29,7 @@ import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 
 from .add_attribute import DialogAddAttribute
 from .confirm_delete import DialogConfirmDelete
+from .manage_memos import rename_memo_links
 from .memo import DialogMemo
 from .GUI.ui_manage_attributes import Ui_Dialog_manage_attributes
 from .GUI.ui_dialog_assign_attribute import Ui_Dialog_assignAttribute
@@ -263,8 +264,9 @@ class DialogManageAttributes(QtWidgets.QDialog):
                 cur = self.app.conn.cursor()
                 cur.execute("update attribute_type set name=? where name=?", (new_name, self.attributes[x]['name']))
                 cur.execute("update attribute set name=? where name=?", (new_name, self.attributes[x]['name']))
+                rename_memo_links(self.app, "attribute", self.attributes[x]['name'], new_name)
                 self.app.conn.commit()
-                self._emit_project_table_changes(["attribute_type", "attribute"])
+                self._emit_project_table_changes(["attribute_type", "attribute", "memo_links"])
                 self.parent_textEdit.append(
                     _("Attribute renamed from: ") + self.attributes[x]['name'] + _(" to ") + new_name)
                 self.attributes[x]['name'] = new_name

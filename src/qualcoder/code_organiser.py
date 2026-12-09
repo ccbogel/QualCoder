@@ -40,6 +40,7 @@ from .color_selector import TextColor, colors as valid_colors
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_organiser import Ui_DialogOrganiser
 from .helpers import ExportDirectoryPathDialog, Message, select_file_to_open
+from .manage_memos import rename_memo_links
 from .memo import DialogMemo
 from .select_items import DialogSelectItems
 
@@ -1555,6 +1556,7 @@ class CodeOrganiser(QDialog):
             if item['catid'] is not None and item['catid'] < 0 and item['cid'] is None:
                 new_categories.append(item)
         cur = self.app.conn.cursor()
+        new_category_ids = {}  # Temporary negative catid: inserted catid
         try:
             # Insert new categories, update links to codes and pre-existing categories
             for category in new_categories:
@@ -1569,6 +1571,7 @@ class CodeOrganiser(QDialog):
                     raise ValueError(_("Category name already in use: ") + category['name'])
                 cur.execute("select last_insert_rowid()")
                 category['insert_id'] = cur.fetchone()[0]
+                new_category_ids[category['catid']] = category['insert_id']
                 logger.debug(f"New category insert {category['name']} {category['catid']} "
                              f"-> {category['insert_id']}")
                 # Update remaining model code catids and pre-existing category supercatids
@@ -1585,9 +1588,20 @@ class CodeOrganiser(QDialog):
                     categories_to_delete.append(item)
             for item in categories_to_delete:
                 model.remove(item)
+            # The memo of a merged category was added to its target: its links to other memos go there too
+            merge_targets = {item['catid']: new_category_ids.get(item.get('merged_into_catid'),
+                                                                 item.get('merged_into_catid'))
+                             for item in categories_to_delete}
             for item in categories_to_delete:
                 logger.debug(f"Category to delete {item['original_name']} {item['catid']}")
                 cur.execute("delete from code_cat where catid=?", [item['catid']])
+                target = merge_targets[item['catid']]
+                for _i in range(len(merge_targets)):  # Merged into a category that was merged too
+                    if target not in merge_targets:
+                        break
+                    target = merge_targets[target]
+                if target is not None and target not in merge_targets:
+                    rename_memo_links(self.app, "category", item['catid'], target)
 
             # Delete pre-existing codes flagged for deletion (canvas 'Delete
             # code'). The code and ALL its codings are removed, mirroring the code tree
@@ -1756,6 +1770,7 @@ class CodeOrganiser(QDialog):
                 # print(e_)
                 cur.execute("delete from code_image where imid=?", [img[0]])
         cur.execute("delete from code_name where cid=?", [old_cid, ])
+        rename_memo_links(self.app, "code", old_cid, new_cid)  # Its memo was added to the target memo
         # no commit here; runs inside apply_model_changes' transaction
 
 
