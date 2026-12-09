@@ -29,7 +29,8 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from .code_text_coding_margin import CodingMargin, LABEL_STEP
 from .color_selector import TextColor
-from .helpers import coding_is_shown, segment_symbols, single_line_text
+from .helpers import coding_is_shown, draw_margin_label, margin_label_width, segment_symbols, \
+    segment_symbols_html, single_line_text, symbols_that_fit
 from .select_linked_coded import SegmentLinkDrag
 
 logger = logging.getLogger(__name__)
@@ -81,7 +82,7 @@ class ImageCodingMargin(QtWidgets.QWidget):
     def _stripe_top(self, area):
         """ y of the top of the stripe of a coded area, or None when it is not shown. """
 
-        for shown_area, stripe_rect, _label, _text, _color in self._margin_geometry(
+        for shown_area, stripe_rect, _label, _symbols, _text, _color in self._margin_geometry(
                 QtGui.QFontMetrics(self._label_font())):
             if shown_area['imid'] == area.get('imid'):
                 return stripe_rect.top()
@@ -144,7 +145,7 @@ class ImageCodingMargin(QtWidgets.QWidget):
 
     def _margin_geometry(self, font_metrics):
         """ What the margin shows now, shared by painting and hit tests.
-        Returns [(area, stripe QRect, name QRect, name text, code color)], ordered top to bottom. """
+        Returns [(area, stripe QRect, name QRect, symbols, name text, code color)], ordered top to bottom. """
 
         extents = self._shown_areas_with_extent()
         if not extents:
@@ -190,14 +191,13 @@ class ImageCodingMargin(QtWidgets.QWidget):
             label_top = top if next_free_top is None else max(top, next_free_top)
             next_free_top = label_top + label_step
             name, color = codes.get(area['cid'], (area['name'], area['color']))
-            symbols = segment_symbols(area, linked_keys)
-            name_width = max(0, names_width - font_metrics.horizontalAdvance(symbols))
-            text = symbols + font_metrics.elidedText(single_line_text(name), QtCore.Qt.TextElideMode.ElideRight,
-                                                     name_width)
+            symbols = symbols_that_fit(font_metrics, segment_symbols(area, linked_keys), max(0, names_width))
+            name_width = max(0, names_width - margin_label_width(font_metrics, symbols))
+            text = font_metrics.elidedText(single_line_text(name), QtCore.Qt.TextElideMode.ElideRight, name_width)
             label_rect = QtCore.QRect(names_left, label_top, max(0, names_width), label_height)
             if names_width < font_metrics.averageCharWidth() * 2:
-                label_rect, text = QtCore.QRect(), ""
-            geometry.append((area, stripe_rect, label_rect, text, color))
+                label_rect, symbols, text = QtCore.QRect(), "", ""
+            geometry.append((area, stripe_rect, label_rect, symbols, text, color))
         return geometry
 
     def paintEvent(self, event):
@@ -208,13 +208,13 @@ class ImageCodingMargin(QtWidgets.QWidget):
             painter.setFont(self._label_font())
             font_metrics = painter.fontMetrics()
             marked = self._highlighted_imids  # Areas under the pointer in the image
-            for area, stripe_rect, label_rect, text, color_name in self._margin_geometry(font_metrics):
+            for area, stripe_rect, label_rect, symbols, text, color_name in self._margin_geometry(font_metrics):
                 color = QtGui.QColor(color_name)
                 is_marked = area['imid'] in marked
                 painter.setPen(QtCore.Qt.PenStyle.NoPen)
                 painter.setBrush(color)
                 painter.drawRect(stripe_rect.adjusted(-2, 0, 2, 0) if is_marked else stripe_rect)
-                if not text:
+                if not (symbols or text):
                     continue
                 if is_marked:
                     tint = QtGui.QColor(color)
@@ -222,7 +222,7 @@ class ImageCodingMargin(QtWidgets.QWidget):
                     painter.setBrush(tint)
                     painter.drawRect(label_rect.adjusted(-3, 0, 0, 0))
                 painter.setPen(CodingMargin._label_color_for_background(color, background_color))
-                painter.drawText(label_rect.left(), label_rect.top() + font_metrics.ascent(), text)
+                draw_margin_label(painter, label_rect.left(), label_rect.top(), symbols, text)
             self.link_drag.paint(painter)
         except Exception as err:
             logger.debug(f"ImageCodingMargin paintEvent: {err}")
@@ -233,12 +233,12 @@ class ImageCodingMargin(QtWidgets.QWidget):
         font_metrics = QtGui.QFontMetrics(self._label_font())
         stripe_hit = None
         label_hit = None
-        for area, stripe_rect, label_rect, text, _color in self._margin_geometry(font_metrics):
+        for area, stripe_rect, label_rect, symbols, text, _color in self._margin_geometry(font_metrics):
             if stripe_rect.adjusted(-1, 0, 1, 0).contains(pos):
                 stripe_hit = area
             name_rect = QtCore.QRect(label_rect)
-            name_rect.setWidth(min(label_rect.width(), font_metrics.horizontalAdvance(text)))
-            if text and name_rect.contains(pos):
+            name_rect.setWidth(min(label_rect.width(), margin_label_width(font_metrics, symbols, text)))
+            if (symbols or text) and name_rect.contains(pos):
                 label_hit = area
         return stripe_hit if stripe_hit is not None else label_hit
 
@@ -247,7 +247,7 @@ class ImageCodingMargin(QtWidgets.QWidget):
 
         name, color = self._name_and_color(area)
         text_ = f'<p style="background-color:{color}; color:{TextColor(color).recommendation}"><em>'
-        text_ += segment_symbols(area, self.dialog.linked_segment_keys, with_memo=False)
+        text_ += segment_symbols_html(area, self.dialog.linked_segment_keys, with_memo=False)
         text_ += html.escape(name) + "</em>"
         if self.dialog.app.settings['showids']:
             text_ += f" [imid:{area['imid']}]"

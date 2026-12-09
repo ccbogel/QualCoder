@@ -81,17 +81,40 @@
     </widget>
    </item>
    <item row="1" column="0">
-    <widget class="QComboBox" name="comboBox_reltype">
-     <property name="toolTip">
-      <string>Choose an existing relation or type a new one. Matching relations are suggested while typing.</string>
-     </property>
-     <property name="editable">
-      <bool>true</bool>
-     </property>
-     <property name="insertPolicy">
-      <enum>QComboBox::InsertPolicy::NoInsert</enum>
-     </property>
-    </widget>
+    <layout class="QHBoxLayout" name="horizontalLayout_relation">
+     <item>
+      <widget class="QComboBox" name="comboBox_reltype">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+         <horstretch>1</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="toolTip">
+        <string>Choose an existing relation or type a new one. Matching relations are suggested while typing.</string>
+       </property>
+       <property name="editable">
+        <bool>true</bool>
+       </property>
+       <property name="insertPolicy">
+        <enum>QComboBox::InsertPolicy::NoInsert</enum>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QComboBox" name="comboBox_direction">
+       <property name="minimumSize">
+        <size>
+         <width>170</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="toolTip">
+        <string>Direction of the link. Unidirectional goes from the first segment to the second, bidirectional goes both ways, and undirected relates them without a direction.</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
    </item>
    <item row="6" column="0">
     <widget class="QTextEdit" name="textEdit">

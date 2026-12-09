@@ -1,4 +1,4 @@
-# Form implementation generated from reading ui file 'ui_link_coded.ui'
+# Form implementation generated from reading ui file 'ui_dialog_link_coded.ui'
 #
 # Created by: PyQt6 UI code generator 6.10.2
 #
@@ -32,11 +32,23 @@ class Ui_Dialog_link_coded(object):
         self.checkBox.setGeometry(QtCore.QRect(10, 0, 91, 24))
         self.checkBox.setObjectName("checkBox")
         self.gridLayout.addWidget(self.groupBox, 7, 0, 1, 1)
+        self.horizontalLayout_relation = QtWidgets.QHBoxLayout()
+        self.horizontalLayout_relation.setObjectName("horizontalLayout_relation")
         self.comboBox_reltype = QtWidgets.QComboBox(parent=Dialog_link_coded)
+        sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding, QtWidgets.QSizePolicy.Policy.Fixed)
+        sizePolicy.setHorizontalStretch(1)
+        sizePolicy.setVerticalStretch(0)
+        sizePolicy.setHeightForWidth(self.comboBox_reltype.sizePolicy().hasHeightForWidth())
+        self.comboBox_reltype.setSizePolicy(sizePolicy)
         self.comboBox_reltype.setEditable(True)
         self.comboBox_reltype.setInsertPolicy(QtWidgets.QComboBox.InsertPolicy.NoInsert)
         self.comboBox_reltype.setObjectName("comboBox_reltype")
-        self.gridLayout.addWidget(self.comboBox_reltype, 1, 0, 1, 1)
+        self.horizontalLayout_relation.addWidget(self.comboBox_reltype)
+        self.comboBox_direction = QtWidgets.QComboBox(parent=Dialog_link_coded)
+        self.comboBox_direction.setMinimumSize(QtCore.QSize(170, 0))
+        self.comboBox_direction.setObjectName("comboBox_direction")
+        self.horizontalLayout_relation.addWidget(self.comboBox_direction)
+        self.gridLayout.addLayout(self.horizontalLayout_relation, 1, 0, 1, 1)
         self.textEdit = QtWidgets.QTextEdit(parent=Dialog_link_coded)
         self.textEdit.setMaximumSize(QtCore.QSize(16777215, 100))
         self.textEdit.setObjectName("textEdit")
@@ -99,10 +111,11 @@ class Ui_Dialog_link_coded(object):
 
     def retranslateUi(self, Dialog_link_coded):
         _translate = QtCore.QCoreApplication.translate
-        Dialog_link_coded.setWindowTitle(_translate("Dialog_link_coded", "Link Coded Items"))
+        Dialog_link_coded.setWindowTitle(_translate("Dialog_link_coded", "Link Coded Segments"))
         self.checkBox.setToolTip(_translate("Dialog_link_coded", "Delete the link"))
         self.checkBox.setText(_translate("Dialog_link_coded", "Delete"))
         self.comboBox_reltype.setToolTip(_translate("Dialog_link_coded", "Choose an existing relation or type a new one. Matching relations are suggested while typing."))
+        self.comboBox_direction.setToolTip(_translate("Dialog_link_coded", "Direction of the link. Unidirectional goes from the first segment to the second, bidirectional goes both ways, and undirected relates them without a direction."))
         self.label_2.setText(_translate("Dialog_link_coded", "Relation strength"))
         self.label_strength_value.setToolTip(_translate("Dialog_link_coded", "From -1.0 (strong negative relationship) to 1.0 (strong positive relationship). 0.0 is neutral."))
         self.label_strength_value.setText(_translate("Dialog_link_coded", "0.0"))

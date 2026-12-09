@@ -26,6 +26,7 @@ import bisect
 from collections import defaultdict
 from copy import copy, deepcopy
 import datetime
+import html
 import pymupdf
 import logging
 import os
@@ -45,13 +46,13 @@ from .color_selector import DialogColorSelect
 from .color_selector import TextColor
 from .coder_names import DialogCoderNames  # Coder change as in code_text
 from .speakers import DialogSpeakers, speaker_coder_name  # Mark speakers
-from .code_text_coding_margin import ANNOTATION_ICON_SIZE, LABEL_STEP, annotation_pixmap
+from .code_text_coding_margin import ANNOTATION_ICON_SIZE, LABEL_STEP, STRIPES_GAP, annotation_pixmap
 from .confirm_delete import DialogConfirmDelete
 from .helpers import Message, init_persistent_tree_header, annotations_tooltip_html, segment_symbols, \
     single_line_text, DialogGetStartAndEndMarks, coding_is_shown, set_linked_filter_button_state, \
-    select_file_to_save
+    select_file_to_save, draw_margin_label, margin_label_width, segment_symbols_html, symbols_that_fit
 from .GUI.ui_dialog_code_pdf import Ui_Dialog_code_pdf
-from .GUI.ui_link_coded import Ui_Dialog_link_coded
+from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
@@ -1373,35 +1374,35 @@ class PdfCodingMargin(QtWidgets.QWidget):
 
     def _offset_x(self, col_index):
         if self.side == 'right':
-            return 12 + (col_index * self.LANE_STEP)
-        return self.width() - 15 - (col_index * self.LANE_STEP)
+            return STRIPES_GAP + (col_index * self.LANE_STEP)
+        return self.width() - STRIPES_GAP - self.BAR_W - (col_index * self.LANE_STEP)
 
     def _name_geometry(self, painter_or_fm, col_index, code):
         """
-        (link and memo symbols plus the elided name, x) depending on the side, formulas from code_text.
+        (link and memo symbols, elided name, x) depending on the side, formulas from code_text.
         """
 
         margin_width = self.width()
         fm = painter_or_fm
         if self.side == 'right':
-            lanes_end_x = 12 + (col_index + 1) * self.LANE_STEP
+            lanes_end_x = STRIPES_GAP + (col_index + 1) * self.LANE_STEP
             available_w = max(0, margin_width - lanes_end_x - 5)
         else:
-            lanes_start_x = margin_width - 15 - (col_index + 1) * self.LANE_STEP
+            lanes_start_x = margin_width - STRIPES_GAP - self.BAR_W - (col_index + 1) * self.LANE_STEP
             available_w = max(0, lanes_start_x - 5 - 5)
         symbols = segment_symbols(code, getattr(self.dialog, 'linked_segment_keys', ()))
-        available_w = max(0, available_w - fm.horizontalAdvance(symbols))
-        name = symbols + fm.elidedText(single_line_text(code.get('name')), QtCore.Qt.TextElideMode.ElideRight,
-                                       available_w)
+        symbols = symbols_that_fit(fm, symbols, available_w)
+        available_w = max(0, available_w - margin_label_width(fm, symbols))
+        name = fm.elidedText(single_line_text(code.get('name')), QtCore.Qt.TextElideMode.ElideRight, available_w)
         if self.side == 'right':
-            x_pos = max(margin_width - fm.horizontalAdvance(name) - 5, 18)
+            x_pos = max(margin_width - margin_label_width(fm, symbols, name) - 5, STRIPES_GAP + self.BAR_W + 3)
         else:
             x_pos = 5
-        return name, x_pos
+        return symbols, name, x_pos
 
     def _name_labels(self, font_metrics, layout):
         """
-        [(QRect, text, code)] of the code names, one per coding, next to the start of its segment.
+        [(QRect, symbols, text, code)] of the code names, one per coding, next to the start of its segment.
         Names go top to bottom, each one below the previous when they would overlap.
         """
 
@@ -1416,8 +1417,9 @@ class PdfCodingMargin(QtWidgets.QWidget):
             next_free_top = top + label_step
             if top > self.height() or top + label_height < 0:
                 continue
-            name, x_pos = self._name_geometry(font_metrics, col_index, code)
-            labels.append((QtCore.QRect(x_pos, top, font_metrics.horizontalAdvance(name), label_height), name, code))
+            symbols, name, x_pos = self._name_geometry(font_metrics, col_index, code)
+            label_width = margin_label_width(font_metrics, symbols, name)
+            labels.append((QtCore.QRect(x_pos, top, label_width, label_height), symbols, name, code))
         return labels
 
     def _annotation_marks(self):
@@ -1485,10 +1487,10 @@ class PdfCodingMargin(QtWidgets.QWidget):
                         continue
                     painter.drawRect(offset_x, int(top_v), self.BAR_W, int(height_v))
             # Name displayed once, next to the start of the segment (like code_text).
-            for label_rect, name, code in self._name_labels(fm, layout):
+            for label_rect, symbols, name, code in self._name_labels(fm, layout):
                 color = QtGui.QColor(code.get('color', '#cccccc'))
                 painter.setPen(self._label_color_for_background(color, background_color))
-                painter.drawText(label_rect.left(), label_rect.top() + fm.ascent(), name)
+                draw_margin_label(painter, label_rect.left(), label_rect.top(), symbols, name)
             for icon_rect, _notes in self._annotation_marks():
                 painter.drawPixmap(icon_rect.topLeft(), self._annotation_pixmap(background_color))
             self.link_drag.paint(painter)
@@ -1516,7 +1518,7 @@ class PdfCodingMargin(QtWidgets.QWidget):
         if stripe_hit is not None:
             return stripe_hit
         label_hit = None
-        for label_rect, _name, code in self._name_labels(fm, layout):
+        for label_rect, _symbols, _name, code in self._name_labels(fm, layout):
             if label_rect.contains(pos):
                 label_hit = code
         return label_hit
@@ -2888,28 +2890,31 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
         lines = []
         for coding in texts_here:
-            line = segment_symbols(coding, self.linked_segment_keys, with_memo=False)
-            line += f"{coding['name']}  [{coding['owner']}]"
+            line = segment_symbols_html(coding, self.linked_segment_keys, with_memo=False)
+            line += html.escape(f"{coding['name']}  [{coding['owner']}]")
             if coding['important'] == 1:
                 line += " *"
             if coding['memo'] != "":
-                line += "\n  " + _("Memo:") + " " + coding['memo'][:120]
+                line += "\n  " + html.escape(_("Memo:") + " " + coding['memo'][:120])
             lines.append(line)
         for area in areas_here:
-            line = _("Area:") + " " + segment_symbols(area, self.linked_segment_keys, with_memo=False)
-            line += f"{area['name']}  [{area['owner']}]"
+            line = html.escape(_("Area:")) + " "
+            line += segment_symbols_html(area, self.linked_segment_keys, with_memo=False)
+            line += html.escape(f"{area['name']}  [{area['owner']}]")
             if area['important'] == 1:
                 line += " *"
             if area['memo'] != "":
-                line += "\n  " + _("Memo:") + " " + area['memo'][:120]
+                line += "\n  " + html.escape(_("Memo:") + " " + area['memo'][:120])
             lines.append(line)
         for note in notes_here:
             memo = (note.get('memo', '') or '').strip()
             if memo:
-                lines.append(_("Annotation:") + " " + memo[:150])
+                lines.append(html.escape(_("Annotation:") + " " + memo[:150]))
             else:
-                lines.append(_("Annotation"))
-        QtWidgets.QToolTip.showText(global_pos, "\n".join(lines), self.view)
+                lines.append(html.escape(_("Annotation")))
+        # Rich text for the link icons, keeping the line breaks and spaces of the plain tooltip
+        text_ = '<p style="white-space:pre">' + "\n".join(lines) + '</p>'
+        QtWidgets.QToolTip.showText(global_pos, text_, self.view)
 
     # Marcado. Mark
     def mark(self):
@@ -4739,10 +4744,11 @@ class DialogCodePdf(QtWidgets.QWidget):
         memo = ui_link.textEdit.toPlainText()
         now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
         sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
-               "relstrength, memo, date, owner) values (?,?,?,?,?,?,?,?,?)")
+               "relstrength, memo, date, owner, direction) values (?,?,?,?,?,?,?,?,?,?)")
         try:
             cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], totype,
-                              selected['ref'][totype], reltype,relstrength,memo,now_date, self.app.settings['codername']])
+                              selected['ref'][totype], reltype,relstrength,memo,now_date, self.app.settings['codername'],
+                              ui_link.comboBox_direction.currentData()])
             self.app.conn.commit()
             self._emit_project_table_changes(["coded_links"])
         except sqlite3.IntegrityError:
@@ -5632,7 +5638,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         is_area = 'pos0' not in code  # las areas no tienen pos0. Areas have no pos0
         color = TextColor(code.get('color', '#cccccc')).recommendation
         text_ = '<p style="background-color:' + code.get('color', '#cccccc') + "; color:" + color + '"><em>'
-        text_ += segment_symbols(code, self.linked_segment_keys, with_memo=False)
+        text_ += segment_symbols_html(code, self.linked_segment_keys, with_memo=False)
         text_ += code.get('name', '') + "</em>"
         if self.app.settings['showids']:
             if is_area:

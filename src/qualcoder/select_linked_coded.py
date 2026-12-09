@@ -25,10 +25,49 @@ import datetime
 import html
 import sqlite3
 from PyQt6 import QtCore, QtGui, QtWidgets
+import qtawesome as qta
 
 from.helpers import Message
 from .select_items import DialogSelectItems  
-from .GUI.ui_link_coded import Ui_Dialog_link_coded
+from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
+
+
+# Direction of a link, stored in coded_links.direction: source to target, both ways, or no direction
+LINK_DIRECTIONS = ('forward', 'both', 'none')
+LINK_DIRECTION_ICONS = {'forward': 'mdi6.arrow-right', 'both': 'mdi6.arrow-left-right', 'none': 'mdi6.minus'}
+
+
+def normalized_link_direction(value):
+    """ Stored direction as one of LINK_DIRECTIONS. Links made before the direction existed are forward. """
+
+    return value if value in LINK_DIRECTIONS else 'forward'
+
+
+def link_direction_label(direction):
+    """ Translated name of a link direction. """
+
+    labels = {'forward': _("Unidirectional"), 'both': _("Bidirectional"), 'none': _("Undirected")}
+    return labels[normalized_link_direction(direction)]
+
+
+def link_direction_symbol(direction, outgoing=True):
+    """ Text symbol of a link direction, seen from the source of the link (outgoing) or from its target. """
+
+    direction = normalized_link_direction(direction)
+    if direction == 'both':
+        return "\u2194"
+    if direction == 'none':
+        return "-"
+    return "\u2192" if outgoing else "\u2190"
+
+
+def fill_direction_combobox(combobox, direction='forward'):
+    """ Combo box with the three link directions. The stored value is the item data. """
+
+    combobox.clear()
+    for value in LINK_DIRECTIONS:
+        combobox.addItem(qta.icon(LINK_DIRECTION_ICONS[value]), link_direction_label(value), value)
+    combobox.setCurrentIndex(LINK_DIRECTIONS.index(normalized_link_direction(direction)))
 
 
 def fill_relation_combobox(combobox, reltypes, current=""):
@@ -54,11 +93,12 @@ def fill_relation_combobox(combobox, reltypes, current=""):
         completer.setModel(QtCore.QStringListModel(names, completer))
 
 
-def prepare_link_dialog(ui_link, reltypes, reltype=""):
-    """ Link dialog: relation list with suggestions, the strength value shown next to its label,
+def prepare_link_dialog(ui_link, reltypes, reltype="", direction='forward'):
+    """ Link dialog: relation list with suggestions, direction, the strength value shown next to its label,
     and OK enabled only when there is a relation name. """
 
     fill_relation_combobox(ui_link.comboBox_reltype, reltypes, reltype)
+    fill_direction_combobox(ui_link.comboBox_direction, direction)
 
     def show_strength(value):
         ui_link.label_strength_value.setText(f"{value / 10:.1f}")
@@ -93,8 +133,129 @@ def get_linked_segment_keys(app):
     return keys
 
 
+SEGMENT_KINDS = {'ctid': 'text', 'imid': 'image', 'avid': 'av'}
+SQL_CHUNK = 500
+
+# Segment query per link type: sql with id placeholders and result keys
+SEGMENT_SQL = {
+    'ctid': ("select code_text.ctid, code_text.cid, code_text.fid, ifnull(code_text.seltext,''), ifnull(code_text.pos0,0), "
+             "ifnull(code_text.pos1,0), ifnull(code_text.memo,''), ifnull(code_text.owner,''), ifnull(code_text.date,''), "
+             "code_text.important, ifnull(code_name.name,''), ifnull(code_name.color,'#AAAAAA'), "
+             "ifnull(source.name,''), ifnull(source.mediapath,'') "
+             "from code_text left join code_name on code_name.cid=code_text.cid "
+             "left join source on source.id=code_text.fid where code_text.ctid in ({})",
+             ('id', 'cid', 'fid', 'text', 'pos0', 'pos1', 'memo', 'owner', 'date', 'important',
+              'codename', 'color', 'file_name', 'mediapath')),
+    'imid': ("select code_image.imid, code_image.cid, code_image.id, ifnull(code_image.x1,0), ifnull(code_image.y1,0), "
+             "ifnull(code_image.width,0), ifnull(code_image.height,0), code_image.pdf_page, ifnull(code_image.memo,''), "
+             "ifnull(code_image.owner,''), ifnull(code_image.date,''), code_image.important, "
+             "ifnull(code_name.name,''), ifnull(code_name.color,'#AAAAAA'), ifnull(source.name,''), "
+             "ifnull(source.mediapath,'') "
+             "from code_image left join code_name on code_name.cid=code_image.cid "
+             "left join source on source.id=code_image.id where code_image.imid in ({})",
+             ('id', 'cid', 'fid', 'x1', 'y1', 'width', 'height', 'pdf_page', 'memo', 'owner', 'date',
+              'important', 'codename', 'color', 'file_name', 'mediapath')),
+    'avid': ("select code_av.avid, code_av.cid, code_av.id, ifnull(code_av.pos0,0), ifnull(code_av.pos1,0), ifnull(code_av.memo,''), "
+             "ifnull(code_av.owner,''), ifnull(code_av.date,''), code_av.important, ifnull(code_name.name,''), "
+             "ifnull(code_name.color,'#AAAAAA'), ifnull(source.name,''), ifnull(source.mediapath,'') "
+             "from code_av left join code_name on code_name.cid=code_av.cid "
+             "left join source on source.id=code_av.id where code_av.avid in ({})",
+             ('id', 'cid', 'fid', 'pos0', 'pos1', 'memo', 'owner', 'date', 'important',
+              'codename', 'color', 'file_name', 'mediapath')),
+}
+
+
+def load_coded_segments(app, wanted):
+    """ Coded segments by (type, id), queried in chunks.
+    Args:
+        app : App class
+        wanted : dictionary of segment type to set of ids
+    Returns:
+        dictionary of (type, id) to segment dictionary
+    """
+
+    segments = {}
+    cur = app.conn.cursor()
+    for seg_type, ids in wanted.items():
+        sql, keys = SEGMENT_SQL[seg_type]
+        id_list = sorted(ids)
+        for start in range(0, len(id_list), SQL_CHUNK):
+            chunk = id_list[start:start + SQL_CHUNK]
+            cur.execute(sql.format(",".join("?" * len(chunk))), chunk)
+            for row in cur.fetchall():
+                segment = dict(zip(keys, row))
+                segment['type'] = seg_type
+                segment['kind'] = SEGMENT_KINDS[seg_type]
+                segments[(seg_type, segment['id'])] = segment
+    return segments
+
+
+def segment_context_data(segment):
+    """ Data dictionary expected by the Code in all files context dialogs. """
+
+    data = {'codename': segment['codename'], 'color': segment['color'], 'cid': segment['cid'],
+            'fid': segment['fid'], 'file_or_case': "File", 'file_or_casename': segment['file_name'],
+            'source_name': segment['file_name'], 'memo': segment['memo'], 'owner': segment['owner'],
+            'coder': segment['owner'], 'important': segment['important'], 'mediapath': segment['mediapath'],
+            'result_type': segment['kind']}
+    if segment['kind'] == 'text':
+        data.update({'ctid': segment['id'], 'pos0': segment['pos0'], 'pos1': segment['pos1'],
+                     'text': segment['text']})
+    elif segment['kind'] == 'image':
+        data.update({'imid': segment['id'], 'x1': segment['x1'], 'y1': segment['y1'],
+                     'width': segment['width'], 'height': segment['height'], 'pdf_page': segment['pdf_page']})
+    else:
+        data.update({'avid': segment['id'], 'pos0': segment['pos0'], 'pos1': segment['pos1']})
+    return data
+
+
+def get_links_of_segments(app, segment_keys):
+    """ Links of coded segments, each with the coded segment at its other end.
+    Args:
+        app : App class
+        segment_keys : (type, id) of the coded segments, e.g. ('ctid', 12)
+    Returns:
+        Dictionary of (type, id) to its list of links, outgoing links first. Segments without links are left out.
+        Each link is a dictionary of key (fromtype, fromid, totype, toid), outgoing, reltype, relstrength, memo,
+        direction and other, the segment dictionary of the other end, or None when that segment was deleted.
+    """
+
+    segment_keys = set(segment_keys)
+    try:
+        cur = app.conn.cursor()
+        cur.execute("select fromtype, fromid, totype, toid, ifnull(reltype,''), relstrength, ifnull(memo,''), "
+                    "direction from coded_links")
+        rows = [row for row in cur.fetchall()
+                if (row[0], row[1]) in segment_keys or (row[2], row[3]) in segment_keys]
+    except (sqlite3.Error, AttributeError):  # e.g. no coded_links table yet, or the project was closed
+        return {}
+    wanted = {segment_type: set() for segment_type in SEGMENT_KINDS}
+    for row in rows:
+        for segment_type, segment_id in ((row[0], row[1]), (row[2], row[3])):
+            if segment_type in wanted and segment_id is not None:
+                wanted[segment_type].add(segment_id)
+    segments = load_coded_segments(app, wanted)
+    links_by_segment = {}
+    for row in rows:
+        try:
+            strength = float(row[5] or 0)
+        except (TypeError, ValueError):
+            strength = 0.0
+        ends = ((row[0], row[1]), (row[2], row[3]))
+        for own_key, other_key, outgoing in ((ends[0], ends[1], True), (ends[1], ends[0], False)):
+            if own_key in segment_keys:
+                links_by_segment.setdefault(own_key, []).append(
+                    {'key': tuple(row[:4]), 'outgoing': outgoing, 'reltype': str(row[4]), 'relstrength': strength,
+                     'memo': str(row[6]), 'direction': normalized_link_direction(row[7]),
+                     'other': segments.get(other_key)})
+    for links in links_by_segment.values():
+        links.sort(key=lambda link: (not link['outgoing'], link['reltype'].lower(),
+                                     (link['other'] or {}).get('codename', '').lower()))
+    return links_by_segment
+
+
 SEGMENT_TABLES = {'ctid': ('code_text', 'ctid'), 'imid': ('code_image', 'imid'), 'avid': ('code_av', 'avid')}
-LINK_COLUMNS = "fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner"
+LINK_COLUMNS = "fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner, direction"
 
 
 def _segment_creation_stamp(cur, segment_type, segment_id):
@@ -184,13 +345,14 @@ def restore_segment_links(app, links, new_ids):
     restored = 0
     try:
         cur = app.conn.cursor()
-        for fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner, from_stamp, to_stamp in links:
+        for fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner, direction, from_stamp, \
+                to_stamp in links:
             fromid = current_id(cur, fromtype, fromid, from_stamp)
             toid = current_id(cur, totype, toid, to_stamp)
             if fromid is None or toid is None:
                 continue
-            cur.execute(f"insert or ignore into coded_links ({LINK_COLUMNS}) values (?,?,?,?,?,?,?,?,?)",
-                        [fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner])
+            cur.execute(f"insert or ignore into coded_links ({LINK_COLUMNS}) values (?,?,?,?,?,?,?,?,?,?)",
+                        [fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner, direction])
             restored += cur.rowcount
     except (sqlite3.Error, AttributeError):
         pass
@@ -198,7 +360,7 @@ def restore_segment_links(app, links, new_ids):
 
 
 def save_segment_link(app, fromtype, fromid, totype, toid, description=""):
-    """ Ask for relation, strength and memo, then store one link. Returns True when saved. """
+    """ Ask for relation, direction, strength and memo, then store one link. Returns True when saved. """
 
     if (fromtype, fromid) == (totype, toid):
         return False
@@ -226,10 +388,11 @@ def save_segment_link(app, fromtype, fromid, totype, toid, description=""):
         return False
     now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
     try:
-        cur.execute("insert into coded_links (fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner) "
-                    "values (?,?,?,?,?,?,?,?,?)",
+        cur.execute("insert into coded_links (fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner, "
+                    "direction) values (?,?,?,?,?,?,?,?,?,?)",
                     [fromtype, fromid, totype, toid, reltype, ui_link.horizontalSlider.value() / 10,
-                     ui_link.textEdit.toPlainText(), now_date, app.settings['codername']])
+                     ui_link.textEdit.toPlainText(), now_date, app.settings['codername'],
+                     ui_link.comboBox_direction.currentData()])
         app.conn.commit()
     except sqlite3.IntegrityError:
         Message(app, _("Link exists"), _("Link already exists.")).exec()
@@ -417,8 +580,8 @@ class SegmentLinkDrag(QtCore.QObject):
         painter.restore()
 
 
-def link_summary_html(app, item, reltype=None, relstrength=None, memo=None):
-    """ Rich text table of a link: both segments with their code color, relation, strength and memo.
+def link_summary_html(app, item, reltype=None, relstrength=None, memo=None, direction=None):
+    """ Rich text table of a link: both segments with their code color, relation, direction, strength and memo.
     New values are shown after the old ones, only when they changed. """
 
     cur = app.conn.cursor()
@@ -445,6 +608,8 @@ def link_summary_html(app, item, reltype=None, relstrength=None, memo=None):
     new_strength = None if relstrength is None else f"{relstrength:.1f}"
     rows = [(_("Source"), segment(item['from_detail'], item['from_codename'], item['from_file'])),
             (_("Relation"), value(item['reltype'] or "", reltype, _("(no relation)"))),
+            (_("Direction"), value(link_direction_label(item.get('direction')),
+                                   None if direction is None else link_direction_label(direction), "")),
             (_("Strength"), value(old_strength, new_strength, "0.0")),
             (_("Target"), segment(item['to_detail'], item['to_codename'], item['to_file']))]
     if (item['memo'] or "") or memo:
@@ -547,6 +712,10 @@ class SelectLinkedCodedSegment():
                 return            
         
         cur = self.app.conn.cursor()
+        link_key = [linked_item['fromtype'], linked_item['fromid'], linked_item['totype'], linked_item['toid']]
+        cur.execute("select direction from coded_links where fromtype=? and fromid=? and totype=? and toid=?", link_key)
+        stored = cur.fetchone()
+        linked_item['direction'] = normalized_link_direction(stored[0] if stored else None)
         # Existing relations for the drop-down list
         cur.execute("select distinct reltype from coded_links order by reltype")
         reltypes = [row[0] for row in cur.fetchall()]
@@ -555,7 +724,7 @@ class SelectLinkedCodedSegment():
         ui_link.setupUi(dialog)
         ui_link.label.setToolTip(linked_item['name'])
         ui_link.label_3.setToolTip(linked_item['name'])
-        prepare_link_dialog(ui_link, reltypes, linked_item['reltype'])
+        prepare_link_dialog(ui_link, reltypes, linked_item['reltype'], linked_item['direction'])
         ui_link.horizontalSlider.setValue(round(float(linked_item['relstrength'] or 0) * 10))
         ui_link.textEdit.setText(linked_item['memo'] or "")
         # Fill widgets
@@ -565,6 +734,7 @@ class SelectLinkedCodedSegment():
         reltype = ui_link.comboBox_reltype.currentText().strip()
         relstrength = ui_link.horizontalSlider.value() / 10
         memo = ui_link.textEdit.toPlainText()
+        direction = ui_link.comboBox_direction.currentData()
         if ui_link.checkBox.isChecked():
             cur.execute("delete from coded_links where fromtype=? and fromid=? and totype=? and toid=?", 
                         [linked_item['fromtype'],linked_item['fromid'],linked_item['totype'],linked_item['toid']])
@@ -576,12 +746,13 @@ class SelectLinkedCodedSegment():
             Message(self.app, _("Relationship error"), _("Define the relationship using a word or phrase.")).exec()
             return
         if reltype == linked_item['reltype'] and relstrength == float(linked_item['relstrength'] or 0) \
-                and memo == (linked_item['memo'] or ""):
+                and memo == (linked_item['memo'] or "") and direction == linked_item['direction']:
             return  # Nothing changed
         now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
-        cur.execute("update coded_links set reltype=?,relstrength=?,memo=?,date=? where fromtype=? and fromid=? and totype=? and toid=?", 
-                                [reltype, relstrength, memo, now_date, linked_item['fromtype'],linked_item['fromid'],linked_item['totype'],linked_item['toid']])
+        cur.execute("update coded_links set reltype=?,relstrength=?,memo=?,date=?,direction=? "
+                    "where fromtype=? and fromid=? and totype=? and toid=?",
+                    [reltype, relstrength, memo, now_date, direction] + link_key)
         self.app.conn.commit()
         self.app.project_events.emit_table_changes(["coded_links"])
         show_link_summary(self.app, _("Link updated"),
-                          link_summary_html(self.app, linked_item, reltype, relstrength, memo))
+                          link_summary_html(self.app, linked_item, reltype, relstrength, memo, direction))

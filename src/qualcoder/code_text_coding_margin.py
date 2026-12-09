@@ -26,7 +26,8 @@ import logging
 from PyQt6 import QtCore, QtGui, QtWidgets
 import qtawesome as qta
 from .color_selector import TextColor
-from .helpers import annotations_tooltip_html, coding_is_shown, segment_symbols, single_line_text
+from .helpers import annotations_tooltip_html, coding_is_shown, draw_margin_label, margin_label_width, \
+    segment_symbols, single_line_text, symbols_that_fit
 from .select_linked_coded import SegmentLinkDrag
 
 
@@ -40,8 +41,9 @@ BAR_WIDTH = 3
 LANE_STEP = 10
 LABEL_STEP = 12  # Minimum vertical distance between two code names
 LOOK_BACK_BLOCKS = 200
-ANNOTATION_ICON = 'mdi6.comment-text'
-ANNOTATION_ICON_SIZE = 11
+ANNOTATION_ICON = 'mdi6.pencil-outline'
+ANNOTATION_ICON_SIZE = 14
+STRIPES_GAP = ANNOTATION_ICON_SIZE + 1  # Space between the text and the first stripe, room for the annotation icon
 
 
 def annotation_pixmap(color, device_pixel_ratio):
@@ -232,10 +234,10 @@ class CodingMargin(QtWidgets.QWidget):
             for stripe_rect, code in stripes:
                 painter.setBrush(QtGui.QColor(code.get('color', '#cccccc')))
                 painter.drawRect(stripe_rect)
-            for label_rect, text, code in labels:
+            for label_rect, symbols, text, code in labels:
                 color = QtGui.QColor(code.get('color', '#cccccc'))
                 painter.setPen(self._label_color_for_background(color, background_color))
-                painter.drawText(label_rect.left(), label_rect.top() + font_metrics.ascent(), text)
+                draw_margin_label(painter, label_rect.left(), label_rect.top(), symbols, text)
             for icon_rect, _notes in note_marks:
                 painter.drawPixmap(icon_rect.topLeft(), self._annotation_pixmap(background_color))
             self.link_drag.paint(painter)
@@ -249,8 +251,8 @@ class CodingMargin(QtWidgets.QWidget):
         """ Left edge of the stripe of a lane. """
 
         if self.side == 'right':
-            return 12 + (col_index * LANE_STEP)
-        return self.width() - 15 - (col_index * LANE_STEP)
+            return STRIPES_GAP + (col_index * LANE_STEP)
+        return self.width() - STRIPES_GAP - BAR_WIDTH - (col_index * LANE_STEP)
 
     def _blocks_to_lay_out(self):
         """ (block, rect, on_screen) for the visible blocks, preceded by the blocks up to one viewport above.
@@ -346,25 +348,28 @@ class CodingMargin(QtWidgets.QWidget):
             next_free_top = top + label_step
             if top > self.height() or top + label_height < 0:
                 continue
-            text, x_pos = self._label_text_and_x(font_metrics, code, col_index, linked_keys)
-            labels.append((QtCore.QRect(x_pos, top, font_metrics.horizontalAdvance(text), label_height), text, code))
+            symbols, text, x_pos = self._label_text_and_x(font_metrics, code, col_index, linked_keys)
+            label_width = margin_label_width(font_metrics, symbols, text)
+            labels.append((QtCore.QRect(x_pos, top, label_width, label_height), symbols, text, code))
         return stripes, labels, note_marks
 
     def _label_text_and_x(self, font_metrics, code, col_index, linked_keys):
-        """ Link and memo symbols plus the code name, shortened to the free width, and its x position. """
+        """ Link and memo symbols, the code name shortened to the free width, and the x position of the label. """
 
         margin_width = self.width()
         if self.side == 'right':
-            available_width = margin_width - (12 + (col_index + 1) * LANE_STEP) - 5
+            available_width = margin_width - (STRIPES_GAP + (col_index + 1) * LANE_STEP) - 5
         else:  # 'left'
-            available_width = margin_width - 15 - (col_index + 1) * LANE_STEP - 10
-        symbols = segment_symbols(code, linked_keys)
-        available_width = max(0, available_width - font_metrics.horizontalAdvance(symbols))
-        text = symbols + font_metrics.elidedText(single_line_text(code.get('name')),
-                                                 QtCore.Qt.TextElideMode.ElideRight, available_width)
+            available_width = margin_width - STRIPES_GAP - BAR_WIDTH - (col_index + 1) * LANE_STEP - 10
+        available_width = max(0, available_width)
+        symbols = symbols_that_fit(font_metrics, segment_symbols(code, linked_keys), available_width)
+        available_width = max(0, available_width - margin_label_width(font_metrics, symbols))
+        text = font_metrics.elidedText(single_line_text(code.get('name')),
+                                       QtCore.Qt.TextElideMode.ElideRight, available_width)
         if self.side == 'right':
-            return text, max(margin_width - font_metrics.horizontalAdvance(text) - 5, 18)
-        return text, 5
+            minimum_x = STRIPES_GAP + BAR_WIDTH + 3
+            return symbols, text, max(margin_width - margin_label_width(font_metrics, symbols, text) - 5, minimum_x)
+        return symbols, text, 5
 
     def _annotation_marks_in_block(self, annotations, layout, rect, block_start, block_end):
         """ One icon per line where annotations start, in the gap between the text and the first stripe. """
@@ -408,7 +413,7 @@ class CodingMargin(QtWidgets.QWidget):
         if stripe_hit is not None:
             return stripe_hit
         label_hit = None
-        for label_rect, _text, code in labels:
+        for label_rect, _symbols, _text, code in labels:
             if label_rect.contains(pos):
                 label_hit = code
         return label_hit
