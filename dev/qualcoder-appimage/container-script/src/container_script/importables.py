@@ -21,7 +21,7 @@ ROOT=Path(__file__).parent.parent.parent.parent.parent.parent
 Project root
 """
 
-def calculate_aprox_ubuntu_version() -> str:
+def _calculate_aprox_ubuntu_version() -> str:
     """A less reliable way to detrmine the an
     approximate version based on current date.
     A fallback if the API version fails.
@@ -95,12 +95,13 @@ def define_ubuntu_version()-> str|None:
        returned:str=possible_versions[0]["version"] # Just so ruff don't complain about wrong type on the function
        return returned
     else:
-         calculate_aprox_ubuntu_version()
+         _calculate_aprox_ubuntu_version()
 
 if __name__ == "__main__":
     print("Importables Test")
     print("------------------")
     print(f"Today: {TODAY}")
     print(f"Project root: {ROOT}")
+    print(f"Calc Version (aprox.): {_calculate_aprox_ubuntu_version()}")
     print(f"API Version: {define_ubuntu_version()}")
-    print(f"Calc Version (aprox.): {calculate_aprox_ubuntu_version()}")
+    
