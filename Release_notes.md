@@ -183,6 +183,10 @@ Added Code Branch Filter to reduce tree clutter by showing only the select branc
 ## Link coded segments of text or images
 
 These links allow for directionality, strength and additional memo notes. Links can be edited, deleted and reported.
+
+## Memo Manager
+
+Ability to report on memos and link them.
  
 ## Graph (Mind map)
 
