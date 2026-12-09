@@ -31,6 +31,7 @@ import sqlite3
 from PyQt6 import QtCore, QtWidgets
 
 from .helpers import Message
+from .memo import remap_segment_links
 
 logger = logging.getLogger(__name__)
 
@@ -211,6 +212,8 @@ class MergeProjects:
         self.categories_s = []  # code cats from Source project
         self.attribute_types_s = []  # For new attributes that are not existing in the destination database
         self.attributes_s = []  # values for Case and File attributes
+        self.memo_links_s = []  # links between memos, from database version v20
+        self.merged_memo_rows = []  # (table, column, rowid) of inserted memos with coded segment links
         self.cases_s = []
         self.case_text_s = []  # case text and links to non-text files
         self.preview_sections = []  # Read only summary of what would be added
@@ -267,6 +270,8 @@ class MergeProjects:
             self.insert_cases()
             self.insert_new_attribute_types()
             self.insert_attributes()
+            self.update_segment_links_in_merged_memos()
+            self.insert_memo_links()
             self.conn_d.commit()  # One transaction for the whole merge
         except MergeCancelled:
             self.conn_d.rollback()
@@ -296,7 +301,7 @@ class MergeProjects:
         # One event for the whole merge, not one per inserted row
         self._emit_project_table_changes(
             ['source', 'code_name', 'code_cat', 'code_text', 'code_image', 'code_av',
-             'cases', 'case_text', 'attribute', 'attribute_type', 'journal', 'annotation'])
+             'cases', 'case_text', 'attribute', 'attribute_type', 'journal', 'annotation', 'memo_links'])
         self.projects_merged = True
         self.app.delete_backup = False
         if save_journal:
@@ -533,6 +538,8 @@ class MergeProjects:
                                 if (a['attr_type'] == "file" and a['id'] in source_file_names)
                                 or (a['attr_type'] == "case" and a['id'] in new_case_ids)])
         add(_("Attribute values"), str(attribute_values))
+        if self.memo_links_s:
+            add(_("Links between memos"), str(len(self.memo_links_s)))
         return sections
 
     def report_text(self, merged):
@@ -593,6 +600,7 @@ class MergeProjects:
                 self.summary_msg += _("Adding top level category: ") + c['name'] + "\n"
                 cur_d.execute("insert into code_cat (name,memo,owner,date,supercatid) values(?,?,?,?,?)",
                               (c['name'], c['memo'], c['owner'], c['date'], c['supercatid']))
+                self._remember_memo_row("code_cat", c['memo'], cur_d.lastrowid)
                 remove_list.append(c)
         for item in remove_list:
             self.categories_s.remove(item)
@@ -610,6 +618,7 @@ class MergeProjects:
                     remove_list.append(c)
                     sql = "insert into code_cat (name, memo, owner, date, supercatid) values (?,?,?,?,?)"
                     cur_d.execute(sql, [c['name'], c['memo'], c['owner'], c['date'], res_category[0]])
+                    self._remember_memo_row("code_cat", c['memo'], cur_d.lastrowid)
                     self.summary_msg += _("Adding sub-category: ") + f"{c['name']} --> {c['supercatname']}\n"
             for item in remove_list:
                 self.categories_s.remove(item)
@@ -648,6 +657,7 @@ class MergeProjects:
                                code_s['color']))
                 cur_d.execute("select last_insert_rowid()")
                 cid = cur_d.fetchone()[0]
+                self._remember_memo_row("code_name", code_s['memo'], cid)
                 code_s['newcid'] = cid
                 code_s['inserted'] = True
                 self.summary_msg += _("Adding code name: ") + code_s['name'] + "\n"
@@ -691,6 +701,7 @@ class MergeProjects:
             if j['name'] not in j_names:
                 cur_d.execute("insert into journal (name, jentry, date, owner) values(?,?,?,?)",
                               (j['name'], j['jentry'], j['date'], j['owner']))
+                self._remember_memo_row("journal", j['jentry'], cur_d.lastrowid, "jentry")
                 self.summary_msg += _("Adding journal: ") + j['name'] + "\n"
         for s in self.stored_sql_s:
             # Cannot have two identical stored_sql titles, using 'or ignore'
@@ -720,6 +731,7 @@ class MergeProjects:
                      c["important"]])
                 c['newavid'] = cur_d.lastrowid
                 existing_av[key] = c['newavid']
+                self._remember_memo_row("code_av", c['memo'], c['newavid'])
             if c['avid'] is not None:
                 avid_map[c['avid']] = c['newavid']
         if len(self.code_av_s) > 0:
@@ -735,6 +747,14 @@ class MergeProjects:
                                                                            c['seltext'], c['pos0'], c['pos1'],
                                                                            c['owner'], c['memo'], c['date'],
                                                                            c['important'], c['newavid']))
+            if cur_d.rowcount > 0:
+                c['newctid'] = cur_d.lastrowid
+                self._remember_memo_row("code_text", c['memo'], c['newctid'])
+            else:  # Already in this project
+                cur_d.execute("select ctid from code_text where cid=? and fid=? and pos0=? and pos1=? and owner is ?",
+                              [c['newcid'], c['newfid'], c['pos0'], c['pos1'], c['owner']])
+                res = cur_d.fetchone()
+                c['newctid'] = res[0] if res is not None else None
         if len(self.code_text_s) > 0:
             self.summary_msg += _("Merging coded text") + "\n"
         for a in self.annotations_s:
@@ -743,10 +763,20 @@ class MergeProjects:
                 continue
             cur_d.execute("insert or ignore into annotation (fid,pos0,pos1,memo,owner,date) values(?,?,?,?,?,?)",
                           [a["newfid"], a["pos0"], a["pos1"], a["memo"], a["owner"], a["date"]])
+            if cur_d.rowcount > 0:
+                a['newanid'] = cur_d.lastrowid
+                self._remember_memo_row("annotation", a['memo'], a['newanid'])
+            else:  # Already in this project
+                cur_d.execute("select anid from annotation where fid=? and pos0=? and pos1=? and owner is ?",
+                              [a["newfid"], a["pos0"], a["pos1"], a["owner"]])
+                res = cur_d.fetchone()
+                a['newanid'] = res[0] if res is not None else None
         if len(self.annotations_s) > 0:
             self.summary_msg += _("Merging annotations") + "\n"
-        cur_d.execute("select cid, id, x1, y1, width, height, owner, pdf_page from code_image")
-        existing_images = set(cur_d.fetchall())
+        cur_d.execute("select imid, cid, id, x1, y1, width, height, owner, pdf_page from code_image")
+        existing_images = {}
+        for row in cur_d.fetchall():
+            existing_images.setdefault(tuple(row[1:]), row[0])
         self.progress.phase(_("Merging coded image and PDF areas"), 75, repaint=False)
         for c in self.code_image_s:
             if c['newcid'] == -1 or c['newfid'] == -1:
@@ -754,13 +784,16 @@ class MergeProjects:
                 continue
             key = (c['newcid'], c['newfid'], c['x1'], c['y1'], c['width'], c['height'], c['owner'], c['pdf_page'])
             if key in existing_images:
+                c['newimid'] = existing_images[key]
                 continue
             cur_d.execute(
                 "insert into code_image (cid, id,x1,y1,width,height,memo,owner,date,important,pdf_page) "
                 "values(?,?,?,?,?,?,?,?,?,?,?)",
                 [c["newcid"], c["newfid"], c["x1"], c["y1"], c["width"], c["height"], c["memo"], c["owner"], c["date"],
                  c["important"], c["pdf_page"]])
-            existing_images.add(key)
+            c['newimid'] = cur_d.lastrowid
+            existing_images[key] = c['newimid']
+            self._remember_memo_row("code_image", c['memo'], c['newimid'])
         if len(self.code_image_s) > 0:
             self.summary_msg += _("Merging coded image areas") + "\n"
         if skipped_orphans > 0:
@@ -799,6 +832,7 @@ class MergeProjects:
                           [case_s['name'], case_s['memo'], case_s['owner'], case_s['date']])
             cur_d.execute("select last_insert_rowid()")
             case_id = cur_d.fetchone()[0]
+            self._remember_memo_row("cases", case_s['memo'], case_id)
             case_s['newcaseid'] = case_id
             new_case_ids.append(case_id)
             self.summary_msg += _("Adding case: ") + case_s['name'] + "\n"
@@ -861,6 +895,7 @@ class MergeProjects:
                     (src['name'], fulltext, src['mediapath'], src['memo'], src['owner'], src['date'], None))
                 cur_d.execute("select last_insert_rowid()")
                 id_ = cur_d.fetchone()[0]
+                self._remember_memo_row("source", src['memo'], id_)
                 src['newid'] = id_
                 new_source_file_ids.append(id_)
 
@@ -952,6 +987,7 @@ class MergeProjects:
         for a in self.attribute_types_s:
             cur_d.execute("insert into attribute_type (name,date,owner,memo,caseOrFile, valuetype) values(?,?,?,?,?,?)",
                           (a['name'], a['date'], a['owner'], a['memo'], a['caseOrFile'], a['valuetype']))
+            self._remember_memo_row("attribute_type", a['memo'], cur_d.lastrowid)
             self.summary_msg += _("Adding attribute (") + a['caseOrFile'] + "): " + a['name'] + "\n"
             # Create attribute placeholders for new attributes, does NOT create for existing destination attributes
             if a['caseOrFile'] == "file":
@@ -999,6 +1035,82 @@ class MergeProjects:
         if attribute_count > 0:
             self.summary_msg += _("Added attribute values for cases and files: n=") + str(attribute_count) + "\n"
 
+    def _remember_memo_row(self, table, text_, rowid, column="memo"):
+        """ An inserted memo with coded segment links, to point them to the ids of this project. """
+
+        if text_ and "quote:" in text_:
+            self.merged_memo_rows.append((table, column, rowid))
+
+    def update_segment_links_in_merged_memos(self):
+        """ Coded segment links in the inserted memos and journals point to the source project ids:
+        point them to the files and codings of this project. """
+
+        new_ids = {
+            'quote': {src['id']: src['newid'] for src in self.source_s if src['newid'] != -1},
+            'imquote': {c['imid']: c['newimid'] for c in self.code_image_s if c.get('newimid') is not None},
+            'avquote': {c['avid']: c['newavid'] for c in self.code_av_s if c.get('newavid') is not None}}
+        cur_d = self.conn_d.cursor()
+        for table, column, rowid in self.merged_memo_rows:
+            cur_d.execute(f"select {column} from {table} where rowid=?", [rowid])
+            res = cur_d.fetchone()
+            if res is None or res[0] is None:
+                continue
+            text_ = remap_segment_links(res[0], new_ids)
+            if text_ != res[0]:
+                cur_d.execute(f"update {table} set {column}=? where rowid=?", [text_, rowid])
+
+    def insert_memo_links(self):
+        """ Links between memos, with the ids of this project. Links to the project memo, which is not merged,
+        and to links between coded segments, which are not merged, are left out. """
+
+        if not self.memo_links_s:
+            return
+        cur_s = self.conn_s.cursor()
+        cur_d = self.conn_d.cursor()
+        cur_s.execute("select caseid, name from cases")
+        source_case_names = dict(cur_s.fetchall())
+        cur_d.execute("select name, caseid from cases")
+        case_ids = dict(cur_d.fetchall())
+        cur_s.execute("select catid, name from code_cat")
+        source_category_names = dict(cur_s.fetchall())
+        cur_d.execute("select name, catid from code_cat")
+        category_ids = dict(cur_d.fetchall())
+        cur_d.execute("select name from attribute_type")
+        attribute_names = {row[0] for row in cur_d.fetchall()}
+        new_ids = {
+            'file': {src['id']: src['newid'] for src in self.source_s if src['newid'] != -1},
+            'case': {caseid: case_ids.get(name) for caseid, name in source_case_names.items()},
+            'code': {c['cid']: c['newcid'] for c in self.codes_s if c['newcid'] != -1},
+            'category': {catid: category_ids.get(name) for catid, name in source_category_names.items()},
+            'coded_text': {c['ctid']: c.get('newctid') for c in self.code_text_s},
+            'coded_image': {c['imid']: c.get('newimid') for c in self.code_image_s},
+            'coded_av': {c['avid']: c.get('newavid') for c in self.code_av_s},
+            'annotation': {a['anid']: a.get('newanid') for a in self.annotations_s}}
+
+        def new_id(memo_type, old_id):
+            if memo_type == 'attribute':
+                return old_id if old_id in attribute_names else None
+            try:
+                return new_ids.get(memo_type, {}).get(int(old_id))
+            except (TypeError, ValueError):
+                return None
+
+        added = 0
+        for fromtype, fromid, totype, toid, date, owner in self.memo_links_s:
+            ends = (fromtype, new_id(fromtype, fromid), totype, new_id(totype, toid))
+            if ends[1] is None or ends[3] is None or (ends[0], ends[1]) == (ends[2], ends[3]):
+                continue
+            ends = [ends[0], str(ends[1]), ends[2], str(ends[3])]
+            cur_d.execute("select 1 from memo_links where (fromtype=? and fromid=? and totype=? and toid=?) "
+                          "or (totype=? and toid=? and fromtype=? and fromid=?)", ends + ends)
+            if cur_d.fetchone() is not None:
+                continue
+            cur_d.execute("insert into memo_links (fromtype, fromid, totype, toid, date, owner) values (?,?,?,?,?,?)",
+                          ends + [date, owner])
+            added += 1
+        if added:
+            self.summary_msg += _("Adding links between memos: ") + f"{added}\n"
+
     def get_source_data(self) -> bool:
         """ Load the database data into Lists of Dictionaries.
         Return:
@@ -1018,6 +1130,7 @@ class MergeProjects:
         self.source_s = []
         self.attribute_types_s = []
         self.attributes_s = []
+        self.memo_links_s = []
         cur_s = self.conn_s.cursor()
         # Database version must be v5 or higher
         try:
@@ -1116,19 +1229,21 @@ class MergeProjects:
                 if res is not None:
                     code_s['supercodename'] = res[0]
         # Code text data. avid links a transcript coding to its A/V segment, remapped on insert
-        sql_codetext = "select cid, fid, seltext, pos0, pos1, owner, date, memo, important, avid from code_text"
+        sql_codetext = "select cid, fid, seltext, pos0, pos1, owner, date, memo, important, avid, ctid from code_text"
         cur_s.execute(sql_codetext)
         res_codetext = cur_s.fetchall()
         for i in res_codetext:
             ct = {"cid": i[0], "newcid": -1, "fid": i[1], "newfid": -1, "seltext": i[2], "pos0": i[3], "pos1": i[4],
-                  "owner": i[5], "date": i[6], "memo": i[7], "important": i[8], "avid": i[9], "newavid": None}
+                  "owner": i[5], "date": i[6], "memo": i[7], "important": i[8], "avid": i[9], "newavid": None,
+                  "ctid": i[10]}
             self.code_text_s.append(ct)
         # Text annotations data
-        sql_annotations = "select fid, pos0, pos1, memo, owner, date from annotation"
+        sql_annotations = "select fid, pos0, pos1, memo, owner, date, anid from annotation"
         cur_s.execute(sql_annotations)
         res_annot = cur_s.fetchall()
         for i in res_annot:
-            an = {"fid": i[0], "newfid": -1, "pos0": i[1], "pos1": i[2], "memo": i[3], "owner": i[4], "date": i[5]}
+            an = {"fid": i[0], "newfid": -1, "pos0": i[1], "pos1": i[2], "memo": i[3], "owner": i[4], "date": i[5],
+                  "anid": i[6]}
             self.annotations_s.append(an)
         # Code image data. pdf_page is the page of an area coded on a PDF.
         # Databases older than v10 lack the column, so select a null placeholder
@@ -1136,13 +1251,13 @@ class MergeProjects:
         code_image_columns = [r[1] for r in cur_s.fetchall()]
         pdf_page_column = "pdf_page" if "pdf_page" in code_image_columns else "null"
         sql_code_img = "select cid, id, x1, y1, width, height, memo, date, owner, important, " \
-                       f"{pdf_page_column} from code_image"
+                       f"{pdf_page_column}, imid from code_image"
         cur_s.execute(sql_code_img)
         res_code_img = cur_s.fetchall()
         for i in res_code_img:
             cimg = {"cid": i[0], "newcid": -1, "fid": i[1], "newfid": -1, "x1": i[2], "y1": i[3],
                     "width": i[4], "height": i[5], "memo": i[6], "date": i[7], "owner": i[8], "important": i[9],
-                    "pdf_page": i[10]}
+                    "pdf_page": i[10], "imid": i[11]}
             self.code_image_s.append(cimg)
         # Code AV data. avid is kept to remap code_text.avid
         sql_code_av = "select cid, id, pos0, pos1, owner, date, memo, important, avid from code_av"
@@ -1193,4 +1308,9 @@ class MergeProjects:
             attribute = {"name": i[0], "attr_type": i[1], "value": i[2], "id": i[3], "newid": -1, "date": i[4],
                          "owner": i[5]}
             self.attributes_s.append(attribute)
+        # Links between memos, from database version v20
+        cur_s.execute("select 1 from sqlite_master where type='table' and name='memo_links'")
+        if cur_s.fetchone() is not None:
+            cur_s.execute("select fromtype, fromid, totype, toid, date, owner from memo_links")
+            self.memo_links_s = cur_s.fetchall()
         return True
