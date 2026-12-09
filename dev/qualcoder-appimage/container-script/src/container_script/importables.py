@@ -127,6 +127,7 @@ def define_python_version()->str:
     else:
         return f"{sys.version_info.major}.{sys.version_info.minor}"
 
+# A quick way for testing this values and if the logic works
 if __name__ == "__main__":
     print("Importables Test")
     print("------------------")
