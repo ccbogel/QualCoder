@@ -3,8 +3,8 @@ dev/qualcoder-appimage/container-script/src/container-script/importables.py
 
 A series of importable values, or functions to be use across the container-script
 """
-
 import json
+import sys
 from datetime import datetime
 from operator import itemgetter
 from pathlib import Path
@@ -97,11 +97,42 @@ def define_ubuntu_version()-> str|None:
     else:
          _calculate_aprox_ubuntu_version()
 
+def define_python_version()->str:
+    """
+    Define the earliest maintained python version first by the API
+    (respecting the minimal 3.12), if it fails, deafault to users version
+    """
+    r=requests.get("https://endoflife.date/api/v1/products/python")
+    if r.ok:
+       release=json.loads(r.content)["result"]["releases"]
+       possible_versions: list[dict]=[]
+       for v in release:
+            # Skips less then 3.12 or not maintained and others
+            # tries to manage eventual filling error and/or eolDate
+            if int(v['name'].split(".")[1]) < 12 or \
+            datetime.strptime(v['eolFrom'],"%Y-%m-%d") <= TODAY or \
+            v['isMaintained'] is False or \
+            v['isEol'] is True:
+                continue
+            possible_versions.append(
+                {
+                'version_minor': v['name'].split(".")[1], # gets the year number
+                'version': v['name'],
+                'eolDate':v['eolFrom']
+                }
+            )
+       possible_versions= sorted(possible_versions,key=itemgetter("version_minor"))
+       returned:str=possible_versions[0]["version"] # Just so ruff don't complain about wrong type on the function
+       return returned
+    else:
+        return f"{sys.version_info.major}.{sys.version_info.minor}"
+
 if __name__ == "__main__":
     print("Importables Test")
     print("------------------")
     print(f"Today: {TODAY}")
     print(f"Project root: {ROOT}")
-    print(f"Calc Version (aprox.): {_calculate_aprox_ubuntu_version()}")
-    print(f"API Version: {define_ubuntu_version()}")
-    
+    print(f"Ubuntu (aprox.): {_calculate_aprox_ubuntu_version()}")
+    print(f"Ubuntu: {define_ubuntu_version()}")
+    print(f"Py: {define_python_version()}")
+    print(f"Py (sys.info): {sys.version_info.major}.{sys.version_info.minor}")
