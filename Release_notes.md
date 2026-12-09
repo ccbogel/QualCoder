@@ -179,6 +179,10 @@ Improve AI model access.
 Added option to select multiple coded text segments and resize them, providing they are all in the exact same positions. Marker options now are: underline, marker (a strong coloured highlight of the coded text), marker light (a light coloured highlight of the coded text).
 
 Added Code Branch Filter to reduce tree clutter by showing only the select branch.
+
+## Link coded segments of text or images
+
+These links allow for directionality, strength and additional memo notes. Links can be edited, deleted and reported.
  
 ## Graph (Mind map)
 
