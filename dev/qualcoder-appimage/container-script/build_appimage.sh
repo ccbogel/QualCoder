@@ -199,7 +199,7 @@ ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run \
     QualCoder-x86_64.AppDir \
     QualCoder-x86_64.AppImage
 
-if [ ! -f "QualCoder-x86_64.AppImage"]; then
+if [ ! -f "QualCoder-x86_64.AppImage" ]; then
     echo "-------------------------"
     echo "ERROR: AppImage was not produced" >&2
     echo "-------------------------"
