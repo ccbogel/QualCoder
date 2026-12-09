@@ -12,6 +12,7 @@ debian/qualcoder
 .pybuild/
 *.egg-info
 *.deb
+*.lock
 /uv.lock
 /dev/uv_req_sync/uv.lock
 */__pycache__
@@ -37,3 +38,5 @@ windows_run_from_conda_*.bat
 squashfs-root/
 *.log
 *.log*
+cache/
+cache/*

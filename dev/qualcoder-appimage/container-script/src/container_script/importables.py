@@ -34,7 +34,7 @@ def _calculate_aprox_ubuntu_version() -> str:
     2.  Every LTS has 5 years of maintenance
     3.  Every odd year in October the earliest (year-5) is retired
     """
-
+    print("API failed: fallback to math")
     now=TODAY.strftime("%d/%m/%y")
     parts = now.split("/")
        
@@ -62,7 +62,9 @@ def _calculate_aprox_ubuntu_version() -> str:
     # retired this October
     if year == lts_year + 5 and month >= 10:   
         lts_year += 2
-    return f"{lts_year}.04"
+    ver=f"{lts_year}.04"
+    print(f"Ubuntu Vesion: {ver}")
+    return ver
 
 def define_ubuntu_version()-> str|None:
     """
@@ -93,11 +95,12 @@ def define_ubuntu_version()-> str|None:
             )
        possible_versions= sorted(possible_versions,key=itemgetter("version_year"))
        returned:str=possible_versions[0]["version"] # Just so ruff don't complain about wrong type on the function
+       print(f"Ubuntu Vesion: {returned}")
        return returned
     else:
          _calculate_aprox_ubuntu_version()
 
-def define_python_version()->str:
+def _define_python_version()->str:
     """
     Define the earliest maintained python version first by the API
     (respecting the minimal 3.12), if it fails, deafault to users version
@@ -127,6 +130,32 @@ def define_python_version()->str:
     else:
         return f"{sys.version_info.major}.{sys.version_info.minor}"
 
+def check_python_version()->str:
+    """
+    Check the "defined" version against the version in ROOT/.python-version.
+    """
+    assumed_pyver=_define_python_version()
+    if (ROOT/".python-version").exists():
+
+        with open(ROOT/".python-version", "r") as f:
+            dot_python_version=f.read()
+        
+        if int(assumed_pyver.split(".")[1]) > int(dot_python_version.strip().split(".")[1]) or \
+        int(assumed_pyver.split(".")[0]) > int(dot_python_version.strip().split(".")[0]):
+            print(".python-version is unmaintained, fixing")
+            (ROOT/".python-version").unlink()
+            with open(ROOT/".python-version","x") as x:
+                x.write(assumed_pyver)
+        
+        with open(ROOT/".python-version", "r") as f:
+            checked_py_version=f.read()
+        return checked_py_version
+    else:
+        print("No .python-version on ROOT, creating one")
+        with open(ROOT/".python-version","x") as x:
+            x.write(assumed_pyver.strip())
+        return assumed_pyver.strip()
+
 # A quick way for testing this values and if the logic works
 if __name__ == "__main__":
     print("Importables Test")
@@ -135,5 +164,6 @@ if __name__ == "__main__":
     print(f"Project root: {ROOT}")
     print(f"Ubuntu (aprox.): {_calculate_aprox_ubuntu_version()}")
     print(f"Ubuntu: {define_ubuntu_version()}")
-    print(f"Py: {define_python_version()}")
+    print(f"Py (API): {_define_python_version()}")
     print(f"Py (sys.info): {sys.version_info.major}.{sys.version_info.minor}")
+    check_python_version()
