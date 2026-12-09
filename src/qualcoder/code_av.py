@@ -1949,7 +1949,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         Message(self.app, _("Sync coding") + " " * 20,
                 _("Sync coding is enabled, but the transcript has no timestamps.\n"
                   "Without timestamps the coding cannot be mirrored between the text and "
-                  "the wave (there is no way to map text positions to media time).\n"
+                  "the waveform (there is no way to map text positions to media time).\n"
                   "The coding was saved normally, without its mirror.\n"
                   "Add timestamps to the transcript, or untick Sync coding.")).exec()
 
