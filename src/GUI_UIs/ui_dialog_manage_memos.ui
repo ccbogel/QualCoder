@@ -172,20 +172,49 @@
         </widget>
        </item>
        <item row="1" column="0" colspan="2">
-        <widget class="QLineEdit" name="lineEdit_search">
-         <property name="minimumSize">
-          <size>
-           <width>0</width>
-           <height>28</height>
-          </size>
-         </property>
-         <property name="toolTip">
-          <string>Filter memos by name or memo text</string>
-         </property>
-         <property name="accessibleName">
-          <string>Search memos</string>
-         </property>
-        </widget>
+        <layout class="QHBoxLayout" name="horizontalLayout_search">
+         <item>
+          <widget class="QLineEdit" name="lineEdit_search">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>28</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Filter memos by name or memo text</string>
+           </property>
+           <property name="accessibleName">
+            <string>Search memos</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushButton_clear_filter">
+           <property name="minimumSize">
+            <size>
+             <width>28</width>
+             <height>28</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>28</width>
+             <height>28</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Clear filter</string>
+           </property>
+           <property name="accessibleName">
+            <string>Clear filter</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+        </layout>
        </item>
        <item row="2" column="0" colspan="2">
         <widget class="QTableWidget" name="tableWidget_memos">
@@ -725,6 +754,7 @@ QTextEdit {border: none; background-color: transparent;}</string>
   <tabstop>comboBox_type</tabstop>
   <tabstop>checkBox_show_empty</tabstop>
   <tabstop>lineEdit_search</tabstop>
+  <tabstop>pushButton_clear_filter</tabstop>
   <tabstop>tableWidget_memos</tabstop>
   <tabstop>pushButton_heading1</tabstop>
   <tabstop>pushButton_heading2</tabstop>

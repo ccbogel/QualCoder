@@ -38,7 +38,7 @@ from .GUI.ui_dialog_journals import Ui_Dialog_journals
 from .context_help import open_module_help
 from .helpers import Message, ExportDirectoryPathDialog, MarkdownHighlighter
 from .memo import DialogMemo, DialogSelectQuote, DialogSelectReference, SegmentLinksInEditor, go_to_segment_link, \
-    setup_markdown_format_buttons
+    setup_markdown_format_buttons, text_without_broken_characters
 
 logger = logging.getLogger(__name__)
 
@@ -699,7 +699,8 @@ class DialogJournals(QtWidgets.QDialog):
         if not self.text_changed_flag:
             return
         self.text_changed_flag = False
-        self.journals[self.ui.tableWidget.currentRow()]['jentry'] = self.ui.textEdit.toPlainText()
+        self.journals[self.ui.tableWidget.currentRow()]['jentry'] = text_without_broken_characters(
+            self.ui.textEdit.toPlainText())
         # Update database as text is edited
         now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
         cur = self.app.conn.cursor()

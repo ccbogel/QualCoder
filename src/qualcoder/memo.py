@@ -29,6 +29,7 @@ import os
 import re
 import sqlite3
 import tempfile
+import unicodedata
 
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 from PyQt6 import QtWidgets, QtCore, QtGui
@@ -46,15 +47,17 @@ from .select_linked_coded import load_coded_segments
 logger = logging.getLogger(__name__)
 
 # Links to coded segments in memo and journal text: {quote:fid_start_length}, {imquote:imid}, {avquote:avid}
-SEGMENT_LINK_RE = re.compile(r'\{(quote):(\d+)_(\d+)_(\d+)\}|\{(imquote|avquote):(\d+)\}')
-SEGMENT_LINK_URL_RE = re.compile(r'^qualcoder://segment/(quote|imquote|avquote)/(\d+(?:_\d+_\d+)?)$')
+# ASCII digits only, and ids short enough for a database integer
+SEGMENT_LINK_RE = re.compile(r'\{(quote):(\d{1,18})_(\d{1,18})_(\d{1,18})\}|\{(imquote|avquote):(\d{1,18})\}', re.ASCII)
+SEGMENT_LINK_URL_RE = re.compile(r'^qualcoder://segment/(quote|imquote|avquote)/(\d{1,18}(?:_\d{1,18}_\d{1,18})?)$',
+                                 re.ASCII)
 SEGMENT_LINK_TYPES = {'imquote': 'imid', 'avquote': 'avid'}
 # A link to a deleted segment or file is kept visible but no longer works: {imquote:12 deleted}.
 # Undoing the deletion makes it a link again. Once another segment gets the id, the id is dropped,
 # {imquote deleted}, so that undoing a later deletion cannot revive it
 DELETED_LINK_SUFFIX = " deleted"
-DELETED_SEGMENT_LINK_RE = re.compile(r'\{(imquote|avquote):(\d+) deleted\}')
-NUMBERED_DELETED_LINK_RE = re.compile(r'\{(quote|imquote|avquote):[\d_]+ deleted\}')
+DELETED_SEGMENT_LINK_RE = re.compile(r'\{(imquote|avquote):(\d{1,18}) deleted\}', re.ASCII)
+NUMBERED_DELETED_LINK_RE = re.compile(r'\{(quote|imquote|avquote):[\d_]+ deleted\}', re.ASCII)
 SEGMENT_TABLES = {"source", "code_image", "code_av"}  # Tables holding what coded segment links point to
 MEMO_TEXT_COLUMNS = (("project", "memo"), ("source", "memo"), ("cases", "memo"), ("code_name", "memo"),
                      ("code_cat", "memo"), ("attribute_type", "memo"), ("code_text", "memo"), ("code_image", "memo"),
@@ -306,8 +309,11 @@ def toggle_markdown_emphasis(text_edit, style):
     caret = None
     if not cursor.hasSelection():
         caret = cursor.position()
-        cursor.select(QtGui.QTextCursor.SelectionType.WordUnderCursor)
-        if cursor.selectedText().strip() == "":  # No word: leave the cursor between empty markers
+        word = _word_or_link_at(document, caret)
+        if word is not None:
+            cursor.setPosition(word[0])
+            cursor.setPosition(word[1], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        else:  # No word: leave the cursor between empty markers
             markers = {"bold": "**", "italic": "*", "underline": "_"}[style]
             cursor = text_edit.textCursor()
             cursor.insertText(markers + markers)
@@ -343,6 +349,38 @@ def toggle_markdown_emphasis(text_edit, style):
     cursor.setPosition(results[0][0])
     cursor.setPosition(results[-1][1] + shift, QtGui.QTextCursor.MoveMode.KeepAnchor)
     text_edit.setTextCursor(cursor)
+
+
+def _is_word_character(text_, index):
+    """ Letters, digits, underscores, combining marks, and an apostrophe between letters, as in "don't". """
+
+    character = text_[index]
+    if character.isalnum() or character == "_" or unicodedata.category(character).startswith("M"):
+        return True
+    return character in "'\u2019" and 0 < index < len(text_) - 1 and text_[index - 1].isalnum() \
+        and text_[index + 1].isalnum()
+
+
+def _word_or_link_at(document, position):
+    """ (start, end) of the word at the cursor or ending at it, or of a coded segment link the cursor touches.
+    None when there is neither. Unlike Qt's word under the cursor, a word followed by punctuation is found
+    from its end, so "word." gives "word" and not the full stop. """
+
+    block = document.findBlock(position)
+    text_ = block.text()
+    index = len(text_.encode('utf-16-le', 'surrogatepass')[:2 * (position - block.position())]
+                .decode('utf-16-le', 'surrogatepass'))
+    start = end = index
+    while start > 0 and _is_word_character(text_, start - 1):
+        start -= 1
+    while end < len(text_) and _is_word_character(text_, end):
+        end += 1
+    if start < end:
+        return block.position() + _utf16_length(text_[:start]), block.position() + _utf16_length(text_[:end])
+    for link_start, link_end, _kind, _values in _links_with_positions(block):
+        if position in (link_start, link_end):
+            return link_start, link_end
+    return None
 
 
 def _replace_line_prefix(block, old_prefix, new_prefix):
@@ -435,15 +473,28 @@ def setup_markdown_format_buttons(text_edit, ui):
 
 # --- links to coded segments ---
 
+def _links_with_positions(block):
+    """ (start, end, kind, values) of the coded segment links in a line, as document positions. """
+
+    text_ = block.text()
+    found = []
+    position = block.position()
+    last = 0
+    for start, end, kind, values in segment_link_matches(text_):  # Positions counted once, also in very long lines
+        position += _utf16_length(text_[last:start])
+        link_start = position
+        position += _utf16_length(text_[start:end])
+        found.append((link_start, position, kind, values))
+        last = end
+    return found
+
+
 def _widen_to_whole_links(document, start, end):
     """ Widen a range of document positions so it does not cut a coded segment link in two. """
 
     block = document.findBlock(start)
     while block.isValid() and block.position() <= end:
-        text_ = block.text()
-        for link_start, link_end, _kind, _values in segment_link_matches(text_):
-            link_start = block.position() + _utf16_length(text_[:link_start])
-            link_end = block.position() + _utf16_length(text_[:link_end])
+        for link_start, link_end, _kind, _values in _links_with_positions(block):
             if link_start < end and link_end > start:
                 start, end = min(start, link_start), max(end, link_end)
         block = block.next()
@@ -595,17 +646,22 @@ def mark_links_to_deleted_segments(app, tables=None):
     if tables is not None and SEGMENT_TABLES.isdisjoint(tables):
         return set()
     try:
-        existing = _existing_segment_ids(app)
+        existing = {}
+
+        def existing_ids(kind):
+            if not existing:  # Read once, and only when some memo has links
+                existing.update(_existing_segment_ids(app))
+            return existing[kind]
 
         def mark(match):
             kind = match.group(1) or match.group(5)
             item_id = int(match.group(2) if match.group(1) else match.group(6))
-            if item_id in existing[kind]:
+            if item_id in existing_ids(kind):
                 return match.group(0)
             return match.group(0)[:-1] + DELETED_LINK_SUFFIX + "}"
 
         def drop_reused_id(match):
-            return _deleted_link_without_id(match.group(1)) if int(match.group(2)) in existing[match.group(1)] \
+            return _deleted_link_without_id(match.group(1)) if int(match.group(2)) in existing_ids(match.group(1)) \
                 else match.group(0)
 
         changed = _rewrite_texts_with_segment_links(
@@ -698,10 +754,17 @@ def segment_link_tooltip(app, kind, values):
     return f"<b>{title}</b><br>{times}{memo}<br>{hint}"
 
 
-def _utf16_length(text_):
-    """ Length in Qt text positions: characters outside the basic plane, as emoji, count twice. """
+def text_without_broken_characters(text_):
+    """ Text that can be stored: a lone half of an emoji, as in some pasted text, becomes the replacement mark. """
 
-    return len(text_.encode('utf-16-le')) // 2
+    return text_.encode('utf-16-le', 'surrogatepass').decode('utf-16-le', 'replace')
+
+
+def _utf16_length(text_):
+    """ Length in Qt text positions: characters outside the basic plane, as emoji, count twice.
+    A lone half of such a character, as in some pasted text, counts once. """
+
+    return len(text_.encode('utf-16-le', 'surrogatepass')) // 2
 
 
 class SegmentLinksInEditor(QtCore.QObject):
@@ -727,7 +790,8 @@ class SegmentLinksInEditor(QtCore.QObject):
         to a new segment lose the id, as in the database, so saving the editor does not undo it. """
 
         try:
-            if not isinstance(tables, list) or SEGMENT_TABLES.isdisjoint(tables) or self.text_edit.isReadOnly():
+            if not isinstance(tables, list) or SEGMENT_TABLES.isdisjoint(tables) or self.text_edit.isReadOnly() \
+                    or self.text_edit.document().find("quote:").isNull():
                 return
             existing = _existing_segment_ids(self.app)
             edits = []  # (start, end, new text) in document positions
@@ -757,12 +821,11 @@ class SegmentLinksInEditor(QtCore.QObject):
         except (sqlite3.Error, AttributeError) as err:
             logger.debug(f"Mark links to deleted segments in editor: {err}")
 
-    def _links_in_block(self, block):
+    @staticmethod
+    def _links_in_block(block):
         """ (start, end, kind, values) of the links in a line, as document positions. """
 
-        text_ = block.text()
-        return [(block.position() + _utf16_length(text_[:start]), block.position() + _utf16_length(text_[:end]),
-                 kind, values) for start, end, kind, values in segment_link_matches(text_)]
+        return _links_with_positions(block)
 
     def _link_around(self, position):
         """ (start, end) of the link with this position strictly inside it, or None. """
@@ -1033,7 +1096,7 @@ class DialogMemo(QtWidgets.QDialog):
         #, ##, ### headings; **bold**; *italic*. """
 
         title = self.windowTitle() if self.windowTitle() != "" else _("Memo")
-        filename = re.sub(r'[^\w \-]', '', title).strip().replace(' ', '_') or "Memo"
+        filename = re.sub(r'[^\w \-]', '', title).strip().replace(' ', '_')[:100] or "Memo"
         export_dlg = ExportDirectoryPathDialog(self.app, filename + ".odt")
         filepath = export_dlg.filepath
         if filepath is None:
@@ -1084,7 +1147,7 @@ class DialogMemo(QtWidgets.QDialog):
     def accept(self):
         """ Accepted button overridden method. """
 
-        self.memo = self.ui.textEdit.toPlainText()
+        self.memo = text_without_broken_characters(self.ui.textEdit.toPlainText())
         super(DialogMemo, self).accept()
 
 

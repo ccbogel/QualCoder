@@ -21,6 +21,7 @@ https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
+import collections
 import datetime
 import logging
 import re
@@ -34,7 +35,7 @@ from .GUI.ui_dialog_manage_memos import Ui_Dialog_manage_memos
 from .helpers import ExportDirectoryPathDialog, MarkdownHighlighter, Message, msecs_to_hours_mins_secs
 from .memo import DialogSelectQuote, DialogSelectReference, MARKDOWN_FORMAT_BUTTONS, SegmentLinksInEditor, \
     add_memo_text_to_odt, go_to_segment_link, new_memo_odt, parse_segment_link_url, save_memo_odt, \
-    segment_links_as_markdown, setup_markdown_format_buttons
+    segment_links_as_markdown, setup_markdown_format_buttons, text_without_broken_characters
 from .segment_navigation import go_to_coded_segment
 from .select_items import DialogSelectItems
 from .select_linked_coded import link_direction_symbol, load_coded_segments
@@ -107,6 +108,8 @@ def memo_key(memo_type, memo_id):
     if memo_type == 'project':
         return 'project', 0
     if memo_type == 'attribute':
+        if memo_id is None or str(memo_id) == "":
+            raise ValueError("Empty attribute name")
         return memo_type, str(memo_id)
     if memo_type == 'segment_link':
         match = SEGMENT_LINK_ID_RE.match(str(memo_id))
@@ -134,6 +137,27 @@ def get_linked_memo_keys(app, key):
         if other_key != key and other_key not in keys:
             keys.append(other_key)
     return keys
+
+
+def memo_link_graph(app):
+    """ Every memo with the memos linked to it, in either direction: {key: [linked keys]}. One query, for exports
+    that follow the links of many memos. """
+
+    graph = {}
+    cur = app.conn.cursor()
+    cur.execute("select fromtype, fromid, totype, toid from memo_links")
+    for fromtype, fromid, totype, toid in cur.fetchall():
+        try:
+            ends = memo_key(fromtype, fromid), memo_key(totype, toid)
+        except (TypeError, ValueError):
+            continue
+        if ends[0] == ends[1]:
+            continue
+        for own, other in (ends, ends[::-1]):
+            linked = graph.setdefault(own, [])
+            if other not in linked:
+                linked.append(other)
+    return graph
 
 
 def add_memo_links(app, key, other_keys):
@@ -204,14 +228,25 @@ def delete_orphan_memo_links(app, tables=None):
         if cur.fetchone() is None:
             return 0
         deleted = 0
+        if tables is None:  # Links of a memo to itself, and of unknown memo types
+            known = ",".join("?" * len(MEMO_TABLES))
+            cur.execute(f"delete from memo_links where (fromtype=totype and fromid=toid) or fromtype not in ({known}) "
+                        f"or totype not in ({known})", list(MEMO_TABLES) * 2)
+            deleted += cur.rowcount
         for memo_type, (table, _id_column) in MEMO_TABLES.items():
             if memo_type == 'project' or (tables is not None and table not in tables):
                 continue
             for side in ("from", "to"):
-                link_id = f"memo_links.{side}id" if memo_type in ('attribute', 'segment_link') else \
-                    f"cast(memo_links.{side}id as integer)"
-                cur.execute(f"delete from memo_links where {side}type=? and not exists "
-                            f"(select 1 from {table} where {_memo_id_sql(memo_type)}={link_id})", [memo_type])
+                if memo_type == 'segment_link':  # No index on the link id: compare with the set of ids at once
+                    existing_ids = f"select {SEGMENT_LINK_ID_SQL} from coded_links " \
+                                   f"where {SEGMENT_LINK_ID_SQL} is not null"
+                    cur.execute(f"delete from memo_links where {side}type=? and ({side}id is null or {side}id not in "
+                                f"({existing_ids}))", [memo_type])
+                else:
+                    link_id = f"memo_links.{side}id" if memo_type == 'attribute' else \
+                        f"cast(memo_links.{side}id as integer)"
+                    cur.execute(f"delete from memo_links where {side}type=? and not exists "
+                                f"(select 1 from {table} where {_memo_id_sql(memo_type)}={link_id})", [memo_type])
                 deleted += cur.rowcount
         app.conn.commit()
         return deleted
@@ -267,7 +302,7 @@ def memo_rows(app, memo_type, ids=None, with_memo_only=False):
         'annotation': "select annotation.anid, ifnull(source.name,''), ifnull(annotation.memo,''), "
                       "ifnull(annotation.owner,''), ifnull(annotation.date,''), annotation.fid, "
                       "ifnull(annotation.pos0,0), ifnull(annotation.pos1,0), ifnull(source.mediapath,'') "
-                      "from annotation left join source on source.id=annotation.fid",
+                      "from annotation join source on source.id=annotation.fid",
         'segment_link': f"select {SEGMENT_LINK_ID_SQL}, ifnull(reltype,''), ifnull(memo,''), ifnull(owner,''), "
                         "ifnull(date,''), fromtype, fromid, totype, toid, direction from coded_links",
     }[memo_type]
@@ -480,6 +515,14 @@ class DialogManageMemos(QtWidgets.QDialog):
         self.ui.checkBox_show_empty.stateChanged.connect(self.reload_memos)
         self.ui.lineEdit_search.setPlaceholderText(_("Search memos"))
         self.ui.lineEdit_search.textChanged.connect(self.search_text_changed)
+        clear_filter = self.ui.pushButton_clear_filter
+        clear_filter.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
+        clear_filter.setAutoDefault(False)
+        clear_filter.clicked.connect(self.clear_filters)
+        size_policy = clear_filter.sizePolicy()
+        size_policy.setRetainSizeWhenHidden(True)  # The search field keeps its width
+        clear_filter.setSizePolicy(size_policy)
+        clear_filter.setVisible(False)  # Shown while a filter is active, as in Manage Files
         table = self.ui.tableWidget_memos
         table.setColumnCount(4)
         table.setHorizontalHeaderLabels([_("Type"), _("Name"), _("Coder"), _("Date")])
@@ -618,6 +661,23 @@ class DialogManageMemos(QtWidgets.QDialog):
             table.setRowHidden(row_index, not match)
             shown += match
         self.ui.label_count.setText(_("Memos: ") + f"{shown} / {len(self.rows)}")
+        filtered = text_ != "" or self.ui.comboBox_type.currentData() not in (None, "all")
+        self.ui.pushButton_clear_filter.setVisible(filtered)
+        self.ui.pushButton_clear_filter.setStyleSheet("background-color: #1e90ff; color: white;" if filtered else "")
+
+    def clear_filters(self):
+        """ Show all memo types again, without search text. Showing items without memo is left as chosen. """
+
+        self._save_pending_memo()
+        current = self.current_key
+        self._set_filters("all", False)
+        self._highlight_search_matches()
+        row = self._row_of_key(current)
+        if row is None:
+            self._leave_current_memo()
+            return
+        self.ui.tableWidget_memos.setCurrentCell(row, self.COL_NAME)
+        self.ui.tableWidget_memos.scrollToItem(self.ui.tableWidget_memos.item(row, self.COL_NAME))
 
     def _highlight_search_matches(self):
         """ Mark the search text in the memo editor without changing the text. """
@@ -742,7 +802,7 @@ class DialogManageMemos(QtWidgets.QDialog):
             return
         self._memo_dirty = False
         key = self.current_key
-        text_ = self.ui.textEdit_memo.toPlainText()
+        text_ = text_without_broken_characters(self.ui.textEdit_memo.toPlainText())
         table, _id_column = MEMO_TABLES[key[0]]
         cur = self.app.conn.cursor()
         try:
@@ -1042,7 +1102,7 @@ class DialogManageMemos(QtWidgets.QDialog):
     def _export_path(self, name):
         """ Ask for the export file path, or None. """
 
-        filename = re.sub(r'[^\w \-]', '', name).strip().replace(' ', '_') or "Memo"
+        filename = re.sub(r'[^\w \-]', '', name).strip().replace(' ', '_')[:100] or "Memo"
         return ExportDirectoryPathDialog(self.app, filename + ".odt").filepath
 
     def _add_memo_to_odt(self, doc, styles, row, linked_rows=None):
@@ -1077,14 +1137,17 @@ class DialogManageMemos(QtWidgets.QDialog):
         self._save_pending_memo()
         if self.current_key is None:
             return
+        graph = memo_link_graph(self.app)
         order = [self.current_key]
+        reached = {self.current_key}
         links = {}
-        queue = [self.current_key]
+        queue = collections.deque([self.current_key])
         while queue:
-            key = queue.pop(0)
-            links[key] = get_linked_memo_keys(self.app, key)
+            key = queue.popleft()
+            links[key] = graph.get(key, [])
             for other in links[key]:
-                if other not in order:
+                if other not in reached:
+                    reached.add(other)
                     order.append(other)
                     queue.append(other)
         if len(order) < 2:
