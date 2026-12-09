@@ -68,12 +68,23 @@ class DialogAddItemName(QtWidgets.QDialog):
             valid_regex = QRegularExpressionValidator(reg_expression)
             self.ui.lineEdit.setValidator(valid_regex)
         self.ui.lineEdit.setFocus()
+        # OK stays disabled while the name is blank
+        self.ui.lineEdit.textChanged.connect(self._update_ok_button_state)
+        self._update_ok_button_state()
+
+    def _update_ok_button_state(self):
+        """ Enable OK only when the name has visible characters. """
+
+        ok_button = self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.StandardButton.Ok)
+        ok_button.setEnabled(self.ui.lineEdit.text().strip() != "")
 
     def accept(self):
         """ On pressing accept button, check there is no duplicate.
         If no duplicate then accept end close the dialog """
 
         this_item = str(self.ui.lineEdit.text())
+        if this_item.strip() == "":
+            return
         if this_item in self.existing_items:
             QtWidgets.QMessageBox.warning(None, "    " + _("Duplicated") + " " * 20, _("This already exists"))
             return

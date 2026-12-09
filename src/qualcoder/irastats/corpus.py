@@ -98,7 +98,8 @@ def _make_variables(document: str, case: str, codes: list, file_attributes: dict
 
 
 def build_coded_segments(conn, file_ids: Optional[list] = None, case_ids: Optional[list] = None,
-                         code_ids: Optional[list] = None, owner: Optional[str] = None) -> list:
+                         code_ids: Optional[list] = None, owner: Optional[str] = None,
+                         owners: Optional[list] = None) -> list:
     """Coded text segments of the project as a list of segment dicts.
 
     Args:
@@ -107,20 +108,26 @@ def build_coded_segments(conn, file_ids: Optional[list] = None, case_ids: Option
         case_ids: restrict to segments inside these cases (None = all)
         code_ids: restrict to these code ids (None = all codes)
         owner: restrict to this coder name (None = all coders)
+        owners: restrict to these coder names, e.g. the visible coders only
+            (None = all coders, including hidden ones)
     Returns:
-        List of segment dicts, ordered by file and position. Segments coded with
-        several codes appear once, with all code names in "codes".
+        List of segment dicts, ordered by file and position. Overlapping coded
+        spans of a same file are merged into one segment (their text is counted
+        once, the code names are joined), so segments never overlap.
     """
 
     cur = conn.cursor()
     sql = ("select code_text.ctid, code_text.fid, source.name as filename, code_name.name as codename, "
-           "code_text.pos0, code_text.pos1, code_text.seltext "
+           "code_text.pos0, code_text.pos1, code_text.seltext, source.fulltext "
            "from code_text join code_name on code_name.cid = code_text.cid "
            "join source on source.id = code_text.fid where 1=1 ")
     params = []
     if owner:
         sql += " and code_text.owner like ? "
         params.append(owner)
+    if owners:
+        sql += f" and code_text.owner in ({_in_clause(owners)}) "
+        params += list(owners)
     if file_ids:
         sql += f" and code_text.fid in ({_in_clause(file_ids)}) "
         params += list(file_ids)
@@ -136,27 +143,41 @@ def build_coded_segments(conn, file_ids: Optional[list] = None, case_ids: Option
     cur.execute(sql, params)
     rows = cur.fetchall()
 
+    # merge overlapping coded spans of a same file: rows are ordered by
+    # (fid, pos0, pos1), so a row overlapping the segment being built extends it
     segments = []
-    by_location = {}
-    for ctid, fid, filename, codename, pos0, pos1, seltext in rows:
-        key = (fid, pos0, pos1)
-        if key not in by_location:
-            segment = {
-                "kind": "coded",
-                "ctid": ctid,
-                "fid": fid,
-                "document": filename,
-                "codes": [],
-                "case": "",
-                "caseid": None,
-                "pos0": pos0,
-                "pos1": pos1,
-                "text": seltext if seltext is not None else "",
-                "variables": {},
-            }
-            by_location[key] = segment
-            segments.append(segment)
-        by_location[key]["codes"].append(codename)
+    current = None
+    for ctid, fid, filename, codename, pos0, pos1, seltext, fulltext in rows:
+        if current is not None and fid == current["fid"] and pos0 < current["pos1"]:
+            if codename not in current["codes"]:
+                current["codes"].append(codename)
+            new_pos1 = max(current["pos1"], pos1)
+            if new_pos1 > current["pos1"]:
+                # the merged span is wider than the first coded span: take the
+                # text of the union from the document, keep seltext otherwise
+                current["pos1"] = new_pos1
+                if fulltext is not None:
+                    current["text"] = fulltext[current["pos0"]:new_pos1]
+                elif seltext is not None and len(seltext) > len(current["text"]):
+                    current["text"] = seltext
+            continue
+        if current is not None:
+            segments.append(current)
+        current = {
+            "kind": "coded",
+            "ctid": ctid,
+            "fid": fid,
+            "document": filename,
+            "codes": [codename],
+            "case": "",
+            "caseid": None,
+            "pos0": pos0,
+            "pos1": pos1,
+            "text": seltext if seltext is not None else (fulltext[pos0:pos1] if fulltext is not None else ""),
+            "variables": {},
+        }
+    if current is not None:
+        segments.append(current)
 
     for segment in segments:
         caseid, casename = _case_for_segment(conn, segment["fid"], segment["pos0"], segment["pos1"],
@@ -170,12 +191,16 @@ def build_coded_segments(conn, file_ids: Optional[list] = None, case_ids: Option
     return segments
 
 
-def build_document_segments(conn, file_ids: Optional[list] = None) -> list:
+def build_document_segments(conn, file_ids: Optional[list] = None,
+                            case_ids: Optional[list] = None) -> list:
     """Whole text documents as segments (one segment per document).
 
     Args:
         conn: sqlite connection of the App object (self.app.conn)
         file_ids: restrict to these source ids (None = all text files)
+        case_ids: restrict to documents overlapping these cases (None = all);
+            the first overlapping case (by caseid) and its attributes are
+            attached to the document segment
     Returns:
         List of segment dicts with kind "document" and the full text.
     """
@@ -187,43 +212,61 @@ def build_document_segments(conn, file_ids: Optional[list] = None) -> list:
     if file_ids:
         sql += f" and id in ({_in_clause(file_ids)}) "
         params += list(file_ids)
+    if case_ids:
+        sql += (f" and exists (select 1 from case_text where case_text.fid = source.id "
+                f"and case_text.caseid in ({_in_clause(case_ids)})) ")
+        params += list(case_ids)
     sql += " order by lower(name)"
     cur.execute(sql, params)
     segments = []
     for fid, name, fulltext in cur.fetchall():
+        length = len(fulltext) if fulltext else 0
+        caseid, casename = None, ""
+        if case_ids:
+            cur2 = conn.cursor()
+            cur2.execute("select case_text.caseid, cases.name from case_text "
+                         "join cases on cases.caseid = case_text.caseid "
+                         "where case_text.fid=? and case_text.pos0 < ? and case_text.pos1 > 0 "
+                         f"and case_text.caseid in ({_in_clause(case_ids)}) "
+                         "order by case_text.caseid limit 1", [fid, length] + list(case_ids))
+            row = cur2.fetchone()
+            if row is not None:
+                caseid, casename = row[0], row[1]
         file_attributes = _attributes_for(conn, "file", fid)
+        case_attributes = _attributes_for(conn, "case", caseid) if caseid is not None else {}
         segments.append({
             "kind": "document",
             "ctid": None,
             "fid": fid,
             "document": name,
             "codes": [],
-            "case": "",
-            "caseid": None,
+            "case": casename,
+            "caseid": caseid,
             "pos0": 0,
-            "pos1": len(fulltext) if fulltext else 0,
+            "pos1": length,
             "text": fulltext if fulltext else "",
-            "variables": _make_variables(name, "", [], file_attributes, {}),
+            "variables": _make_variables(name, casename, [], file_attributes, case_attributes),
         })
     return segments
 
 
 def build_segments(conn, file_ids: Optional[list] = None, case_ids: Optional[list] = None,
                    code_ids: Optional[list] = None, owner: Optional[str] = None,
-                   include_documents: bool = False) -> list:
+                   owners: Optional[list] = None, include_documents: bool = False) -> list:
     """Constitute the analysable corpus (equivalent of an IRaMuTeQ corpus).
 
     Args:
         conn: sqlite connection of the App object (self.app.conn)
-        file_ids, case_ids, code_ids, owner: selection filters, None = no filter
+        file_ids, case_ids, code_ids, owner, owners: selection filters, None = no filter
         include_documents: also include the whole documents as segments
     Returns:
         List of segment dicts (coded segments, plus whole documents if requested).
     """
 
-    segments = build_coded_segments(conn, file_ids=file_ids, case_ids=case_ids, code_ids=code_ids, owner=owner)
+    segments = build_coded_segments(conn, file_ids=file_ids, case_ids=case_ids, code_ids=code_ids,
+                                    owner=owner, owners=owners)
     if include_documents:
-        segments += build_document_segments(conn, file_ids=file_ids)
+        segments += build_document_segments(conn, file_ids=file_ids, case_ids=case_ids)
     return segments
 
 

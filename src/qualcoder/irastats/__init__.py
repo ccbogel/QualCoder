@@ -39,6 +39,7 @@ can be unit-tested without a GUI:
 - report_odt: ODT (word processor document) rendering helpers for the reports.
 """
 
+from .errors import AnalysisCancelled
 from .corpus import (
     build_segments,
     build_coded_segments,
@@ -77,6 +78,7 @@ from .reinert import (
 )
 
 __all__ = [
+    "AnalysisCancelled",
     "build_segments",
     "build_coded_segments",
     "build_document_segments",

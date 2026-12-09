@@ -42,7 +42,7 @@ from PyQt6 import QtWidgets, QtCore
 from .color_selector import colors, color_matcher
 # from .xsd import xsd_codebook, xsd_project  # Not used
 from .GUI.ui_dialog_refi_export_endings import Ui_Dialog_refi_export_line_endings
-from .helpers import Message
+from .helpers import Message, project_name_for_filenames, select_file_to_open, select_file_to_save
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -90,23 +90,13 @@ class RefiImport:
         self.pd = None
         self.pd_value = 0
         if self.import_type == "qdc":
-            self.file_path, ok = QtWidgets.QFileDialog.getOpenFileName(None,
-                                                                       _('Select REFI-QDA file'),
-                                                                       self.app.settings['directory'],
-                                                                       "(*.qdc *.QDC)",
-                                                                       options=QtWidgets.QFileDialog.Option.DontUseNativeDialog
-                                                                       )
-            if not ok or self.file_path == "":
+            self.file_path = select_file_to_open(self.app, _('Select REFI-QDA file'), "(*.qdc *.QDC)")
+            if self.file_path == "":
                 return
             self.import_codebook()
         else:
-            self.file_path, ok = QtWidgets.QFileDialog.getOpenFileName(None,
-                                                                       _('Select REFI-QDA qdpx file'),
-                                                                       self.app.settings['directory'],
-                                                                       "(*.qdpx *.QDPX)",
-                                                                       options=QtWidgets.QFileDialog.Option.DontUseNativeDialog
-                                                                       )
-            if not ok or self.file_path == "":
+            self.file_path = select_file_to_open(self.app, _('Select REFI-QDA qdpx file'), "(*.qdpx *.QDPX)")
+            if self.file_path == "":
                 return
             self.import_project()
 
@@ -210,22 +200,21 @@ class RefiImport:
             name = parent.get("name")
             if name is not None:
                 cur = self.app.conn.cursor()
-                try:
-                    cur.execute("insert into code_cat (name, memo, owner, date, supercatid) values(?,?,'',?,?)",
-                                [name, description, now_date, cat_id])
-                    self.app.conn.commit()
-                    cur.execute("select last_insert_rowid()")
-                    last_insert_id = cur.fetchone()[0]
-                    counter += 1
-                except sqlite3.IntegrityError:
-                    # Category name already exists - reuse its catid so children still nest
-                    try:
-                        cur.execute("select catid from code_cat where name=?", [name])
-                        row = cur.fetchone()
-                        if row is not None:
-                            last_insert_id = row[0]
-                    except sqlite3.Error:
-                        pass
+                # Check for duplicate name and add suffix _n
+                candidate, n = name, 1
+                while cur.execute("select 1 from code_cat where name=? union select 1 from code_name where name=?",
+                                  [candidate, candidate]).fetchone():
+                    n += 1
+                    candidate = f"{name}_{n}"
+                if candidate != name:
+                    self.parent_textedit.append(_("Duplicate category name, suffix added: ") + candidate)
+
+                cur.execute("insert into code_cat (name, memo, owner, date, supercatid) values(?,?,'',?,?)",
+                            [candidate, description, now_date, cat_id])
+                self.app.conn.commit()
+                cur.execute("select last_insert_rowid()")
+                last_insert_id = cur.fetchone()[0]
+                counter += 1
             # Children of a category attach to the category (cat_id), never to a code
             for el in child_code_elements:
                 counter += self.sub_codes(el, last_insert_id, None)
@@ -249,24 +238,20 @@ class RefiImport:
         code_insert_id = None
         if name is not None:
             cur = self.app.conn.cursor()
-            try:
-                cur.execute("insert into code_name (name,memo,owner,date,catid,color,supercid) values(?,?,'',?,?,?,?)",
-                            [name, description, now_date, link_catid, color, link_supercid])
-                self.app.conn.commit()
-                cur.execute("select last_insert_rowid()")
-                code_insert_id = cur.fetchone()[0]
-                self.codes.append({'guid': parent.get('guid'), 'cid': code_insert_id})
-                counter += 1
-            except sqlite3.IntegrityError:
-                # Code name already exists - reuse its cid so children can still nest under it
-                try:
-                    cur.execute("select cid from code_name where name=?", [name])
-                    row = cur.fetchone()
-                    if row is not None:
-                        code_insert_id = row[0]
-                        self.codes.append({'guid': parent.get('guid'), 'cid': code_insert_id})
-                except sqlite3.Error:
-                    pass
+            # Check for duplicate name and add suffix _n
+            candidate, n = name, 1
+            while cur.execute("select 1 from code_name where name=?", [candidate]).fetchone():
+                n += 1
+                candidate = f"{name}_{n}"
+            if candidate != name:
+                self.parent_textedit.append(_("Duplicate code name, suffix added: ") + candidate)
+            cur.execute("insert into code_name (name,memo,owner,date,catid,color,supercid) values(?,?,'',?,?,?,?)",
+                        [candidate, description, now_date, link_catid, color, link_supercid])
+            self.app.conn.commit()
+            cur.execute("select last_insert_rowid()")
+            code_insert_id = cur.fetchone()[0]
+            self.codes.append({'guid': parent.get('guid'), 'cid': code_insert_id})
+            counter += 1
         # Child Codes of a codable code become its sub-codes (supercid)
         for el in child_code_elements:
             counter += self.sub_codes(el, None, code_insert_id)
@@ -333,7 +318,7 @@ class RefiImport:
         self.pd_value = 0
 
         contents = os.listdir(self.folder_name)
-        # Not all proejcts has a project.qde, it may have another name.qde
+        # Not all projects has a project.qde, it may have another name.qde
         projectqde = "project.qde"
         for c in contents:
             if Path(c).suffix == ".qde":
@@ -374,6 +359,7 @@ class RefiImport:
                     # Recursive search through each Code in Codes
                     count += self.sub_codes(code, None)
                 self.parent_textedit.append(_("Parse codes and categories. Loaded: ") + str(count))
+
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Variables":
                 count = self.parse_variables(c)
                 self.parent_textedit.append(_("Parse variables. Loaded: ") + str(count))
@@ -446,6 +432,7 @@ class RefiImport:
         
         self.pd.close()
         msg = _("REFI-QDA PROJECT IMPORT EXPERIMENTAL FUNCTION - NOT FULLY TESTED\n")
+        msg += _("Duplicate category or code names will have a suffix added during import.\n")
         msg += _("Audio/video transcripts: transcript codings and synchpoints not tested.\n")
         msg += _("Set components may be imported as file attributes.\n")
         msg += _("Graphs not imported as QualCoder does not have this functionality.\n")
@@ -588,7 +575,7 @@ class RefiImport:
 
         typeOfVariable: Text, Boolean, Integer, Float, Date, Datetime
 
-        param: element
+        Args: element
 
         return: count of variables
         """
@@ -1808,8 +1795,7 @@ class RefiImport:
 
         called by: import_project
 
-        param: element Notes
-
+        Args: element Notes
         return: count of journals, count of annotations
         """
 
@@ -2011,7 +1997,7 @@ class RefiImport:
     def parse_project_tag(self, element):
         """ Parse the Project tag.
         basePath used for relative linked sources.
-        Ifthe is not basePath element - create  on relative to the QPDX folder - at least - for ATLAS.ti
+        If the is not basePath element - create  on relative to the QPDX folder - at least - for ATLAS.ti
         Software name for ATLAS.ti for line endings issue where txt source is \r\n but within ATLAS it is just \n """
         self.base_path = element.get("basePath")
         # print("BASEPATH ", self.base_path)
@@ -2184,11 +2170,10 @@ class RefiExport(QtWidgets.QDialog):
         for notefile in self.note_files:
             with open(os.path.join(prep_path, 'sources', notefile[0]), "w", encoding="utf-8", newline='\n') as f:  # was utf-8-sig
                 f.write(notefile[1])
-        options = QtWidgets.QFileDialog.Option.DontResolveSymlinks | QtWidgets.QFileDialog.Option.ShowDirsOnly
-        directory = QtWidgets.QFileDialog.getExistingDirectory(None,
-                                                               _("Select directory to save file"),
-                                                               self.app.settings['directory'], options)
-        export_path = f"{directory}/{self.app.project_name[:-4]}"
+        export_filepath = select_file_to_save(self.app, f"{project_name_for_filenames(self.app)}.qdpx")
+        if export_filepath == "":
+            shutil.rmtree(prep_path, ignore_errors=True)
+            return
 
         # Clear any existing, identically named .zip and .qdpx files. Avoids File Exists error
         try:
@@ -2204,23 +2189,14 @@ class RefiExport(QtWidgets.QDialog):
         shutil.make_archive(prep_path, 'zip', prep_path)
         os.rename(prep_path + ".zip", prep_path + ".qdpx")
 
-        # Add suffix to project name if it already exists
-        counter = 0
-        while os.path.exists(f"{export_path}.qdpx"):
-            extension = ""
-            if counter > 0:
-                extension = f"_{counter}"
-            export_path = export_path + extension
-            counter += 1
-
-        shutil.copyfile(f"{prep_path}.qdpx", f"{export_path}.qdpx")
+        shutil.copyfile(f"{prep_path}.qdpx", export_filepath)
         try:
             if prep_path != '':
                 shutil.rmtree(prep_path)
             Path(f"{prep_path}.qdpx").unlink()
         except FileNotFoundError as err:
             logger.warning(str(err))
-        msg = export_path + ".qpdx\n"
+        msg = export_filepath + "\n"
         msg += _("REFI-QDA PROJECT EXPORT EXPERIMENTAL FUNCTION.\n")
         msg += _("This project exchange is not guaranteed compliant with the exchange standard.\n")
         if txt_errors != "":
@@ -2232,14 +2208,9 @@ class RefiExport(QtWidgets.QDialog):
     def export_codebook(self):
         """ Export REFI format codebook. """
 
-        filename = "Codebook-" + self.app.project_name[:-4] + ".qdc"
-        options = QtWidgets.QFileDialog.Option.DontResolveSymlinks | QtWidgets.QFileDialog.Option.ShowDirsOnly
-        directory = QtWidgets.QFileDialog.getExistingDirectory(None,
-                                                               _("Select directory to save file"),
-                                                               self.app.settings['directory'], options)
-        if directory == "":
+        filename = select_file_to_save(self.app, "Codebook.qdc")
+        if filename == "":
             return
-        filename = Path(directory) / filename
         try:
             with open(filename, 'w', encoding='utf-8') as f:  # Was utf-8-sig
                 f.write(self.xml)

@@ -37,6 +37,7 @@ from .add_item_name import DialogAddItemName
 from .color_selector import DialogColorSelect, colors, TextColor
 from .confirm_delete import DialogConfirmDelete
 from .helpers import Message, restore_persistent_tree_widths
+from .manage_memos import rename_memo_links
 from .memo import DialogMemo
 from .select_items import DialogSelectItems
 
@@ -772,7 +773,7 @@ class CodeTreeController(QtCore.QObject):
 
     # add
 
-    def add_code(self, catid:int|None=None, code_name:str="", supercid:int|None=None) -> bool:
+    def add_code(self, catid:int|None=None, code_name:str="", supercid:int|None=None) -> int|None:
         """
         Use add_item dialog to get new code text. Add_code_name dialog checks for
         duplicate code name. A random color is selected for the code, or a color has been pre-set by the user.
@@ -782,7 +783,7 @@ class CodeTreeController(QtCore.QObject):
             code_name : String : Used for 'in vivo' coding where name is preset by in vivo text selection.
             supercid : None, or Integer to add the code as a sub-code of another code.
         Returns:
-            True  - new code added, False - code exists or could not be added
+            Integer cid of the new code, or None if cancelled, blank, or the code exists
         """
 
         # Mutual exclusivity: a sub-code never belongs to a category as well.
@@ -793,7 +794,10 @@ class CodeTreeController(QtCore.QObject):
             ui.exec()
             code_name = ui.get_new_name()
             if code_name is None:
-                return False
+                return None
+        # Never create a nameless code, e.g. in vivo on a whitespace-only selection
+        if code_name.strip() == "":
+            return None
         code_color = colors[randint(0, len(colors) - 1)]
         default_color = getattr(self.host, 'default_new_code_color', None)
         if default_color:
@@ -816,9 +820,9 @@ class CodeTreeController(QtCore.QObject):
             # Can occur with in vivo coding
             self.app.conn.rollback()
             logger.debug("in vivo coding. Code already exists")
-            return False
+            return None
         self.codes_changed.emit(["code_name"])
-        return True
+        return cid
 
     def add_category(self, supercatid:int|None=None):
         """
@@ -1474,6 +1478,8 @@ class CodeTreeController(QtCore.QObject):
                 if code['catid'] == catid:
                     cur.execute("update code_name set catid=? where catid=?", [category['catid'], catid])
             cur.execute("delete from code_cat where catid=?", [catid])
+            if category['catid'] is not None:  # Its memo was added to the target memo
+                rename_memo_links(self.app, "category", catid, category['catid'])
             # Saved graphs: drop rows pointing at the merged-away category
             cur.execute("delete from gr_cdct_text_item where catid=?", [catid, ])
             cur.execute("delete from gr_cdct_line_item where fromcatid=? or tocatid=?", [catid, catid])
@@ -1617,6 +1623,7 @@ class CodeTreeController(QtCore.QObject):
             # Re-parent the merged code's sub-codes onto the target code (no orphans).
             cur.execute("update code_name set supercid=?, catid=null where supercid=?", [new_cid, old_cid])
             cur.execute("delete from code_name where cid=?", [old_cid, ])
+            rename_memo_links(self.app, "code", old_cid, new_cid)  # Its memo was added to the target memo
             # Saved graphs: drop rows pointing at the merged-away code, as in delete_category_branch
             cur.execute("delete from gr_cdct_text_item where cid=?", [old_cid, ])
             cur.execute("delete from gr_cdct_line_item where fromcid=? or tocid=?", [old_cid, old_cid])

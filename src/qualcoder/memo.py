@@ -22,11 +22,17 @@ https://qualcoder.org/
 """
 
 import datetime
+import hashlib
+import html
 import logging
+import os
 import re
+import sqlite3
+import tempfile
+import unicodedata
 
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
-from PyQt6 import QtWidgets, QtCore
+from PyQt6 import QtWidgets, QtCore, QtGui
 from odf.opendocument import OpenDocumentText  # For ODT export
 from odf.style import Style, TextProperties  # For ODT export
 from odf.text import H as OdfHeading, P as OdfParagraph, Span as OdfSpan  # For ODT export
@@ -34,9 +40,26 @@ from odf.text import H as OdfHeading, P as OdfParagraph, Span as OdfSpan  # For 
 from .GUI.ui_dialog_memo import Ui_Dialog_memo
 from .GUI.ui_dialog_select_quote import Ui_Dialog_select_quote
 from .helpers import ExportDirectoryPathDialog, MarkdownHighlighter, Message, msecs_to_hours_mins_secs
+from .segment_navigation import go_to_coded_segment, media_file_path, segment_is_pdf
+from .select_linked_coded import load_coded_segments
 
 
 logger = logging.getLogger(__name__)
+
+# Coded segment links in memos: {quote:fid_start_length}, {imquote:imid}, {avquote:avid}, ids that fit an integer
+SEGMENT_LINK_RE = re.compile(r'\{(quote):(\d{1,18})_(\d{1,18})_(\d{1,18})\}|\{(imquote|avquote):(\d{1,18})\}', re.ASCII)
+SEGMENT_LINK_URL_RE = re.compile(r'^qualcoder://segment/(quote|imquote|avquote)/(\d{1,18}(?:_\d{1,18}_\d{1,18})?)$',
+                                 re.ASCII)
+SEGMENT_LINK_TYPES = {'imquote': 'imid', 'avquote': 'avid'}
+# Link to a deleted segment: {imquote:12 deleted}, revived on undo, or {imquote deleted} once the id is reused
+DELETED_LINK_SUFFIX = " deleted"
+DELETED_SEGMENT_LINK_RE = re.compile(r'\{(imquote|avquote):(\d{1,18}) deleted\}', re.ASCII)
+NUMBERED_DELETED_LINK_RE = re.compile(r'\{(quote|imquote|avquote):[\d_]+ deleted\}', re.ASCII)
+SEGMENT_TABLES = {"source", "code_image", "code_av"}  # Tables holding what coded segment links point to
+MEMO_TEXT_COLUMNS = (("project", "memo"), ("source", "memo"), ("cases", "memo"), ("code_name", "memo"),
+                     ("code_cat", "memo"), ("attribute_type", "memo"), ("code_text", "memo"), ("code_image", "memo"),
+                     ("code_av", "memo"), ("annotation", "memo"), ("coded_links", "memo"), ("journal", "jentry"))
+THUMBNAIL_SIZE = 200
 
 
 def get_code_descendant_ids(codes, cid):
@@ -71,11 +94,898 @@ def get_category_code_ids(cats, codes, catid):
     return code_ids
 
 
+UNDERLINED_TEXT_RE = re.compile(r'(?<![\w_])_[^_\n]+_(?![\w_])')  # _underline_, not snake_case names
+ODT_MARKED_TEXT_RE = re.compile(r'(\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|\*[^*]+\*|' + UNDERLINED_TEXT_RE.pattern + ')')
+
+
+def save_memo_odt(app, doc, filepath):
+    """ Save an ODT export. A file that cannot be written, as one open in another program, is reported.
+    Returns True when saved. """
+
+    try:
+        doc.save(filepath)
+        return True
+    except OSError as err:
+        logger.warning(f"Memo export: {err}")
+        Message(app, _("Memo export"), str(err), "warning").exec()
+        return False
+
+
+def _is_underlined(text_):
+    """ Text wrapped in single underline markers, as _text_ or _{quote:1_26_10}_. """
+
+    return len(text_) > 2 and text_[0] == text_[-1] == "_" and text_[1] != "_" and text_[-2] != "_"
+
+
+def _odt_style_key(bold, italic, underline):
+    """ Name of the ODT text style for this emphasis, as 'bold_underline'. """
+    return "_".join(name for name, used in (("bold", bold), ("italic", italic), ("underline", underline)) if used)
+
+
+def new_memo_odt():
+    """ ODT document with the text styles used for memo markdown.
+    Returns: (document, styles) where styles maps 'bold', 'italic', 'underline' and their combinations,
+    as 'bold_italic_underline', to ODT styles """
+
+    doc = OpenDocumentText()
+    styles = {}
+    for bold in (False, True):
+        for italic in (False, True):
+            for underline in (False, True):
+                key = _odt_style_key(bold, italic, underline)
+                if key == "":
+                    continue
+                properties = {}
+                if bold:
+                    properties['fontweight'] = "bold"
+                if italic:
+                    properties['fontstyle'] = "italic"
+                if underline:
+                    properties.update(textunderlinestyle="solid", textunderlinewidth="auto",
+                                      textunderlinecolor="font-color")
+                style = Style(name="Memo_" + key, family="text")
+                style.addElement(TextProperties(**properties))
+                doc.automaticstyles.addElement(style)
+                styles[key] = style
+    return doc, styles
+
+
+def _add_marked_text_to_odt(paragraph, text_, styles, bold=False, italic=False, underline=False):
+    """ Add text with markdown emphasis to an ODT paragraph; marked parts can be nested, as **_both_**. """
+
+    for token in ODT_MARKED_TEXT_RE.split(text_):
+        if token == "":
+            continue
+        stars = len(token) - len(token.lstrip("*"))
+        if stars and token.endswith("*" * stars) and len(token) > 2 * stars:
+            _add_marked_text_to_odt(paragraph, token[stars:-stars], styles, bold or stars >= 2,
+                                    italic or stars != 2, underline)
+        elif UNDERLINED_TEXT_RE.fullmatch(token):
+            _add_marked_text_to_odt(paragraph, token[1:-1], styles, bold, italic, True)
+        elif bold or italic or underline:
+            paragraph.addElement(OdfSpan(stylename=styles[_odt_style_key(bold, italic, underline)], text=token))
+        else:
+            paragraph.addText(token)
+
+
+def add_memo_text_to_odt(doc, text, styles):
+    """ Add memo text to an ODT document, converting markdown conventions:
+    #, ##, ### headings; ***bold italic***; **bold**; *italic*; _underline_.
+    styles: as returned by new_memo_odt """
+
+    for line in text.split("\n"):
+        heading = re.match(r'^(#{1,3}) +(.*)$', line)
+        if heading:
+            doc.text.addElement(OdfHeading(outlinelevel=len(heading.group(1)), text=heading.group(2)))
+            continue
+        p = OdfParagraph()
+        _add_marked_text_to_odt(p, line, styles)
+        doc.text.addElement(p)
+
+
+# --- markdown formatting buttons ---
+
+def _selected_blocks(text_edit):
+    """ Text blocks (lines) touched by the selection, or the cursor line. """
+
+    cursor = text_edit.textCursor()
+    document = text_edit.document()
+    first = document.findBlock(cursor.selectionStart())
+    last = document.findBlock(cursor.selectionEnd())
+    if last != first and cursor.selectionEnd() == last.position():  # Selection ends at the start of a line
+        last = last.previous()
+    blocks = [first]
+    while blocks[-1] != last and blocks[-1].next().isValid():
+        blocks.append(blocks[-1].next())
+    return blocks
+
+
+def _asterisks_next_to(document, position, forward, limit=3):
+    """ Number of asterisks right before or after a position, up to limit. """
+
+    cursor = QtGui.QTextCursor(document)
+    cursor.setPosition(position)
+    move = QtGui.QTextCursor.MoveOperation.NextCharacter if forward else \
+        QtGui.QTextCursor.MoveOperation.PreviousCharacter
+    count = 0
+    while count < limit:
+        if not cursor.movePosition(move, QtGui.QTextCursor.MoveMode.KeepAnchor) or cursor.selectedText() != "*":
+            break
+        count += 1
+        cursor.setPosition(cursor.position())
+    return count
+
+
+MARKED_TEXT_RE = re.compile(r'(\*{1,3})(?=\S)([^*]+?)(?<=\S)\1')  # *italic*, **bold** or ***both***
+
+
+def _toggle_emphasis_in_line(document, start, end, style):
+    """ Toggle bold or italic markers around the text between two positions of one line.
+    Markers already inside or right around the text are recognized: *italic*, **bold**, ***both***.
+    A text with several marked parts is marked as a whole, without the inner markers.
+    Returns (start, end, length change, shift of the text inside the markers), or None for blank text. """
+
+    cursor = QtGui.QTextCursor(document)
+    cursor.setPosition(start)
+    cursor.setPosition(end, QtGui.QTextCursor.MoveMode.KeepAnchor)
+    text_ = cursor.selectedText()
+    core = text_.strip()
+    if core == "":
+        return None
+    start += len(text_) - len(text_.lstrip())  # Markers go around the words, not around the spaces
+    end -= len(text_) - len(text_.rstrip())
+    if _is_underlined(core):  # Underlined text: bold and italic go inside the underline markers
+        result = _toggle_emphasis_in_line(document, start + 1, end - 1, style)
+        return None if result is None else (result[0] - 1, result[1] + 1, result[2], result[3])
+    inside = min(len(core) - len(core.lstrip("*")), len(core) - len(core.rstrip("*")), 3)
+    if inside and (len(core) <= 2 * inside or "*" in core[inside:-inside]):
+        inside = 0  # Only asterisks, or several marked parts
+    outside = 0
+    if inside == 0:
+        outside = min(_asterisks_next_to(document, start, False), _asterisks_next_to(document, end, True))
+    content = core[inside:len(core) - inside] if inside else core
+    if inside == 0 and outside == 0:
+        content = MARKED_TEXT_RE.sub(r'\2', core)
+    level = inside or outside
+    bold = (level in (2, 3)) != (style == "bold")
+    italic = (level in (1, 3)) != (style == "italic")
+    markers = "*" * (2 * bold + italic)
+    cursor.setPosition(start - outside)
+    cursor.setPosition(end + outside, QtGui.QTextCursor.MoveMode.KeepAnchor)
+    cursor.insertText(markers + content + markers)
+    removed = len(core) - len(content)  # Only asterisks were removed, one position each
+    new_start = start - outside
+    new_end = new_start + (end - start) - removed + 2 * len(markers)
+    return new_start, new_end, 2 * len(markers) - removed - 2 * outside, len(markers) - outside - inside
+
+
+def _toggle_underline_in_line(document, start, end):
+    """ Toggle underline markers around the text between two positions of one line: _text_.
+    Underline markers go inside bold or italic markers.
+    Returns (start, end, length change, shift of the text inside the markers), or None for blank text. """
+
+    cursor = QtGui.QTextCursor(document)
+    cursor.setPosition(start)
+    cursor.setPosition(end, QtGui.QTextCursor.MoveMode.KeepAnchor)
+    text_ = cursor.selectedText()
+    core = text_.strip()
+    if core == "":
+        return None
+    start += len(text_) - len(text_.lstrip())
+    end -= len(text_) - len(text_.rstrip())
+    stars = min(len(core) - len(core.lstrip("*")), len(core) - len(core.rstrip("*")), 3)
+    if stars and (len(core) <= 2 * stars or "*" in core[stars:-stars]):
+        stars = 0
+    content = core[stars:len(core) - stars]
+    outside = 0
+    if _is_underlined(content):
+        new_content = content[1:-1]
+    else:
+        before = document.characterAt(start - 1) if start > 0 else ""
+        if stars == 0 and before == "_" and document.characterAt(end) == "_":
+            outside = 1  # The selection is the text between the markers
+            new_content = content
+        else:
+            new_content = "_" + content + "_"
+    cursor.setPosition(start - outside + stars)
+    cursor.setPosition(end + outside - stars, QtGui.QTextCursor.MoveMode.KeepAnchor)
+    cursor.insertText(new_content)
+    change = len(new_content) - len(content) - 2 * outside
+    return start - outside, end + outside + change, change, change // 2
+
+
+def toggle_markdown_emphasis(text_edit, style):
+    """ Bold, italic or underline on the selection, or on the word at the cursor; pressing again removes it.
+    Each selected line is marked on its own, as markdown emphasis does not cross lines.
+    style: "bold", "italic" or "underline" """
+
+    if text_edit.isReadOnly():
+        return
+    document = text_edit.document()
+    cursor = text_edit.textCursor()
+    caret = None
+    if not cursor.hasSelection():
+        caret = cursor.position()
+        word = _word_or_link_at(document, caret)
+        if word is not None:
+            cursor.setPosition(word[0])
+            cursor.setPosition(word[1], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        else:  # No word: leave the cursor between empty markers
+            markers = {"bold": "**", "italic": "*", "underline": "_"}[style]
+            cursor = text_edit.textCursor()
+            cursor.insertText(markers + markers)
+            cursor.movePosition(QtGui.QTextCursor.MoveOperation.PreviousCharacter,
+                                QtGui.QTextCursor.MoveMode.MoveAnchor, len(markers))
+            text_edit.setTextCursor(cursor)
+            return
+    start, end = _widen_to_whole_links(document, cursor.selectionStart(), cursor.selectionEnd())
+    ranges = []
+    block = document.findBlock(start)
+    while block.isValid() and block.position() <= end:
+        line_start = max(start, block.position())
+        line_end = min(end, block.position() + block.length() - 1)
+        if line_end > line_start:
+            ranges.append((line_start, line_end))
+        block = block.next()
+    cursor.beginEditBlock()  # One undo step
+    if style == "underline":
+        results = [_toggle_underline_in_line(document, line_start, line_end)
+                   for line_start, line_end in reversed(ranges)][::-1]
+    else:
+        results = [_toggle_emphasis_in_line(document, line_start, line_end, style)
+                   for line_start, line_end in reversed(ranges)][::-1]
+    cursor.endEditBlock()
+    results = [result for result in results if result is not None]
+    if not results:
+        return
+    if caret is not None:  # Formatting the word at the cursor does not select it: typing goes on at the same place
+        cursor.setPosition(min(max(caret + results[0][3], results[0][0]), results[0][1]))
+        text_edit.setTextCursor(cursor)
+        return
+    shift = sum(result[2] for result in results[:-1])  # Earlier lines moved the last one
+    cursor.setPosition(results[0][0])
+    cursor.setPosition(results[-1][1] + shift, QtGui.QTextCursor.MoveMode.KeepAnchor)
+    text_edit.setTextCursor(cursor)
+
+
+def _is_word_character(text_, index):
+    """ Letters, digits, underscores, combining marks, and an apostrophe between letters, as in "don't". """
+
+    character = text_[index]
+    if character.isalnum() or character == "_" or unicodedata.category(character).startswith("M"):
+        return True
+    return character in "'\u2019" and 0 < index < len(text_) - 1 and text_[index - 1].isalnum() \
+        and text_[index + 1].isalnum()
+
+
+def _word_or_link_at(document, position):
+    """ (start, end) of the word at the cursor or ending at it, or of a coded segment link the cursor touches.
+    None when there is neither. Unlike Qt's word under the cursor, a word followed by punctuation is found
+    from its end, so "word." gives "word" and not the full stop. """
+
+    block = document.findBlock(position)
+    text_ = block.text()
+    index = len(text_.encode('utf-16-le', 'surrogatepass')[:2 * (position - block.position())]
+                .decode('utf-16-le', 'surrogatepass'))
+    start = end = index
+    while start > 0 and _is_word_character(text_, start - 1):
+        start -= 1
+    while end < len(text_) and _is_word_character(text_, end):
+        end += 1
+    if start < end:
+        return block.position() + _utf16_length(text_[:start]), block.position() + _utf16_length(text_[:end])
+    for link_start, link_end, _kind, _values in _links_with_positions(block):
+        if position in (link_start, link_end):
+            return link_start, link_end
+    return None
+
+
+def _replace_line_prefix(block, old_prefix, new_prefix):
+    """ Replace the first characters of a line. """
+
+    edit = QtGui.QTextCursor(block)
+    edit.movePosition(QtGui.QTextCursor.MoveOperation.NextCharacter, QtGui.QTextCursor.MoveMode.KeepAnchor,
+                      len(old_prefix))
+    edit.insertText(new_prefix)
+
+
+def set_markdown_heading(text_edit, level):
+    """ Heading of this level (1 or 2) on the selected lines; pressing again on such a heading removes it. """
+
+    if text_edit.isReadOnly():
+        return
+    blocks = _selected_blocks(text_edit)
+    if len(blocks) > 1:
+        blocks = [block for block in blocks if block.text().strip() != ""] or blocks[:1]
+    same_level = all(re.match(r'^#{%d} +' % level, block.text()) for block in blocks)
+    cursor = text_edit.textCursor()
+    cursor.beginEditBlock()
+    for block in blocks:
+        old = re.match(r'^#{1,3} +', block.text())
+        _replace_line_prefix(block, old.group(0) if old else "", "" if same_level else "#" * level + " ")
+    cursor.endEditBlock()
+
+
+LIST_ITEM_RE = re.compile(r'^(?:[-*]|\d+\.) ')
+
+
+def toggle_markdown_list(text_edit, numbered=False):
+    """ Bulleted or numbered list on the selected lines; pressing again removes it.
+    A list of the other kind is changed to this kind. """
+
+    if text_edit.isReadOnly():
+        return
+    blocks = [block for block in _selected_blocks(text_edit) if block.text().strip() != ""]
+    if not blocks:  # Empty line: start a list item
+        cursor = text_edit.textCursor()
+        cursor.movePosition(QtGui.QTextCursor.MoveOperation.StartOfBlock)
+        cursor.insertText("1. " if numbered else "- ")
+        text_edit.setTextCursor(cursor)
+        return
+    item_re = re.compile(r'^\d+\. ' if numbered else r'^[-*] ')
+    listed = all(item_re.match(block.text()) for block in blocks)
+    cursor = text_edit.textCursor()
+    cursor.beginEditBlock()
+    for number, block in enumerate(blocks, start=1):
+        old = LIST_ITEM_RE.match(block.text())
+        new_prefix = "" if listed else f"{number}. " if numbered else "- "
+        _replace_line_prefix(block, old.group(0) if old else "", new_prefix)
+    cursor.endEditBlock()
+
+
+MARKDOWN_FORMAT_BUTTONS = ("pushButton_heading1", "pushButton_heading2", "pushButton_bold", "pushButton_italic",
+                           "pushButton_underline", "pushButton_list", "pushButton_numbered_list")
+
+
+def setup_markdown_format_buttons(text_edit, ui):
+    """ Icons and actions of the markdown formatting buttons of a memo or journal editor, named in ui as in
+    MARKDOWN_FORMAT_BUTTONS. Ctrl+B, Ctrl+I and Ctrl+U work while the editor has the focus and the button
+    is shown and enabled. """
+
+    for name, icon_name, slot in (
+            ("pushButton_heading1", 'mdi6.format-header-1', lambda: set_markdown_heading(text_edit, 1)),
+            ("pushButton_heading2", 'mdi6.format-header-2', lambda: set_markdown_heading(text_edit, 2)),
+            ("pushButton_bold", 'mdi6.format-bold', lambda: toggle_markdown_emphasis(text_edit, "bold")),
+            ("pushButton_italic", 'mdi6.format-italic', lambda: toggle_markdown_emphasis(text_edit, "italic")),
+            ("pushButton_underline", 'mdi6.format-underline',
+             lambda: toggle_markdown_emphasis(text_edit, "underline")),
+            ("pushButton_list", 'mdi6.format-list-bulleted', lambda: toggle_markdown_list(text_edit)),
+            ("pushButton_numbered_list", 'mdi6.format-list-numbered',
+             lambda: toggle_markdown_list(text_edit, numbered=True))):
+        button = getattr(ui, name)
+        button.setIcon(qta.icon(icon_name, options=[{'scale_factor': 1.4}]))
+        button.setAutoDefault(False)
+        button.setFocusPolicy(QtCore.Qt.FocusPolicy.TabFocus)  # A click leaves the typing cursor in the text
+        button.clicked.connect(lambda _checked=False, action=slot: (action(), text_edit.setFocus()))
+    for key, button in ((QtGui.QKeySequence.StandardKey.Bold, ui.pushButton_bold),
+                        (QtGui.QKeySequence.StandardKey.Italic, ui.pushButton_italic),
+                        (QtGui.QKeySequence.StandardKey.Underline, ui.pushButton_underline)):
+        sequence = QtGui.QKeySequence(key)
+        shortcut = QtGui.QShortcut(sequence, text_edit)
+        shortcut.setContext(QtCore.Qt.ShortcutContext.WidgetShortcut)
+        shortcut.activated.connect(
+            lambda button_=button: button_.click() if button_.isVisible() and button_.isEnabled() else None)
+        button.setToolTip(f"{button.toolTip()} ({sequence.toString(QtGui.QKeySequence.SequenceFormat.NativeText)})")
+
+
+# --- links to coded segments ---
+
+def _links_with_positions(block):
+    """ (start, end, kind, values) of the coded segment links in a line, as document positions. """
+
+    text_ = block.text()
+    found = []
+    position = block.position()
+    last = 0
+    for start, end, kind, values in segment_link_matches(text_):  # Positions counted once, also in very long lines
+        position += _utf16_length(text_[last:start])
+        link_start = position
+        position += _utf16_length(text_[start:end])
+        found.append((link_start, position, kind, values))
+        last = end
+    return found
+
+
+def _widen_to_whole_links(document, start, end):
+    """ Widen a range of document positions so it does not cut a coded segment link in two. """
+
+    block = document.findBlock(start)
+    while block.isValid() and block.position() <= end:
+        for link_start, link_end, _kind, _values in _links_with_positions(block):
+            if link_start < end and link_end > start:
+                start, end = min(start, link_start), max(end, link_end)
+        block = block.next()
+    return start, end
+
+
+def segment_link_matches(text_):
+    """ Coded segment links in a text: (start, end, kind, values) with kind 'quote', 'imquote' or 'avquote'.
+    values are (fid, start, length) for quote and (imid,) or (avid,) for the others. Python string indexes. """
+
+    found = []
+    for match in SEGMENT_LINK_RE.finditer(text_):
+        if match.group(1):
+            found.append((match.start(), match.end(), "quote",
+                          (int(match.group(2)), int(match.group(3)), int(match.group(4)))))
+        else:
+            found.append((match.start(), match.end(), match.group(5), (int(match.group(6)),)))
+    return found
+
+
+def parse_segment_link_url(url):
+    """ (kind, values) of a coded segment link in the formatted view, or None. """
+
+    match = SEGMENT_LINK_URL_RE.match(url)
+    if match is None:
+        return None
+    values = tuple(int(value) for value in match.group(2).split("_"))
+    if (match.group(1) == "quote") != (len(values) == 3):
+        return None
+    return match.group(1), values
+
+
+def _segment_link_url(match):
+    """ URL of a coded segment link match, for the formatted view. """
+
+    if match.group(1):
+        return f"qualcoder://segment/quote/{match.group(2)}_{match.group(3)}_{match.group(4)}"
+    return f"qualcoder://segment/{match.group(5)}/{match.group(6)}"
+
+
+def segment_links_as_markdown(text_):
+    """ Memo text with each coded segment link made a markdown link, for the formatted view. """
+
+    return SEGMENT_LINK_RE.sub(lambda match: f"[{match.group(0)}]({_segment_link_url(match)})", text_)
+
+
+def _quoted_text_segment(app, fid, start, length):
+    """ Text segment dictionary of a quote link, or None when the file or position no longer exists. """
+
+    cur = app.conn.cursor()
+    cur.execute("select name, ifnull(fulltext,''), ifnull(mediapath,'') from source where id=?", [fid])
+    res = cur.fetchone()
+    if res is None or start >= len(res[1]):
+        return None
+    end = min(start + length, len(res[1]))
+    return {'kind': 'text', 'fid': fid, 'pos0': start, 'pos1': end, 'file_name': res[0],
+            'text': res[1][start:end], 'mediapath': res[2]}
+
+
+def _linked_segment(app, kind, values):
+    """ Segment dictionary of a coded segment link, or None when it no longer exists. """
+
+    if kind == "quote":
+        return _quoted_text_segment(app, *values)
+    segment_type = SEGMENT_LINK_TYPES[kind]
+    return load_coded_segments(app, {segment_type: {values[0]}}).get((segment_type, values[0]))
+
+
+def go_to_segment_link(app, kind, values, main_window=None):
+    """ Open the coding dialog at a linked coded segment. Returns False when it cannot be shown. """
+
+    main_window = main_window or _qualcoder_main_window()
+    if main_window is None:
+        return False
+    segment = _linked_segment(app, kind, values)
+    if segment is None:
+        Message(app, _("Go to segment"), _("This coded segment no longer exists.")).exec()
+        return False
+    go_to_coded_segment(app, main_window, segment)
+    return True
+
+
+def _rewrite_texts_with_segment_links(app, rewrite):
+    """ Apply rewrite(text) to every memo and journal text with coded segment links. Does not commit.
+    Returns the names of the changed tables. """
+
+    cur = app.conn.cursor()
+    changed = set()
+    for table, column in MEMO_TEXT_COLUMNS:
+        cur.execute(f"select rowid, {column} from {table} where {column} like '%quote:%'")
+        for rowid, text_ in cur.fetchall():
+            new_text = rewrite(text_)
+            if new_text != text_:
+                cur.execute(f"update {table} set {column}=? where rowid=?", [new_text, rowid])
+                changed.add(table)
+    return changed
+
+
+def _existing_segment_ids(app):
+    """ Ids that coded segment links can point to: {'quote': file ids, 'imquote': imids, 'avquote': avids}. """
+
+    cur = app.conn.cursor()
+    existing = {}
+    for kind, sql in (("quote", "select id from source"), ("imquote", "select imid from code_image"),
+                      ("avquote", "select avid from code_av")):
+        cur.execute(sql)
+        existing[kind] = {row[0] for row in cur.fetchall()}
+    return existing
+
+
+def _deleted_link_without_id(kind):
+    """ Mark of a link to a deleted segment that cannot be made a link again, as {imquote deleted}. """
+
+    return "{" + kind + DELETED_LINK_SUFFIX + "}"
+
+
+def remap_segment_links(text_, new_ids):
+    """ Coded segment links of a memo copied from another project, pointing to the ids of this project.
+    Links to segments that were not copied, and marks of deleted segments, become marks without id.
+    Args:
+        new_ids : {'quote': {old file id: new}, 'imquote': {old imid: new}, 'avquote': {old avid: new}}
+    """
+
+    def remap(match):
+        kind = match.group(1) or match.group(5)
+        old_id = int(match.group(2) if match.group(1) else match.group(6))
+        new_id = new_ids.get(kind, {}).get(old_id)
+        if new_id is None:
+            return _deleted_link_without_id(kind)
+        if kind == "quote":
+            return f"{{quote:{new_id}_{match.group(3)}_{match.group(4)}}}"
+        return f"{{{kind}:{new_id}}}"
+
+    text_ = NUMBERED_DELETED_LINK_RE.sub(lambda match: _deleted_link_without_id(match.group(1)), text_)
+    return SEGMENT_LINK_RE.sub(remap, text_)
+
+
+def mark_links_to_deleted_segments(app, tables=None):
+    """ Mark the coded segment links of memos and journals whose segment or file was deleted:
+    {imquote:12} becomes {imquote:12 deleted}. They stop being links and stay visible, and a new segment
+    that gets the same id cannot inherit them. Marks whose id was given to a new segment lose the id.
+    Args:
+        app : App class
+        tables : changed tables; nothing is checked unless files or image/A-V codings changed. None checks all.
+    Returns:
+        the names of the changed tables
+    """
+
+    if tables is not None and SEGMENT_TABLES.isdisjoint(tables):
+        return set()
+    try:
+        existing = {}
+
+        def existing_ids(kind):
+            if not existing:  # Read once, and only when some memo has links
+                existing.update(_existing_segment_ids(app))
+            return existing[kind]
+
+        def mark(match):
+            kind = match.group(1) or match.group(5)
+            item_id = int(match.group(2) if match.group(1) else match.group(6))
+            if item_id in existing_ids(kind):
+                return match.group(0)
+            return match.group(0)[:-1] + DELETED_LINK_SUFFIX + "}"
+
+        def drop_reused_id(match):
+            return _deleted_link_without_id(match.group(1)) if int(match.group(2)) in existing_ids(match.group(1)) \
+                else match.group(0)
+
+        changed = _rewrite_texts_with_segment_links(
+            app, lambda text_: DELETED_SEGMENT_LINK_RE.sub(drop_reused_id, SEGMENT_LINK_RE.sub(mark, text_)))
+        if changed:
+            app.conn.commit()
+        return changed
+    except (sqlite3.Error, AttributeError) as err:  # e.g. no project open
+        logger.debug(f"Mark links to deleted segments: {err}")
+        return set()
+
+
+def restore_links_of_restored_segments(app, new_ids):
+    """ Undoing a deletion: the links marked deleted point again to the restored segment, with its new id.
+    Does not commit; open dialogs are told after the caller commits.
+    Args:
+        new_ids : {(type, old id): new id}, type 'imid' or 'avid'
+    Returns:
+        the names of the changed tables
+    """
+
+    kinds = {'imid': 'imquote', 'avid': 'avquote'}
+    restored = {(kinds[segment_type], old_id): new_id for (segment_type, old_id), new_id in new_ids.items()
+                if segment_type in kinds}
+    if not restored:
+        return set()
+
+    def restore(match):
+        new_id = restored.get((match.group(1), int(match.group(2))))
+        return match.group(0) if new_id is None else f"{{{match.group(1)}:{new_id}}}"
+
+    changed = _rewrite_texts_with_segment_links(app, lambda text_: DELETED_SEGMENT_LINK_RE.sub(restore, text_))
+    if changed and getattr(app, "project_events", None) is not None:
+        app.project_events.emit_table_changes(sorted(changed))  # Delivered after the current callback
+    return changed
+
+
+def _area_thumbnail_url(app, segment):
+    """ File URL of a thumbnail of a coded image or PDF area, made once per area; empty when it fails. """
+
+    key = f"{app.project_path}|{segment['mediapath']}|{segment['pdf_page']}|{segment['x1']}|{segment['y1']}|" \
+          f"{segment['width']}|{segment['height']}"
+    digest = hashlib.sha1(key.encode('utf-8')).hexdigest()[:16]  # Same name in every session
+    path = os.path.join(tempfile.gettempdir(), f"qualcoder_area_{digest}.png")
+    if not os.path.exists(path):
+        rect = QtCore.QRect(int(segment['x1']), int(segment['y1']), int(segment['width']), int(segment['height']))
+        image = QtGui.QImage()
+        try:
+            if segment_is_pdf(segment):
+                import pymupdf
+                with pymupdf.open(media_file_path(app, segment['mediapath'])) as pdf:
+                    page = pdf.load_page(segment['pdf_page'] or 0)
+                    clip = pymupdf.Rect(rect.x(), rect.y(), rect.x() + rect.width(), rect.y() + rect.height())
+                    pix = page.get_pixmap(clip=clip, alpha=False, annots=False)
+                    image = QtGui.QImage(pix.samples, pix.width, pix.height, pix.stride,
+                                         QtGui.QImage.Format.Format_RGB888).copy()
+            else:  # Only the coded area is decoded, so large photos do not fill the memory
+                reader = QtGui.QImageReader(media_file_path(app, segment['mediapath']))
+                reader.setClipRect(rect)
+                image = reader.read()
+        except Exception as err:
+            logger.debug(f"Area thumbnail: {err}")
+        if image.isNull():
+            return ""
+        if image.width() > THUMBNAIL_SIZE or image.height() > THUMBNAIL_SIZE:
+            image = image.scaled(THUMBNAIL_SIZE, THUMBNAIL_SIZE, QtCore.Qt.AspectRatioMode.KeepAspectRatio,
+                                 QtCore.Qt.TransformationMode.SmoothTransformation)
+        if not image.save(path, "PNG"):
+            return ""
+    return QtCore.QUrl.fromLocalFile(path).toString()
+
+
+def segment_link_tooltip(app, kind, values):
+    """ Rich text tooltip of a coded segment link: quoted text, area thumbnail or A/V times. """
+
+    segment = _linked_segment(app, kind, values)
+    if segment is None:
+        return _("This coded segment no longer exists.")
+    hint = f"<i>{html.escape(_('Ctrl+click to go to the coded segment'))}</i>"
+    title = html.escape(segment['file_name'])
+    if kind == "quote":
+        return f"<b>{title}</b><br>{html.escape(segment['text'][:400])}<br>{hint}"
+    title = f"{html.escape(segment['codename'])} | {title}"
+    if kind == "imquote":
+        url = _area_thumbnail_url(app, segment)
+        picture = f'<br><img src="{url}">' if url else ""
+        return f"<b>{title}</b>{picture}<br>{hint}"
+    times = f"{msecs_to_hours_mins_secs(segment['pos0'])} - {msecs_to_hours_mins_secs(segment['pos1'])}"
+    memo = f"<br>{html.escape(segment['memo'][:400])}" if segment['memo'] else ""
+    return f"<b>{title}</b><br>{times}{memo}<br>{hint}"
+
+
+def text_without_broken_characters(text_):
+    """ Text that can be stored: a lone half of an emoji, as in some pasted text, becomes the replacement mark. """
+
+    return text_.encode('utf-16-le', 'surrogatepass').decode('utf-16-le', 'replace')
+
+
+def _utf16_length(text_):
+    """ Length in Qt text positions: characters outside the basic plane, as emoji, count twice.
+    A lone half of such a character, as in some pasted text, counts once. """
+
+    return len(text_.encode('utf-16-le', 'surrogatepass')) // 2
+
+
+class SegmentLinksInEditor(QtCore.QObject):
+    """ Coded segment links in a memo or journal editor. Ctrl+click calls on_link(kind, values), hovering shows
+    what the link points to, and each link behaves as one piece: the cursor steps over it and deleting or
+    typing over part of it removes it whole, so editing the memo cannot break it. """
+
+    def __init__(self, text_edit, on_link, app):
+        super().__init__(text_edit)
+        self.text_edit = text_edit
+        self.on_link = on_link
+        self.app = app
+        self._last_position = 0
+        self._moving_cursor = False
+        text_edit.installEventFilter(self)
+        text_edit.viewport().installEventFilter(self)
+        text_edit.cursorPositionChanged.connect(self._keep_cursor_out_of_links)
+        if getattr(app, "project_events", None) is not None:
+            app.project_events.project_data_changed.connect(self._mark_links_to_deleted_segments)
+
+    def _mark_links_to_deleted_segments(self, tables, source=None):
+        """ Links in the editor to a segment or file just deleted are marked, and marks whose id was given
+        to a new segment lose the id, as in the database, so saving the editor does not undo it. """
+
+        try:
+            if not isinstance(tables, list) or SEGMENT_TABLES.isdisjoint(tables) or self.text_edit.isReadOnly() \
+                    or self.text_edit.document().find("quote:").isNull():
+                return
+            existing = _existing_segment_ids(self.app)
+            edits = []  # (start, end, new text) in document positions
+            block = self.text_edit.document().begin()
+            while block.isValid():
+                for _start, end, kind, values in self._links_in_block(block):
+                    if values[0] not in existing[kind]:
+                        edits.append((end - 1, end - 1, DELETED_LINK_SUFFIX))  # Before the closing brace
+                text_ = block.text()
+                for match in DELETED_SEGMENT_LINK_RE.finditer(text_):
+                    if int(match.group(2)) in existing[match.group(1)]:
+                        edits.append((block.position() + _utf16_length(text_[:match.start()]),
+                                      block.position() + _utf16_length(text_[:match.end()]),
+                                      _deleted_link_without_id(match.group(1))))
+                block = block.next()
+            if not edits:
+                return
+            cursor = QtGui.QTextCursor(self.text_edit.document())
+            cursor.beginEditBlock()
+            for start, end, new_text in sorted(edits, reverse=True):
+                cursor.setPosition(start)
+                cursor.setPosition(end, QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.insertText(new_text)
+            cursor.endEditBlock()
+        except RuntimeError:  # The editor was closed
+            pass
+        except (sqlite3.Error, AttributeError) as err:
+            logger.debug(f"Mark links to deleted segments in editor: {err}")
+
+    @staticmethod
+    def _links_in_block(block):
+        """ (start, end, kind, values) of the links in a line, as document positions. """
+
+        return _links_with_positions(block)
+
+    def _link_around(self, position):
+        """ (start, end) of the link with this position strictly inside it, or None. """
+
+        for start, end, _kind, _values in self._links_in_block(self.text_edit.document().findBlock(position)):
+            if start < position < end:
+                return start, end
+        return None
+
+    def _widen_to_whole_links(self, start, end):
+        """ Widen a range so it does not cut a link in two. """
+
+        return _widen_to_whole_links(self.text_edit.document(), start, end)
+
+    def _set_cursor(self, anchor, position):
+        cursor = self.text_edit.textCursor()
+        cursor.setPosition(anchor)
+        cursor.setPosition(position, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        self._moving_cursor = True
+        try:
+            self.text_edit.setTextCursor(cursor)
+        finally:
+            self._moving_cursor = False
+
+    def _keep_cursor_out_of_links(self):
+        """ The cursor never rests inside a link: it moves to the side it was heading to.
+        A selection that cuts a link grows to include it whole. """
+
+        if self._moving_cursor:
+            return
+        cursor = self.text_edit.textCursor()
+        anchor, position = cursor.anchor(), cursor.position()
+        if cursor.hasSelection():
+            low, high = sorted((anchor, position))
+            new_low, new_high = low, high
+            if self._link_around(low):
+                new_low = self._link_around(low)[0]
+            if self._link_around(high):
+                new_high = self._link_around(high)[1]
+            if (new_low, new_high) != (low, high):
+                anchor, position = (new_low, new_high) if anchor <= position else (new_high, new_low)
+                self._set_cursor(anchor, position)
+        else:
+            around = self._link_around(position)
+            if around is not None:
+                position = around[1] if position >= self._last_position else around[0]
+                self._set_cursor(position, position)
+        self._last_position = position
+
+    def _key_keeps_links_whole(self, event):
+        """ Deleting next to a link, or typing over a selection that cuts one, takes the whole link.
+        Returns True when the deletion was done here. """
+
+        keys = QtGui.QKeySequence.StandardKey
+        cursor = self.text_edit.textCursor()
+        deleting = event.key() in (QtCore.Qt.Key.Key_Backspace, QtCore.Qt.Key.Key_Delete) or \
+            event.matches(keys.DeleteStartOfWord) or event.matches(keys.DeleteEndOfWord)
+        if cursor.hasSelection():
+            typing = event.text() != "" and (event.text().isprintable() or event.key() in (
+                QtCore.Qt.Key.Key_Return, QtCore.Qt.Key.Key_Enter, QtCore.Qt.Key.Key_Tab))
+            if deleting or typing or event.matches(keys.Cut) or event.matches(keys.Paste):
+                start, end = self._widen_to_whole_links(cursor.selectionStart(), cursor.selectionEnd())
+                if (start, end) != (cursor.selectionStart(), cursor.selectionEnd()):
+                    self._set_cursor(start, end)
+            return False  # Qt edits the widened selection
+        if not deleting:
+            return False
+        probe = QtGui.QTextCursor(cursor)  # What Qt would delete: a character or a word
+        move = QtGui.QTextCursor.MoveOperation
+        if event.matches(keys.DeleteStartOfWord):
+            probe.movePosition(move.PreviousWord, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        elif event.matches(keys.DeleteEndOfWord):
+            probe.movePosition(move.NextWord, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        elif event.key() == QtCore.Qt.Key.Key_Backspace:
+            probe.movePosition(move.PreviousCharacter, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        else:
+            probe.movePosition(move.NextCharacter, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        start, end = probe.selectionStart(), probe.selectionEnd()
+        new_start, new_end = self._widen_to_whole_links(start, end)
+        if start == end or (new_start, new_end) == (start, end):
+            return False
+        self._set_cursor(new_start, new_end)
+        self.text_edit.textCursor().removeSelectedText()
+        return True
+
+    def link_at(self, position):
+        """ (kind, values) of the link at a viewport position, or None. """
+
+        cursor = self.text_edit.cursorForPosition(position)
+        for start, end, kind, values in self._links_in_block(cursor.block()):
+            if start <= cursor.position() < end:
+                return kind, values
+        return None
+
+    def _follow_link(self, kind, values):
+        """ Runs from a timer, where an exception would end QualCoder. """
+
+        try:
+            self.on_link(kind, values)
+        except Exception as err:
+            logger.exception(f"Segment link: {err}")
+
+    def eventFilter(self, obj, event):
+        """ Runs inside Qt event handling, where an exception would end QualCoder. """
+
+        try:
+            event_type = event.type()
+            if obj is self.text_edit and event_type == QtCore.QEvent.Type.KeyPress:
+                return self._key_keeps_links_whole(event)
+            if obj is not self.text_edit.viewport():
+                return False
+            if event_type == QtCore.QEvent.Type.MouseButtonRelease and \
+                    event.button() == QtCore.Qt.MouseButton.LeftButton and \
+                    event.modifiers() & QtCore.Qt.KeyboardModifier.ControlModifier:
+                link = self.link_at(event.position().toPoint())
+                if link is not None:  # After the click is handled: following a link can close or hide this editor
+                    QtCore.QTimer.singleShot(0, lambda: self._follow_link(*link))
+            elif event_type == QtCore.QEvent.Type.ToolTip:
+                link = self.link_at(event.pos())
+                if link is not None:
+                    QtWidgets.QToolTip.showText(event.globalPos(), segment_link_tooltip(self.app, *link),
+                                                self.text_edit)
+                    return True
+            elif event_type in (QtCore.QEvent.Type.DragMove, QtCore.QEvent.Type.Drop):
+                position = self.text_edit.cursorForPosition(event.position().toPoint()).position()
+                if self._link_around(position) is not None:  # Dropping text inside a link would break it
+                    event.ignore()
+                    return True
+        except RuntimeError:  # Events while the editor is being destroyed
+            return False
+        except Exception as err:
+            logger.exception(f"Segment link: {err}")
+        return False
+
+
+def _qualcoder_main_window():
+    """ The QualCoder main window, or None when a memo dialog is used outside it. """
+
+    for widget in QtWidgets.QApplication.topLevelWidgets():
+        if isinstance(widget, QtWidgets.QMainWindow) and hasattr(widget, 'manage_memos') \
+                and hasattr(widget, 'text_coding'):
+            return widget
+    return None
+
+
+def _run_when_no_modal_dialog(task, attempts=40):
+    """ Run a task once no modal dialog is active, so a closed memo dialog and its caller have finished.
+    Runs from a timer, where an exception would end QualCoder. """
+
+    if QtWidgets.QApplication.activeModalWidget() is not None and attempts > 0:
+        QtCore.QTimer.singleShot(50, lambda: _run_when_no_modal_dialog(task, attempts - 1))
+        return
+    try:
+        task()
+    except Exception as err:
+        logger.exception(f"Memo dialog follow-up: {err}")
+
+
 class DialogMemo(QtWidgets.QDialog):
 
     """ Dialog to view and edit memo text.
     entity_type / entity_id identify the memo owner ('project', 'file', 'case',
-    'code', 'category') and enable the Insert quotes button. """
+    'code', 'category') and enable the Insert quotes and Open in memo manager buttons. """
 
 
     def __init__(self, app, title:str="", memo:str="", clear_button:str="show", tooltip:str="",
@@ -109,6 +1019,16 @@ class DialogMemo(QtWidgets.QDialog):
             qta.icon('mdi6.book-open-variant', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_export_odt.setIcon(qta.icon('mdi6.export', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_export_odt.pressed.connect(self.export_odt)
+        setup_markdown_format_buttons(self.ui.textEdit, self.ui)
+        self.ui.pushButton_open_in_memo_manager.setIcon(
+            qta.icon('mdi6.note-multiple-outline', options=[{'scale_factor': 1.4}]))
+        self.main_window = _qualcoder_main_window()
+        SegmentLinksInEditor(self.ui.textEdit, self.open_segment_link, self.app)
+        if self.main_window is None or self.entity_type == "":
+            self.ui.pushButton_open_in_memo_manager.hide()
+        else:
+            # clicked, not pressed: the dialog closes, the mouse release must not reach the window below
+            self.ui.pushButton_open_in_memo_manager.clicked.connect(self.open_in_memo_manager)
         if self.entity_type == "":
             self.ui.pushButton_insert_coded_segment.hide()
             self.ui.pushButton_insert_reference.hide()
@@ -173,43 +1093,58 @@ class DialogMemo(QtWidgets.QDialog):
         #, ##, ### headings; **bold**; *italic*. """
 
         title = self.windowTitle() if self.windowTitle() != "" else _("Memo")
-        filename = re.sub(r'[^\w \-]', '', title).strip().replace(' ', '_') or "Memo"
+        filename = re.sub(r'[^\w \-]', '', title).strip().replace(' ', '_')[:100] or "Memo"
         export_dlg = ExportDirectoryPathDialog(self.app, filename + ".odt")
         filepath = export_dlg.filepath
         if filepath is None:
             return
-        doc = OpenDocumentText()
-        bold_style = Style(name="MemoBold", family="text")
-        bold_style.addElement(TextProperties(fontweight="bold"))
-        doc.automaticstyles.addElement(bold_style)
-        italic_style = Style(name="MemoItalic", family="text")
-        italic_style.addElement(TextProperties(fontstyle="italic"))
-        doc.automaticstyles.addElement(italic_style)
-        for line in self.ui.textEdit.toPlainText().split("\n"):
-            heading = re.match(r'^(#{1,3}) +(.*)$', line)
-            if heading:
-                doc.text.addElement(OdfHeading(outlinelevel=len(heading.group(1)),
-                                               text=heading.group(2)))
-                continue
-            p = OdfParagraph()
-            # Tokenize **bold** and *italic* spans
-            for token in re.split(r'(\*\*[^*]+\*\*|\*[^*]+\*)', line):
-                if token == "":
-                    continue
-                if token.startswith("**") and token.endswith("**") and len(token) > 4:
-                    p.addElement(OdfSpan(stylename=bold_style, text=token[2:-2]))
-                elif token.startswith("*") and token.endswith("*") and len(token) > 2:
-                    p.addElement(OdfSpan(stylename=italic_style, text=token[1:-1]))
-                else:
-                    p.addText(token)
-            doc.text.addElement(p)
-        doc.save(filepath)
+        doc, styles = new_memo_odt()
+        add_memo_text_to_odt(doc, self.ui.textEdit.toPlainText(), styles)
+        if not save_memo_odt(self.app, doc, filepath):
+            return
         Message(self.app, _("Memo export"), f'{_("Memo exported to:")} {filepath}', "information").exec()
+
+    def _close_asking_to_save(self, title):
+        """ Close this dialog, asking first to save changes. Returns False when cancelled. """
+
+        if self.ui.textEdit.toPlainText() != self.memo:
+            buttons = QtWidgets.QMessageBox.StandardButton
+            reply = QtWidgets.QMessageBox.question(self, title, _("Save changes to this memo?"),
+                                                   buttons.Save | buttons.Discard | buttons.Cancel, buttons.Cancel)
+            if reply == buttons.Cancel:
+                return False
+            if reply == buttons.Save:
+                self.accept()
+                return True
+        self.reject()
+        return True
+
+    def open_in_memo_manager(self):
+        """ Close this dialog, asking to save changes, then show this memo in the memo manager.
+        Linked memos are browsed there, in one window, instead of opening dialogs over dialogs. """
+
+        if not self._close_asking_to_save(_("Open in memo manager")):
+            return
+        memo_id = 0 if self.entity_type == "project" else self.entity_id
+        main_window, memo_type = self.main_window, self.entity_type
+        QtCore.QTimer.singleShot(0, lambda: _run_when_no_modal_dialog(
+            lambda: main_window.manage_memos(memo_type, memo_id)))
+
+    def open_segment_link(self, kind, values):
+        """ Close this dialog, asking to save changes, then open the linked coded segment in its file.
+        Going to a segment can replace the coding dialog this memo was opened from, so it waits for the
+        dialog and its caller to finish. """
+
+        if self.main_window is None or not self._close_asking_to_save(_("Go to segment")):
+            return
+        app, main_window = self.app, self.main_window
+        QtCore.QTimer.singleShot(0, lambda: _run_when_no_modal_dialog(
+            lambda: go_to_segment_link(app, kind, values, main_window)))
 
     def accept(self):
         """ Accepted button overridden method. """
 
-        self.memo = self.ui.textEdit.toPlainText()
+        self.memo = text_without_broken_characters(self.ui.textEdit.toPlainText())
         super(DialogMemo, self).accept()
 
 
@@ -306,11 +1241,11 @@ class DialogSelectQuote(QtWidgets.QDialog):
                    "join source on source.id=code_text.fid"
         image_sql = "select code_name.name, source.name, code_image.x1, code_image.y1, " \
                     "code_image.width, code_image.height, ifnull(code_image.memo,''), " \
-                    "code_image.cid, code_image.id, ifnull(code_image.owner,'') " \
+                    "code_image.cid, code_image.id, ifnull(code_image.owner,''), code_image.imid " \
                     "from code_image join code_name on code_name.cid=code_image.cid " \
                     "join source on source.id=code_image.id"
         av_sql = "select code_name.name, source.name, code_av.pos0, code_av.pos1, ifnull(code_av.memo,''), " \
-                 "code_av.cid, code_av.id, ifnull(code_av.owner,'') " \
+                 "code_av.cid, code_av.id, ifnull(code_av.owner,''), code_av.avid " \
                  "from code_av join code_name on code_name.cid=code_av.cid " \
                  "join source on source.id=code_av.id"
         order_t = " order by code_name.name, source.name, code_text.pos0"
@@ -350,6 +1285,7 @@ class DialogSelectQuote(QtWidgets.QDialog):
             insert = f'**{_("CODED SEGMENT")}:** "{text_}"\n'
             if r[8] != "":
                 insert += f'**{_("CODED MEMO")}:** "{r[8]}"\n'
+            insert += f"{{quote:{r[6]}_{r[2]}_{r[3] - r[2]}}}\n"
             insert += self.detail_line(f"[{pos}]", r[5], r[6], r[1], r[7],
                                        self.segment_cases(r[6], r[2], r[3]))
             self.quotes.append({"type": "text", "code": r[0], "file": r[1], "pos": pos,
@@ -358,6 +1294,7 @@ class DialogSelectQuote(QtWidgets.QDialog):
         for r in cur.fetchall():
             pos = f"x:{r[2]} y:{r[3]} w:{r[4]} h:{r[5]}"
             insert = f'**{_("CODED MEMO")}:** "{r[6]}"\n' if r[6] != "" else ""
+            insert += f"{{imquote:{r[10]}}}\n"
             insert += self.detail_line(f'[{_("Image")} {pos}]', r[7], r[8], r[1], r[9],
                                        self.segment_cases(r[8]))
             self.quotes.append({"type": "image", "code": r[0], "file": r[1], "pos": pos,
@@ -366,6 +1303,7 @@ class DialogSelectQuote(QtWidgets.QDialog):
         for r in cur.fetchall():
             pos = f"{msecs_to_hours_mins_secs(r[2])} - {msecs_to_hours_mins_secs(r[3])}"
             insert = f'**{_("CODED MEMO")}:** "{r[4]}"\n' if r[4] != "" else ""
+            insert += f"{{avquote:{r[8]}}}\n"
             insert += self.detail_line(f"[A/V {pos}]", r[5], r[6], r[1], r[7],
                                        self.segment_cases(r[6]))
             self.quotes.append({"type": "av", "code": r[0], "file": r[1], "pos": pos,

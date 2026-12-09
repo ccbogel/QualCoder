@@ -26,6 +26,7 @@ import datetime
 from pathlib import Path
 import re
 import logging
+import sqlite3
 # from spellchecker import SpellChecker
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 from odf.opendocument import OpenDocumentText  # For ODT export
@@ -37,7 +38,8 @@ from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_journals import Ui_Dialog_journals
 from .context_help import open_module_help
 from .helpers import Message, ExportDirectoryPathDialog, MarkdownHighlighter
-from .memo import DialogMemo, DialogSelectQuote, DialogSelectReference
+from .memo import DialogMemo, DialogSelectQuote, DialogSelectReference, SegmentLinksInEditor, go_to_segment_link, \
+    setup_markdown_format_buttons, text_without_broken_characters
 
 logger = logging.getLogger(__name__)
 
@@ -63,6 +65,7 @@ class DialogJournals(QtWidgets.QDialog):
         self.qtimer.timeout.connect(self.update_database_text)
         self.keypress_timer = datetime.datetime.now()  # Timer to reduce overly sensitive key events
         self.text_changed_flag = False
+        self._notify_on_close = True
         self.rows_hidden = False
         QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_journals()
@@ -112,6 +115,9 @@ class DialogJournals(QtWidgets.QDialog):
         self.ui.pushButton_insert_reference.setIcon(
             qta.icon('mdi6.book-open-variant', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_insert_reference.clicked.connect(self.insert_reference)
+        setup_markdown_format_buttons(self.ui.textEdit, self.ui)
+        SegmentLinksInEditor(self.ui.textEdit, lambda kind, values: go_to_segment_link(self.app, kind, values),
+                             self.app)
 
         # Search text in journals
         self.ui.label_search_regex.setPixmap(qta.icon('mdi6.text-search').pixmap(22, 22))
@@ -684,10 +690,12 @@ class DialogJournals(QtWidgets.QDialog):
         self.ui.textEdit.blockSignals(False)
         self.qtimer.start(self.timer_msecs)
 
-    def update_database_text(self):
+    def update_database_text(self, notify=True):
         """ Journals list entry and database is updated from changes to text edit.
         The signal is switched off when a different journal is loaded.
         Called via qtimer every 2 seconds.
+        Args:
+            notify : tell the other open windows about the change
         """
 
         if self.jid is None:
@@ -695,7 +703,8 @@ class DialogJournals(QtWidgets.QDialog):
         if not self.text_changed_flag:
             return
         self.text_changed_flag = False
-        self.journals[self.ui.tableWidget.currentRow()]['jentry'] = self.ui.textEdit.toPlainText()
+        self.journals[self.ui.tableWidget.currentRow()]['jentry'] = text_without_broken_characters(
+            self.ui.textEdit.toPlainText())
         # Update database as text is edited
         now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
         cur = self.app.conn.cursor()
@@ -703,16 +712,29 @@ class DialogJournals(QtWidgets.QDialog):
                     (self.journals[self.ui.tableWidget.currentRow()]['jentry'], now_date, self.jid))
         self.app.conn.commit()
         self.app.delete_backup = False
-        self._emit_project_table_changes(['journal'])
+        if notify:
+            self._emit_project_table_changes(['journal'])
 
     def text_changed(self):
         """ Used in combination with timer to update database entry. """
 
         self.text_changed_flag = True
 
-    def closeEvent(self, event):
-        """ Save splitter dimensions. """
+    def close_with_project(self):
+        """ Close because the project closes: pending text is saved, but the other windows, which close too,
+        are not told, as the notice would reach them after the database is closed. """
 
+        self._notify_on_close = False
+        self.close()
+
+    def closeEvent(self, event):
+        """ Save pending text and splitter dimensions. """
+
+        self.qtimer.stop()  # Nothing may run after the project connection closes
+        try:
+            self.update_database_text(notify=self._notify_on_close)
+        except (sqlite3.Error, AttributeError) as err:
+            logger.debug(f"Journals close: {err}")
         sizes = self.ui.splitter.sizes()
         self.app.settings['dialogjournals_splitter0'] = sizes[0]
         self.app.settings['dialogjournals_splitter1'] = sizes[1]

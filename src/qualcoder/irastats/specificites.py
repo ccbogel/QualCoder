@@ -37,6 +37,7 @@ import logging
 import numpy as np
 from scipy.stats import chi2 as chi2_dist
 
+from .errors import AnalysisCancelled
 from .lexicon import LexicalTable
 
 logger = logging.getLogger(__name__)
@@ -72,7 +73,8 @@ def format_p(p: float) -> str:
 
 
 def specificities(table: LexicalTable, variable: str, min_freq: int = 1,
-                  p_threshold: float = 0.05, forms: list = None, active_only: bool = True) -> list:
+                  p_threshold: float = 0.05, forms: list = None, active_only: bool = True,
+                  cancel_check=None) -> list:
     """Chi-square specificities of each form for each modality of a variable.
 
     Args:
@@ -84,6 +86,7 @@ def specificities(table: LexicalTable, variable: str, min_freq: int = 1,
             (None keeps all rows)
         forms: restrict the tested forms to this list
         active_only: test only the active forms of the table (IRaMuTeQ default)
+        cancel_check: optional callable returning True to abort (AnalysisCancelled)
     Returns:
         List of dicts {forme, modalite, effectif, total_forme, effectif_attendu,
         chi2, signe, valeur, p}, sorted from the most specific (highest chi2) to
@@ -104,6 +107,8 @@ def specificities(table: LexicalTable, variable: str, min_freq: int = 1,
 
     results = []
     for row, form in enumerate(form_labels):
+        if cancel_check is not None and cancel_check():
+            raise AnalysisCancelled()
         counts = np.asarray(matrix[row].todense()).ravel()
         total_form = int(counts.sum())
         if total_form < min_freq:

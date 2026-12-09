@@ -838,6 +838,7 @@
     <addaction name="actionManage_files"/>
     <addaction name="actionManage_cases"/>
     <addaction name="actionManage_journals"/>
+    <addaction name="actionManage_memos"/>
     <addaction name="actionManage_attributes"/>
     <addaction name="actionManage_references"/>
     <addaction name="actionManage_bad_links_to_files"/>
@@ -852,6 +853,7 @@
     <addaction name="actionCode_pdf"/>
     <addaction name="actionAI_assisted_coding"/>
     <addaction name="actionCode_organiser"/>
+    <addaction name="actionSegment_links"/>
     <addaction name="actionColour_scheme"/>
    </widget>
    <widget class="QMenu" name="menuReports">
@@ -973,6 +975,14 @@
   <action name="actionManage_journals">
    <property name="text">
     <string>Journals</string>
+   </property>
+  </action>
+  <action name="actionManage_memos">
+   <property name="text">
+    <string>Memos</string>
+   </property>
+   <property name="toolTip">
+    <string>View, edit, link and export all memos</string>
    </property>
   </action>
   <action name="actionCodes">
@@ -1271,6 +1281,14 @@
   <action name="actionCode_organiser">
    <property name="text">
     <string>Code organiser</string>
+   </property>
+  </action>
+  <action name="actionSegment_links">
+   <property name="text">
+    <string>Segment links</string>
+   </property>
+   <property name="toolTip">
+    <string>View and edit the links between coded segments</string>
    </property>
   </action>
   <action name="actionText_segments_by_codes">

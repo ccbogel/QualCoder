@@ -77,7 +77,7 @@ from .ai_ui import (
 from .confirm_delete import DialogConfirmDelete
 from .error_dlg import qt_exception_hook
 from .GUI.ui_ai_chat import Ui_Dialog_ai_chat
-from .helpers import Message
+from .helpers import Message, select_file_to_save
 from .html_parser import html_to_text
 from .information import ai_agent_tab_info, render_tab_info_markdown
 from .themes import AI_RESPONSE_COLORS, palette_is_dark
@@ -579,7 +579,6 @@ class DialogAIChat(QtWidgets.QDialog):
     chat_msg_list = [] 
     is_updating_chat_window = False
     ai_semantic_search_chunks = []
-    last_export_dir = ''
     # filenames = []
 
     def _analysis_prompt_display_name_and_scope(self, prompt: AgentPromptRecord, analysis_type: str) -> str:
@@ -6126,34 +6125,12 @@ data collected. This information will accompany every prompt sent to the AI, res
             self.chat_list[self.current_chat_idx][2],
         )
         default_file_name = default_file_name.replace('"', '')
-        if self.last_export_dir != '':
-            default_file_name = os.path.join(self.last_export_dir, default_file_name)
-        else:
-            default_file_name = os.path.join(os.path.dirname(self.app.project_path), default_file_name)
-        options = QtWidgets.QFileDialog.Options()
-        options |= QtWidgets.QFileDialog.Option.DontUseNativeDialog
-        file_name, selected_filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, 
-            _("Export Chat"), 
-            default_file_name, 
-            "HTML (*.html);;Text only (*.txt)", 
-            options=options            
-        )                
+        file_name = select_file_to_save(self.app, default_file_name, _("Export Chat"),
+                                        "HTML (*.html);;Text only (*.txt)", self)
         if file_name:
-            self.last_export_dir = os.path.dirname(file_name)
-            if not any(file_name.endswith(ext) for ext in [".html", ".txt"]):
-                if "HTML" in selected_filter:
-                    file_name += ".html"
-                elif "Text" in selected_filter:
-                    file_name += ".txt"
-            if os.path.exists(file_name):
-                msg = _('The file already exists. Do you want to override it?')
-                msg_box = Message(self.app, _('Export Chat'), msg, "critical")
-                if msg_box.question(self, _('Export Chat'), msg) == QtWidgets.QMessageBox.StandardButton.No:
-                    return
-            if file_name.endswith(".html"):
+            if file_name.lower().endswith(".html"):
                 self._export_to_html(file_name, chat_content)
-            elif file_name.endswith(".txt"):
+            elif file_name.lower().endswith(".txt"):
                 self._export_to_txt(file_name, chat_content)
 
     def _export_to_html(self, file_name, content):

@@ -45,9 +45,11 @@ from .coder_names import DialogCoderNames
 from .color_selector import TextColor, colour_ranges, show_codes_of_colour_range
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_code_av import Ui_Dialog_code_av
+from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
+from .select_linked_coded import prepare_link_dialog
 from .context_help import open_module_help
 from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ToolTipEventFilter, CodeResizeHandle, \
-    init_persistent_tree_header, ExportDirectoryPathDialog
+    init_persistent_tree_header, ExportDirectoryPathDialog, select_file_to_save
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .select_items import DialogSelectItems
@@ -117,8 +119,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.undo_deleted_text_mirrors = []  # Text codings removed when deleting a segment in mirror mode.
         self.codes = []
         self.categories = []
-        self.get_codes_and_categories()
         self.recent_codes = []  # list of recent codes (up to 5) for textedit context menu
+        self.get_codes_and_categories()
         self.get_recent_codes()  # After codes obtained!
 
         # Variables for media and vlc player
@@ -956,6 +958,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         """ Called from init, delete category/code, event_filter. """
 
         self.codes, self.categories = self.app.get_codes_categories()
+        # Keep recent codes in step with the reloaded codes: current names, deleted codes dropped
+        self.recent_codes = [c for r in self.recent_codes for c in self.codes if c['cid'] == r['cid']]
 
     def get_recent_codes(self):
         """ Get recently used codes. Must have loaded all codes first.
@@ -1945,7 +1949,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         Message(self.app, _("Sync coding") + " " * 20,
                 _("Sync coding is enabled, but the transcript has no timestamps.\n"
                   "Without timestamps the coding cannot be mirrored between the text and "
-                  "the wave (there is no way to map text positions to media time).\n"
+                  "the waveform (there is no way to map text positions to media time).\n"
                   "The coding was saved normally, without its mirror.\n"
                   "Add timestamps to the transcript, or untick Sync coding.")).exec()
 
@@ -2475,15 +2479,10 @@ class DialogCodeAV(QtWidgets.QDialog):
         catid = None
         if tree_item is not None and tree_item.text(1)[0:3] == 'cat':
             catid = int(tree_item.text(1)[6:])
-        codes_copy = deepcopy(self.codes)
-        self.code_tree.add_code(catid)
-        new_code = None
-        for c in self.codes:
-            if c not in codes_copy:
-                new_code = c
-        if new_code is None:
+        new_cid = self.code_tree.add_code(catid)
+        if new_cid is None:
             return  # not a new code
-        self._assign_selection_to_cid(new_code['cid'])
+        self._assign_selection_to_cid(new_cid)
         self.ui.widget_seekbar.clear_selection()
 
     def segment_add_additional_code(self, segment):
@@ -3163,9 +3162,11 @@ class DialogCodeAV(QtWidgets.QDialog):
         I Tag important
         L Show codes like
         M memo code - at clicked position
+        N new code
         O Shortcut to cycle through overlapping codes - at clicked position
         S search text - may include current selection
         R opens a context menu for recently used codes for marking text
+        V assign 'in vivo' code to selected text
         ! Shows cursor position in textEdit
         5 Jump forward 5 seconds
 
@@ -3341,6 +3342,15 @@ class DialogCodeAV(QtWidgets.QDialog):
                 and self.segment.get('end_msecs') is not None:
             self._mark_wave_selection()
             return
+        # New code (N) or in vivo code (V), as in code_text. Not with Ctrl, Alt or Cmd
+        if not mods & (QtCore.Qt.KeyboardModifier.ControlModifier | QtCore.Qt.KeyboardModifier.AltModifier |
+                       QtCore.Qt.KeyboardModifier.MetaModifier):
+            if key == QtCore.Qt.Key.Key_N:
+                self.mark_with_new_code()
+                return
+            if key == QtCore.Qt.Key.Key_V and selected_text != "":
+                self.mark_with_new_code(in_vivo=True)
+                return
         # Recent codes context menu
         if key == QtCore.Qt.Key.Key_R and self.file_ is not None and self.ui.plainTextEdit.textCursor().selectedText() != "":
             self.textedit_recent_codes_menu(self.ui.plainTextEdit.cursorRect().topLeft())
@@ -3563,13 +3573,12 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         menu = QtWidgets.QMenu()
         for item in self.recent_codes:
-            menu.addAction(item['name'])
+            action_recent = menu.addAction(item['name'])
+            action_recent.setData(item['cid'])
         action = menu.exec(self.ui.plainTextEdit.mapToGlobal(position))
         if action is None:
             return
-        # Remaining actions will be the submenu codes
-        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), action.text())
-        self.mark()
+        self._mark_with_code_id(action.data())
 
     def recursive_set_current_item(self, item, text_):
         """ Set matching item to be the current selected item.
@@ -3581,8 +3590,10 @@ class DialogCodeAV(QtWidgets.QDialog):
 
         child_count = item.childCount()
         for i in range(child_count):
+            # Empty tooltips must not match, a blank name would select the last code
+            tooltip = item.child(i).toolTip(0)
             if item.child(i).text(1)[0:3] == "cid" and (item.child(i).text(0) == text_ or
-                                                        item.child(i).toolTip(0) == text_):
+                                                        (tooltip != "" and tooltip == text_)):
                 self.ui.treeWidget.setCurrentItem(item.child(i))
             self.recursive_set_current_item(item.child(i), text_)
 
@@ -3976,6 +3987,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         action_new_code = None
         action_new_invivo_code = None
         action_copy_metadata = None
+        action_link_coded = None
 
         for item in self.code_text:
             if item['pos0'] <= cursor.position() <= item['pos1']:
@@ -3987,6 +3999,10 @@ class DialogCodeAV(QtWidgets.QDialog):
                 action_code_memo = QtGui.QAction(_("Memo coded text (M)"))
                 action_change_code = QtGui.QAction(_("Change code"))
                 action_show_handles = QtGui.QAction(_("Resize"))
+                if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
+                    action_link_coded = QtGui.QAction(_("End link. Coded item"))
+                else:
+                    action_link_coded = QtGui.QAction(_("Start link. Coded item"))
             if item['pos0'] <= cursor.position() <= item['pos1']:
                 if item['important'] is None or item['important'] > 1:
                     action_important = QtGui.QAction(_("Add important mark (I)"))
@@ -4001,7 +4017,8 @@ class DialogCodeAV(QtWidgets.QDialog):
             if len(self.recent_codes) > 0:
                 submenu = menu.addMenu(_("Mark with recent code (R)"))
                 for item in self.recent_codes:
-                    submenu.addAction(item['name'])
+                    action_recent = submenu.addAction(item['name'])
+                    action_recent.setData(item['cid'])
             action_new_code = menu.addAction(_("Mark with new code (N)"))
             action_new_invivo_code = menu.addAction(_("in vivo code (V)"))
         if action_unmark:
@@ -4020,6 +4037,8 @@ class DialogCodeAV(QtWidgets.QDialog):
             menu.addAction(action_change_code)
         if action_show_handles:
             menu.addAction(action_show_handles)
+        if action_link_coded:
+            menu.addAction(action_link_coded)
         if selected_text != "":
             action_annotate = menu.addAction(_("Annotate (A)"))
             copy_key = QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Copy).toString(
@@ -4131,9 +4150,11 @@ class DialogCodeAV(QtWidgets.QDialog):
         if action == action_change_code:
             self.change_code_to_another_code(cursor.position())
             return
-        # ---  handles experimental
         if action == action_show_handles:
             self.display_handles_for_code(cursor.position())
+            return
+        if action == action_link_coded:
+            self.link_coded_segment(cursor.position())
             return
         if action.property('submenu') == 'ai_text_analysis':
             if not ensure_ai_ready(self.app, _("AI Text Analysis")):
@@ -4154,9 +4175,73 @@ class DialogCodeAV(QtWidgets.QDialog):
 
             DialogAiEditPrompts(self.app, 'text_analysis').exec()
             return
-        # Remaining actions will be the submenu codes
-        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), action.text())
-        self.mark()
+        # Remaining actions: recent codes carry their code id, any other action marks nothing
+        if isinstance(action.data(), int):
+            self._mark_with_code_id(action.data())
+
+    def link_coded_segment(self, position):
+            """ Set up from or finalise to for the coded segment. """
+    
+            # Get coded segments at this position
+            if self.file_ is None:
+                return
+            coded_text_list = []
+            for item in self.code_text: 
+                if item['pos0'] <= position <= item['pos1']:
+                    coded_text_list.append(item)
+            if not coded_text_list:
+                return
+            text_item = []
+            if len(coded_text_list) == 1:
+                text_item = coded_text_list[0]
+            # Multiple codes at this position to select from
+            if len(coded_text_list) > 1:
+                ui = DialogSelectItems(self.app, coded_text_list, _("Select code"), "single")
+                ok = ui.exec()
+                if not ok:
+                    return
+                text_item = ui.get_selected()
+            if not text_item:
+                return
+            if self.app.link_coded['fromtype'] is None:
+                self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "ctid", text_item['ctid']
+                return
+            # Cannot link to same coded segment
+            if self.app.link_coded['fromtype'] =='ctid' and self.app.link_coded['fromid'] == text_item['ctid']:
+                self.app.link_coded['fromtype'] = None
+                self.app.link_coded['fromid'] = None
+                Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+                return
+            cur = self.app.conn.cursor()
+            # Existing relations for the drop-down list
+            cur.execute("select distinct reltype from coded_links order by reltype")
+            reltypes = [row[0] for row in cur.fetchall()]
+            dialog = QtWidgets.QDialog()
+            ui_link = Ui_Dialog_link_coded()
+            ui_link.setupUi(dialog)
+            prepare_link_dialog(ui_link, reltypes)
+            ui_link.checkBox.hide()
+            if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+                return
+            reltype = ui_link.comboBox_reltype.currentText().strip()
+            if reltype == "":
+                Message(self.app, _("Relatoinship error"), _("Define the relationship using a word or phrase.")).exec()
+                return
+            relstrength = ui_link.horizontalSlider.value() / 10
+            memo = ui_link.textEdit.toPlainText()
+            now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+            sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
+                   "relstrength, memo, date, owner, direction) values (?,?,'ctid',?,?,?,?,?,?,?)")
+            try:
+                cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], text_item['ctid'],
+                                  reltype,relstrength,memo,now_date, self.app.settings['codername'],
+                                  ui_link.comboBox_direction.currentData()])
+                self.app.conn.commit()
+                self._emit_project_table_changes(["coded_links"])
+            except sqlite3.IntegrityError:
+                Message(self.app, _("Link exists"), _("Link already exists.")).exec()
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
 
     def change_code_to_another_code(self, position):
         """ Change code to another code """
@@ -4437,14 +4522,13 @@ class DialogCodeAV(QtWidgets.QDialog):
         catid = None
         if tree_item is not None and tree_item.text(1)[0:3] == 'cat':
             catid = int(tree_item.text(1)[6:])
-        codes_copy = deepcopy(self.codes)
         if not in_vivo:
-            self.code_tree.add_code(catid)
+            new_cid = self.code_tree.add_code(catid)
         else:
-            self.code_tree.add_code(catid, code_name=self.ui.plainTextEdit.textCursor().selectedText())
+            new_cid = self.code_tree.add_code(catid, code_name=self.ui.plainTextEdit.textCursor().selectedText())
         new_code = None
         for c in self.codes:
-            if c not in codes_copy:
+            if c['cid'] == new_cid:
                 new_code = c
         if new_code is None and not in_vivo:
             return  # not a new code
@@ -4454,7 +4538,22 @@ class DialogCodeAV(QtWidgets.QDialog):
                     new_code = c
         if new_code is None:
             return
-        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), new_code['name'])
+        self._mark_with_code_id(new_code['cid'])
+
+    def _mark_with_code_id(self, cid):
+        """ Select the code with this id in the tree, then mark the selected text with it.
+        Never falls back to whatever code was already selected in the tree.
+        Args:
+            cid : Integer code id, or None
+        """
+
+        code_ = next((c for c in self.codes if c['cid'] == cid), None)
+        if code_ is None:
+            return
+        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), code_['name'])
+        current = self.ui.treeWidget.currentItem()
+        if current is None or current.text(1) != f"cid:{cid}":
+            return
         self.mark()
 
     def mark(self):
@@ -5415,17 +5514,11 @@ class SegmentGraphicsItem(QtWidgets.QGraphicsLineItem):
         msecs_to = msecs_to_hours_mins_secs(self.segment['pos1'])
         msecs_to = msecs_to.replace('.', "H", 1)
         msecs_to = msecs_to.replace('.', "M", 1) + "S"
-        filename = self.code_av_dialog.file_['name'][:-4] + "_"
-        filename += msecs_from + "_to_" + msecs_to + "_"
-        filename += self.code_av_dialog.file_['name'][-4:]
-        filename = str(Path(self.app.settings['directory']) / filename)
-        file_suffix = self.code_av_dialog.file_['mediapath'][-4:]
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(None,
-                                                            _("Export segment"), filename, file_suffix)
-        if filepath == "" or not ok:
+        file_suffix = Path(self.code_av_dialog.file_['mediapath']).suffix
+        filename = f"{Path(self.code_av_dialog.file_['name']).stem}_{msecs_from}_to_{msecs_to}{file_suffix}"
+        filepath = select_file_to_save(self.app, filename, _("Export segment"))
+        if filepath == "":
             return
-        if filepath[-4:].lower() != file_suffix.lower():
-            filepath += file_suffix
         mediapath = ""
         try:
             if self.code_av_dialog.file_['mediapath'][0:6] in ('/audio', '/video'):

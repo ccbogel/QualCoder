@@ -46,13 +46,13 @@ class TestReportHtml(unittest.TestCase):
         html = statistics_html(stats, results, variable="code", p_threshold=0.05)
         # one single page containing both sections
         self.assertEqual(html.count("<html>"), 1)
-        self.assertIn("Descending statistics", html)
+        self.assertIn("Text statistics", html)
         self.assertIn("Specificities", html)
 
     def test_statistics_html_without_variable(self):
         _, stats, _ = make_stats()
         html = statistics_html(stats, None, variable=None)
-        self.assertIn("Descending statistics", html)
+        self.assertIn("Text statistics", html)
         self.assertIn("Select a partition variable", html)
         self.assertNotIn("Specificities (chi-square)", html)
 

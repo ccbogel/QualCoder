@@ -29,9 +29,10 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg as FigureCanvas
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 from .GUI.ui_dialog_text_stats import Ui_DialogTextStats
-from .helpers import ExportDirectoryPathDialog, Message
+from .helpers import ExportDirectoryPathDialog, Message, select_file_to_save
 from .information import DialogInformation, lexicometry_information
 from .irastats import (
+    AnalysisCancelled,
     available_variables,
     build_document_segments,
     build_lexical_table,
@@ -62,6 +63,39 @@ from .select_items import DialogSelectItems
 logger = logging.getLogger(__name__)
 
 LANGUAGES = ["fr", "en", "de", "es", "it", "pt"]
+
+
+class _AnalysisWorker(QtCore.QThread):
+    """Run a pure computation (no database, no widget access) in a background
+    thread so the window stays responsive during long analyses. The result is
+    discarded when the user cancels (cancel() sets the flag polled by the
+    computation through cancel_check, which raises AnalysisCancelled). """
+
+    failed = QtCore.pyqtSignal(str)
+
+    def __init__(self, fn, parent=None):
+        super().__init__(parent)
+        self._fn = fn
+        self.cancelled = False
+        self.result = None
+
+    def cancel(self):
+        self.cancelled = True
+
+    def is_cancelled(self):
+        return self.cancelled
+
+    def run(self):
+        try:
+            self.result = self._fn(self.is_cancelled)
+        except AnalysisCancelled:
+            self.cancelled = True
+            self.result = None
+        except Exception as err:
+            logger.error(err)
+            self.result = None
+            self.failed.emit(str(err))
+
 
 class DialogTextStats(QtWidgets.QDialog):
     """ Text statistics in the style of the IRaMuTeQ software, computed on the
@@ -95,6 +129,15 @@ class DialogTextStats(QtWidgets.QDialog):
         self.similarity_graph = None
         self.similarity_figure = None
         self.similarity_communities = []
+        # options used for each stored result, so that an export never mixes a
+        # stored result with options changed on the screen afterwards
+        self.descstats_params = None
+        self.specificites_params = None
+        self.ca_params = None
+        self.reinert_params = None
+        self.bertopic_params = None
+        # background analysis workers, kept referenced while running
+        self._workers = []
 
         self.ui = Ui_DialogTextStats()
         self.ui.setupUi(self)
@@ -172,17 +215,18 @@ class DialogTextStats(QtWidgets.QDialog):
         }
         for name, icon in icons.items():
             getattr(self, name).setIcon(qta.icon(icon, options=[{'scale_factor': 1.4}]))
+        self.ui.label_sim_halo.setPixmap(qta.icon('mdi6.circle-outline').pixmap(26, 26))
 
     def _init_combos(self):
         """Static combo contents; the partition variable combos are filled from the
         project database by _fill_variable_combo / _refresh_variable_combos. """
 
         self.comboBox_language.addItems(LANGUAGES)
-        lang = self.app.settings.get("language", "fr")
+        lang = self.app.settings.get("language", "en")
         if lang in LANGUAGES:
             self.comboBox_language.setCurrentText(lang)
-        self.comboBox_sim_method.addItem(_("Jaccard index (default)"), "jaccard")
-        self.comboBox_sim_method.addItem("chi2 (phi-squared)", "chi2")
+        self.comboBox_sim_method.addItem(_("Jaccard index"), "jaccard")
+        self.comboBox_sim_method.addItem("chi2", "chi2")
         self.comboBox_sim_halo.addItem("")
         self.comboBox_bertopic_unit.addItem(_("Coded segments"), "segments")
         self.comboBox_bertopic_unit.addItem(_("Whole documents"), "documents")
@@ -192,6 +236,9 @@ class DialogTextStats(QtWidgets.QDialog):
         self._fill_variable_combo(self.comboBox_ca_variable)
         self.comboBox_ca_variable.insertItem(0, _("Segments"), "__segments__")
         self._fill_variable_combo(self.comboBox_bertopic_variable)
+        # sane default for the similarity graph: with minimum frequency 1, large
+        # corpora build millions of edges (several GB of memory)
+        self.spinBox_graph_min_freq.setValue(5)
 
     def _connect_signals(self):
         """Signal connections of the .ui widgets. """
@@ -396,9 +443,18 @@ class DialogTextStats(QtWidgets.QDialog):
         self.label_selection.setText(" | ".join(parts))
 
     def get_segments(self) -> bool:
-        """ Build the segment list from the current selection. Sets self.segments. """
+        """ Build the segment list from the current selection. Sets self.segments.
+        Specific codes selected: only their coded texts (hidden coders excluded);
+        no code selected (all codes): the whole documents. The file and case
+        selections always apply, also in whole-documents mode (documents
+        overlapping the selected cases, with their case attributes). """
 
         try:
+            visible_coders = None
+            try:
+                visible_coders = self.app.get_coder_names_in_project(only_visible=True) or None
+            except Exception as err:
+                logger.warning("Could not get the visible coder names: %s", err)
             if self.code_ids:
                 # specific codes selected: only their coded texts
                 self.segments = build_segments(
@@ -406,17 +462,49 @@ class DialogTextStats(QtWidgets.QDialog):
                     file_ids=self.file_ids or None,
                     case_ids=self.case_ids or None,
                     code_ids=self.code_ids,
+                    owners=visible_coders,
                 )
             else:
                 # no code filter (all codes): the whole documents
-                # (only the file selection applies, not the case selection)
+                # (the file and case selections both apply)
                 self.segments = build_document_segments(
-                    self.app.conn, file_ids=self.file_ids or None)
+                    self.app.conn, file_ids=self.file_ids or None, case_ids=self.case_ids or None)
         except Exception as err:
             logger.error(err)
             Message(self.app, _("Error"), str(err), "warning").exec()
             return False
         return True
+
+    def _run_with_progress(self, title: str, text: str, fn):
+        """ Run fn(cancel_check) in a background thread behind a cancellable
+        progress dialog. Returns the result, or None when cancelled/failed. """
+
+        worker = _AnalysisWorker(fn, self)
+        self._workers.append(worker)
+        progress = QtWidgets.QProgressDialog(text, _("Cancel"), 0, 0, self)
+        progress.setWindowTitle(title)
+        progress.setWindowModality(QtCore.Qt.WindowModality.WindowModal)
+        progress.setMinimumDuration(0)
+
+        def close_progress():
+            # closing a QProgressDialog emits canceled(): block the signals so
+            # the normal end of the computation is not mistaken for a user cancel
+            progress.blockSignals(True)
+            progress.close()
+
+        def cancel_progress():
+            # only a cancel while the computation is still running discards the result
+            if worker.isRunning():
+                worker.cancel()
+
+        worker.failed.connect(lambda msg: Message(self.app, _("Error"), msg, "warning").exec())
+        worker.finished.connect(close_progress)
+        progress.canceled.connect(cancel_progress)
+        worker.start()
+        progress.exec()
+        if worker.cancelled:
+            return None
+        return worker.result
 
     def get_lexical_table(self, min_freq: int = 1):
         """ Build (or rebuild) the lexical table from the current corpus and
@@ -501,6 +589,17 @@ class DialogTextStats(QtWidgets.QDialog):
         for variable in self.available_variables():
             combo.addItem(variable, variable)
 
+    def _descstats_params(self) -> dict:
+        """ Current screen options of the descending statistics. """
+
+        return {"min_freq": self.spinBox_stats_min_freq.value(),
+                "variable": self.comboBox_stats_variable.currentData() or None}
+
+    def _descstats_stale(self) -> bool:
+        """ True when no result is stored or the screen options changed since. """
+
+        return self.descstats is None or self.descstats_params != self._descstats_params()
+
     def run_descstats(self) -> bool:
         """ Compute and store the descending statistics. Returns True on success. """
 
@@ -514,6 +613,7 @@ class DialogTextStats(QtWidgets.QDialog):
             logger.error(err)
             Message(self.app, _("Error"), str(err), "warning").exec()
             return False
+        self.descstats_params = {"min_freq": self.spinBox_stats_min_freq.value(), "variable": variable}
         msg = (_("Text statistics: ") + _("Segments: ") + str(len(table.segment_texts))
                + " | " + _("Occurrences: ") + str(self.descstats["total_occurrences"])
                + " | " + _("Forms: ") + str(self.descstats["distinct_forms"]))
@@ -549,8 +649,10 @@ class DialogTextStats(QtWidgets.QDialog):
         return rows
 
     def export_descstats_csv(self):
-        if self.descstats is None:
-            self.run_descstats()
+        # recompute when the screen options changed since the last run, so the
+        # exported file always matches the options shown on the screen
+        if self._descstats_stale() and not self.run_descstats():
+            return
         if self.descstats is None:
             return
         e = ExportDirectoryPathDialog(self.app, "Text_statistics.csv")
@@ -564,8 +666,8 @@ class DialogTextStats(QtWidgets.QDialog):
         self.parent_textEdit.append(msg)
 
     def export_descstats_html(self):
-        if self.descstats is None:
-            self.run_descstats()
+        if self._descstats_stale() and not self.run_descstats():
+            return
         if self.descstats is None:
             return
         variable = self.comboBox_stats_variable.currentData() or None
@@ -580,8 +682,8 @@ class DialogTextStats(QtWidgets.QDialog):
         self.parent_textEdit.append(msg)
 
     def export_descstats_odt(self):
-        if self.descstats is None:
-            self.run_descstats()
+        if self._descstats_stale() and not self.run_descstats():
+            return
         if self.descstats is None:
             return
         variable = self.comboBox_stats_variable.currentData() or None
@@ -589,8 +691,6 @@ class DialogTextStats(QtWidgets.QDialog):
         filepath = e.filepath
         if filepath is None:
             return
-        if not filepath.lower().endswith(".odt"):
-            filepath += ".odt"
         try:
             doc = descstats_odt(self.descstats, variable=variable)
             doc.save(filepath)
@@ -602,9 +702,22 @@ class DialogTextStats(QtWidgets.QDialog):
         Message(self.app, _("ODT export"), msg).exec()
         self.parent_textEdit.append(msg)
 
+    def _specificites_params(self) -> dict:
+        """ Current screen options of the specificities. """
+
+        return {"variable": self.comboBox_stats_variable.currentData(),
+                "min_freq": self.spinBox_stats_min_freq.value(),
+                "p": self.doubleSpinBox_spec_p.value()}
+
+    def _specificites_stale(self) -> bool:
+        """ True when no result is stored or the screen options changed since. """
+
+        return self.specificites_results is None or self.specificites_params != self._specificites_params()
+
     def run_specificites(self) -> bool:
         """ Compute and store the chi-square specificities for the selected variable.
-        Returns True on success. """
+        Runs in a background thread with a cancellable progress dialog (can be
+        slow on large corpora). Returns True on success. """
 
         variable = self.comboBox_stats_variable.currentData()
         if not variable:
@@ -613,22 +726,26 @@ class DialogTextStats(QtWidgets.QDialog):
         table = self.get_lexical_table(min_freq=self.spinBox_stats_min_freq.value())
         if table is None:
             return False
-        try:
-            self.specificites_results = specificities(
-                table, variable,
-                min_freq=self.spinBox_stats_min_freq.value(),
-                p_threshold=self.doubleSpinBox_spec_p.value())
-        except Exception as err:
-            logger.error(err)
-            Message(self.app, _("Error"), str(err), "warning").exec()
+        min_freq = self.spinBox_stats_min_freq.value()
+        p_threshold = self.doubleSpinBox_spec_p.value()
+        result = self._run_with_progress(
+            _("Specificities"),
+            _("Computing the chi-square specificities..."),
+            lambda cancel_check: specificities(table, variable, min_freq=min_freq,
+                                               p_threshold=p_threshold, cancel_check=cancel_check))
+        if result is None:
             return False
+        self.specificites_results = result
+        self.specificites_params = {"variable": variable, "min_freq": min_freq, "p": p_threshold}
         msg = _("Specificities: ") + str(len(self.specificites_results)) + " " + _("rows for variable ") + variable
         self.parent_textEdit.append(msg)
         return True
 
     def export_specificites_csv(self):
-        if self.specificites_results is None:
-            self.run_specificites()
+        # recompute when the screen options changed since the last run, so the
+        # exported rows always match the variable shown in the heading
+        if self._specificites_stale() and not self.run_specificites():
+            return
         if self.specificites_results is None:
             return
         e = ExportDirectoryPathDialog(self.app, "Specificities.csv")
@@ -645,8 +762,8 @@ class DialogTextStats(QtWidgets.QDialog):
         self.parent_textEdit.append(msg)
 
     def export_specificites_html(self):
-        if self.specificites_results is None:
-            self.run_specificites()
+        if self._specificites_stale() and not self.run_specificites():
+            return
         if self.specificites_results is None:
             return
         variable = self.comboBox_stats_variable.currentData()
@@ -662,8 +779,8 @@ class DialogTextStats(QtWidgets.QDialog):
         self.parent_textEdit.append(msg)
 
     def export_iramuteq_dialog(self):
-        """ Export the current corpus (coded segments, plus whole documents when
-        the checkbox is set) in the IRaMuTeQ text format: each segment is preceded
+        """ Export the current corpus (coded segments of the selected codes, or
+        whole documents when no code is selected) in the IRaMuTeQ text format: each segment is preceded
         by a "****" line with the starred variables (*code_<modality>, *cas_<modality>,
         *doc_<modality>, and one *<attribute>_<modality> per file/case attribute). """
 
@@ -672,12 +789,10 @@ class DialogTextStats(QtWidgets.QDialog):
         if not self.segments:
             Message(self.app, _("Nothing found"), _("No coded segments or documents found")).exec()
             return
-        filepath, _selected_filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Save IRaMuTeQ file"), self.app.settings.get("directory", ""), "Text Files (*.txt)")
+        filepath = select_file_to_save(self.app, "IRaMuTeQ_corpus.txt", _("Save IRaMuTeQ file"),
+                                       "Text Files (*.txt)", self)
         if not filepath:
             return
-        if not filepath.lower().endswith(".txt"):
-            filepath += ".txt"
         try:
             count = export_iramuteq(self.segments, filepath)
         except Exception as err:
@@ -714,6 +829,7 @@ class DialogTextStats(QtWidgets.QDialog):
             logger.error(err)
             Message(self.app, _("Error"), str(err), "warning").exec()
             return None
+        self.ca_params = {"min_freq": self.spinBox_graph_min_freq.value(), "variable": variable}
         return result, figure
 
     def run_ca(self):
@@ -743,7 +859,10 @@ class DialogTextStats(QtWidgets.QDialog):
         self._embed_figure("widget_ca_plot", self.ca_figure, "_ca_canvas")
 
     def export_ca_csv(self):
-        if self.ca_result is None:
+        # recompute when the screen options changed since the last run
+        current_params = {"min_freq": self.spinBox_graph_min_freq.value(),
+                          "variable": self.comboBox_ca_variable.currentData()}
+        if self.ca_result is None or self.ca_params != current_params:
             computed = self._compute_ca()
             if computed is None:
                 return
@@ -786,31 +905,36 @@ class DialogTextStats(QtWidgets.QDialog):
         Message(self.app, _("PNG export"), msg).exec()
         self.parent_textEdit.append(msg)
 
+    def _reinert_params(self) -> dict:
+        """ Current screen options of the Reinert classification. """
+
+        return {"size": self.spinBox_reinert_size.value(),
+                "min_freq": self.spinBox_reinert_min_freq.value(),
+                "max_classes": self.spinBox_reinert_max_classes.value(),
+                "min_class_size": self.spinBox_reinert_min_size.value(),
+                "language": self.comboBox_language.currentText(),
+                "stem": self.checkBox_stem.isChecked()}
+
     def run_reinert(self):
         """ Reinert CHD on the corpus: initial context unit segmentation, forms x initial context unit matrix of the
         active forms, then top-down dichotomic classification maximizing the
-        chi-square between classes. """
+        chi-square between classes. Runs in a background thread with a
+        cancellable progress dialog (can take minutes on large corpora). """
 
         if not self.get_segments():  # always rebuild: the selection may have changed
             return
         if not self.segments:
             Message(self.app, _("Nothing found"), _("No coded segments or documents found")).exec()
             return
-        try:
-            self.reinert_result = reinert_from_segments(
-                self.segments,
-                size=self.spinBox_reinert_size.value(),
-                min_freq=self.spinBox_reinert_min_freq.value(),
-                max_classes=self.spinBox_reinert_max_classes.value(),
-                min_class_size=self.spinBox_reinert_min_size.value(),
-                language=self.comboBox_language.currentText(),
-                stem=self.checkBox_stem.isChecked(),
-            )
-        except Exception as err:
-            logger.error(err)
-            Message(self.app, _("Error"), str(err), "warning").exec()
+        params = self._reinert_params()
+        result = self._run_with_progress(
+            _("Reinert classification"),
+            _("Computing the Reinert classification (CHD)..."),
+            lambda cancel_check: reinert_from_segments(self.segments, cancel_check=cancel_check, **params))
+        if result is None:  # cancelled or failed
             return
-        result = self.reinert_result
+        self.reinert_result = result
+        self.reinert_params = params
         self.treeWidget_reinert.clear()
         for cls in result["classes"]:
             top_forms = ", ".join(p["forme"] for p in cls["profile"][:5])
@@ -821,11 +945,14 @@ class DialogTextStats(QtWidgets.QDialog):
         self.treeWidget_reinert.resizeColumnToContents(0)
         self.label_reinert_info.setText(
             _("Classes: ") + str(result["n_classes"])
-            + " | " + _("Initial context units: ") + str(len(result["uci_texts"]))
+            + " | " + _("Text segments: ") + str(len(result["uci_texts"]))
             + " | chi2 = " + f"{result['chi2']:.2f}" + " (df = " + str(result["df"])
             + ", " + _("chi2/df ratio: ") + f"{result['chi2_ratio']:.3f}" + ")")
         msg = _("Reinert classification: ") + str(result["n_classes"]) + " " + _("classes")
         self.parent_textEdit.append(msg)
+        # refresh the plots so they show this run, not a previous one
+        self.show_reinert_dendrogram()
+        self.show_reinert_ca()
 
     def reinert_class_selected(self, item, _column):
         class_id = item.data(0, QtCore.Qt.ItemDataRole.UserRole)
@@ -848,7 +975,8 @@ class DialogTextStats(QtWidgets.QDialog):
             "\n\n".join(rep["text"] for rep in cls["representative_ucis"]))
 
     def export_reinert_csv(self):
-        if self.reinert_result is None:
+        # recompute when the screen options changed since the last run
+        if self.reinert_result is None or self.reinert_params != self._reinert_params():
             self.run_reinert()
         if self.reinert_result is None:
             return
@@ -874,7 +1002,7 @@ class DialogTextStats(QtWidgets.QDialog):
                     writer.writerow([f"class {cls['id']}", p["forme"], p["frequence"],
                                      round(p["chi2"], 6), round(p["valeur"], 6)])
             writer.writerow([])
-            writer.writerow([_("Class"), _("Representative initial context units")])
+            writer.writerow([_("Class"), _("Representative text segments")])
             for cls in result["classes"]:
                 for rep in cls["representative_ucis"]:
                     writer.writerow([f"class {cls['id']}", rep["text"]])
@@ -905,61 +1033,68 @@ class DialogTextStats(QtWidgets.QDialog):
         self._reinert_ca_figure = figure
         self._embed_figure("widget_reinert_ca_plot", figure, "_reinert_ca_canvas")
 
+    def _bertopic_params(self) -> dict:
+        """ Current screen options of the Topics analysis. """
+
+        return {"model": self.comboBox_bertopic_model.currentText().strip() or DEFAULT_MODEL,
+                "unit": self.comboBox_bertopic_unit.currentData(),
+                "min_cluster_size": self.spinBox_bertopic_min_size.value(),
+                "top_n": self.spinBox_bertopic_top_words.value(),
+                "language": self.comboBox_language.currentText(),
+                "stem": self.checkBox_stem.isChecked()}
+
     def run_bertopic(self):
         """ BERTopic-style analysis of the corpus: BERT embeddings
-        (sentence-transformers), clustering, c-TF-IDF topic words. """
+        (sentence-transformers), clustering, c-TF-IDF topic words. Runs in a
+        background thread with a cancellable progress dialog: the first run
+        downloads the BERT model and can take minutes. """
 
         if not self.get_segments():  # always rebuild: the selection may have changed
             return
         if not self.segments:
             Message(self.app, _("Nothing found"), _("No coded segments or documents found")).exec()
             return
-        model_name = self.comboBox_bertopic_model.currentText().strip() or DEFAULT_MODEL
-        unit = self.comboBox_bertopic_unit.currentData()
-        # busy pop-up: the first run downloads the BERT model and can take minutes
-        progress = QtWidgets.QProgressDialog(
-            _("Loading the BERT model and computing the topics.\n"
-              "The first run downloads the model and can take several minutes - please wait..."),
-            "", 0, 0, self)
-        progress.setWindowTitle(_("Topics"))
-        progress.setWindowModality(QtCore.Qt.WindowModality.WindowModal)
-        progress.setMinimumDuration(0)
-        progress.show()
-        QtWidgets.QApplication.processEvents()
-        try:
+        params = self._bertopic_params()
+        model_name = params["model"]
+        unit = params["unit"]
+        if unit == "documents":
+            segments = build_document_segments(self.app.conn, file_ids=self.file_ids or None,
+                                               case_ids=self.case_ids or None)
+        elif unit == "uci":
+            from .irastats.reinert import build_uci_segments
+            segments = build_uci_segments(self.segments, size=40)
+        else:
+            segments = self.segments
+        if not segments:
+            Message(self.app, _("Nothing found"), _("No coded segments or documents found")).exec()
+            return
+
+        def compute(cancel_check):
             try:
-                if unit == "documents":
-                    segments = build_document_segments(self.app.conn, file_ids=self.file_ids or None)
-                elif unit == "uci":
-                    from .irastats.reinert import build_uci_segments
-                    segments = build_uci_segments(self.segments, size=40)
-                else:
-                    segments = self.segments
-                if not segments:
-                    Message(self.app, _("Nothing found"), _("No coded segments or documents found")).exec()
-                    return
-                self.bertopic_result = bertopic_analysis(
+                return bertopic_analysis(
                     segments,
                     model_name=model_name,
-                    min_cluster_size=self.spinBox_bertopic_min_size.value(),
-                    top_n=self.spinBox_bertopic_top_words.value(),
-                    language=self.comboBox_language.currentText(),
-                    stem=self.checkBox_stem.isChecked(),
+                    min_cluster_size=params["min_cluster_size"],
+                    top_n=params["top_n"],
+                    language=params["language"],
+                    stem=params["stem"],
+                    cancel_check=cancel_check,
                 )
             except ImportError as err:
-                logger.error(err)
-                Message(self.app, _("BERT embeddings unavailable"),
-                        _("BERTopic needs the sentence-transformers and torch packages "
-                          "(pip install sentence-transformers torch).") + "\n" + str(err),
-                        "warning").exec()
-                return
-            except Exception as err:
-                logger.error(err)
-                Message(self.app, _("Error"), str(err), "warning").exec()
-                return
-        finally:
-            progress.close()
-            QtWidgets.QApplication.processEvents()
+                raise RuntimeError(
+                    _("BERTopic needs the sentence-transformers and torch packages "
+                      "(pip install sentence-transformers torch).") + "\n" + str(err)) from err
+
+        # busy pop-up: the first run downloads the BERT model and can take minutes
+        result = self._run_with_progress(
+            _("Topics"),
+            _("Loading the BERT model and computing the topics.\n"
+              "The first run downloads the model and can take several minutes - please wait..."),
+            compute)
+        if result is None:  # cancelled, failed or missing packages
+            return
+        self.bertopic_result = result
+        self.bertopic_params = params
         result = self.bertopic_result
         self.tableWidget_bertopic.setRowCount(len(result["topics"]))
         for row, topic in enumerate(result["topics"]):
@@ -1026,7 +1161,8 @@ class DialogTextStats(QtWidgets.QDialog):
         self._embed_figure("widget_topics_dist_plot", figure, "_topics_dist_canvas")
 
     def export_bertopic_csv(self):
-        if self.bertopic_result is None:
+        # recompute when the screen options changed since the last run
+        if self.bertopic_result is None or self.bertopic_params != self._bertopic_params():
             self.run_bertopic()
         if self.bertopic_result is None:
             return
@@ -1061,30 +1197,34 @@ class DialogTextStats(QtWidgets.QDialog):
 
     def _compute_similarity(self):
         """ Compute the similarity graph, communities and a fresh Figure.
-        Returns (graph, communities, figure) or None on error. A fresh Figure is
-        returned each time because the Figure shown in a DialogFigure cannot be
-        saved once its Qt canvas has been closed/deleted. """
+        Returns (graph, communities, figure) or None on error/cancel. A fresh
+        Figure is returned each time because the Figure shown in a DialogFigure
+        cannot be saved once its Qt canvas has been closed/deleted. The heavy
+        graph construction runs in a background thread (millions of edges are
+        possible on large corpora with a low minimum frequency). """
 
         table = self.get_lexical_table(min_freq=1)
         if table is None:
             return None
-        try:
-            labels, cooc, doc_freq, freq = cooccurrence(
-                table, min_freq=self.spinBox_graph_min_freq.value())
-            sim = similarity_matrix(labels, cooc, doc_freq, len(table.segment_texts),
-                                    method=self.comboBox_sim_method.currentData())
-            graph = build_graph(labels, sim, freq,
-                                threshold=self.doubleSpinBox_sim_threshold.value())
+        min_freq = self.spinBox_graph_min_freq.value()
+        method = self.comboBox_sim_method.currentData()
+        threshold = self.doubleSpinBox_sim_threshold.value()
+        with_communities = self.checkBox_sim_communities.isChecked()
+        halo = self.comboBox_sim_halo.currentText() or None
+        n_segments = len(table.segment_texts)
+
+        def compute(cancel_check):
+            labels, cooc, doc_freq, freq = cooccurrence(table, min_freq=min_freq)
+            sim = similarity_matrix(labels, cooc, doc_freq, n_segments, method=method)
+            graph = build_graph(labels, sim, freq, threshold=threshold, cancel_check=cancel_check)
             communities = []
-            if self.checkBox_sim_communities.isChecked():
+            if with_communities:
                 communities = detect_communities(graph, seed=42)
-            halo = self.comboBox_sim_halo.currentText() or None
             figure = draw_similarity_graph(graph, halo=halo)
-        except Exception as err:
-            logger.error(err)
-            Message(self.app, _("Error"), str(err), "warning").exec()
-            return None
-        return graph, communities, figure
+            return graph, communities, figure
+
+        return self._run_with_progress(_("Similarity graph"),
+                                       _("Building the similarity graph..."), compute)
 
     def run_similarity(self):
         """ Build the co-occurrence similarity graph and show it in a non-blocking
@@ -1162,8 +1302,7 @@ class DialogFigure(QtWidgets.QDialog):
         self.resize(900, 700)
 
     def save_png(self):
-        filepath, _selected_filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, _("Save figure"), self.app.settings.get("directory", ""), "PNG (*.png)")
+        filepath = select_file_to_save(self.app, "Figure.png", _("Save figure"), "PNG (*.png)", self)
         if filepath:
             self.figure.savefig(filepath, dpi=150)
             Message(self.app, _("Figure saved"), _("Figure saved to: ") + filepath).exec()
