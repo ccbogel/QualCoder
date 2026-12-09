@@ -46,15 +46,12 @@ from .select_linked_coded import load_coded_segments
 
 logger = logging.getLogger(__name__)
 
-# Links to coded segments in memo and journal text: {quote:fid_start_length}, {imquote:imid}, {avquote:avid}
-# ASCII digits only, and ids short enough for a database integer
+# Coded segment links in memos: {quote:fid_start_length}, {imquote:imid}, {avquote:avid}, ids that fit an integer
 SEGMENT_LINK_RE = re.compile(r'\{(quote):(\d{1,18})_(\d{1,18})_(\d{1,18})\}|\{(imquote|avquote):(\d{1,18})\}', re.ASCII)
 SEGMENT_LINK_URL_RE = re.compile(r'^qualcoder://segment/(quote|imquote|avquote)/(\d{1,18}(?:_\d{1,18}_\d{1,18})?)$',
                                  re.ASCII)
 SEGMENT_LINK_TYPES = {'imquote': 'imid', 'avquote': 'avid'}
-# A link to a deleted segment or file is kept visible but no longer works: {imquote:12 deleted}.
-# Undoing the deletion makes it a link again. Once another segment gets the id, the id is dropped,
-# {imquote deleted}, so that undoing a later deletion cannot revive it
+# Link to a deleted segment: {imquote:12 deleted}, revived on undo, or {imquote deleted} once the id is reused
 DELETED_LINK_SUFFIX = " deleted"
 DELETED_SEGMENT_LINK_RE = re.compile(r'\{(imquote|avquote):(\d{1,18}) deleted\}', re.ASCII)
 NUMBERED_DELETED_LINK_RE = re.compile(r'\{(quote|imquote|avquote):[\d_]+ deleted\}', re.ASCII)

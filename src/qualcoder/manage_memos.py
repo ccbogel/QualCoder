@@ -47,8 +47,7 @@ KEY_ROLE = QtCore.Qt.ItemDataRole.UserRole
 SQL_CHUNK = 500
 TOOLTIP_CHARS = 400
 
-# Memo owner type: (table, id column). The project memo has no id column and uses the id 0.
-# A segment link has no id column either: its id is "fromtype:fromid:totype:toid", as "ctid:5:imid:3"
+# Memo owner type: (table, id column). Ids without column: 0 for the project, "ctid:5:imid:3" for a segment link
 MEMO_TABLES = {
     'project': ('project', None),
     'file': ('source', 'id'),
@@ -442,6 +441,7 @@ class DialogManageMemos(QtWidgets.QDialog):
         self._changed_tables = set()
         self._shown_once = False
         self._reload_when_shown = False
+        self._notify_on_close = True
         self.ui = Ui_Dialog_manage_memos()
         self.ui.setupUi(self)
         self.setWindowFlags(QtCore.Qt.WindowType.Window | QtCore.Qt.WindowType.WindowMinMaxButtonsHint |
@@ -1252,12 +1252,20 @@ class DialogManageMemos(QtWidgets.QDialog):
             return
         super().keyPressEvent(event)
 
+    def close_with_project(self):
+        """ Close because the project closes: pending edits are saved, but the other windows, which close too,
+        are not told, as the notice would reach them after the database is closed. """
+
+        self._notify_on_close = False
+        self.close()
+
     def closeEvent(self, event):
         """ Save pending edits and the layout. """
 
         try:
             self._save_pending_memo()
-            self._emit_changed_tables()
+            if self._notify_on_close:
+                self._emit_changed_tables()
         except (sqlite3.Error, AttributeError) as err:
             logger.debug(f"Memos close: {err}")
         for timer in (self.reload_timer, self.memo_timer):

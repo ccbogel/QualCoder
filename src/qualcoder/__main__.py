@@ -1682,6 +1682,7 @@ Click "Yes" to start now.')
         if dialog is None:
             return
         try:
+            dialog.update_database_text()  # Keep the last typing of the journal being left
             table = dialog.ui.tableWidget
             for row in range(table.rowCount()):
                 item = table.item(row, JID_COLUMN)
@@ -2383,18 +2384,40 @@ Click "Yes" to start now.')
         self.memo_manager_window = None
         if window is not None:
             try:
-                window.close()
+                window.close_with_project()
             except RuntimeError:
                 pass
 
     def journals(self):
         """ Create and edit journals.
-        From version 3.4 in a non-modal window. """
+        From version 3.4 in a non-modal window.
+        An open journals window is brought forward instead of opening another. """
 
+        window = self.journal_display
+        try:
+            if window is not None and window.isVisible():
+                if window.isMinimized():
+                    window.showNormal()
+                window.raise_()
+                window.activateWindow()
+                return
+        except RuntimeError:  # Deleted on close
+            pass
         ui = DialogJournals(self.app, self.ui.textEdit)
         ui.setAttribute(QtCore.Qt.WidgetAttribute.WA_DeleteOnClose)
         self.journal_display = ui
         ui.show()
+
+    def close_journals(self):
+        """ Close the journals window, saving its pending text while the project is open. """
+
+        window = self.journal_display
+        self.journal_display = None
+        if window is not None:
+            try:
+                window.close_with_project()
+            except RuntimeError:
+                pass
 
     def text_coding(self, task: str = 'documents', doc_id: Optional[int] = None,
                     doc_sel_start: int = 0, doc_sel_end: int = 0,
@@ -3397,8 +3420,8 @@ Click "Yes" to start now.')
         cur.execute("CREATE TABLE files_filter (filterid integer primary key, name text, filter text, owner text);")
         cur.execute("create table coded_links (fromtype text, fromid integer, totype text, toid integer, reltype, relstrength real," 
                     " memo text, date text, owner text, direction text, unique(fromtype,fromid,totype,toid));")
-        cur.execute("create table memo_links (fromtype text, fromid text, totype text, toid text, date text, owner text, "
-                    "unique(fromtype,fromid,totype,toid));")
+        cur.execute("create table memo_links (fromtype text, fromid text, totype text, toid text, date text, "
+                    "owner text, unique(fromtype,fromid,totype,toid));")
 
         self.app.update_coder_names()  # Create table coder_names, add current coder, create views, etc.
         cur.execute("INSERT INTO project VALUES(?,?,?,?,?,?,?,?,null,null,null)",
@@ -3598,7 +3621,6 @@ Click "Yes" to start now.')
                 and not self.confirm_leave_unsaved():
             project_connection.close()
             return
-        self.journal_display = None
         if newproject == "no" and (self.app.project_name != "" or self.app.conn is not None):
             try:
                 self.close_project()
@@ -4200,7 +4222,7 @@ Click "Yes" to start now.')
         Delete old backups. Hide menu options. """
 
         self.app.ai_mcp_server.reset_project_state()
-        self.journal_display = None
+        self.close_journals()
         self.close_segment_links()
         self.close_memo_manager()
         self.app.link_coded['fromtype'] = self.app.link_coded['fromid'] = None  # A started link belongs to this project
