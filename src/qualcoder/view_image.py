@@ -1119,7 +1119,7 @@ class DialogCodeImage(QtWidgets.QDialog):
         """
 
         self.degrees = 0
-        self.ui.label_coded_area.setText("Coded area")
+        self.ui.label_coded_area.setText(_("Coded area"))
         self.ui.label_coded_area.setToolTip("")
         image = None
         source_path = ""
