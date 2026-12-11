@@ -1,26 +1,55 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Setup
 if [ -z "${1:-}" ]; then
     echo "Usage: $0 <version> (ex: 4.0.0)"
     exit 1
 fi
 
-VERSION="$1"
+VERSION="${1:-}"
 CONTAINER="${2:-}"
 DISTRO="$(. /etc/os-release && echo "$ID")"
-WORK="/work/"
+WORK="/work" #For container it is changed latter
 
 export NO_STRIP=true
 
+pretty_echo(){
+    local text=${1:-}
+    local endline=${2:-}
+    echo "-----------------------------"
+    printf "%s\n" "$text"
+    [[ "$endline" == true ]] && echo "-----------------------------"
+}
+
+# To find out where the sheesh is project root
+if [[ "$CONTAINER" == false ]]; then
+    target="$PWD"
+    ROOT=""
+    for _ in 1 2 3 4 5; do
+        target="$(dirname "$target")"
+        if [[ "$(basename "$target")" == "QualCoder" ]]; then
+            ROOT="$target"
+            pretty_echo "Starting to Build QC AppImage\n(Local Build on Linux)" false
+            pretty_echo "Project root set as: $ROOT" true
+            WORK="$ROOT" # "Unsets" work so the build happens on root when not in a container
+            break
+        fi
+    done
+
+    if [[ -z "$ROOT" ]]; then
+        echo "Unable to find project root after going up 5 times"
+        echo "Aborting"
+        exit 1
+    fi
+fi
+
+# Logic
+
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     # Get dependencies
-    echo "-----------------------------"
-    echo "Starting to Build QC AppImage"
-    echo "(container side)"
-    echo "--------------------------------"
-    echo "Downloading ubuntu deps from apt"
-    echo "--------------------------------"
+    pretty_echo "Starting to Build QC AppImage\n(container side)" false
+    pretty_echo "Downloading ubuntu deps from apt" true
     apt-get clean
     rm -rf /var/lib/apt/lists/*
     apt-get update --fix-missing -y
@@ -37,14 +66,10 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     apt-get clean
     rm -rf /var/lib/apt/lists/*
     echo "-------------------------"
-    echo "apt cache cleaned"
-    echo "-------------------------"
-    echo "Downloading uv"
-    echo "-------------------------"
+    pretty_echo "apt cache cleaned" false
+    pretty_echo "Downloading uv" true
     curl -LsSf https://astral.sh/uv/install.sh | sh
-    echo "-------------------------"
-    echo "Sourcing to PATH"
-    echo "-------------------------"
+    pretty_echo "Sourcing uv to PATH" true
     source "$HOME/.local/bin/env"
     # uv is better for assuring python version without depending on distro support
     # e.g. Ubuntu 22.04 does not have py3.12 on their apt repositories so it 
@@ -69,79 +94,74 @@ else
             exit 1
             ;;
         esac
-
-        cd ../../ # goes to root
+    
 fi
 
 echo "Done"
 
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
-    echo "-------------------------"
-    echo "Copying /src to $WORK"
-    echo "-------------------------"
-    cp -a /src/* "$WORK"
-    rm -rf "$WORK".venv #remove any old .venv imported
-else
-    WORK="" # "Unsets" work so the whole build happens inside
-    # Where am I???
+    pretty_echo "Copying /src to $WORK" true
+    cp -a /src/* "$WORK"/
+    rm -rf "$WORK"/.venv #remove any old .venv imported by accident
 fi
 
 # Run uv-req-sync -> to sync the pyproject.toml dependencies
 # with requirements.txt (since that is the Truth in the project)
-echo "-------------------------"
-echo "Going into dev/uv-req-sync"
-echo "-------------------------"
-cd "$WORK"dev/uv_req_sync
-export UV_LINK_MODE=copy
-python3 -m venv /work/.venv
-uv run uv-req-sync --force
-rm -rf .venv # Removes uv-req-sync venv
-echo "-------------------------"
-echo "uv-req-sync-cleaned"
-cd ../../ # goes back to root
-echo "-------------------------"
-echo "Going back to root"
-echo "-------------------------"
-#  Build the pyinstaller binary
+if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
+    pretty_echo "Going into dev/uv-req-sync" true
+    cd "$WORK"/dev/uv_req_sync
+    export UV_LINK_MODE=copy
+    python3 -m venv .venv
+    uv run uv-req-sync --force
+    rm -rf .venv # Removes uv-req-sync venv
+    pretty_echo "uv-req-sync-cleaned" false
+    cd "$WORK" # goes back to root
+    echo "Going back to root" true
 
-python3 -m venv /work/.venv
-uv sync
-uv add pyinstaller
-rm -rf ~/.cache # clear uv cache
-echo "-------------------------"
-echo "uv cache cleaned"
-echo "-------------------------"
-echo "Compile QualCoder"
-echo "-------------------------"
-source "$WORK".venv/bin/activate
+    #  Build the pyinstaller binary
+    python3 -m venv "$WORK".venv
+    uv sync
+    uv add pyinstaller
+    rm -rf ~/.cache # clear uv cache
+    pretty_echo "uv cache cleaned" false
+    pretty_echo "Compile QualCoder" true
+    source "$WORK"/.venv/bin/activate
 
-# For the AppImage, using the "folder" spec results in a faster binary
-uv run pyinstaller --clean --noconfirm "qualcoder.spec"
-deactivate
+    # For the AppImage, using the "folder" spec results in a faster binary
+    uv run pyinstaller --clean --noconfirm "qualcoder.spec"
+    deactivate
+else
+    #  Build the pyinstaller binary
+    cd "$WORK"
+    pretty_echo "Compile QualCoder" true
+    python3 -m venv "$WORK"/.venv
+    source "$WORK"/.venv/bin/activate
+    pip install -r requirements.txt
+    pip install pyinstaller
+    # For the AppImage, using the "folder" spec results in a faster binary
+    pyinstaller --clean --noconfirm "qualcoder.spec"
+    deactivate    
+fi
 
 # Build AppImage
-
 # App Image Structure
-rm -rf ~/.cache
-echo "-------------------------"
-echo "pyinstaller cache cleaned"
-echo "-------------------------"
-rm -rf "$WORK".venv
-echo "-------------------------"
-echo "build venv deleted"
-echo "-------------------------"
-echo Copying files to AppRun
-echo "-------------------------"
-rm -rf "$WORK"QualCoder-x86_64.AppDir #if some artifacts exist for some reason
-install -d -m 755 "$WORK"QualCoder-x86_64.AppDir/
-cp -r "$WORK"dist/QualCoder/. QualCoder-x86_64.AppDir/
-install -D -m 755 "$WORK"dev/qualcoder-appimage/AppRun \
+if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
+    rm -rf ~/.cache
+    pretty_echo "pyinstaller cache cleaned" false
+    rm -rf "$WORK"/.venv
+    pretty_echo "build venv deleted" false
+fi
+pretty_echo "Copying files to AppRun" true
+rm -rf "$WORK"/QualCoder-x86_64.AppDir #if some artifacts exist for some reason
+install -d -m 755 "$WORK"/QualCoder-x86_64.AppDir/
+cp -r "$WORK"/dist/QualCoder/. QualCoder-x86_64.AppDir/
+install -D -m 755 "$WORK"/dev/qualcoder-appimage/AppRun \
  QualCoder-x86_64.AppDir/AppRun
 
-install -D -m 644 "$WORK"dev/qualcoder-appimage/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml \
+install -D -m 644 "$WORK"/dev/qualcoder-appimage/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml \
  QualCoder-x86_64.AppDir/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml
 
-install -D -m 644 "$WORK"qualcoder.png \
+install -D -m 644 "$WORK"/qualcoder.png \
  QualCoder-x86_64.AppDir/qualcoder.png
 
 # Desktop File
@@ -164,13 +184,12 @@ install -m 644 QualCoder-x86_64.AppDir/usr/share/applications/io.github.ccbogel.
 
 #Tools
 AppImageTool=/tmp/appimagetool
+OldRuntimeFile=cache/runtime-x86_64
+NewRuntimeFile="$OldRuntimeFile"
 
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     OldRuntimeFile=/runtime/runtime-x86_64
     NewRuntimeFile=/tmp/runtime-x86_64
-else
-    OldRuntimeFile=cache/runtime-x86_64
-    NewRuntimeFile="$OldRuntimeFile"
 fi
 
 if [ ! -x "$AppImageTool" ]; then
@@ -179,7 +198,8 @@ if [ ! -x "$AppImageTool" ]; then
     chmod +x "$AppImageTool"
 fi
 
-cp "$OldRuntimeFile" "$NewRuntimeFile"
+[[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]] && cp "$OldRuntimeFile" "$NewRuntimeFile"
+# makes the copy only occurs in the container
 chmod +x "$NewRuntimeFile"
 
 # sanity check: must be an ELF binary, not an HTML error page
@@ -196,20 +216,16 @@ ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run \
     QualCoder-x86_64.AppImage
 
 if [ ! -f "QualCoder-x86_64.AppImage" ]; then
-    echo "-------------------------"
-    echo "ERROR: AppImage was not produced" >&2
-    echo "-------------------------"
+    pretty_echo "ERROR: AppImage was not produced" true
     exit 1
 fi
 
-# Keeps the AppImage not in project root only when container
-OUTDIR=""
+# Keeps the AppImage not in project root only when not inside container
+OUTDIR="."
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
-    OUTDIR="/out/"
+    OUTDIR="/out"
 fi
 
-mv QualCoder-x86_64.AppImage "${OUTDIR}QualCoder-$VERSION-x86_64.AppImage"
+mv QualCoder-x86_64.AppImage "$OUTDIR"/QualCoder-$VERSION-x86_64.AppImage"
 
-echo "-------------------------"
-echo "AppImage build Done"
-echo "-------------------------"
+pretty_echo "AppImage build Done" true
