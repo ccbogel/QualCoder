@@ -62,6 +62,7 @@ def _calculate_aprox_ubuntu_version() -> str:
     # retired this October
     if year == lts_year + 5 and month >= 10:   
         lts_year += 2
+    
     ver=f"{lts_year}.04"
     print(f"Ubuntu Vesion: {ver}")
     return ver
@@ -94,7 +95,12 @@ def define_ubuntu_version()-> str|None:
                 }
             )
        possible_versions= sorted(possible_versions,key=itemgetter("version_year"))
-       returned:str=possible_versions[0]["version"] # Just so ruff don't complain about wrong type on the function
+       date_earliest=datetime.strptime(possible_versions[0]["eolDate"],"%Y-%m-%d")
+       delta=(date_earliest-TODAY).days
+       returned:str=possible_versions[0]["version"]
+       if delta < 365: # If the version has less then 1 year support left skip it for the next
+        print(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
+        returned:str=possible_versions[1]["version"] # Just so ruff don't complain about wrong type on the function
        print(f"Ubuntu Vesion: {returned}")
        return returned
     else:
@@ -110,9 +116,7 @@ def _define_python_version()->str:
        release=json.loads(r.content)["result"]["releases"]
        possible_versions: list[dict]=[]
        for v in release:
-            # Skips less then 3.12 or not maintained and others
-            # tries to manage eventual filling error and/or eolDate
-            if int(v['name'].split(".")[1]) < 12 or \
+            if int(v['name'].split(".")[0]) < 3 or \
             datetime.strptime(v['eolFrom'],"%Y-%m-%d") <= TODAY or \
             v['isMaintained'] is False or \
             v['isEol'] is True:
@@ -125,7 +129,13 @@ def _define_python_version()->str:
                 }
             )
        possible_versions= sorted(possible_versions,key=itemgetter("version_minor"))
-       returned:str=possible_versions[0]["version"] # Just so ruff don't complain about wrong type on the function
+       date_earliest=datetime.strptime(possible_versions[0]["eolDate"],"%Y-%m-%d")
+       delta=(date_earliest-TODAY).days
+       returned:str=possible_versions[0]["version"]
+       if delta < 365: # If the version has less then 1 year support left skip it
+        print(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
+        returned:str=possible_versions[1]["version"] # Just so ruff don't complain about wrong type on the function
+       print(f"Ubuntu Vesion: {returned}")
        return returned
     else:
         return f"{sys.version_info.major}.{sys.version_info.minor}"
