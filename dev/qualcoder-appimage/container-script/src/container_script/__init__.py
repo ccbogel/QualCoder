@@ -2,6 +2,7 @@
 A script for orchestrating docker build for QualCoder"s AppImage
 using Ubuntu eraliest LTS an Python oldest maintained version
 """
+import argparse
 import logging
 import subprocess
 import sys
@@ -32,6 +33,34 @@ ERRORS:tuple=(
 """
 Exception tuple
 """
+
+def argument_parser()->argparse.Namespace:
+    """
+    Argparsser
+
+    Implemented
+
+    -h | --help (builtin)
+    -v | -version
+    -c | --container
+    """
+    parser= argparse.ArgumentParser(
+        prog="build-appimage",
+        description= "A system agnostic script to build AppImage",
+    )
+
+    parser.add_argument(
+        "-v","--version",deafult="latest",
+        help="the version to be passed to be renamed later by the buildscript"
+    )
+
+    parser.add_argument(
+        "-c","--container",action="store_true",
+        help="weather the AppImage Would be built on a container or not"   
+    )
+
+    args=parser.parse_args()
+    return args
 
 def setup_logger(name: str, logfile: str | Path, level: int = logging.INFO) -> logging.Logger:
     """Logger that writes to both stderr and a file."""
@@ -141,10 +170,42 @@ def docker_container_run():
     ```
     """
     
+    logger.info("--------------------------------")
+    logger.info("Parsing args")
+    logger.info("--------------------------------")
+
+    args=argument_parser()
+
+    version=args.version
+    container_bool=args.container
+
+    if version is None:
+        logger.warning("Version was not passed, passing \"lattest\" to the build script")
+        version="lattest" # just a dummy version label so the file is renamed at the end
+
+    logger.info(f"Version set {version}")
+
+    if container_bool is False:
+        container="false"
+    
+    if container_bool is True:
+        container="true"
+
+    if container_bool is None:
+        logger.warning("-c|--container was not passed, assuming a non-container build")
+        container="false"
+
+    # Nuclear fallback option
+    if sys.platform != 'linux' and (container_bool is False or container_bool is None):
+        logger.warning("Host system is not a Linux machine, using the container option")
+        container="true"
+
+    logger.info(f"Container {container}")
+
     command=[
         "bash",
         "-c",
-        "cp src/dev/qualcoder-appimage/container-script/build_appimage.sh /tmp/ && bash /tmp/build_appimage.sh 4.0 True"
+        f"cp src/dev/qualcoder-appimage/container-script/build_appimage.sh /tmp/ && bash /tmp/build_appimage.sh {version} {container}"
     ]
     """
     the command to run the script
