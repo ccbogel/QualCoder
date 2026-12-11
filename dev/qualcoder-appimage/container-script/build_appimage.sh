@@ -13,7 +13,7 @@ WORK="/work/"
 
 export NO_STRIP=true
 
-if [[ "$DISTRO" == "ubuntu" && -n "$CONTAINER" ]]; then
+if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     # Get dependencies
     echo "-----------------------------"
     echo "Starting to Build QC AppImage"
@@ -70,30 +70,20 @@ else
             ;;
         esac
 
-        # Fetch Sourcecode
-
-        OWNER=ccbogel
-        REPO=QualCoder
-
-        # For testing since this current implementation depends on uv, 
-        # which requires pyproject.toml which is not on lattest tagged
-        # version of the source code
-        [[ -d ./"Qualcoder"* ]] && rm -rf QualCoder*
-        rm -rf QualCoder
-        git clone "https://github.com/$OWNER/$REPO.git" --depth=1 
+        cd ../../ # goes to root
 fi
 
 echo "Done"
 
-if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == "True" ]]; then
+if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     echo "-------------------------"
     echo "Copying /src to $WORK"
     echo "-------------------------"
     cp -a /src/* "$WORK"
     rm -rf "$WORK".venv #remove any old .venv imported
 else
-    WORK=""
-    cd QualCoder
+    WORK="" # "Unsets" work so the whole build happens inside
+    # Where am I???
 fi
 
 # Run uv-req-sync -> to sync the pyproject.toml dependencies
@@ -174,8 +164,14 @@ install -m 644 QualCoder-x86_64.AppDir/usr/share/applications/io.github.ccbogel.
 
 #Tools
 AppImageTool=/tmp/appimagetool
-OldRuntimeFile=/runtime/runtime-x86_64
-NewRuntimeFile=/tmp/runtime-x86_64
+
+if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
+    OldRuntimeFile=/runtime/runtime-x86_64
+    NewRuntimeFile=/tmp/runtime-x86_64
+else
+    OldRuntimeFile=cache/runtime-x86_64
+    NewRuntimeFile="$OldRuntimeFile"
+fi
 
 if [ ! -x "$AppImageTool" ]; then
     curl -fL -o "$AppImageTool" \
@@ -206,7 +202,14 @@ if [ ! -f "QualCoder-x86_64.AppImage" ]; then
     exit 1
 fi
 
-mv QualCoder-x86_64.AppImage /out/"QualCoder-$VERSION-x86_64.AppImage"
+# Keeps the AppImage not in project root only when container
+OUTDIR=""
+if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
+    OUTDIR="/out/"
+fi
+
+mv QualCoder-x86_64.AppImage "${OUTDIR}QualCoder-$VERSION-x86_64.AppImage"
+
 echo "-------------------------"
 echo "AppImage build Done"
 echo "-------------------------"
