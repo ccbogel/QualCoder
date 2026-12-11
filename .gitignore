@@ -40,3 +40,4 @@ squashfs-root/
 *.log*
 cache/
 cache/*
+dummy.py
