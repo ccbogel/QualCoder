@@ -551,7 +551,7 @@ class DialogReportCodeFrequencies(QtWidgets.QDialog):
         # until only top categories are left
         sub_cats = copy(self.categories)
         counter = 0
-        while len(sub_cats) > 0 or counter < 10000:
+        while len(sub_cats) > 0 and counter < 10000:
             leaf_list = []
             branch_list = []
             for c in sub_cats:
@@ -1574,7 +1574,7 @@ class DialogReportCoderComparisons(QtWidgets.QDialog):
         ''' Add child categories. Look at each unmatched category, iterate through tree to
         add as child then remove matched categories from the list. '''
         count = 0
-        while len(cats) > 0 or count < 10000:
+        while len(cats) > 0 and count < 10000:
             remove_list = []
             for c in cats:
                 it = QtWidgets.QTreeWidgetItemIterator(self.ui.treeWidget)

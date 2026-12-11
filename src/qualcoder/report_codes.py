@@ -1990,8 +1990,12 @@ class DialogReportCodes(QtWidgets.QDialog):
         keys = ('codename', 'color', 'file_or_casename', 'caseid', 'x1', 'y1', 'width', 'height', 'coder',
                 'mediapath', 'fid', 'coded_memo', 'case_memo', 'codename_memo', 'source_memo', 'imid', 'cid',
                 'filename', 'pdf_page')
+        listed_areas = set()  # A case with several text portions of a pdf returns each coded area once per portion
         for row in image_results:
             tmp = dict(zip(keys, row))
+            if (tmp['imid'], tmp['caseid']) in listed_areas:
+                continue
+            listed_areas.add((tmp['imid'], tmp['caseid']))
             tmp['result_type'] = 'image'
             tmp['file_or_case'] = "Case"
             self.results.append(tmp)
@@ -2206,7 +2210,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         """
         for st in stats:
             for r in self.results:
-                if st['codename'] == r['codename'] and st['fid'] == r['fid']:
+                if r['result_type'] == 'text' and st['codename'] == r['codename'] and st['fid'] == r['fid']:
                     st['codecount'] += 1
                     st['codetextlength'] += len(r['text'])
                     # 2 decimal places
@@ -2288,7 +2292,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Stats results calculated
         for st in stats:
             for r in self.results:
-                if st['codename'] == r['codename'] and st['fid'] == r['fid']:
+                if r['result_type'] == 'image' and st['codename'] == r['codename'] and st['fid'] == r['fid']:
                     st['codecount'] += 1
                     st['codedarea'] += r['width'] * r['height']
                     # 2 decimal places
@@ -2367,7 +2371,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Stats results calculated
         for st in stats:
             for r in self.results:
-                if st['codename'] == r['codename'] and st['fid'] == r['fid']:
+                if r['result_type'] == 'av' and st['codename'] == r['codename'] and st['fid'] == r['fid']:
                     st['codecount'] += 1
                     st['coded_duration'] += r['pos1'] - r['pos0']
                     # 2 decimal places
