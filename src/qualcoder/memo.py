@@ -24,12 +24,14 @@ https://qualcoder.org/
 import datetime
 import hashlib
 import html
+import inspect
 import logging
 import os
 import re
 import sqlite3
 import tempfile
 import unicodedata
+import weakref
 
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 from PyQt6 import QtWidgets, QtCore, QtGui
@@ -772,7 +774,8 @@ class SegmentLinksInEditor(QtCore.QObject):
     def __init__(self, text_edit, on_link, app):
         super().__init__(text_edit)
         self.text_edit = text_edit
-        self.on_link = on_link
+        # A bound method is held weakly so the editor does not keep its closed dialog alive
+        self._on_link_ref = weakref.WeakMethod(on_link) if inspect.ismethod(on_link) else (lambda: on_link)
         self.app = app
         self._last_position = 0
         self._moving_cursor = False
@@ -921,7 +924,9 @@ class SegmentLinksInEditor(QtCore.QObject):
         """ Runs from a timer, where an exception would end QualCoder. """
 
         try:
-            self.on_link(kind, values)
+            on_link = self._on_link_ref()
+            if on_link is not None:
+                on_link(kind, values)
         except Exception as err:
             logger.exception(f"Segment link: {err}")
 

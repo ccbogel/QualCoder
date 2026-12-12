@@ -62,7 +62,7 @@ from .select_items import DialogSelectItems
 
 logger = logging.getLogger(__name__)
 
-LANGUAGES = ["fr", "en", "de", "es", "it", "pt"]
+LANGUAGES = ["fr", "en", "de", "es", "it", "pt", "zh"]
 
 
 class _AnalysisWorker(QtCore.QThread):
@@ -1062,7 +1062,7 @@ class DialogTextStats(QtWidgets.QDialog):
                                                case_ids=self.case_ids or None)
         elif unit == "uci":
             from .irastats.reinert import build_uci_segments
-            segments = build_uci_segments(self.segments, size=40)
+            segments = build_uci_segments(self.segments, size=40, language=self.comboBox_language.currentText())
         else:
             segments = self.segments
         if not segments:

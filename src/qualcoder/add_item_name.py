@@ -57,7 +57,6 @@ class DialogAddItemName(QtWidgets.QDialog):
         self.new_item = None
         for i in items:
             self.existing_items.append(i['name'])
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_add_item()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)

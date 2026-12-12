@@ -60,7 +60,6 @@ class DialogCodeColorScheme(QtWidgets.QDialog):
         self.perspective = [_("Normal vision"), _("Red weak"), _("Red blind"), _("Green weak"), _("Green blind")]
         self.perspective_idx = 0
         self.selected_colors = []
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_code_colors()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)

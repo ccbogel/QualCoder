@@ -67,7 +67,6 @@ class DialogJournals(QtWidgets.QDialog):
         self.text_changed_flag = False
         self._notify_on_close = True
         self.rows_hidden = False
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_journals()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)

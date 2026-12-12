@@ -132,7 +132,6 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.is_paused = False
         self.timer = QtCore.QTimer()
 
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_code_av()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)

@@ -1531,7 +1531,7 @@ class App(object):
         # Do not try and create another backup with same date and hour, unless suffix present
         result = Path(backup).exists()
         if result and suffix == "":
-            return f"Backup exists already with this name: {backup}", backup
+            return _("Backup exists already with this name: ") + str(backup), backup
         msg = ""
         backup_ignore_patterns = (
             'search.sqlite',

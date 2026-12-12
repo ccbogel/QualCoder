@@ -5,10 +5,15 @@ import platform
 from PyQt6 import QtGui, QtWidgets
 
 
+def N_(message: str) -> str:
+    """Mark strings for gettext extraction while keeping canonical keys unchanged."""
+    return message
+
+
 # Shared AI response and native macOS accent colors (light, dark).
 AI_RESPONSE_COLORS = ("#356399", "#A5D6FF")
 
-STYLE_OPTIONS = ["native", "original", "dark"]
+STYLE_OPTIONS = [N_("native"), N_("original"), N_("dark")]
 LEGACY_THEMES = {
     "blue": "original",
     "green": "original",

@@ -24,6 +24,7 @@ https://qualcoder.org/
 import pymupdf
 import logging
 from pathlib import Path
+import PIL
 from PIL import Image
 from PIL.ExifTags import TAGS
 import qtawesome as qta
@@ -462,16 +463,22 @@ class DialogReportFileSummary(QtWidgets.QDialog):
             abs_path = self.app.project_path + mediapath
         msecs = None
         if vlc:
-            instance = vlc.Instance()
-            mediaplayer = instance.media_player_new()
-            media = instance.media_new(abs_path)
-            media.parse()
-            msecs = media.get_duration()
-            text_ += _("Duration: ") + msecs_to_hours_mins_secs(msecs) + "\n"
-            for meta_key in meta_keys:
-                meta = media.get_meta(meta_key)
-                if meta is not None:
-                    text_ += f"{meta_key}:  {meta}\n"
+            try:
+                instance = vlc.Instance()
+            except NameError as name_err:
+                logger.error(f"vlc.Instance: {name_err}")
+                text_ += f"Duration cannot obtain. vlc.Instance: {name_err}\n"
+                instance = None
+            if instance:
+                mediaplayer = instance.media_player_new()
+                media = instance.media_new(abs_path)
+                media.parse()
+                msecs = media.get_duration()
+                text_ += _("Duration: ") + msecs_to_hours_mins_secs(msecs) + "\n"
+                for meta_key in meta_keys:
+                    meta = media.get_meta(meta_key)
+                    if meta is not None:
+                        text_ += f"{meta_key}:  {meta}\n"
         else:
             text_ = _("Duration: Cannot obtain. VLC not installed.")
 
@@ -485,7 +492,8 @@ class DialogReportFileSummary(QtWidgets.QDialog):
         text_ += "\n\n" + _("CODE COUNTS:") + "\n"
         for r in res:
             text_ += f"{r[0]}  " + _("Count: ") + f"{r[2]}  "
-            text_ += _("Percent: ") + f"{round(r[4] / msecs * 100, 2)}%  "
+            if msecs:
+                text_ += _("Percent: ") + f"{round(r[4] / msecs * 100, 2)}%  "
             text_ += _("Average segment: ") + f"{int(r[3]):,d}" + _(" msecs") + "\n"
         # Transcript
         cur.execute("select name from source where id=?", [id_])
@@ -567,6 +575,9 @@ class DialogReportFileSummary(QtWidgets.QDialog):
                     for tag, value in image.info.items():
                         key = TAGS.get(tag, tag)
                         text_ += f"{key} {value}\n"
+            except (FileNotFoundError, PIL.UnidentifiedImageError) as err:
+                logger.warning(str(err))
+                text_ += _("Cannot locate media. ") + abs_path + "\n"
             except Image.DecompressionBombError:
                 w = 1
                 h = 1
@@ -588,7 +599,8 @@ class DialogReportFileSummary(QtWidgets.QDialog):
         for r in res:
             area = int(r[3] * r[4])
             text_ += r[0] + "  " + _("Count: ") + f"{r[2]}  "
-            text_ += _("Percent: ") + f"{round(r[5] / (w * h) * 100, 2)}%  "
+            if w * h > 1:  # Image size is known
+                text_ += _("Percent: ") + f"{round(r[5] / (w * h) * 100, 2)}%  "
             text_ += _("Average area: ") + f"{area:,d}" + _(" pixels") + "\n"
         return text_
 

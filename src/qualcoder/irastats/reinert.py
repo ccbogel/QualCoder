@@ -49,11 +49,11 @@ from .ca import correspondence_analysis
 from .errors import AnalysisCancelled
 from .lexicon import LexicalTable, build_lexical_table
 from .specificites import chi2_statistic
-from .text import TOKEN_RE
+from .text import TOKEN_RE, tokenize
 
 logger = logging.getLogger(__name__)
 
-SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?;:])\s+|\n+")
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?;:])\s+|(?<=[。！？；])\s*|\n+")
 
 
 def split_sentences(text: str) -> list:
@@ -62,7 +62,7 @@ def split_sentences(text: str) -> list:
     return [part for part in SENTENCE_SPLIT_RE.split(text or "") if part.strip()]
 
 
-def split_uci(text: str, size: int = 40) -> list:
+def split_uci(text: str, size: int = 40, language: str = None) -> list:
     """Split a text into segments of about `size`
     occurrences, cut at sentence boundaries when possible; a sentence longer
     than `size` is hard-cut every `size` tokens.
@@ -70,6 +70,7 @@ def split_uci(text: str, size: int = 40) -> list:
     Args:
         text: raw text
         size: target number of occurrences per UCI (IRaMuTeQ default ~40)
+        language: optional 2-letter ISO code (e.g. "zh" for CJK segmentation)
     Returns:
         List of UCI texts (normalised: tokens joined by single spaces).
     """
@@ -79,7 +80,10 @@ def split_uci(text: str, size: int = 40) -> list:
     ucis = []
     current = []
     for sentence in split_sentences(text):
-        tokens = TOKEN_RE.findall(sentence)
+        if language == "zh":
+            tokens = tokenize(sentence, lowercase=False, drop_numbers=False, language=language)
+        else:
+            tokens = TOKEN_RE.findall(sentence)
         if not tokens:
             continue
         if len(tokens) > size:
@@ -98,14 +102,14 @@ def split_uci(text: str, size: int = 40) -> list:
     return [" ".join(tokens) for tokens in ucis]
 
 
-def build_uci_segments(segments: list, size: int = 40) -> list:
+def build_uci_segments(segments: list, size: int = 40, language: str = None) -> list:
     """Segment every corpus segment into UCI; each UCI inherits the variables of
     its source segment. Returns a list of segment dicts usable with
     build_lexical_table. """
 
     uci_segments = []
     for segment in segments:
-        for uci_text in split_uci(segment["text"], size=size):
+        for uci_text in split_uci(segment["text"], size=size, language=language):
             uci_segments.append({"text": uci_text, "variables": dict(segment["variables"])})
     return uci_segments
 
@@ -385,58 +389,60 @@ def draw_dendrogram(result: dict, figsize=(10, 7), top_forms: int = 5):
         cls = class_of(node)
         return CLASS_PALETTE[(cls["id"] - 1) % len(CLASS_PALETTE)]
 
-    fig = Figure(figsize=figsize)
-    ax = fig.add_subplot(111)
-    positions = {}
-    leaves = []
-    counter = [0.0]
+    from ..cjk_fonts import matplotlib_cjk_font_context
+    with matplotlib_cjk_font_context():
+        fig = Figure(figsize=figsize)
+        ax = fig.add_subplot(111)
+        positions = {}
+        leaves = []
+        counter = [0.0]
 
-    def layout(node):
-        if node["children"] is None:
-            x = counter[0]
-            counter[0] += 1.0
-            positions[id(node)] = (x, 0.0)
-            leaves.append(node)
+        def layout(node):
+            if node["children"] is None:
+                x = counter[0]
+                counter[0] += 1.0
+                positions[id(node)] = (x, 0.0)
+                leaves.append(node)
+                return x
+            xs = [layout(child) for child in node["children"]]
+            x = sum(xs) / len(xs)
+            positions[id(node)] = (x, float(node["chi2"]))
             return x
-        xs = [layout(child) for child in node["children"]]
-        x = sum(xs) / len(xs)
-        positions[id(node)] = (x, float(node["chi2"]))
-        return x
 
-    def draw(node):
-        if node["children"] is None:
-            return
-        x, y = positions[id(node)]
-        for child in node["children"]:
-            cx, cy = positions[id(child)]
-            # leaf branches take the color of their class, internal branches stay gray
-            color = color_of(child) if child["children"] is None else "#555555"
-            width = 1.8 if child["children"] is None else 1.2
-            ax.plot([cx, cx], [cy, y], color=color, linewidth=width)
-            ax.plot([cx, x], [y, y], color=color, linewidth=width)
-            draw(child)
-        ax.annotate(f"{y:.1f}", (x, y), fontsize=7, ha="center", va="bottom")
+        def draw(node):
+            if node["children"] is None:
+                return
+            x, y = positions[id(node)]
+            for child in node["children"]:
+                cx, cy = positions[id(child)]
+                # leaf branches take the color of their class, internal branches stay gray
+                color = color_of(child) if child["children"] is None else "#555555"
+                width = 1.8 if child["children"] is None else 1.2
+                ax.plot([cx, cx], [cy, y], color=color, linewidth=width)
+                ax.plot([cx, x], [y, y], color=color, linewidth=width)
+                draw(child)
+            ax.annotate(f"{y:.1f}", (x, y), fontsize=7, ha="center", va="bottom")
 
-    layout(tree)
-    draw(tree)
-    for leaf in leaves:
-        cls = class_of(leaf)
-        x, _y = positions[id(leaf)]
-        # most representative = over-represented forms first (valeur > 0)
-        positive = [p for p in cls["profile"] if p["valeur"] > 0]
-        shown = positive[:top_forms] if positive else cls["profile"][:top_forms]
-        # horizontal block under the class label, as in the IRaMuTeQ dendrogram
-        label = f"class {cls['id']} ({cls['size']} text segments)\n" + "\n".join(str(p["forme"])[:30] for p in shown)
-        ax.annotate(label, (x, 0.0), fontsize=8, rotation=0, ha="center", va="top",
-                    color=color_of(leaf), annotation_clip=False)
-    ax.set_ylabel("chi2")
-    ax.set_xticks([])
-    # leave room below the axis for the horizontal word blocks
-    ymax = max([pos[1] for pos in positions.values()] + [1.0])
-    n_lines = top_forms + 1
-    ax.set_ylim(-0.09 * n_lines * ymax, ymax * 1.05)
-    ax.set_title(_("Reinert classification dendrogram"))
-    fig.tight_layout()
+        layout(tree)
+        draw(tree)
+        for leaf in leaves:
+            cls = class_of(leaf)
+            x, _y = positions[id(leaf)]
+            # most representative = over-represented forms first (valeur > 0)
+            positive = [p for p in cls["profile"] if p["valeur"] > 0]
+            shown = positive[:top_forms] if positive else cls["profile"][:top_forms]
+            # horizontal block under the class label, as in the IRaMuTeQ dendrogram
+            label = f"class {cls['id']} ({cls['size']} text segments)\n" + "\n".join(str(p["forme"])[:30] for p in shown)
+            ax.annotate(label, (x, 0.0), fontsize=8, rotation=0, ha="center", va="top",
+                        color=color_of(leaf), annotation_clip=False)
+        ax.set_ylabel("chi2")
+        ax.set_xticks([])
+        # leave room below the axis for the horizontal word blocks
+        ymax = max([pos[1] for pos in positions.values()] + [1.0])
+        n_lines = top_forms + 1
+        ax.set_ylim(-0.09 * n_lines * ymax, ymax * 1.05)
+        ax.set_title(_("Reinert classification dendrogram"))
+        fig.tight_layout()
     return fig
 
 
@@ -451,7 +457,7 @@ def reinert_from_segments(segments: list, size: int = 40, min_freq: int = 3, max
     forms with frequency >= 3.
     """
 
-    uci_segments = build_uci_segments(segments, size=size)
+    uci_segments = build_uci_segments(segments, size=size, language=language)
     if not uci_segments:
         raise ValueError("No UCI produced from the corpus")
     table = build_lexical_table(uci_segments, language=language, min_freq=min_freq, stem=stem,

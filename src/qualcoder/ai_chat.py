@@ -9206,7 +9206,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                 chat_idx=self.current_streaming_chat_idx,
                 fallback_to_current=True,
             )
-            msg = _('Error communicating with ' + ai_model_name + '\n')
+            msg = _('Error communicating with ') + ai_model_name + '\n'
             if isinstance(value, BaseException):
                 msg += html_to_text(self.app.ai._exception_summary(value))
             else:

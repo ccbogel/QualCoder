@@ -1587,7 +1587,7 @@ class DialogAiEditPrompts(QtWidgets.QDialog):
         if self.prompt_type is not None and (
             self.selected_prompt is None or self.selected_prompt.prompt_type != self.prompt_type
         ):
-            msg = _(f'You must select a {self.prompt_type} prompt.')
+            msg = _('You must select a {} prompt.').format(self.prompt_type)
             Message(self.app, _('Edit prompts'), msg, "warning").exec()
             return
 

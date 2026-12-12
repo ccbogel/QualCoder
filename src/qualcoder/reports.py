@@ -551,7 +551,7 @@ class DialogReportCodeFrequencies(QtWidgets.QDialog):
         # until only top categories are left
         sub_cats = copy(self.categories)
         counter = 0
-        while len(sub_cats) > 0 or counter < 10000:
+        while len(sub_cats) > 0 and counter < 10000:
             leaf_list = []
             branch_list = []
             for c in sub_cats:
@@ -1253,7 +1253,15 @@ class DialogReportCoderComparisons(QtWidgets.QDialog):
         wb = openpyxl.Workbook()
         ws = wb.active
         ws.cell(column=1, row=1, value=f"Coder Comparison: {self.selected_coders[0]}, {self.selected_coders[1]}")
-        headings = ["Code tree", "Agree %", "A and B %", "Not A Not B %", "Disagree %", "Agree coded only %", "Kappa"]
+        headings = [
+            _("Code Tree"),
+            _("Agree %"),
+            _("A and B %"),
+            _("Not A Not B %"),
+            _("Disagree %"),
+            _("Agree coded only %"),
+            _("Kappa"),
+        ]
         for col, heading in enumerate(headings):
             ws.cell(column=col + 1, row=2, value=heading)
             ws.cell(column=col + 1, row=2).font = Font(b=True)
@@ -1549,8 +1557,16 @@ class DialogReportCoderComparisons(QtWidgets.QDialog):
         codes = copy(self.codes)
         self.ui.treeWidget.clear()
         self.ui.treeWidget.setColumnCount(7)
-        self.ui.treeWidget.setHeaderLabels(
-            [_("Code Tree"), "Id", "Agree %", "A and B %", "Not A Not B %", "Disagree %", "Agree coded only %", "Kappa"])
+        self.ui.treeWidget.setHeaderLabels([
+            _("Code Tree"),
+            _("Id"),
+            _("Agree %"),
+            _("A and B %"),
+            _("Not A Not B %"),
+            _("Disagree %"),
+            _("Agree coded only %"),
+            _("Kappa"),
+        ])
         self.ui.treeWidget.hideColumn(1)
         if self.app.settings['showids']:
             self.ui.treeWidget.showColumn(1)
@@ -1574,7 +1590,7 @@ class DialogReportCoderComparisons(QtWidgets.QDialog):
         ''' Add child categories. Look at each unmatched category, iterate through tree to
         add as child then remove matched categories from the list. '''
         count = 0
-        while len(cats) > 0 or count < 10000:
+        while len(cats) > 0 and count < 10000:
             remove_list = []
             for c in cats:
                 it = QtWidgets.QTreeWidgetItemIterator(self.ui.treeWidget)

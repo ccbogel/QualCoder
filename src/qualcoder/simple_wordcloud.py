@@ -106,8 +106,10 @@ class Wordcloud:
         self.ngrams = ngrams
         self.reverse_colors = reverse_colors
 
-        # Font in ~/.qualcoder
-        self.font_path = Path('~').expanduser() / ".qualcoder" / "DroidSansMono.ttf"
+        # Font in ~/.qualcoder (fall back to a system CJK font when text contains CJK glyphs)
+        default_font_path = Path('~').expanduser() / ".qualcoder" / "DroidSansMono.ttf"
+        from .cjk_fonts import resolve_font_path
+        self.font_path = str(resolve_font_path(fulltext, default_font_path))
 
         # Stopwords: file in ~/.qualcoder or provided path, fallback to built-in list
         stopwords_file_path = Path('~').expanduser() / ".qualcoder" / "stopwords.txt"
