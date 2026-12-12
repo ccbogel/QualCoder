@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Setup
+# -------------------
+# Setup & Validation
+# -------------------
 if [ -z "${1:-}" ]; then
     echo "Usage: $0 <version> (ex: 4.0) <container>(bool)"
     exit 1
@@ -25,7 +27,7 @@ pretty_echo(){
     local text=${1:-}
     local endline=${2:-}
     echo "-----------------------------"
-    printf "%s\n" "$text"
+    printf "%b\n" "$text"
     if [[ "$endline" == true ]]; then
         echo "-----------------------------"
     fi
@@ -33,7 +35,7 @@ pretty_echo(){
 }
 
 # To find out where the sheesh is project root on a local build
-if [[ "$CONTAINER" == false ]]; then
+if [[ "$CONTAINER" == false && "$(basename "$PWD")" != "QualCoder" ]]; then
     ROOT=""
     target="$PWD"
     counting=0
@@ -54,13 +56,17 @@ if [[ "$CONTAINER" == false ]]; then
         echo "Aborting"
         exit 1
     fi
+else
+    echo "CWD is project root: $PWD"
+    WORK="$PWD"
 fi
 
+# ------
 # Logic
-
+# ------
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     # Get dependencies
-    pretty_echo "Starting to Build QC AppImage \n(container side)" false
+    pretty_echo "Starting to Build QC AppImage\n(container side)" false
     pretty_echo "Downloading ubuntu deps from apt" true
     apt-get clean
     rm -rf /var/lib/apt/lists/*
@@ -88,7 +94,7 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     # Also the .python-version file (read by uv) assures that the version is respected. 
     # Also uv is faster to fetch the deps and install them then pip
 else
-    pretty_echo "Starting to Build QC AppImage \n(no container)" false
+    pretty_echo "Starting to Build QC AppImage\n(no container)" false
     echo "Warning you're running this script as a test not in an ubuntu container"
     echo "Pleas assure you have all the build deps installed."
     echo "Also, this will delete your current .venv folder and generate a new one."
@@ -109,19 +115,19 @@ else
         esac
     
 fi
-
 echo "Done"
 
+# -------------
+# Compile QC
+# -------------
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     pretty_echo "Copying /src to $WORK" true
     cp -a /src/* "$WORK"/
     rm -rf "$WORK"/.venv #remove any old .venv imported by accident
-fi
-
-# Run uv-req-sync -> to sync the pyproject.toml dependencies
-# with requirements.txt (since that is the Truth in the project)
-if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     pretty_echo "Going into dev/uv-req-sync" true
+    
+    # Run uv-req-sync -> to sync the pyproject.toml dependencies
+    # with requirements.txt (since that is the Truth in the project)
     cd "$WORK"/dev/uv_req_sync
     export UV_LINK_MODE=copy
     python3 -m venv .venv
@@ -151,6 +157,7 @@ else
         pretty_echo "Compile QualCoder" true
         python3 -m venv "$WORK"/.venv
         source "$WORK"/.venv/bin/activate
+        pip install --upgrade pip
         pip install -r requirements.txt
         pip install pyinstaller
 
@@ -162,8 +169,11 @@ else
     fi
 fi
 
+# --------------------
 # Build AppImage
+# --------------------
 # App Image Structure
+# --------------------
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     rm -rf ~/.cache
     pretty_echo "pyinstaller cache cleaned" false
@@ -201,16 +211,20 @@ EOF
 install -m 644 QualCoder-x86_64.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop \
     QualCoder-x86_64.AppDir/io.github.ccbogel.qualcoder.desktop
 
-#Tools
+# ------
+# Tools
+# ------
 AppImageTool=/tmp/appimagetool
 OldRuntimeFile="$WORK"/cache/runtime-x86_64
 NewRuntimeFile="$OldRuntimeFile"
 
+# Fetch runtime
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     OldRuntimeFile=/runtime/runtime-x86_64
     NewRuntimeFile=/tmp/runtime-x86_64
 else
     # A sanity check if the user runned this script from the sh file
+    echo "Downloading runtime file:"
     if [[ ! -f "$OldRuntimeFile" ]]; then
         [[ ! -d "$WORK/cache" ]] && mkdir -p "$WORK/cache"
         curl -fL --retry 5 --retry-delay 2 -o "$OldRuntimeFile" \
@@ -223,12 +237,6 @@ else
     fi
 fi
 
-if [ ! -x "$AppImageTool" ]; then
-    curl -fL -o "$AppImageTool" \
-        https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
-    chmod +x "$AppImageTool"
-fi
-
 [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]] && cp "$OldRuntimeFile" "$NewRuntimeFile"
 # makes the copy only occurs in the container
 chmod +x "$NewRuntimeFile"
@@ -238,6 +246,20 @@ if ! file "$NewRuntimeFile" | grep -q 'ELF 64-bit'; then
     echo "ERROR: runtime-x86_64 is not an ELF binary:" >&2
     file "$NewRuntimeFile" >&2
     exit 1
+fi
+
+# Fetch AppImageTool
+if [ ! -x "$AppImageTool" ]; then
+    echo ""
+    echo "Downloading AppImageTool"
+    curl -fL -o "$AppImageTool" \
+        https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+    [[ -f "$AppImageTool" ]] || {
+        echo "AppImageTool download Failed";
+        echo "Aborting";
+        exit 1;
+    }
+    chmod +x "$AppImageTool"
 fi
 
 # AppImage Gen
