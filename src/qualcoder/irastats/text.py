@@ -43,6 +43,43 @@ logger = logging.getLogger(__name__)
 TOKEN_RE = re.compile(r"[^\W_]+(?:['\u2019\-][^\W_]+)*", re.UNICODE)
 # Apostrophes (straight and typographic) used to split elisions.
 APOSTROPHE_RE = re.compile(r"['\u2019]")
+# CJK Unified Ideographs ranges used to split unspaced Chinese/CJK runs.
+CJK_SPLIT_RE = re.compile(r"([\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+)")
+CJK_RUN_RE = re.compile(r"^[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+$")
+
+_JIEBA_MODULE = None
+_JIEBA_CHECKED = False
+
+
+def _get_jieba():
+    """Return optional jieba module if installed, caching the lookup."""
+    global _JIEBA_MODULE, _JIEBA_CHECKED
+    if not _JIEBA_CHECKED:
+        try:
+            import jieba  # type: ignore
+            _JIEBA_MODULE = jieba
+        except ImportError:
+            _JIEBA_MODULE = None
+        _JIEBA_CHECKED = True
+    return _JIEBA_MODULE
+
+
+def _tokenize_cjk_run(run: str, *, pre_segmented: bool = False) -> list:
+    """Split a contiguous CJK ideograph run into lexical tokens.
+
+    Uses optional ``jieba`` when available; otherwise keeps short pre-segmented
+    runs (<= 4 chars) intact and falls back to overlapping character bigrams
+    for unspaced clauses so multi-character Chinese terms are preserved without
+    collapsing whole sentences into single hapax tokens.
+    """
+    if len(run) <= 2:
+        return [run]
+    jieba = _get_jieba()
+    if jieba is not None:
+        return [tok.strip() for tok in jieba.lcut(run) if tok.strip()]
+    if pre_segmented and len(run) <= 4:
+        return [run]
+    return [run[i : i + 2] for i in range(len(run) - 1)]
 
 # Light suffix lists, longest first. Only stripped when the remaining stem is
 # at least 4 characters long.
@@ -83,7 +120,8 @@ SUFFIXES_BY_LANGUAGE = {
 _WARNED_LANGUAGES = set()
 
 
-def tokenize(text: str, lowercase: bool = True, drop_numbers: bool = True) -> list:
+def tokenize(text: str, lowercase: bool = True, drop_numbers: bool = True,
+             language: Optional[str] = None) -> list:
     """Split a text into tokens (formes).
 
     Args:
@@ -91,12 +129,17 @@ def tokenize(text: str, lowercase: bool = True, drop_numbers: bool = True) -> li
         lowercase: lowercase the tokens
         drop_numbers: drop pure number tokens (years, hours, timestamps such as
             "14:32" which splits into "14" and "32"); they are not lexical forms
+        language: optional 2-letter ISO code; when "zh" (or when long unspaced
+            CJK runs are present), CJK ideograph runs are segmented via optional
+            jieba or a character-bigram fallback.
     Returns:
         List of tokens; punctuation is removed, intra-word hyphens are kept
         and apostrophes split the word (l'homme -> l, homme).
     """
 
-    tokens = TOKEN_RE.findall(text if text else "")
+    raw_text = text if text else ""
+    tokens = TOKEN_RE.findall(raw_text)
+    has_spaces = " " in raw_text
     split = []
     for token in tokens:
         for part in APOSTROPHE_RE.split(token):
@@ -104,7 +147,21 @@ def tokenize(text: str, lowercase: bool = True, drop_numbers: bool = True) -> li
                 continue
             if drop_numbers and part.isdigit():
                 continue
-            split.append(part)
+            if CJK_SPLIT_RE.search(part):
+                for piece in CJK_SPLIT_RE.split(part):
+                    if not piece:
+                        continue
+                    if drop_numbers and piece.isdigit():
+                        continue
+                    if CJK_RUN_RE.match(piece):
+                        if language == "zh" or len(piece) > 4:
+                            split.extend(_tokenize_cjk_run(piece, pre_segmented=has_spaces))
+                        else:
+                            split.append(piece)
+                    else:
+                        split.append(piece)
+            else:
+                split.append(part)
     if lowercase:
         split = [token.lower() for token in split]
     return split
@@ -183,5 +240,5 @@ def segment_tokens(text: str, language: str = "fr", lowercase: bool = True,
                    stopwords: Optional[set] = None, stem: bool = False) -> list:
     """Full normalisation pipeline for one segment text: tokenize then normalize. """
 
-    return normalize_tokens(tokenize(text, lowercase=lowercase), stopwords=stopwords,
+    return normalize_tokens(tokenize(text, lowercase=lowercase, language=language), stopwords=stopwords,
                             stem=stem, language=language)
