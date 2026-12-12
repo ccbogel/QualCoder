@@ -1486,6 +1486,14 @@ Used in the forms x text segments table (default 3)</source>
       <source>Distribution of the topics per modality of the selected variable</source>
       <translation>按所选变量的各类别取值统计的主题分布</translation>
     </message>
+    <message>
+      <source>Topics</source>
+      <translation>主题</translation>
+    </message>
+    <message>
+      <source>chi2</source>
+      <translation>卡方值</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_AiPrompts</name>
@@ -4081,11 +4089,6 @@ check All journals for searching all journals</source>
       <source>Delete</source>
       <translation>删除</translation>
     </message>
-    <message>
-      <location filename="../src/qualcoder/GUI/ui_dialog_manage_attributes.py" line="0"/>
-      <source>Add</source>
-      <translation>添加</translation>
-    </message>
   </context>
   <context>
     <name>Dialog_manage_files</name>
@@ -5377,11 +5380,6 @@ Select 2 coders, 1 file, 1 code.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Coder</source>
-      <translation>编码员</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Select two coders</source>
       <translation>选择两位编码员</translation>
     </message>
@@ -5420,35 +5418,10 @@ Select 2 coders, 1 file, 1 code.</source>
       <source>Select files for comparison subcorpus.</source>
       <translation>选择用于比较的子语料库文件。</translation>
     </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Files: All</source>
-      <translation>文件：全部</translation>
-    </message>
-    <message>
-      <location filename="../src/qualcoder/GUI/ui_dialog_report_comparisons.py" line="0"/>
-      <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Export Excel&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-      <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;导出 Excel&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-    </message>
-    <message>
-      <location filename="../src/qualcoder/GUI/ui_dialog_report_comparisons.py" line="0"/>
-      <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Run comparison&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-      <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;运行比较&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-    </message>
     <message>
       <location filename="../src/qualcoder/GUI/ui_dialog_report_comparisons.py" line="0"/>
       <source>Coders:</source>
       <translation>编码员：</translation>
-    </message>
-    <message>
-      <location filename="../src/qualcoder/GUI/ui_dialog_report_comparisons.py" line="0"/>
-      <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Select two coders&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-      <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;选择两位编码员&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
-    </message>
-    <message>
-      <location filename="../src/qualcoder/GUI/ui_dialog_report_comparisons.py" line="0"/>
-      <source>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Clear selection&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</source>
-      <translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;清除选择&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
     </message>
     <message>
       <location filename="../src/qualcoder/GUI/ui_dialog_report_comparisons.py" line="0"/>
@@ -6316,6 +6289,10 @@ or reduce (negative numbers)</source>
       <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
       <source>Quote</source>
       <translation>加引号</translation>
+    </message>
+    <message>
+      <source>Tables</source>
+      <translation>数据表</translation>
     </message>
   </context>
   <context>
