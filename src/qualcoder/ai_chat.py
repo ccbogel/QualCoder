@@ -54,6 +54,7 @@ from .ai_agent_prompts import (
     prompt_name_and_scope,
     prompt_name_key,
 )
+from .ai_chat_transcript import ChatTranscript
 from .ai_llm import extract_ai_memo, ai_quote_search, llm_content_to_text, strip_think_blocks, AICancelled
 from .ai_mcp_schema import (
     MCP_CONTROL_FORMAT_INSTRUCTIONS,
@@ -80,7 +81,7 @@ from .GUI.ui_ai_chat import Ui_Dialog_ai_chat
 from .helpers import Message, select_file_to_save
 from .html_parser import html_to_text
 from .information import ai_agent_tab_info, render_tab_info_markdown
-from .themes import AI_RESPONSE_COLORS, palette_is_dark
+from .themes import AI_RESPONSE_COLORS, palette_is_dark, subtle_highlight_background
 
 path = os.path.abspath(os.path.dirname(__file__))
 logger = logging.getLogger(__name__)
@@ -106,40 +107,13 @@ MARKDOWN_RENDERER = MarkdownIt(
         "typographer": True,
     },
 ).enable(["table", "strikethrough"])
-MARKDOWN_HR_IMAGE_CACHE: Dict[str, str] = {}
 PROMPT_SLASH_REF_PATTERN = re.compile(r"(?:(?<=^)|(?<=[\s`(\[{]))/(?!/)[^\s`<>\[\]{}\"']+")
 
 
-def markdown_hr_image_data_uri(color: str) -> str:
-    """Return a 1x1 PNG data URI in the requested color for Qt rich text."""
-
-    qcolor = QtGui.QColor(str(color if color is not None else "").strip())
-    if not qcolor.isValid():
-        qcolor = QtGui.QColor("#e6e6e6")
-    cache_key = qcolor.name()
-    cached = MARKDOWN_HR_IMAGE_CACHE.get(cache_key, "")
-    if cached != "":
-        return cached
-
-    image = QtGui.QImage(1, 1, QtGui.QImage.Format.Format_ARGB32)
-    image.fill(qcolor)
-    byte_array = QtCore.QByteArray()
-    buffer = QtCore.QBuffer(byte_array)
-    buffer.open(QtCore.QIODevice.OpenModeFlag.WriteOnly)
-    image.save(buffer, "PNG")
-    data_uri = "data:image/png;base64," + bytes(byte_array.toBase64()).decode("ascii")
-    MARKDOWN_HR_IMAGE_CACHE[cache_key] = data_uri
-    return data_uri
-
-
-def render_markdown_to_html(text: str, hr_color: str = "#e6e6e6", hr_width_px: int = 600) -> str:
-    """Render AI Markdown for QLabel output."""
+def render_markdown_to_html(text: str) -> str:
+    """Render Markdown for the chat's rich-text labels."""
 
     source_text = str(text if text is not None else "")
-    try:
-        hr_width_px = max(1, int(hr_width_px))
-    except (TypeError, ValueError):
-        hr_width_px = 600
 
     rendered_html = MARKDOWN_RENDERER.render(source_text).strip()
     if rendered_html == "":
@@ -149,16 +123,6 @@ def render_markdown_to_html(text: str, hr_color: str = "#e6e6e6", hr_width_px: i
         r"<code([^>]*)>",
         r"""<code\1 style="font-family: Consolas, 'Courier New', monospace;">""",
         rendered_html,
-    )
-    rendered_html = re.sub(
-        r"<hr\s*/?>",
-        (
-            '<div style="margin: 8px 0;">'
-            f'<img src="{markdown_hr_image_data_uri(hr_color)}" width="{hr_width_px}" height="1" />'
-            '</div>'
-        ),
-        rendered_html,
-        flags=re.IGNORECASE,
     )
     for old, new in (
             ("<p>", '<p style="margin: 0 0 8px 0;">'),
@@ -606,6 +570,8 @@ class DialogAIChat(QtWidgets.QDialog):
         QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_ai_chat()
         self.ui.setupUi(self)
+        self.transcript = ChatTranscript(self.ui.scrollArea_ai_output_contents)
+        self.ui.chat_output_layout.addWidget(self.transcript)
         self._ai_link_tooltip = None
         self._new_chat_popup_menu = None
         self.setup_chat_selector_widget()
@@ -613,7 +579,6 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.comboBox_ai_permissions.currentIndexChanged.connect(self.ai_permissions_changed)
         self.load_ai_permissions()
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
-        # self.ui.scrollArea_ai_output.verticalScrollBar().rangeChanged.connect(self.ai_output_scroll_to_bottom)
         self.ui.plainTextEdit_question.installEventFilter(self)
         self.ui.plainTextEdit_question.viewport().installEventFilter(self)
         self.ui.widget_question.installEventFilter(self)
@@ -658,8 +623,8 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.toolButton_edit_title.pressed.connect(self.edit_title)
         self.ai_output_splitter_is_restoring = True
         self.ui.splitter_ai_output.splitterMoved.connect(self.on_ai_output_splitter_moved)
-        self.ui.ai_output.linkHovered.connect(self.on_linkHovered)
-        self.ui.ai_output.linkActivated.connect(self.on_linkActivated)
+        self.transcript.link_hovered.connect(self.on_linkHovered)
+        self.transcript.link_activated.connect(self.on_linkActivated)
         self.ui.pushButton_undo.pressed.connect(self._undo_ai_changes_shortcut)
         self.shortcut_undo_ai_changes = QShortcut(QKeySequence("Ctrl+Shift+U"), self)
         self.shortcut_undo_ai_changes.activated.connect(self._undo_ai_changes_shortcut)
@@ -698,10 +663,6 @@ class DialogAIChat(QtWidgets.QDialog):
         self.setMinimumWidth(0)
         self.ui.widget_chat.setMinimumWidth(0)
         self.ui.scrollArea_ai_output.setMinimumWidth(0)
-        self.ui.ai_output.setMinimumWidth(0)
-        ai_output_size_policy = self.ui.ai_output.sizePolicy()
-        ai_output_size_policy.setHorizontalPolicy(QtWidgets.QSizePolicy.Policy.Ignored)
-        self.ui.ai_output.setSizePolicy(ai_output_size_policy)
         self.ui.splitter_ai_output.setStretchFactor(0, 1)
         self.ui.splitter_ai_output.setStretchFactor(1, 0)
         self.ai_output_splitter_save_timer = QtCore.QTimer(self)
@@ -709,7 +670,10 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ai_output_splitter_save_timer.timeout.connect(self.persist_ai_output_splitter_setting)
         self.ai_output_splitter_restore_attempts = 0
         self.schedule_ai_output_splitter_restore()
-        self.ui.scrollArea_ai_output.verticalScrollBar().valueChanged.connect(self.on_ai_output_scroll)
+        output_scrollbar = self.ui.scrollArea_ai_output.verticalScrollBar()
+        output_scrollbar.valueChanged.connect(self.on_ai_output_scroll)
+        output_scrollbar.rangeChanged.connect(self._follow_ai_output_bottom)
+        self.ui.scrollArea_ai_output.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.set_sidebar_mode(False)
         QtCore.QTimer.singleShot(0, self._hide_transient_chat_overlays)
         project_events = getattr(self.app, "project_events", None)
@@ -1257,7 +1221,7 @@ class DialogAIChat(QtWidgets.QDialog):
         elif role == "status":
             foreground_color = QtGui.QColor(str(getattr(self, "ai_status_color", "#808080")))
         elif role == "info":
-            foreground_color = self.ui.ai_output.palette().color(QPalette.ColorRole.Text)
+            foreground_color = self.transcript.palette().color(QPalette.ColorRole.Text)
         else:
             foreground_color = QtGui.QColor(str(getattr(self, "ai_user_color", "#287368")))
         if not foreground_color.isValid():
@@ -1439,7 +1403,7 @@ class DialogAIChat(QtWidgets.QDialog):
                 marked_text = label_pattern.sub(replace_prompt_label, marked_text)
         return marked_text, replacements
 
-    def _render_markdown_with_prompt_refs(self, text: str, hr_color: str = "#e6e6e6", hr_width_px: int = 600, style_role: str = "user") -> str:
+    def _render_markdown_with_prompt_refs(self, text: str, style_role: str = "user") -> str:
         """Render Markdown and highlight known prompt references without altering stored text."""
 
         marked_text, replacements = self._prompt_reference_placeholders_for_text(
@@ -1447,15 +1411,10 @@ class DialogAIChat(QtWidgets.QDialog):
             require_enabled=False,
             style_role=style_role,
         )
-        rendered_html = render_markdown_to_html(marked_text, hr_color=hr_color, hr_width_px=hr_width_px)
+        rendered_html = render_markdown_to_html(marked_text)
         for placeholder, replacement in replacements.items():
             rendered_html = rendered_html.replace(placeholder, replacement)
         return rendered_html
-
-    def _render_user_markdown_to_html(self, text: str, hr_color: str = "#e6e6e6", hr_width_px: int = 600) -> str:
-        """Render user Markdown and highlight slash prompt references without altering stored text."""
-
-        return self._render_markdown_with_prompt_refs(text, hr_color=hr_color, hr_width_px=hr_width_px, style_role="user")
 
     def _render_plain_text_with_prompt_refs(self, text: str, include_prompt_labels: bool = False, style_role: str = "user") -> str:
         """Render plain text as raw Qt rich text while preserving line breaks."""
@@ -1503,18 +1462,18 @@ class DialogAIChat(QtWidgets.QDialog):
         )
 
     def init_styles(self):
-        """Set up the stylesheets for the ui and the chat entries
-        """
+        """Style the chat controls and transcript for the selected theme."""
         self.load_ai_permissions()
         font_css = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         dialog_bg = self.ui.pushButton_question.palette().color(QPalette.ColorRole.Button).name()
         
         self.font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(self.font)
+        highlight_color = self.app.highlight_color()
         # Set progressBar color to default highlight color
         self.ui.progressBar_ai.setStyleSheet(f"""
             QProgressBar::chunk {{
-                background-color: {self.app.highlight_color()};
+                background-color: {highlight_color};
             }}
         """)
         self._prompt_completion_popup.setFont(self.ui.plainTextEdit_question.font())
@@ -1536,36 +1495,41 @@ class DialogAIChat(QtWidgets.QDialog):
             self.ai_user_color,
             self.ai_status_color,
         ) = dark_colors if use_dark_colors else light_colors
-        self.ai_response_style = f'"{doc_font} color: {self.ai_response_color};"'
-        self.ai_user_style = f'"{doc_font} color: {self.ai_user_color};"'
+        output_palette = self.transcript.palette()
+        text_color = output_palette.color(QPalette.ColorRole.Text)
+        self.ai_message_style = f'"{doc_font} color: {text_color.name()};"'
         self.ai_info_style = f'"{doc_font}"'
         self.ai_status_style = f'"{doc_font} color: {self.ai_status_color};"'
         self.ai_actions_style = f'"{doc_font}"'
-        self.ui.plainTextEdit_question.setStyleSheet(self.ai_user_style[1:-1])
+        self.ui.plainTextEdit_question.setStyleSheet(doc_font)
         default_bg_color = self.ui.plainTextEdit_question.palette().color(
             self.ui.plainTextEdit_question.viewport().backgroundRole()
         )
         self._update_prompt_reference_styles(default_bg_color)
-        output_palette = self.ui.ai_output.palette()
+        bubble_color = subtle_highlight_background(QtGui.QColor(highlight_color))
+        divider_color = self._blend_colors(text_color, default_bg_color, 0.22).name()
         for role in (QPalette.ColorRole.Base, QPalette.ColorRole.Window):
             output_palette.setColor(role, default_bg_color)
         for widget in (
-                self.ui.ai_output,
                 self.ui.scrollArea_ai_output,
                 self.ui.scrollArea_ai_output.viewport(),
                 self.ui.scrollArea_ai_output_contents,
         ):
             widget.setAutoFillBackground(True)
             widget.setPalette(output_palette)
-        self.ui.ai_output.setAutoFillBackground(True)
-        self.ui.ai_output.setStyleSheet(f"""
-            QLabel#ai_output {{
+        self.transcript.setStyleSheet(f"""
+            QFrame#chatHeaderDivider {{
+                background-color: {divider_color};
+            }}
+            QLabel#chatMessage {{
                 {doc_font}
-                background-color: {default_bg_color.name()};
+                color: {text_color.name()};
                 border: none;
             }}
-            QLabel#ai_output:focus {{
-                border: none;
+            QLabel#chatMessage[chatRole="user"] {{
+                background-color: {bubble_color};
+                border-radius: 14px;
+                padding: 8px 14px;
             }}
         """)
         output_background_style = f"background-color: {default_bg_color.name()};"
@@ -2138,7 +2102,7 @@ class DialogAIChat(QtWidgets.QDialog):
     def _render_ai_agent_placeholder_html(self) -> str:
         """Render the AI Agent startup placeholder with current theme colors."""
 
-        text_color = self.ui.ai_output.palette().color(QPalette.ColorRole.Text).name()
+        text_color = self.transcript.palette().color(QPalette.ColorRole.Text).name()
         doc_font_size = self.app.settings["docfontsize"]
         doc_font_family = self.app.settings.get("docfont", self.app.settings["font"])
         ai_enabled = self.app.settings.get("ai_enable", "False") == "True"
@@ -2233,8 +2197,7 @@ class DialogAIChat(QtWidgets.QDialog):
 
     def _message_heading_html(self, heading_text: str) -> str:
         safe_heading = html_lib.escape(str(heading_text if heading_text is not None else ""))
-        heading_size = self.app.settings['fontsize'] + 1
-        return f'<div style="margin-top: 6px; font-size: {heading_size}pt;">⦿ <b>{safe_heading}</b></div>'
+        return f'<div style="margin-top: 6px;">⦿ <b>{safe_heading}</b></div>'
 
     def _ai_agent_heading_html(self, author: str = '', chat_idx: Optional[int] = None,
                                fallback_to_current: bool = False) -> str:
@@ -2394,7 +2357,7 @@ class DialogAIChat(QtWidgets.QDialog):
             self.ai_stream_render_timer.start(300)
             return
         self.ai_stream_render_pending = False
-        self.update_chat_window()
+        self.update_chat_window(focus_input=False)
 
     def _schedule_chat_window_refresh(self):
         """Coalesce chat-window refreshes for MCP progress updates."""
@@ -2413,7 +2376,7 @@ class DialogAIChat(QtWidgets.QDialog):
             return
         self._chat_window_refresh_pending = False
         self.history_update_message_list()
-        self.update_chat_window()
+        self.update_chat_window(focus_input=False)
 
     def _flush_user_message_before_ai_start(self, chat_idx: Optional[int] = None) -> None:
         """Render a freshly added user message before starting AI work."""
@@ -2423,7 +2386,7 @@ class DialogAIChat(QtWidgets.QDialog):
         if chat_idx != self.current_chat_idx or chat_idx < 0:
             return
         self.update_chat_window()
-        self.ui.ai_output.repaint()
+        self.transcript.repaint()
         self.ui.scrollArea_ai_output.viewport().repaint()
         QtWidgets.QApplication.processEvents()
 
@@ -5569,43 +5532,28 @@ data collected. This information will accompany every prompt sent to the AI, res
             runtime_status_bar_text(self.app, mcp_active)
         )
 
-    def on_ai_output_scroll(self, value):
-        """Normally, if the AI is generating text, the scrollArea_ai_output scrolls to the bottom
-        automatically so that the new text becomes visible. 
-        This function ensures the if the user scroll up during the text generation, the auto
-        scrolling stops. 
-        If the user scroll back down the the end, the auto scrolling is re-enabled. 
+    def on_ai_output_scroll(self, value: int) -> None:
+        """Resume following messages when the reader returns to the bottom."""
+        self.ai_output_autoscroll = value == self.ui.scrollArea_ai_output.verticalScrollBar().maximum()
 
-        Args:
-            value (int): current scroll position
-        """
-        max_value = self.ui.scrollArea_ai_output.verticalScrollBar().maximum()
-        if value >= max_value:
-            self.ai_output_autoscroll = True
-        else:
-            self.ai_output_autoscroll = False
+    def _follow_ai_output_bottom(self) -> None:
+        """Keep the viewport at the bottom as the transcript layout grows."""
+        if self._follow_ai_output_layout and self.ai_output_autoscroll:
+            scrollbar = self.ui.scrollArea_ai_output.verticalScrollBar()
+            scrollbar.setValue(scrollbar.maximum())
 
-    def _build_ai_output_document(self, width_px):
-        """Build a QTextDocument for the current chat HTML at the given layout width."""
-
-        html_text = self.ui.ai_output.text()
-        if html_text is None or html_text == '':
-            return None
-        try:
-            width = max(1, int(width_px))
-        except (TypeError, ValueError):
-            width = max(1, int(self.ui.ai_output.width()))
+    def _build_ai_output_document(self, label: QtWidgets.QLabel) -> QtGui.QTextDocument:
+        """Build a document at the rendered width of a single message."""
         doc = QtGui.QTextDocument()
-        doc.setDefaultFont(self.ui.ai_output.font())
-        doc.setHtml(html_text)
-        doc.setTextWidth(float(width))
+        doc.setDefaultFont(label.font())
+        doc.setDocumentMargin(0)
+        doc.setHtml(label.text())
+        doc.setTextWidth(max(1, label.contentsRect().width()))
         return doc
 
-    def _document_y_for_char_position(self, doc, char_pos):
+    def _document_y_for_char_position(self, doc: QtGui.QTextDocument, char_pos: int) -> float:
         """Return vertical y-coordinate for a character position in a QTextDocument."""
 
-        if doc is None:
-            return 0.0
         max_pos = max(0, int(doc.characterCount()) - 1)
         pos = max(0, min(int(char_pos), max_pos))
         block = doc.findBlock(pos)
@@ -5621,31 +5569,34 @@ data collected. This information will accompany every prompt sent to the AI, res
             line = layout.lineAt(max(0, layout.lineCount() - 1))
         return block_top + float(line.y())
 
-    def capture_ai_output_top_anchor(self):
-        """Capture a width-independent anchor representing the top visible text position."""
+    def _ai_output_label_top(self, label: QtWidgets.QLabel) -> int:
+        """Return the document origin within the scrollable transcript."""
+        return label.mapTo(self.ui.scrollArea_ai_output_contents, label.contentsRect().topLeft()).y()
 
+    def capture_ai_output_top_anchor(self) -> dict[str, Any]:
+        """Capture the top visible message and character before a width change."""
         bar = self.ui.scrollArea_ai_output.verticalScrollBar()
-        scroll_value = int(bar.value())
-        max_value = int(bar.maximum())
-        if max_value <= 0:
+        scroll_value = bar.value()
+        if bar.maximum() == 0 or scroll_value == 0:
             return {'mode': 'top'}
-        if scroll_value >= max(0, max_value - 2):
+        if scroll_value >= bar.maximum() - 2:
             return {'mode': 'bottom'}
-        doc = self._build_ai_output_document(self.ui.ai_output.width())
-        if doc is None:
-            return {'mode': 'value', 'value': scroll_value}
-        pos = int(doc.documentLayout().hitTest(
-            QtCore.QPointF(1.0, float(scroll_value) + 1.0),
-            QtCore.Qt.HitTestAccuracy.FuzzyHit
-        ))
-        if pos < 0:
-            pos = 0
-        y_pos = self._document_y_for_char_position(doc, pos)
-        offset = float(scroll_value) - y_pos
-        return {'mode': 'char', 'char_pos': int(pos), 'offset': float(offset)}
+        for index, label in enumerate(self.transcript.labels):
+            top = self._ai_output_label_top(label)
+            if scroll_value >= top + label.contentsRect().height():
+                continue
+            doc = self._build_ai_output_document(label)
+            local_y = scroll_value - top
+            pos = doc.documentLayout().hitTest(
+                QtCore.QPointF(1.0, max(0, local_y)), Qt.HitTestAccuracy.FuzzyHit
+            )
+            pos = max(0, pos)
+            offset = local_y - self._document_y_for_char_position(doc, pos)
+            return {'mode': 'message', 'index': index, 'char_pos': pos, 'offset': offset}
+        return {'mode': 'value', 'value': scroll_value}
 
-    def restore_ai_output_top_anchor(self, anchor):
-        """Restore a previously captured top-text anchor after layout/width changes."""
+    def restore_ai_output_top_anchor(self, anchor: dict[str, Any]) -> None:
+        """Restore a transcript anchor after the chat is moved or resized."""
 
         if not isinstance(anchor, dict):
             return
@@ -5657,31 +5608,20 @@ data collected. This information will accompany every prompt sent to the AI, res
         if mode == 'top':
             bar.setValue(0)
             return
-        if mode == 'char':
-            doc = self._build_ai_output_document(self.ui.ai_output.width())
-            if doc is None:
-                return
-            char_pos = int(anchor.get('char_pos', 0))
-            offset = float(anchor.get('offset', 0.0))
-            y_pos = self._document_y_for_char_position(doc, char_pos)
-            target = int(round(y_pos + offset))
-            target = max(0, min(target, int(bar.maximum())))
-            bar.setValue(target)
-            return
+        if mode == 'message' and anchor['index'] < len(self.transcript.labels):
+            label = self.transcript.labels[anchor['index']]
+            doc = self._build_ai_output_document(label)
+            y_pos = self._document_y_for_char_position(doc, anchor['char_pos'])
+            bar.setValue(round(self._ai_output_label_top(label) + y_pos + anchor['offset']))
         if mode == 'value':
-            target = int(anchor.get('value', 0))
-            target = max(0, min(target, int(bar.maximum())))
-            bar.setValue(target)
+            bar.setValue(anchor['value'])
 
-    def update_chat_window(self, scroll_to_bottom=True):
-        """load current chat into self.ai_output"""
-        if getattr(self, '_multi_chat_selection_active', False):
-            self.ui.ai_output.setAlignment(
-                QtCore.Qt.AlignmentFlag.AlignTop
-                | QtCore.Qt.AlignmentFlag.AlignLeading
-                | QtCore.Qt.AlignmentFlag.AlignLeft
-            )
-            self.ui.ai_output.setText('')
+    def update_chat_window(self, scroll_to_bottom: bool = True, *, focus_input: bool = True) -> None:
+        """Render the current conversation and refresh the chat controls."""
+        multi_selection = getattr(self, '_multi_chat_selection_active', False)
+        self._follow_ai_output_layout = scroll_to_bottom and self.current_chat_idx >= 0 and not multi_selection
+        if multi_selection:
+            self.transcript.set_messages(None, [])
             self.ui.plainTextEdit_question.setEnabled(False)
             self.ui.pushButton_question.setEnabled(False)
             self.ui.scrollArea_ai_output.verticalScrollBar().setValue(0)
@@ -5691,12 +5631,7 @@ data collected. This information will accompany every prompt sent to the AI, res
         if self.current_chat_idx > -1:
             self.is_updating_chat_window = True
             try:
-                html_parts = []
-                self.ui.ai_output.setAlignment(
-                    QtCore.Qt.AlignmentFlag.AlignBottom
-                    | QtCore.Qt.AlignmentFlag.AlignLeading
-                    | QtCore.Qt.AlignmentFlag.AlignLeft
-                )
+                messages: list[tuple[str, str]] = []
                 self.ui.plainTextEdit_question.setEnabled(True)
                 self.ui.pushButton_question.setEnabled(True)
                 chat = self.chat_list[self.current_chat_idx]
@@ -5737,24 +5672,23 @@ data collected. This information will accompany every prompt sent to the AI, res
                     self.ai_text_text = ''
 
                 # Show title
-                html_parts.append(f'<h1 style={self.ai_info_style}>{self._display_chat_name(name, analysis_type)}</h1>')
+                title = html_lib.escape(self._display_chat_name(name, analysis_type))
+                title_size = self.app.settings["docfontsize"] + 3
+                heading_html = f'<h1 style="font-size: {title_size}pt; margin: 0 0 6px;">{title}</h1>'
                 summary_br = self._render_chat_summary(summary, analysis_type)
                 display_type = self._display_chat_type_label(analysis_type, preserve_legacy_general=True)
                 if not self._is_agent_chat_type(analysis_type):
-                    html_parts.append(
+                    heading_html += (
                         f"<p style={self.ai_info_style}><b>{_('Type:')}</b> {display_type}<br /><b>{_('Summary:')}</b> {summary_br}<br /><b>{_('Date:')}</b> {date}<br /><b>{_('Prompt:')}</b> {self._render_plain_text_with_prompt_refs(analysis_prompt, style_role='info')}</p>"
                     )
                 else:
-                    html_parts.append(
+                    heading_html += (
                         f"<p style={self.ai_info_style}><b>{_('Type:')}</b> {display_type}<br /><b>{_('Summary:')}</b> {summary_br}<br /><b>{_('Date:')}</b> {date}</p>"
                     )
-                # Show chat messages:
+                messages.append(("header", heading_html))
+                # Show chat messages.
                 agent_status_lines = []
                 agent_status_author = ''
-                markdown_hr_width = max(
-                    1,
-                    max(self.ui.ai_output.width(), self.ui.scrollArea_ai_output.viewport().width()) - 24
-                )
 
                 def flush_agent_status_block():
                     nonlocal agent_status_lines, agent_status_author
@@ -5763,7 +5697,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                     # body = '<br />'.join(agent_status_lines)
                     body = "".join(agent_status_lines)
                     block = f'{self._ai_agent_heading_html(agent_status_author, chat_idx=self.current_chat_idx)}<ul>{body}</ul>'
-                    html_parts.append(f'<p style={self.ai_status_style}>{block}</p>')
+                    messages.append(("status", f'<div style={self.ai_status_style}>{block}</div>'))
                     agent_status_lines = []
                     agent_status_author = ''
 
@@ -5802,35 +5736,19 @@ data collected. This information will accompany every prompt sent to the AI, res
                         flush_agent_status_block()
 
                     if msg_type == 'user':
-                        txt = self._render_user_markdown_to_html(
-                            msg[4],
-                            hr_color=self.ai_user_color,
-                            hr_width_px=markdown_hr_width,
-                        )
-                        author = msg[3]
-                        if author is None or author == '':
-                            author = 'unkown'
-                        heading = f'{_("User")} ({author}):'
-                        txt = f'{self._message_heading_html(heading)}{txt}'
-                        html_parts.append(f'<p style={self.ai_user_style}>{txt}</p>')
+                        txt = self._render_markdown_with_prompt_refs(msg[4])
+                        author = msg[3] or _("User")
+                        heading = self._message_heading_html(f'{author}:')
+                        messages.append(("user", f'<div style={self.ai_message_style}>{heading}{txt}</div>'))
                     elif msg_type == 'ai':
-                        txt = self._render_markdown_with_prompt_refs(
-                            msg[4],
-                            hr_color=self.ai_response_color,
-                            hr_width_px=markdown_hr_width,
-                            style_role="ai",
-                        )
+                        txt = self._render_markdown_with_prompt_refs(msg[4], style_role="ai")
                         author = msg[3]
                         txt = f'{self._ai_agent_heading_html(author, chat_idx=self.current_chat_idx)}{txt}'
-                        html_parts.append(f'<p style={self.ai_response_style}>{txt}</p>')
+                        messages.append(("ai", f'<div style={self.ai_message_style}>{txt}</div>'))
                     elif msg_type == 'info':
                         txt = self._message_heading_html(_("Info:"))
-                        txt += self._render_markdown_with_prompt_refs(
-                            msg[4],
-                            hr_width_px=markdown_hr_width,
-                            style_role="info",
-                        )
-                        html_parts.append(f'<p style={self.ai_info_style}>{txt}</p>')
+                        txt += self._render_markdown_with_prompt_refs(msg[4], style_role="info")
+                        messages.append(("info", f'<div style={self.ai_info_style}>{txt}</div>'))
                 flush_agent_status_block()
                 # add partially streamed ai response if needed
                 streaming_run_id = str(getattr(self, 'current_streaming_run_id', '')).strip()
@@ -5843,39 +5761,29 @@ data collected. This information will accompany every prompt sent to the AI, res
                     if len(streaming_output) != len(txt) and len(txt) == 0:
                         txt = _('Thinking...')
                     txt = self.replace_references(txt, streaming=True)
-                    txt = self._render_markdown_with_prompt_refs(
-                        txt,
-                        hr_color=self.ai_response_color,
-                        hr_width_px=markdown_hr_width,
-                        style_role="ai",
-                    )
+                    txt = self._render_markdown_with_prompt_refs(txt, style_role="ai")
                     txt = f'{self._ai_agent_heading_html(chat_idx=self.current_chat_idx, fallback_to_current=True)}{txt}'
-                    html_parts.append(f'<div style={self.ai_response_style}>{txt}</div>')
+                    messages.append(("ai", f'<div style={self.ai_message_style}>{txt}</div>'))
                 elif not self._chat_scope_active(self.current_chat_idx): # streaming finished, add actions
                     actions_list = []
                     if analysis_type == 'topic chat':
                         actions_list.extend(self.topic_chat_get_actions())                        
                     if len(actions_list):
-                        # html += f'<p style={self.ai_actions_style}>&nbsp;</p>'
                         button_color = self.ui.pushButton_question.palette().color(QPalette.ColorRole.Button).name()
                         actions_html = '<table border="0" cellspacing="3" cellpadding="10"><tr>'
                         for action in actions_list:
                             actions_html += f'<td style="background-color: {button_color}">{action}</td>'
                         actions_html += '</tr></table>' 
-                        html_parts.append(f'<p style={self.ai_actions_style}>{actions_html}</p>')
-                self.ui.ai_output.setText(''.join(html_parts))
+                        messages.append(("actions", f'<div style={self.ai_actions_style}>{actions_html}</div>'))
+                self.transcript.set_messages(id_, messages)
             finally:
                 if scroll_to_bottom:
-                    self.ai_output_scroll_to_bottom()
-                    self.ui.plainTextEdit_question.setFocus()
+                    self._follow_ai_output_bottom()
+                    if focus_input:
+                        self.ui.plainTextEdit_question.setFocus()
                 self.is_updating_chat_window = False
         else:
-            self.ui.ai_output.setAlignment(
-                QtCore.Qt.AlignmentFlag.AlignTop
-                | QtCore.Qt.AlignmentFlag.AlignLeading
-                | QtCore.Qt.AlignmentFlag.AlignLeft
-            )
-            self.ui.ai_output.setText(self._render_ai_agent_placeholder_html())
+            self.transcript.set_messages(None, [("placeholder", self._render_ai_agent_placeholder_html())])
             self.ui.plainTextEdit_question.setEnabled(False)
             self.ui.pushButton_question.setEnabled(False)
             self.ui.scrollArea_ai_output.verticalScrollBar().setValue(0)
@@ -6112,7 +6020,7 @@ data collected. This information will accompany every prompt sent to the AI, res
 
     def export_chat(self):
         """Export the current chat into a html or txt file"""
-        chat_content = self.ui.ai_output.text()
+        chat_content = self.transcript.html_content()
         default_file_name = self._display_chat_name(
             self.chat_list[self.current_chat_idx][1],
             self.chat_list[self.current_chat_idx][2],
@@ -6155,16 +6063,6 @@ data collected. This information will accompany every prompt sent to the AI, res
 
         self._popup_new_chat_menu()
 
-    def ai_output_scroll_to_bottom(self, minVal=None, maxVal=None):  # toDO minVal, maxVal unused
-        #self._ai_output_scroll_to_bottom()
-        # Delay the scrolling a little to make sure that the updated text is fully rendered before scrolling to the bottom: 
-        QtCore.QTimer.singleShot(200, self._ai_output_scroll_to_bottom)
-        
-    def _ai_output_scroll_to_bottom(self):
-        if self.ai_output_autoscroll:
-            self.ui.scrollArea_ai_output.verticalScrollBar().setValue(self.ui.scrollArea_ai_output.verticalScrollBar().maximum())
-            self.ai_output_autoscroll = True
-                                
     def history_update_message_list(self, db_conn: Optional[sqlite3.Connection] = None) -> None:
         """Update self.chat_msg_list from the database.
 
