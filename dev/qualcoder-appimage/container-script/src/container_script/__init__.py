@@ -17,7 +17,7 @@ try:
     import docker
     import docker.errors
     import docker.models.containers
-except (ModuleNotFoundError, FileNotFoundError, TypeError):
+except (ModuleNotFoundError, FileNotFoundError, TypeError, ImportError, ImportWarning):
     print("Docker python bindings not installed, please install it and ensure it is running before trying again")
     sys.exit(1)
 
