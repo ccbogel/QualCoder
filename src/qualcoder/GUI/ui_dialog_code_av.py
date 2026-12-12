@@ -464,11 +464,11 @@ class Ui_Dialog_code_av(object):
         self.pushButton_coding.setText(_translate("Dialog_code_av", "Start segment"))
         self.pushButton_segment_menu.setToolTip(_translate("Dialog_code_av", "Button to select a segment.\n"
 "Then a menu of options will open."))
-        self.label_segment.setToolTip(_translate("Dialog_code_av", "Drag on the wave to select, then click a code in the tree to assign it."))
+        self.label_segment.setToolTip(_translate("Dialog_code_av", "Drag on the waveform to select, then click a code in the tree to assign it."))
         self.label_segment.setText(_translate("Dialog_code_av", "Segment:"))
         self.checkBox_scroll_transcript.setToolTip(_translate("Dialog_code_av", "Cannot code text when play transcript box is checked."))
         self.checkBox_scroll_transcript.setText(_translate("Dialog_code_av", "Scroll transcript"))
-        self.checkBox_text_to_av.setToolTip(_translate("Dialog_code_av", "When coding text, also create the matching segment on the wave, using the transcript timestamps."))
+        self.checkBox_text_to_av.setToolTip(_translate("Dialog_code_av", "When coding text, also create the matching segment on the waveform, using the transcript timestamps."))
         self.checkBox_text_to_av.setText(_translate("Dialog_code_av", "Sync coding"))
         self.pushButton_screensshot.setToolTip(_translate("Dialog_code_av", "Screenshot"))
         self.pushButton_add_image_to_project.setToolTip(_translate("Dialog_code_av", "Project image from screenshot"))

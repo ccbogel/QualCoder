@@ -1647,7 +1647,7 @@ Used in the forms x text segments table (default 3)</string>
           </column>
           <column>
            <property name="text">
-            <string notr="true">chi2</string>
+            <string>chi2</string>
            </property>
           </column>
           <column>
@@ -1690,7 +1690,7 @@ Used in the forms x text segments table (default 3)</string>
              </column>
              <column>
               <property name="text">
-               <string notr="true">chi2</string>
+               <string>chi2</string>
               </property>
              </column>
              <column>
@@ -1738,7 +1738,7 @@ Used in the forms x text segments table (default 3)</string>
      </widget>
      <widget class="QWidget" name="tab_bertopic">
       <attribute name="title">
-       <string notr="true">Topics</string>
+       <string>Topics</string>
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout_bertopic">
        <item>

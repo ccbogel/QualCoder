@@ -27,7 +27,7 @@ import sqlite3
 from PyQt6 import QtCore, QtGui, QtWidgets
 import qtawesome as qta
 
-from.helpers import Message
+from.helpers import MarkdownHighlighter, Message
 from .select_items import DialogSelectItems  
 from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 
@@ -95,8 +95,11 @@ def fill_relation_combobox(combobox, reltypes, current=""):
 
 def prepare_link_dialog(ui_link, reltypes, reltype="", direction='forward'):
     """ Link dialog: relation list with suggestions, direction, the strength value shown next to its label,
-    and OK enabled only when there is a relation name. """
+    OK enabled only when there is a relation name, and the memo formatting buttons. """
 
+    from .memo import setup_markdown_format_buttons  # memo imports this module
+    setup_markdown_format_buttons(ui_link.textEdit, ui_link)
+    MarkdownHighlighter(ui_link.textEdit, None)
     fill_relation_combobox(ui_link.comboBox_reltype, reltypes, reltype)
     fill_direction_combobox(ui_link.comboBox_direction, direction)
 
@@ -332,6 +335,7 @@ def restore_segment_links(app, links, new_ids):
         new_ids : {(type, old id): new id} of the restored segments
     Returns:
         Number of links restored. A link whose other segment has gone, or had its id reused, is left out.
+    The links to the restored segments written in memos and journals ({imquote:...}) work again.
     """
 
     def current_id(cur, segment_type, old_id, stamp):
@@ -354,6 +358,8 @@ def restore_segment_links(app, links, new_ids):
             cur.execute(f"insert or ignore into coded_links ({LINK_COLUMNS}) values (?,?,?,?,?,?,?,?,?,?)",
                         [fromtype, fromid, totype, toid, reltype, relstrength, memo, date, owner, direction])
             restored += cur.rowcount
+        from .memo import restore_links_of_restored_segments  # memo imports this module
+        restore_links_of_restored_segments(app, new_ids)
     except (sqlite3.Error, AttributeError):
         pass
     return restored
@@ -726,7 +732,7 @@ class SelectLinkedCodedSegment():
         ui_link.label_3.setToolTip(linked_item['name'])
         prepare_link_dialog(ui_link, reltypes, linked_item['reltype'], linked_item['direction'])
         ui_link.horizontalSlider.setValue(round(float(linked_item['relstrength'] or 0) * 10))
-        ui_link.textEdit.setText(linked_item['memo'] or "")
+        ui_link.textEdit.setPlainText(linked_item['memo'] or "")
         # Fill widgets
         if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
             return

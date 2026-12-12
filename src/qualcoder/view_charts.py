@@ -140,16 +140,29 @@ class ViewCharts(QDialog):
         self.ui.lineEdit_count_limiter.setText("0")
 
         self.ui.label_word_clouds.setToolTip(_("Word cloud made from coded text segments"))
-        wordcloud_backgrounds = ['Black', 'White']  # Do not translate!
-        self.ui.comboBox_wordcloud_background.addItems(wordcloud_backgrounds)
-        wordcloud_foregrounds = ["white", "grey", "black", 'yellow', 'green', "red", "cyan", "magenta", "deepskyblue",
-                                 "indigo", "lightcoral", "olive", "tan",
-                                 "greys", "greens", "oranges", "pinks", "reds", "yellows", "blues",
-                                 "blue to yellow", "blue to orange", "blue to red", "blue to aqua", "grey to red",
-                                 "black to pink", "orange to purple", "salmon to aqua", "green to blue",
-                                 "yellow to green", "aqua to pink", "river nights", "random"
-                                 ]
-        self.ui.comboBox_wordcloud_foreground.addItems(wordcloud_foregrounds)
+        wordcloud_backgrounds = [
+            ("Black", _("Black")),
+            ("White", _("White")),
+        ]
+        for key_, label_ in wordcloud_backgrounds:
+            self.ui.comboBox_wordcloud_background.addItem(label_, key_)
+        wordcloud_foregrounds = [
+            ("white", _("white")), ("grey", _("grey")), ("black", _("black")),
+            ("yellow", _("yellow")), ("green", _("green")), ("red", _("red")),
+            ("cyan", _("cyan")), ("magenta", _("magenta")), ("deepskyblue", _("deepskyblue")),
+            ("indigo", _("indigo")), ("lightcoral", _("lightcoral")), ("olive", _("olive")), ("tan", _("tan")),
+            ("greys", _("greys")), ("greens", _("greens")), ("oranges", _("oranges")),
+            ("pinks", _("pinks")), ("reds", _("reds")), ("yellows", _("yellows")), ("blues", _("blues")),
+            ("blue to yellow", _("blue to yellow")), ("blue to orange", _("blue to orange")),
+            ("blue to red", _("blue to red")), ("blue to aqua", _("blue to aqua")),
+            ("grey to red", _("grey to red")), ("black to pink", _("black to pink")),
+            ("orange to purple", _("orange to purple")), ("salmon to aqua", _("salmon to aqua")),
+            ("green to blue", _("green to blue")), ("yellow to green", _("yellow to green")),
+            ("aqua to pink", _("aqua to pink")), ("river nights", _("river nights")),
+            ("random", _("random")),
+        ]
+        for key_, label_ in wordcloud_foregrounds:
+            self.ui.comboBox_wordcloud_foreground.addItem(label_, key_)
         wordcloud_ngram_options = ["1", "2", "3", "4"]
         self.ui.comboBox_ngrams.addItems(wordcloud_ngram_options)
         self.ui.pushButton_stopwords.clicked.connect(self.set_stopwords_filepath)
@@ -634,8 +647,8 @@ class ViewCharts(QDialog):
 
         # Create image
         text = " ".join(values)
-        background = self.ui.comboBox_wordcloud_background.currentText()
-        foreground = self.ui.comboBox_wordcloud_foreground.currentText()
+        background = self.ui.comboBox_wordcloud_background.currentData() or self.ui.comboBox_wordcloud_background.currentText()
+        foreground = self.ui.comboBox_wordcloud_foreground.currentData() or self.ui.comboBox_wordcloud_foreground.currentText()
         try:
             width = int(self.ui.lineEdit_width.text())
         except ValueError:

@@ -620,7 +620,7 @@ class DialogCompareCoderByFile(QtWidgets.QDialog):
             source = self.file_['mediapath'][7:]
         image = QtGui.QImage(source)
         if image.isNull():
-            Message(self.app, _("Image Error"), _("Cannot open: ", "warning") + source).exec()
+            Message(self.app, _("Image Error"), _("Cannot open: ") + source, "warning").exec()
             logger.warning("Cannot open image: " + source)
             return
         self.pixmap = QtGui.QPixmap.fromImage(image)

@@ -1,0 +1,781 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>Dialog_manage_memos</class>
+ <widget class="QDialog" name="Dialog_manage_memos">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>1100</width>
+    <height>680</height>
+   </rect>
+  </property>
+  <property name="windowTitle">
+   <string>Memos</string>
+  </property>
+  <layout class="QGridLayout" name="gridLayout">
+   <item row="0" column="0">
+    <widget class="QGroupBox" name="groupBox_toolbar">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Preferred" vsizetype="Fixed">
+       <horstretch>0</horstretch>
+       <verstretch>0</verstretch>
+      </sizepolicy>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>0</width>
+       <height>38</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>16777215</width>
+       <height>38</height>
+      </size>
+     </property>
+     <property name="title">
+      <string/>
+     </property>
+     <widget class="QLabel" name="label_exports">
+      <property name="geometry">
+       <rect>
+        <x>10</x>
+        <y>7</y>
+        <width>24</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Export</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_export">
+      <property name="geometry">
+       <rect>
+        <x>40</x>
+        <y>4</y>
+        <width>170</width>
+        <height>30</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Export</string>
+      </property>
+      <property name="accessibleName">
+       <string>Export</string>
+      </property>
+      <item>
+       <property name="text">
+        <string/>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>This memo</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>Memo trail</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string>Listed memos</string>
+       </property>
+      </item>
+     </widget>
+     <widget class="QPushButton" name="pushButton_refresh">
+      <property name="geometry">
+       <rect>
+        <x>220</x>
+        <y>5</y>
+        <width>28</width>
+        <height>28</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Reload memos</string>
+      </property>
+      <property name="accessibleName">
+       <string>Reload memos</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_count">
+      <property name="geometry">
+       <rect>
+        <x>260</x>
+        <y>5</y>
+        <width>600</width>
+        <height>28</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Memos: </string>
+      </property>
+     </widget>
+    </widget>
+   </item>
+   <item row="1" column="0">
+    <widget class="QSplitter" name="splitter_main">
+     <property name="orientation">
+      <enum>Qt::Orientation::Horizontal</enum>
+     </property>
+     <property name="childrenCollapsible">
+      <bool>false</bool>
+     </property>
+     <widget class="QWidget" name="widget_list" native="true">
+      <layout class="QGridLayout" name="gridLayout_list">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item row="0" column="0">
+        <widget class="QComboBox" name="comboBox_type">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>28</height>
+          </size>
+         </property>
+         <property name="toolTip">
+          <string>Show the memos of this type</string>
+         </property>
+         <property name="accessibleName">
+          <string>Memo type</string>
+         </property>
+        </widget>
+       </item>
+       <item row="0" column="1">
+        <widget class="QCheckBox" name="checkBox_show_empty">
+         <property name="toolTip">
+          <string>Also list items without a memo, to write a new one</string>
+         </property>
+         <property name="text">
+          <string>Show items without memo</string>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0" colspan="2">
+        <layout class="QHBoxLayout" name="horizontalLayout_search">
+         <item>
+          <widget class="QLineEdit" name="lineEdit_search">
+           <property name="minimumSize">
+            <size>
+             <width>0</width>
+             <height>28</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Filter memos by name or memo text</string>
+           </property>
+           <property name="accessibleName">
+            <string>Search memos</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushButton_clear_filter">
+           <property name="minimumSize">
+            <size>
+             <width>28</width>
+             <height>28</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>28</width>
+             <height>28</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Clear filter</string>
+           </property>
+           <property name="accessibleName">
+            <string>Clear filter</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </item>
+       <item row="2" column="0" colspan="2">
+        <widget class="QTableWidget" name="tableWidget_memos">
+         <property name="editTriggers">
+          <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+         </property>
+         <property name="alternatingRowColors">
+          <bool>true</bool>
+         </property>
+         <property name="selectionMode">
+          <enum>QAbstractItemView::SelectionMode::SingleSelection</enum>
+         </property>
+         <property name="selectionBehavior">
+          <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+         </property>
+         <property name="showGrid">
+          <bool>false</bool>
+         </property>
+         <property name="wordWrap">
+          <bool>false</bool>
+         </property>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="widget_editor" native="true">
+      <layout class="QGridLayout" name="gridLayout_editor">
+       <property name="leftMargin">
+        <number>0</number>
+       </property>
+       <property name="topMargin">
+        <number>0</number>
+       </property>
+       <property name="rightMargin">
+        <number>0</number>
+       </property>
+       <property name="bottomMargin">
+        <number>0</number>
+       </property>
+       <item row="0" column="0">
+        <widget class="QLabel" name="label_memo_name">
+         <property name="minimumSize">
+          <size>
+           <width>0</width>
+           <height>28</height>
+          </size>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
+         </property>
+        </widget>
+       </item>
+       <item row="1" column="0">
+        <widget class="QSplitter" name="splitter_editor">
+         <property name="orientation">
+          <enum>Qt::Orientation::Vertical</enum>
+         </property>
+         <property name="childrenCollapsible">
+          <bool>false</bool>
+         </property>
+         <widget class="QFrame" name="frame_editor">
+          <property name="styleSheet">
+           <string notr="true">QFrame#frame_editor {border: 1px solid palette(mid); border-radius: 4px; background-color: palette(base);}
+QGroupBox {border: none; border-bottom: 1px solid palette(mid); border-top-left-radius: 3px; border-top-right-radius: 3px; background-color: palette(window);}
+QGroupBox QPushButton {border: 1px solid transparent; border-radius: 4px; background-color: transparent;}
+QGroupBox QPushButton:hover {background-color: palette(button);}
+QGroupBox QPushButton:focus {border-color: palette(highlight);}
+QGroupBox QPushButton:pressed, QGroupBox QPushButton:checked {background-color: palette(button); border-color: palette(dark);}
+QGroupBox QFrame[frameShape=&quot;5&quot;] {border: none; background-color: palette(mid);}
+QTextEdit {border: none; background-color: transparent;}</string>
+          </property>
+          <property name="frameShape">
+           <enum>QFrame::Shape::NoFrame</enum>
+          </property>
+          <layout class="QVBoxLayout" name="verticalLayout_frame_editor">
+           <property name="spacing">
+            <number>0</number>
+           </property>
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item>
+            <widget class="QGroupBox" name="groupBox_editor_toolbar">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>32</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>16777215</width>
+               <height>32</height>
+              </size>
+             </property>
+             <property name="title">
+              <string/>
+             </property>
+             <widget class="QPushButton" name="pushButton_heading1">
+              <property name="geometry">
+               <rect>
+                <x>4</x>
+                <y>2</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Heading 1</string>
+              </property>
+              <property name="accessibleName">
+               <string>Heading 1</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="pushButton_heading2">
+              <property name="geometry">
+               <rect>
+                <x>34</x>
+                <y>2</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Heading 2</string>
+              </property>
+              <property name="accessibleName">
+               <string>Heading 2</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+             <widget class="Line" name="line_toolbar_1">
+              <property name="geometry">
+               <rect>
+                <x>66</x>
+                <y>6</y>
+                <width>1</width>
+                <height>20</height>
+               </rect>
+              </property>
+              <property name="orientation">
+               <enum>Qt::Orientation::Vertical</enum>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="pushButton_bold">
+              <property name="geometry">
+               <rect>
+                <x>70</x>
+                <y>2</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Bold</string>
+              </property>
+              <property name="accessibleName">
+               <string>Bold</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="pushButton_italic">
+              <property name="geometry">
+               <rect>
+                <x>100</x>
+                <y>2</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Italic</string>
+              </property>
+              <property name="accessibleName">
+               <string>Italic</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="pushButton_underline">
+              <property name="geometry">
+               <rect>
+                <x>130</x>
+                <y>2</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Underline</string>
+              </property>
+              <property name="accessibleName">
+               <string>Underline</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+             <widget class="Line" name="line_toolbar_2">
+              <property name="geometry">
+               <rect>
+                <x>162</x>
+                <y>6</y>
+                <width>1</width>
+                <height>20</height>
+               </rect>
+              </property>
+              <property name="orientation">
+               <enum>Qt::Orientation::Vertical</enum>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="pushButton_list">
+              <property name="geometry">
+               <rect>
+                <x>166</x>
+                <y>2</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Bulleted list</string>
+              </property>
+              <property name="accessibleName">
+               <string>Bulleted list</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="pushButton_numbered_list">
+              <property name="geometry">
+               <rect>
+                <x>196</x>
+                <y>2</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Numbered list</string>
+              </property>
+              <property name="accessibleName">
+               <string>Numbered list</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+             <widget class="Line" name="line_toolbar_3">
+              <property name="geometry">
+               <rect>
+                <x>228</x>
+                <y>6</y>
+                <width>1</width>
+                <height>20</height>
+               </rect>
+              </property>
+              <property name="orientation">
+               <enum>Qt::Orientation::Vertical</enum>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="pushButton_insert_datetime">
+              <property name="geometry">
+               <rect>
+                <x>232</x>
+                <y>3</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Insert current date and time at the cursor position</string>
+              </property>
+              <property name="accessibleName">
+               <string>Insert date and time</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="pushButton_insert_coded_segment">
+              <property name="geometry">
+               <rect>
+                <x>262</x>
+                <y>3</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Insert coded segments linked to this item</string>
+              </property>
+              <property name="accessibleName">
+               <string>Insert coded segments</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="pushButton_insert_reference">
+              <property name="geometry">
+               <rect>
+                <x>292</x>
+                <y>3</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Insert a bibliographic reference linked to this item</string>
+              </property>
+              <property name="accessibleName">
+               <string>Insert reference</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+             <widget class="Line" name="line_toolbar_4">
+              <property name="geometry">
+               <rect>
+                <x>324</x>
+                <y>6</y>
+                <width>1</width>
+                <height>20</height>
+               </rect>
+              </property>
+              <property name="orientation">
+               <enum>Qt::Orientation::Vertical</enum>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="pushButton_formatted_view">
+              <property name="geometry">
+               <rect>
+                <x>328</x>
+                <y>3</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Formatted view: show the memo with its markdown formatting</string>
+              </property>
+              <property name="accessibleName">
+               <string>Formatted view</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+              <property name="checkable">
+               <bool>true</bool>
+              </property>
+             </widget>
+             <widget class="QPushButton" name="pushButton_go_to_segment">
+              <property name="geometry">
+               <rect>
+                <x>358</x>
+                <y>3</y>
+                <width>28</width>
+                <height>28</height>
+               </rect>
+              </property>
+              <property name="toolTip">
+               <string>Go to this coded segment in its file</string>
+              </property>
+              <property name="accessibleName">
+               <string>Go to coded segment</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTextEdit" name="textEdit_memo">
+             <property name="accessibleName">
+              <string>Memo text</string>
+             </property>
+             <property name="acceptRichText">
+              <bool>false</bool>
+             </property>
+             <property name="frameShape">
+              <enum>QFrame::Shape::NoFrame</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTextBrowser" name="textBrowser_formatted">
+             <property name="accessibleName">
+              <string>Formatted memo</string>
+             </property>
+             <property name="frameShape">
+              <enum>QFrame::Shape::NoFrame</enum>
+             </property>
+             <property name="openLinks">
+              <bool>false</bool>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+         <widget class="QWidget" name="widget_linked" native="true">
+          <layout class="QGridLayout" name="gridLayout_linked">
+           <property name="leftMargin">
+            <number>0</number>
+           </property>
+           <property name="topMargin">
+            <number>0</number>
+           </property>
+           <property name="rightMargin">
+            <number>0</number>
+           </property>
+           <property name="bottomMargin">
+            <number>0</number>
+           </property>
+           <item row="0" column="0">
+            <widget class="QLabel" name="label_linked">
+             <property name="minimumSize">
+              <size>
+               <width>0</width>
+               <height>28</height>
+              </size>
+             </property>
+             <property name="text">
+              <string>Linked memos</string>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="1">
+            <widget class="QPushButton" name="pushButton_add_link">
+             <property name="minimumSize">
+              <size>
+               <width>28</width>
+               <height>28</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>28</width>
+               <height>28</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Link this memo to other memos</string>
+             </property>
+             <property name="accessibleName">
+              <string>Link memos</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item row="0" column="2">
+            <widget class="QPushButton" name="pushButton_remove_link">
+             <property name="minimumSize">
+              <size>
+               <width>28</width>
+               <height>28</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>28</width>
+               <height>28</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Remove the selected links</string>
+             </property>
+             <property name="accessibleName">
+              <string>Remove links</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item row="1" column="0" colspan="3">
+            <widget class="QTableWidget" name="tableWidget_linked">
+             <property name="toolTip">
+              <string>Double click to show the linked memo</string>
+             </property>
+             <property name="editTriggers">
+              <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+             </property>
+             <property name="alternatingRowColors">
+              <bool>true</bool>
+             </property>
+             <property name="selectionMode">
+              <enum>QAbstractItemView::SelectionMode::ExtendedSelection</enum>
+             </property>
+             <property name="selectionBehavior">
+              <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+             </property>
+             <property name="showGrid">
+              <bool>false</bool>
+             </property>
+             <property name="wordWrap">
+              <bool>false</bool>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <tabstops>
+  <tabstop>comboBox_type</tabstop>
+  <tabstop>checkBox_show_empty</tabstop>
+  <tabstop>lineEdit_search</tabstop>
+  <tabstop>pushButton_clear_filter</tabstop>
+  <tabstop>tableWidget_memos</tabstop>
+  <tabstop>pushButton_heading1</tabstop>
+  <tabstop>pushButton_heading2</tabstop>
+  <tabstop>pushButton_bold</tabstop>
+  <tabstop>pushButton_italic</tabstop>
+  <tabstop>pushButton_underline</tabstop>
+  <tabstop>pushButton_list</tabstop>
+  <tabstop>pushButton_numbered_list</tabstop>
+  <tabstop>pushButton_insert_datetime</tabstop>
+  <tabstop>pushButton_insert_coded_segment</tabstop>
+  <tabstop>pushButton_insert_reference</tabstop>
+  <tabstop>pushButton_formatted_view</tabstop>
+  <tabstop>pushButton_go_to_segment</tabstop>
+  <tabstop>textEdit_memo</tabstop>
+  <tabstop>textBrowser_formatted</tabstop>
+  <tabstop>pushButton_add_link</tabstop>
+  <tabstop>pushButton_remove_link</tabstop>
+  <tabstop>tableWidget_linked</tabstop>
+  <tabstop>comboBox_export</tabstop>
+  <tabstop>pushButton_refresh</tabstop>
+ </tabstops>
+ <resources/>
+ <connections/>
+</ui>

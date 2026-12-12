@@ -1214,7 +1214,7 @@ Then a menu of options will open.</string>
        </rect>
       </property>
       <property name="toolTip">
-       <string>Drag on the wave to select, then click a code in the tree to assign it.</string>
+       <string>Drag on the waveform to select, then click a code in the tree to assign it.</string>
       </property>
       <property name="text">
        <string>Segment:</string>
@@ -1246,7 +1246,7 @@ Then a menu of options will open.</string>
        </rect>
       </property>
       <property name="toolTip">
-       <string>When coding text, also create the matching segment on the wave, using the transcript timestamps.</string>
+       <string>When coding text, also create the matching segment on the waveform, using the transcript timestamps.</string>
       </property>
       <property name="text">
        <string>Sync coding</string>

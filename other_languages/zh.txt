@@ -1,81 +1,205 @@
-Language: Chinese (simplified, zh-CN)
-Author: Vibe (caqdas-l-10-n skill session, 2026-12-07)
-Context: QualCoder CAQDAS UI + Python strings (Qt .ts + gettext .po), lexicometry/text-analysis module (IRaMuTeQ-like)
+Simplified Chinese (Mandarin, zh-CN) Translation Glossary — QualCoder
+=====================================================================
+Reference glossary established during the full human-reviewed revision of
+other_languages/zh.po (3,487 active entries) and other_languages/zh.ts
+(1,317 entries) against QualCoder master (8d38bf4, Dec 2026).
 
-Conventions decided with the user (2026-12-07):
-- "coder" (person) = 编码员 (never 编码器 "encoder" or 程序员 "programmer")
-- "case" = 案件 (user's explicit choice; replaced 案例/病例 for consistency)
-- corrections are kept fuzzy/unfinished for validation in the user's tool
+Supersedes the provisional AI-generated zh.txt draft from 2026-12-07.
+Conventions below follow mainstream Mainland Chinese qualitative research
+software usage (NVivo / MAXQDA Simplified Chinese) and Chinese corpus
+linguistics / IRaMuTeQ literature. Please follow these rules in all future
+human or AI-assisted updates to zh.po and zh.ts.
 
-## Core CAQDAS terms
+---------------------------------------------------------------------
+1. CORE CAQDAS / QUALITATIVE METHODOLOGY TERMS
+---------------------------------------------------------------------
+English                        | Simplified Chinese (Mandarin, zh-CN)
+-------------------------------|-------------------------------------
+annotation                     | 批注 (never 注释)
+attribute                      | 属性 (never 归因)
+bookmark                       | 书签
+case                           | 个案 (never 案件 or 病例; supersedes 2026-12-07 draft)
+category                       | 类别 (never 目录)
+code (qualitative noun)        | 编码 (never 代码 in CAQDAS; reserve 代码 strictly for Python/SQL/HTML/technical codes)
+code (verb) / coding (process) | 编码
+code organiser                 | 编码整理器
+code tree                      | 编码树
+codebook                       | 编码本
+coded segment                  | 编码片段 (已编码图片区域 / 已编码音视频片段 by modality)
+coder (person)                 | 编码员 (never 编码器 or 程序员)
+coder comparisons              | 编码员比较
+coder visibility               | 编码员编码可见性
+coding (a coded excerpt)       | 编码片段
+coding summary                 | 编码摘要 (consistent with 文件摘要 / 项目摘要 / 编码摘要)
+co-occurrence                  | 共现 (never 共犯)
+file                           | 文件
+file summary                   | 文件摘要
+grounded theory                | 扎根理论
+important (flag)               | 重要（标记为重要）
+in-vivo coding                 | 原词编码 (long tooltip may add: 本土概念编码 / In-vivo)
+inter-coder reliability        | 编码员间信度
+journal                        | 日志 (研究日志 in descriptive prose)
+memo                           | 备忘录 (never 便签 / 记忆)
+parent code / child code       | 父编码 / 子编码
+project memo                   | 项目备忘录
+project summary                | 项目摘要
+pseudonym / pseudonymisation   | 假名 / 假名化 (first long description may add: 去标识化)
+quotation / quote              | 引文 (qualitative excerpt) / 引号 (CSV quoting context)
+reference (bibliographic)      | 参考文献
+relation                       | 关系
+segment link                   | 片段链接
+sub-code                       | 子编码 (never 子代码)
+variable                       | 变量
 
-annotation        | 注释
-attribute         | 属性
-bookmark          | 书签
-case              | 案件
-category          | 类别
-class (cluster)   | 类
-code              | 代码
-coded segment     | 编码片段
-coder             | 编码员
-codebook          | 编码本
-coding            | 编码
-coding (a seg.)   | 编码片段
-corpus            | 语料库
-journal           | 日志
-memo              | 备忘录
-project memo      | 项目备忘录
-quotation / quote | 引文
-relation          | 关系
-speaker           | 发言者
-sub-code          | 子代码
-text segment      | 文本段 (lexicometry); use 编码片段 for coded segment
-transcript        | 文字记录
-turn (dialogue)   | 话轮
-variable          | 变量
-word cloud        | 词汇云
+---------------------------------------------------------------------
+2. TRANSCRIPTION, MULTIMEDIA & FILE MANAGEMENT
+---------------------------------------------------------------------
+English                        | Simplified Chinese (Mandarin, zh-CN)
+-------------------------------|-------------------------------------
+A/V (audio/video)              | 音视频 (or 音频与视频 in full titles)
+attachment                     | 附件
+image area / coded area        | 图像区域 / 已编码区域
+keyframes                      | 关键帧
+playback                       | 播放
+solarize (image filter)        | 色调反转 (never 太阳能)
+speaker (dialogue)             | 说话人 (never 扬声器 / 发言者; supersedes 2026-12-07 draft)
+time stamp / timestamp         | 时间戳
+transcript / transcribe        | 转写文本 / 转写 (never 成绩单 / 文字记录 / 转录)
+turn (dialogue turn)           | 话轮 (never 转弯)
+waveform / wave (audio)        | 波形 (never 波浪)
 
-## Lexicometry / text analysis
+---------------------------------------------------------------------
+3. LEXICOMETRY / TEXT STATISTICS (IRaMuTeQ & BERTopic)
+---------------------------------------------------------------------
+English                        | Simplified Chinese (Mandarin, zh-CN)
+-------------------------------|-------------------------------------
+Lexicometry                    | 词汇计量（文本统计）
+active form                    | 活跃词形
+supplementary form             | 补充词形
+distinct forms                 | 不同词形数
+form (word form)               | 词形 (never 形式 / 表单 in lexicometry)
+occurrence / total occurrences | 词次 / 总词次 (use 出现次数 only for plain text search hits)
+hapax                          | 单现词 (never 唯现词; supersedes 2026-12-07 draft)
+corpus                         | 语料库
+text segment (analysed unit)   | 文本段 (distinct from 编码片段 coded segment)
+initial context unit (ICU)     | 初始语境单元 (never 初始语境单位; supersedes 2026-12-07 draft)
+partition variable             | 分组变量 (never 分区变量; supersedes 2026-12-07 draft)
+modality (variable level)      | 类别取值 (never 模态)
+specificity / specificities    | 词汇特异性 (tab/module/first mention) / 特异性 (table column; never 特异度)
+expected count                 | 期望频数
+over-represented               | 显著超现 (超现 when no significance test implied; never 过度呈现)
+under-represented              | 显著欠现 (欠现 when no significance test implied; never 呈现不足)
+signed value                   | 带符号值 (never 设定值)
+chi-square                     | 卡方
+Jaccard index                  | Jaccard 指数
+association                    | 关联度
+frequency                      | 频率
+correspondence analysis (CA)   | 对应分析 (CA)
+factor map                     | 因子图
+axis / axes 1 x 2              | 坐标轴 / 轴 1 × 2
+eigenvalue / inertia           | 特征值 / 惯量
+Reinert classification (CHD)   | Reinert 降序层次分类 (CHD) (compact UI: Reinert 分类 (CHD))
+class (CHD cluster)            | 聚类类别 (narrow table header: 类; Class 1 -> 聚类 1 / 第 1 类)
+class profile                  | 类特征剖面 (compact: 特征剖面)
+dendrogram                     | 树状图
+similarity graph               | 相似度图
+node / edge / community        | 节点 / 边 / 社群
+stemming / light stemming      | 词干提取 / 轻度词干提取 (never 词干化)
+lemmatization                  | 词形还原
+token / tokenisation           | 词元 / 分词 (reserve 令牌 strictly for API / Access Tokens)
+stopword / stopwords           | 停用词
+embedding model                | 嵌入模型
+topic / topic modeling         | 主题 / 主题建模
+top words (BERTopic c-TF-IDF)  | 主题关键词 (Top words per topic -> 各主题关键词)
 
-active form       | 活跃词形
-association       | 关联度
-axis              | 坐标轴 / 轴 (correspondence analysis)
-BERTopic topic    | 主题
-chi-square        | 卡方
-class profile     | 类特征
-co-occurrence     | 共现
-community         | 社群
-correspondence analysis | 对应分析
-dendrogram        | 树状图
-edge              | 边
-embedding model   | 嵌入模型
-factor map       | 因子图
-form (word form)  | 词形
-frequency         | 频率
-hapax             | 唯现词
-inertia           | 惯量
-initial context unit | 初始语境单位
-Jaccard index     | Jaccard 指数
-lemmatization     | 词形还原
-light stemming    | 轻度词干化
-node              | 节点
-occurrence        | 词次
-over-represented  | 过度呈现
-partition variable | 分区变量
-segment (analysed) | 文本段
-similarity graph  | 相似度图
-specificity       | 特异度
-stemming          | 词干化
-token / tokenisation | 词元 / 分词
-topic             | 主题
-under-represented | 呈现不足
+---------------------------------------------------------------------
+4. REPORTS, CHARTS, GRAPHS, AI & GENERAL UI
+---------------------------------------------------------------------
+English                        | Simplified Chinese (Mandarin, zh-CN)
+-------------------------------|-------------------------------------
+action log                     | 操作日志
+agree coded only (reports.py)  | 已编码字符重叠率 (coded-by-both / coded-by-either char ratio)
+AI agent                       | AI 智能体
+AI chat                        | AI 对话
+AI profile                     | AI 配置方案 (never 配置文件)
+chart / Charts                 | 图表 (bar chart 条形图, pie chart 饼图, etc.)
+graph / Graph (mind-map view)  | 关系图 (strictly distinct from Charts 图表)
+heatmap                        | 热力图 (never 加热图)
+internal memory (AI)           | 内部记忆库 (no parentheses on buttons/menus)
+marker / marker light (style)  | 高亮标记 / 浅色高亮 (consistent across Settings & PDF menu)
+prompt / prompt library        | 提示词 / 提示词库
+Read-only / Sandboxed / Full   | 只读 / 沙盒隔离 / 完全访问
+reverse range (wordcloud)      | 反转配色 (tooltip Reverse colour range -> 反转配色顺序)
+sunburst                       | 旭日图
+traceback                      | 堆栈跟踪 (no parentheses in prose)
+treemap                        | 矩形树图
+word cloud                     | 词云 (never 词汇云 / 文字云; supersedes 2026-12-07 draft)
+Character / Numeric (attr.)    | 字符型 / 数值型 (compact: 字符 / 数值; never 人物形象)
+File name filter               | 文件名筛选器
 
-## UI / miscellaneous
+---------------------------------------------------------------------
+5. TYPOGRAPHY, STYLE & UNTRANSLATED LITERAL RULES
+---------------------------------------------------------------------
+- Simplified Chinese quotation marks: use standard curly quotes “…”
+  everywhere; avoid corner brackets 「…」.
+- Chinese punctuation: use fullwidth punctuation (：、，。！？；) after
+  Chinese text; never leave an ASCII space before Chinese punctuation;
+  never put a half-width ':' directly after a Chinese character.
+- CJK-Latin spacing: insert one space between Chinese characters and
+  Latin letters/digits (e.g., "AI 配置方案", "轴 1 × 2", "导出 Excel").
+- Qt mnemonic accelerators: convert tight '&Letter' (e.g., "&File",
+  "Save &As") to trailing Chinese format "文件(&F)", "另存为(&A)".
+  Do NOT treat spaced conjunctions ("Cases & Files") or HTML entities
+  ("&amp;", "&lt;") as accelerators.
+- Keep brand, format, standard, and key names in English:
+  QualCoder, RQDA, REFI-QDA, Taguette, Sonal, Zotero, Gephi, Draw.io,
+  IRaMuTeQ, BERTopic, BERT, VLC, MCP, SQL, CSV, ODT, HTML, PDF, PNG,
+  XLSX, DOCX, RTF, APA, Vancouver, UTF-8, REGEX, Ctrl, Alt, Shift.
+- NEVER translate functional literal UI/config defaults:
+  "," (CSV delimiter), "tab" (SQL CSV delimiter), "NONE" / "MINIMAL" /
+  "ALL" (survey quoting), "1.0x" (playback speed), "1.0", "...", "E",
+  SQLite table names (e.g. coding2), and qualcoder:// internal URLs.
 
-attachment        | 附件
-character (type)  | 字符 (NOT 人物形象)
-heatmap           | 热力图
-link              | 链接
-reference (biblio)| 参考文献
-treemap           | 矩形树图
-wave (audio)      | 波形
+---------------------------------------------------------------------
+6. DO NOT USE -> USE INSTEAD (Key Overrides vs. 2026-12-07 Draft)
+---------------------------------------------------------------------
+English                  | DO NOT USE (old/AI)     | USE INSTEAD (zh-CN v1.0)
+-------------------------|-------------------------|---------------------------
+case                     | 案件 / 病例 / 案例       | 个案
+code (qualitative)       | 代码 / 密码              | 编码
+sub-code                 | 子代码                   | 子编码
+annotation               | 注释                     | 批注
+coder (person)           | 编码器 / 程序员          | 编码员
+speaker                  | 发言者 / 扬声器          | 说话人
+transcript               | 文字记录 / 成绩单 / 转录 | 转写文本
+word cloud               | 词汇云 / 文字云          | 词云
+heatmap                  | 加热图                   | 热力图
+graph (CAQDAS mind-map)  | 图表                     | 关系图
+AI profile               | AI 配置文件              | AI 配置方案
+Character (attr. type)   | 人物形象 / 角色          | 字符型 / 字符
+hapax                    | 唯现词                   | 单现词
+specificity              | 特异度                   | 词汇特异性 / 特异性
+initial context unit     | 初始语境单位             | 初始语境单元
+partition variable       | 分区变量                 | 分组变量
+modality (CA/IRaMuTeQ)   | 模态                     | 类别取值
+stemming / light stem.   | 词干化 / 轻度词干化      | 词干提取 / 轻度词干提取
+over / under-represented | 过度呈现 / 呈现不足      | 显著超现 / 显著欠现
+class profile            | 类特征                   | 类特征剖面
+top words (BERTopic)     | 顶级词 / 高频词          | 主题关键词
+Reverse range (charts)   | 反转范围                 | 反转配色
+Marker (highlight style) | 荧光笔                   | 高亮标记
+Coding summary           | 编码概要                 | 编码摘要
+
+---------------------------------------------------------------------
+7. TECHNICAL RULES & CURRENT WORKAROUNDS
+---------------------------------------------------------------------
+- Preserve all format placeholders verbatim, keeping exact order for
+  positional printf (%s, %d, %.1f) and unnamed {} fields, and exact
+  keys for named/indexed fields ({name}, {count}, {0}, %1).
+- Preserve leading/trailing newlines (\n) and significant concatenation
+  spaces (e.g. "Label font size 8 ", " Files: ", " attribute: ").
+- Temporary workaround in zh.po: msgid "numeric" (used only at
+  src/qualcoder/attributes.py:232) is intentionally kept as "numeric"
+  until attributes.py:233 checks underlying valuetype == "numeric"
+  instead of comparing raw cell text against _("numeric"). Once fixed
+  upstream, change msgstr "numeric" -> "数值型".

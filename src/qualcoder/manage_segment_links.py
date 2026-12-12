@@ -43,13 +43,14 @@ from .memo import DialogMemo
 from .select_linked_coded import LINK_DIRECTION_ICONS, LINK_DIRECTIONS, SEGMENT_KINDS, fill_direction_combobox, \
     fill_relation_combobox, link_direction_label, link_direction_symbol, load_coded_segments, \
     normalized_link_direction, segment_context_data
+from .manage_memos import rename_memo_links, segment_link_memo_id
+from .segment_navigation import go_to_coded_segment, media_file_path
 
 logger = logging.getLogger(__name__)
 
 LINK_KEY_ROLE = QtCore.Qt.ItemDataRole.UserRole
 SEGMENT_ICONS = {'text': 'mdi6.text-box-outline', 'image': 'mdi6.image-outline', 'av': 'mdi6.filmstrip'}
 CODE_ICON = 'mdi6.square-rounded'  # Same code icon as the code trees
-LINKED_MEDIA_PREFIXES = ("images:", "audio:", "video:", "docs:")
 PREVIEW_IMAGE_MAX = 300
 THUMBNAIL_SIZE = QtCore.QSize(64, 48)
 SMALL_ICON = 16
@@ -1156,12 +1157,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
     def _media_file_path(self, mediapath):
         """ Absolute path of an imported or linked media file. """
 
-        for prefix in LINKED_MEDIA_PREFIXES:
-            if mediapath.startswith(prefix):
-                return mediapath[len(prefix):]
-        if mediapath.startswith("/docs/"):
-            return f"{self.app.project_path}/documents/{mediapath[6:]}"
-        return self.app.project_path + mediapath
+        return media_file_path(self.app, mediapath)
 
     def _page_image(self, mediapath, pdf_page):
         """ PDF page, rendered once and cached.
@@ -1420,6 +1416,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
                     continue
                 cur.execute("update coded_links set fromtype=?, fromid=?, totype=?, toid=?, date=? "
                             "where fromtype is ? and fromid is ? and totype is ? and toid is ?", list(inverse) + [now] + list(key))
+                rename_memo_links(self.app, "segment_link", segment_link_memo_id(*key), segment_link_memo_id(*inverse))
                 inverted.append(inverse)
             self.app.conn.commit()
         except sqlite3.Error as err:
@@ -1427,7 +1424,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
             Message(self.app, _("Invert direction"), str(err), "warning").exec()
             return
         if inverted:
-            self._emit_project_table_changes(["coded_links"])
+            self._emit_project_table_changes(["coded_links", "memo_links"])
             current = self._current_key()
             current_inverse = None if current is None else (current[2], current[3], current[0], current[1])
             self.load_links()
@@ -1524,177 +1521,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         link = self._current_link()
         if link is None or link[side] is None or self.main_window is None:
             return
-        segment = link[side]
-        try:
-            if segment['kind'] == 'text':
-                self.main_window.text_coding(task='documents', doc_id=segment['fid'],
-                                             doc_sel_start=segment['pos0'], doc_sel_end=segment['pos1'])
-                if not self._is_pdf(segment):  # Code PDF reports a missing file itself
-                    self._check_text_file_shown(segment['fid'])
-            elif segment['kind'] == 'image' and self._is_pdf(segment):
-                self._go_to_pdf_area(segment)
-            elif segment['kind'] == 'image':
-                self._go_to_image_area(segment)
-            else:
-                self._go_to_av_segment(segment)
-        except Exception as err:
-            logger.warning(f"Go to segment: {err}")
-            Message(self.app, _("Go to segment"), str(err), "warning").exec()
-            return
-        self._bring_main_window_forward()
-
-    def _bring_main_window_forward(self):
-        """ Show the main window with the segment; this window stays open behind it. """
-
-        if self.main_window.isMinimized():
-            self.main_window.showNormal()
-        self.main_window.raise_()
-        self.main_window.activateWindow()
-
-    def _find_coding_dialog(self, dialog_class):
-        """ The live coding dialog of this class in the Coding tab, or None. """
-
-        layout = self.main_window.ui.tab_coding.layout()
-        if layout is None:
-            return None
-        for i in range(layout.count()):
-            widget = layout.itemAt(i).widget()
-            if not isinstance(widget, dialog_class):
-                continue
-            try:
-                widget.objectName()  # Detects a deleted C++ object
-            except RuntimeError:
-                continue
-            return widget
-        return None
-
-    def _check_text_file_shown(self, fid):
-        """ Code text silently keeps its current file when the file is hidden by a file filter. """
-
-        from .code_text import DialogCodeText
-
-        dialog = self._find_coding_dialog(DialogCodeText)
-        if dialog is not None and (dialog.file_ is None or dialog.file_['id'] != fid):
-            Message(self.app, _("Go to segment"),
-                    _("The file is not in the file list of the coding dialog. Clear any file filter.")).exec()
-
-    def _file_row(self, dialog, fid):
-        """ Row of the file in a coding dialog's file list, or -1 with a message. """
-
-        row = next((i for i, file_ in enumerate(dialog.files) if file_['id'] == fid), -1)
-        if row == -1:
-            Message(self.app, _("Go to segment"),
-                    _("The file is not in the file list of the coding dialog. Clear any file filter.")).exec()
-        return row
-
-    def _go_to_pdf_area(self, segment):
-        """ Coded PDF area: open Code PDF at the file and scroll to the area. """
-
-        from .code_pdf import DialogCodePdf
-
-        self.main_window.pdf_coding(doc_id=segment['fid'])
-        dialog = self._find_coding_dialog(DialogCodePdf)
-        if dialog is not None:
-            QtCore.QTimer.singleShot(80, lambda: self._scroll_pdf_to_area(dialog, segment))
-
-    @staticmethod
-    def _scroll_pdf_to_area(dialog, segment):
-        """ Runs after Code PDF has placed its pages. """
-
-        try:
-            if dialog.file_ is None or int(dialog.file_['id']) != int(segment['fid']):
-                return  # The file could not be opened; Code PDF already said so
-            page = segment['pdf_page'] or 0
-            if page >= len(dialog.view.items_):
-                return
-            rect = QtCore.QRectF(segment['x1'], segment['y1'], segment['width'], segment['height'])
-            dialog.view.scroll_to_scene_rect(dialog.view.items_[page].mapRectToScene(rect))
-        except (AttributeError, IndexError, RuntimeError) as err:
-            logger.debug(f"Scroll to pdf area: {err}")
-
-    def _go_to_image_area(self, segment):
-        """ Coded image area: open Code image at the file, center and flash the area. """
-
-        from .view_image import DialogCodeImage
-
-        dialog = self._find_coding_dialog(DialogCodeImage)
-        if dialog is None:
-            self.main_window.image_coding()
-            dialog = self._find_coding_dialog(DialogCodeImage)
-        if dialog is None:
-            return
-        self.main_window.ui.tabWidget.setCurrentWidget(self.main_window.ui.tab_coding)
-        row = self._file_row(dialog, segment['fid'])
-        if row == -1:
-            return
-        if dialog.ui.listWidget.currentRow() != row:
-            dialog.ui.listWidget.setCurrentRow(row)  # Loads the file
-        if dialog.file_ is None or dialog.file_['id'] != segment['fid']:
-            dialog.file_ = dialog.files[row]
-            dialog.load_file()
-        QtCore.QTimer.singleShot(0, lambda: self._center_image_area(dialog, segment))
-
-    @staticmethod
-    def _center_image_area(dialog, segment):
-        """ Center the coded area and outline it briefly. """
-
-        try:
-            scale = dialog.scale
-            rect = QtCore.QRectF(segment['x1'] * scale, segment['y1'] * scale,
-                                 segment['width'] * scale, segment['height'] * scale)
-            dialog.ui.graphicsView.centerOn(rect.center())
-            scene = dialog.scene
-            flash = QtWidgets.QGraphicsRectItem(rect)
-            flash.setPen(QtGui.QPen(QtGui.QColor(segment['color']), 5))
-            flash.setZValue(900)
-            scene.addItem(flash)
-        except (AttributeError, RuntimeError) as err:
-            logger.debug(f"Center image area: {err}")
-            return
-
-        def remove_flash():
-            try:
-                if flash.scene() is scene:
-                    scene.removeItem(flash)
-            except RuntimeError:
-                pass
-
-        QtCore.QTimer.singleShot(1600, remove_flash)
-
-    def _go_to_av_segment(self, segment):
-        """ Coded A/V segment: open Code A/V at the file and seek to the segment start. """
-
-        from .code_av import DialogCodeAV
-
-        dialog = self._find_coding_dialog(DialogCodeAV)
-        if dialog is None:
-            self.main_window.av_coding()
-            dialog = self._find_coding_dialog(DialogCodeAV)
-        if dialog is None:
-            return
-        self.main_window.ui.tabWidget.setCurrentWidget(self.main_window.ui.tab_coding)
-        row = self._file_row(dialog, segment['fid'])
-        if row == -1:
-            return
-        if dialog.ui.listWidget.currentRow() != row:
-            dialog.ui.listWidget.setCurrentRow(row)  # Loads the media
-        elif dialog.file_ is None or dialog.file_['id'] != segment['fid']:
-            dialog.file_selection_changed()
-        self._seek_when_media_ready(dialog, segment['pos0'], 25)
-
-    def _seek_when_media_ready(self, dialog, msecs, attempts):
-        """ Media duration is only known after loading; retry for a few seconds. """
-
-        try:
-            player = dialog.mediaplayer
-            media = player.get_media() if player is not None else None
-            if media is not None and media.get_duration() > 0:
-                dialog.seek_to_ms(msecs)
-                return
-        except (AttributeError, RuntimeError):
-            return
-        if attempts > 0:
-            QtCore.QTimer.singleShot(200, lambda: self._seek_when_media_ready(dialog, msecs, attempts - 1))
+        go_to_coded_segment(self.app, self.main_window, link[side])
 
     # --- export --- 
 

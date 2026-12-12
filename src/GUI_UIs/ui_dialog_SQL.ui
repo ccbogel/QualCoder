@@ -24,7 +24,7 @@
        <widget class="QTreeWidget" name="treeWidget">
         <column>
          <property name="text">
-          <string notr="true">Tables</string>
+          <string>Tables</string>
          </property>
         </column>
        </widget>

@@ -172,7 +172,7 @@ def ctfidf_topics(texts: list, labels, top_n: int = 10, stopwords: set = None,
 
     labels = np.asarray(labels)
     stopwords = stopwords or set()
-    tokenized = [tokenize(text, lowercase=True) for text in texts]
+    tokenized = [tokenize(text, lowercase=True, language=language) for text in texts]
     tokenized = [[t for t in tokens if t not in stopwords] for tokens in tokenized]
     unique_labels = sorted(set(labels.tolist()))
     topic_labels = [l for l in unique_labels if l != -1]
@@ -267,7 +267,7 @@ def bertopic_analysis(segments: list, model_name: str = DEFAULT_MODEL, n_cluster
     stopwords = load_stopwords(language, custom_path=custom_stopwords_path)
     if stem:
         from .irastats.text import light_stem, normalize_tokens
-        texts = [" ".join(normalize_tokens(tokenize(t), stopwords=stopwords, stem=True, language=language))
+        texts = [" ".join(normalize_tokens(tokenize(t, language=language), stopwords=stopwords, stem=True, language=language))
                  for t in texts]
         stopwords = set()
     topics = topics_summary(texts, labels, top_n=top_n, stopwords=stopwords, language=language)
@@ -286,22 +286,24 @@ def plot_topic_sizes(result: dict, figsize=(9, 5)):
     """Bar chart of the topic sizes (matplotlib Figure, no backend needed). """
 
     from matplotlib.figure import Figure
+    from .cjk_fonts import matplotlib_cjk_font_context
 
-    fig = Figure(figsize=figsize)
-    ax = fig.add_subplot(111)
-    topics = result["topics"]
-    if not topics:
-        ax.set_title("BERTopic: no topics")
-        return fig
-    names = [f"topic {t['topic']}" for t in topics]
-    sizes = [t["size"] for t in topics]
-    ax.bar(names, sizes, color="#22a7f0", edgecolor="#115f9a")
-    ax.set_ylabel(_("Documents"))
-    ax.set_title(_("BERTopic: topic sizes") + f" ({result['n_topics']} " + _("topics") + ")")
-    for i, s in enumerate(sizes):
-        ax.annotate(str(s), (i, s), ha="center", va="bottom", fontsize=8)
-    ax.tick_params(axis="x", rotation=45)
-    fig.tight_layout()
+    with matplotlib_cjk_font_context():
+        fig = Figure(figsize=figsize)
+        ax = fig.add_subplot(111)
+        topics = result["topics"]
+        if not topics:
+            ax.set_title("BERTopic: no topics")
+            return fig
+        names = [f"topic {t['topic']}" for t in topics]
+        sizes = [t["size"] for t in topics]
+        ax.bar(names, sizes, color="#22a7f0", edgecolor="#115f9a")
+        ax.set_ylabel(_("Documents"))
+        ax.set_title(_("BERTopic: topic sizes") + f" ({result['n_topics']} " + _("topics") + ")")
+        for i, s in enumerate(sizes):
+            ax.annotate(str(s), (i, s), ha="center", va="bottom", fontsize=8)
+        ax.tick_params(axis="x", rotation=45)
+        fig.tight_layout()
     return fig
 
 
@@ -342,20 +344,22 @@ def plot_topic_distribution(modalities, topic_ids, counts, figsize=(10, 6)):
     (matplotlib Figure, no backend needed). """
 
     from matplotlib.figure import Figure
+    from .cjk_fonts import matplotlib_cjk_font_context
 
-    fig = Figure(figsize=figsize)
-    ax = fig.add_subplot(111)
-    if not modalities:
-        ax.set_title(_("Topic distribution: no variable"))
-        return fig
-    bottoms = np.zeros(len(modalities))
-    for j, topic in enumerate(topic_ids):
-        ax.bar(modalities, counts[:, j], bottom=bottoms, label=f"topic {topic}",
-               color=TOPIC_PALETTE[j % len(TOPIC_PALETTE)], edgecolor="white", linewidth=0.4)
-        bottoms += counts[:, j]
-    ax.set_ylabel(_("Documents"))
-    ax.set_title(_("Topic distribution by variable"))
-    ax.legend(fontsize=7)
-    ax.tick_params(axis="x", rotation=45)
-    fig.tight_layout()
+    with matplotlib_cjk_font_context():
+        fig = Figure(figsize=figsize)
+        ax = fig.add_subplot(111)
+        if not modalities:
+            ax.set_title(_("Topic distribution: no variable"))
+            return fig
+        bottoms = np.zeros(len(modalities))
+        for j, topic in enumerate(topic_ids):
+            ax.bar(modalities, counts[:, j], bottom=bottoms, label=f"topic {topic}",
+                   color=TOPIC_PALETTE[j % len(TOPIC_PALETTE)], edgecolor="white", linewidth=0.4)
+            bottoms += counts[:, j]
+        ax.set_ylabel(_("Documents"))
+        ax.set_title(_("Topic distribution by variable"))
+        ax.legend(fontsize=7)
+        ax.tick_params(axis="x", rotation=45)
+        fig.tight_layout()
     return fig

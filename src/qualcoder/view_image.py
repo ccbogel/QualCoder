@@ -115,7 +115,6 @@ class DialogCodeImage(QtWidgets.QDialog):
         # when switching files (it previously inherited the page from the prior PDF).
         self.loaded_file_id = None
 
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_code_image()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
@@ -1119,7 +1118,7 @@ class DialogCodeImage(QtWidgets.QDialog):
         """
 
         self.degrees = 0
-        self.ui.label_coded_area.setText("Coded area")
+        self.ui.label_coded_area.setText(_("Coded area"))
         self.ui.label_coded_area.setToolTip("")
         image = None
         source_path = ""
@@ -1863,14 +1862,16 @@ class DialogCodeImage(QtWidgets.QDialog):
 
         if self.show_code_captions == 0:
             return
-        font = ImageFont.load_default()
-        try:
-            font_path = Path(self.app.confighome, 'DroidSansMono.ttf')
-            font = ImageFont.truetype(font_path, size=int(background_width / 90))
-        except OSError:
-            pass
         if self.show_code_captions == 2 and memo != "":
             text += "\n" + memo
+        font = ImageFont.load_default()
+        try:
+            from .cjk_fonts import resolve_font_path
+            default_font_path = Path(self.app.confighome, 'DroidSansMono.ttf')
+            font_path = resolve_font_path(text, default_font_path)
+            font = ImageFont.truetype(str(font_path), size=int(background_width / 90))
+        except OSError:
+            pass
         bounding_box = draw.textbbox(position, text, font=font)
         draw.rectangle(bounding_box, fill="white")
         draw.text(position, text, font=font, fill="black")

@@ -886,7 +886,7 @@ Forward 5 seconds. Press 5</string>
                </rect>
               </property>
               <property name="toolTip">
-               <string>Play the selected range (wave selection, or transcript selection)</string>
+               <string>Play the selected range (from the bar or the transcript)</string>
               </property>
               <property name="text">
                <string/>
@@ -918,7 +918,7 @@ Forward 5 seconds. Press 5</string>
                </rect>
               </property>
               <property name="toolTip">
-               <string>Clear the wave selection</string>
+               <string>Clear the selected range</string>
               </property>
               <property name="text">
                <string/>

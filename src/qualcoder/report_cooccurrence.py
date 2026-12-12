@@ -652,25 +652,28 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             Message(self.app, _("No data"), _("There are no co-occurrences to plot.")).exec()
             return
 
-        fig, ax = plt.subplots(figsize=(12, 10))
-        title = _("Code Co-occurrence Graph") + "\n"
-        title += self.subtitle_attributes_selected + " " + self.subtitle_files_selected + " "
-        title += self.subtitle_codes_selected + " " + self.subtitle_categories_selected
-        ax.set_title(title, fontsize=16, fontweight='bold')
-        pos = nx.spring_layout(graph, k=0.8, iterations=50)
-        weights = [graph[u][v]['weight'] for u, v in graph.edges()]
-        max_weight = max(weights) if weights else 1
-        normalized_weights = [(w / max_weight) * 4 + 1 for w in weights]
-        edge_labels = {(u, v): d['weight'] for u, v, d in graph.edges(data=True)}
+        from .cjk_fonts import apply_cjk_font_fallback_to_texts, matplotlib_cjk_font_context
+        with matplotlib_cjk_font_context():
+            fig, ax = plt.subplots(figsize=(12, 10))
+            title = _("Code Co-occurrence Graph") + "\n"
+            title += self.subtitle_attributes_selected + " " + self.subtitle_files_selected + " "
+            title += self.subtitle_codes_selected + " " + self.subtitle_categories_selected
+            ax.set_title(title, fontsize=16, fontweight='bold')
+            pos = nx.spring_layout(graph, k=0.8, iterations=50)
+            weights = [graph[u][v]['weight'] for u, v in graph.edges()]
+            max_weight = max(weights) if weights else 1
+            normalized_weights = [(w / max_weight) * 4 + 1 for w in weights]
+            edge_labels = {(u, v): d['weight'] for u, v, d in graph.edges(data=True)}
 
-        nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color='#81BEF7', alpha=0.9, edgecolors='gray')
-        nx.draw_networkx_edges(graph, pos, ax=ax, width=normalized_weights, edge_color='#A4A4A4', alpha=0.7)
-        nx.draw_networkx_labels(graph, pos, ax=ax, font_size=self.coocurence_graph_format['size'], font_family="sans-serif", font_weight='bold')
-        nx.draw_networkx_edge_labels(graph, pos, ax=ax, edge_labels=edge_labels, font_size=9, font_color='darkred')
+            nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color='#81BEF7', alpha=0.9, edgecolors='gray')
+            nx.draw_networkx_edges(graph, pos, ax=ax, width=normalized_weights, edge_color='#A4A4A4', alpha=0.7)
+            texts = nx.draw_networkx_labels(graph, pos, ax=ax, font_size=self.coocurence_graph_format['size'], font_family="sans-serif", font_weight='bold')
+            apply_cjk_font_fallback_to_texts(texts)
+            nx.draw_networkx_edge_labels(graph, pos, ax=ax, edge_labels=edge_labels, font_size=9, font_color='darkred')
 
-        ax.margins(0.15)
-        ax.axis('off')
-        plt.tight_layout()
+            ax.margins(0.15)
+            ax.axis('off')
+            plt.tight_layout()
         
         try:
             plt.savefig(filepath, dpi=300, bbox_inches='tight')
@@ -788,44 +791,48 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             for node in comm: node_community[node] = comm_id
         cmap = plt.get_cmap('tab20')
         node_colors = [cmap(node_community.get(node, 0) % 20) for node in graph.nodes()]
-        fig, ax = plt.subplots(figsize=(12, 10))
-        title = _("Community Clusters Graph") + "\n"
-        title += self.subtitle_attributes_selected + " " + self.subtitle_files_selected + " "
-        title += self.subtitle_codes_selected + " " + self.subtitle_categories_selected
-        ax.set_title(title, fontsize=16, fontweight='bold')
-        try:
-            if nx.is_connected(graph): pos = nx.kamada_kawai_layout(graph, weight='distance')
-            else: pos = nx.spring_layout(graph, k=1.2, weight='weight', iterations=80)
-        except Exception as err:
-            print(err)
-            pos = nx.spring_layout(graph, k=1.2, weight='weight', iterations=80)
-        weights = [graph[u][v]['weight'] for u, v in graph.edges()]
-        max_weight = max(weights) if weights else 1
-        normalized_weights = [(w / max_weight) * 4 + 1 for w in weights]
-        edge_labels = {(u, v): d['weight'] for u, v, d in graph.edges(data=True)}
-        if self.cluster_graph_format['color'] == "nodes":
-            nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color=node_colors, alpha=0.9, edgecolors='gray')
-        if self.cluster_graph_format['color'] == "labels":
-            nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color='#FFFFFFFF', alpha=0.9,
-                               edgecolors=node_colors)
-        nx.draw_networkx_edges(graph, pos, ax=ax, width=normalized_weights, edge_color='#A4A4A4', alpha=0.5)
-        if self.cluster_graph_format['color'] == "nodes":
-            nx.draw_networkx_edge_labels(graph, pos, ax=ax, edge_labels=edge_labels, font_size=9, font_color='darkred')
-        # Labels same colour, nodes filled with colour
-        nx.draw_networkx_labels(graph, pos, ax=ax, font_size=self.cluster_graph_format['size'],
-                                font_family="sans-serif", font_weight='bold')
-        # Coloured labels matching their community
-        if self.cluster_graph_format['color'] == "labels":
-            for i, node in enumerate(graph.nodes()):
-                color = node_colors[i]
-                label = {node: node}
-                nx.draw_networkx_labels(graph, pos, labels=label, ax=ax, font_color=color,
-                                        font_size=self.cluster_graph_format['size'],
-                                        font_family="sans-serif", font_weight='bold')
+        from .cjk_fonts import apply_cjk_font_fallback_to_texts, matplotlib_cjk_font_context
+        with matplotlib_cjk_font_context():
+            fig, ax = plt.subplots(figsize=(12, 10))
+            title = _("Community Clusters Graph") + "\n"
+            title += self.subtitle_attributes_selected + " " + self.subtitle_files_selected + " "
+            title += self.subtitle_codes_selected + " " + self.subtitle_categories_selected
+            ax.set_title(title, fontsize=16, fontweight='bold')
+            try:
+                if nx.is_connected(graph): pos = nx.kamada_kawai_layout(graph, weight='distance')
+                else: pos = nx.spring_layout(graph, k=1.2, weight='weight', iterations=80)
+            except Exception as err:
+                print(err)
+                pos = nx.spring_layout(graph, k=1.2, weight='weight', iterations=80)
+            weights = [graph[u][v]['weight'] for u, v in graph.edges()]
+            max_weight = max(weights) if weights else 1
+            normalized_weights = [(w / max_weight) * 4 + 1 for w in weights]
+            edge_labels = {(u, v): d['weight'] for u, v, d in graph.edges(data=True)}
+            if self.cluster_graph_format['color'] == "nodes":
+                nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color=node_colors, alpha=0.9, edgecolors='gray')
+            if self.cluster_graph_format['color'] == "labels":
+                nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color='#FFFFFFFF', alpha=0.9,
+                                       edgecolors=node_colors)
+            nx.draw_networkx_edges(graph, pos, ax=ax, width=normalized_weights, edge_color='#A4A4A4', alpha=0.5)
+            if self.cluster_graph_format['color'] == "nodes":
+                nx.draw_networkx_edge_labels(graph, pos, ax=ax, edge_labels=edge_labels, font_size=9, font_color='darkred')
+            # Labels same colour, nodes filled with colour
+            texts = nx.draw_networkx_labels(graph, pos, ax=ax, font_size=self.cluster_graph_format['size'],
+                                            font_family="sans-serif", font_weight='bold')
+            apply_cjk_font_fallback_to_texts(texts)
+            # Coloured labels matching their community
+            if self.cluster_graph_format['color'] == "labels":
+                for i, node in enumerate(graph.nodes()):
+                    color = node_colors[i]
+                    label = {node: node}
+                    node_texts = nx.draw_networkx_labels(graph, pos, labels=label, ax=ax, font_color=color,
+                                                         font_size=self.cluster_graph_format['size'],
+                                                         font_family="sans-serif", font_weight='bold')
+                    apply_cjk_font_fallback_to_texts(node_texts)
 
-        ax.margins(0.15)
-        ax.axis('off')
-        plt.tight_layout()
+            ax.margins(0.15)
+            ax.axis('off')
+            plt.tight_layout()
         
         try:
             plt.savefig(filepath, dpi=300, bbox_inches='tight')

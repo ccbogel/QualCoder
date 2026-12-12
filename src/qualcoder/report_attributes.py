@@ -90,7 +90,6 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
         if cases_present:
             casenames = {'name': 'case name', 'valuetype': 'character', 'memo': '', 'caseOrFile': 'case'}
             self.attribute_type.append(casenames)
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_report_attribute_parameters()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)

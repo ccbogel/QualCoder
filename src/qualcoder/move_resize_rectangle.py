@@ -41,7 +41,6 @@ class DialogMoveResizeRectangle(QtWidgets.QDialog):
         self.move_y = 0
         self.resize_x = 0
         self.resize_y = 0
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_move_resize_rect()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)

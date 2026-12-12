@@ -49,7 +49,6 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
     def __init__(self, app, parent_text_edit, tab_coding, parent=None):
 
         super(DialogSpecialFunctions, self).__init__(parent)
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_special_functions()
         self.ui.setupUi(self)
         self.app = app

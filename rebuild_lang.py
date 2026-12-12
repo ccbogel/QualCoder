@@ -31,6 +31,7 @@ https://qualcoder.org/
 """
 
 import os
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -85,6 +86,18 @@ def run_subprocess(command: List[str], **kwargs) -> bool:
         print(f"Error running command: {e}")
         return False
 
+
+def find_executable(name: str, fallback_paths: Tuple[str, ...] = ()) -> str:
+    """Locate an external CLI tool on PATH or common platform fallback paths."""
+    found = shutil.which(name)
+    if found:
+        return found
+    for candidate in fallback_paths:
+        if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+            return candidate
+    return name
+
+
 # --- Translation Placeholder Updates ---
 def extract_pot_file(directory: str, pot_filename: str) -> None:
     """Extract strings from .py files into a .pot file using xgettext."""
@@ -92,9 +105,17 @@ def extract_pot_file(directory: str, pot_filename: str) -> None:
     if not py_files:
         print("No Python files found to extract translatable strings from.")
         return
-	# Justin: /usr/local/bin/xgettext
+    xgettext_bin = find_executable("xgettext", ("/usr/local/bin/xgettext", "/opt/homebrew/bin/xgettext"))
     run_subprocess(
-        ["/usr/local/bin/xgettext", "--language=Python", "--keyword=_", "--output", pot_filename] + py_files
+        [
+            xgettext_bin,
+            "--language=Python",
+            "--keyword=_",
+            "--keyword=N_",
+            "--output",
+            pot_filename,
+        ]
+        + py_files
     )
     print(f"Extracted POT file: {pot_filename}")
 
@@ -241,6 +262,7 @@ def recompile_translation(language: Optional[str] = None) -> None:
                         print(f'Skipping "{mo_file}".')
 
     # QT: .ts -> .qm
+    lrelease_bin = find_executable("lrelease", ("/usr/lib/qt6/bin/lrelease", "/usr/local/bin/lrelease"))
     for lang in languages:
         for directory in [I18N_DIR, OTHER_LANGS_DIR]:
             ts_file = os.path.join(directory, f"{lang}.ts")
@@ -251,7 +273,7 @@ def recompile_translation(language: Optional[str] = None) -> None:
                 ):
                     answer = input(f'Do you want to create/update "{qm_file}"? (y/n)')
                     if answer == "y":
-                        run_subprocess(["lrelease", ts_file, "-qm", qm_file])
+                        run_subprocess([lrelease_bin, ts_file, "-qm", qm_file])
                         print(f"{qm_file} has been updated.")
                     else:
                         print(f'Skipping "{qm_file}".')
@@ -288,11 +310,13 @@ def analyze_translation_file(file_path: str, file_type: str) -> Dict[str, Any]:
         if file_type == "po":
             po = polib.pofile(file_path)
             total = len(po)
+            translated = sum(1 for entry in po if entry.translated())
+            partial = sum(1 for entry in po if "fuzzy" in entry.flags)
             stats.update({
                 "total": total,
-                "translated": sum(1 for entry in po if entry.translated()),
-                "partial": sum(1 for entry in po if "fuzzy" in entry.flags),
-                "untranslated": total - stats["translated"] - stats["partial"],
+                "translated": translated,
+                "partial": partial,
+                "untranslated": max(0, total - translated - partial),
             })
         elif file_type == "ts":
             parser = etree.XMLParser(remove_blank_text=True)

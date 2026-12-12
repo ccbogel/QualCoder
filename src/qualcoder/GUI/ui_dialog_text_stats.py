@@ -1,4 +1,4 @@
-# Form implementation generated from reading ui file '/home/qwerty/Bureau/QualCoder/src/GUI_UIs/ui_dialog_text_stats.ui'
+# Form implementation generated from reading ui file 'ui_dialog_text_stats.ui'
 #
 # Created by: PyQt6 UI code generator 6.12.1
 #
@@ -485,7 +485,6 @@ class Ui_DialogTextStats(object):
         self.treeWidget_reinert = QtWidgets.QTreeWidget(parent=self.splitter_reinert)
         self.treeWidget_reinert.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
         self.treeWidget_reinert.setObjectName("treeWidget_reinert")
-        self.treeWidget_reinert.headerItem().setText(2, "chi2")
         self.widget_reinert_right = QtWidgets.QWidget(parent=self.splitter_reinert)
         self.widget_reinert_right.setObjectName("widget_reinert_right")
         self.verticalLayout_reinert_right = QtWidgets.QVBoxLayout(self.widget_reinert_right)
@@ -501,7 +500,6 @@ class Ui_DialogTextStats(object):
         item = QtWidgets.QTableWidgetItem()
         self.tableWidget_reinert_profile.setHorizontalHeaderItem(1, item)
         item = QtWidgets.QTableWidgetItem()
-        item.setText("chi2")
         self.tableWidget_reinert_profile.setHorizontalHeaderItem(2, item)
         item = QtWidgets.QTableWidgetItem()
         self.tableWidget_reinert_profile.setHorizontalHeaderItem(3, item)
@@ -663,7 +661,7 @@ class Ui_DialogTextStats(object):
         self.verticalLayout_topics_dist_plot.setContentsMargins(0, 0, 0, 0)
         self.verticalLayout_topics_dist_plot.setObjectName("verticalLayout_topics_dist_plot")
         self.verticalLayout_bertopic.addWidget(self.splitter_topics_plots)
-        self.tabWidget.addTab(self.tab_bertopic, "Topics")
+        self.tabWidget.addTab(self.tab_bertopic, "")
         self.verticalLayout_main.addWidget(self.tabWidget)
 
         self.retranslateUi(DialogTextStats)
@@ -807,12 +805,15 @@ class Ui_DialogTextStats(object):
         self.treeWidget_reinert.setToolTip(_translate("DialogTextStats", "Classes of the CHD; click one to show its characteristic forms and representative text segments"))
         self.treeWidget_reinert.headerItem().setText(0, _translate("DialogTextStats", "Class"))
         self.treeWidget_reinert.headerItem().setText(1, _translate("DialogTextStats", "Initial context units"))
+        self.treeWidget_reinert.headerItem().setText(2, _translate("DialogTextStats", "chi2"))
         self.treeWidget_reinert.headerItem().setText(3, _translate("DialogTextStats", "Characteristic forms"))
         self.tableWidget_reinert_profile.setToolTip(_translate("DialogTextStats", "Profile of the selected class: forms with their frequency, chi-square and signed value"))
         item = self.tableWidget_reinert_profile.horizontalHeaderItem(0)
         item.setText(_translate("DialogTextStats", "Form"))
         item = self.tableWidget_reinert_profile.horizontalHeaderItem(1)
         item.setText(_translate("DialogTextStats", "Frequency"))
+        item = self.tableWidget_reinert_profile.horizontalHeaderItem(2)
+        item.setText(_translate("DialogTextStats", "chi2"))
         item = self.tableWidget_reinert_profile.horizontalHeaderItem(3)
         item.setText(_translate("DialogTextStats", "Signed value"))
         self.label_reinert_repr_uci.setToolTip(_translate("DialogTextStats", "Text segments (segments of about the initial text segments size in occurrences) most characteristic of the selected class"))
@@ -858,3 +859,4 @@ class Ui_DialogTextStats(object):
         item = self.tableWidget_bertopic.horizontalHeaderItem(3)
         item.setText(_translate("DialogTextStats", "Representative segment"))
         self.tableWidget_bertopic_dist.setToolTip(_translate("DialogTextStats", "Distribution of the topics per modality of the selected variable"))
+        self.tabWidget.setTabText(self.tabWidget.indexOf(self.tab_bertopic), _translate("DialogTextStats", "Topics"))

@@ -29,11 +29,26 @@ import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 
 from .add_attribute import DialogAddAttribute
 from .confirm_delete import DialogConfirmDelete
+from .manage_memos import rename_memo_links
 from .memo import DialogMemo
 from .GUI.ui_manage_attributes import Ui_Dialog_manage_attributes
 from .GUI.ui_dialog_assign_attribute import Ui_Dialog_assignAttribute
 
 logger = logging.getLogger(__name__)
+
+
+def N_(message: str) -> str:
+    """Mark strings for gettext extraction while deferring translation to runtime."""
+    return message
+
+
+_ATTRIBUTE_DISPLAY_KEYS = (
+    N_("case"),
+    N_("file"),
+    N_("journal"),
+    N_("numeric"),
+    N_("character"),
+)
 
 
 class DialogManageAttributes(QtWidgets.QDialog):
@@ -227,17 +242,19 @@ class DialogManageAttributes(QtWidgets.QDialog):
             return
         menu = QtWidgets.QMenu()
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
-        text_ = str(self.ui.tableWidget.item(row, col).text())
         action_to_character = None
-        if col == 2 and text_ == _("numeric"):
+        if (
+            col == self.VALUETYPE_COLUMN
+            and 0 <= row < len(self.attributes)
+            and self.attributes[row]['valuetype'] == "numeric"
+        ):
             action_to_character = menu.addAction(_("Change to character"))
         action = menu.exec(self.ui.tableWidget.mapToGlobal(position))
         if action is None:
             return
         if action == action_to_character:
-            attr_name = str(self.ui.tableWidget.item(row, 0).text())
+            attr_name = self.attributes[row]['name']
             cur = self.app.conn.cursor()
-            print(attr_name)
             cur.execute('update attribute_type set valuetype="character" where name=?', [attr_name])
             self.app.conn.commit()
             self._emit_project_table_changes(["attribute_type"])
@@ -263,8 +280,9 @@ class DialogManageAttributes(QtWidgets.QDialog):
                 cur = self.app.conn.cursor()
                 cur.execute("update attribute_type set name=? where name=?", (new_name, self.attributes[x]['name']))
                 cur.execute("update attribute set name=? where name=?", (new_name, self.attributes[x]['name']))
+                rename_memo_links(self.app, "attribute", self.attributes[x]['name'], new_name)
                 self.app.conn.commit()
-                self._emit_project_table_changes(["attribute_type", "attribute"])
+                self._emit_project_table_changes(["attribute_type", "attribute", "memo_links"])
                 self.parent_textEdit.append(
                     _("Attribute renamed from: ") + self.attributes[x]['name'] + _(" to ") + new_name)
                 self.attributes[x]['name'] = new_name
@@ -285,7 +303,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
             item = QtWidgets.QTableWidgetItem(a['name'])
             item.setToolTip(a['date'] + "\n" + a['owner'])
             self.ui.tableWidget.setItem(row, self.NAME_COLUMN, item)
-            item = QtWidgets.QTableWidgetItem(a['caseOrFile'])
+            item = QtWidgets.QTableWidgetItem(_(a['caseOrFile']))
             item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
             self.ui.tableWidget.setItem(row, self.CASE_FILE_COLUMN, item)
             m_text = ""
@@ -295,7 +313,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
             item = QtWidgets.QTableWidgetItem(m_text)
             item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
             self.ui.tableWidget.setItem(row, self.MEMO_COLUMN, item)
-            item = QtWidgets.QTableWidgetItem(a['valuetype'])
+            item = QtWidgets.QTableWidgetItem(_(a['valuetype']))
             item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
             self.ui.tableWidget.setItem(row, self.VALUETYPE_COLUMN, item)
         self.ui.tableWidget.verticalHeader().setVisible(False)

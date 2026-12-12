@@ -132,33 +132,35 @@ def plot_ca(result: dict, axes=(0, 1), top_forms: int = 40, figsize=(10, 8)) -> 
     frequency and column points (modalities, red); the forms with the highest
     contribution to the two displayed axes are annotated. """
 
-    fig = Figure(figsize=figsize)
-    ax = fig.add_subplot(111)
-    # clamp the requested axes to the available ones (a 1-column or 1-class
-    # table has a single axis)
-    n_axes = result["row_coords"].shape[1]
-    i = min(axes[0], n_axes - 1)
-    j = min(axes[1], n_axes - 1)
-    F = result["row_coords"]
-    G = result["col_coords"]
-    row_freq = result["row_freq"]
-    sizes = 20 + 8 * row_freq / max(row_freq.max(), 1) * 10
-    ax.scatter(F[:, i], F[:, j], s=sizes, c="#22a7f0", edgecolors="#115f9a", linewidths=0.8,
-               label="forms", zorder=3)
-    ax.scatter(G[:, i], G[:, j], s=120, c="#e14b31", marker="s", label="modalities", zorder=3)
-    contrib = result["row_contrib"][:, i] + result["row_contrib"][:, j]
-    order = np.argsort(-contrib)[:top_forms]
-    for k in order:
-        ax.annotate(str(result["row_labels"][k])[:30], (F[k, i], F[k, j]), fontsize=7, zorder=4)
-    for k in range(G.shape[0]):
-        ax.annotate(str(result["col_labels"][k])[:30], (G[k, i], G[k, j]), fontsize=9, color="#e14b31", zorder=4)
-    ax.axhline(0, color="#cccccc", linewidth=0.8)
-    ax.axvline(0, color="#cccccc", linewidth=0.8)
-    ax.set_xlabel(f"axis {i + 1} ({result['percent'][i]:.1f}%)")
-    ax.set_ylabel(f"axis {j + 1} ({result['percent'][j]:.1f}%)")
-    ax.set_title("Correspondence analysis")
-    ax.legend(loc="best")
-    fig.tight_layout()
+    from ..cjk_fonts import matplotlib_cjk_font_context
+    with matplotlib_cjk_font_context():
+        fig = Figure(figsize=figsize)
+        ax = fig.add_subplot(111)
+        # clamp the requested axes to the available ones (a 1-column or 1-class
+        # table has a single axis)
+        n_axes = result["row_coords"].shape[1]
+        i = min(axes[0], n_axes - 1)
+        j = min(axes[1], n_axes - 1)
+        F = result["row_coords"]
+        G = result["col_coords"]
+        row_freq = result["row_freq"]
+        sizes = 20 + 8 * row_freq / max(row_freq.max(), 1) * 10
+        ax.scatter(F[:, i], F[:, j], s=sizes, c="#22a7f0", edgecolors="#115f9a", linewidths=0.8,
+                   label="forms", zorder=3)
+        ax.scatter(G[:, i], G[:, j], s=120, c="#e14b31", marker="s", label="modalities", zorder=3)
+        contrib = result["row_contrib"][:, i] + result["row_contrib"][:, j]
+        order = np.argsort(-contrib)[:top_forms]
+        for k in order:
+            ax.annotate(str(result["row_labels"][k])[:30], (F[k, i], F[k, j]), fontsize=7, zorder=4)
+        for k in range(G.shape[0]):
+            ax.annotate(str(result["col_labels"][k])[:30], (G[k, i], G[k, j]), fontsize=9, color="#e14b31", zorder=4)
+        ax.axhline(0, color="#cccccc", linewidth=0.8)
+        ax.axvline(0, color="#cccccc", linewidth=0.8)
+        ax.set_xlabel(f"axis {i + 1} ({result['percent'][i]:.1f}%)")
+        ax.set_ylabel(f"axis {j + 1} ({result['percent'][j]:.1f}%)")
+        ax.set_title("Correspondence analysis")
+        ax.legend(loc="best")
+        fig.tight_layout()
     return fig
 
 
