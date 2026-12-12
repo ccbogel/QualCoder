@@ -183,7 +183,7 @@ class DialogManageLinks(QtWidgets.QDialog):
     def table_menu(self, position):
         """ Context menu for opening file select dialog. """
 
-        row = self.ui.tableWidget.currentRow()
+        row = self.ui.tableWidget.rowAt(position.y())
         if row < 0:
             return
         menu = QtWidgets.QMenu()
