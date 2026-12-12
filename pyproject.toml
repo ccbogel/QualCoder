@@ -42,6 +42,7 @@ dependencies = [
     "ebooklib",
     "emoji",
     "faiss-cpu",
+    "jieba3>=1.1.0", # used by irastats for Chinese word segmentation
     "json-repair",
     "jsonschema>=4.18",
     "langchain-community>=0.2.7",

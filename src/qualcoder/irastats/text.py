@@ -27,6 +27,7 @@ as spaCy): the "stem" option of the analyses uses light_stem, the "none" option
 keeps the surface forms.
 """
 
+from functools import lru_cache
 import logging
 import re
 from pathlib import Path
@@ -47,39 +48,46 @@ APOSTROPHE_RE = re.compile(r"['\u2019]")
 CJK_SPLIT_RE = re.compile(r"([\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+)")
 CJK_RUN_RE = re.compile(r"^[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+$")
 
-_JIEBA_MODULE = None
-_JIEBA_CHECKED = False
+
+@lru_cache(maxsize=1)
+def _get_zh_segmenter():
+    """Return a callable ``(str) -> list[str]`` backed by ``jieba3`` (preferred)
+    or classic ``jieba``, or ``None`` if neither package is installed.
+    """
+    try:
+        from jieba3 import jieba3 as _Jieba3
+        return _Jieba3().cut_text
+    except ImportError:
+        pass
+    try:
+        import jieba  # type: ignore
+        return jieba.lcut
+    except ImportError:
+        return None
 
 
-def _get_jieba():
-    """Return optional jieba module if installed, caching the lookup."""
-    global _JIEBA_MODULE, _JIEBA_CHECKED
-    if not _JIEBA_CHECKED:
-        try:
-            import jieba  # type: ignore
-            _JIEBA_MODULE = jieba
-        except ImportError:
-            _JIEBA_MODULE = None
-        _JIEBA_CHECKED = True
-    return _JIEBA_MODULE
-
-
-def _tokenize_cjk_run(run: str, *, pre_segmented: bool = False) -> list:
+def _tokenize_cjk_run(
+    run: str, *, pre_segmented: bool = False, require_segmenter: bool = True
+) -> list:
     """Split a contiguous CJK ideograph run into lexical tokens.
 
-    Uses optional ``jieba`` when available; otherwise keeps short pre-segmented
-    runs (<= 4 chars) intact and falls back to overlapping character bigrams
-    for unspaced clauses so multi-character Chinese terms are preserved without
-    collapsing whole sentences into single hapax tokens.
+    Uses ``jieba3`` (or classic ``jieba`` if installed). If neither segmenter is
+    installed, non-Chinese callers (``require_segmenter=False``) and short
+    space-separated runs (<= 4 chars) keep the run intact, while unspaced
+    Chinese (``language="zh"``) raises ``ImportError`` rather than producing
+    synthetic overlapping character bigrams.
     """
-    if len(run) <= 2:
+    if len(run) <= 1:
         return [run]
-    jieba = _get_jieba()
-    if jieba is not None:
-        return [tok.strip() for tok in jieba.lcut(run) if tok.strip()]
-    if pre_segmented and len(run) <= 4:
+    segmenter = _get_zh_segmenter()
+    if segmenter is not None:
+        return [tok.strip() for tok in segmenter(run) if tok.strip()]
+    if not require_segmenter or (pre_segmented and len(run) <= 4):
         return [run]
-    return [run[i : i + 2] for i in range(len(run) - 1)]
+    raise ImportError(
+        "jieba3 (or jieba) is required to segment unspaced Chinese text "
+        "(install with: pip install jieba3)."
+    )
 
 # Light suffix lists, longest first. Only stripped when the remaining stem is
 # at least 4 characters long.
@@ -130,8 +138,8 @@ def tokenize(text: str, lowercase: bool = True, drop_numbers: bool = True,
         drop_numbers: drop pure number tokens (years, hours, timestamps such as
             "14:32" which splits into "14" and "32"); they are not lexical forms
         language: optional 2-letter ISO code; when "zh" (or when long unspaced
-            CJK runs are present), CJK ideograph runs are segmented via optional
-            jieba or a character-bigram fallback.
+            CJK runs are present), CJK ideograph runs are segmented via
+            jieba3 (or classic jieba if installed).
     Returns:
         List of tokens; punctuation is removed, intra-word hyphens are kept
         and apostrophes split the word (l'homme -> l, homme).
@@ -155,7 +163,13 @@ def tokenize(text: str, lowercase: bool = True, drop_numbers: bool = True,
                         continue
                     if CJK_RUN_RE.match(piece):
                         if language == "zh" or len(piece) > 4:
-                            split.extend(_tokenize_cjk_run(piece, pre_segmented=has_spaces))
+                            split.extend(
+                                _tokenize_cjk_run(
+                                    piece,
+                                    pre_segmented=has_spaces,
+                                    require_segmenter=(language == "zh"),
+                                )
+                            )
                         else:
                             split.append(piece)
                     else:

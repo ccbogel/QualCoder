@@ -13,6 +13,7 @@ datas += collect_data_files('langchain_text_splitters')
 datas += [('src/qualcoder/ai_prompts', 'qualcoder/ai_prompts')]
 datas += collect_data_files('transformers', include_py_files=True)
 datas += collect_data_files('plotly')
+datas += collect_data_files('jieba3')
 # datas += collect_data_files('sentence_transformers')
 datas += copy_metadata('tqdm')
 datas += copy_metadata('regex')
