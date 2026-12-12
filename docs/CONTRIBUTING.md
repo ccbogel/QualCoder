@@ -92,6 +92,10 @@ If no changes are needed, this means that your Pull Request has been reviewed an
 
 Happy Hacking!
 
+## User interface .ui files
+
+The ui files in src / GUI_UI are used as templates for the graphical interface. They are edited with QtCreator and converted to .py files. Please read the Instructions in the src / GUI_UI folder as there are exact requirements needed for the current graphical toolbar implementation.
+
 ## AI Tool Usage
 
 You may use AI tools to assist your contributions. You are fully responsible
