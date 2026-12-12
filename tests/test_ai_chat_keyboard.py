@@ -1,5 +1,4 @@
 from unittest import TestCase
-from unittest.mock import patch
 
 from PyQt6 import QtCore, QtWidgets
 from PyQt6.QtTest import QSignalSpy, QTest
@@ -28,9 +27,6 @@ class TestAiChatKeyboard(TestCase):
         self.chat._prompt_inline_completion = None
         self.chat._prompt_completion_guard = False
         self.rejected = QSignalSpy(self.chat.rejected)
-        splitter_patch = patch.object(self.chat, "schedule_ai_output_splitter_restore")
-        splitter_patch.start()
-        self.addCleanup(splitter_patch.stop)
 
     def tearDown(self):
         self.chat.hide()

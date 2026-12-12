@@ -1361,7 +1361,6 @@ class App:
             'mcp_external_port': 47363,
             'ai_chat_sidebar': 'False',
             'ai_chat_sidebar_width': 320,
-            'ai_chat_splitter_output_bottom': 80,
             'main_tabs_position': 'top',
             'project_side_panel': 'True',
             'new_code_color_swatches': ''

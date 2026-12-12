@@ -380,7 +380,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.tabWidget.setCurrentIndex(0)
         self.show()
         QtWidgets.QApplication.processEvents() 
-        QtCore.QTimer.singleShot(0, self._restore_ai_splitters_after_show)
+        QtCore.QTimer.singleShot(0, self._restore_ai_sidebar_splitter_after_show)
         self._show_pending_ai_model_upgrade_offer()
         # Start expensive AI imports only after this constructor returns and
         # the normal Qt event loop can keep the visible window responsive.
@@ -2850,11 +2850,8 @@ Click "Yes" to start now.')
         with QtCore.QSignalBlocker(self.ui.actionAI_Agent_Sidebar):
             self.ui.actionAI_Agent_Sidebar.setChecked(bool(self.ai_chat_sidebar_mode))
 
-    def _restore_ai_splitters_after_show(self):
-        """Re-apply saved splitter positions once window geometry is finalized."""
-
-        if self.ai_chat_window is not None:
-            self.ai_chat_window.schedule_ai_output_splitter_restore()
+    def _restore_ai_sidebar_splitter_after_show(self):
+        """Restore the saved sidebar width once window geometry is finalized."""
         if self.ai_chat_sidebar_mode:
             self._apply_ai_sidebar_splitter_sizes()
             QtCore.QTimer.singleShot(30, self._apply_ai_sidebar_splitter_sizes)
@@ -2863,9 +2860,6 @@ Click "Yes" to start now.')
         """Store the most recent visible main tab other than AI Agent."""
 
         widget = self.ui.tabWidget.widget(index)
-        if widget == self.ui.tab_ai_agent and self.ai_chat_window is not None:
-            self.ai_chat_window.schedule_ai_output_splitter_restore()
-            return
         if widget is None or widget == self.ui.tab_ai_agent:
             return
         if not self.ui.tabWidget.isTabVisible(index):
