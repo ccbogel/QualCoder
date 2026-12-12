@@ -120,6 +120,7 @@ from qualcoder.text_positions import (apply_legacy_position_changes, coded_text_
                                       legacy_position_changes_report, report_journal_name,
                                       save_backup_before_position_changes, uses_legacy_positions)
 from qualcoder.taguette_import import TaguetteImport
+from qualcoder.themes import subtle_highlight_background
 from qualcoder.sonal_import import SonalImport
 from qualcoder.view_charts import ViewCharts
 from qualcoder.view_graph import ViewGraph
@@ -1152,7 +1153,7 @@ Click "Yes" to start now.')
         self.project_panel_colors["base"] = base.name()
         self.ui.textEdit.document().setDefaultStyleSheet(
             f"p {{margin-top: 0; margin-bottom: 8px;}} a {{color: {highlight.name()};}}")
-        tint = f"rgba({highlight.red()}, {highlight.green()}, {highlight.blue()}, 18)"
+        tint = subtle_highlight_background(highlight)
         self.ui.comboBox_recent_projects.setStyleSheet(
             f"QComboBox#comboBox_recent_projects {{background-color: {base.name()}; color: {text.name()};"
             f" border: 1px solid {border}; border-radius: 8px; padding: 4px 30px 4px 10px;}}"
