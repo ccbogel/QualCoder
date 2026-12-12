@@ -351,7 +351,7 @@ class RefiImport:
             # print(c.tag)
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Users":
                 count = self.parse_users(c)
-                self.parent_textedit.append(_("Parse users. Loaded: " + str(count)))
+                self.parent_textedit.append(_("Parse users. Loaded: ") + str(count))
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}CodeBook":
                 codes = list(c)[0]  # <Codes> tag is only element
                 count = 0
@@ -386,7 +386,7 @@ class RefiImport:
         for c in children:
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Sources":
                 count = self.parse_sources(c)
-                self.parent_textedit.append(_("Parsing sources. Loaded: " + str(count)))
+                self.parent_textedit.append(_("Parsing sources. Loaded: ") + str(count))
 
         # Parse Notes after sources. Notes contain journals and also text annotations
         for c in children:

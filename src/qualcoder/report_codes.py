@@ -216,7 +216,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             self.ui.comboBox_export.setItemData(i_, key_)
         # Override and replace items in ui.combobox_sort
         self.ui.comboBox_sort.clear()
-        sort_items = ["az", "za",_("Category az"), _("Category za"), _("Frequency descending"), _("Frequency ascending"), _("Images vertically"), _("AV timeline")]
+        sort_items = [_("A - z"), _("Z - a"), _("Category az"), _("Category za"), _("Frequency descending"), _("Frequency ascending"), _("Images vertically"), _("AV timeline")]
         self.ui.comboBox_sort.addItems(sort_items)
         for i_, key_ in enumerate(["az", "za","Category az", "Category za", "Frequency descending", "Frequency ascending", "Images vertically", "AV timeline"]):
             self.ui.comboBox_sort.setItemData(i_, key_)

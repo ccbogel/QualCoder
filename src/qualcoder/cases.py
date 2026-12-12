@@ -368,7 +368,7 @@ class DialogCases(QtWidgets.QDialog):
                                'caseid': row[4], 'files': files_res, 'attributes': []})
         cur.execute("select name from attribute_type where caseOrFile='case' order by upper(name)")
         attribute_names_res = cur.fetchall()
-        self.header_labels = ["Name", "Memo", "Id", "Files"]
+        self.header_labels = [_("Name"), _("Memo"), _("Id"), _("Files")]
         self.attribute_labels_ordered = []
         for att_name in attribute_names_res:
             self.header_labels.append(att_name[0])
