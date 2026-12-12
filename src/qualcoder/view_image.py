@@ -115,7 +115,6 @@ class DialogCodeImage(QtWidgets.QDialog):
         # when switching files (it previously inherited the page from the prior PDF).
         self.loaded_file_id = None
 
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_code_image()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)

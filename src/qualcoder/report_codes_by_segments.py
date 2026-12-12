@@ -56,7 +56,6 @@ class DialogCodesBySegments(QtWidgets.QDialog):
         self.code_names, self.categories = [], []
         self.coders = [""]
         self.get_codes_categories_coders()
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_DialogSegmentCodings()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
