@@ -181,21 +181,21 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     pretty_echo "build venv deleted" false
 fi
 pretty_echo "Copying files to AppRun" true
-rm -rf "$WORK"/QualCoder-x86_64.AppDir #if some artifacts exist for some reason
-install -d -m 755 "$WORK"/QualCoder-x86_64.AppDir/
-cp -r "$WORK"/dist/QualCoder/. QualCoder-x86_64.AppDir/
+rm -rf "$WORK/QualCoder-x86_64-${VERSION}.AppDir" #if some artifacts exist for some reason
+install -d -m 755 "$WORK/QualCoder-x86_64-${VERSION}.AppDir/"
+cp -r "$WORK"/dist/QualCoder/. "$WORK/QualCoder-x86_64-${VERSION}.AppDir/"
 install -D -m 755 "$WORK"/dev/qualcoder-appimage/AppRun \
- QualCoder-x86_64.AppDir/AppRun
+ "$WORK/QualCoder-x86_64-${VERSION}.AppDir/AppRun"
 
 install -D -m 644 "$WORK"/dev/qualcoder-appimage/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml \
- QualCoder-x86_64.AppDir/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml
+ "$WORK/QualCoder-x86_64-${VERSION}.AppDir/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml"
 
 install -D -m 644 "$WORK"/qualcoder.png \
- QualCoder-x86_64.AppDir/qualcoder.png
+ "$WORK/QualCoder-x86_64-${VERSION}.AppDir/qualcoder.png"
 
 # Desktop File
 install -D -m 644 /dev/stdin \
-    QualCoder-x86_64.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop << 'EOF'
+    "$WORK/QualCoder-x86_64-${VERSION}.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" << 'EOF'
 [Desktop Entry]
 Name=QualCoder
 GenericName=QualCoder
@@ -208,8 +208,8 @@ Categories=Science;
 StartupWMClass=QualCoder
 EOF
 
-install -m 644 QualCoder-x86_64.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop \
-    QualCoder-x86_64.AppDir/io.github.ccbogel.qualcoder.desktop
+install -m 644 "$WORK/QualCoder-x86_64-${VERSION}.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" \
+    "$WORK/QualCoder-x86_64-${VERSION}.AppDir/io.github.ccbogel.qualcoder.desktop"
 
 # ------
 # Tools
@@ -267,10 +267,10 @@ fi
 # AppImage Gen
 ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run \
     --runtime-file "$NewRuntimeFile" \
-    QualCoder-x86_64.AppDir \
-    QualCoder-x86_64.AppImage
+    "QualCoder-x86_64-$VERSION.AppDir" \
+    "QualCoder-x86_64-$VERSION.AppImage"
 
-if [ ! -f "QualCoder-x86_64.AppImage" ]; then
+if [ ! -f "QualCoder-x86_64-$VERSION.AppImage" ]; then
     pretty_echo "ERROR: AppImage was not produced" true
     exit 1
 fi
@@ -280,6 +280,6 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     OUTDIR="/out"
 fi
 
-mv QualCoder-x86_64.AppImage "$OUTDIR"/QualCoder-$VERSION-x86_64.AppImage
+mv QualCoder-x86_64-$VERSION.AppImage "$OUTDIR"/QualCoder-$VERSION-x86_64.AppImage
 
 pretty_echo "AppImage build Done" true
