@@ -11,7 +11,7 @@ NEW_DIR="qualcoder-${VERSION}"
 
 # A more robust check, it checks for the presence of the binaries,
 # the venv and the dist folder
-if [ -d dist ] && [ -d .venv ] && [ -n "$(ls -A dist 2>/dev/null)" ]; then
+if [ -d dist ] && [ -d .venv ] && [ -n "$(ls -A dist 2>/dev/null)" && ] && [ ! -d dist/_internal ]; then
     echo "Binary exist"
 else
     echo "Compile QualCoder"
@@ -20,7 +20,7 @@ else
     source .venv/bin/activate
     python3 -m pip install --upgrade pip
     pip install -r requirements.txt
-    pyinstaller qualcoder_onefile.spec
+    pyinstaller --clean qualcoder_onefile.spec
     deactivate
 fi
 
