@@ -60,3 +60,53 @@ class TestQtTranslationUpdate(TestCase):
             tree = etree.parse(str(ts_path))
             sources = tree.xpath("//message/source/text()")
             self.assertEqual(["Active", "Pending"], sources)
+
+    def test_analyze_po_counts_translated_fuzzy_and_untranslated(self):
+        with TemporaryDirectory() as temp_dir:
+            po_path = Path(temp_dir) / "sample.po"
+            po_path.write_text(
+                'msgid ""\n'
+                'msgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+                'msgid "Hello"\n'
+                'msgstr "你好"\n\n'
+                '#, fuzzy\n'
+                'msgid "World"\n'
+                'msgstr "旧译"\n\n'
+                'msgid "Untranslated"\n'
+                'msgstr ""\n',
+                encoding="utf-8",
+            )
+
+            stats = rebuild_lang.analyze_translation_file(str(po_path), "po")
+            self.assertIsNone(stats["error"])
+            self.assertEqual(stats["total"], 3)
+            self.assertEqual(stats["translated"], 1)
+            self.assertEqual(stats["partial"], 1)
+            self.assertEqual(stats["untranslated"], 1)
+
+    def test_extract_pot_uses_portable_xgettext_and_n_keyword(self):
+        with TemporaryDirectory() as temp_dir:
+            src_dir = Path(temp_dir) / "src"
+            src_dir.mkdir()
+            py_file = src_dir / "sample.py"
+            py_file.write_text('x = _("Hello")\ny = N_("native")\n', encoding="utf-8")
+            pot_file = Path(temp_dir) / "out.pot"
+
+            with (
+                patch.object(rebuild_lang, "find_executable", return_value="/usr/bin/xgettext"),
+                patch.object(rebuild_lang, "run_subprocess", return_value=True) as run,
+            ):
+                rebuild_lang.extract_pot_file(str(src_dir), str(pot_file))
+
+            run.assert_called_once_with(
+                [
+                    "/usr/bin/xgettext",
+                    "--language=Python",
+                    "--keyword=_",
+                    "--keyword=N_",
+                    "--output",
+                    str(pot_file),
+                    str(py_file),
+                ]
+            )
+

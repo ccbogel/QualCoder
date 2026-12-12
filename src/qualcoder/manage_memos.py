@@ -629,8 +629,15 @@ class DialogManageMemos(QtWidgets.QDialog):
                     item.setForeground(grey)
                 table.setItem(row_index, col, item)
         table.resizeColumnsToContents()
-        if table.columnWidth(self.COL_NAME) > 360:
-            table.setColumnWidth(self.COL_NAME, 360)
+        other_cols = sum(
+            table.columnWidth(c) for c in range(table.columnCount()) if c != self.COL_NAME
+        )
+        max_name_width = 360
+        viewport_w = table.viewport().width()
+        if viewport_w > 0:
+            max_name_width = max(140, min(360, viewport_w - other_cols))
+        if table.columnWidth(self.COL_NAME) > max_name_width:
+            table.setColumnWidth(self.COL_NAME, max_name_width)
         table.blockSignals(False)
         self._apply_search_filter()
 

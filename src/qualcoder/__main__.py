@@ -3643,9 +3643,10 @@ Click "Yes" to start now.')
         # Database version 5 (QualCoder 2.8 and newer) stores the current coder in the project table
         last_project_coder = self.app.get_last_project_coder()
         if last_project_coder != "" and last_project_coder != self.app.settings['codername']:
-            msg = _('Your current coder name ("{}") differs from the one last used in the project ("{}"). Do you want to keep your current name or switch to the one from the project?'.format(
-                self.app.settings['codername'], last_project_coder)
-            )
+            msg = _(
+                'Your current coder name ("{}") differs from the one last used in the project ("{}"). '
+                'Do you want to keep your current name or switch to the one from the project?'
+            ).format(self.app.settings['codername'], last_project_coder)
             msg_box = Message(self.app, _('Coder name'), msg, 'warning')
             msg_box.setStandardButtons(QtWidgets.QMessageBox.StandardButton.NoButton)  # Clear default buttons
             keep_button = msg_box.addButton(_('Keep'), QtWidgets.QMessageBox.ButtonRole.YesRole)

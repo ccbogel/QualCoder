@@ -41,13 +41,18 @@ MODEL_CASE_HIER = 3
 MODEL_CASE_COMP = 4
 MODEL_COOC_NET = 5
 
+def N_(message: str) -> str:
+    """Mark strings for gettext extraction while deferring translation to runtime."""
+    return message
+
+
 _DESCRIPTIONS = [
-    "Category hierarchy: Categories > Subcategories > Codes > Coded segments.",
-    "File > Categories > Codes hierarchy. Shows coding structure within selected files.",
-    "Compare exactly 2 files side by side. Shared codes/categories appear in the center.",
-    "Case > Categories > Codes hierarchy. Shows how codes are structured within selected cases.",
-    "Compare exactly 2 cases side by side. Shared codes/categories appear in the center.",
-    "Network of code co-occurrences with configurable overlap types and edge weights.",
+    N_("Category hierarchy: Categories > Subcategories > Codes > Coded segments."),
+    N_("File > Categories > Codes hierarchy. Shows coding structure within selected files."),
+    N_("Compare exactly 2 files side by side. Shared codes/categories appear in the center."),
+    N_("Case > Categories > Codes hierarchy. Shows how codes are structured within selected cases."),
+    N_("Compare exactly 2 cases side by side. Shared codes/categories appear in the center."),
+    N_("Network of code co-occurrences with configurable overlap types and edge weights."),
 ]
 
 

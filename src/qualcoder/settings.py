@@ -433,11 +433,26 @@ class DialogSettings(QtWidgets.QDialog):
             self.ui.comboBox_language.setItemData(index, code, QtCore.Qt.ItemDataRole.UserRole)
             self.ui.comboBox_language.setItemData(index, 'language', QtCore.Qt.ItemDataRole.UserRole + 1)
 
+        community_language_names = {
+            "eo": "Esperanto",
+            "eu": "Euskara",
+            "fa": "فارسی",
+            "ht": "Kreyòl ayisyen",
+            "it": "Italiano",
+            "ja": "日本語",
+            "oc": "Occitan",
+            "pt": "Português",
+            "ro": "Română",
+            "sv": "Svenska",
+            "zh": "中文",
+        }
         for code in self.app.get_complete_user_language_codes():
             if code in builtin_codes:
                 continue
             index = self.ui.comboBox_language.count()
-            self.ui.comboBox_language.addItem(f"other - {code}")
+            friendly_name = community_language_names.get(code)
+            display_label = f"{friendly_name} {code}" if friendly_name else f"other - {code}"
+            self.ui.comboBox_language.addItem(display_label)
             self.ui.comboBox_language.setItemData(index, code, QtCore.Qt.ItemDataRole.UserRole)
             self.ui.comboBox_language.setItemData(index, 'language', QtCore.Qt.ItemDataRole.UserRole + 1)
 

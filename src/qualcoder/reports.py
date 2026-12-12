@@ -1253,7 +1253,15 @@ class DialogReportCoderComparisons(QtWidgets.QDialog):
         wb = openpyxl.Workbook()
         ws = wb.active
         ws.cell(column=1, row=1, value=f"Coder Comparison: {self.selected_coders[0]}, {self.selected_coders[1]}")
-        headings = ["Code tree", "Agree %", "A and B %", "Not A Not B %", "Disagree %", "Agree coded only %", "Kappa"]
+        headings = [
+            _("Code Tree"),
+            _("Agree %"),
+            _("A and B %"),
+            _("Not A Not B %"),
+            _("Disagree %"),
+            _("Agree coded only %"),
+            _("Kappa"),
+        ]
         for col, heading in enumerate(headings):
             ws.cell(column=col + 1, row=2, value=heading)
             ws.cell(column=col + 1, row=2).font = Font(b=True)
@@ -1549,8 +1557,16 @@ class DialogReportCoderComparisons(QtWidgets.QDialog):
         codes = copy(self.codes)
         self.ui.treeWidget.clear()
         self.ui.treeWidget.setColumnCount(7)
-        self.ui.treeWidget.setHeaderLabels(
-            [_("Code Tree"), "Id", "Agree %", "A and B %", "Not A Not B %", "Disagree %", "Agree coded only %", "Kappa"])
+        self.ui.treeWidget.setHeaderLabels([
+            _("Code Tree"),
+            _("Id"),
+            _("Agree %"),
+            _("A and B %"),
+            _("Not A Not B %"),
+            _("Disagree %"),
+            _("Agree coded only %"),
+            _("Kappa"),
+        ])
         self.ui.treeWidget.hideColumn(1)
         if self.app.settings['showids']:
             self.ui.treeWidget.showColumn(1)
