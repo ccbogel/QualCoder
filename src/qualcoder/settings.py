@@ -198,7 +198,6 @@ class DialogSettings(QtWidgets.QDialog):
         self.ai_models = copy.deepcopy(self.app.ai_models)
         self.coder_names_changes = False 
         super(QtWidgets.QDialog, self).__init__(parent)  # overrride accept method
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_settings()
         self.ui.setupUi(self)
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'

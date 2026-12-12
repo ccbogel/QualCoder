@@ -142,7 +142,6 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.reference_style = 'apa'
 
         self.get_codes_categories_coders()
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_reportCodings()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
