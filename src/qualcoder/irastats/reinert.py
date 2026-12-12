@@ -49,11 +49,11 @@ from .ca import correspondence_analysis
 from .errors import AnalysisCancelled
 from .lexicon import LexicalTable, build_lexical_table
 from .specificites import chi2_statistic
-from .text import TOKEN_RE
+from .text import TOKEN_RE, tokenize
 
 logger = logging.getLogger(__name__)
 
-SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?;:])\s+|\n+")
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?;:])\s+|(?<=[。！？；])\s*|\n+")
 
 
 def split_sentences(text: str) -> list:
@@ -62,7 +62,7 @@ def split_sentences(text: str) -> list:
     return [part for part in SENTENCE_SPLIT_RE.split(text or "") if part.strip()]
 
 
-def split_uci(text: str, size: int = 40) -> list:
+def split_uci(text: str, size: int = 40, language: str = None) -> list:
     """Split a text into segments of about `size`
     occurrences, cut at sentence boundaries when possible; a sentence longer
     than `size` is hard-cut every `size` tokens.
@@ -70,6 +70,7 @@ def split_uci(text: str, size: int = 40) -> list:
     Args:
         text: raw text
         size: target number of occurrences per UCI (IRaMuTeQ default ~40)
+        language: optional 2-letter ISO code (e.g. "zh" for CJK segmentation)
     Returns:
         List of UCI texts (normalised: tokens joined by single spaces).
     """
@@ -79,7 +80,10 @@ def split_uci(text: str, size: int = 40) -> list:
     ucis = []
     current = []
     for sentence in split_sentences(text):
-        tokens = TOKEN_RE.findall(sentence)
+        if language == "zh":
+            tokens = tokenize(sentence, lowercase=False, drop_numbers=False, language=language)
+        else:
+            tokens = TOKEN_RE.findall(sentence)
         if not tokens:
             continue
         if len(tokens) > size:
@@ -98,14 +102,14 @@ def split_uci(text: str, size: int = 40) -> list:
     return [" ".join(tokens) for tokens in ucis]
 
 
-def build_uci_segments(segments: list, size: int = 40) -> list:
+def build_uci_segments(segments: list, size: int = 40, language: str = None) -> list:
     """Segment every corpus segment into UCI; each UCI inherits the variables of
     its source segment. Returns a list of segment dicts usable with
     build_lexical_table. """
 
     uci_segments = []
     for segment in segments:
-        for uci_text in split_uci(segment["text"], size=size):
+        for uci_text in split_uci(segment["text"], size=size, language=language):
             uci_segments.append({"text": uci_text, "variables": dict(segment["variables"])})
     return uci_segments
 
@@ -451,7 +455,7 @@ def reinert_from_segments(segments: list, size: int = 40, min_freq: int = 3, max
     forms with frequency >= 3.
     """
 
-    uci_segments = build_uci_segments(segments, size=size)
+    uci_segments = build_uci_segments(segments, size=size, language=language)
     if not uci_segments:
         raise ValueError("No UCI produced from the corpus")
     table = build_lexical_table(uci_segments, language=language, min_freq=min_freq, stem=stem,
