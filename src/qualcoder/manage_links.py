@@ -99,6 +99,9 @@ class DialogManageLinks(QtWidgets.QDialog):
         msg += _("NOTE: For Windows use forward slashes to represent backslashes for folder paths")
         Message(self.app, _("Replace the folder path"), msg).exec()
         old_text, ok = QtWidgets.QInputDialog.getText(None, "original text", _("Old value:"))
+        if not ok or old_text == "":
+            Message(self.app, _("Bulk edit"), _("Aborted")).exec()
+            return
         old_text = old_text.replace("\\", "/")
         new_text, ok = QtWidgets.QInputDialog.getText(None, "Replacement text", _("Replace with:"))
         if not ok or new_text == "":
@@ -124,15 +127,20 @@ class DialogManageLinks(QtWidgets.QDialog):
             if not ok:
                 return
 
-        for link in self.links:
-            type_and_path = link['mediapath'].split(':', 1)
-            instances = type_and_path[1].count(old_text)
-            if instances == 1:
-                new_path = type_and_path[0] + ":" + type_and_path[1].replace(old_text, new_text)
-                cur.execute("update source set mediapath=? where id=?", [new_path, link['id']])
-                self.app.conn.commit()
-            if instances > 1:
-                multiples += 1
+        try:
+            for link in self.links:
+                type_and_path = link['mediapath'].split(':', 1)
+                instances = type_and_path[1].count(old_text)
+                if instances == 1:
+                    new_path = type_and_path[0] + ":" + type_and_path[1].replace(old_text, new_text)
+                    cur.execute("update source set mediapath=? where id=?", [new_path, link['id']])
+                if instances > 1:
+                    multiples += 1
+            self.app.conn.commit()
+        except Exception:
+            self.app.conn.rollback()
+            raise
+        self.app.delete_backup = False
         self._emit_project_table_changes(['source'])
         if multiples > 0:
             Message(self.app, _("Multiple occurrences"), _("Multiples of text in path. Some links not updated.") + f"\n{old_text}").exec()
@@ -143,25 +151,28 @@ class DialogManageLinks(QtWidgets.QDialog):
 
     def find_filepaths(self):
         """ Get file paths of this file name. """
-        pd = QtWidgets.QProgressDialog(labelText=str(self.home[-30:]), minimum=0, maximum=0, parent=self)
+        pd = QtWidgets.QProgressDialog(labelText=str(self.home)[-30:], minimum=0, maximum=0, parent=self)
         pd.setWindowModality(QtCore.Qt.WindowModality.WindowModal)
         pd.setWindowTitle(_('Search folders'))
         pd.show()
         last_msg_update = time.time()
         for link in self.links:
-            paths = []
-            for root, dirs, files in Path(self.home).walk:
-                QtWidgets.QApplication.processEvents() # necessary to update the progress dialog
-                if time.time() - last_msg_update > 0.1:  
-                    pd.setLabelText(f'...{root[-30:]}')
-                    last_msg_update = time.time()
-                if link['name'] in files:
-                    paths.append(str(Path(root) / link['name']))  # keep as string for now
-                if pd.wasCanceled() or len(paths) > 2:
+            link['filepaths'] = []
+        try:
+            # One pass through the folders for all the links, up to two suggestions each
+            for root, dirs, files in Path(self.home).walk():
+                QtWidgets.QApplication.processEvents()  # necessary to update the progress dialog
+                if pd.wasCanceled() or all(len(link['filepaths']) > 1 for link in self.links):
                     break
-            link['filepaths'] = paths
+                if time.time() - last_msg_update > 0.1:
+                    pd.setLabelText(f'...{str(root)[-30:]}')
+                    last_msg_update = time.time()
+                for link in self.links:
+                    if link['name'] in files and len(link['filepaths']) < 2:
+                        link['filepaths'].append((root / link['name']).as_posix())
+        finally:
+            pd.close()
         self.fill_table()
-        pd.close()
 
     def closeEvent(self, event):
         """ Save dialog dimensions. """
@@ -173,6 +184,8 @@ class DialogManageLinks(QtWidgets.QDialog):
         """ Context menu for opening file select dialog. """
 
         row = self.ui.tableWidget.currentRow()
+        if row < 0:
+            return
         menu = QtWidgets.QMenu()
         action_open_file_dialog = menu.addAction(_("Select file"))
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
@@ -271,18 +284,18 @@ class DialogManageLinks(QtWidgets.QDialog):
             name_item.setFlags(name_item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
             self.ui.tableWidget.setItem(row, 1, name_item)
             path_item = QtWidgets.QTableWidgetItem(type_and_path[1])
-            path_item.setFlags(name_item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
+            path_item.setFlags(path_item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
             if not Path(type_and_path[1]).exists():
                 path_item.setForeground(QtGui.QBrush(QtGui.QColor("Red")))
             self.ui.tableWidget.setItem(row, 2, path_item)
             if 'filepaths' in item:
                 if len(item['filepaths']) > 0:
                     suggestion1 = QtWidgets.QTableWidgetItem(item['filepaths'][0])
-                    suggestion1.setFlags(name_item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
+                    suggestion1.setFlags(suggestion1.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
                     self.ui.tableWidget.setItem(row, 3, suggestion1)
                 if len(item['filepaths']) > 1:
                     suggestion2 = QtWidgets.QTableWidgetItem(item['filepaths'][1])
-                    suggestion2.setFlags(name_item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
+                    suggestion2.setFlags(suggestion2.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
                     self.ui.tableWidget.setItem(row, 4, suggestion2)
         self.ui.tableWidget.hideColumn(0)
         self.ui.tableWidget.resizeColumnsToContents()
