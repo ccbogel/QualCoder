@@ -7,6 +7,7 @@ import json
 import logging
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from datetime import datetime
 from operator import itemgetter
 from pathlib import Path
@@ -32,9 +33,12 @@ ROOT=Path(__file__).parent.parent.parent.parent.parent.parent
 CACHE = ROOT/"cache"
 """x86_64 runtime dir"""
 RUNTIME = CACHE / "runtime-x86_64"
-""" """
+"""Place where the runtime file will be downloaded"""
+METAINFO_XML=ROOT/"dev"/"qualcoder-appimage"/"usr"/"share"/"metainfo"/"io.github.ccbogel.qualcoder.appdata.xml"
+"io.github.ccbogel.qualcoder.appdata.xml's path"
 SCRIPT=ROOT/"dev"/"qualcoder-appimage"/"container-script"/"build_appimage.sh"
 """bash script the container runs"""
+
 
 DOCKER_ERR:tuple=(
     docker.errors.ImageNotFound,
@@ -224,6 +228,24 @@ def argument_parser()->argparse.Namespace:
     args=parser.parse_args()
     return args
 
+def version_edit_xml(logger:logging.Logger,version:str):
+    tree = ET.parse(METAINFO_XML)
+    root = tree.getroot()
+    releases=root.find('releases')
+    if releases is None:
+        logger.error("Unable to change the XML version tag")
+        return
+    release=releases.find('release')
+    if release is None:
+        logger.error("Unable to change the XML version tag")
+        return
+    oldver=str(release.get("version"))
+    if version != oldver:
+        release.set("version", f"{version}")
+        release.set("date", f"{TODAY.strftime('%Y-%m-%d')}")
+        tree.write(METAINFO_XML, encoding="utf-8", xml_declaration=True)
+        logger.info(f"Version changed from {oldver} to {version}")
+
 def setup_logger(name: str, logfile: str | Path, level: int = logging.INFO) -> logging.Logger:
     """Logger that writes to both stderr and a file."""
     logger = logging.getLogger(name)
@@ -342,6 +364,9 @@ def docker_container_run():
 
     version:str|None=args.version
     container_PyBool:bool=args.container
+
+    if version is not None:
+        version_edit_xml(logger,version)
 
     if version is None:
         logger.warning("Version was not passed, passing \"lattest\" to the build script")
