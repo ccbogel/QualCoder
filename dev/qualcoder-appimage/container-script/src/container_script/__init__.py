@@ -3,37 +3,198 @@ A script for orchestrating docker build for QualCoder"s AppImage
 using Ubuntu eraliest LTS an Python oldest maintained version
 """
 import argparse
+import json
 import logging
 import subprocess
 import sys
+from datetime import datetime
+from operator import itemgetter
 from pathlib import Path
 
-import docker
-import docker.errors
-import docker.models.containers
+import requests
 
-from container_script.importables import (
-    ROOT,
-    check_python_version,
-    define_ubuntu_version,
-)
+try:
+    import docker
+    import docker.errors
+    import docker.models.containers
+except (ModuleNotFoundError, FileNotFoundError, TypeError):
+    print("Docker python bindings not installed, please install it and ensure it is running before trying again")
+    sys.exit(1)
 
+# ============================
+# Const definitipn
+# ============================
+
+TODAY=datetime.now()
+"""Today's date"""
+ROOT=Path(__file__).parent.parent.parent.parent.parent.parent
+"""Project root"""
 CACHE = ROOT/"cache"
+"""x86_64 runtime dir"""
 RUNTIME = CACHE / "runtime-x86_64"
+""" """
 SCRIPT=ROOT/"dev"/"qualcoder-appimage"/"container-script"/"build_appimage.sh"
-ERRORS:tuple=(
+"""bash script the container runs"""
+
+DOCKER_ERR:tuple=(
     docker.errors.ImageNotFound,
     docker.errors.BuildError,
     docker.errors.APIError,
-    docker.errors.NotFound,
-    TypeError,
-    ValueError,
-    ImportError,
-    FileNotFoundError
+    docker.errors.NotFound
 )
-"""
-Exception tuple
-"""
+
+# ============================
+# Version definiment functions
+# ============================
+
+def _calculate_aprox_ubuntu_version() -> str:
+    """A less reliable way to detrmine the an
+    approximate version based on current date.
+    A fallback if the API version fails.
+    
+    Calculates the earliest LTS. Assumes the EVEN.04
+    schema for Ubuntu based on Ubuntu Release Cycle 
+    for LTS versions:
+    
+    1.  Every even year in April a new LTS is launched
+    2.  Every LTS has 5 years of maintenance
+    3.  Every odd year in October the earliest (year-5) is retired
+    """
+    print("API failed: fallback to math")
+    now=TODAY.strftime("%d/%m/%y")
+    parts = now.split("/")
+       
+    day:int   = int(parts[0])
+    month:int = int(parts[1])
+    year:int  = int(parts[2])
+        
+    # Normalization
+    if day >= 20:
+        # Asummes next month's 1st
+        # after the 20th (update early)
+        month += 1
+        # day=1 # Unused, but nice to keep 
+        # it as a "logic reminder" 
+        if month > 12:
+        # January if month overflows 12
+            year += 1
+            month = 1
+            
+    lts_year = year - 5
+    # LTS years must be even
+    if lts_year % 2 == 1: 
+        lts_year += 1
+
+    # retired this October
+    if year == lts_year + 5 and month >= 10:   
+        lts_year += 2
+    
+    ver=f"{lts_year}.04"
+    print(f"Ubuntu Vesion: {ver}")
+    return ver
+
+def define_ubuntu_version()-> str|None:
+    """
+    A way to decide with version fo ubuntu is 
+    the latest LTS based on the date using an 
+    API. If the request to the API fails, fall
+    back to a simple math calculation
+    """
+    r=requests.get("https://endoflife.date/api/v1/products/ubuntu")
+    if r.ok:
+       release=json.loads(r.content)["result"]["releases"]
+       possible_versions: list[dict]=[]
+       for v in release:
+            # Skips interim (XX.10) or other, Skips odd years (not LTS),
+            # tries to manage eventual filling error and/or eolDate
+            if v['name'].split(".")[1] != "04" or \
+            int(v['name'].split(".")[0]) % 2 ==1 or \
+            datetime.strptime(v['eolFrom'],"%Y-%m-%d") <= TODAY or \
+            v['isEol'] is True:
+                continue
+            possible_versions.append(
+                {
+                'version_year': v['name'].split(".")[0], # gets the year number
+                'version': v['name'],
+                'codename':v['codename'],
+                'eolDate':v['eolFrom']
+                }
+            )
+       possible_versions= sorted(possible_versions,key=itemgetter("version_year"))
+       date_earliest=datetime.strptime(possible_versions[0]["eolDate"],"%Y-%m-%d")
+       delta=(date_earliest-TODAY).days
+       returned:str=possible_versions[0]["version"]
+       if delta < 365: # If the version has less then 1 year support left skip it for the next
+        print(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
+        returned:str=possible_versions[1]["version"] # Just so ruff don't complain about wrong type on the function
+       print(f"Ubuntu Vesion: {returned}")
+       return returned
+    else:
+         _calculate_aprox_ubuntu_version()
+
+def _define_python_version()->str:
+    """
+    Define the earliest maintained python version first by the API
+    (respecting the minimal 3.12), if it fails, deafault to users version
+    """
+    r=requests.get("https://endoflife.date/api/v1/products/python")
+    if r.ok:
+       release=json.loads(r.content)["result"]["releases"]
+       possible_versions: list[dict]=[]
+       for v in release:
+            if int(v['name'].split(".")[0]) < 3 or \
+            datetime.strptime(v['eolFrom'],"%Y-%m-%d") <= TODAY or \
+            v['isMaintained'] is False or \
+            v['isEol'] is True:
+                continue
+            possible_versions.append(
+                {
+                'version_minor': v['name'].split(".")[1], # gets the year number
+                'version': v['name'],
+                'eolDate':v['eolFrom']
+                }
+            )
+       possible_versions= sorted(possible_versions,key=itemgetter("version_minor"))
+       date_earliest=datetime.strptime(possible_versions[0]["eolDate"],"%Y-%m-%d")
+       delta=(date_earliest-TODAY).days
+       returned:str=possible_versions[0]["version"]
+       if delta < 365: # If the version has less then 1 year support left skip it
+        print(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
+        returned:str=possible_versions[1]["version"] # Just so ruff don't complain about wrong type on the function
+       print(f"Ubuntu Vesion: {returned}")
+       return returned
+    else:
+        return f"{sys.version_info.major}.{sys.version_info.minor}"
+
+def check_python_version()->str:
+    """
+    Check the "defined" version against the version in ROOT/.python-version.
+    """
+    assumed_pyver=_define_python_version()
+    if (ROOT/".python-version").exists():
+
+        with open(ROOT/".python-version", "r") as f:
+            dot_python_version=f.read()
+        
+        if int(assumed_pyver.split(".")[1]) > int(dot_python_version.strip().split(".")[1]) or \
+        int(assumed_pyver.split(".")[0]) > int(dot_python_version.strip().split(".")[0]):
+            print(".python-version is unmaintained, fixing")
+            (ROOT/".python-version").unlink()
+            with open(ROOT/".python-version","x") as x:
+                x.write(assumed_pyver)
+        
+        with open(ROOT/".python-version", "r") as f:
+            checked_py_version=f.read()
+        return checked_py_version
+    else:
+        print("No .python-version on ROOT, creating one")
+        with open(ROOT/".python-version","x") as x:
+            x.write(assumed_pyver.strip())
+        return assumed_pyver.strip()
+
+# ============================
+# Setup functions
+# ============================
 
 def argument_parser()->argparse.Namespace:
     """
@@ -103,18 +264,21 @@ def fetch_runtime()->Path:
     curl_cmd:str="curl" if sys.platform != "win32" else "curl.exe" 
     # 'curl' on windows is a wrapper to a Microsoft tool;
     #  curl is  actually 'curl.exe'
-
-    subprocess.run(
-        [
-            curl_cmd,
-            "-fL",
-            "--retry", "5",
-            "--retry-delay", "2",
-            "-o", str(RUNTIME),
-            RUNTIME_URL,
-        ],
-        check=True,)
-    return CACHE
+    try: 
+        subprocess.run(
+            [
+                curl_cmd,
+                "-fL",
+                "--retry", "5",
+                "--retry-delay", "2",
+                "-o", str(RUNTIME),
+                RUNTIME_URL,
+            ],
+            check=True,)
+        return CACHE
+    except subprocess.SubprocessError as err:
+        print(f"Failed to download logger due to: \"{err}\"!\nThis file is required to build the AppImage\nAborting!") 
+        sys.exit()
 
 def cleanup(logger:logging.Logger)->None:
     """
@@ -131,10 +295,14 @@ def cleanup(logger:logging.Logger)->None:
     logger.info("-----------------------------")
     logger.info("Cleanup Done")
     logger.info("--------------------------------")
-    
+
+# ============================
+# Container
+# ============================
+
 def docker_container_run():
     """
-    Run the AppImage Build Container
+    Run the AppImage Build Container with docker
     """
     args=argument_parser()
     logger=setup_logger(__name__,ROOT/'appimage.log')
@@ -161,29 +329,25 @@ def docker_container_run():
         f"{dist_AppImage}":{"bind":"/out","mode":"rw"},
         f"{CACHE}":{"bind":"/runtime","mode":"ro"},
     }
-    """
-    Each Volume follow the following schema:
-
+    """Each Volume follow the following schema:
     ```python
-
-    dict[str, dict[str, str]]]
-
-    {"host/volume/path" : {"bind" : "container/volume/path","mode" : "mode"}}
-    ```
-    """
+    volume:dict[str, dict[str, str]]]={
+        "host/volume/path" : {
+            "bind" : "container/volume/path",
+            "mode" : "mode"}}"""
     
     logger.info("--------------------------------")
     logger.info("Parsing args")
     logger.info("--------------------------------")
 
-    version=args.version
-    container_PyBool=args.container
+    version:str|None=args.version
+    container_PyBool:bool=args.container
 
     if version is None:
         logger.warning("Version was not passed, passing \"lattest\" to the build script")
         version="lattest" # just a dummy version label so the file is renamed at the end
 
-    logger.info(f"Version set {version}")
+    logger.info(f"Version: {version}")
 
     if container_PyBool is False:
         container="false"
@@ -191,16 +355,12 @@ def docker_container_run():
     if container_PyBool is True:
         container="true"
 
-    if container_PyBool is None:
-        logger.warning("-c|--container was not passed, assuming a non-container build")
-        container="false"
-
     # Nuclear fallback option
-    if sys.platform != 'linux' and (container_PyBool is False or container_PyBool is None):
+    if sys.platform != 'linux' and container_PyBool is False:
         logger.warning("Host system is not a Linux machine, using the container option")
         container="true"
 
-    logger.info(f"Container {container}")
+    logger.info(f"Container: {container}")
 
     command=[
         "bash",
@@ -210,31 +370,35 @@ def docker_container_run():
     """
     the command to run the script
     """
-
     if container_PyBool is True:
         # Container
         ubuntu_ver=define_ubuntu_version()
         logger.info("--------------------------------")
         logger.info(f"Starting Ubuntu {ubuntu_ver} Container")
-        client:docker.client.DockerClient=docker.from_env()
-        container:docker.models.containers.Container=client.containers.run(
-            image=f"ubuntu:{ubuntu_ver}",
-            remove=True, # Make it a throwaway container
-            tmpfs={"/work": "rw,exec,mode=0755,size=5g"},
-            volumes=volumes_list,
-            #mounts=mounts,
-            detach=True,
-            command=command,
-        )
-        for chunk in container.logs(stream=True, follow=True, stdout=True, stderr=True):
-            line = chunk.decode(errors="replace").rstrip("\n")
-            if line:
-                logger.info(line)
+        
+        try:
+            client:docker.client.DockerClient=docker.from_env()
+            container:docker.models.containers.Container=client.containers.run(
+                image=f"ubuntu:{ubuntu_ver}",
+                remove=True, # Make it a throwaway container
+                tmpfs={"/work": "rw,exec,mode=0755,size=5g"},
+                volumes=volumes_list,
+                #mounts=mounts,
+                detach=True,
+                command=command,
+            )
+            for chunk in container.logs(stream=True, follow=True, stdout=True, stderr=True):
+                line = chunk.decode(errors="replace").rstrip("\n")
+                if line:
+                    logger.info(line)
 
-        exit_code = container.wait()["StatusCode"]  
-        logger.info(f"Container Exit Code: {exit_code}")
-        if exit_code != 0:
-            logger.info(f"AppImage Build failed! Check {(ROOT/'appimage.log')} for more info")
+            exit_code = container.wait()["StatusCode"]  
+            logger.info(f"Container Exit Code: {exit_code}")
+            if exit_code != 0:
+                logger.info(f"AppImage Build failed! Check {(ROOT/'appimage.log')} for more info")
+                sys.exit(1)
+        except DOCKER_ERR:
+            logger.exception("Please install docker an verify it is running before trying agains")
             sys.exit(1)
     else:
         local_cmd=["bash", f"{SCRIPT}", f"{version}", f"{container}"]

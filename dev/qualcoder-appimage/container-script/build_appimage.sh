@@ -235,6 +235,7 @@ else
             exit 1;
         }
     fi
+    echo ""
 fi
 
 [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]] && cp "$OldRuntimeFile" "$NewRuntimeFile"
@@ -259,6 +260,7 @@ if [ ! -x "$AppImageTool" ]; then
         echo "Aborting";
         exit 1;
     }
+    echo ""
     chmod +x "$AppImageTool"
 fi
 
