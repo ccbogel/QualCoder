@@ -178,3 +178,140 @@ def ca_coordinate_rows(result: dict, n_axes: int = None) -> list:
         row += [round(float(result["row_cos2"][k, a]), 6) for a in range(n_axes)]
         rows.append(row)
     return rows
+
+
+def indicator_matrix(segments: list, variables: list, min_count: int = 1) -> tuple:
+    """Disjunctive (indicator) matrix of categorical partition variables.
+
+    Args:
+        segments: list of segment dicts from irastats.corpus.build_segments
+        variables: list of variable keys ("code", "case", "document",
+            "file:<name>", "case:<name>")
+        min_count: drop the modalities of a variable with fewer than min_count
+            segments (per variable, not per matrix)
+    Returns:
+        (row_labels, col_labels, matrix, col_variable): one row per segment
+        (labelled by document, case or segment index), one column per
+        "variable=modality" with a non-empty value, matrix a sparse csr of 0/1,
+        col_variable the variable key of each column.
+    """
+
+    row_labels = []
+    rows = []
+    for i, segment in enumerate(segments):
+        label = segment.get("document") or segment.get("case") or f"segment {i}"
+        row_labels.append(label)
+        values = segment.get("variables", {})
+        rows.append({var: str(values.get(var, "")) for var in variables})
+
+    col_labels = []
+    col_variable = []
+    for var in variables:
+        counts = {}
+        for row in rows:
+            value = row[var]
+            if value != "":
+                counts[value] = counts.get(value, 0) + 1
+        for modality in sorted(counts):
+            if counts[modality] >= min_count:
+                col_labels.append(f"{var}={modality}")
+                col_variable.append(var)
+    col_index = {label: j for j, label in enumerate(col_labels)}
+
+    row_indices = []
+    col_indices = []
+    for i, row in enumerate(rows):
+        for var in variables:
+            value = row[var]
+            if value != "":
+                label = f"{var}={value}"
+                if label in col_index:
+                    row_indices.append(i)
+                    col_indices.append(col_index[label])
+    data = np.ones(len(row_indices), dtype=np.int64)
+    matrix = sparse.csr_matrix(
+        (data, (np.array(row_indices, dtype=np.int64), np.array(col_indices, dtype=np.int64))),
+        shape=(len(segments), len(col_labels)),
+    )
+    return row_labels, col_labels, matrix, col_variable
+
+
+def multiple_correspondence_analysis(segments: list, variables: list, min_count: int = 1) -> dict:
+    """Multiple correspondence analysis (MCA / AFCM) of categorical variables.
+
+    MCA is the correspondence analysis of the indicator (disjunctive) matrix:
+    rows are the segments (individuals), columns the "variable=modality" dummy
+    columns. The total inertia of the indicator-matrix CA is (m - Q) / Q, with
+    m the number of modalities (columns) and Q the number of variables. In
+    addition to the plain CA result, the dict carries the MCA fields:
+    n_variables (Q), individual_labels and col_variable.
+
+    Args:
+        segments: list of segment dicts from irastats.corpus.build_segments
+        variables: list of variable keys to include
+        min_count: drop modalities with fewer than min_count segments
+    Returns:
+        The correspondence_analysis result dict with the extra MCA keys.
+    """
+
+    if not variables:
+        raise ValueError("MCA requires at least one variable")
+    row_labels, col_labels, matrix, col_variable = indicator_matrix(segments, variables, min_count=min_count)
+    result = correspondence_analysis(matrix, row_labels=row_labels, col_labels=col_labels)
+    # correspondence_analysis drops zero rows/columns: keep col_variable and
+    # individual labels aligned with the kept columns/rows
+    dense = matrix.toarray()
+    row_keep = dense.sum(axis=1) > 0
+    col_keep = dense.sum(axis=0) > 0
+    result["n_variables"] = len(variables)
+    result["individual_labels"] = [label for label, keep in zip(row_labels, row_keep) if keep]
+    result["col_variable"] = [var for var, keep in zip(col_variable, col_keep) if keep]
+    return result
+
+
+def mca_modality_rows(result: dict, n_axes: int = None) -> list:
+    """CSV rows of the modality (column) coordinates: [modality, variable, freq,
+    coord per axis, contrib per axis, cos2 per axis] for the first n_axes axes. """
+
+    n_axes = n_axes or len(result["eigenvalues"])
+    n_axes = min(n_axes, len(result["eigenvalues"]))
+    rows = []
+    for k, label in enumerate(result["col_labels"]):
+        row = [label, result["col_variable"][k], int(result["col_freq"][k])]
+        row += [round(float(result["col_coords"][k, a]), 6) for a in range(n_axes)]
+        row += [round(float(result["col_contrib"][k, a]), 6) for a in range(n_axes)]
+        row += [round(float(result["col_cos2"][k, a]), 6) for a in range(n_axes)]
+        rows.append(row)
+    return rows
+
+
+def plot_mca(result: dict, axes=(0, 1), top_modalities: int = 40, figsize=(10, 8),
+             show_individuals: bool = True) -> Figure:
+    """Factor map of a multiple correspondence analysis: modalities (columns, red)
+    annotated, individuals (rows, light gray) optionally shown as points. """
+
+    from ..cjk_fonts import matplotlib_cjk_font_context
+    with matplotlib_cjk_font_context():
+        fig = Figure(figsize=figsize)
+        ax = fig.add_subplot(111)
+        n_axes = result["col_coords"].shape[1]
+        i = min(axes[0], n_axes - 1)
+        j = min(axes[1], n_axes - 1)
+        F = result["row_coords"]
+        G = result["col_coords"]
+        if show_individuals:
+            ax.scatter(F[:, i], F[:, j], s=12, c="#bbbbbb", label="individuals", zorder=2)
+        ax.scatter(G[:, i], G[:, j], s=120, c="#e14b31", marker="s", label="modalities", zorder=3)
+        contrib = result["col_contrib"][:, i] + result["col_contrib"][:, j]
+        order = np.argsort(-contrib)[:top_modalities]
+        for k in order:
+            ax.annotate(str(result["col_labels"][k])[:40], (G[k, i], G[k, j]), fontsize=8,
+                        color="#e14b31", zorder=4)
+        ax.axhline(0, color="#cccccc", linewidth=0.8)
+        ax.axvline(0, color="#cccccc", linewidth=0.8)
+        ax.set_xlabel(f"axis {i + 1} ({result['percent'][i]:.1f}%)")
+        ax.set_ylabel(f"axis {j + 1} ({result['percent'][j]:.1f}%)")
+        ax.set_title("Multiple correspondence analysis")
+        ax.legend(loc="best")
+        fig.tight_layout()
+    return fig

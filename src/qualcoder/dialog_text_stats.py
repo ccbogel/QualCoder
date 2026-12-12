@@ -37,16 +37,34 @@ from .irastats import (
     build_document_segments,
     build_lexical_table,
     build_segments,
+    build_uci_segments,
+    concordance,
+    concordance_rows,
+    crosstab,
+    crosstab_rows,
     descendant_statistics,
     export_iramuteq,
     frequency_rows,
+    frequency_table,
+    frequency_table_rows,
     hapax_rows,
+    keyness_rows,
+    mcnemar_test,
+    reinert_keyness,
     specificities,
     specificity_rows,
     variable_rows,
 )
 from .irastats.similarity import build_graph, cooccurrence, detect_communities, draw_similarity_graph, similarity_matrix
-from .irastats.ca import ca_coordinate_rows, correspondence_analysis, lexical_table_by_variable, plot_ca
+from .irastats.ca import (
+    ca_coordinate_rows,
+    correspondence_analysis,
+    lexical_table_by_variable,
+    mca_modality_rows,
+    multiple_correspondence_analysis,
+    plot_ca,
+    plot_mca,
+)
 from .irastats.reinert import draw_dendrogram, reinert_from_segments
 from .topic_model import (
     AI_MODEL,
@@ -125,11 +143,16 @@ class DialogTextStats(QtWidgets.QDialog):
         self.ca_result = None
         self.ca_figure = None
         self.reinert_result = None
+        self.reinert_keyness_result = None
         self.bertopic_result = None
         self.bertopic_distribution = None
         self.similarity_graph = None
         self.similarity_figure = None
         self.similarity_communities = []
+        self.concordance_hits = None
+        self.crosstab_result = None
+        self.mca_result = None
+        self.mca_figure = None
         # options used for each stored result, so that an export never mixes a
         # stored result with options changed on the screen afterwards
         self.descstats_params = None
@@ -137,6 +160,10 @@ class DialogTextStats(QtWidgets.QDialog):
         self.ca_params = None
         self.reinert_params = None
         self.bertopic_params = None
+        self.concordance_params = None
+        self.crosstab_params = None
+        self.mca_params = None
+        self.reinert_keyness_params = None
         # background analysis workers, kept referenced while running
         self._workers = []
 
@@ -164,6 +191,7 @@ class DialogTextStats(QtWidgets.QDialog):
         # embedded matplotlib canvases (replaced on each run)
         self._sim_canvas = None
         self._ca_canvas = None
+        self._mca_canvas = None
         self._reinert_dendro_canvas = None
         self._reinert_ca_canvas = None
         self._topics_canvas = None
@@ -207,8 +235,17 @@ class DialogTextStats(QtWidgets.QDialog):
             "pushButton_ca_popout": "mdi6.open-in-new",
             "pushButton_reinert_dendro_popout": "mdi6.open-in-new",
             "pushButton_reinert_ca_popout": "mdi6.open-in-new",
+            "pushButton_reinert_keyness": "mdi6.play",
+            "pushButton_reinert_keyness_csv": "mdi6.file-export-outline",
             "pushButton_bertopic_chart_popout": "mdi6.open-in-new",
             "pushButton_bertopic_dist_popout": "mdi6.open-in-new",
+            "pushButton_conc_run": "mdi6.play",
+            "pushButton_conc_csv": "mdi6.file-export-outline",
+            "pushButton_ct_run": "mdi6.play",
+            "pushButton_ct_csv": "mdi6.file-export-outline",
+            "pushButton_mca_run": "mdi6.play",
+            "pushButton_mca_csv": "mdi6.file-export-outline",
+            "pushButton_mca_png": "mdi6.image-outline",
             "pushButton_info": "mdi6.help",
             "pushButton_info_2": "mdi6.help",
             "pushButton_info_3": "mdi6.help",
@@ -242,6 +279,19 @@ class DialogTextStats(QtWidgets.QDialog):
         self._fill_variable_combo(self.comboBox_ca_variable)
         self.comboBox_ca_variable.insertItem(0, _("Segments"), "__segments__")
         self._fill_variable_combo(self.comboBox_bertopic_variable)
+        self._fill_variable_combo(self.comboBox_ct_row)
+        self._fill_variable_combo(self.comboBox_ct_col)
+        self.comboBox_ct_test.addItem(_("Chi-square"), "chi2")
+        self.comboBox_ct_test.addItem(_("McNemar (2x2)"), "mcnemar")
+        self.comboBox_conc_sort.addItem(_("Corpus order"), "none")
+        self.comboBox_conc_sort.addItem(_("Right context (KWIC)"), "right")
+        self.comboBox_conc_sort.addItem(_("Left context"), "left")
+        self.comboBox_conc_sort.addItem(_("Match"), "match")
+        self.comboBox_reinert_measure.addItem("chi2", "chi2")
+        self.comboBox_reinert_measure.addItem(_("Log-likelihood ratio"), "lr")
+        self.comboBox_reinert_measure.addItem(_("Frequency"), "frequency")
+        self.comboBox_reinert_measure.addItem(_("Document proportion"), "docprop")
+        self._fill_mca_vars()
         # sane default for the similarity graph: with minimum frequency 1, large
         # corpora build millions of edges (several GB of memory)
         self.spinBox_graph_min_freq.setValue(5)
@@ -280,6 +330,15 @@ class DialogTextStats(QtWidgets.QDialog):
         self.pushButton_reinert_ca_popout.clicked.connect(self.popout_reinert_ca)
         self.pushButton_bertopic_chart_popout.clicked.connect(self.popout_topics_chart)
         self.pushButton_bertopic_dist_popout.clicked.connect(self.popout_topics_distribution)
+        self.pushButton_conc_run.clicked.connect(self.run_concordance)
+        self.pushButton_conc_csv.clicked.connect(self.export_concordance_csv)
+        self.pushButton_ct_run.clicked.connect(self.run_crosstab)
+        self.pushButton_ct_csv.clicked.connect(self.export_crosstab_csv)
+        self.pushButton_mca_run.clicked.connect(self.run_mca)
+        self.pushButton_mca_csv.clicked.connect(self.export_mca_csv)
+        self.pushButton_mca_png.clicked.connect(self.export_mca_png)
+        self.pushButton_reinert_keyness.clicked.connect(self.run_reinert_keyness)
+        self.pushButton_reinert_keyness_csv.clicked.connect(self.export_reinert_keyness_csv)
         self.pushButton_info.clicked.connect(self.analysis_information)
         self.pushButton_info_2.clicked.connect(self.analysis_information)
         self.pushButton_info_3.clicked.connect(self.analysis_information)
@@ -540,7 +599,7 @@ class DialogTextStats(QtWidgets.QDialog):
         the current selection when it still exists. """
 
         for name in ("comboBox_stats_variable", "comboBox_ca_variable",
-                     "comboBox_bertopic_variable"):
+                     "comboBox_bertopic_variable", "comboBox_ct_row", "comboBox_ct_col"):
             combo = getattr(self, name, None)
             if combo is None:
                 continue
@@ -552,6 +611,7 @@ class DialogTextStats(QtWidgets.QDialog):
                 index = combo.findData(current)
                 if index >= 0:
                     combo.setCurrentIndex(index)
+        self._fill_mca_vars()
 
     def build_corpus(self):
         """ Build the corpus, show a preview and the corpus size. """
@@ -911,6 +971,283 @@ class DialogTextStats(QtWidgets.QDialog):
         Message(self.app, _("PNG export"), msg).exec()
         self.parent_textEdit.append(msg)
 
+    # --- Concordance (KWIC) ---
+
+    def _fill_mca_vars(self):
+        """ Checkable list of the corpus variables for the MCA tab; keeps the
+        previously checked variables, checks all of them on the first fill. """
+
+        checked = set()
+        if self.listWidget_mca_vars.count():
+            for i in range(self.listWidget_mca_vars.count()):
+                item = self.listWidget_mca_vars.item(i)
+                if item.checkState() == QtCore.Qt.CheckState.Checked:
+                    checked.add(item.data(QtCore.Qt.ItemDataRole.UserRole))
+        self.listWidget_mca_vars.clear()
+        variables = self.available_variables()
+        for variable in variables:
+            item = QtWidgets.QListWidgetItem(variable)
+            item.setData(QtCore.Qt.ItemDataRole.UserRole, variable)
+            item.setFlags(item.flags() | QtCore.Qt.ItemFlag.ItemIsUserCheckable)
+            state = QtCore.Qt.CheckState.Checked if (variable in checked or not checked) \
+                else QtCore.Qt.CheckState.Unchecked
+            item.setCheckState(state)
+            self.listWidget_mca_vars.addItem(item)
+
+    def _concordance_params(self) -> dict:
+        """ Current screen options of the concordance. """
+
+        return {"query": self.lineEdit_conc_query.text().strip(),
+                "context": self.spinBox_conc_context.value(),
+                "ignore_case": not self.checkBox_conc_case.isChecked(),
+                "regex": self.checkBox_conc_regex.isChecked(),
+                "sort": self.comboBox_conc_sort.currentData() or "none"}
+
+    def _concordance_stale(self) -> bool:
+        return self.concordance_hits is None or self.concordance_params != self._concordance_params()
+
+    def run_concordance(self):
+        """ KWIC concordance of the search string over the current corpus. """
+
+        query = self.lineEdit_conc_query.text().strip()
+        if not query:
+            Message(self.app, _("Empty search"), _("Enter a word or phrase to search")).exec()
+            return
+        if not self.get_segments():
+            return
+        if not self.segments:
+            Message(self.app, _("Nothing found"), _("No coded segments or documents found")).exec()
+            return
+        params = self._concordance_params()
+        hits = self._run_with_progress(
+            _("Concordance"),
+            _("Searching the corpus..."),
+            lambda cancel_check: concordance(
+                self.segments, params["query"], context=params["context"],
+                ignore_case=params["ignore_case"], regex=params["regex"],
+                sort=params["sort"], cancel_check=cancel_check))
+        if hits is None:
+            return
+        self.concordance_hits = hits
+        self.concordance_params = params
+        self.tableWidget_conc.setRowCount(min(len(hits), 1000))
+        for row, hit in enumerate(hits[:1000]):
+            for col, value in enumerate(concordance_rows([hit])[0]):
+                item = QtWidgets.QTableWidgetItem(str(value))
+                item.setFlags(item.flags() & ~QtCore.Qt.ItemFlag.ItemIsEditable)
+                self.tableWidget_conc.setItem(row, col, item)
+        self._fit_table(self.tableWidget_conc, max_col_width=300)
+        shown = min(len(hits), 1000)
+        self.label_conc_info.setText(_("Hits: ") + f"{len(hits)}" + (f" ({shown} " + _("shown") + ")" if shown < len(hits) else ""))
+        msg = _("Concordance: ") + f"{len(hits)} " + _("hits for ") + f"'{params['query']}'"
+        self.parent_textEdit.append(msg)
+
+    def export_concordance_csv(self):
+        if self._concordance_stale():
+            self.run_concordance()
+        if self.concordance_hits is None:
+            return
+        e = ExportDirectoryPathDialog(self.app, "Concordance.csv")
+        filepath = e.filepath
+        if filepath is None:
+            return
+        with open(filepath, "w", encoding="utf-8-sig", newline="") as file_:
+            writer = csv.writer(file_)
+            writer.writerow([_("Document"), _("Case"), _("Left context"), _("Match"), _("Right context")])
+            writer.writerows(concordance_rows(self.concordance_hits))
+        msg = _("Concordance CSV exported to: ") + filepath
+        Message(self.app, _("CSV export"), msg).exec()
+        self.parent_textEdit.append(msg)
+
+    # --- Crosstabs (frequency tables, chi2, McNemar) ---
+
+    def _crosstab_params(self) -> dict:
+        return {"row_variable": self.comboBox_ct_row.currentData(),
+                "col_variable": self.comboBox_ct_col.currentData(),
+                "test": self.comboBox_ct_test.currentData() or "chi2"}
+
+    def _crosstab_stale(self) -> bool:
+        return self.crosstab_result is None or self.crosstab_params != self._crosstab_params()
+
+    def run_crosstab(self):
+        """ Crosstab of two partition variables (or frequency table of one when
+        no column variable is selected), with the chi-square test of
+        independence (McNemar for a paired 2x2 table). """
+
+        if not self.get_segments():
+            return
+        if not self.segments:
+            Message(self.app, _("Nothing found"), _("No coded segments or documents found")).exec()
+            return
+        self._refresh_variable_combos()
+        params = self._crosstab_params()
+        row_variable = params["row_variable"]
+        if not row_variable:
+            Message(self.app, _("No variable"), _("Select a row variable")).exec()
+            return
+        col_variable = params["col_variable"]
+        if col_variable:
+            result = crosstab(self.segments, row_variable, col_variable)
+            result["mode"] = "crosstab"
+            result["row_variable"] = row_variable
+            result["col_variable"] = col_variable
+            result["test"] = params["test"]
+            if params["test"] == "mcnemar":
+                if result["matrix"].shape == (2, 2):
+                    result["mcnemar"] = mcnemar_test(result["matrix"])
+                else:
+                    Message(self.app, _("McNemar test"),
+                            _("The McNemar test requires a 2x2 table; the chi-square test is shown instead."),
+                            "warning").exec()
+            rows = crosstab_rows(result)
+            info = (f"chi2 = {result['chi2']['chi2']:.4f}, df = {result['chi2']['df']}, "
+                    f"p = {result['chi2']['p']:.4g}, n = {result['chi2']['n']}")
+            if "mcnemar" in result:
+                mc = result["mcnemar"]
+                info += f" | McNemar: chi2 = {mc['chi2']:.4f}, p = {mc['p']:.4g}"
+        else:
+            table = frequency_table(self.segments, row_variable)
+            result = {"mode": "freq", "variable": row_variable, "table": table}
+            rows = frequency_table_rows(table)
+            info = _("Segments: ") + str(sum(row["effectif"] for row in table))
+        self.crosstab_result = result
+        self.crosstab_params = params
+        n_cols = max(len(row) for row in rows) if rows else 1
+        self.tableWidget_ct.setColumnCount(n_cols)
+        self.tableWidget_ct.setRowCount(len(rows))
+        for row, values in enumerate(rows):
+            for col, value in enumerate(values):
+                item = QtWidgets.QTableWidgetItem(str(value))
+                item.setFlags(item.flags() & ~QtCore.Qt.ItemFlag.ItemIsEditable)
+                self.tableWidget_ct.setItem(row, col, item)
+        self._fit_table(self.tableWidget_ct)
+        self.label_ct_info.setText(info)
+        msg = _("Crosstab: ") + row_variable + (f" x {col_variable}" if col_variable else "") + " | " + info
+        self.parent_textEdit.append(msg)
+
+    def export_crosstab_csv(self):
+        if self._crosstab_stale():
+            self.run_crosstab()
+        if self.crosstab_result is None:
+            return
+        e = ExportDirectoryPathDialog(self.app, "Crosstab.csv")
+        filepath = e.filepath
+        if filepath is None:
+            return
+        result = self.crosstab_result
+        with open(filepath, "w", encoding="utf-8-sig", newline="") as file_:
+            writer = csv.writer(file_)
+            if result["mode"] == "crosstab":
+                writer.writerows(crosstab_rows(result))
+            else:
+                writer.writerow([_("Category"), _("Count"), "%"])
+                writer.writerows(frequency_table_rows(result["table"]))
+        msg = _("Crosstab CSV exported to: ") + filepath
+        Message(self.app, _("CSV export"), msg).exec()
+        self.parent_textEdit.append(msg)
+
+    # --- MCA (AFCM) ---
+
+    def _mca_variables(self) -> list:
+        """ Checked variables of the MCA variable list. """
+
+        variables = []
+        for i in range(self.listWidget_mca_vars.count()):
+            item = self.listWidget_mca_vars.item(i)
+            if item.checkState() == QtCore.Qt.CheckState.Checked:
+                variables.append(item.data(QtCore.Qt.ItemDataRole.UserRole))
+        return variables
+
+    def _mca_params(self) -> dict:
+        return {"variables": self._mca_variables(),
+                "min_count": self.spinBox_mca_min_count.value()}
+
+    def _mca_stale(self) -> bool:
+        return self.mca_result is None or self.mca_params != self._mca_params()
+
+    def run_mca(self):
+        """ Multiple correspondence analysis (AFCM) of the checked partition
+        variables: CA of the indicator matrix, with the factor map. """
+
+        if not self.get_segments():
+            return
+        if not self.segments:
+            Message(self.app, _("Nothing found"), _("No coded segments or documents found")).exec()
+            return
+        self._refresh_variable_combos()
+        variables = self._mca_variables()
+        if not variables:
+            Message(self.app, _("No variable"), _("Check at least one variable")).exec()
+            return
+        if len(variables) < 2:
+            Message(self.app, _("MCA"), _("A single variable gives a plain correspondence analysis; "
+                                          "check at least two variables for a multiple correspondence analysis."),
+                    "warning").exec()
+        min_count = self.spinBox_mca_min_count.value()
+        result = self._run_with_progress(
+            _("MCA"),
+            _("Computing the multiple correspondence analysis..."),
+            lambda cancel_check: multiple_correspondence_analysis(self.segments, variables, min_count=min_count))
+        if result is None:
+            return
+        self.mca_result = result
+        self.mca_params = {"variables": variables, "min_count": min_count}
+        self.mca_figure = plot_mca(result, axes=(0, 1))
+        n_axes = len(result["eigenvalues"])
+        self.tableWidget_mca.setRowCount(n_axes)
+        for axis in range(n_axes):
+            values = [axis + 1, round(float(result["eigenvalues"][axis]), 6),
+                      round(float(result["percent"][axis]), 2), round(float(result["cumulative"][axis]), 2)]
+            for col, value in enumerate(values):
+                item = QtWidgets.QTableWidgetItem(str(value))
+                item.setFlags(item.flags() & ~QtCore.Qt.ItemFlag.ItemIsEditable)
+                self.tableWidget_mca.setItem(axis, col, item)
+        self.tableWidget_mca.resizeColumnsToContents()
+        self.label_mca_info.setText(
+            _("Total inertia: ") + f"{result['inertia']:.6f} | " + _("Variables: ") + str(result["n_variables"])
+            + " | " + _("Modalities: ") + str(len(result["col_labels"]))
+            + " | " + _("Individuals: ") + str(len(result["individual_labels"])))
+        msg = _("MCA: ") + str(n_axes) + " " + _("axes, ") + str(len(result["col_labels"])) + " " + _("modalities")
+        self.parent_textEdit.append(msg)
+        self._embed_figure("widget_mca_plot", self.mca_figure, "_mca_canvas")
+
+    def export_mca_csv(self):
+        if self._mca_stale():
+            self.run_mca()
+        if self.mca_result is None:
+            return
+        e = ExportDirectoryPathDialog(self.app, "mca_modality_coordinates.csv")
+        filepath = e.filepath
+        if filepath is None:
+            return
+        result = self.mca_result
+        n_axes = len(result["eigenvalues"])
+        with open(filepath, "w", encoding="utf-8-sig", newline="") as file_:
+            writer = csv.writer(file_)
+            header = [_("Modality"), _("Variable"), _("Frequency")] \
+                + [f"G{a + 1}" for a in range(n_axes)] \
+                + [f"contrib{a + 1}" for a in range(n_axes)] + [f"cos2_{a + 1}" for a in range(n_axes)]
+            writer.writerow(header)
+            writer.writerows(mca_modality_rows(result, n_axes=n_axes))
+        msg = _("MCA modality coordinates exported to: ") + filepath
+        Message(self.app, _("CSV export"), msg).exec()
+        self.parent_textEdit.append(msg)
+
+    def export_mca_png(self):
+        if self._mca_stale():
+            self.run_mca()
+        if self.mca_result is None:
+            return
+        figure = plot_mca(self.mca_result, axes=(0, 1))
+        e = ExportDirectoryPathDialog(self.app, "mca_factor_map.png")
+        filepath = e.filepath
+        if filepath is None:
+            return
+        figure.savefig(filepath, dpi=150)
+        msg = _("MCA factor map exported to: ") + filepath
+        Message(self.app, _("PNG export"), msg).exec()
+        self.parent_textEdit.append(msg)
+
     def _reinert_params(self) -> dict:
         """ Current screen options of the Reinert classification. """
 
@@ -1038,6 +1375,80 @@ class DialogTextStats(QtWidgets.QDialog):
         figure = plot_ca(self.reinert_result["ca"], axes=(0, 1))
         self._reinert_ca_figure = figure
         self._embed_figure("widget_reinert_ca_plot", figure, "_reinert_ca_canvas")
+
+    def _reinert_keyness_params(self) -> dict:
+        """ Current screen options of the keyness of the Reinert classes. """
+
+        return {"measure": self.comboBox_reinert_measure.currentData() or "chi2",
+                "n_terms": self.spinBox_reinert_nterms.value(),
+                "show_negative": self.checkBox_reinert_negative.isChecked(),
+                "reinert": self.reinert_params}
+
+    def _reinert_keyness_stale(self) -> bool:
+        return self.reinert_keyness_result is None \
+            or self.reinert_keyness_params != self._reinert_keyness_params()
+
+    def run_reinert_keyness(self):
+        """ Keyness (characteristic forms) of each Reinert class, as in
+        rainette_stats: chi2, log-likelihood ratio, frequency or docprop measure
+        per class, computed on the forms x UCI table of the last Reinert run. """
+
+        if self.reinert_result is None or not self.segments:
+            Message(self.app, _("No classification"), _("Run the Reinert classification first")).exec()
+            return
+        params = self._reinert_keyness_params()
+        rp = self.reinert_params
+        try:
+            uci_segments = build_uci_segments(self.segments, size=rp["size"], language=rp["language"])
+            uci_table = build_lexical_table(uci_segments, language=rp["language"],
+                                            min_freq=rp["min_freq"], stem=rp.get("stem", False))
+        except Exception as err:
+            logger.error(err)
+            Message(self.app, _("Error"), str(err), "warning").exec()
+            return
+        result = self._run_with_progress(
+            _("Class keyness"),
+            _("Computing the keyness of the classes..."),
+            lambda cancel_check: reinert_keyness(
+                uci_table, self.reinert_result, measure=params["measure"],
+                n_terms=params["n_terms"], show_negative=params["show_negative"],
+                cancel_check=cancel_check))
+        if result is None:
+            return
+        self.reinert_keyness_result = result
+        self.reinert_keyness_params = params
+        rows = keyness_rows(result)
+        self.tableWidget_reinert_keyness.setRowCount(len(rows))
+        self.tableWidget_reinert_keyness.setColumnCount(6)
+        for row, values in enumerate(rows):
+            for col, value in enumerate(values):
+                cell = QtWidgets.QTableWidgetItem(str(value))
+                cell.setFlags(cell.flags() & ~QtCore.Qt.ItemFlag.ItemIsEditable)
+                if col == 4 and values[4] in (1, -1):
+                    cell.setForeground(QtGui.QBrush(QtGui.QColor("#0a7d00" if values[4] == 1 else "#b00000")))
+                self.tableWidget_reinert_keyness.setItem(row, col, cell)
+        self._fit_table(self.tableWidget_reinert_keyness, max_col_width=200)
+        n_rows = sum(len(g["rows"]) for g in result["groups"])
+        msg = _("Class keyness: ") + f"{result['measure']} | {len(result['groups'])} " + _("classes") \
+            + f" | {n_rows} " + _("rows")
+        self.parent_textEdit.append(msg)
+
+    def export_reinert_keyness_csv(self):
+        if self._reinert_keyness_stale():
+            self.run_reinert_keyness()
+        if self.reinert_keyness_result is None:
+            return
+        e = ExportDirectoryPathDialog(self.app, "reinert_class_keyness.csv")
+        filepath = e.filepath
+        if filepath is None:
+            return
+        with open(filepath, "w", encoding="utf-8-sig", newline="") as file_:
+            writer = csv.writer(file_)
+            writer.writerow([_("Class"), _("Form"), _("Frequency"), _("Value"), _("Sign"), "p"])
+            writer.writerows(keyness_rows(self.reinert_keyness_result))
+        msg = _("Class keyness CSV exported to: ") + filepath
+        Message(self.app, _("CSV export"), msg).exec()
+        self.parent_textEdit.append(msg)
 
     def _bertopic_params(self) -> dict:
         """ Current screen options of the Topics analysis. """

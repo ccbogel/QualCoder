@@ -309,403 +309,36 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
       </attribute>
       <layout class="QVBoxLayout" name="verticalLayout_stats">
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_stats_params">
-         <item>
-          <widget class="QLabel" name="label_stats_min_freq">
-           <property name="maximumSize">
-            <size>
-             <width>16777215</width>
-             <height>20</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Minimum frequency for a form to be an active form.
-Forms occurring at least this many times in the corpus are used in the analyses.</string>
-           </property>
-           <property name="text">
-            <string>Minimum active forms:</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QSpinBox" name="spinBox_stats_min_freq">
-           <property name="toolTip">
-            <string>Minimum frequency for a form to be an active form. 
-Forms occurring at least this many times in the corpus are used in the analyses.</string>
-           </property>
-           <property name="minimum">
-            <number>1</number>
-           </property>
-           <property name="maximum">
-            <number>9999</number>
-           </property>
-           <property name="value">
-            <number>1</number>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLabel" name="label_stats_variable">
-           <property name="maximumSize">
-            <size>
-             <width>16777215</width>
-             <height>20</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Partition variable used for the breakdown (code, case, document or attribute)</string>
-           </property>
-           <property name="text">
-            <string>Partition variable:</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QComboBox" name="comboBox_stats_variable">
-           <property name="maximumSize">
-            <size>
-             <width>240</width>
-             <height>16777215</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Partition variable used for the breakdown (code, case, document or attribute)</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QLabel" name="label_spec_p">
-           <property name="maximumSize">
-            <size>
-             <width>16777215</width>
-             <height>20</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Keep the specificities with a two-sided p-value &lt;= threshold</string>
-           </property>
-           <property name="text">
-            <string>Probability threshold:</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QDoubleSpinBox" name="doubleSpinBox_spec_p">
-           <property name="toolTip">
-            <string>Keep the specificities with a two-sided p-value &lt;= threshold</string>
-           </property>
-           <property name="decimals">
-            <number>4</number>
-           </property>
-           <property name="minimum">
-            <double>0.000100000000000</double>
-           </property>
-           <property name="maximum">
-            <double>1.000000000000000</double>
-           </property>
-           <property name="singleStep">
-            <double>0.010000000000000</double>
-           </property>
-           <property name="value">
-            <double>0.050000000000000</double>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="pushButton_info_2">
-           <property name="minimumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Text analysis information.</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="horizontalSpacer_stats">
-           <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_descstats_buttons">
-         <item>
-          <widget class="QPushButton" name="pushButton_descstats_run">
-           <property name="minimumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Calculate the text statistics.</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="pushButton_descstats_csv">
-           <property name="minimumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Export the report to a CSV file</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="pushButton_descstats_html">
-           <property name="minimumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Export report to HTML file</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="pushButton_descstats_odt">
-           <property name="minimumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Export the report in ODT (Open Text Document) format</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="pushButton_spec_csv">
-           <property name="minimumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Export the specificities table to a CSV file</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="pushButton_spec_html">
-           <property name="minimumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Export the specificities report to an HTML file</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <spacer name="horizontalSpacer_descstats">
-           <property name="orientation">
-            <enum>Qt::Orientation::Horizontal</enum>
-           </property>
-           <property name="sizeHint" stdset="0">
-            <size>
-             <width>40</width>
-             <height>20</height>
-            </size>
-           </property>
-          </spacer>
-         </item>
-        </layout>
-       </item>
-       <item>
-        <widget class="QLabel" name="label_descstats_help">
-         <property name="minimumSize">
-          <size>
-           <width>0</width>
-           <height>30</height>
-          </size>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>16777215</width>
-           <height>30</height>
-          </size>
-         </property>
-         <property name="toolTip">
-          <string>Calculate runs all the statistics in the report. 
-Text statistics (corpus summary, frequency table, hapax, breakdown by the partition variable) and, when a partition variable is selected, the chi-square specificities (green = over-represented, red = under-represented). 
-Definitions:
-Segments = the analysed text units (coded texts of the selected codes, or whole documents)
-Occurrences = total number of words
-Forms = distinct word forms after normalisation
-Active forms = forms occurring at least the minimum frequency (rarer forms are supplementary)
-Hapax = forms occurring only once.</string>
-         </property>
-         <property name="text">
-          <string>Text statistics report (summary, frequency table, hapax, partition variable breakdown). Partition variable: chi-square specificities (green = over-represented, red = under-represented).</string>
-         </property>
-         <property name="wordWrap">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QTextBrowser" name="textBrowser_stats">
-         <property name="toolTip">
-          <string>All the statistics in a single report: descending text statistics (corpus summary, frequencies, hapax, breakdown by variable) and chi-square specificities of the selected partition variable</string>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </widget>
-     <widget class="QWidget" name="tab_graphs">
-      <attribute name="title">
-       <string>Graphs</string>
-      </attribute>
-      <layout class="QVBoxLayout" name="verticalLayout_graphs">
-       <item>
-        <widget class="QSplitter" name="splitter_graphs">
-         <property name="orientation">
-          <enum>Qt::Orientation::Horizontal</enum>
-         </property>
-         <widget class="QWidget" name="widget_graphs_left" native="true">
-          <layout class="QVBoxLayout" name="verticalLayout_graphs_left">
-           <property name="leftMargin">
-            <number>0</number>
-           </property>
-           <property name="topMargin">
-            <number>0</number>
-           </property>
-           <property name="rightMargin">
-            <number>0</number>
-           </property>
-           <property name="bottomMargin">
-            <number>0</number>
-           </property>
-           <item>
-            <widget class="QGroupBox" name="groupBox_similarity_graph">
-             <property name="minimumSize">
-              <size>
-               <width>0</width>
-               <height>70</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>16777215</width>
-               <height>70</height>
-              </size>
-             </property>
-             <property name="title">
-              <string/>
-             </property>
-             <widget class="QLabel" name="label_graph_min_freq">
-              <property name="geometry">
-               <rect>
-                <x>10</x>
-                <y>2</y>
-                <width>70</width>
-                <height>30</height>
-               </rect>
+        <widget class="QTabWidget" name="tabWidget_stats">
+         <widget class="QWidget" name="tab_stats_page">
+          <attribute name="title">
+           <string>Statistics</string>
+          </attribute>
+          <layout class="QVBoxLayout" name="verticalLayout_stats_page">
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_stats_params">
+            <item>
+             <widget class="QLabel" name="label_stats_min_freq">
+              <property name="maximumSize">
+               <size>
+                <width>16777215</width>
+                <height>20</height>
+               </size>
               </property>
               <property name="toolTip">
-               <string>Forms occurring at least this many times appear as nodes.</string>
+               <string>Minimum frequency for a form to be an active form.
+   Forms occurring at least this many times in the corpus are used in the analyses.</string>
               </property>
               <property name="text">
-               <string>Frequency:</string>
+               <string>Minimum active forms:</string>
               </property>
              </widget>
-             <widget class="QSpinBox" name="spinBox_graph_min_freq">
-              <property name="geometry">
-               <rect>
-                <x>90</x>
-                <y>5</y>
-                <width>54</width>
-                <height>26</height>
-               </rect>
-              </property>
+            </item>
+            <item>
+             <widget class="QSpinBox" name="spinBox_stats_min_freq">
               <property name="toolTip">
-               <string>Forms occurring at least this many times appear as nodes.</string>
+               <string>Minimum frequency for a form to be an active form. 
+   Forms occurring at least this many times in the corpus are used in the analyses.</string>
               </property>
               <property name="minimum">
                <number>1</number>
@@ -717,368 +350,80 @@ Hapax = forms occurring only once.</string>
                <number>1</number>
               </property>
              </widget>
-             <widget class="QLabel" name="label_sim_method">
-              <property name="geometry">
-               <rect>
-                <x>148</x>
-                <y>2</y>
-                <width>111</width>
-                <height>30</height>
-               </rect>
-              </property>
-              <property name="toolTip">
-               <string>Association measure between forms co-occurring in the same segment.</string>
-              </property>
-              <property name="text">
-               <string>Association:</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-              </property>
-             </widget>
-             <widget class="QComboBox" name="comboBox_sim_method">
-              <property name="geometry">
-               <rect>
-                <x>260</x>
-                <y>5</y>
-                <width>151</width>
-                <height>26</height>
-               </rect>
-              </property>
+            </item>
+            <item>
+             <widget class="QLabel" name="label_stats_variable">
               <property name="maximumSize">
                <size>
-                <width>220</width>
+                <width>16777215</width>
+                <height>20</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Partition variable used for the breakdown (code, case, document or attribute)</string>
+              </property>
+              <property name="text">
+               <string>Partition variable:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QComboBox" name="comboBox_stats_variable">
+              <property name="maximumSize">
+               <size>
+                <width>240</width>
                 <height>16777215</height>
                </size>
               </property>
               <property name="toolTip">
-               <string>Association measure between forms co-occurring in the same segment.</string>
+               <string>Partition variable used for the breakdown (code, case, document or attribute)</string>
               </property>
              </widget>
-             <widget class="QPushButton" name="pushButton_sim_run">
-              <property name="geometry">
-               <rect>
-                <x>1</x>
-                <y>39</y>
-                <width>32</width>
-                <height>30</height>
-               </rect>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Build the similarity graph.</string>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-             </widget>
-             <widget class="QPushButton" name="pushButton_sim_png">
-              <property name="geometry">
-               <rect>
-                <x>40</x>
-                <y>39</y>
-                <width>32</width>
-                <height>30</height>
-               </rect>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Export the similarity graph as a PNG image</string>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-             </widget>
-             <widget class="QPushButton" name="pushButton_sim_popout">
-              <property name="geometry">
-               <rect>
-                <x>80</x>
-                <y>39</y>
-                <width>32</width>
-                <height>30</height>
-               </rect>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Open in a separate window</string>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-             </widget>
-             <widget class="QLabel" name="label_sim_threshold">
-              <property name="geometry">
-               <rect>
-                <x>150</x>
-                <y>40</y>
-                <width>131</width>
-                <height>26</height>
-               </rect>
-              </property>
-              <property name="toolTip">
-               <string>Minimum association value for an edge between two forms in the similarity graph.</string>
-              </property>
-              <property name="text">
-               <string>Edge threshold:</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-              </property>
-             </widget>
-             <widget class="QDoubleSpinBox" name="doubleSpinBox_sim_threshold">
-              <property name="geometry">
-               <rect>
-                <x>284</x>
-                <y>40</y>
-                <width>91</width>
-                <height>26</height>
-               </rect>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>0</width>
-                <height>26</height>
-               </size>
-              </property>
+            </item>
+            <item>
+             <widget class="QLabel" name="label_spec_p">
               <property name="maximumSize">
                <size>
                 <width>16777215</width>
-                <height>26</height>
+                <height>20</height>
                </size>
               </property>
               <property name="toolTip">
-               <string>Minimum association value for an edge between two forms in the similarity graph.</string>
+               <string>Keep the specificities with a two-sided p-value &lt;= threshold</string>
+              </property>
+              <property name="text">
+               <string>Probability threshold:</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QDoubleSpinBox" name="doubleSpinBox_spec_p">
+              <property name="toolTip">
+               <string>Keep the specificities with a two-sided p-value &lt;= threshold</string>
               </property>
               <property name="decimals">
-               <number>3</number>
+               <number>4</number>
+              </property>
+              <property name="minimum">
+               <double>0.000100000000000</double>
               </property>
               <property name="maximum">
                <double>1.000000000000000</double>
               </property>
               <property name="singleStep">
-               <double>0.050000000000000</double>
+               <double>0.010000000000000</double>
               </property>
               <property name="value">
-               <double>0.200000000000000</double>
+               <double>0.050000000000000</double>
               </property>
              </widget>
-             <widget class="QCheckBox" name="checkBox_sim_communities">
-              <property name="geometry">
-               <rect>
-                <x>420</x>
-                <y>6</y>
-                <width>141</width>
-                <height>24</height>
-               </rect>
-              </property>
-              <property name="toolTip">
-               <string>Detect communities of strongly associated forms with the Louvain algorithm.
-Each community gets its own colour in the graph.</string>
-              </property>
-              <property name="text">
-               <string>Communities</string>
-              </property>
-              <property name="checked">
-               <bool>true</bool>
-              </property>
-             </widget>
-             <widget class="QLabel" name="label_sim_halo">
-              <property name="geometry">
-               <rect>
-                <x>380</x>
-                <y>40</y>
-                <width>28</width>
-                <height>28</height>
-               </rect>
-              </property>
-              <property name="toolTip">
-               <string>Draw a red halo around the direct neighbours of this form in the graph</string>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-              </property>
-             </widget>
-             <widget class="QComboBox" name="comboBox_sim_halo">
-              <property name="geometry">
-               <rect>
-                <x>410</x>
-                <y>41</y>
-                <width>76</width>
-                <height>26</height>
-               </rect>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>180</width>
-                <height>16777215</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Draw a red halo around the direct neighbours of this form in the graph</string>
-              </property>
-             </widget>
-            </widget>
-           </item>
-           <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_sim_buttons"/>
-           </item>
-           <item>
-            <widget class="QLabel" name="label_sim_help">
-             <property name="toolTip">
-              <string>Similarity graph
-Each node is a form (size = frequency).
-Each edge links two forms co-occurring in the same segment (width = association strength)
-Node colours = detected communities.</string>
-             </property>
-             <property name="text">
-              <string>Similarity graph: each node is a form (size = frequency), each edge links two forms co-occurring in the same segment (width = association strength), node colours = detected communities.</string>
-             </property>
-             <property name="wordWrap">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QLabel" name="label_sim_info">
-             <property name="toolTip">
-              <string>Summary of the last graph: nodes, edges, communities</string>
-             </property>
-             <property name="text">
-              <string/>
-             </property>
-             <property name="wordWrap">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QWidget" name="widget_sim_plot" native="true">
-             <layout class="QVBoxLayout" name="verticalLayout_sim_plot"/>
-            </widget>
-           </item>
-           <item>
-            <widget class="QTextBrowser" name="textBrowser_sim">
-             <property name="toolTip">
-              <string>Strongest edges of the graph (form - form: association value) and detected communities</string>
-             </property>
-            </widget>
-           </item>
-          </layout>
-         </widget>
-         <widget class="QWidget" name="widget_graphs_right" native="true">
-          <property name="styleSheet">
-           <string notr="true">border-left: 1px solid #777777;</string>
-          </property>
-          <layout class="QVBoxLayout" name="verticalLayout_graphs_right">
-           <property name="leftMargin">
-            <number>0</number>
-           </property>
-           <property name="topMargin">
-            <number>0</number>
-           </property>
-           <property name="rightMargin">
-            <number>0</number>
-           </property>
-           <property name="bottomMargin">
-            <number>0</number>
-           </property>
-           <item>
-            <layout class="QHBoxLayout" name="horizontalLayout_ca_buttons"/>
-           </item>
-           <item>
-            <widget class="QGroupBox" name="groupBox_correspondence">
-             <property name="minimumSize">
-              <size>
-               <width>0</width>
-               <height>70</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>16777215</width>
-               <height>70</height>
-              </size>
-             </property>
-             <property name="title">
-              <string/>
-             </property>
-             <widget class="QPushButton" name="pushButton_ca_run">
-              <property name="geometry">
-               <rect>
-                <x>120</x>
-                <y>39</y>
-                <width>32</width>
-                <height>30</height>
-               </rect>
-              </property>
+            </item>
+            <item>
+             <widget class="QPushButton" name="pushButton_info_2">
               <property name="minimumSize">
                <size>
                 <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Calculate the correspondence analysis and show the factor map (axes 1 x 2)</string>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-             </widget>
-             <widget class="QPushButton" name="pushButton_ca_png">
-              <property name="geometry">
-               <rect>
-                <x>160</x>
-                <y>39</y>
-                <width>32</width>
-                <height>30</height>
-               </rect>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>32</width>
-                <height>30</height>
+                <height>32</height>
                </size>
               </property>
               <property name="maximumSize">
@@ -1088,174 +433,1375 @@ Node colours = detected communities.</string>
                </size>
               </property>
               <property name="toolTip">
-               <string>Export the factor map as a PNG image</string>
+               <string>Text analysis information.</string>
               </property>
               <property name="text">
                <string/>
               </property>
              </widget>
-             <widget class="QPushButton" name="pushButton_ca_popout">
-              <property name="geometry">
-               <rect>
-                <x>200</x>
-                <y>39</y>
-                <width>32</width>
-                <height>30</height>
-               </rect>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_stats">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
               </property>
-              <property name="minimumSize">
+              <property name="sizeHint" stdset="0">
                <size>
-                <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Open in a separate window</string>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-             </widget>
-             <widget class="QPushButton" name="pushButton_ca_csv">
-              <property name="geometry">
-               <rect>
-                <x>240</x>
-                <y>39</y>
-                <width>32</width>
-                <height>30</height>
-               </rect>
-              </property>
-              <property name="minimumSize">
-               <size>
-                <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>32</width>
-                <height>30</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Export the form and modality coordinates (CSV)</string>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-             </widget>
-             <widget class="QComboBox" name="comboBox_ca_variable">
-              <property name="geometry">
-               <rect>
-                <x>120</x>
-                <y>10</y>
-                <width>240</width>
-                <height>26</height>
-               </rect>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>240</width>
-                <height>16777215</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Partition variable: Segments = forms x segments, otherwise forms x modalities of the partition variable</string>
-              </property>
-             </widget>
-             <widget class="QLabel" name="label_ca_columns">
-              <property name="geometry">
-               <rect>
-                <x>10</x>
-                <y>13</y>
-                <width>101</width>
-                <height>20</height>
-               </rect>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>120</width>
+                <width>40</width>
                 <height>20</height>
                </size>
               </property>
-              <property name="toolTip">
-               <string>Partition variable: Segments = forms x segments, otherwise forms x modalities of the partition variable</string>
-              </property>
-              <property name="text">
-               <string>Variable</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-              </property>
-             </widget>
-             <widget class="QPushButton" name="pushButton_info_3">
-              <property name="geometry">
-               <rect>
-                <x>370</x>
-                <y>40</y>
-                <width>32</width>
-                <height>30</height>
-               </rect>
-              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="horizontalLayout_descstats_buttons">
+            <item>
+             <widget class="QPushButton" name="pushButton_descstats_run">
               <property name="minimumSize">
                <size>
                 <width>32</width>
-                <height>30</height>
+                <height>32</height>
                </size>
               </property>
               <property name="maximumSize">
                <size>
                 <width>32</width>
-                <height>30</height>
+                <height>32</height>
                </size>
               </property>
               <property name="toolTip">
-               <string>Text analysis information</string>
+               <string>Calculate the text statistics.</string>
               </property>
               <property name="text">
                <string/>
               </property>
              </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="pushButton_descstats_csv">
+              <property name="minimumSize">
+               <size>
+                <width>32</width>
+                <height>32</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>32</width>
+                <height>32</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Export the report to a CSV file</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="pushButton_descstats_html">
+              <property name="minimumSize">
+               <size>
+                <width>32</width>
+                <height>32</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>32</width>
+                <height>32</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Export report to HTML file</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="pushButton_descstats_odt">
+              <property name="minimumSize">
+               <size>
+                <width>32</width>
+                <height>32</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>32</width>
+                <height>32</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Export the report in ODT (Open Text Document) format</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="pushButton_spec_csv">
+              <property name="minimumSize">
+               <size>
+                <width>32</width>
+                <height>32</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>32</width>
+                <height>32</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Export the specificities table to a CSV file</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="pushButton_spec_html">
+              <property name="minimumSize">
+               <size>
+                <width>32</width>
+                <height>32</height>
+               </size>
+              </property>
+              <property name="maximumSize">
+               <size>
+                <width>32</width>
+                <height>32</height>
+               </size>
+              </property>
+              <property name="toolTip">
+               <string>Export the specificities report to an HTML file</string>
+              </property>
+              <property name="text">
+               <string/>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <spacer name="horizontalSpacer_descstats">
+              <property name="orientation">
+               <enum>Qt::Orientation::Horizontal</enum>
+              </property>
+              <property name="sizeHint" stdset="0">
+               <size>
+                <width>40</width>
+                <height>20</height>
+               </size>
+              </property>
+             </spacer>
+            </item>
+           </layout>
+          </item>
+          <item>
+           <widget class="QLabel" name="label_descstats_help">
+            <property name="minimumSize">
+             <size>
+              <width>0</width>
+              <height>30</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>16777215</width>
+              <height>30</height>
+             </size>
+            </property>
+            <property name="toolTip">
+             <string>Calculate runs all the statistics in the report. 
+   Text statistics (corpus summary, frequency table, hapax, breakdown by the partition variable) and, when a partition variable is selected, the chi-square specificities (green = over-represented, red = under-represented). 
+   Definitions:
+   Segments = the analysed text units (coded texts of the selected codes, or whole documents)
+   Occurrences = total number of words
+   Forms = distinct word forms after normalisation
+   Active forms = forms occurring at least the minimum frequency (rarer forms are supplementary)
+   Hapax = forms occurring only once.</string>
+            </property>
+            <property name="text">
+             <string>Text statistics report (summary, frequency table, hapax, partition variable breakdown). Partition variable: chi-square specificities (green = over-represented, red = under-represented).</string>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QTextBrowser" name="textBrowser_stats">
+            <property name="toolTip">
+             <string>All the statistics in a single report: descending text statistics (corpus summary, frequencies, hapax, breakdown by variable) and chi-square specificities of the selected partition variable</string>
+            </property>
+           </widget>
+          </item>
+          </layout>
+         </widget>
+       <widget class="QWidget" name="tab_concordance">
+        <attribute name="title">
+         <string>Concordance</string>
+        </attribute>
+        <layout class="QVBoxLayout" name="verticalLayout_conc">
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout_conc_params">
+           <item>
+            <widget class="QLabel" name="label_conc_query">
+             <property name="text">
+              <string>Search:</string>
+             </property>
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_ca_help">
+            <widget class="QLineEdit" name="lineEdit_conc_query">
+             <property name="toolTip">
+              <string>Word or phrase to search (whole words), or a regular expression when the Regex option is checked</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_conc_context">
+             <property name="text">
+              <string>Context words:</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QSpinBox" name="spinBox_conc_context">
+             <property name="toolTip">
+              <string>Number of words shown on each side of the match</string>
+             </property>
+             <property name="minimum">
+              <number>0</number>
+             </property>
+             <property name="maximum">
+              <number>50</number>
+             </property>
+             <property name="value">
+              <number>5</number>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="checkBox_conc_case">
+             <property name="toolTip">
+              <string>Match upper and lower case exactly (unchecked: case-insensitive)</string>
+             </property>
+             <property name="text">
+              <string>Case sensitive</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QCheckBox" name="checkBox_conc_regex">
+             <property name="toolTip">
+              <string>Interpret the search string as a Python regular expression</string>
+             </property>
+             <property name="text">
+              <string>Regex</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_conc_sort">
+             <property name="text">
+              <string>Sort:</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="comboBox_conc_sort">
+             <property name="toolTip">
+              <string>Order of the concordance lines: corpus order, or KWIC-sorted by right context, left context or match</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="horizontalSpacer_conc">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout_conc_buttons">
+           <item>
+            <widget class="QPushButton" name="pushButton_conc_run">
+             <property name="minimumSize">
+              <size>
+               <width>32</width>
+               <height>32</height>
+              </size>
+             </property>
              <property name="maximumSize">
               <size>
-               <width>16777215</width>
-               <height>50</height>
+               <width>32</width>
+               <height>32</height>
               </size>
              </property>
              <property name="toolTip">
-              <string>Correspondence analysis of the forms x columns table.
-The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
-Bblue points = forms. R red = columns. Point size = frequency.</string>
-             </property>
-             <property name="styleSheet">
-              <string notr="true">padding-left: 1px;</string>
+              <string>Search the corpus and show the KWIC concordance.</string>
              </property>
              <property name="text">
-              <string>Correspondence analysis of forms x columns: factor map on axes 1 x 2. Shows forms by column categories. Blue = forms. Red = columns. Size = frequency.</string>
-             </property>
-             <property name="wordWrap">
-              <bool>true</bool>
+              <string/>
              </property>
             </widget>
            </item>
            <item>
-            <widget class="QTableWidget" name="tableWidget_ca">
+            <widget class="QPushButton" name="pushButton_conc_csv">
+             <property name="minimumSize">
+              <size>
+               <width>32</width>
+               <height>32</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>32</width>
+               <height>32</height>
+              </size>
+             </property>
              <property name="toolTip">
-              <string>Eigenvalues and inertia of the correspondence analysis axes</string>
+              <string>Export the concordance as CSV.</string>
              </property>
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_conc_info">
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="horizontalSpacer_conc_buttons">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QTableWidget" name="tableWidget_conc">
+           <property name="editTriggers">
+            <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+           </property>
+           <column>
+            <property name="text">
+             <string>Document</string>
+            </property>
+           </column>
+           <column>
+            <property name="text">
+             <string>Case</string>
+            </property>
+           </column>
+           <column>
+            <property name="text">
+             <string>Left context</string>
+            </property>
+           </column>
+           <column>
+            <property name="text">
+             <string>Match</string>
+            </property>
+           </column>
+           <column>
+            <property name="text">
+             <string>Right context</string>
+            </property>
+           </column>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+       <widget class="QWidget" name="tab_crosstabs">
+        <attribute name="title">
+         <string>Crosstabs</string>
+        </attribute>
+        <layout class="QVBoxLayout" name="verticalLayout_ct">
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout_ct_params">
+           <item>
+            <widget class="QLabel" name="label_ct_row">
+             <property name="text">
+              <string>Row variable:</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="comboBox_ct_row">
+             <property name="maximumSize">
+              <size>
+               <width>240</width>
+               <height>16777215</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Partition variable for the rows (code, case, document or attribute); with no column variable, a simple frequency table of this variable is shown</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_ct_col">
+             <property name="text">
+              <string>Column variable:</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="comboBox_ct_col">
+             <property name="maximumSize">
+              <size>
+               <width>240</width>
+               <height>16777215</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Partition variable for the columns; leave on None for a frequency table of the row variable</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_ct_test">
+             <property name="text">
+              <string>Test:</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QComboBox" name="comboBox_ct_test">
+             <property name="toolTip">
+              <string>Chi-square test of independence of the crosstab; the McNemar test applies to a paired 2x2 table</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="horizontalSpacer_ct">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QHBoxLayout" name="horizontalLayout_ct_buttons">
+           <item>
+            <widget class="QPushButton" name="pushButton_ct_run">
+             <property name="minimumSize">
+              <size>
+               <width>32</width>
+               <height>32</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>32</width>
+               <height>32</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Compute the crosstab (or frequency table) of the selected variables.</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="pushButton_ct_csv">
+             <property name="minimumSize">
+              <size>
+               <width>32</width>
+               <height>32</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>32</width>
+               <height>32</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Export the crosstab as CSV.</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QLabel" name="label_ct_info">
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="horizontalSpacer_ct_buttons">
+             <property name="orientation">
+              <enum>Qt::Orientation::Horizontal</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>40</width>
+               <height>20</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <widget class="QTableWidget" name="tableWidget_ct">
+           <property name="editTriggers">
+            <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+        </widget>
+       </item>
+      </layout>
+     </widget>
+     <widget class="QWidget" name="tab_graphs">
+      <attribute name="title">
+       <string>Graphs</string>
+      </attribute>
+      <layout class="QVBoxLayout" name="verticalLayout_graphs">
+       <item>
+        <widget class="QTabWidget" name="tabWidget_graphs">
+         <widget class="QWidget" name="tab_graphs_page">
+          <attribute name="title">
+           <string>Graphs</string>
+          </attribute>
+          <layout class="QVBoxLayout" name="verticalLayout_graphs_page">
+          <item>
+           <widget class="QSplitter" name="splitter_graphs">
+            <property name="orientation">
+             <enum>Qt::Orientation::Horizontal</enum>
+            </property>
+            <widget class="QWidget" name="widget_graphs_left" native="true">
+             <layout class="QVBoxLayout" name="verticalLayout_graphs_left">
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <widget class="QGroupBox" name="groupBox_similarity_graph">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>70</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>70</height>
+                 </size>
+                </property>
+                <property name="title">
+                 <string/>
+                </property>
+                <widget class="QLabel" name="label_graph_min_freq">
+                 <property name="geometry">
+                  <rect>
+                   <x>10</x>
+                   <y>2</y>
+                   <width>70</width>
+                   <height>30</height>
+                  </rect>
+                 </property>
+                 <property name="toolTip">
+                  <string>Forms occurring at least this many times appear as nodes.</string>
+                 </property>
+                 <property name="text">
+                  <string>Frequency:</string>
+                 </property>
+                </widget>
+                <widget class="QSpinBox" name="spinBox_graph_min_freq">
+                 <property name="geometry">
+                  <rect>
+                   <x>90</x>
+                   <y>5</y>
+                   <width>54</width>
+                   <height>26</height>
+                  </rect>
+                 </property>
+                 <property name="toolTip">
+                  <string>Forms occurring at least this many times appear as nodes.</string>
+                 </property>
+                 <property name="minimum">
+                  <number>1</number>
+                 </property>
+                 <property name="maximum">
+                  <number>9999</number>
+                 </property>
+                 <property name="value">
+                  <number>1</number>
+                 </property>
+                </widget>
+                <widget class="QLabel" name="label_sim_method">
+                 <property name="geometry">
+                  <rect>
+                   <x>148</x>
+                   <y>2</y>
+                   <width>111</width>
+                   <height>30</height>
+                  </rect>
+                 </property>
+                 <property name="toolTip">
+                  <string>Association measure between forms co-occurring in the same segment.</string>
+                 </property>
+                 <property name="text">
+                  <string>Association:</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+                <widget class="QComboBox" name="comboBox_sim_method">
+                 <property name="geometry">
+                  <rect>
+                   <x>260</x>
+                   <y>5</y>
+                   <width>151</width>
+                   <height>26</height>
+                  </rect>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>220</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Association measure between forms co-occurring in the same segment.</string>
+                 </property>
+                </widget>
+                <widget class="QPushButton" name="pushButton_sim_run">
+                 <property name="geometry">
+                  <rect>
+                   <x>1</x>
+                   <y>39</y>
+                   <width>32</width>
+                   <height>30</height>
+                  </rect>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Build the similarity graph.</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+                <widget class="QPushButton" name="pushButton_sim_png">
+                 <property name="geometry">
+                  <rect>
+                   <x>40</x>
+                   <y>39</y>
+                   <width>32</width>
+                   <height>30</height>
+                  </rect>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Export the similarity graph as a PNG image</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+                <widget class="QPushButton" name="pushButton_sim_popout">
+                 <property name="geometry">
+                  <rect>
+                   <x>80</x>
+                   <y>39</y>
+                   <width>32</width>
+                   <height>30</height>
+                  </rect>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Open in a separate window</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+                <widget class="QLabel" name="label_sim_threshold">
+                 <property name="geometry">
+                  <rect>
+                   <x>150</x>
+                   <y>40</y>
+                   <width>131</width>
+                   <height>26</height>
+                  </rect>
+                 </property>
+                 <property name="toolTip">
+                  <string>Minimum association value for an edge between two forms in the similarity graph.</string>
+                 </property>
+                 <property name="text">
+                  <string>Edge threshold:</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+                <widget class="QDoubleSpinBox" name="doubleSpinBox_sim_threshold">
+                 <property name="geometry">
+                  <rect>
+                   <x>284</x>
+                   <y>40</y>
+                   <width>91</width>
+                   <height>26</height>
+                  </rect>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>0</width>
+                   <height>26</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>16777215</width>
+                   <height>26</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Minimum association value for an edge between two forms in the similarity graph.</string>
+                 </property>
+                 <property name="decimals">
+                  <number>3</number>
+                 </property>
+                 <property name="maximum">
+                  <double>1.000000000000000</double>
+                 </property>
+                 <property name="singleStep">
+                  <double>0.050000000000000</double>
+                 </property>
+                 <property name="value">
+                  <double>0.200000000000000</double>
+                 </property>
+                </widget>
+                <widget class="QCheckBox" name="checkBox_sim_communities">
+                 <property name="geometry">
+                  <rect>
+                   <x>420</x>
+                   <y>6</y>
+                   <width>141</width>
+                   <height>24</height>
+                  </rect>
+                 </property>
+                 <property name="toolTip">
+                  <string>Detect communities of strongly associated forms with the Louvain algorithm.
+   Each community gets its own colour in the graph.</string>
+                 </property>
+                 <property name="text">
+                  <string>Communities</string>
+                 </property>
+                 <property name="checked">
+                  <bool>true</bool>
+                 </property>
+                </widget>
+                <widget class="QLabel" name="label_sim_halo">
+                 <property name="geometry">
+                  <rect>
+                   <x>380</x>
+                   <y>40</y>
+                   <width>28</width>
+                   <height>28</height>
+                  </rect>
+                 </property>
+                 <property name="toolTip">
+                  <string>Draw a red halo around the direct neighbours of this form in the graph</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+                <widget class="QComboBox" name="comboBox_sim_halo">
+                 <property name="geometry">
+                  <rect>
+                   <x>410</x>
+                   <y>41</y>
+                   <width>76</width>
+                   <height>26</height>
+                  </rect>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>180</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Draw a red halo around the direct neighbours of this form in the graph</string>
+                 </property>
+                </widget>
+               </widget>
+              </item>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_sim_buttons"/>
+              </item>
+              <item>
+               <widget class="QLabel" name="label_sim_help">
+                <property name="toolTip">
+                 <string>Similarity graph
+   Each node is a form (size = frequency).
+   Each edge links two forms co-occurring in the same segment (width = association strength)
+   Node colours = detected communities.</string>
+                </property>
+                <property name="text">
+                 <string>Similarity graph: each node is a form (size = frequency), each edge links two forms co-occurring in the same segment (width = association strength), node colours = detected communities.</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="label_sim_info">
+                <property name="toolTip">
+                 <string>Summary of the last graph: nodes, edges, communities</string>
+                </property>
+                <property name="text">
+                 <string/>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QWidget" name="widget_sim_plot" native="true">
+                <layout class="QVBoxLayout" name="verticalLayout_sim_plot"/>
+               </widget>
+              </item>
+              <item>
+               <widget class="QTextBrowser" name="textBrowser_sim">
+                <property name="toolTip">
+                 <string>Strongest edges of the graph (form - form: association value) and detected communities</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+            <widget class="QWidget" name="widget_graphs_right" native="true">
              <property name="styleSheet">
-              <string notr="true">padding-left:1px;</string>
+              <string notr="true">border-left: 1px solid #777777;</string>
              </property>
+             <layout class="QVBoxLayout" name="verticalLayout_graphs_right">
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+              <item>
+               <layout class="QHBoxLayout" name="horizontalLayout_ca_buttons"/>
+              </item>
+              <item>
+               <widget class="QGroupBox" name="groupBox_correspondence">
+                <property name="minimumSize">
+                 <size>
+                  <width>0</width>
+                  <height>70</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>70</height>
+                 </size>
+                </property>
+                <property name="title">
+                 <string/>
+                </property>
+                <widget class="QPushButton" name="pushButton_ca_run">
+                 <property name="geometry">
+                  <rect>
+                   <x>120</x>
+                   <y>39</y>
+                   <width>32</width>
+                   <height>30</height>
+                  </rect>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Calculate the correspondence analysis and show the factor map (axes 1 x 2)</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+                <widget class="QPushButton" name="pushButton_ca_png">
+                 <property name="geometry">
+                  <rect>
+                   <x>160</x>
+                   <y>39</y>
+                   <width>32</width>
+                   <height>30</height>
+                  </rect>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>32</width>
+                   <height>32</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Export the factor map as a PNG image</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+                <widget class="QPushButton" name="pushButton_ca_popout">
+                 <property name="geometry">
+                  <rect>
+                   <x>200</x>
+                   <y>39</y>
+                   <width>32</width>
+                   <height>30</height>
+                  </rect>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Open in a separate window</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+                <widget class="QPushButton" name="pushButton_ca_csv">
+                 <property name="geometry">
+                  <rect>
+                   <x>240</x>
+                   <y>39</y>
+                   <width>32</width>
+                   <height>30</height>
+                  </rect>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Export the form and modality coordinates (CSV)</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+                <widget class="QComboBox" name="comboBox_ca_variable">
+                 <property name="geometry">
+                  <rect>
+                   <x>120</x>
+                   <y>10</y>
+                   <width>240</width>
+                   <height>26</height>
+                  </rect>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>240</width>
+                   <height>16777215</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Partition variable: Segments = forms x segments, otherwise forms x modalities of the partition variable</string>
+                 </property>
+                </widget>
+                <widget class="QLabel" name="label_ca_columns">
+                 <property name="geometry">
+                  <rect>
+                   <x>10</x>
+                   <y>13</y>
+                   <width>101</width>
+                   <height>20</height>
+                  </rect>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>120</width>
+                   <height>20</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Partition variable: Segments = forms x segments, otherwise forms x modalities of the partition variable</string>
+                 </property>
+                 <property name="text">
+                  <string>Variable</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
+                 </property>
+                </widget>
+                <widget class="QPushButton" name="pushButton_info_3">
+                 <property name="geometry">
+                  <rect>
+                   <x>370</x>
+                   <y>40</y>
+                   <width>32</width>
+                   <height>30</height>
+                  </rect>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="maximumSize">
+                  <size>
+                   <width>32</width>
+                   <height>30</height>
+                  </size>
+                 </property>
+                 <property name="toolTip">
+                  <string>Text analysis information</string>
+                 </property>
+                 <property name="text">
+                  <string/>
+                 </property>
+                </widget>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="label_ca_help">
+                <property name="maximumSize">
+                 <size>
+                  <width>16777215</width>
+                  <height>50</height>
+                 </size>
+                </property>
+                <property name="toolTip">
+                 <string>Correspondence analysis of the forms x columns table.
+   The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
+   Bblue points = forms. R red = columns. Point size = frequency.</string>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">padding-left: 1px;</string>
+                </property>
+                <property name="text">
+                 <string>Correspondence analysis of forms x columns: factor map on axes 1 x 2. Shows forms by column categories. Blue = forms. Red = columns. Size = frequency.</string>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QTableWidget" name="tableWidget_ca">
+                <property name="toolTip">
+                 <string>Eigenvalues and inertia of the correspondence analysis axes</string>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">padding-left:1px;</string>
+                </property>
+                <property name="editTriggers">
+                 <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+                </property>
+                <column>
+                 <property name="text">
+                  <string>Axis</string>
+                 </property>
+                </column>
+                <column>
+                 <property name="text">
+                  <string>Eigenvalue</string>
+                 </property>
+                </column>
+                <column>
+                 <property name="text">
+                  <string>% inertia</string>
+                 </property>
+                </column>
+                <column>
+                 <property name="text">
+                  <string>Cumulative %</string>
+                 </property>
+                </column>
+               </widget>
+              </item>
+              <item>
+               <widget class="QLabel" name="label_ca_info">
+                <property name="toolTip">
+                 <string>Total inertia, number of forms and columns of the last correspondence analysis</string>
+                </property>
+                <property name="text">
+                 <string/>
+                </property>
+                <property name="wordWrap">
+                 <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QWidget" name="widget_ca_plot" native="true">
+                <layout class="QVBoxLayout" name="verticalLayout_ca_plot"/>
+               </widget>
+              </item>
+             </layout>
+            </widget>
+           </widget>
+          </item>
+          </layout>
+         </widget>
+       <widget class="QWidget" name="tab_mca">
+        <attribute name="title">
+         <string>MCA</string>
+        </attribute>
+        <layout class="QHBoxLayout" name="horizontalLayout_mca">
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_mca_left">
+           <item>
+            <widget class="QLabel" name="label_mca_vars">
+             <property name="text">
+              <string>Variables (check to include):</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QListWidget" name="listWidget_mca_vars">
+             <property name="toolTip">
+              <string>Categorical partition variables included in the multiple correspondence analysis</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_mca_params">
+             <item>
+              <widget class="QLabel" name="label_mca_min_count">
+               <property name="text">
+                <string>Minimum modality count:</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QSpinBox" name="spinBox_mca_min_count">
+               <property name="toolTip">
+                <string>Drop the modalities of a variable with fewer segments than this count</string>
+               </property>
+               <property name="minimum">
+                <number>1</number>
+               </property>
+               <property name="maximum">
+                <number>9999</number>
+               </property>
+               <property name="value">
+                <number>1</number>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="horizontalLayout_mca_buttons">
+             <item>
+              <widget class="QPushButton" name="pushButton_mca_run">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>32</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Compute the multiple correspondence analysis (AFCM) of the checked variables.</string>
+               </property>
+               <property name="text">
+                <string/>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="pushButton_mca_csv">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>32</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Export the modality coordinates as CSV.</string>
+               </property>
+               <property name="text">
+                <string/>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="pushButton_mca_png">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>32</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Export the factor map as PNG.</string>
+               </property>
+               <property name="text">
+                <string/>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_mca_right">
+           <item>
+            <widget class="QLabel" name="label_mca_info">
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QTableWidget" name="tableWidget_mca">
              <property name="editTriggers">
               <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
              </property>
@@ -1271,7 +1817,7 @@ Bblue points = forms. R red = columns. Point size = frequency.</string>
              </column>
              <column>
               <property name="text">
-               <string>% inertia</string>
+               <string>%</string>
               </property>
              </column>
              <column>
@@ -1282,25 +1828,14 @@ Bblue points = forms. R red = columns. Point size = frequency.</string>
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="label_ca_info">
-             <property name="toolTip">
-              <string>Total inertia, number of forms and columns of the last correspondence analysis</string>
-             </property>
-             <property name="text">
-              <string/>
-             </property>
-             <property name="wordWrap">
-              <bool>true</bool>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QWidget" name="widget_ca_plot" native="true">
-             <layout class="QVBoxLayout" name="verticalLayout_ca_plot"/>
+            <widget class="QWidget" name="widget_mca_plot" native="true">
+             <layout class="QVBoxLayout" name="verticalLayout_mca_plot"/>
             </widget>
            </item>
           </layout>
-         </widget>
+         </item>
+        </layout>
+       </widget>
         </widget>
        </item>
       </layout>
@@ -1592,6 +2127,117 @@ Used in the forms x text segments table (default 3)</string>
         </layout>
        </item>
        <item>
+        <layout class="QHBoxLayout" name="horizontalLayout_reinert_keyness">
+         <item>
+          <widget class="QLabel" name="label_reinert_measure">
+           <property name="text">
+            <string>Keyness measure:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="comboBox_reinert_measure">
+           <property name="toolTip">
+            <string>Keyness measure of each class profile: chi-square, log-likelihood ratio, raw frequency, or difference of document proportions</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="label_reinert_nterms">
+           <property name="text">
+            <string>Terms per class:</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QSpinBox" name="spinBox_reinert_nterms">
+           <property name="toolTip">
+            <string>Number of most characteristic forms shown per class</string>
+           </property>
+           <property name="minimum">
+            <number>1</number>
+           </property>
+           <property name="maximum">
+            <number>500</number>
+           </property>
+           <property name="value">
+            <number>15</number>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QCheckBox" name="checkBox_reinert_negative">
+           <property name="toolTip">
+            <string>Also show the under-represented (negative) forms of each class</string>
+           </property>
+           <property name="text">
+            <string>Show negative</string>
+           </property>
+           <property name="checked">
+            <bool>true</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushButton_reinert_keyness">
+           <property name="minimumSize">
+            <size>
+             <width>32</width>
+             <height>32</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>32</width>
+             <height>32</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Keyness of the forms of each Reinert class (as rainette_stats).</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="pushButton_reinert_keyness_csv">
+           <property name="minimumSize">
+            <size>
+             <width>32</width>
+             <height>32</height>
+            </size>
+           </property>
+           <property name="maximumSize">
+            <size>
+             <width>32</width>
+             <height>32</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Export the class keyness table as CSV.</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <spacer name="horizontalSpacer_reinert_keyness">
+           <property name="orientation">
+            <enum>Qt::Orientation::Horizontal</enum>
+           </property>
+           <property name="sizeHint" stdset="0">
+            <size>
+             <width>40</width>
+             <height>20</height>
+            </size>
+           </property>
+          </spacer>
+         </item>
+        </layout>
+       </item>
+       <item>
         <widget class="QLabel" name="label_reinert_help">
          <property name="maximumSize">
           <size>
@@ -1732,6 +2378,46 @@ Used in the forms x text segments table (default 3)</string>
          <widget class="QWidget" name="widget_reinert_ca_plot" native="true">
           <layout class="QVBoxLayout" name="verticalLayout_reinert_ca_plot"/>
          </widget>
+        </widget>
+       </item>
+       <item>
+        <widget class="QTableWidget" name="tableWidget_reinert_keyness">
+         <property name="toolTip">
+          <string>Keyness of the forms of each class (positive = over-represented, negative = under-represented)</string>
+         </property>
+         <property name="editTriggers">
+          <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+         </property>
+         <column>
+          <property name="text">
+           <string>Class</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Form</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Frequency</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Value</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>Sign</string>
+          </property>
+         </column>
+         <column>
+          <property name="text">
+           <string>p</string>
+          </property>
+         </column>
         </widget>
        </item>
       </layout>
