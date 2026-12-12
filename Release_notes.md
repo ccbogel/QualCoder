@@ -172,7 +172,7 @@ Using AI to identify hard to see bugs, with solutions to resolve them.
 
 ## Chinese and Japanese interface languages
 
-Thanks to fangconquerord on GitHub for updating the Chinese lanaguage transations and adding extra coding to allow for splitting Chinese langauge into words used in various parts of the software.
+Thanks to fangconquerord on GitHub for updating the Chinese lanaguage transations and adding extra coding to allow for splitting Chinese language into words used in various parts of the software.
 
 Thanks to takahiroNS on GitHub for updating the Japanese language translations.
 
