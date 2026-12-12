@@ -52,6 +52,7 @@ from .topic_model import (
     AI_MODEL,
     DEFAULT_MODEL,
     bertopic_analysis,
+    cached_model_folder,
     plot_topic_distribution,
     plot_topic_sizes,
     topic_by_variable,
@@ -230,8 +231,13 @@ class DialogTextStats(QtWidgets.QDialog):
         self.comboBox_sim_halo.addItem("")
         self.comboBox_bertopic_unit.addItem(_("Coded segments"), "segments")
         self.comboBox_bertopic_unit.addItem(_("Whole documents"), "documents")
-        self.comboBox_bertopic_unit.addItem(_("Initial context unit (~40 occurrences)"), "uci")
-        self.comboBox_bertopic_model.addItems([DEFAULT_MODEL, AI_MODEL])
+        self.comboBox_bertopic_unit.addItem(_("Text segments (~40 occurrences)"), "uci")
+        # default to the AI embedding model when it is already cached (AI setup),
+        # otherwise to the lighter model to avoid a large download
+        if cached_model_folder(AI_MODEL):
+            self.comboBox_bertopic_model.addItems([AI_MODEL, DEFAULT_MODEL])
+        else:
+            self.comboBox_bertopic_model.addItems([DEFAULT_MODEL, AI_MODEL])
         self._fill_variable_combo(self.comboBox_stats_variable)
         self._fill_variable_combo(self.comboBox_ca_variable)
         self.comboBox_ca_variable.insertItem(0, _("Segments"), "__segments__")
