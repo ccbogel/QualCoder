@@ -175,40 +175,43 @@ def draw_similarity_graph(graph: nx.Graph, seed: int = 42, top_labels: int = 40,
     `halo` highlights a form and its neighbors (IRaMuTeQ halo) with a dashed circle.
     """
 
-    fig = Figure(figsize=figsize)
-    ax = fig.add_subplot(111)
-    if graph.number_of_nodes() == 0:
-        ax.set_title("Similarity graph (empty)")
-        return fig
-    pos = nx.spring_layout(graph, seed=seed)
-    freqs = nx.get_node_attributes(graph, "freq")
-    communities = nx.get_node_attributes(graph, "community")
-    sizes = [100 + 40 * freqs.get(node, 1) for node in graph.nodes]
-    widths = [0.5 + 4 * data["weight"] for _, _, data in graph.edges(data=True)]
-    nx.draw_networkx_edges(graph, pos, ax=ax, width=widths, alpha=0.6, edge_color="#888888")
-    if communities:
-        node_colors = [COMMUNITY_PALETTE[communities.get(node, 0) % len(COMMUNITY_PALETTE)]
-                       for node in graph.nodes]
-    else:
-        node_colors = "#22a7f0"
-    edgecolors = ["#115f9a"] * graph.number_of_nodes()
-    if halo and halo in graph:
-        halo_set = halo_neighbors(graph, halo, radius=1)
-        for i, node in enumerate(graph.nodes):
-            if node == halo:
-                edgecolors[i] = "#b00000"
-            elif node in halo_set:
-                edgecolors[i] = "#e14b31"
-        hx, hy = pos[halo]
-        dists = [((pos[n][0] - hx) ** 2 + (pos[n][1] - hy) ** 2) ** 0.5 for n in halo_set if n != halo]
-        radius = max(dists) * 1.15 if dists else 0.15
-        ax.add_patch(Circle((hx, hy), radius, fill=False, linestyle="--", linewidth=1.8,
-                            edgecolor="#b00000", alpha=0.8))
-    nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=sizes, node_color=node_colors,
-                           edgecolors=edgecolors, linewidths=1.2)
-    labels = {node: str(node)[:30] for node in sorted(graph.nodes, key=lambda n: -freqs.get(n, 0))[:top_labels]}
-    nx.draw_networkx_labels(graph, pos, labels=labels, ax=ax, font_size=8)
-    ax.set_title("Similarity graph")
-    ax.axis("off")
-    fig.tight_layout()
+    from ..cjk_fonts import apply_cjk_font_fallback_to_texts, matplotlib_cjk_font_context
+    with matplotlib_cjk_font_context():
+        fig = Figure(figsize=figsize)
+        ax = fig.add_subplot(111)
+        if graph.number_of_nodes() == 0:
+            ax.set_title("Similarity graph (empty)")
+            return fig
+        pos = nx.spring_layout(graph, seed=seed)
+        freqs = nx.get_node_attributes(graph, "freq")
+        communities = nx.get_node_attributes(graph, "community")
+        sizes = [100 + 40 * freqs.get(node, 1) for node in graph.nodes]
+        widths = [0.5 + 4 * data["weight"] for _, _, data in graph.edges(data=True)]
+        nx.draw_networkx_edges(graph, pos, ax=ax, width=widths, alpha=0.6, edge_color="#888888")
+        if communities:
+            node_colors = [COMMUNITY_PALETTE[communities.get(node, 0) % len(COMMUNITY_PALETTE)]
+                           for node in graph.nodes]
+        else:
+            node_colors = "#22a7f0"
+        edgecolors = ["#115f9a"] * graph.number_of_nodes()
+        if halo and halo in graph:
+            halo_set = halo_neighbors(graph, halo, radius=1)
+            for i, node in enumerate(graph.nodes):
+                if node == halo:
+                    edgecolors[i] = "#b00000"
+                elif node in halo_set:
+                    edgecolors[i] = "#e14b31"
+            hx, hy = pos[halo]
+            dists = [((pos[n][0] - hx) ** 2 + (pos[n][1] - hy) ** 2) ** 0.5 for n in halo_set if n != halo]
+            radius = max(dists) * 1.15 if dists else 0.15
+            ax.add_patch(Circle((hx, hy), radius, fill=False, linestyle="--", linewidth=1.8,
+                                edgecolor="#b00000", alpha=0.8))
+        nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=sizes, node_color=node_colors,
+                               edgecolors=edgecolors, linewidths=1.2)
+        labels = {node: str(node)[:30] for node in sorted(graph.nodes, key=lambda n: -freqs.get(n, 0))[:top_labels]}
+        texts = nx.draw_networkx_labels(graph, pos, labels=labels, ax=ax, font_size=8)
+        apply_cjk_font_fallback_to_texts(texts)
+        ax.set_title("Similarity graph")
+        ax.axis("off")
+        fig.tight_layout()
     return fig
