@@ -4,39 +4,83 @@ name: AppImage
 
 on:
   workflow_dispatch:
-  push:
-    tags: [ 'v*']
+    inputs:
+      version:
+        description: 'QualCoder version (matches the release tag, e.g. 4.0)'
+        required: true
+      ubuntu:
+        description: 'Ubuntu version to build the appimage against'
+        required: true
+        default: '24.04'
+  release:
+    types: [published]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
-  build-binary:
-    runs-on: ubuntu-22.04 
-    # Oldest LTS supported ubuntu version -> maximum compatibility for ELF an glibc
+  build-appimage:
+    runs-on: ubuntu-${{ inputs.ubuntu || '24.04' }}
     steps:
+    
+    - name: Check tag exists
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: ${{ inputs.version || github.ref_name }}
+      run: |
+        gh api "repos/${{ github.repository }}/git/ref/tags/${TAG}" >/dev\null \
+          || { echo "Tag ${TAG} does not exist — refusing to create a release"; exit 1; }
+
+
     - name: checkout
-      uses: actions/checkout@v7
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ inputs.version || github.ref_name }}
     
     - name: Set up Python 3.12
       uses: actions/setup-python@v5
       with:
         python-version: "3.12"
-    
-    - name: Print tool versions
-      run: python --version
 
     - name: Install dependencies
+      env:
+        DEBIAN_FRONTEND: noninteractive
       run: |
-        sudo apt-get install -y qt6-base-dev libxcb-cursor0 patchelf desktop-file-utils
-        python -m pip install --upgrade pip
-        if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-        pip install .
-        pip install pyinstaller
+        sudo apt-get update
+        sudo apt-get install --fix-missing -y --no-install-recommends \
+          qt6-base-dev qt6-wayland file appstream \
+          libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+          libxcb-render-util0 libxcb-xinerama0 libxcb-randr0 \
+          libxkbcommon-x11-0 libgl1-mesa-dev libegl1-mesa-dev \
+          patchelf binutils desktop-file-utils \
+          libfuse2 fuse3 squashfs-tools \
+          python3-venv python3-dev \
+          build-essential pkg-config \
+          git curl gnupg
     
+    - name: Version XML edit
+      env:
+        VERSION: ${{ inputs.version || github.ref_name }}
+      run: |
+        DATE=$(date -u +%F)
+        sed -i -E "s/(<release[^>]*version=\")[^\"]*(\"[^>]*date=\")[^\"]*(\")/\1${VERSION}\2${DATE}\3/" \
+          dev/qualcoder-appimage/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml
+
     - name: Build standalone ELF binary
-      run: pyinstaller --clean --noconfirm qualcoder.spec
-    
+      run: |
+        if [ -f requirements.txt ]; then
+          python -m venv .venv
+          source .venv/bin/activate
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pyinstaller
+          pyinstaller --clean --noconfirm qualcoder.spec
+          deactivate
+        else
+          echo "requirements.txt was not found\nAborting"
+          exit 1
+        fi        
+
     - name: Verify PyInstaller output
       run: |
         ls -la dist/QualCoder/
@@ -44,47 +88,84 @@ jobs:
         test -d dist/QualCoder/_internal
     
     - name: Create and populate AppDir structure
+      env:
+        VERSION: ${{ inputs.version || github.ref_name }}
       run: |
-        rm -rf QualCoder-x86_64.AppDir
-        mkdir -p QualCoder-x86_64.AppDir/usr/bin
-        cp -r dev/qualcoder-appimage/. QualCoder-x86_64.AppDir/
-        chmod +x QualCoder-x86_64.AppDir/AppRun
-        cp qualcoder.png QualCoder-x86_64.AppDir/
-        cp -r dist/QualCoder/. QualCoder-x86_64.AppDir/usr/bin/
+        install -d -m 755 "QualCoder-x86_64-${VERSION}.AppDir"
+        cp -r dist/QualCoder/. "QualCoder-x86_64-${VERSION}.AppDir/"
+        
+        install -D -m 755 dev/qualcoder-appimage/AppRun \
+          "QualCoder-x86_64-${VERSION}.AppDir/AppRun"
+
+        install -D -m 644 dev/qualcoder-appimage/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml \
+          "QualCoder-x86_64-${VERSION}.AppDir/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml"
+
+        install -D -m 644 qualcoder.png \
+          "QualCoder-x86_64-${VERSION}.AppDir/qualcoder.png"    
     
     - name: Create desktop file
+      env:
+        VERSION: ${{ inputs.version || github.ref_name }}
       run: |
-        cat << EOF > QualCoder-x86_64.AppDir/QualCoder.desktop 
+        install -D -m 644 /dev/stdin \
+            "QualCoder-x86_64-${VERSION}.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" << 'EOF'
         [Desktop Entry]
         Name=QualCoder
         GenericName=QualCoder
         Icon=qualcoder
         Comment=Qualitative data analysis for text, images, audio, video.
-        Exec=/usr/bin/QualCoder
+        Exec=QualCoder %F
         Terminal=false
         Type=Application
-        Categories=Science;Education;
+        Categories=Science;
         StartupWMClass=QualCoder
         EOF
 
+        install -m 644 "QualCoder-x86_64-${VERSION}.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" \
+          "QualCoder-x86_64-${VERSION}.AppDir/io.github.ccbogel.qualcoder.desktop"
+    
     - name: Verify AppDir structure
+      env:
+        VERSION: ${{ inputs.version || github.ref_name }}
       run: |
-        ls QualCoder-x86_64.AppDir/usr/bin/
+        ls -Rlh "QualCoder-x86_64-${VERSION}.AppDir/"
+    
+    - name: Download AppImage x86_64 runtime
+      run: |
+        echo "Downloading runtime file:"
+        curl -fL --retry 5 --retry-delay 2 -o /tmp/runtime-x86_64 \
+          "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
+        [[ -f /tmp/runtime-x86_64 ]] || {
+          echo "Runtime File download Failed";
+          echo "Aborting";
+          exit 1;
+        }
+        chmod +x /tmp/runtime-x86_64
 
-    - name: Download appimagetool
+    - name: Download Appimagetool
       run: |
-        wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage -O /tmp/appimagetool
+        curl -fL --retry 5 --retry-delay 2 -o /tmp/appimagetool \
+          "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+        [[ -f /tmp/appimagetool ]] || {
+          echo "Runtime File download Failed";
+          echo "Aborting";
+          exit 1;
+        }
         chmod +x /tmp/appimagetool
 
     - name: Build AppImage
+      env:
+        VERSION: ${{ inputs.version || github.ref_name }}
       run: |
         ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run \
-          QualCoder-x86_64.AppDir QualCoder-x86_64.AppImage
+          --runtime-file /tmp/runtime-x86_64 \
+          "QualCoder-x86_64-${VERSION}.AppDir" \
+          "QualCoder-x86_64-${VERSION}.AppImage"
     
-    - name: Upload AppImage artifact
-      uses: actions/upload-artifact@v4
+    - name: Upload AppImage to release
+      uses: softprops/action-gh-release@v2
       with:
-        name: QualCoder-AppImage
-        path: QualCoder-x86_64.AppImage
-        if-no-files-found: error
-        retention-days: 30
+        tag_name: ${{ inputs.version || github.ref_name }}
+        files: QualCoder-x86_64-${{ inputs.version || github.ref_name }}.AppImage
+        fail_on_unmatched_files: true
+        overwrite_files: true
