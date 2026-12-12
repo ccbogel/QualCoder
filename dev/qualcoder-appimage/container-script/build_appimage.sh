@@ -3,14 +3,21 @@ set -euo pipefail
 
 # Setup
 if [ -z "${1:-}" ]; then
-    echo "Usage: $0 <version> (ex: 4.0.0)"
+    echo "Usage: $0 <version> (ex: 4.0) <container>(bool)"
     exit 1
 fi
 
 VERSION="${1:-}"
 CONTAINER="${2:-}"
+
+[[ "$CONTAINER" == true || "$CONTAINER" == false ]] || {
+    echo "ERROR: $CONTAINER is not a boolean value recognized in bash" ;
+    echo "Please either use \"true\" or \" false\" with undercase and unquoted" ;
+    exit 1 ;
+}
+
 DISTRO="$(. /etc/os-release && echo "$ID")"
-WORK="/work" #For container it is changed latter
+WORK="/work" #For container it is changed latter for local build
 
 export NO_STRIP=true
 
@@ -19,20 +26,25 @@ pretty_echo(){
     local endline=${2:-}
     echo "-----------------------------"
     printf "%s\n" "$text"
-    [[ "$endline" == true ]] && echo "-----------------------------"
+    if [[ "$endline" == true ]]; then
+        echo "-----------------------------"
+    fi
+    return 0
 }
 
-# To find out where the sheesh is project root
+# To find out where the sheesh is project root on a local build
 if [[ "$CONTAINER" == false ]]; then
-    target="$PWD"
     ROOT=""
-    for _ in 1 2 3 4 5; do
+    target="$PWD"
+    counting=0
+    for n in 1 2 3 4 5; do
+        echo "Testing $target"
         target="$(dirname "$target")"
         if [[ "$(basename "$target")" == "QualCoder" ]]; then
+            echo "Found project root at try $n/5: $target"
             ROOT="$target"
-            pretty_echo "Starting to Build QC AppImage\n(Local Build on Linux)" false
-            pretty_echo "Project root set as: $ROOT" true
-            WORK="$ROOT" # "Unsets" work so the build happens on root when not in a container
+            pretty_echo "Starting to Build QC AppImage" false
+            WORK="$ROOT" # Redeines $WORK so the build happens on root when not in a container
             break
         fi
     done
@@ -48,7 +60,7 @@ fi
 
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     # Get dependencies
-    pretty_echo "Starting to Build QC AppImage\n(container side)" false
+    pretty_echo "Starting to Build QC AppImage \n(container side)" false
     pretty_echo "Downloading ubuntu deps from apt" true
     apt-get clean
     rm -rf /var/lib/apt/lists/*
@@ -65,7 +77,6 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
         git curl gnupg
     apt-get clean
     rm -rf /var/lib/apt/lists/*
-    echo "-------------------------"
     pretty_echo "apt cache cleaned" false
     pretty_echo "Downloading uv" true
     curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -77,8 +88,10 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     # Also the .python-version file (read by uv) assures that the version is respected. 
     # Also uv is faster to fetch the deps and install them then pip
 else
+    pretty_echo "Starting to Build QC AppImage \n(no container)" false
     echo "Warning you're running this script as a test not in an ubuntu container"
     echo "Pleas assure you have all the build deps installed."
+    echo "Also, this will delete your current .venv folder and generate a new one."
     echo "Would you like to continue?"
     echo "(Y)es or (N)o?"
     read -p "" check
@@ -133,14 +146,20 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
 else
     #  Build the pyinstaller binary
     cd "$WORK"
-    pretty_echo "Compile QualCoder" true
-    python3 -m venv "$WORK"/.venv
-    source "$WORK"/.venv/bin/activate
-    pip install -r requirements.txt
-    pip install pyinstaller
-    # For the AppImage, using the "folder" spec results in a faster binary
-    pyinstaller --clean --noconfirm "qualcoder.spec"
-    deactivate    
+    if [[ ! -d "$WORK/dist/QualCoder/_internal" || ! -f "$WORK/dist/QualCoder/QualCoder"  ]]; then
+        rm -rf "$WORK"/.venv # nukes the old venv to prevent issues
+        pretty_echo "Compile QualCoder" true
+        python3 -m venv "$WORK"/.venv
+        source "$WORK"/.venv/bin/activate
+        pip install -r requirements.txt
+        pip install pyinstaller
+
+        # For the AppImage, using the "folder" spec results in a faster binary
+        pyinstaller --clean --noconfirm "qualcoder.spec"
+        deactivate    
+    else
+        pretty_echo "Already built binary one-dir" true
+    fi
 fi
 
 # Build AppImage
@@ -184,12 +203,24 @@ install -m 644 QualCoder-x86_64.AppDir/usr/share/applications/io.github.ccbogel.
 
 #Tools
 AppImageTool=/tmp/appimagetool
-OldRuntimeFile=cache/runtime-x86_64
+OldRuntimeFile="$WORK"/cache/runtime-x86_64
 NewRuntimeFile="$OldRuntimeFile"
 
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     OldRuntimeFile=/runtime/runtime-x86_64
     NewRuntimeFile=/tmp/runtime-x86_64
+else
+    # A sanity check if the user runned this script from the sh file
+    if [[ ! -f "$OldRuntimeFile" ]]; then
+        [[ ! -d "$WORK/cache" ]] && mkdir -p "$WORK/cache"
+        curl -fL --retry 5 --retry-delay 2 -o "$OldRuntimeFile" \
+            "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
+        [[ -f "$OldRuntimeFile" ]] || {
+            echo "Runtime File download Failed";
+            echo "Aborting";
+            exit 1;
+        }
+    fi
 fi
 
 if [ ! -x "$AppImageTool" ]; then
@@ -220,12 +251,11 @@ if [ ! -f "QualCoder-x86_64.AppImage" ]; then
     exit 1
 fi
 
-# Keeps the AppImage not in project root only when not inside container
-OUTDIR="."
+OUTDIR="$WORK"/dist
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     OUTDIR="/out"
 fi
 
-mv QualCoder-x86_64.AppImage "$OUTDIR"/QualCoder-$VERSION-x86_64.AppImage"
+mv QualCoder-x86_64.AppImage "$OUTDIR"/QualCoder-$VERSION-x86_64.AppImage
 
 pretty_echo "AppImage build Done" true

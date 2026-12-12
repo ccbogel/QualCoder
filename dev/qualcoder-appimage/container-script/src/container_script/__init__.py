@@ -20,6 +20,7 @@ from container_script.importables import (
 
 CACHE = ROOT/"cache"
 RUNTIME = CACHE / "runtime-x86_64"
+SCRIPT=ROOT/"dev"/"qualcoder-appimage"/"container-script"/"build_appimage.sh"
 ERRORS:tuple=(
     docker.errors.ImageNotFound,
     docker.errors.BuildError,
@@ -50,7 +51,7 @@ def argument_parser()->argparse.Namespace:
     )
 
     parser.add_argument(
-        "-v","--version",deafult="latest",
+        "-v","--version",default="latest",
         help="the version to be passed to be renamed later by the buildscript"
     )
 
@@ -135,6 +136,7 @@ def docker_container_run():
     """
     Run the AppImage Build Container
     """
+    args=argument_parser()
     logger=setup_logger(__name__,ROOT/'appimage.log')
     
     logger.info("-----------------------------")
@@ -174,10 +176,8 @@ def docker_container_run():
     logger.info("Parsing args")
     logger.info("--------------------------------")
 
-    args=argument_parser()
-
     version=args.version
-    container_bool=args.container
+    container_PyBool=args.container
 
     if version is None:
         logger.warning("Version was not passed, passing \"lattest\" to the build script")
@@ -185,18 +185,18 @@ def docker_container_run():
 
     logger.info(f"Version set {version}")
 
-    if container_bool is False:
+    if container_PyBool is False:
         container="false"
     
-    if container_bool is True:
+    if container_PyBool is True:
         container="true"
 
-    if container_bool is None:
+    if container_PyBool is None:
         logger.warning("-c|--container was not passed, assuming a non-container build")
         container="false"
 
     # Nuclear fallback option
-    if sys.platform != 'linux' and (container_bool is False or container_bool is None):
+    if sys.platform != 'linux' and (container_PyBool is False or container_PyBool is None):
         logger.warning("Host system is not a Linux machine, using the container option")
         container="true"
 
@@ -211,30 +211,51 @@ def docker_container_run():
     the command to run the script
     """
 
-    # Container
-    ubuntu_ver=define_ubuntu_version()
-    logger.info("--------------------------------")
-    logger.info(f"Starting Ubuntu {ubuntu_ver} Container")
-    client:docker.client.DockerClient=docker.from_env()
-    container:docker.models.containers.Container=client.containers.run(
-        image=f"ubuntu:{ubuntu_ver}",
-        remove=True, # Make it a throwaway container
-        tmpfs={"/work": "rw,exec,mode=0755,size=5g"},
-        volumes=volumes_list,
-        #mounts=mounts,
-        detach=True,
-        command=command,
-    )
-    for chunk in container.logs(stream=True, follow=True, stdout=True, stderr=True):
-        line = chunk.decode(errors="replace").rstrip("\n")
-        if line:
-            logger.info(line)
+    if container_PyBool is True:
+        # Container
+        ubuntu_ver=define_ubuntu_version()
+        logger.info("--------------------------------")
+        logger.info(f"Starting Ubuntu {ubuntu_ver} Container")
+        client:docker.client.DockerClient=docker.from_env()
+        container:docker.models.containers.Container=client.containers.run(
+            image=f"ubuntu:{ubuntu_ver}",
+            remove=True, # Make it a throwaway container
+            tmpfs={"/work": "rw,exec,mode=0755,size=5g"},
+            volumes=volumes_list,
+            #mounts=mounts,
+            detach=True,
+            command=command,
+        )
+        for chunk in container.logs(stream=True, follow=True, stdout=True, stderr=True):
+            line = chunk.decode(errors="replace").rstrip("\n")
+            if line:
+                logger.info(line)
 
-    exit_code = container.wait()["StatusCode"]  
-    logger.info(f"Container Exit Code: {exit_code}")
-    if exit_code != 0:
-        logger.info(f"AppImage Build failed! Check {(ROOT/'appimage.log')} for more info")
-        sys.exit(1)
+        exit_code = container.wait()["StatusCode"]  
+        logger.info(f"Container Exit Code: {exit_code}")
+        if exit_code != 0:
+            logger.info(f"AppImage Build failed! Check {(ROOT/'appimage.log')} for more info")
+            sys.exit(1)
+    else:
+        local_cmd=["bash", f"{SCRIPT}", f"{version}", f"{container}"]
+        logger.info("--------------------------------")
+        print("Starting to Build Script\n(locally)")
+        logger.info("--------------------------------")
+        with subprocess.Popen(
+            local_cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            bufsize=1,  # Line-buffered
+        ) as proc:
+            if proc.stdout is not None and proc.stderr is not None:
+                for line in proc.stdout:
+                    logger.info("[subprocess] %s", line.rstrip())
+                for line in proc.stderr:
+                    logger.warning("[subprocess] %s", line.rstrip())
+        proc.wait()
+    logger.info("Finished: %s (returncode=%d)", local_cmd, proc.returncode)
+    
     cleanup(logger)
     logger.info("Build Done!")
     sys.exit(0)
