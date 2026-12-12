@@ -572,6 +572,13 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.setupUi(self)
         self.transcript = ChatTranscript(self.ui.scrollArea_ai_output_contents)
         self.ui.chat_output_layout.addWidget(self.transcript)
+        self.ui.widget_chat_composer.setMaximumWidth(self.transcript.column_maximum_width)
+        composer_layout = self.ui.chat_composer_layout
+        margin = self.transcript.column_margin
+        composer_layout.setContentsMargins(margin, 0, margin, 0)
+        composer_layout.insertStretch(0)
+        composer_layout.setStretch(1, 1)
+        composer_layout.addStretch()
         self._ai_link_tooltip = None
         self._new_chat_popup_menu = None
         self.setup_chat_selector_widget()
@@ -582,6 +589,8 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.plainTextEdit_question.installEventFilter(self)
         self.ui.plainTextEdit_question.viewport().installEventFilter(self)
         self.ui.widget_question.installEventFilter(self)
+        self.ui.widget_chat.installEventFilter(self)
+        self.ui.widget_chat_composer.installEventFilter(self)
         self.ui.pushButton_question.pressed.connect(self.button_question_clicked)
         self.ui.progressBar_ai.setMaximum(100)
         self.ui.plainTextEdit_question.setPlaceholderText(_('<your question>'))
@@ -621,8 +630,6 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.comboBox_ai_chats.currentIndexChanged.connect(self.combo_chat_selection_changed)
         self.ui.toolButton_close_sidebar.pressed.connect(self.close_sidebar_view)
         self.ui.toolButton_edit_title.pressed.connect(self.edit_title)
-        self.ai_output_splitter_is_restoring = True
-        self.ui.splitter_ai_output.splitterMoved.connect(self.on_ai_output_splitter_moved)
         self.transcript.link_hovered.connect(self.on_linkHovered)
         self.transcript.link_activated.connect(self.on_linkActivated)
         self.ui.pushButton_undo.pressed.connect(self._undo_ai_changes_shortcut)
@@ -663,13 +670,6 @@ class DialogAIChat(QtWidgets.QDialog):
         self.setMinimumWidth(0)
         self.ui.widget_chat.setMinimumWidth(0)
         self.ui.scrollArea_ai_output.setMinimumWidth(0)
-        self.ui.splitter_ai_output.setStretchFactor(0, 1)
-        self.ui.splitter_ai_output.setStretchFactor(1, 0)
-        self.ai_output_splitter_save_timer = QtCore.QTimer(self)
-        self.ai_output_splitter_save_timer.setSingleShot(True)
-        self.ai_output_splitter_save_timer.timeout.connect(self.persist_ai_output_splitter_setting)
-        self.ai_output_splitter_restore_attempts = 0
-        self.schedule_ai_output_splitter_restore()
         output_scrollbar = self.ui.scrollArea_ai_output.verticalScrollBar()
         output_scrollbar.valueChanged.connect(self.on_ai_output_scroll)
         output_scrollbar.rangeChanged.connect(self._follow_ai_output_bottom)
@@ -914,7 +914,7 @@ class DialogAIChat(QtWidgets.QDialog):
         return {"display_text": text, "insert_text": text, "kind": "prompt"}
 
     def _show_prompt_completion_popup(self, matches: List[Dict[str, Any]]) -> None:
-        """Render the current match list below the input caret."""
+        """Render the current match list above the input field."""
 
         popup = self._prompt_completion_popup
         with QtCore.QSignalBlocker(popup):
@@ -927,25 +927,26 @@ class DialogAIChat(QtWidgets.QDialog):
             if popup.count() > 0:
                 popup.setCurrentRow(0)
 
-        cursor_rect = self.ui.plainTextEdit_question.cursorRect()
-        popup_pos = self.ui.plainTextEdit_question.viewport().mapTo(
-            self,
-            cursor_rect.bottomLeft(),
-        )
-        visible_rows = min(max(1, popup.count()), 8)
-        width = max(
-            240,
-            popup.sizeHintForColumn(0) + popup.frameWidth() * 2 + 24,
-        )
-        row_height = popup.sizeHintForRow(0)
-        if row_height <= 0:
-            row_height = popup.fontMetrics().height() + 8
-        height = popup.frameWidth() * 2 + row_height * visible_rows + 4
-        popup.resize(width, height)
-        popup.move(popup_pos)
+        self._position_prompt_completion_popup()
         popup.show()
         popup.raise_()
         self.ui.plainTextEdit_question.setFocus(Qt.FocusReason.OtherFocusReason)
+
+    def _position_prompt_completion_popup(self) -> None:
+        """Keep prompt suggestions visible as the input field moves or grows."""
+        popup = self._prompt_completion_popup
+        editor = self.ui.plainTextEdit_question
+        caret_x = editor.viewport().mapTo(self, editor.cursorRect().topLeft()).x()
+        composer_top = self.ui.widget_question.mapTo(self, QtCore.QPoint()).y()
+        visible_rows = min(max(1, popup.count()), 8)
+        width = min(self.width(), max(240, popup.sizeHintForColumn(0) + popup.frameWidth() * 2 + 24))
+        row_height = popup.sizeHintForRow(0)
+        if row_height <= 0:
+            row_height = popup.fontMetrics().height() + 8
+        available_height = max(1, composer_top - 4)
+        height = min(available_height, popup.frameWidth() * 2 + row_height * visible_rows + 4)
+        popup.resize(width, height)
+        popup.move(max(0, min(caret_x, self.width() - width)), available_height - height)
 
     def _hide_prompt_completion_popup(self, accept: bool = False) -> None:
         """Hide the completion popup without changing inline state."""
@@ -1464,16 +1465,18 @@ class DialogAIChat(QtWidgets.QDialog):
     def init_styles(self):
         """Style the chat controls and transcript for the selected theme."""
         self.load_ai_permissions()
-        font_css = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
-        dialog_bg = self.ui.pushButton_question.palette().color(QPalette.ColorRole.Button).name()
-        
         self.font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(self.font)
         highlight_color = self.app.highlight_color()
         # Set progressBar color to default highlight color
         self.ui.progressBar_ai.setStyleSheet(f"""
+            QProgressBar {{
+                background: transparent;
+                border: none;
+            }}
             QProgressBar::chunk {{
                 background-color: {highlight_color};
+                border-radius: 2px;
             }}
         """)
         self._prompt_completion_popup.setFont(self.ui.plainTextEdit_question.font())
@@ -1488,7 +1491,7 @@ class DialogAIChat(QtWidgets.QDialog):
         light_colors = (AI_RESPONSE_COLORS[0], "#287368", "#666666")
         dark_colors = (AI_RESPONSE_COLORS[1], "#4EC9B0", "#B5B5B5")
 
-        use_dark_colors = palette_is_dark(self.ui.plainTextEdit_question.palette())
+        use_dark_colors = palette_is_dark(self.palette())
 
         (
             self.ai_response_color,
@@ -1501,11 +1504,40 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ai_info_style = f'"{doc_font}"'
         self.ai_status_style = f'"{doc_font} color: {self.ai_status_color};"'
         self.ai_actions_style = f'"{doc_font}"'
-        self.ui.plainTextEdit_question.setStyleSheet(doc_font)
-        default_bg_color = self.ui.plainTextEdit_question.palette().color(
-            self.ui.plainTextEdit_question.viewport().backgroundRole()
+        default_bg_color = self.palette().color(QPalette.ColorRole.Base)
+        composer_color = self._blend_colors(text_color, default_bg_color, 0.075)
+        self.ui.widget_question.setStyleSheet(f"""
+            QFrame#widget_question {{
+                background-color: {composer_color.name()};
+                border-radius: 19px;
+            }}
+            QPlainTextEdit#plainTextEdit_question {{
+                {doc_font}
+                background: transparent;
+                border: none;
+            }}
+            QPushButton#pushButton_question {{
+                background-color: palette(button);
+                border: 1px solid palette(mid);
+                border-radius: 18px;
+            }}
+            QPushButton#pushButton_question:hover {{
+                background-color: palette(midlight);
+            }}
+            QPushButton#pushButton_question:pressed {{
+                background-color: palette(mid);
+            }}
+            QPushButton#pushButton_question:focus {{
+                border-color: {highlight_color};
+            }}
+            QPushButton#pushButton_question:disabled {{
+                background-color: palette(window);
+            }}
+        """)
+        self.ui.widget_chat.setStyleSheet(
+            f"QWidget#widget_chat {{background-color: {default_bg_color.name()};}}"
         )
-        self._update_prompt_reference_styles(default_bg_color)
+        self._update_prompt_reference_styles(composer_color)
         bubble_color = subtle_highlight_background(QtGui.QColor(highlight_color))
         divider_color = self._blend_colors(text_color, default_bg_color, 0.22).name()
         for role in (QPalette.ColorRole.Base, QPalette.ColorRole.Window):
@@ -1732,8 +1764,6 @@ class DialogAIChat(QtWidgets.QDialog):
         self._hide_transient_chat_overlays()
 
     def close(self):
-        self.ai_output_splitter_save_timer.stop()
-        self.persist_ai_output_splitter_setting()
         self.reset_for_project_close()
             
     def _undo_ai_changes_shortcut(self):
@@ -1761,84 +1791,18 @@ class DialogAIChat(QtWidgets.QDialog):
 
         self._update_undo_button_state()
 
-    def _get_saved_ai_output_splitter_bottom(self):
-        """Return the saved bottom pane height for the AI output splitter."""
-
-        try:
-            bottom_height = int(self.app.settings.get('ai_chat_splitter_output_bottom', 80))
-        except (TypeError, ValueError):
-            bottom_height = 80
-        return max(1, bottom_height)
-
-    def schedule_ai_output_splitter_restore(self):
-        """Restore the AI output splitter after the widget has a real visible layout."""
-
-        self.ai_output_splitter_restore_attempts = 0
-        self.ai_output_splitter_is_restoring = True
-        QtCore.QTimer.singleShot(0, self.restore_ai_output_splitter)
-        QtCore.QTimer.singleShot(60, self.restore_ai_output_splitter)
-        QtCore.QTimer.singleShot(180, self.restore_ai_output_splitter)
-
-    def showEvent(self, event):
-        """Restore splitter geometry when the embedded chat widget becomes visible."""
-
-        super().showEvent(event)
-        self.schedule_ai_output_splitter_restore()
-
-    def restore_ai_output_splitter(self):
-        """Restore splitter position so the lower pane defaults to 80px when unset."""
-
-        if not self.isVisible() or not self.ui.splitter_ai_output.isVisible():
-            return
-        saved_bottom_height = self._get_saved_ai_output_splitter_bottom()
-        sizes = self.ui.splitter_ai_output.sizes()
-        total_height = sum(sizes)
-        if total_height <= 0:
-            total_height = self.ui.splitter_ai_output.height()
-        minimum_top_height = 80
-        if total_height <= 0:
-            # Layout is not ready yet; retry briefly, but avoid endless retries.
-            if self.ai_output_splitter_restore_attempts < 20:
-                self.ai_output_splitter_restore_attempts += 1
-                QtCore.QTimer.singleShot(30, self.restore_ai_output_splitter)
-            else:
-                self.ai_output_splitter_is_restoring = False
-            return
-        if total_height < saved_bottom_height + minimum_top_height and self.ai_output_splitter_restore_attempts < 20:
-            self.ai_output_splitter_restore_attempts += 1
-            QtCore.QTimer.singleShot(30, self.restore_ai_output_splitter)
-            return
-        self.ai_output_splitter_restore_attempts = 0
-        bottom_height = min(saved_bottom_height, max(1, total_height - minimum_top_height))
-        top_height = max(1, total_height - bottom_height)
-        self.ai_output_splitter_is_restoring = True
-        try:
-            with QtCore.QSignalBlocker(self.ui.splitter_ai_output):
-                self.ui.splitter_ai_output.setSizes([top_height, bottom_height])
-        finally:
-            self.ai_output_splitter_is_restoring = False
-
-    def on_ai_output_splitter_moved(self, pos=None, index=None):
-        """Track splitter movement and persist the current lower pane height."""
-
-        if getattr(self, 'ai_output_splitter_is_restoring', False):
-            return
-        sizes = self.ui.splitter_ai_output.sizes()
-        if len(sizes) < 2:
-            return
-        bottom_height = int(sizes[1])
-        if bottom_height <= 0:
-            return
-        self.app.settings['ai_chat_splitter_output_bottom'] = bottom_height
-        self.ai_output_splitter_save_timer.start(400)
-
-    def persist_ai_output_splitter_setting(self):
-        """Write splitter setting to config.ini after drag operations settle."""
-
-        try:
-            self.app.write_config_ini(self.app.settings, self.app.ai_models)
-        except Exception as e_:
-            logger.debug(f"Could not persist ai output splitter setting: {e_}")
+    def _update_prompt_height_limit(self) -> None:
+        """Leave room for the transcript in both the main chat and sidebar."""
+        ui = self.ui
+        layout_spacing = ui.verticalLayout_4.spacing()
+        reserved_height = layout_spacing + ui.chat_composer_contents_layout.spacing() + ui.progressBar_ai.minimumHeight()
+        if ui.widget_left_buttons.parentWidget() is ui.widget_chat:
+            reserved_height += layout_spacing + ui.widget_left_buttons.sizeHint().height()
+        available_height = ui.widget_chat.height() - reserved_height
+        screen_limit = self.screen().availableGeometry().height() // 3
+        composer_height = min(screen_limit, available_height // 2)
+        padding = ui.horizontalLayout_2.contentsMargins()
+        self.ui.plainTextEdit_question.set_height_limit(composer_height - padding.top() - padding.bottom())
 
     def _move_left_controls_to_chat(self):
         """Place the left controls widget at the bottom of the chat area."""
@@ -1914,7 +1878,6 @@ class DialogAIChat(QtWidgets.QDialog):
         self._hide_transient_chat_overlays()
         self.ui.gridLayout.invalidate()
         self.updateGeometry()
-        self.schedule_ai_output_splitter_restore()
 
     def close_sidebar_view(self):
         """Close sidebar mode and return AI chat to the main tab."""
@@ -9143,6 +9106,14 @@ data collected. This information will accompany every prompt sent to the AI, res
         editor_viewport = editor.viewport()
         question_widget = self.ui.widget_question
         popup_menu = getattr(self, "_new_chat_popup_menu", None)
+
+        if source is self.ui.widget_chat and event.type() in (QEvent.Type.Resize, QEvent.Type.Show, QEvent.Type.LayoutRequest):
+            self._update_prompt_height_limit()
+
+        if source is self.ui.widget_chat_composer and event.type() in (QEvent.Type.Move, QEvent.Type.Resize):
+            completion_popup = getattr(self, "_prompt_completion_popup", None)
+            if completion_popup is not None and completion_popup.isVisible():
+                self._position_prompt_completion_popup()
 
         if source is popup_menu and event.type() == QEvent.Type.KeyPress:
             if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
