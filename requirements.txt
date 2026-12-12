@@ -26,7 +26,6 @@ jieba3>=1.1.0  # used by irastats for Chinese word segmentation
 rispy
 six
 langchain>=0.2.8 
-langchain-community>=0.2.7 
 langchain-core>=0.2.19
 langchain-openai>=1.3.1
 langchain-text-splitters>=0.2.2 
