@@ -1062,7 +1062,12 @@ class DialogTextStats(QtWidgets.QDialog):
                                                case_ids=self.case_ids or None)
         elif unit == "uci":
             from .irastats.reinert import build_uci_segments
-            segments = build_uci_segments(self.segments, size=40, language=self.comboBox_language.currentText())
+            try:
+                segments = build_uci_segments(self.segments, size=40, language=self.comboBox_language.currentText())
+            except Exception as err:
+                logger.error(err)
+                Message(self.app, _("Error"), str(err), "warning").exec()
+                return
         else:
             segments = self.segments
         if not segments:
@@ -1081,6 +1086,8 @@ class DialogTextStats(QtWidgets.QDialog):
                     cancel_check=cancel_check,
                 )
             except ImportError as err:
+                if "jieba" in str(err).lower():
+                    raise RuntimeError(str(err)) from err
                 raise RuntimeError(
                     _("BERTopic needs the sentence-transformers and torch packages "
                       "(pip install sentence-transformers torch).") + "\n" + str(err)) from err
