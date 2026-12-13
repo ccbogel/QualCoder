@@ -286,9 +286,11 @@ def resolve_update_info(version: str, logger: logging.Logger) -> str:
         logger.info("Would you like to continue?")
         logger.info("(Y)es or (N)o")
         logger.info(f"{zsync_in_check}")
+        
         if zsync_in_check.lower() == "n":
             logger.info("Aborting")
             sys.exit(0)
+        
         return f"zsync|file://{abs_path}"
 
 def setup_logger(name: str, logfile: str | Path, level: int = logging.INFO) -> logging.Logger:
@@ -433,9 +435,9 @@ def docker_container_run():
     logger.info(f"Container: {container}")
 
     zsync_str=resolve_update_info(version,logger)
-
+    
     command=["bash","-c",
-    f"cp src/dev/qualcoder-appimage/container-script/build_appimage.sh /tmp/ && bash /tmp/build_appimage.sh {version} {container} {zsync_str}"
+    f"'cp src/dev/qualcoder-appimage/container-script/build_appimage.sh /tmp/ && bash /tmp/build_appimage.sh {version} {container} {zsync_str}'"
     ]
     """
     the command to run the script
@@ -445,7 +447,7 @@ def docker_container_run():
         ubuntu_ver=define_ubuntu_version()
         logger.info("--------------------------------")
         logger.info(f"Starting Ubuntu {ubuntu_ver} Container")
-        
+        logger.info(f"Running build_appimage.sh {version} {container} {zsync_str}")
         try:
             client:docker.client.DockerClient=docker.from_env()
             container:docker.models.containers.Container=client.containers.run(
@@ -471,9 +473,9 @@ def docker_container_run():
             logger.exception("Please install docker an verify it is running before trying agains")
             sys.exit(1)
     else:
-        local_cmd=["bash", f"{SCRIPT}", f"{version}", f"{container}"]
+        local_cmd=["bash", f"{SCRIPT}", f"{version}", f"{container}", f"{zsync_str}"]
         logger.info("--------------------------------")
-        print("Starting to Build Script\n(locally)")
+        print("Starting Build Script\n(locally)")
         logger.info("--------------------------------")
         with subprocess.Popen(
             local_cmd,
