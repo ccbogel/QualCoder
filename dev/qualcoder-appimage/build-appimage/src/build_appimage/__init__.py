@@ -485,7 +485,7 @@ def docker_container_run():
             container:docker.models.containers.Container=client.containers.run(
                 image=f"ubuntu:{ubuntu_ver}",
                 remove=True, # Make it a throwaway container
-                tmpfs={"/work": "rw,exec,mode=0755,size=5g"},
+                tmpfs={"/work": "rw,exec,mode=0755,size=10g"},
                 volumes=volumes_list,
                 #mounts=mounts,
                 detach=True,
