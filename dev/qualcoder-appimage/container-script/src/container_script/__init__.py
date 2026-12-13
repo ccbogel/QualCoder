@@ -279,18 +279,24 @@ def resolve_update_info(version: str, logger: logging.Logger) -> str:
     else:
         abs_path = local_path.absolute()
         logger.warning("Falling back to local zsync for %s: %s",version,abs_path,)
-        logger.warning("The generated AppImage will not autoupdate")
+        logger.warning("The generated AppImage will not autoupdate and will not be signed")
         zsync_in_check=input("Would you like to continue?\n(Y)es or (N)o")
         
         # So the logger catches this interaction
         logger.info("Would you like to continue?")
         logger.info("(Y)es or (N)o")
-        logger.info(f"{zsync_in_check}")
+        logger.info(f"User: {zsync_in_check}")
         
         if zsync_in_check.lower() == "n":
             logger.info("Aborting")
             sys.exit(0)
-        
+        elif zsync_in_check.lower() == "y":
+            pass
+        else:
+            logger.info(f"Unknow option: {zsync_in_check}")
+            logger.info("Aborting")
+            sys.exit(1)
+            
         return f'"zsync|file://{abs_path}"'
 
 def setup_logger(name: str, logfile: str | Path, level: int = logging.INFO) -> logging.Logger:

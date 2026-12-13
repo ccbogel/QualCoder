@@ -5,7 +5,7 @@ set -euo pipefail
 # Setup & Validation
 # -------------------
 if [ -z "${1:-}" ]; then
-    echo "Usage: $0 <version> (ex: 4.0) <container>(bool) <zsync URI> ()"
+    echo "Usage: $0 <version> (ex: 4.0) <container>(bool) <zsync URI> (\"zsync|<URL||file://path>\")"
     exit 1
 fi
 
@@ -51,7 +51,7 @@ if [[ "$CONTAINER" == false && "$(basename "$PWD")" != "QualCoder" ]]; then
             echo "Found project root at try $n/5: $target"
             ROOT="$target"
             pretty_echo "Starting to Build QC AppImage" false
-            WORK="$ROOT" # Redeines $WORK so the build happens on root when not in a container
+            WORK="$ROOT" # Redefines $WORK so the build happens on root when not in a container
             break
         fi
     done
@@ -186,21 +186,21 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     pretty_echo "build venv deleted" false
 fi
 pretty_echo "Copying files to AppRun" true
-rm -rf "$WORK/QualCoder-x86_64-${VERSION}.AppDir" #if some artifacts exist for some reason
-install -d -m 755 "$WORK/QualCoder-x86_64-${VERSION}.AppDir/"
-cp -r "$WORK"/dist/QualCoder/. "$WORK/QualCoder-x86_64-${VERSION}.AppDir/"
+rm -rf "$WORK/QualCoder-${VERSION}-x86_64.AppDir" #if some artifacts exist for some reason
+install -d -m 755 "$WORK/QualCoder-${VERSION}-x86_64.AppDir/"
+cp -r "$WORK"/dist/QualCoder/. "$WORK/QualCoder-${VERSION}-x86_64.AppDir/"
 install -D -m 755 "$WORK"/dev/qualcoder-appimage/AppRun \
- "$WORK/QualCoder-x86_64-${VERSION}.AppDir/AppRun"
+ "$WORK/QualCoder-${VERSION}-x86_64.AppDir/AppRun"
 
 install -D -m 644 "$WORK"/dev/qualcoder-appimage/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml \
- "$WORK/QualCoder-x86_64-${VERSION}.AppDir/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml"
+ "$WORK/QualCoder-${VERSION}-x86_64.AppDir/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml"
 
 install -D -m 644 "$WORK"/qualcoder.png \
- "$WORK/QualCoder-x86_64-${VERSION}.AppDir/qualcoder.png"
+ "$WORK/QualCoder-${VERSION}-x86_64.AppDir/qualcoder.png"
 
 # Desktop File
 install -D -m 644 /dev/stdin \
-    "$WORK/QualCoder-x86_64-${VERSION}.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" << 'EOF'
+    "$WORK/QualCoder-${VERSION}-x86_64.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" << 'EOF'
 [Desktop Entry]
 Name=QualCoder
 GenericName=QualCoder
@@ -213,8 +213,8 @@ Categories=Science;
 StartupWMClass=QualCoder
 EOF
 
-install -m 644 "$WORK/QualCoder-x86_64-${VERSION}.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" \
-    "$WORK/QualCoder-x86_64-${VERSION}.AppDir/io.github.ccbogel.qualcoder.desktop"
+install -m 644 "$WORK/QualCoder-${VERSION}-x86_64.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" \
+    "$WORK/QualCoder-${VERSION}-x86_64.AppDir/io.github.ccbogel.qualcoder.desktop"
 
 # ------
 # Tools
@@ -274,10 +274,10 @@ fi
 ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run \
     "$ZSYNC_LINE" \
     --runtime-file "$NewRuntimeFile" \
-    "QualCoder-x86_64-$VERSION.AppDir" \
-    "QualCoder-x86_64-$VERSION.AppImage"
+    "QualCoder-${VERSION}-x86_64.AppDir" \
+    "QualCoder-${VERSION}-x86_64.AppImage"
 
-if [ ! -f "QualCoder-x86_64-$VERSION.AppImage" ]; then
+if [ ! -f "QualCoder-${VERSION}-x86_64.AppImage" ]; then
     pretty_echo "ERROR: AppImage was not produced" true
     exit 1
 fi
@@ -287,6 +287,6 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     OUTDIR="/out"
 fi
 
-mv QualCoder-x86_64-$VERSION.AppImage "$OUTDIR"/QualCoder-$VERSION-x86_64.AppImage
+mv "QualCoder-${VERSION}-x86_64.AppImage" "${OUTDIR}/QualCoder-${VERSION}-x86_64.AppImage"
 
 pretty_echo "AppImage build Done" true
