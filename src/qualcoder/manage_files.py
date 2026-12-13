@@ -1395,7 +1395,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             return
         ui = DialogPdfPagesToImages(self.app, filepath, filename, self)
         if ui.total_pages == 0:
-            Message(self.app, _("Image Error"), _("Cannot open: ") + filepath, "warning").exec()
+            Message(self.app, _("Image Error"), _("Cannot open: ") + str(filepath), "warning").exec()
             return
         if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
             return

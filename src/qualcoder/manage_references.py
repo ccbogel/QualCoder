@@ -22,6 +22,7 @@ https://qualcoder.org/
 """
 
 import datetime
+import filecmp
 import os
 from pathlib import Path
 from rispy import TAG_KEY_MAPPING
@@ -39,9 +40,10 @@ from .confirm_delete import DialogConfirmDelete
 from .information import DialogInformation
 from .helpers import Message, extract_epub_fulltext, ExportDirectoryPathDialog
 from .pdf_preview import DialogPdfPreview
-from .manage_references_import import ATTACHMENT_EXTENSIONS, existing_reference_signatures, \
-    reference_signature
-from .ris import Ris, RisImport, ref_types
+from .manage_references_import import ATTACHMENT_EXTENSIONS, IMAGE_EXTENSIONS, existing_reference_signatures, \
+    file_names_for_log, is_web_address
+from .ris import create_reference_file_attributes, reference_authors, reference_editors, reference_year, Ris, \
+    RisImport, ref_types
 from .select_items import DialogSelectItems
 from .view_av import DialogViewAV
 from .view_image import DialogViewImage
@@ -66,6 +68,13 @@ REF_ISSUE = 7
 REF_KEYWORDS = 8
 
 
+def natural_sort_key(text):
+    """ Sort key that ignores case and orders the numbers in a text by value: 2, 10, 100. """
+
+    parts = re.split(r"(\d+)", str(text))  # The numbers are at the odd positions
+    return [int(part) if index % 2 else part.casefold() for index, part in enumerate(parts)]
+
+
 class DialogReferenceManager(QtWidgets.QDialog):
     """ Dialog to create, import and edit references.
     Link references to project files.
@@ -79,6 +88,8 @@ class DialogReferenceManager(QtWidgets.QDialog):
         self.pdf_import_code_highlights = None
         # Attachments imported in the current batch, to update the search index once.
         self.attachments_imported = 0
+        # Names of the PDF attachments imported in the current batch that have no text.
+        self.attachments_without_text = []
         self.files = []
         self.av_dialog_open = None
         self.refs = []
@@ -167,9 +178,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
             file_['split_name'] = split_name
         r = Ris(self.app)
         r.get_references()
-        self.refs = r.refs
-        sorted_list = sorted(self.refs, key=lambda x: x['details'])
-        self.refs = sorted_list
+        self.refs = sorted(r.refs, key=lambda x: x['risid'])
         # This is used for auto-linking files to references
         for ref in self.refs:
             temp_title = ref['TI'].lower()
@@ -255,9 +264,8 @@ class DialogReferenceManager(QtWidgets.QDialog):
         action_files_desc = menu.addAction(_("Descending"))
         action_url = None
         row = self.ui.tableWidget_files.currentRow()
-        ref_text = self.ui.tableWidget_files.item(row, 0).text()
-        if ref_text is None:
-            ref_text = ""
+        ref_item = self.ui.tableWidget_files.item(row, 0)  # None without a current row.
+        ref_text = ref_item.text() if ref_item is not None else ""
         # Regex HTTP HTTPS protocol
         regex_http = QtCore.QRegularExpression(
             r"https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,63}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&\/=]*)")
@@ -308,6 +316,8 @@ class DialogReferenceManager(QtWidgets.QDialog):
             self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
         row = self.ui.tableWidget_files.currentRow()
+        if row < 0 or row >= len(self.files):
+            return
         if self.files[row]['mediapath'] is not None and 'docs:' != self.files[row]['mediapath'][0:5]:
             if len(self.files[row]['mediapath']) > 6 and self.files[row]['mediapath'][:7] in ("/images", "images:"):
                 self.view_image(row)
@@ -404,6 +414,8 @@ class DialogReferenceManager(QtWidgets.QDialog):
             match_stats = []
             for ref in self.refs:
                 ref_words_set = set(ref['split_title'])
+                if not ref_words_set:
+                    continue  # Reference without a title.
                 proportion_matching = len(ref_words_set.intersection(file_['split_name'])) / len(ref_words_set)
                 if proportion_matching > 0.7:
                     match_stats.append([ref['risid'], proportion_matching, ref['split_title']])
@@ -457,7 +469,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
             self.ui.tableWidget_refs.setItem(row, REF_TYPE, item)
             year_of_ref = ""
             if 'PY' in ref:
-                year_of_ref = ''.join(ch for ch in ref['PY'] if ch.isdigit())  # Digits only
+                year_of_ref = reference_year(ref['PY'])
             item = QtWidgets.QTableWidgetItem(year_of_ref)
             item.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
             self.ui.tableWidget_refs.setItem(row, REF_YEAR, item)
@@ -576,12 +588,12 @@ class DialogReferenceManager(QtWidgets.QDialog):
             self.fill_table_refs()
             return
         if action == action_detail_asc:
-            sorted_list = sorted(self.refs, key=lambda x: x['details'])
+            sorted_list = sorted(self.refs, key=lambda x: natural_sort_key(x['vancouver']))
             self.refs = sorted_list
             self.fill_table_refs()
             return
         if action == action_detail_desc:
-            sorted_list = sorted(self.refs, key=lambda x: x['details'], reverse=True)
+            sorted_list = sorted(self.refs, key=lambda x: natural_sort_key(x['vancouver']), reverse=True)
             self.refs = sorted_list
             self.fill_table_refs()
             return
@@ -596,52 +608,52 @@ class DialogReferenceManager(QtWidgets.QDialog):
             self.fill_table_refs()
             return
         if action == action_year_ascending:
-            sorted_list = sorted(self.refs, key=lambda x: x['PY'])
+            sorted_list = sorted(self.refs, key=lambda x: reference_year(x['PY']))
             self.refs = sorted_list
             self.fill_table_refs()
             return
         if action == action_year_descending:
-            sorted_list = sorted(self.refs, key=lambda x: x['PY'], reverse=True)
+            sorted_list = sorted(self.refs, key=lambda x: reference_year(x['PY']), reverse=True)
             self.refs = sorted_list
             self.fill_table_refs()
             return
         if action == action_authors_ascending:
-            sorted_list = sorted(self.refs, key=lambda x: x['authors'])
+            sorted_list = sorted(self.refs, key=lambda x: natural_sort_key(x['authors']))
             self.refs = sorted_list
             self.fill_table_refs()
             return
         if action == action_authors_descending:
-            sorted_list = sorted(self.refs, key=lambda x: x['authors'], reverse=True)
+            sorted_list = sorted(self.refs, key=lambda x: natural_sort_key(x['authors']), reverse=True)
             self.refs = sorted_list
             self.fill_table_refs()
             return
         if action == action_journal_ascending:
-            sorted_list = sorted(self.refs, key=lambda x: x['journal_or_secondary'])
+            sorted_list = sorted(self.refs, key=lambda x: natural_sort_key(x['journal_or_secondary']))
             self.refs = sorted_list
             self.fill_table_refs()
             return
         if action == action_journal_descending:
-            sorted_list = sorted(self.refs, key=lambda x: x['journal_or_secondary'], reverse=True)
+            sorted_list = sorted(self.refs, key=lambda x: natural_sort_key(x['journal_or_secondary']), reverse=True)
             self.refs = sorted_list
             self.fill_table_refs()
             return
         if action == action_volume_ascending:
-            sorted_list = sorted(self.refs, key=lambda x: x['volume'])
+            sorted_list = sorted(self.refs, key=lambda x: natural_sort_key(x['volume']))
             self.refs = sorted_list
             self.fill_table_refs()
             return
         if action == action_volume_descending:
-            sorted_list = sorted(self.refs, key=lambda x: x['volume'], reverse=True)
+            sorted_list = sorted(self.refs, key=lambda x: natural_sort_key(x['volume']), reverse=True)
             self.refs = sorted_list
             self.fill_table_refs()
             return
         if action == action_keywords_ascending:
-            sorted_list = sorted(self.refs, key=lambda x: x['keywords'])
+            sorted_list = sorted(self.refs, key=lambda x: natural_sort_key(x['keywords']))
             self.refs = sorted_list
             self.fill_table_refs()
             return
         if action == action_keywords_descending:
-            sorted_list = sorted(self.refs, key=lambda x: x['keywords'], reverse=True)
+            sorted_list = sorted(self.refs, key=lambda x: natural_sort_key(x['keywords']), reverse=True)
             self.refs = sorted_list
             self.fill_table_refs()
             return
@@ -763,10 +775,10 @@ class DialogReferenceManager(QtWidgets.QDialog):
         for s in selection:
             short_tag, long_tag = s['name'].split(": ")
             cur.execute("insert into ris (risid,tag,longtag, value) values(?,?,?,'')", [int(ris_id), short_tag, long_tag])
-            self.app.conn.commit()
+        self.app.conn.commit()
         self.get_data()
         self.app.delete_backup = False
-        self._emit_project_table_changes(['attribute_type'])
+        self._emit_project_table_changes(['ris'])
 
     def export_references(self):
         """ Export references to .ris file. """
@@ -854,7 +866,9 @@ class DialogReferenceManager(QtWidgets.QDialog):
 
         self.pdf_import_code_highlights = None  # Asked once.
         self.attachments_imported = 0
+        self.attachments_without_text = []
         RisImport(self.app, self.parent_text_edit, self)  # self: For dialog and db.
+        self._warn_about_pdfs_without_text()
         self._update_vectorstore()
         self.get_data()
 
@@ -865,16 +879,21 @@ class DialogReferenceManager(QtWidgets.QDialog):
 
         self.pdf_import_code_highlights = None  # Asked once.
         self.attachments_imported = 0
+        self.attachments_without_text = []
         from .manage_references_import_zotero import ZoteroImport
         ZoteroImport(self.app, self.parent_text_edit, self).run()
+        self._warn_about_pdfs_without_text()
         self._update_vectorstore()
 
-    def _reference_signature(self, tag_value_pairs):
-        """
-        Normalized signature of a reference; delegates to the shared import module.
-        """
+    def _warn_about_pdfs_without_text(self):
+        """ Tells which PDF attachments of the import have no text, e.g. scanned pages. """
 
-        return reference_signature(tag_value_pairs)
+        if not self.attachments_without_text:
+            return
+        msg = _("No text was found in these PDF files (scanned pages?). They were imported without text to code:")
+        msg += file_names_for_log(self.attachments_without_text)
+        self.parent_text_edit.append(msg + "\n========")
+        Message(self.app, _("PDF without text"), msg, "warning").exec()
 
     def _existing_reference_signatures(self):
         """
@@ -883,109 +902,127 @@ class DialogReferenceManager(QtWidgets.QDialog):
 
         return existing_reference_signatures(self.app.conn)
 
-    def _clean_attachment_value(self, value):
+    def _attachment_value_readings(self, value):
         """
-        Cleans the raw attachment value as written in the .ris. Exporters differ: quotes,
-        trailing spaces or carriage returns, ; separated description suffixes, file:// and
-        internal-pdf:// schemes, and percent escapes in paths. Without this the attachment was
-        dropped silently.
+        Possible readings of a raw attachment value from a .ris, the most literal first.
+        Exporters differ: quotes, trailing spaces or carriage returns, ; separated description
+        suffixes, file:// and internal-pdf:// schemes, and percent escapes in paths. A file name
+        may itself contain ; or %, so no reading is discarded before looking at the disk.
         Args:
             value: raw tag value, String
         Returns:
-            String path (possibly relative), or "" when there is nothing usable
+            List of String paths (possibly relative), empty when there is nothing usable
         """
 
-        if not value:
-            return ""
-        raw = str(value).strip().strip('"').strip("'").strip()
-        # Description suffix written by some exporters: path;description:Full Text PDF
-        if ";" in raw:
-            head, _sep, tail = raw.partition(";")
-            if head.strip():
-                lower_tail = tail.lower()
-                if "description" in lower_tail or "://" not in tail:
-                    raw = head.strip()
-        # Schemes: file:// (local path) and internal-pdf:// (EndNote and friends)
+        from urllib.parse import urlsplit, unquote
+        raw = str(value or "").strip().strip('"').strip("'").strip()
+        if not raw:
+            return []
         if raw.lower().startswith("file:"):
-            from urllib.parse import urlparse, unquote
-            raw = unquote(urlparse(raw).path)
+            # A file URL is always escaped; a stray ? or # is still part of the file name
+            parts = urlsplit(raw)
+            path = parts.path + ("?" + parts.query if parts.query else "") + \
+                ("#" + parts.fragment if parts.fragment else "")
+            path = unquote(path)
             # On Windows file:///C:/x gives /C:/x, strip the leading slash
-            if os.name == "nt" and re.match(r"^/[A-Za-z]:", raw):
-                raw = raw[1:]
-        elif raw.lower().startswith("internal-pdf:"):
+            if os.name == "nt" and re.match(r"^/[A-Za-z]:", path):
+                path = path[1:]
+            if parts.netloc and parts.netloc.lower() != "localhost":
+                path = f"//{parts.netloc}{path}"  # Network share written as file://server/share
+            return [path.strip()] if path.strip() else []
+        if raw.lower().startswith("internal-pdf:"):  # EndNote and friends
             raw = re.sub(r"^internal-pdf:/*\d*/?", "", raw, flags=re.IGNORECASE)
-        if "%" in raw:  # URL escapes in plain paths.
-            from urllib.parse import unquote
-            unquoted = unquote(raw)
-            if unquoted != raw:
-                raw = unquoted
-        return raw.strip()
+        readings = [raw]
+        # Description suffix written by some exporters: path;description:Full Text PDF
+        head = raw.partition(";")[0].strip()
+        if head and head != raw:
+            readings.append(head)
+        for reading in list(readings):  # URL escapes in plain paths
+            unquoted = unquote(reading)
+            if unquoted not in readings:
+                readings.append(unquoted)
+        return [reading.strip() for reading in readings if reading.strip()]
 
     def _resolve_attachment_path(self, value, ris_dir=""):
         """
         Resolves an attachment path: file:// URL, absolute path, or relative tried against the
         .ris folder (most common in Zotero exports, e.g. files/N/file.pdf) and the project
-        folder; as a last resort, the file name anywhere under the .ris folder. Returns the
-        path if it exists and is a supported type, else None.
+        folder. Returns the path if it exists and is a supported type, else None.
         """
 
-        raw = self._clean_attachment_value(value)
-        if not raw:
-            return None
-        norm = raw.replace("\\", "/")  # separadores normalizados para basename. Normalised separators.
-        basename = os.path.basename(norm)
-        candidates = [raw]  # tal cual: absoluta, o relativa al cwd. As-is: absolute, or cwd-relative.
-        if ris_dir:
-            candidates.append(os.path.join(ris_dir, raw))       # relativa al .ris. Relative to .ris.
-            candidates.append(os.path.join(ris_dir, norm))      # con separadores normalizados.
-            candidates.append(os.path.join(ris_dir, basename))  # At its root.
-        for base in (self.app.project_path, os.path.dirname(self.app.project_path)):
-            if base:
-                candidates.append(os.path.join(base, raw))
-        for c in candidates:
-            if c and c.lower().endswith(ATTACHMENT_EXTENSIONS) and os.path.isfile(c):
-                return c
-        # Last resort: look the name up anywhere under the .ris folder
-        if ris_dir and basename.lower().endswith(ATTACHMENT_EXTENSIONS):
-            for root, _dirs, files in os.walk(ris_dir):
-                for name in files:
-                    if name.lower() == basename.lower():
-                        return os.path.join(root, name)
-        logger.debug(f"Attachment not found on disk: {value!r} (cleaned: {raw!r})")
+        for raw in self._attachment_value_readings(value):
+            if is_web_address(raw):
+                return None  # A web address: its last segment is not a local file
+            norm = raw.replace("\\", "/")  # Normalised separators, for basename
+            basename = os.path.basename(norm)
+            candidates = [raw] if os.path.isabs(raw) else []  # A relative path never from the working folder
+            if ris_dir:
+                candidates.append(os.path.join(ris_dir, raw))  # Relative to the .ris
+                candidates.append(os.path.join(ris_dir, norm))
+                candidates.append(os.path.join(ris_dir, basename))  # At its root
+            for base in (self.app.project_path, os.path.dirname(self.app.project_path)):
+                if base:
+                    candidates.append(os.path.join(base, raw))
+            for c in candidates:
+                if c and c.lower().endswith(ATTACHMENT_EXTENSIONS) and os.path.isfile(c):
+                    return c
+        logger.debug(f"Attachment not found at its path: {value!r}")
         return None
 
-    def _import_attachment_file(self, file_path, progress=None, notify:bool=True):
+    def _find_attachment_by_name(self, value, paths_by_name, claimed_paths):
         """
-        Imports an attachment (PDF or EPUB) into the project: copy to documents/,
-        extract its text and create the source row with attribute placeholders. Returns the
-        file id (fid) or None. Mirrors manage_files.load_file_text (PyMuPDF with
-        join_lines=True for PDF, so coding positions map onto the PDF viewer, ebooklib for
-        EPUB). progress: optional QProgressDialog.
+        Last resort for an attachment whose path does not exist (files moved, or an exporter
+        that writes no folders): the only file with that name under the .ris folder, unless
+        another reference cites that file by its own path.
+        Args:
+            value: raw tag value, String
+            paths_by_name: Dictionary of lowercase file name and the list of paths with that name
+            claimed_paths: Set of paths already resolved for other attachment values
+        Returns:
+            String path, or None
+        """
+
+        for raw in self._attachment_value_readings(value):
+            name = os.path.basename(raw.replace("\\", "/")).lower()
+            if not name.endswith(ATTACHMENT_EXTENSIONS):
+                continue
+            free = [path_ for path_ in paths_by_name.get(name, []) if path_ not in claimed_paths]
+            if len(free) == 1:
+                return free[0]
+        return None
+
+    def _import_attachment_file(self, file_path, progress=None, notify:bool=True, database_annotations=None):
+        """
+        Imports an attachment into the project: a document (PDF, EPUB, DOCX, RTF, TXT, MD, HTML)
+        is copied to documents/ and its text extracted; an image (JPG, PNG) is copied to images/.
+        Creates the source row with attribute placeholders. Returns the file id (fid) or None.
+        Mirrors manage_files.load_file_text (same converters, PyMuPDF with join_lines=True for
+        PDF, so coding positions map onto the PDF viewer). progress: optional QProgressDialog.
+        database_annotations: optional annotations of a PDF kept outside the file (Zotero), a dict
+        with markups and notes.
         """
 
         filename = os.path.basename(file_path)
         ext = os.path.splitext(filename)[1].lower()
+        is_image = ext in IMAGE_EXTENSIONS
+        folder, mediapath_prefix = ("images", "/images/") if is_image else ("documents", "/docs/")
         cur = self.app.conn.cursor()
         # Name collision: different references may carry attachments with the same file name
-        # (e.g. shared libraries). Reuse if unlinked; if already linked to another reference,
-        # make the name unique, so we break neither source.name UNIQUE nor the existing link.
-        cur.execute("select id, risid from source where name=? collate nocase", [filename])
+        # (e.g. shared libraries). Reuse if unlinked and the same file; otherwise make the name
+        # unique, so we break neither source.name UNIQUE nor the existing link.
+        cur.execute("select id, risid, mediapath from source where name=? collate nocase", [filename])
         existing = cur.fetchone()
-        if existing is not None:
-            if existing[1] is None:  # reusarlo. Present and unlinked: reuse it.
-                return existing[0]
-            base_, keep_ext = os.path.splitext(filename)  # nombre en uso: hacerlo unico. Name taken: make unique.
-            n = 2
-            while True:
-                filename = f"{base_} ({n}){keep_ext}"
-                cur.execute("select 1 from source where name=? collate nocase", [filename])
-                if cur.fetchone() is None:
-                    break
-                n += 1
+        if existing is not None and existing[1] is None and self._stored_file_matches(existing[2], file_path):
+            return existing[0]
+        filename = self._free_attachment_name(filename, folder, file_path)
         # Extract text per type.
-        text_ = ""
+        text_ = None if is_image else ""
         try:
-            if ext == ".pdf":
+            if is_image:
+                if QtGui.QImageReader(file_path).read().isNull():  # Decoded: the header alone is not enough
+                    logger.warning(f"Unreadable image, not imported: {file_path}")
+                    return None
+            elif ext == ".pdf":
                 from .pdf_utils import extract_pdf_fulltext
 
                 def _pdf_progress(page_no, total_pages):  # avance por paginas. Per-page progress.
@@ -999,29 +1036,64 @@ class DialogReferenceManager(QtWidgets.QDialog):
             elif ext == ".epub":
                 # Extraction shared with manage_files: same text through either route
                 text_ = extract_epub_fulltext(file_path)
+            elif ext == ".docx":
+                from .docx import opendocx, getdocumenttext
+                text_ = "\n\n".join(getdocumenttext(opendocx(file_path)))
+            elif ext == ".rtf":
+                from striprtf.striprtf import rtf_to_text
+                with open(file_path, "r", encoding="latin-1") as rtf_file:
+                    text_ = rtf_to_text(rtf_file.read())
+            elif ext in (".txt", ".md"):
+                from .text_decoding import decode_text_with_best_encoding
+                text_ = decode_text_with_best_encoding(file_path)[0]
+            elif ext in (".html", ".htm"):
+                from .html_parser import html_to_text
+                from .text_decoding import decode_text_with_best_encoding
+                text_ = html_to_text(decode_text_with_best_encoding(file_path)[0])
             else:
                 logger.warning(f"Unsupported attachment type, not imported: {file_path}")
                 return None
         except Exception as err:
             logger.warning(f"Attachment text extraction failed: {file_path} : {err}")
             return None
+        if not is_image and ext != ".pdf":
+            # As manage_files: Qt reads \r\n as \n, so other line endings shift coding positions
+            text_ = text_.replace("\r\n", "\n").replace("\r", "\n")
+            if text_[:1] == "\ufeff":
+                text_ = text_[1:]
+            if text_ == "":
+                logger.warning(f"Attachment without text, not imported: {file_path}")
+                return None
+        copied_path = self.app.project_path + f"/{folder}/{filename}"
+        copy_needed = not os.path.exists(copied_path)  # Else the same file is already there
         try:
-            copyfile(file_path, self.app.project_path + f"/documents/{filename}")
+            if copy_needed:
+                copyfile(file_path, copied_path)
         except Exception as err:
             logger.warning(f"Attachment copy failed: {file_path} : {err}")
             return None
         now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        cur.execute("insert into source(name,fulltext,mediapath,memo,owner,date) values(?,?,?,?,?,?)",
-                    (filename, text_, "/docs/" + filename, "", self.app.settings['codername'], now))
-        self.app.conn.commit()
-        cur.execute("select last_insert_rowid()")
-        fid = cur.fetchone()[0]
-        # File attribute placeholders.
-        cur.execute('select name from attribute_type where caseOrFile ="file"')
-        for a in cur.fetchall():
-            cur.execute("insert into attribute (name, attr_type, value, id, date, owner) "
-                        "values(?,'file','',?,?,?)", [a[0], fid, now, self.app.settings['codername']])
-        self.app.conn.commit()
+        try:
+            cur.execute("insert into source(name,fulltext,mediapath,memo,owner,date) values(?,?,?,?,?,?)",
+                        (filename, text_, mediapath_prefix + filename, "", self.app.settings['codername'], now))
+            cur.execute("select last_insert_rowid()")
+            fid = cur.fetchone()[0]
+            # File attribute placeholders.
+            cur.execute('select name from attribute_type where caseOrFile ="file"')
+            for a in cur.fetchall():
+                cur.execute("insert into attribute (name, attr_type, value, id, date, owner) "
+                            "values(?,'file','',?,?,?)", [a[0], fid, now, self.app.settings['codername']])
+            self.app.conn.commit()
+        except Exception as err:
+            # Source row and placeholders are saved together or not at all; no stray copy is left
+            self.app.conn.rollback()
+            logger.warning(f"Attachment not saved to the project: {file_path} : {err}")
+            if copy_needed:
+                try:
+                    os.remove(copied_path)
+                except OSError:
+                    pass
+            return None
         # The search index is not touched per file: import_document queues a worker that rebuilds the
         # whole FAISS index, and a batch would queue one rebuild per attachment. Counted here only;
         # _update_vectorstore does the single pass when the batch ends.
@@ -1030,10 +1102,68 @@ class DialogReferenceManager(QtWidgets.QDialog):
             self._emit_project_table_changes(['source', 'attribute'])
         self.parent_text_edit.append(filename + _(" imported"))
         if ext == ".pdf":
-            self._import_pdf_annotations(fid, file_path, text_, progress)
+            if text_.strip() == "":
+                self.attachments_without_text.append(filename)
+            self._import_pdf_annotations(fid, file_path, text_, progress, database_annotations)
         return fid
 
-    def _import_pdf_annotations(self, fid, file_path, fulltext, progress=None):
+    def _free_attachment_name(self, filename, folder, file_path):
+        """
+        The file name, or a numbered variant of it, that no source uses and that does not
+        overwrite another file of the project folder (a copy of the same file may stay).
+        Args:
+            filename: wanted file name, String
+            folder: project folder the file goes to, "documents" or "images"
+            file_path: path of the file about to be imported, String
+        Returns:
+            String
+        """
+
+        cur = self.app.conn.cursor()
+        base_, keep_ext = os.path.splitext(filename)
+        candidate = filename
+        n = 2
+        while True:
+            cur.execute("select 1 from source where name=? collate nocase", [candidate])
+            taken = cur.fetchone() is not None
+            if not taken:
+                target = os.path.join(self.app.project_path, folder, candidate)
+                taken = os.path.exists(target) and not self._same_file_content(target, file_path)
+            if not taken:
+                return candidate
+            candidate = f"{base_} ({n}){keep_ext}"
+            n += 1
+
+    @staticmethod
+    def _same_file_content(path_a, path_b):
+        """ True if both paths are readable files with the same content. """
+
+        try:
+            return filecmp.cmp(path_a, path_b, shallow=False)
+        except OSError:
+            return False
+
+    def _stored_file_matches(self, mediapath, file_path):
+        """
+        True if the project file behind a source mediapath has the same content as file_path.
+        Args:
+            mediapath: source.mediapath, internal (/docs/, /images/) or linked (docs:, images:), or None
+            file_path: path of the file about to be imported, String
+        """
+
+        if not mediapath:
+            return False
+        if mediapath.startswith("/docs/"):
+            stored = os.path.join(self.app.project_path, "documents", mediapath[6:])
+        elif mediapath.startswith("/images/"):
+            stored = os.path.join(self.app.project_path, "images", mediapath[8:])
+        elif mediapath.startswith(("docs:", "images:")):
+            stored = mediapath.split(":", 1)[1]
+        else:
+            return False
+        return self._same_file_content(stored, file_path)
+
+    def _import_pdf_annotations(self, fid, file_path, fulltext, progress=None, database_annotations=None):
         """
         Annotations and markups of an attached PDF, as in Manage files: text
         annotations to the file memo; highlights and underlines coded under the
@@ -1042,10 +1172,13 @@ class DialogReferenceManager(QtWidgets.QDialog):
         """
 
         from .pdf_utils import extract_pdf_highlights, pdf_annotations_to_file_memo, \
-            code_pdf_highlights, pdf_markups_question_text
-        pdf_annotations_to_file_memo(self.app, self.parent_text_edit, fid, file_path)
+            code_pdf_highlights, pdf_coordinate_markups_to_highlights, pdf_markups_question_text
+        outside = database_annotations or {}
+        pdf_annotations_to_file_memo(self.app, self.parent_text_edit, fid, file_path,
+                                     outside_notes=outside.get('notes'))
         try:
             highlights = extract_pdf_highlights(file_path)
+            highlights += pdf_coordinate_markups_to_highlights(file_path, outside.get('markups'))
         except Exception as err:
             logger.warning(f"Markup detection: {file_path} {err}")
             return
@@ -1085,10 +1218,9 @@ class DialogReferenceManager(QtWidgets.QDialog):
     def eventFilter(self, object_, event):
         """ L Link files to reference.
         U to unlink selected files
-        Note. Fires multiple times very quickly.
         """
 
-        if type(event) == QtGui.QKeyEvent:
+        if event.type() == QtCore.QEvent.Type.KeyPress:  # Not the shortcut check and release of the same key
             key = event.key()
             mod = event.modifiers()
             # Plain keys only: Ctrl+L / Ctrl+U must not link or unlink.
@@ -1139,7 +1271,8 @@ class DialogReferenceManager(QtWidgets.QDialog):
             self._emit_project_table_changes(['source', 'attribute'])
         self.get_data()
 
-    def link_reference_to_files(self, ris_id:int|None=None, fid:int|None=None, notify:bool=True):
+    def link_reference_to_files(self, ris_id:int|None=None, fid:int|None=None, notify:bool=True,
+                                refresh:bool=True):
         """ Link the selected files to the selected reference.
 
         Called by:
@@ -1148,6 +1281,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
         Args:
             ris_id Integer reference id , or None
             fid Integer source table id, or None
+            refresh Boolean, False skips the table reload (batch imports reload once at the end)
         """
 
         # Get reference id from first selected row, or via parameter ris_id
@@ -1179,17 +1313,8 @@ class DialogReferenceManager(QtWidgets.QDialog):
                 fid_list.append(i.data())
 
         attr_values = {"Ref_Authors": "", "Ref_Title": "", "Ref_Type": "", "Ref_Year": "", "Ref_Journal": ""}
-        # Get list of authors
-        if 'AU' in ref:
-            attr_values['Ref_Authors'] = ref['AU']
-        if 'A1' in ref:
-            attr_values['Ref_Authors'] += " " + ref['A1']
-        if 'A2' in ref:
-            attr_values['Ref_Authors'] += " " + ref['A2']
-        if 'A3' in ref:
-            attr_values['Ref_Authors'] += " " + ref['A3']
-        if 'A4' in ref:
-            attr_values['Ref_Authors'] += " " + ref['A4']
+        # Authors, as in the citation; the editors of an edited work without authors
+        attr_values['Ref_Authors'] = reference_authors(ref) or reference_editors(ref)
         # Get reference type, e.g. Journal, book
         if 'TY' in ref:
             attr_values['Ref_Type'] = ref['TY']
@@ -1202,22 +1327,34 @@ class DialogReferenceManager(QtWidgets.QDialog):
                 pass
         # Get reference year from examining several tags
         if 'PY' in ref:
-            attr_values['Ref_Year'] = ref['PY']
+            attr_values['Ref_Year'] = reference_year(ref['PY'])
         if attr_values['Ref_Year'] == "" and 'Y1' in ref:
-            attr_values['Ref_Year'] = ref['Y1']
+            attr_values['Ref_Year'] = reference_year(ref['Y1'])
         attr_values['Ref_Journal'] = ref['journal_vol_issue']
 
         cur = self.app.conn.cursor()
+        sql = "update attribute set value=? where id=? and name=?"
+        values_missing = False
         for fid in fid_list:  # file_row_model_index:
             cur.execute("update source set risid=? where id=?", [ris_id, fid])
             self.app.conn.commit()
-            sql = "update attribute set value=? where id=? and name=?"
             for attribute in attr_values:
                 cur.execute(sql, [attr_values[attribute], fid, attribute])
+                values_missing = values_missing or cur.rowcount == 0
                 self.app.conn.commit()
+        if values_missing:
+            # No Ref_ attributes in the project yet, or none for these files: create, then store.
+            changed_tables = create_reference_file_attributes(self.app)
+            for fid in fid_list:
+                for attribute in attr_values:
+                    cur.execute(sql, [attr_values[attribute], fid, attribute])
+            self.app.conn.commit()
+            if 'attribute_type' in changed_tables:
+                self._emit_project_table_changes(['attribute_type'])
         if notify:
             self._emit_project_table_changes(['source', 'attribute'])
-        self.get_data()
+        if refresh:
+            self.get_data()
 
     def edit_reference(self, ris_id=None):
         """ Edit selected reference.
@@ -1257,7 +1394,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
             for tagkey in TAG_KEY_MAPPING:
                 if key == tagkey:
                     longtag = TAG_KEY_MAPPING[tagkey]
-            item_tag = QtWidgets.QTableWidgetItem(longtag)
+            item_tag = QtWidgets.QTableWidgetItem(longtag or key)  # Tags the RIS library has no name for, by code
             item_tag.setFlags(QtCore.Qt.ItemFlag.NoItemFlags)
             ui_re.tableWidget.setItem(row, 0, item_tag)
             ui_re.tableWidget.setItem(row, 1, item_code)
@@ -1265,6 +1402,14 @@ class DialogReferenceManager(QtWidgets.QDialog):
                 text_edit= QtWidgets.QTextEdit()
                 text_edit.setText(short_dict[key])
                 ui_re.tableWidget.setCellWidget(row, 2, text_edit)
+            elif key == "TY":  # Chosen from the list, as when creating a reference
+                type_combo = QtWidgets.QComboBox()
+                for type_code, type_name in ref_types.items():
+                    type_combo.addItem(f"{type_name} - {type_code}", type_code)
+                if type_combo.findData(short_dict[key]) == -1:  # A type outside the list is kept as it is
+                    type_combo.addItem(short_dict[key], short_dict[key])
+                type_combo.setCurrentIndex(type_combo.findData(short_dict[key]))
+                ui_re.tableWidget.setCellWidget(row, 2, type_combo)
             else:
                 item_value = QtWidgets.QTableWidgetItem(short_dict[key])
                 ui_re.tableWidget.setItem(row, 2, item_value)
@@ -1281,17 +1426,22 @@ class DialogReferenceManager(QtWidgets.QDialog):
             cur.execute("select tag from ris where risid=? and tag=?", [ris_id, key])
             key_exists = cur.fetchone()
             if not key_exists:
-                cur.execute("insert into ris (risid,tag,longtag,value) values(?,?,?,'')", [ris_id, key,longtag])
+                cur.execute("insert into ris (risid,tag,longtag,value) values(?,?,?,'')",
+                            [ris_id, key, TAG_KEY_MAPPING.get(key, "")])
                 self.app.conn.commit()
             if key in ("AB", "N1"):
                 value = ui_re.tableWidget.cellWidget(row, 2).toPlainText()
                 cur.execute("update ris set value=? where risid=? and tag=?", [value, ris_id, key])
                 self.app.conn.commit()
                 ref_edited = True
-            if key not in ("AB", "N1") and ui_re.tableWidget.item(row, 2).text() != short_dict[key]:
+            if key == "TY":
+                value = ui_re.tableWidget.cellWidget(row, 2).currentData()
+                if value != short_dict[key]:
+                    cur.execute("update ris set value=? where risid=? and tag=?", [value, ris_id, key])
+                    self.app.conn.commit()
+                    ref_edited = True
+            elif key not in ("AB", "N1") and ui_re.tableWidget.item(row, 2).text() != short_dict[key]:
                 value = ui_re.tableWidget.item(row, 2).text()
-                if key == "TY":
-                    value = self.check_reference_type(value)
                 cur.execute("update ris set value=? where risid=? and tag=?", [value, ris_id, key])
                 self.app.conn.commit()
                 ref_edited = True
@@ -1472,7 +1622,7 @@ class DialogNewReference(QtWidgets.QDialog):
                 self.ab_text_edit.setText(data_persist.get("AB", ""))
                 self.ui.tableWidget.setCellWidget(row + 1, 2, self.ab_text_edit)
             elif key == "N1":
-                self.n1_text_edit.setText(data_persist.get("AB", ""))
+                self.n1_text_edit.setText(data_persist.get("N1", ""))
                 self.ui.tableWidget.setCellWidget(row + 1, 2, self.n1_text_edit)
             else:
                 value = data_persist.get(key, "")
@@ -1494,12 +1644,12 @@ ref_type_fields = {
     'CPAPER': 'TI T2 AU PY VL NV IS SN CY PB SE SP EP DO UR KW N1',
     'EBOOK': 'TI T2 AU PY VL NV IS SN CY PB SP EP OP RP DO KW N1',
     'ECHAP': 'TI T2 AU PY VL NV IS SE SN CY PB SP EP OP RP DO KW N1',
-    'EJOUR': 'TI AU PY JO VL IS SP EP DO UR AB DO UR KW N1',
+    'EJOUR': 'TI AU PY JO VL IS SP EP DO UR AB KW N1',
     'ENCYC': 'TI T2 AU PY VL NV IS SN CY PB SP EP OP RP KW N1',
     'GEN': 'TI T2 AU PY VL NV IS SN CY PB SP EP OP RP DO KW N1',
-    'INPR': 'TI AU PY JO DO UR AB DO UR KW N1',
-    'JOUR': 'TI AU PY JO VL IS SP EP DO UR AB DO UR KW N1',
-    'MULTI': 'TI T2 AU PY M3 CY PB OP RP DO UR KW KW N1',
+    'INPR': 'TI AU PY JO DO UR AB KW N1',
+    'JOUR': 'TI AU PY JO VL IS SP EP DO UR AB KW N1',
+    'MULTI': 'TI T2 AU PY M3 CY PB OP RP DO UR KW N1',
     'NEWS': 'TI AU PY CY ET IS VL NV AB SE SP DO EP SN UR KW N1',
     'RPRT': 'TI AU PY CY ET IS VL NV AB SP DO EP SN UR KW N1',
     'SER': 'TI AU PY CY ET IS VL NV AB SP DO EP SN UR KW N1',
