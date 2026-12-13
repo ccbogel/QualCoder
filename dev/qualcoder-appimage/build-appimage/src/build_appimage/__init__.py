@@ -57,7 +57,7 @@ RUNTIME = CACHE / "runtime-x86_64"
 """Place where the runtime file will be downloaded"""
 METAINFO_XML=ROOT/"dev"/"qualcoder-appimage"/"usr"/"share"/"metainfo"/"io.github.ccbogel.qualcoder.appdata.xml"
 "io.github.ccbogel.qualcoder.appdata.xml's path"
-SCRIPT=ROOT/"dev"/"qualcoder-appimage"/"container-script"/"build_appimage.sh"
+SCRIPT=ROOT/"dev"/"qualcoder-appimage"/"build-appimage"/"build_appimage.sh"
 """bash script the container runs"""
 
 
@@ -468,7 +468,7 @@ def docker_container_run():
     zsync_str=resolve_update_info(version,logger)
     bash_script_callup=f"bash /tmp/build_appimage.sh {version} {container} {zsync_str}"
     command=["bash","-c",
-    f"'cp src/dev/qualcoder-appimage/container-script/build_appimage.sh /tmp/ && {bash_script_callup}'"
+    f"cp src/dev/qualcoder-appimage/build-appimage/build_appimage.sh /tmp/ && {bash_script_callup}"
     ]
     """
     the command to run the script
