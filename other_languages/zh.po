@@ -4,8 +4,8 @@ msgstr ""
 "Project-Id-Version: QualCoder 4.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-07 18:21+0100\n"
-"PO-Revision-Date: 2026-12-10 14:20+0800\n"
-"Last-Translator: Chinese Community Contributors\n"
+"PO-Revision-Date: 2026-12-12 20:05+0800\n"
+"Last-Translator: fangconquerord\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh\n"
 "MIME-Version: 1.0\n"
@@ -4469,11 +4469,9 @@ msgstr "属性已删除："
 msgid "Memo for Attribute "
 msgstr "属性备忘录："
 
-# Workaround for upstream attributes.py:233 comparing raw DB value against
-# _('numeric'); revert to 数值型 after upstream fixes valuetype check.
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/attributes.py:232
 msgid "numeric"
-msgstr "numeric"
+msgstr "数值型"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/attributes.py:233
 msgid "Change to character"
@@ -17823,3 +17821,210 @@ msgstr "按住 Ctrl 并单击以跳转至该编码片段"
 #: src/qualcoder/report_codes.py:1749
 msgid "Only coded segments that have links"
 msgstr "仅显示含链接的编码片段"
+
+#: src/qualcoder/ai_prompt_library.py:1590
+msgid "You must select a {} prompt."
+msgstr "必须选择一个 {} 提示词。"
+
+#: src/qualcoder/app.py:1534
+msgid "Backup exists already with this name: "
+msgstr "已存在同名备份："
+
+#: src/qualcoder/attributes.py:46
+msgid "case"
+msgstr "个案"
+
+#: src/qualcoder/attributes.py:47
+msgid "file"
+msgstr "文件"
+
+#: src/qualcoder/attributes.py:48
+msgid "journal"
+msgstr "日志"
+
+#: src/qualcoder/attributes.py:50
+msgid "character"
+msgstr "字符型"
+
+#: src/qualcoder/report_codes.py:218
+msgid "A - z"
+msgstr "A - Z"
+
+#: src/qualcoder/report_codes.py:218
+msgid "Z - a"
+msgstr "Z - A"
+
+#: src/qualcoder/reports.py:1258 src/qualcoder/reports.py:1563
+msgid "Agree %"
+msgstr "一致率 %"
+
+#: src/qualcoder/reports.py:1259 src/qualcoder/reports.py:1564
+msgid "A and B %"
+msgstr "A 与 B %"
+
+#: src/qualcoder/reports.py:1260 src/qualcoder/reports.py:1565
+msgid "Not A Not B %"
+msgstr "非 A 非 B %"
+
+#: src/qualcoder/reports.py:1261 src/qualcoder/reports.py:1566
+msgid "Disagree %"
+msgstr "不一致率 %"
+
+#: src/qualcoder/reports.py:1262 src/qualcoder/reports.py:1567
+msgid "Agree coded only %"
+msgstr "已编码字符重叠率 %"
+
+#: src/qualcoder/reports.py:1263 src/qualcoder/reports.py:1568
+msgid "Kappa"
+msgstr "Kappa"
+
+#: src/qualcoder/themes.py:16
+msgid "native"
+msgstr "系统原生"
+
+#: src/qualcoder/themes.py:16
+msgid "original"
+msgstr "经典浅色"
+
+#: src/qualcoder/themes.py:16
+msgid "dark"
+msgstr "深色"
+
+#: src/qualcoder/view_charts.py:150
+msgid "grey"
+msgstr "灰色"
+
+#: src/qualcoder/view_charts.py:152
+msgid "deepskyblue"
+msgstr "深天蓝"
+
+#: src/qualcoder/view_charts.py:153
+msgid "indigo"
+msgstr "靛蓝"
+
+#: src/qualcoder/view_charts.py:153
+msgid "lightcoral"
+msgstr "浅珊瑚红"
+
+#: src/qualcoder/view_charts.py:153
+msgid "olive"
+msgstr "橄榄绿"
+
+#: src/qualcoder/view_charts.py:153
+msgid "tan"
+msgstr "棕褐色"
+
+#: src/qualcoder/view_charts.py:154
+msgid "greys"
+msgstr "灰色系"
+
+#: src/qualcoder/view_charts.py:154
+msgid "greens"
+msgstr "绿色系"
+
+#: src/qualcoder/view_charts.py:154
+msgid "oranges"
+msgstr "橙色系"
+
+#: src/qualcoder/view_charts.py:155
+msgid "pinks"
+msgstr "粉色系"
+
+#: src/qualcoder/view_charts.py:155
+msgid "reds"
+msgstr "红色系"
+
+#: src/qualcoder/view_charts.py:155
+msgid "yellows"
+msgstr "黄色系"
+
+#: src/qualcoder/view_charts.py:155
+msgid "blues"
+msgstr "蓝色系"
+
+#: src/qualcoder/view_charts.py:156
+msgid "blue to yellow"
+msgstr "蓝至黄"
+
+#: src/qualcoder/view_charts.py:156
+msgid "blue to orange"
+msgstr "蓝至橙"
+
+#: src/qualcoder/view_charts.py:157
+msgid "blue to red"
+msgstr "蓝至红"
+
+#: src/qualcoder/view_charts.py:157
+msgid "blue to aqua"
+msgstr "蓝至青"
+
+#: src/qualcoder/view_charts.py:158
+msgid "grey to red"
+msgstr "灰至红"
+
+#: src/qualcoder/view_charts.py:158
+msgid "black to pink"
+msgstr "黑至粉"
+
+#: src/qualcoder/view_charts.py:159
+msgid "orange to purple"
+msgstr "橙至紫"
+
+#: src/qualcoder/view_charts.py:159
+msgid "salmon to aqua"
+msgstr "鲑红至青"
+
+#: src/qualcoder/view_charts.py:160
+msgid "green to blue"
+msgstr "绿至蓝"
+
+#: src/qualcoder/view_charts.py:160
+msgid "yellow to green"
+msgstr "黄至绿"
+
+#: src/qualcoder/view_charts.py:161
+msgid "aqua to pink"
+msgstr "青至粉"
+
+#: src/qualcoder/view_charts.py:161
+msgid "river nights"
+msgstr "夜河配色"
+
+#: src/qualcoder/view_charts.py:162
+msgid "random"
+msgstr "随机"
+
+#: src/qualcoder/view_graph_models.py:50
+msgid ""
+"Category hierarchy: Categories > Subcategories > Codes > Coded segments."
+msgstr "类别层级结构：类别 > 子类别 > 编码 > 编码片段。"
+
+#: src/qualcoder/view_graph_models.py:51
+msgid ""
+"File > Categories > Codes hierarchy. Shows coding structure within selected "
+"files."
+msgstr "文件 > 类别 > 编码层级结构。显示所选文件内的编码结构。"
+
+#: src/qualcoder/view_graph_models.py:52
+msgid ""
+"Compare exactly 2 files side by side. Shared codes/categories appear in the "
+"center."
+msgstr "并排比较恰好 2 个文件。共享的编码/类别显示在中间。"
+
+#: src/qualcoder/view_graph_models.py:53
+msgid ""
+"Case > Categories > Codes hierarchy. Shows how codes are structured within "
+"selected cases."
+msgstr "个案 > 类别 > 编码层级结构。显示所选个案内的编码结构。"
+
+#: src/qualcoder/view_graph_models.py:54
+msgid ""
+"Compare exactly 2 cases side by side. Shared codes/categories appear in the "
+"center."
+msgstr "并排比较恰好 2 个个案。共享的编码/类别显示在中间。"
+
+#: src/qualcoder/view_graph_models.py:55
+msgid ""
+"Network of code co-occurrences with configurable overlap types and edge "
+"weights."
+msgstr "编码共现网络，支持配置重叠类型和边权重。"
