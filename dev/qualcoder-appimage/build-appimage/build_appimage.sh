@@ -257,7 +257,7 @@ else
     if [[ ! -f "$OldRuntimeFile" ]]; then
         [[ ! -d "$WORK/cache" ]] && mkdir -p "$WORK/cache"
         curl -fL --retry 5 --retry-delay 2 -o "$OldRuntimeFile" \
-            "https://github.com/AppImage/type2-runtime/releases/download/1.9.1/runtime-x86_64"
+            "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
         [[ -f "$OldRuntimeFile" ]] || {
             echo "Runtime File download Failed";
             echo "Aborting";
@@ -284,7 +284,7 @@ if [ ! -x "$AppImageTool" ]; then
     echo ""
     echo "Downloading AppImageTool"
     curl -fL  --retry 5 --retry-delay 2 -o "$AppImageTool" \
-        https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+        https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage
     [[ -f "$AppImageTool" ]] || {
         echo "AppImageTool download Failed";
         echo "Aborting";

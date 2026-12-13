@@ -72,7 +72,7 @@ https://qualcoder.org/
 
   <!--Maybe add more screenshots?-->
   <releases>
-    <release version="4.0.0" date="2026-10-02">
+    <release version="4.0" date="2026-10-02">
       <description>
         <p>QualCoder 4.0 adds hierarchical sub-codes, restructures AI features into an agent with tiered access, and reorganizes menus with a new Analysis menu.</p>
         <ul>
