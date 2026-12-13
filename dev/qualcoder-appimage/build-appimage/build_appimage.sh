@@ -35,10 +35,10 @@ fi
 VERSION="${1:-}"
 CONTAINER="${2:-}"
 ZSYNC="${3:-}"
-ZSYNC_LINE=""
+ZSYNC_LINE=()
 WORK=""
 # Adds the --updateinformation if Zsync is passed
-[[ -n "$ZSYNC" ]] && ZSYNC_LINE="--updateinformation ${ZSYNC}"
+[[ -n "$ZSYNC" ]] && ZSYNC_LINE=(--updateinformation "${ZSYNC}")
 
 [[ "$CONTAINER" == true || "$CONTAINER" == false ]] || {
     echo "ERROR: $CONTAINER is not a boolean value recognized in bash" ;
@@ -257,7 +257,7 @@ else
     if [[ ! -f "$OldRuntimeFile" ]]; then
         [[ ! -d "$WORK/cache" ]] && mkdir -p "$WORK/cache"
         curl -fL --retry 5 --retry-delay 2 -o "$OldRuntimeFile" \
-            "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
+            "https://github.com/AppImage/type2-runtime/releases/download/1.9.1/runtime-x86_64"
         [[ -f "$OldRuntimeFile" ]] || {
             echo "Runtime File download Failed";
             echo "Aborting";
@@ -295,8 +295,8 @@ if [ ! -x "$AppImageTool" ]; then
 fi
 
 # AppImage Gen
-ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run \
-    "$ZSYNC_LINE" \
+ARCH=x86_64 /tmp/appimagetool \
+    "${ZSYNC_LINE[@]}" \
     --runtime-file "$NewRuntimeFile" \
     "QualCoder-${VERSION}-x86_64.AppDir" \
     "QualCoder-${VERSION}-x86_64.AppImage"

@@ -169,7 +169,7 @@ jobs:
     - name: Download Appimagetool
       run: |
         curl -fL --retry 5 --retry-delay 2 -o /tmp/appimagetool \
-          "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage"
+          "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage"
         [[ -f /tmp/appimagetool ]] || {
           echo "Runtime File download Failed";
           echo "Aborting";
@@ -186,8 +186,9 @@ jobs:
         UPDATE_INFO="gh-releases-zsync|${OWNER}|${REPO}|latest|QualCoder-*-x86_64.AppImage.zsync"
         echo "Embedding update information: ${UPDATE_INFO}"
 
-        #--updateinformation "${UPDATE_INFO}"
-        ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run \
+        chmod +x /tmp/appimagetool
+        ARCH=x86_64 /tmp/appimagetool \
+          --updateinformation "${UPDATE_INFO}"
           --runtime-file /tmp/runtime-x86_64 \
           "QualCoder-${VERSION}-x86_64.AppDir" \
           "QualCoder-${VERSION}-x86_64.AppImage"
