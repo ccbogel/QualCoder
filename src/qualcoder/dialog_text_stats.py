@@ -249,7 +249,9 @@ class DialogTextStats(QtWidgets.QDialog):
             "pushButton_info": "mdi6.help",
             "pushButton_info_2": "mdi6.help",
             "pushButton_info_3": "mdi6.help",
-            "pushButton_info_4": "mdi6.help"
+            "pushButton_info_4": "mdi6.help",
+            "pushButton_info_5": "mdi6.help",
+            "pushButton_info_6": "mdi6.help"
         }
         for name, icon in icons.items():
             getattr(self, name).setIcon(qta.icon(icon, options=[{'scale_factor': 1.4}]))
@@ -343,6 +345,8 @@ class DialogTextStats(QtWidgets.QDialog):
         self.pushButton_info_2.clicked.connect(self.analysis_information)
         self.pushButton_info_3.clicked.connect(self.analysis_information)
         self.pushButton_info_4.clicked.connect(self.analysis_information)
+        self.pushButton_info_5.clicked.connect(self.analysis_information)
+        self.pushButton_info_6.clicked.connect(self.analysis_information)
 
     def analysis_information(self):
         ui = DialogInformation(self.app, _("Text analysis"), lexicometry_information)
@@ -362,14 +366,16 @@ class DialogTextStats(QtWidgets.QDialog):
 
     def _embed_figure(self, placeholder_name: str, figure, canvas_attr: str):
         """Embed a matplotlib Figure in a placeholder widget of the .ui, replacing
-        any previous canvas (the figures are recomputed on each run). """
+        everything shown there before (previous canvas or the "no plot yet"
+        placeholder label; the figures are recomputed on each run). """
 
         placeholder = getattr(self, placeholder_name)
         layout = placeholder.layout()
-        old = getattr(self, canvas_attr, None)
-        if old is not None:
-            layout.removeWidget(old)
-            old.deleteLater()
+        while layout.count():
+            item = layout.takeAt(0)
+            widget = item.widget()
+            if widget is not None:
+                widget.deleteLater()
         canvas = FigureCanvas(figure)
         layout.addWidget(canvas)
         setattr(self, canvas_attr, canvas)
