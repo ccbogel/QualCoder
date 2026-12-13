@@ -151,7 +151,8 @@ jobs:
       env:
         VERSION: ${{ inputs.version || github.ref_name }}
       run: |
-        ls -Rlh "QualCoder-${VERSION}-x86_64.AppDir/"
+        ls -lh "QualCoder-${VERSION}-x86_64.AppDir/"
+        ls -lh "QualCoder-${VERSION}-x86_64.AppDir/usr"
     
     - name: Download AppImage x86_64 runtime
       run: |

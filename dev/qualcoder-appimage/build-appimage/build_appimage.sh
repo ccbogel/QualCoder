@@ -36,7 +36,7 @@ VERSION="${1:-}"
 CONTAINER="${2:-}"
 ZSYNC="${3:-}"
 ZSYNC_LINE=""
-
+WORK=""
 # Adds the --updateinformation if Zsync is passed
 [[ -n "$ZSYNC" ]] && ZSYNC_LINE="--updateinformation ${ZSYNC}"
 
@@ -47,7 +47,6 @@ ZSYNC_LINE=""
 }
 
 DISTRO="$(. /etc/os-release && echo "$ID")"
-WORK="/work" #For container it is changed latter for local build
 
 export NO_STRIP=true
 
@@ -149,6 +148,7 @@ echo "Done"
 # Compile QC
 # -------------
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
+    WORK="/work" #For container it is changed latter for local build
     pretty_echo "Copying /src to $WORK" true
     cp -a /src/* "$WORK"/
     rm -rf "$WORK"/.venv #remove any old .venv imported by accident
@@ -158,7 +158,8 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     # with requirements.txt (since that is the Truth in the project)
     cd "$WORK"/dev/uv_req_sync
     export UV_LINK_MODE=copy
-    python3 -m venv .venv
+    rm -rf .venv # Removes uv-req-sync venv
+    /usr/bin/python3 -m venv "$WORK"/dev/uv_req_sync/.venv
     uv run uv-req-sync --force
     rm -rf .venv # Removes uv-req-sync venv
     pretty_echo "uv-req-sync-cleaned" false
