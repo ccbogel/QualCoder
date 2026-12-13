@@ -81,7 +81,7 @@ from .GUI.ui_ai_chat import Ui_Dialog_ai_chat
 from .helpers import Message, select_file_to_save
 from .html_parser import html_to_text
 from .information import ai_agent_tab_info, render_tab_info_markdown
-from .themes import AI_RESPONSE_COLORS, palette_is_dark, subtle_highlight_background
+from .themes import AI_RESPONSE_COLORS, SUBTLE_HIGHLIGHT_ALPHA, palette_is_dark, subtle_highlight_background
 
 path = os.path.abspath(os.path.dirname(__file__))
 logger = logging.getLogger(__name__)
@@ -1178,7 +1178,7 @@ class DialogAIChat(QtWidgets.QDialog):
 
         amount = max(0.0, min(1.0, float(amount)))
         if not foreground.isValid():
-            foreground = QtGui.QColor("#287368")
+            foreground = self.palette().color(QPalette.ColorRole.Highlight)
         if not background.isValid():
             background = QtGui.QColor("#ffffff")
         red = round(foreground.red() * amount + background.red() * (1.0 - amount))
@@ -1186,36 +1186,24 @@ class DialogAIChat(QtWidgets.QDialog):
         blue = round(foreground.blue() * amount + background.blue() * (1.0 - amount))
         return QtGui.QColor(red, green, blue)
 
-    def _update_prompt_reference_styles(self, background_color: QtGui.QColor) -> None:
-        """Prepare contrast-aware prompt reference styles for input and chat output."""
+    def _update_prompt_reference_styles(
+        self, accent: QtGui.QColor, text_color: QtGui.QColor,
+        composer_color: QtGui.QColor, bubble_color: QtGui.QColor,
+    ) -> None:
+        """Tint prompt references against the composer and message bubble backgrounds."""
+        def tint(background_color: QtGui.QColor) -> QtGui.QColor:
+            amount = 0.22 if background_color.lightness() < 128 else 0.16
+            return self._blend_colors(accent, background_color, amount)
 
-        user_color = QtGui.QColor(str(getattr(self, "ai_user_color", "#287368")))
-        if not background_color.isValid():
-            background_color = self.ui.plainTextEdit_question.palette().color(
-                self.ui.plainTextEdit_question.viewport().backgroundRole()
-            )
-        self._prompt_reference_background_color = QtGui.QColor(background_color)
-        is_dark = background_color.lightness() < 128
-        highlight_amount = 0.22 if is_dark else 0.10
-        valid_background = self._blend_colors(user_color, background_color, highlight_amount)
-
-        self._prompt_reference_styles = {
-            "valid": {
-                "foreground": user_color,
-                "background": valid_background,
-                "html_background": valid_background.name(),
-                "html_foreground": user_color.name(),
-            },
-        }
+        self._prompt_reference_background_color = composer_color
+        self._prompt_reference_styles = {"valid": {"background": tint(composer_color)}}
+        self._user_prompt_reference_style = text_color.name(), tint(bubble_color).name()
         if hasattr(self, "_prompt_reference_highlighter"):
             self._prompt_reference_highlighter.rehighlight()
 
     def _prompt_reference_html_style(self, style_role: str = "user") -> Tuple[str, str]:
         """Return foreground/background HTML colors for a prompt reference in one UI context."""
 
-        background_color = QtGui.QColor(getattr(self, "_prompt_reference_background_color", QtGui.QColor("#ffffff")))
-        if not background_color.isValid():
-            background_color = QtGui.QColor("#ffffff")
         role = str(style_role if style_role is not None else "user").strip().lower()
         if role == "ai":
             foreground_color = QtGui.QColor(str(getattr(self, "ai_response_color", "#356399")))
@@ -1224,9 +1212,10 @@ class DialogAIChat(QtWidgets.QDialog):
         elif role == "info":
             foreground_color = self.transcript.palette().color(QPalette.ColorRole.Text)
         else:
-            foreground_color = QtGui.QColor(str(getattr(self, "ai_user_color", "#287368")))
+            return self._user_prompt_reference_style
         if not foreground_color.isValid():
-            foreground_color = QtGui.QColor(str(getattr(self, "ai_user_color", "#287368")))
+            foreground_color = self.transcript.palette().color(QPalette.ColorRole.Text)
+        background_color = self._prompt_reference_background_color
         highlight_amount = 0.22 if background_color.lightness() < 128 else 0.10
         highlight_color = self._blend_colors(foreground_color, background_color, highlight_amount)
         return foreground_color.name(), highlight_color.name()
@@ -1488,16 +1477,9 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.toolButton_edit_title.setIcon(qta.icon('mdi6.pencil-outline'))
         self.ui.toolButton_edit_title.setIconSize(QtCore.QSize(16, 16))
         doc_font = f'font: {self.app.settings["docfontsize"]}pt \'{self.app.settings["font"]}\';'
-        light_colors = (AI_RESPONSE_COLORS[0], "#287368", "#666666")
-        dark_colors = (AI_RESPONSE_COLORS[1], "#4EC9B0", "#B5B5B5")
-
         use_dark_colors = palette_is_dark(self.palette())
-
-        (
-            self.ai_response_color,
-            self.ai_user_color,
-            self.ai_status_color,
-        ) = dark_colors if use_dark_colors else light_colors
+        self.ai_response_color = AI_RESPONSE_COLORS[1 if use_dark_colors else 0]
+        self.ai_status_color = "#B5B5B5" if use_dark_colors else "#666666"
         output_palette = self.transcript.palette()
         text_color = output_palette.color(QPalette.ColorRole.Text)
         self.ai_message_style = f'"{doc_font} color: {text_color.name()};"'
@@ -1537,8 +1519,9 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.widget_chat.setStyleSheet(
             f"QWidget#widget_chat {{background-color: {default_bg_color.name()};}}"
         )
-        self._update_prompt_reference_styles(composer_color)
-        bubble_color = subtle_highlight_background(QtGui.QColor(highlight_color))
+        accent = QtGui.QColor(highlight_color)
+        bubble_color = self._blend_colors(accent, default_bg_color, SUBTLE_HIGHLIGHT_ALPHA / 255)
+        self._update_prompt_reference_styles(accent, text_color, composer_color, bubble_color)
         divider_color = self._blend_colors(text_color, default_bg_color, 0.22).name()
         for role in (QPalette.ColorRole.Base, QPalette.ColorRole.Window):
             output_palette.setColor(role, default_bg_color)
@@ -1559,7 +1542,7 @@ class DialogAIChat(QtWidgets.QDialog):
                 border: none;
             }}
             QLabel#chatMessage[chatRole="user"] {{
-                background-color: {bubble_color};
+                background-color: {subtle_highlight_background(accent)};
                 border-radius: 14px;
                 padding: 8px 14px;
             }}
