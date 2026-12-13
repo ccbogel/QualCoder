@@ -35,7 +35,7 @@ https://qualcoder.org/
     <email>ccbogel@hotmail.com</email>
   </developer>
 
-  <launchable type="desktop-id">io.github.ccbogel.qualcoder</launchable>
+  <launchable type="desktop-id">io.github.ccbogel.qualcoder.desktop</launchable>
 
   <description>
     <p>QualCoder can code text, images, audio and video, write journal notes and memos. You can organise codes in a tree-like categorisation scheme. Various reports can be generated. Most reports can be exported as html, open document text (ODT), plain text or Excel files.</p>
