@@ -36,6 +36,8 @@ windows_run_from_conda_*.bat
 *.AppDir/
 *.AppImage
 squashfs-root/
+log
+log/*
 *.log
 *.log*
 cache/

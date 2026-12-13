@@ -376,9 +376,15 @@ def docker_container_run():
     """
     Run the AppImage Build Container with docker
     """
-    date_time=datetime.now().strftime("%Y-%m-%d.%H.%M.%S")
+    
     args=argument_parser()
-    logger=setup_logger("qc-appimage-builder",(ROOT/f'appimage-{date_time}.log'))
+    
+    log_dir=ROOT/"log"
+    log_dir.mkdir(exist_ok=True)
+
+    date_time=datetime.now().strftime("%Y-%m-%d.%H.%M.%S")
+    log_path=log_dir/f'appimage-{date_time}.log'
+    logger=setup_logger("qc-appimage-builder",log_path)
     
     logger.info("-----------------------------")
     logger.info("Starting to Build QC AppImage")
@@ -452,6 +458,7 @@ def docker_container_run():
         logger.info("--------------------------------")
         logger.info(f"Starting Ubuntu {ubuntu_ver} Container")
         logger.info(f"Running: {bash_script_callup}")
+        
         try:
             client:docker.client.DockerClient=docker.from_env()
             container:docker.models.containers.Container=client.containers.run(
