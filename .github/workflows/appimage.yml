@@ -168,6 +168,7 @@ jobs:
 
     - name: Download Appimagetool
       run: |
+        EXPECTED_SHA256="ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
         curl -fL --retry 5 --retry-delay 2 -o /tmp/appimagetool \
           "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage"
         [[ -f /tmp/appimagetool ]] || {
@@ -175,14 +176,22 @@ jobs:
           echo "Aborting";
           exit 1;
         }
+            ACTUAL_SHA256=$(sha256sum /tmp/appimagetool | awk '{print $1}')
+        if [[ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]]; then
+          echo "❌ SHA256 mismatch!"
+          echo "Expected: $EXPECTED_SHA256"
+          echo "Actual:   $ACTUAL_SHA256"
+          exit 1
+        fi
+        echo "✅ SHA256 matches. Binary is version 1.9.1."
         chmod +x /tmp/appimagetool
 
     - name: Build AppImage
       env:
         VERSION: ${{ inputs.version || github.ref_name }}
       run: |
-        OWNER="${GITHUB_REPOSITORY%%/*}"
-        REPO="${GITHUB_REPOSITORY#*/}"
+        OWNER="ccbogel"
+        REPO="QualCoder"
         UPDATE_INFO="gh-releases-zsync|${OWNER}|${REPO}|latest|QualCoder-*-x86_64.AppImage.zsync"
         echo "Embedding update information: ${UPDATE_INFO}"
 
