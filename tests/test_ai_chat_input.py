@@ -43,6 +43,27 @@ class TestAiChatInput(TestCase):
             QTest.qWait(10)
         self.assertTrue(condition())
 
+    def test_short_prompt_bubble_has_a_minimum_width_in_both_chat_views(self):
+        self.chat.chat_msg_list = [
+            (1, 1, "user", "Kai", "OK"),
+            (2, 1, "user", "Kai", "What evidence supports these findings? " * 8),
+            (3, 1, "ai", "Local model", "The interviews support both themes."),
+        ]
+        self.chat.update_chat_window(scroll_to_bottom=False)
+        _, short_prompt, long_prompt, answer = self.chat.transcript.labels
+        for sidebar_mode, width in ((False, 1200), (True, 340)):
+            with self.subTest(sidebar_mode=sidebar_mode):
+                self.chat.set_sidebar_mode(sidebar_mode)
+                self.chat.resize(width, 620)
+                self.wait_for_layout(
+                    lambda: (answer.width() < 340) == sidebar_mode
+                    and long_prompt.geometry().right() == answer.geometry().right()
+                )
+                self.assertEqual(short_prompt.width(), 150)
+                self.assertGreater(long_prompt.width(), short_prompt.width())
+                self.assertEqual(short_prompt.geometry().right(), answer.geometry().right())
+                self.assertEqual(long_prompt.geometry().right(), answer.geometry().right())
+
     def test_composer_grows_with_wrapped_text_and_shrinks_after_clearing(self):
         single_line_height = self.composer.height()
         self.assertEqual(self.chat.transcript.column_maximum_width, self.composer.width())
