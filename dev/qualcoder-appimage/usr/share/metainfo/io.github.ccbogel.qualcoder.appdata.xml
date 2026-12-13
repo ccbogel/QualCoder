@@ -24,27 +24,24 @@ https://qualcoder.org/
 
 
 <component type="desktop-application">
-  <id>io.github.ccbogel.qualcoder.desktop</id>
+  <id>io.github.ccbogel.qualcoder</id>
   <metadata_license>MIT</metadata_license>
-  <project_license>LGPL-3.0</project_license>
+  <project_license>LGPL-3.0-or-later</project_license>
   <name>QualCoder</name>
   <summary>The free, open source desktop software for qualitative data analysis</summary>
 
   <developer id="io.github.qualcoder">
-    <name>Colin Curtain
-      <email>ccbogel@hotmail.com</email>
-    </name>
-    <name>Kai Dröge</name>
-    <name>Justin Missaghieh-Poncet</name>
-    <name>Lorenzo Salomón Cárdenas</name>
+    <name>QualCoder development team</name>
+    <email>ccbogel@hotmail.com</email>
   </developer>
 
+  <launchable type="desktop-id">io.github.ccbogel.qualcoder</launchable>
 
   <description>
     <p>QualCoder can code text, images, audio and video, write journal notes and memos. You can organise codes in a tree-like categorisation scheme. Various reports can be generated. Most reports can be exported as html, open document text (ODT), plain text or Excel files.</p>
   </description>
 
-  <launchable type="desktop-id">io.github.ccbogel.qualcoder</launchable>
+  
 
   <url type="homepage">https://qualcoder.wordpress.com/</url>
 
