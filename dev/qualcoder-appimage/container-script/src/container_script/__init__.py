@@ -452,7 +452,6 @@ def docker_container_run():
         logger.info("--------------------------------")
         logger.info(f"Starting Ubuntu {ubuntu_ver} Container")
         logger.info(f"Running: {bash_script_callup}")
-        return
         try:
             client:docker.client.DockerClient=docker.from_env()
             container:docker.models.containers.Container=client.containers.run(
