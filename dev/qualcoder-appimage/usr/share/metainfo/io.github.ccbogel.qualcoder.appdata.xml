@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <!--
 AppImage metadata file
 ================================
@@ -21,7 +22,7 @@ https://qualcoder.wordpress.com/
 https://qualcoder.org/
 -->
 
-<?xml version="1.0" encoding="UTF-8"?>
+
 <component type="desktop-application">
   <id>io.github.ccbogel.qualcoder.desktop</id>
   <metadata_license>MIT</metadata_license>
