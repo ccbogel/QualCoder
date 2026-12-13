@@ -91,6 +91,17 @@ class TestChi2Test(unittest.TestCase):
         result = chi2_test(np.zeros((2, 2)))
         self.assertEqual(result["chi2"], 0.0)
 
+    def test_zero_rows_and_cols_dropped(self):
+        # [[0, 0], [1, 2]]: the zero row must not make scipy raise; the test
+        # falls back to the degenerate result (fewer than 2 usable columns)
+        result = chi2_test(np.array([[0, 0], [1, 2]]))
+        self.assertEqual(result["p"], 1.0)
+        self.assertEqual(result["df"], 0)
+        # [[0, 2], [1, 3]]: zero cell but no zero row/col sum -> valid test
+        result = chi2_test(np.array([[0, 2], [1, 3]]))
+        self.assertEqual(result["df"], 1)
+        self.assertGreater(result["chi2"], 0.0)
+
 
 class TestMcNemar(unittest.TestCase):
 
