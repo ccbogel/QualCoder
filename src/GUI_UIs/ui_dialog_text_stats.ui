@@ -970,6 +970,28 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
             </widget>
            </item>
            <item>
+            <widget class="QPushButton" name="pushButton_info_5">
+             <property name="minimumSize">
+              <size>
+               <width>32</width>
+               <height>32</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>32</width>
+               <height>32</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Crosstabs information.</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item>
             <spacer name="horizontalSpacer_ct_buttons">
              <property name="orientation">
               <enum>Qt::Orientation::Horizontal</enum>
@@ -1679,6 +1701,16 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
          <item>
           <layout class="QVBoxLayout" name="verticalLayout_mca_left">
            <item>
+            <widget class="QLabel" name="label_mca_title">
+             <property name="toolTip">
+              <string>Multiple Correspondence Analysis (MCA), also called AFCM: correspondence analysis of the indicator (disjunctive) matrix of the checked categorical variables</string>
+             </property>
+             <property name="text">
+              <string>MCA (Multiple Correspondence Analysis)</string>
+             </property>
+            </widget>
+           </item>
+           <item>
             <widget class="QLabel" name="label_mca_vars">
              <property name="text">
               <string>Variables (check to include):</string>
@@ -1781,6 +1813,28 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
                </property>
                <property name="toolTip">
                 <string>Export the factor map as PNG.</string>
+               </property>
+               <property name="text">
+                <string/>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="pushButton_info_6">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>32</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Multiple correspondence analysis information.</string>
                </property>
                <property name="text">
                 <string/>

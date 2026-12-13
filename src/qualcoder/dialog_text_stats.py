@@ -249,7 +249,9 @@ class DialogTextStats(QtWidgets.QDialog):
             "pushButton_info": "mdi6.help",
             "pushButton_info_2": "mdi6.help",
             "pushButton_info_3": "mdi6.help",
-            "pushButton_info_4": "mdi6.help"
+            "pushButton_info_4": "mdi6.help",
+            "pushButton_info_5": "mdi6.help",
+            "pushButton_info_6": "mdi6.help"
         }
         for name, icon in icons.items():
             getattr(self, name).setIcon(qta.icon(icon, options=[{'scale_factor': 1.4}]))
@@ -343,6 +345,8 @@ class DialogTextStats(QtWidgets.QDialog):
         self.pushButton_info_2.clicked.connect(self.analysis_information)
         self.pushButton_info_3.clicked.connect(self.analysis_information)
         self.pushButton_info_4.clicked.connect(self.analysis_information)
+        self.pushButton_info_5.clicked.connect(self.analysis_information)
+        self.pushButton_info_6.clicked.connect(self.analysis_information)
 
     def analysis_information(self):
         ui = DialogInformation(self.app, _("Text analysis"), lexicometry_information)
