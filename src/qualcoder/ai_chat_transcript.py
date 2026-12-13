@@ -24,9 +24,14 @@ class ChatMessageLabel(QtWidgets.QLabel):
         document.setHtml(self.text())
         margins = self.contentsMargins()
         width = math.ceil(document.idealWidth()) + margins.left() + margins.right()
-        hint.setWidth(min(width, self.maximumWidth()))
+        hint.setWidth(min(max(width, self.minimumWidth()), self.maximumWidth()))
         hint.setHeight(self.heightForWidth(hint.width()))
         return hint
+
+    def set_bubble_width_limit(self, maximum_width: int) -> None:
+        """Keep short prompts at least 150 pixels wide when space permits."""
+        self.setMinimumWidth(min(150, maximum_width))
+        self.setMaximumWidth(maximum_width)
 
 
 class ChatTranscript(QtWidgets.QWidget):
@@ -120,7 +125,7 @@ class ChatTranscript(QtWidgets.QWidget):
             row_layout.setContentsMargins(0, 10, 0, 10)
             row_layout.addStretch()
             label.setSizePolicy(QtWidgets.QSizePolicy.Policy.Maximum, QtWidgets.QSizePolicy.Policy.Preferred)
-            label.setMaximumWidth(self._user_message_width())
+            label.set_bubble_width_limit(self._user_message_width())
         row_layout.addWidget(label)
         self.message_layout.insertWidget(len(self.labels), row)
         self.labels.append(label)
@@ -134,4 +139,4 @@ class ChatTranscript(QtWidgets.QWidget):
         maximum_width = self._user_message_width()
         for label in self.labels:
             if label.property("chatRole") == "user":
-                label.setMaximumWidth(maximum_width)
+                label.set_bubble_width_limit(maximum_width)
