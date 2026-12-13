@@ -275,7 +275,7 @@ def resolve_update_info(version: str, logger: logging.Logger) -> str:
 
     if reachable:
         logger.info("Using remote update information for %s: %s", version, remote_url)
-        return f"zsync|{remote_url}"
+        return f'"zsync|{remote_url}"'
     else:
         abs_path = local_path.absolute()
         logger.warning("Falling back to local zsync for %s: %s",version,abs_path,)
@@ -291,7 +291,7 @@ def resolve_update_info(version: str, logger: logging.Logger) -> str:
             logger.info("Aborting")
             sys.exit(0)
         
-        return f"zsync|file://{abs_path}"
+        return f'"zsync|file://{abs_path}"'
 
 def setup_logger(name: str, logfile: str | Path, level: int = logging.INFO) -> logging.Logger:
     """Logger that writes to both stderr and a file."""
@@ -447,7 +447,8 @@ def docker_container_run():
         ubuntu_ver=define_ubuntu_version()
         logger.info("--------------------------------")
         logger.info(f"Starting Ubuntu {ubuntu_ver} Container")
-        logger.info(f"Running build_appimage.sh {version} {container} {zsync_str}")
+        logger.info(f"Running: build_appimage.sh {version} {container} {zsync_str}")
+        
         try:
             client:docker.client.DockerClient=docker.from_env()
             container:docker.models.containers.Container=client.containers.run(
