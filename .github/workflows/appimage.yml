@@ -192,7 +192,7 @@ jobs:
       run: |
         OWNER="ccbogel"
         REPO="QualCoder"
-        UPDATE_INFO="gh-releases-zsync|${OWNER}|${REPO}|latest|QualCoder-*-x86_64.AppImage.zsync"
+        UPDATE_INFO="gh-releases-zsync\|${OWNER}\|${REPO}\|latest\|QualCoder-*-x86_64.AppImage.zsync"
         echo "Embedding update information: ${UPDATE_INFO}"
 
         chmod +x /tmp/appimagetool
