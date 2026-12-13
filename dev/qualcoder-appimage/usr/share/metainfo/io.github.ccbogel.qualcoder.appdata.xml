@@ -24,7 +24,7 @@ https://qualcoder.org/
 
 
 <component type="desktop-application">
-  <id>io.github.ccbogel.qualcoder</id>
+  <id>io.github.ccbogel.qualcoder.desktop</id>
   <metadata_license>MIT</metadata_license>
   <project_license>LGPL-3.0-or-later</project_license>
   <name>QualCoder</name>
