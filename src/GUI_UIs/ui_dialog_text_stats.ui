@@ -1377,7 +1377,21 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
               </item>
               <item>
                <widget class="QWidget" name="widget_sim_plot" native="true">
-                <layout class="QVBoxLayout" name="verticalLayout_sim_plot"/>
+                <layout class="QVBoxLayout" name="verticalLayout_sim_plot">
+                 <item>
+                  <widget class="QLabel" name="label_sim_plot_placeholder">
+                   <property name="styleSheet">
+                    <string notr="true">color: #999999;</string>
+                   </property>
+                   <property name="alignment">
+                    <set>Qt::AlignmentFlag::AlignCenter</set>
+                   </property>
+                   <property name="text">
+                    <string>No plot yet — run the analysis to display the figure here.</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
                </widget>
               </item>
               <item>
@@ -1684,7 +1698,21 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
               </item>
               <item>
                <widget class="QWidget" name="widget_ca_plot" native="true">
-                <layout class="QVBoxLayout" name="verticalLayout_ca_plot"/>
+                <layout class="QVBoxLayout" name="verticalLayout_ca_plot">
+                 <item>
+                  <widget class="QLabel" name="label_ca_plot_placeholder">
+                   <property name="styleSheet">
+                    <string notr="true">color: #999999;</string>
+                   </property>
+                   <property name="alignment">
+                    <set>Qt::AlignmentFlag::AlignCenter</set>
+                   </property>
+                   <property name="text">
+                    <string>No plot yet — run the analysis to display the factor map here.</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
                </widget>
               </item>
              </layout>
@@ -1883,7 +1911,21 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
            </item>
            <item>
             <widget class="QWidget" name="widget_mca_plot" native="true">
-             <layout class="QVBoxLayout" name="verticalLayout_mca_plot"/>
+             <layout class="QVBoxLayout" name="verticalLayout_mca_plot">
+              <item>
+               <widget class="QLabel" name="label_mca_plot_placeholder">
+                <property name="styleSheet">
+                 <string notr="true">color: #999999;</string>
+                </property>
+                <property name="alignment">
+                 <set>Qt::AlignmentFlag::AlignCenter</set>
+                </property>
+                <property name="text">
+                 <string>No plot yet — run the MCA to display the factor map here.</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
             </widget>
            </item>
           </layout>

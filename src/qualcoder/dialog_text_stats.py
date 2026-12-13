@@ -366,14 +366,16 @@ class DialogTextStats(QtWidgets.QDialog):
 
     def _embed_figure(self, placeholder_name: str, figure, canvas_attr: str):
         """Embed a matplotlib Figure in a placeholder widget of the .ui, replacing
-        any previous canvas (the figures are recomputed on each run). """
+        everything shown there before (previous canvas or the "no plot yet"
+        placeholder label; the figures are recomputed on each run). """
 
         placeholder = getattr(self, placeholder_name)
         layout = placeholder.layout()
-        old = getattr(self, canvas_attr, None)
-        if old is not None:
-            layout.removeWidget(old)
-            old.deleteLater()
+        while layout.count():
+            item = layout.takeAt(0)
+            widget = item.widget()
+            if widget is not None:
+                widget.deleteLater()
         canvas = FigureCanvas(figure)
         layout.addWidget(canvas)
         setattr(self, canvas_attr, canvas)
