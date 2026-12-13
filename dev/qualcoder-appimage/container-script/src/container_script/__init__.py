@@ -51,7 +51,7 @@ DOCKER_ERR:tuple=(
 # Version buildtime functions
 # ============================
 
-def _calculate_aprox_ubuntu_version() -> str:
+def _calculate_aprox_ubuntu_version(logger:logging.Logger) -> str:
     """A less reliable way to detrmine the an
     approximate version based on current date.
     A fallback if the API version fails.
@@ -64,7 +64,7 @@ def _calculate_aprox_ubuntu_version() -> str:
     2.  Every LTS has 5 years of maintenance
     3.  Every odd year in October the earliest (year-5) is retired
     """
-    print("API failed: fallback to math")
+    logger.info("API failed: fallback to math")
     now=TODAY.strftime("%d/%m/%y")
     parts = now.split("/")
        
@@ -94,10 +94,10 @@ def _calculate_aprox_ubuntu_version() -> str:
         lts_year += 2
     
     ver=f"{lts_year}.04"
-    print(f"Ubuntu Vesion: {ver}")
+    logger.info(f"Ubuntu Vesion: {ver}")
     return ver
 
-def define_ubuntu_version()-> str|None:
+def define_ubuntu_version(logger:logging.Logger)-> str|None:
     """
     A way to decide with version fo ubuntu is 
     the latest LTS based on the date using an 
@@ -129,14 +129,14 @@ def define_ubuntu_version()-> str|None:
        delta=(date_earliest-TODAY).days
        returned:str=possible_versions[0]["version"]
        if delta < 365: # If the version has less then 1 year support left skip it for the next
-        print(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
+        logger.info(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
         returned:str=possible_versions[1]["version"] # Just so ruff don't complain about wrong type on the function
-       print(f"Ubuntu Vesion: {returned}")
+       logger.info(f"Ubuntu Vesion: {returned}")
        return returned
     else:
-         _calculate_aprox_ubuntu_version()
+         _calculate_aprox_ubuntu_version(logger)
 
-def _define_python_version()->str:
+def _define_python_version(logger:logging.Logger)->str:
     """
     Define the earliest maintained python version first by the API
     (respecting the minimal 3.12), if it fails, deafault to users version
@@ -163,18 +163,18 @@ def _define_python_version()->str:
        delta=(date_earliest-TODAY).days
        returned:str=possible_versions[0]["version"]
        if delta < 365: # If the version has less then 1 year support left skip it
-        print(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
+        logger.info(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
         returned:str=possible_versions[1]["version"] # Just so ruff don't complain about wrong type on the function
-       print(f"Ubuntu Vesion: {returned}")
+       logger.info(f"Ubuntu Vesion: {returned}")
        return returned
     else:
         return f"{sys.version_info.major}.{sys.version_info.minor}"
 
-def check_python_version()->str:
+def check_python_version(logger:logging.Logger)->str:
     """
     Check the "defined" version against the version in ROOT/.python-version.
     """
-    assumed_pyver=_define_python_version()
+    assumed_pyver=_define_python_version(logger)
     if (ROOT/".python-version").exists():
 
         with open(ROOT/".python-version", "r") as f:
@@ -182,7 +182,7 @@ def check_python_version()->str:
         
         if int(assumed_pyver.split(".")[1]) > int(dot_python_version.strip().split(".")[1]) or \
         int(assumed_pyver.split(".")[0]) > int(dot_python_version.strip().split(".")[0]):
-            print(".python-version is unmaintained, fixing")
+            logger.info(".python-version is unmaintained, fixing")
             (ROOT/".python-version").unlink()
             with open(ROOT/".python-version","x") as x:
                 x.write(assumed_pyver)
@@ -191,7 +191,7 @@ def check_python_version()->str:
             checked_py_version=f.read()
         return checked_py_version
     else:
-        print("No .python-version on ROOT, creating one")
+        logger.info("No .python-version on ROOT, creating one")
         with open(ROOT/".python-version","x") as x:
             x.write(assumed_pyver.strip())
         return assumed_pyver.strip()
@@ -280,7 +280,7 @@ def resolve_update_info(version: str, logger: logging.Logger) -> str:
         abs_path = local_path.absolute()
         logger.warning("Falling back to local zsync for %s: %s",version,abs_path,)
         logger.warning("The generated AppImage will not autoupdate and will not be signed")
-        zsync_in_check=input("Would you like to continue?\n(Y)es or (N)o")
+        zsync_in_check=input("Would you like to continue?\n(Y)es or (N)o\n")
         
         # So the logger catches this interaction
         logger.info("Would you like to continue?")
@@ -323,7 +323,7 @@ def setup_logger(name: str, logfile: str | Path, level: int = logging.INFO) -> l
 
     return logger
 
-def fetch_runtime()->Path:
+def fetch_runtime(logger:logging.Logger)->Path:
     """
     The x86_64 AppImage Runtime was not being properly downloaded
     inside the container, so its download was moved to before the
@@ -349,7 +349,7 @@ def fetch_runtime()->Path:
             check=True,)
         return CACHE
     except subprocess.SubprocessError as err:
-        print(f"Failed to download logger due to: \"{err}\"!\nThis file is required to build the AppImage\nAborting!") 
+        logger.info(f"Failed to download logger due to: \"{err}\"!\nThis file is required to build the AppImage\nAborting!") 
         sys.exit()
 
 def cleanup(logger:logging.Logger)->None:
@@ -376,8 +376,9 @@ def docker_container_run():
     """
     Run the AppImage Build Container with docker
     """
+    date_time=datetime.now().strftime("%Y-%m-%d.%H.%M.%S")
     args=argument_parser()
-    logger=setup_logger(__name__,ROOT/'appimage.log')
+    logger=setup_logger("qc-appimage-builder",(ROOT/f'appimage-{date_time}.log'))
     
     logger.info("-----------------------------")
     logger.info("Starting to Build QC AppImage")
@@ -385,12 +386,12 @@ def docker_container_run():
     logger.info("Determining Python version")
     logger.info("--------------------------------")
     # Checks the earliest maintained python version from 3.12
-    py_ver=check_python_version()
+    py_ver=check_python_version(logger)
     logger.info(f"Python Version: {py_ver}")
     logger.info("--------------------------------")
     logger.info("Fetching x86_64 AppImage runtime")
     logger.info("--------------------------------")
-    CACHE=fetch_runtime()
+    CACHE=fetch_runtime(logger)
 
     dist=ROOT/"dist"
     dist_AppImage=dist/"AppImage"
@@ -438,20 +439,20 @@ def docker_container_run():
     logger.info(f"Container: {container}")
 
     zsync_str=resolve_update_info(version,logger)
-    
+    bash_script_callup=f"bash /tmp/build_appimage.sh {version} {container} {zsync_str}"
     command=["bash","-c",
-    f"'cp src/dev/qualcoder-appimage/container-script/build_appimage.sh /tmp/ && bash /tmp/build_appimage.sh {version} {container} {zsync_str}'"
+    f"'cp src/dev/qualcoder-appimage/container-script/build_appimage.sh /tmp/ && {bash_script_callup}'"
     ]
     """
     the command to run the script
     """
     if container_PyBool is True:
         # Container
-        ubuntu_ver=define_ubuntu_version()
+        ubuntu_ver=define_ubuntu_version(logger)
         logger.info("--------------------------------")
         logger.info(f"Starting Ubuntu {ubuntu_ver} Container")
-        logger.info(f"Running: build_appimage.sh {version} {container} {zsync_str}")
-        
+        logger.info(f"Running: {bash_script_callup}")
+        return
         try:
             client:docker.client.DockerClient=docker.from_env()
             container:docker.models.containers.Container=client.containers.run(
@@ -479,7 +480,7 @@ def docker_container_run():
     else:
         local_cmd=["bash", f"{SCRIPT}", f"{version}", f"{container}", f"{zsync_str}"]
         logger.info("--------------------------------")
-        print("Starting Build Script\n(locally)")
+        logger.info("Starting Build Script\n(locally)")
         logger.info("--------------------------------")
         with subprocess.Popen(
             local_cmd,
