@@ -14,6 +14,7 @@ NEW_DIR="qualcoder-${VERSION}"
 if [ -d dist ] && [ -d .venv ] && [ -n "$(ls -A dist 2>/dev/null)" ] && [ ! -d dist/_internal ]; then
     echo "Binary exist"
 else
+    rm -rf dist/_internal
     echo "Compile QualCoder"
     # Compile QualCoder
     python3 -m venv ".venv"
