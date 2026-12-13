@@ -31,7 +31,7 @@ jobs:
         if gh api "repos/${{ github.repository }}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
           echo "Tag ${TAG} exists"
         else
-          echo "Tag ${TAG} does not exist — refusing to create a release"
+          echo "Tag ${TAG} does not exist - refusing to create a release"
           exit 1
         fi
 
