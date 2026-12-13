@@ -108,7 +108,14 @@ def chi2_test(matrix, correction: bool = False) -> dict:
 
     M = np.asarray(matrix, dtype=float)
     n = M.sum()
-    if M.size == 0 or n == 0 or M.shape[0] < 2 or M.shape[1] < 2:
+    if M.size == 0 or n == 0:
+        return {"chi2": 0.0, "df": 0, "p": 1.0, "n": int(n), "cramers_v": 0.0}
+    # drop rows/columns with a zero total: scipy raises on the zero expected
+    # frequencies they produce (a modality can be empty in the other variable)
+    keep_rows = M.sum(axis=1) > 0
+    keep_cols = M.sum(axis=0) > 0
+    M = M[np.ix_(keep_rows, keep_cols)]
+    if M.shape[0] < 2 or M.shape[1] < 2:
         return {"chi2": 0.0, "df": 0, "p": 1.0, "n": int(n), "cramers_v": 0.0}
     result = chi2_contingency(M, correction=correction)
     chi2_value, p_value, df, _ = result

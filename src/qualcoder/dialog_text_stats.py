@@ -1032,7 +1032,8 @@ class DialogTextStats(QtWidgets.QDialog):
         self.concordance_params = params
         self.tableWidget_conc.setRowCount(min(len(hits), 1000))
         for row, hit in enumerate(hits[:1000]):
-            for col, value in enumerate(concordance_rows([hit])[0]):
+            values = [hit["document"], hit["case"], hit["left"], hit["match"], hit["right"]]
+            for col, value in enumerate(values):
                 item = QtWidgets.QTableWidgetItem(str(value))
                 item.setFlags(item.flags() & ~QtCore.Qt.ItemFlag.ItemIsEditable)
                 self.tableWidget_conc.setItem(row, col, item)
@@ -1087,7 +1088,12 @@ class DialogTextStats(QtWidgets.QDialog):
             return
         col_variable = params["col_variable"]
         if col_variable:
-            result = crosstab(self.segments, row_variable, col_variable)
+            try:
+                result = crosstab(self.segments, row_variable, col_variable)
+            except Exception as err:
+                logger.error(err)
+                Message(self.app, _("Error"), str(err), "warning").exec()
+                return
             result["mode"] = "crosstab"
             result["row_variable"] = row_variable
             result["col_variable"] = col_variable
@@ -1106,7 +1112,12 @@ class DialogTextStats(QtWidgets.QDialog):
                 mc = result["mcnemar"]
                 info += f" | McNemar: chi2 = {mc['chi2']:.4f}, p = {mc['p']:.4g}"
         else:
-            table = frequency_table(self.segments, row_variable)
+            try:
+                table = frequency_table(self.segments, row_variable)
+            except Exception as err:
+                logger.error(err)
+                Message(self.app, _("Error"), str(err), "warning").exec()
+                return
             result = {"mode": "freq", "variable": row_variable, "table": table}
             rows = frequency_table_rows(table)
             info = _("Segments: ") + str(sum(row["effectif"] for row in table))

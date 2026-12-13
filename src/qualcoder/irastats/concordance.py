@@ -59,6 +59,8 @@ def _find_matches_in_spans(text: str, spans: list, query: str, ignore_case: bool
             raise ValueError(f"Invalid regular expression: {exc}") from exc
         matches = []
         for m in pattern.finditer(text):
+            if m.end() == m.start():
+                continue  # skip zero-width matches (e.g. "x*"): no token to anchor the context on
             first = next((i for i, span in enumerate(spans) if span[0] >= m.start()), len(spans))
             last = next((i for i in range(len(spans) - 1, -1, -1) if spans[i][1] <= m.end()), -1)
             matches.append((m.start(), m.end(), m.group(), first, max(first, last)))

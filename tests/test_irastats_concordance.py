@@ -78,6 +78,12 @@ class TestConcordance(unittest.TestCase):
         hits = concordance(self.segments, r"chats?", regex=True)
         self.assertEqual(len(hits), 3)
 
+    def test_zero_width_regex_matches_skipped(self):
+        # "x*" matches the empty string at every position: those hits carry no
+        # token and must be skipped instead of producing bogus contexts
+        hits = concordance([{"text": "abc def", "document": "d", "variables": {}}], r"x*", regex=True)
+        self.assertEqual(hits, [])
+
     def test_sort_right_kwic(self):
         segments = [{"text": "x alpha beta y beta gamma z alpha", "document": "d", "variables": {}}]
         hits = concordance(segments, "beta", context=2, sort="right")
