@@ -48,7 +48,7 @@ DOCKER_ERR:tuple=(
 )
 
 # ============================
-# Version definiment functions
+# Version buildtime functions
 # ============================
 
 def _calculate_aprox_ubuntu_version() -> str:
@@ -246,6 +246,51 @@ def version_edit_xml(logger:logging.Logger,version:str):
         tree.write(METAINFO_XML, encoding="utf-8", xml_declaration=True)
         logger.info(f"Version changed from {oldver} to {version}")
 
+def resolve_update_info(version: str, logger: logging.Logger) -> str:
+    """Return the update-information string for a local AppImage build of `version`.
+    Checks the GitHub Releases URL for the corresponding .zsync; if reachable,
+    returns ``zsync|<remote_url>``. Otherwise falls back to
+    ``zsync|file://<abs(local_zsync)>`` for local-only testing.
+    """
+    timeout: float = 5.0 
+    owner="ccbogel"
+    repo="QualCoder"
+    remote_url=f"https://github.com/{owner}/{repo}/releases/download/{version}/QualCoder-{version}-x86_64.AppImage.zsync"
+    local_path=Path(f"./QualCoder-{version}-x86_64.AppImage.zsync")
+    logger.debug("Remote zsync candidate: %s", remote_url)
+
+    try:
+        resp = requests.head(remote_url, allow_redirects=True, timeout=timeout)
+        if resp.status_code == 405:
+            # Some servers reject HEAD; retry with a streaming GET (headers only).
+            resp = requests.get(remote_url, allow_redirects=True, timeout=timeout, stream=True)
+            resp.close()
+        
+        reachable = 200 <= resp.status_code < 300
+        if not reachable:
+            logger.warning("Remote zsync for %s returned HTTP %s", version, resp.status_code)
+    except requests.RequestException as exc:
+        logger.warning("Remote zsync for %s unreachable: %s", version, exc)
+        reachable = False
+
+    if reachable:
+        logger.info("Using remote update information for %s: %s", version, remote_url)
+        return f"zsync|{remote_url}"
+    else:
+        abs_path = local_path.absolute()
+        logger.warning("Falling back to local zsync for %s: %s",version,abs_path,)
+        logger.warning("The generated AppImage will not autoupdate")
+        zsync_in_check=input("Would you like to continue?\n(Y)es or (N)o")
+        
+        # So the logger catches this interaction
+        logger.info("Would you like to continue?")
+        logger.info("(Y)es or (N)o")
+        logger.info(f"{zsync_in_check}")
+        if zsync_in_check.lower() == "n":
+            logger.info("Aborting")
+            sys.exit(0)
+        return f"zsync|file://{abs_path}"
+
 def setup_logger(name: str, logfile: str | Path, level: int = logging.INFO) -> logging.Logger:
     """Logger that writes to both stderr and a file."""
     logger = logging.getLogger(name)
@@ -387,10 +432,10 @@ def docker_container_run():
 
     logger.info(f"Container: {container}")
 
-    command=[
-        "bash",
-        "-c",
-        f"cp src/dev/qualcoder-appimage/container-script/build_appimage.sh /tmp/ && bash /tmp/build_appimage.sh {version} {container}"
+    zsync_str=resolve_update_info(version,logger)
+
+    command=["bash","-c",
+    f"cp src/dev/qualcoder-appimage/container-script/build_appimage.sh /tmp/ && bash /tmp/build_appimage.sh {version} {container} {zsync_str}"
     ]
     """
     the command to run the script

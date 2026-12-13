@@ -95,24 +95,24 @@ jobs:
       env:
         VERSION: ${{ inputs.version || github.ref_name }}
       run: |
-        install -d -m 755 "QualCoder-x86_64-${VERSION}.AppDir"
-        cp -r dist/QualCoder/. "QualCoder-x86_64-${VERSION}.AppDir/"
+        install -d -m 755 "QualCoder-${VERSION}-x86_64.AppDir"
+        cp -r dist/QualCoder/. "QualCoder-${VERSION}-x86_64.AppDir/"
         
         install -D -m 755 dev/qualcoder-appimage/AppRun \
-          "QualCoder-x86_64-${VERSION}.AppDir/AppRun"
+          "QualCoder-${VERSION}-x86_64.AppDir/AppRun"
 
         install -D -m 644 dev/qualcoder-appimage/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml \
-          "QualCoder-x86_64-${VERSION}.AppDir/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml"
+          "QualCoder-${VERSION}-x86_64.AppDir/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml"
 
         install -D -m 644 qualcoder.png \
-          "QualCoder-x86_64-${VERSION}.AppDir/qualcoder.png"    
+          "QualCoder-${VERSION}-x86_64.AppDir/qualcoder.png"    
     
     - name: Create desktop file
       env:
         VERSION: ${{ inputs.version || github.ref_name }}
       run: |
         install -D -m 644 /dev/stdin \
-            "QualCoder-x86_64-${VERSION}.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" << 'EOF'
+            "QualCoder-${VERSION}-x86_64.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" << 'EOF'
         [Desktop Entry]
         Name=QualCoder
         GenericName=QualCoder
@@ -125,14 +125,14 @@ jobs:
         StartupWMClass=QualCoder
         EOF
 
-        install -m 644 "QualCoder-x86_64-${VERSION}.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" \
-          "QualCoder-x86_64-${VERSION}.AppDir/io.github.ccbogel.qualcoder.desktop"
+        install -m 644 "QualCoder-${VERSION}-x86_64.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" \
+          "QualCoder-${VERSION}-x86_64.AppDir/io.github.ccbogel.qualcoder.desktop"
     
     - name: Verify AppDir structure
       env:
         VERSION: ${{ inputs.version || github.ref_name }}
       run: |
-        ls -Rlh "QualCoder-x86_64-${VERSION}.AppDir/"
+        ls -Rlh "QualCoder-${VERSION}-x86_64.AppDir/"
     
     - name: Download AppImage x86_64 runtime
       run: |
@@ -161,15 +161,63 @@ jobs:
       env:
         VERSION: ${{ inputs.version || github.ref_name }}
       run: |
+        OWNER="${GITHUB_REPOSITORY%%/*}"
+        REPO="${GITHUB_REPOSITORY#*/}"
+        UPDATE_INFO="gh-releases-zsync|${OWNER}|${REPO}|latest|QualCoder-*-x86_64.AppImage.zsync"
+        echo "Embedding update information: ${UPDATE_INFO}"
+
         ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run \
+          --updateinformation "${UPDATE_INFO}" \
           --runtime-file /tmp/runtime-x86_64 \
-          "QualCoder-x86_64-${VERSION}.AppDir" \
-          "QualCoder-x86_64-${VERSION}.AppImage"
+          "QualCoder-${VERSION}-x86_64.AppDir" \
+          "QualCoder-${VERSION}-x86_64.AppImage"
     
+    - name: Verify .zsync sidecar was generated
+      env:
+        VERSION: ${{ inputs.version || github.ref_name }}
+      run: |
+        ZSYNC="QualCoder-${VERSION}-x86_64.AppImage.zsync"
+        if [ ! -f "${ZSYNC}" ]; then
+          echo "ERROR: ${ZSYNC} was not generated; delta updates will not work."
+          echo "Searching workspace for any .zsync files:"
+          find . -name '*.zsync' -ls || true
+          exit 1
+        fi
+        ls -la "${ZSYNC}"
+
+    # - name: Import GPG signing key
+    #   env:
+    #     GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+    #   run: |
+    #     export GNUPGHOME="$(mktemp -d)"
+    #     echo "GNUPGHOME=${GNUPGHOME}" >> "$GITHUB_ENV"
+    #     echo "${GPG_PRIVATE_KEY}" | gpg --batch --import
+    #     FP=$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')
+    #     [ -n "${FP}" ] || { echo "no key imported"; exit 1; }
+    #     echo "GPG_FINGERPRINT=${FP}" >> "$GITHUB_ENV"
+    
+    # - name: Sign with GPG
+    #   env:
+    #     VERSION: ${{ inputs.version || github.ref_name }}
+    #     GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+    #   run: |
+    #     for A in "QualCoder-${VERSION}-x86_64.AppImage" \
+    #              "QualCoder-${VERSION}-x86_64.AppImage.zsync"; do
+    #       gpg --batch --yes --pinentry-mode loopback \
+    #           --passphrase "${GPG_PASSPHRASE}" \
+    #           --local-user "${GPG_FINGERPRINT}" \
+    #           --armor --detach-sign --output "${A}.sig" "${A}"
+    #       gpg --verify "${A}.sig" "${A}"
+    #     done
+
     - name: Upload AppImage to release
       uses: softprops/action-gh-release@v2
       with:
         tag_name: ${{ inputs.version || github.ref_name }}
-        files: QualCoder-x86_64-${{ inputs.version || github.ref_name }}.AppImage
+        files: |
+          QualCoder-${{ inputs.version || github.ref_name }}-x86_64.AppImage
+          QualCoder-${{ inputs.version || github.ref_name }}-x86_64.AppImage.zsync
+    #      QualCoder-${{ inputs.version || github.ref_name }}-x86_64.AppImage.sig
+    #      QualCoder-${{ inputs.version || github.ref_name }}-x86_64.AppImage.zsync.sig
         fail_on_unmatched_files: true
         overwrite_files: true

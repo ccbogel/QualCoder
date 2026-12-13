@@ -5,12 +5,17 @@ set -euo pipefail
 # Setup & Validation
 # -------------------
 if [ -z "${1:-}" ]; then
-    echo "Usage: $0 <version> (ex: 4.0) <container>(bool)"
+    echo "Usage: $0 <version> (ex: 4.0) <container>(bool) <zsync URI> ()"
     exit 1
 fi
 
 VERSION="${1:-}"
 CONTAINER="${2:-}"
+ZSYNC="${3:-}"
+ZSYNC_LINE=""
+
+# Adds the --updateinformation if Zsync is passed
+[[ -n "$ZSYNC" ]] && ZSYNC_LINE="--updateinformation ${ZSYNC}"
 
 [[ "$CONTAINER" == true || "$CONTAINER" == false ]] || {
     echo "ERROR: $CONTAINER is not a boolean value recognized in bash" ;
@@ -266,6 +271,7 @@ fi
 
 # AppImage Gen
 ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run \
+    "$ZSYNC_LINE" \
     --runtime-file "$NewRuntimeFile" \
     "QualCoder-x86_64-$VERSION.AppDir" \
     "QualCoder-x86_64-$VERSION.AppImage"
