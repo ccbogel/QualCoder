@@ -11,7 +11,7 @@ NEW_DIR="qualcoder-${VERSION}"
 
 # A more robust check, it checks for the presence of the binaries,
 # the venv and the dist folder
-if [ -d dist ] && [ -d .venv ] && [ -n "$(ls -A dist 2>/dev/null)" && ] && [ ! -d dist/_internal ]; then
+if [ -d dist ] && [ -d .venv ] && [ -n "$(ls -A dist 2>/dev/null)" ] && [ ! -d dist/_internal ]; then
     echo "Binary exist"
 else
     echo "Compile QualCoder"
