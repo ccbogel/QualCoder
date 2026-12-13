@@ -245,7 +245,6 @@ fi
 
 [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]] && cp "$OldRuntimeFile" "$NewRuntimeFile"
 # makes the copy only occurs in the container
-chmod +x "$NewRuntimeFile"
 
 # sanity check: must be an ELF binary, not an HTML error page
 if ! file "$NewRuntimeFile" | grep -q 'ELF 64-bit'; then
@@ -254,11 +253,13 @@ if ! file "$NewRuntimeFile" | grep -q 'ELF 64-bit'; then
     exit 1
 fi
 
+chmod +x "$NewRuntimeFile"
+
 # Fetch AppImageTool
 if [ ! -x "$AppImageTool" ]; then
     echo ""
     echo "Downloading AppImageTool"
-    curl -fL -o "$AppImageTool" \
+    curl -fL  --retry 5 --retry-delay 2 -o "$AppImageTool" \
         https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
     [[ -f "$AppImageTool" ]] || {
         echo "AppImageTool download Failed";

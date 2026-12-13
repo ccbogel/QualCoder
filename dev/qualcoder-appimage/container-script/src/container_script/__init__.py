@@ -323,10 +323,7 @@ def fetch_runtime()->Path:
     inside the container, so its download was moved to before the
     container starts then mount bind it to the container
     """
-    RUNTIME_URL = (
-        "https://github.com/AppImage/type2-runtime/releases/download/"
-        "continuous/runtime-x86_64"
-    )
+    RUNTIME_URL ="https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
 
     CACHE.mkdir(parents=True, exist_ok=True)
 
