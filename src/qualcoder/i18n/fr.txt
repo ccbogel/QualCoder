@@ -230,3 +230,47 @@ repository/directory       | répertoire              | dossier
 ----------------------------------------------------------------
 Fichier établi le 5 décembre 2026 — relecture complète fr.po/fr.ts
 de QualCoder (version de traduction fr9 + passes de relecture).
+
+----------------------------------------------------------------
+8. AJOUTS SESSION DU 14 DÉCEMBRE 2026 (statistiques textuelles,
+   dialogues IA et gestion des mémos — QualCoder)
+----------------------------------------------------------------
+Anglais                    | Français
+---------------------------|--------------------------------------
+keyness (Lamalle/Rainette) | spécificité (keyness → « spécificité »)
+class (classification)     | classe
+forms                      | formes
+active forms               | formes actives
+supplementary forms        | formes supplémentaires
+concordance (KWIC)         | concordance
+left / right context       | contexte gauche / contexte droit
+hit(s)                     | occurrence(s)
+crosstab                   | tableau croisé
+row / column variable      | variable de lignes / de colonnes
+chi-square (test)          | khi-deux (test du khi-deux)
+log-likelihood ratio       | rapport de vraisemblance
+McNemar test               | test de McNemar
+correspondence analysis    | analyse des correspondances
+MCA / AFCM                 | ACM (analyse des correspondances multiples)
+factor map                 | carte factorielle
+modality                   | modalité
+individuals (AFCM)         | individus
+Reinert classification CHD | classification de Reinert (CHD)
+similarity graph           | graphe de similarités
+community (Louvain)        | communauté
+creator (référence biblio) | créateur
+Memo trail                 | chaîne de mémos
+unidirectional link        | lien unidirectionnel
+bidirectional link         | lien bidirectionnel
+undirected link            | lien non orienté
+Code pdf (module)         | Codage PDF
+themes (sombre/natif)      | dark → sombre ; native → natif
+colormaps (view_charts)    | noms de couleurs traduits (gris, verts,
+                           | du bleu au rouge, aléatoire…)
+zoom in / zoom out         | zoomer / dézoomer (jamais « zoom avant
+                           | et arrière »)
+Points à arbitrer :
+- « river nights » (carte de couleurs) rendu par « nuits de
+  rivière » — à valider.
+- « Chaîne de mémos » pour « Memo trail » — à valider.
+- « hits » rendu par « occurrences » dans la concordance KWIC.
