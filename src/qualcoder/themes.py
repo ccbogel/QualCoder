@@ -12,7 +12,6 @@ def N_(message: str) -> str:
 
 # Shared AI response and native macOS accent colors (light, dark).
 AI_RESPONSE_COLORS = ("#356399", "#A5D6FF")
-SUBTLE_HIGHLIGHT_ALPHA = 18
 
 STYLE_OPTIONS = [N_("native"), N_("original"), N_("dark")]
 LEGACY_THEMES = {
@@ -67,8 +66,8 @@ def blend_colors(first: QtGui.QColor, second: QtGui.QColor, ratio: float) -> QtG
 
 
 def subtle_highlight_background(highlight: QtGui.QColor) -> str:
-    """Return the low-opacity accent fill used for cards and chat bubbles."""
-    return f"rgba({highlight.red()}, {highlight.green()}, {highlight.blue()}, {SUBTLE_HIGHLIGHT_ALPHA})"
+    """Return the low-opacity accent fill used for project tiles."""
+    return f"rgba({highlight.red()}, {highlight.green()}, {highlight.blue()}, 18)"
 
 
 def theme_palette(theme_name: str, system_palette: QtGui.QPalette) -> QtGui.QPalette:
