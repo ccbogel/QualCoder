@@ -81,7 +81,7 @@ from .GUI.ui_ai_chat import Ui_Dialog_ai_chat
 from .helpers import Message, select_file_to_save
 from .html_parser import html_to_text
 from .information import ai_agent_tab_info, render_tab_info_markdown
-from .themes import AI_RESPONSE_COLORS, SUBTLE_HIGHLIGHT_ALPHA, palette_is_dark, subtle_highlight_background
+from .themes import AI_RESPONSE_COLORS, palette_is_dark
 
 path = os.path.abspath(os.path.dirname(__file__))
 logger = logging.getLogger(__name__)
@@ -1532,7 +1532,7 @@ class DialogAIChat(QtWidgets.QDialog):
             f"QWidget#widget_chat {{background-color: {default_bg_color.name()};}}"
         )
         accent = QtGui.QColor(highlight_color)
-        bubble_color = self._blend_colors(accent, default_bg_color, SUBTLE_HIGHLIGHT_ALPHA / 255)
+        bubble_color = self._blend_colors(text_color, default_bg_color, 0.09)
         self._update_prompt_reference_styles(accent, text_color, composer_color, bubble_color)
         divider_color = self._blend_colors(text_color, default_bg_color, 0.22).name()
         for role in (QPalette.ColorRole.Base, QPalette.ColorRole.Window):
@@ -1554,7 +1554,7 @@ class DialogAIChat(QtWidgets.QDialog):
                 border: none;
             }}
             QLabel#chatMessage[chatRole="user"] {{
-                background-color: {subtle_highlight_background(accent)};
+                background-color: {bubble_color.name()};
                 border-radius: 14px;
                 padding: 8px 14px;
             }}
