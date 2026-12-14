@@ -970,6 +970,28 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
             </widget>
            </item>
            <item>
+            <widget class="QPushButton" name="pushButton_info_5">
+             <property name="minimumSize">
+              <size>
+               <width>32</width>
+               <height>32</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>32</width>
+               <height>32</height>
+              </size>
+             </property>
+             <property name="toolTip">
+              <string>Crosstabs information.</string>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+            </widget>
+           </item>
+           <item>
             <spacer name="horizontalSpacer_ct_buttons">
              <property name="orientation">
               <enum>Qt::Orientation::Horizontal</enum>
@@ -1355,7 +1377,21 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
               </item>
               <item>
                <widget class="QWidget" name="widget_sim_plot" native="true">
-                <layout class="QVBoxLayout" name="verticalLayout_sim_plot"/>
+                <layout class="QVBoxLayout" name="verticalLayout_sim_plot">
+                 <item>
+                  <widget class="QLabel" name="label_sim_plot_placeholder">
+                   <property name="styleSheet">
+                    <string notr="true">color: #999999;</string>
+                   </property>
+                   <property name="alignment">
+                    <set>Qt::AlignmentFlag::AlignCenter</set>
+                   </property>
+                   <property name="text">
+                    <string>No plot yet — run the analysis to display the figure here.</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
                </widget>
               </item>
               <item>
@@ -1662,7 +1698,21 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
               </item>
               <item>
                <widget class="QWidget" name="widget_ca_plot" native="true">
-                <layout class="QVBoxLayout" name="verticalLayout_ca_plot"/>
+                <layout class="QVBoxLayout" name="verticalLayout_ca_plot">
+                 <item>
+                  <widget class="QLabel" name="label_ca_plot_placeholder">
+                   <property name="styleSheet">
+                    <string notr="true">color: #999999;</string>
+                   </property>
+                   <property name="alignment">
+                    <set>Qt::AlignmentFlag::AlignCenter</set>
+                   </property>
+                   <property name="text">
+                    <string>No plot yet — run the analysis to display the factor map here.</string>
+                   </property>
+                  </widget>
+                 </item>
+                </layout>
                </widget>
               </item>
              </layout>
@@ -1678,6 +1728,16 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
         <layout class="QHBoxLayout" name="horizontalLayout_mca">
          <item>
           <layout class="QVBoxLayout" name="verticalLayout_mca_left">
+           <item>
+            <widget class="QLabel" name="label_mca_title">
+             <property name="toolTip">
+              <string>Multiple Correspondence Analysis (MCA), also called AFCM: correspondence analysis of the indicator (disjunctive) matrix of the checked categorical variables</string>
+             </property>
+             <property name="text">
+              <string>MCA (Multiple Correspondence Analysis)</string>
+             </property>
+            </widget>
+           </item>
            <item>
             <widget class="QLabel" name="label_mca_vars">
              <property name="text">
@@ -1787,6 +1847,28 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
                </property>
               </widget>
              </item>
+             <item>
+              <widget class="QPushButton" name="pushButton_info_6">
+               <property name="minimumSize">
+                <size>
+                 <width>32</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="maximumSize">
+                <size>
+                 <width>32</width>
+                 <height>32</height>
+                </size>
+               </property>
+               <property name="toolTip">
+                <string>Multiple correspondence analysis information.</string>
+               </property>
+               <property name="text">
+                <string/>
+               </property>
+              </widget>
+             </item>
             </layout>
            </item>
           </layout>
@@ -1829,7 +1911,21 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
            </item>
            <item>
             <widget class="QWidget" name="widget_mca_plot" native="true">
-             <layout class="QVBoxLayout" name="verticalLayout_mca_plot"/>
+             <layout class="QVBoxLayout" name="verticalLayout_mca_plot">
+              <item>
+               <widget class="QLabel" name="label_mca_plot_placeholder">
+                <property name="styleSheet">
+                 <string notr="true">color: #999999;</string>
+                </property>
+                <property name="alignment">
+                 <set>Qt::AlignmentFlag::AlignCenter</set>
+                </property>
+                <property name="text">
+                 <string>No plot yet — run the MCA to display the factor map here.</string>
+                </property>
+               </widget>
+              </item>
+             </layout>
             </widget>
            </item>
           </layout>
