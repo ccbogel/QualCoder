@@ -186,28 +186,6 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="pushButton_info">
-           <property name="minimumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Text analysis information</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item>
           <spacer name="horizontalSpacer_corpus_params">
            <property name="orientation">
             <enum>Qt::Orientation::Horizontal</enum>
@@ -415,28 +393,6 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
               </property>
               <property name="value">
                <double>0.050000000000000</double>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QPushButton" name="pushButton_info_2">
-              <property name="minimumSize">
-               <size>
-                <width>32</width>
-                <height>32</height>
-               </size>
-              </property>
-              <property name="maximumSize">
-               <size>
-                <width>32</width>
-                <height>32</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Text analysis information.</string>
-              </property>
-              <property name="text">
-               <string/>
               </property>
              </widget>
             </item>
@@ -964,28 +920,6 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
            </item>
            <item>
             <widget class="QLabel" name="label_ct_info">
-             <property name="text">
-              <string/>
-             </property>
-            </widget>
-           </item>
-           <item>
-            <widget class="QPushButton" name="pushButton_info_5">
-             <property name="minimumSize">
-              <size>
-               <width>32</width>
-               <height>32</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>32</width>
-               <height>32</height>
-              </size>
-             </property>
-             <property name="toolTip">
-              <string>Crosstabs information.</string>
-             </property>
              <property name="text">
               <string/>
              </property>
@@ -1596,34 +1530,6 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
                   <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
                  </property>
                 </widget>
-                <widget class="QPushButton" name="pushButton_info_3">
-                 <property name="geometry">
-                  <rect>
-                   <x>370</x>
-                   <y>40</y>
-                   <width>32</width>
-                   <height>30</height>
-                  </rect>
-                 </property>
-                 <property name="minimumSize">
-                  <size>
-                   <width>32</width>
-                   <height>30</height>
-                  </size>
-                 </property>
-                 <property name="maximumSize">
-                  <size>
-                   <width>32</width>
-                   <height>30</height>
-                  </size>
-                 </property>
-                 <property name="toolTip">
-                  <string>Text analysis information</string>
-                 </property>
-                 <property name="text">
-                  <string/>
-                 </property>
-                </widget>
                </widget>
               </item>
               <item>
@@ -1841,28 +1747,6 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
                </property>
                <property name="toolTip">
                 <string>Export the factor map as PNG.</string>
-               </property>
-               <property name="text">
-                <string/>
-               </property>
-              </widget>
-             </item>
-             <item>
-              <widget class="QPushButton" name="pushButton_info_6">
-               <property name="minimumSize">
-                <size>
-                 <width>32</width>
-                 <height>32</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>32</width>
-                 <height>32</height>
-                </size>
-               </property>
-               <property name="toolTip">
-                <string>Multiple correspondence analysis information.</string>
                </property>
                <property name="text">
                 <string/>
@@ -2805,28 +2689,6 @@ Used in the forms x text segments table (default 3)</string>
            </property>
            <property name="toolTip">
             <string>Open in a separate window</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="pushButton_info_4">
-           <property name="minimumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>32</width>
-             <height>32</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Text analysis information</string>
            </property>
            <property name="text">
             <string/>
