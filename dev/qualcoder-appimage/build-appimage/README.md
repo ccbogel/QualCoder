@@ -41,7 +41,7 @@ Arguments:
 > but you'd need to pass the following args to the script: <version> (ex: 4.0) <container>(bool) "<zsync URI>" (zsync|<URL||file://path>)"
 > e.g.
 > ```bash
-> bash build_appimage.sh 1.0 true "zsync|file:///home/betor/Projetos/QC/code/QualCoder/QualCoder-1.0-x86_64.AppImage.zsync"
+> bash build_appimage.sh 1.0 true "gh-releases-zsync|ccbogek|QualCoder|latest|QualCoder-*-x86_64.AppImage.zsync"
 > ``` 
 > This is however not recomended and you'd run that at yout own risk
 
