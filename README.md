@@ -1,4 +1,4 @@
-<img src="https://github.com/ccbogel/QualCoder/blob/master/qualcoder.png" width=200 height=200>
+<img src="https://qualcoder.org/images/logo.png" width=200 height=200>
 
 Please also read the manual here: [QualCoder Manual](https://qualcoder.org/)
 
