@@ -366,19 +366,6 @@ def docker_container_run():
     """
     Run the AppImage Build Container with docker
     """
-    
-    # Removes from root
-    for file in ROOT.iterdir():
-        if file.suffix == ".AppImage":
-            file.unlink()
-            break
-
-    # removes from dist
-    _dist=ROOT/"dist"
-    for file in _dist.iterdir():
-        if file.suffix != ".AppImage":
-            file.unlink()
-            break
 
     args=argument_parser()
     
@@ -504,6 +491,11 @@ def docker_container_run():
                 for line in proc.stderr:
                     logger.warning("[subprocess] %s", line.rstrip())
         proc.wait()
+    
+    if proc.returncode != 0:
+        logger.warning("The AppImage is missing. The build failed can have failed. Please check the build log")
+        sys.exit(1)
+    
     logger.info("Finished: %s (returncode=%d)", local_cmd, proc.returncode)
     
     cleanup(logger)
