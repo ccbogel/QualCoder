@@ -79,7 +79,7 @@ jobs:
           libfuse2 fuse3 squashfs-tools \
           python3-venv python3-dev \
           build-essential pkg-config \
-          git curl gnupg
+          git curl gnupg gh \
     
     - name: Version XML edit
       env:
@@ -236,15 +236,23 @@ jobs:
     #           --armor --detach-sign --output "${A}.sig" "${A}"
     #       gpg --verify "${A}.sig" "${A}"
     #     done
-
-    - name: Upload AppImage to release
-      uses: softprops/action-gh-release@v2
-      with:
-        tag_name: ${{ inputs.version || github.ref_name }}
-        files: |
-          QualCoder-${{ inputs.version || github.ref_name }}-x86_64.AppImage
-          QualCoder-${{ inputs.version || github.ref_name }}-x86_64.AppImage.zsync
+    
+    # Comented out files (Require signing)
     #      QualCoder-${{ inputs.version || github.ref_name }}-x86_64.AppImage.sig
     #      QualCoder-${{ inputs.version || github.ref_name }}-x86_64.AppImage.zsync.sig
-        fail_on_unmatched_files: true
-        overwrite_files: true
+    - name: Upload AppImage to release (if it exists)
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        TAG="${{ inputs.version || github.ref_name }}"
+        # Check if a release already exists for this tag
+        if gh release view "$TAG" --json id > /dev/null 2>&1; then
+          gh release upload "$TAG" \
+            "QualCoder-${TAG}-x86_64.AppImage" \
+            "QualCoder-${TAG}-x86_64.AppImage.zsync" \
+            --clobber
+        else
+          echo "Release for tag $TAG does not exist. Skipping upload."
+        fi
+
+    
