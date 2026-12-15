@@ -327,6 +327,9 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
             cur.execute(sql_coded, [text_file['id']])
             res = cur.fetchall()
             for r in res:
+                if not isinstance(r[1], int) or not isinstance(r[2], int) \
+                        or not 0 <= r[1] < r[2] <= len(text_file['fulltext']):
+                    continue  # A broken range has no text of its own
                 seltext = text_file['fulltext'][r[1]:r[2]]
                 if seltext != (r[3] or "").replace("\u2029", "\n"):
                     line = f"{text_file['name']}, (ctid,pos0,pos1): {r[0:3]}\n- {r[3]}\n+ {seltext}\n\n"

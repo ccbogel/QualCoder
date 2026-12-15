@@ -2,6 +2,9 @@ import builtins
 import os
 import random
 import sqlite3
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
 from unittest import TestCase
 
 builtins._ = getattr(builtins, "_", lambda s: s)  # gettext is normally installed by the app
@@ -10,8 +13,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PyQt6 import QtGui, QtWidgets  # noqa: E402
 
 from qualcoder.text_positions import (EditorPositionMap, LegacyTextPositions, TextPositionMap,  # noqa: E402
-                                      apply_legacy_position_changes, database_version_number,
-                                      legacy_position_changes, legacy_position_changes_report, uses_legacy_positions)
+                                      apply_legacy_position_changes, coded_text_moves_report,
+                                      coded_text_not_at_its_range, database_version_number,
+                                      legacy_position_changes, legacy_position_changes_report,
+                                      move_coded_text_to_its_place, save_backup_before_position_changes,
+                                      unused_journal_name, uses_legacy_positions)
 
 KEEP_ANCHOR = QtGui.QTextCursor.MoveMode.KeepAnchor
 # Emoji, mathematical letters, a heart with a variation selector, copyright sign and a family emoji
@@ -414,10 +420,15 @@ class TestLegacyProject(TestCase):
     def test_coded_text_points_at_its_text(self):
         self.assertEqual([self.coded_text(ctid) for ctid in (1, 2, 3, 5)], ["crece", "baja", "mundo", "final"])
 
-    def test_duplicate_with_nothing_of_its_own_is_removed(self):
+    def test_no_row_is_deleted(self):
+        """ The coding by hand at the place of an imported one is left as it was, and reported. """
+
         cur = self.conn.cursor()
-        cur.execute("select count(*) from code_text where ctid=4")
-        self.assertEqual(cur.fetchone()[0], 0)
+        cur.execute("select count(*) from code_text")
+        self.assertEqual(cur.fetchone()[0], 20)
+        position_map = TextPositionMap(TEXT)
+        cur.execute("select pos0, pos1, seltext from code_text where ctid=4")
+        self.assertEqual(cur.fetchone(), (position_map.to_qt(self.final), position_map.to_qt(self.final + 5), 'final'))
         cur.execute("select pos0, pos1 from code_text where ctid=5")
         self.assertEqual(cur.fetchone(), (self.final, self.final + 5))
 
@@ -429,7 +440,7 @@ class TestLegacyProject(TestCase):
         self.assertEqual(row[1], 'una nota')
         outcomes = {detail['id']: detail['outcome'] for detail in self.changes['details']}
         self.assertEqual(outcomes[3], 'relocated')
-        self.assertEqual(outcomes[4], 'duplicate removed')
+        self.assertEqual(outcomes[4], 'duplicate')
         self.assertEqual(outcomes[11], 'duplicate')
 
     def test_coded_text_saved_again_in_an_edited_file_is_read_as_coded_by_hand(self):
@@ -466,3 +477,117 @@ class TestLegacyProject(TestCase):
         self.assertIn("emoji.txt, ctid: 4  final", report)
         self.assertIn("emoji.txt, ctid: 11  inicial", report)
         self.assertIn("edited.txt, ctid: 22  cinco", report)
+
+
+class TestCodedTextNotAtItsRange(TestCase):
+    """ Check of a project at v21 where some coded text is not at its saved coded text. """
+
+    PLAIN = "Nuevo inicio. Texto llano con apoyo y nada mas. Otro apoyo."
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.project_path = Path(self.folder.name) / "p.qda"
+        self.project_path.mkdir()
+        self.conn = sqlite3.connect(self.project_path / "data.qda")
+        cur = self.conn.cursor()
+        cur.execute("create table source (id integer primary key, name text, fulltext text)")
+        cur.execute("create table code_text (ctid integer primary key, cid integer, fid integer, seltext text, "
+                    "pos0 integer, pos1 integer, owner text, unique(cid,fid,pos0,pos1,owner))")
+        cur.execute("create table annotation (anid integer primary key, fid integer, pos0 integer, pos1 integer, "
+                    "owner text, unique(fid,pos0,pos1,owner))")
+        cur.execute("create table case_text (id integer primary key, caseid integer, fid integer, pos0 integer, "
+                    "pos1 integer)")
+        cur.execute("create table journal (jid integer primary key, name text, jentry text, unique(name))")
+        cur.execute("insert into source values (1,'emoji.txt',?)", [TEXT])
+        cur.execute("insert into source values (2,'plain.txt',?)", [self.PLAIN])
+        cur.execute("insert into source values (3,'image.png',null)")
+        position_map = TextPositionMap(TEXT)
+        self.baja, self.crece, self.final = TEXT.find("baja"), TEXT.find("crece"), TEXT.find("final")
+        rows = [(1, 1, 1, "baja", self.baja, self.baja + 4),  # In place
+                # Coded with an earlier program
+                (2, 1, 1, "crece", position_map.to_qt(self.crece), position_map.to_qt(self.crece + 5)),
+                (3, 1, 1, "final", self.final, self.final + 5),  # In place
+                (4, 1, 1, "final", position_map.to_qt(self.final), position_map.to_qt(self.final + 5)),  # Same as 3
+                (5, 2, 2, "Texto llano", 0, 11),  # The text was moved by an edit that did not move the coding
+                (6, 2, 2, "apoyo", 16, 21),  # Two places
+                (7, 2, 2, "ya no existe", 25, 37),
+                (8, 2, 2, "nada mas", None, None),  # Broken range, the text is in the file once
+                (9, 2, 2, "", 3, 9), (10, 2, 2, None, 3, 10)]  # Nothing to check with
+        cur.executemany("insert into code_text values (?,?,?,?,?,?,'a')", rows)
+        cur.execute("insert into annotation values (1,1,5,9,'a')")
+        self.conn.commit()
+        self.found = {item['ctid']: item for item in coded_text_not_at_its_range(cur)}
+
+    def tearDown(self):
+        self.conn.close()
+        self.folder.cleanup()
+
+    def test_segments_in_place_and_without_coded_text_are_not_listed(self):
+        self.assertEqual(sorted(self.found), [2, 4, 5, 6, 7, 8])
+
+    def test_segment_coded_with_an_earlier_program(self):
+        item = self.found[2]
+        self.assertEqual((item['new_pos0'], item['new_pos1'], item['found_as'], item['sure'], item['taken']),
+                         (self.crece, self.crece + 5, 'qt', True, False))
+
+    def test_place_taken_by_another_segment_of_the_code(self):
+        self.assertTrue(self.found[4]['taken'])
+
+    def test_text_found_by_its_only_place_its_nearest_place_or_not_found(self):
+        start = self.PLAIN.find("Texto llano")
+        self.assertEqual((self.found[5]['new_pos0'], self.found[5]['found_as'], self.found[5]['sure']),
+                         (start, 'only place', False))
+        self.assertEqual((self.found[6]['new_pos0'], self.found[6]['found_as'], self.found[6]['sure']),
+                         (self.PLAIN.find("apoyo"), 'nearest place', False))
+        self.assertEqual((self.found[7]['new_pos0'], self.found[7]['found_as']), (None, None))
+        self.assertEqual((self.found[8]['new_pos0'], self.found[8]['found_as']),
+                         (self.PLAIN.find("nada mas"), 'only place'))
+
+    def test_only_the_given_files_are_checked(self):
+        self.assertEqual([item['ctid'] for item in coded_text_not_at_its_range(self.conn.cursor(), [1])], [2, 4])
+
+    def test_moving_keeps_every_row_and_its_coded_text(self):
+        cur = self.conn.cursor()
+        before = cur.execute("select ctid, seltext from code_text order by ctid").fetchall()
+        to_move = [self.found[2], self.found[5]]
+        move_coded_text_to_its_place(cur, to_move)
+        self.conn.commit()
+        self.assertEqual(cur.execute("select ctid, seltext from code_text order by ctid").fetchall(), before)
+        cur.execute("select substr(fulltext, pos0 + 1, pos1 - pos0) from code_text join source on source.id=fid "
+                    "where ctid in (2, 5) order by ctid")
+        self.assertEqual(cur.fetchall(), [("crece",), ("Texto llano",)])
+        self.assertEqual(cur.execute("select pos0, pos1 from code_text where ctid=6").fetchone(), (16, 21))
+        self.assertEqual(sorted(item['ctid'] for item in coded_text_not_at_its_range(cur)), [4, 6, 7, 8])
+        self.assertIn("emoji.txt, ctid: 2", coded_text_moves_report(to_move))
+
+    def test_journal_name_that_is_taken_gets_a_number(self):
+        cur = self.conn.cursor()
+        self.assertEqual(unused_journal_name(cur, "Check"), "Check")
+        cur.execute("insert into journal (name, jentry) values ('Check', '')")
+        cur.execute("insert into journal (name, jentry) values ('Check (2)', '')")
+        self.assertEqual(unused_journal_name(cur, "Check"), "Check (3)")
+
+    def test_backup_of_the_same_hour_is_used_only_if_it_holds_the_positions_as_they_are(self):
+        saved = []
+
+        def save_backup(suffix):
+            backup = Path(self.folder.name) / f"backup{suffix}.qda"
+            if not backup.exists():
+                backup.mkdir()
+                backup_conn = sqlite3.connect(backup / "data.qda")
+                self.conn.backup(backup_conn)
+                backup_conn.close()
+            saved.append(suffix)
+            return "", str(backup)
+
+        app = SimpleNamespace(conn=self.conn, save_backup=save_backup, delete_backup_path_name="x")
+        _msg, first = save_backup_before_position_changes(app, "_check")
+        self.assertEqual((saved, app.delete_backup_path_name), (["_check"], ""))
+        self.conn.execute("update code_text set pos0=1, pos1=5 where ctid=1")
+        self.conn.commit()
+        _msg, second = save_backup_before_position_changes(app, "_check")
+        self.assertNotEqual(first, second)
+        self.assertEqual(len(saved), 3)
+        app.save_backup = lambda suffix: ("", str(Path(self.folder.name) / "missing.qda"))
+        with self.assertRaises(OSError):
+            save_backup_before_position_changes(app, "_check")

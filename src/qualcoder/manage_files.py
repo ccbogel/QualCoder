@@ -67,6 +67,7 @@ from .pseudonyms import Pseudonyms
 from .report_codes import DialogReportCodes  # for isInstance()
 from .ris import Ris
 from .select_items import DialogSelectItems
+from .text_positions_check import DialogTextPositionsCheck
 from .view_av import DialogViewAV
 from .view_av_waveform import waveform_backend_available, generate_waveform_png_async, waveform_colour
 from .code_av import DialogCodeAV  # for isinstance update files
@@ -1096,6 +1097,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         action_export_to_linked = None
         action_import_linked = None
         action_mark_speakers = None
+        action_check_text_positions = None
         if col == self.NAME_COLUMN:
             action_rename = menu.addAction(_("Rename database entry"))
             action_export = menu.addAction(_("Export"))
@@ -1108,6 +1110,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     (mediapath is not None and len(mediapath) > 6 and (mediapath[:6] == '/docs/' or
                                                                        mediapath[:5] == 'docs:')):
                 action_mark_speakers = menu.addAction(_('Mark speakers'))
+                action_check_text_positions = menu.addAction(_("Check coded text positions"))
         action_show_all = None
         if self.rows_hidden:
             action_show_all = menu.addAction(_("Show all rows Ctrl A"))
@@ -1241,6 +1244,8 @@ class DialogManageFiles(QtWidgets.QDialog):
             cb.setText(vancouver[0]['vancouver'].replace("\n", " "))
         if action == action_mark_speakers:
             self.mark_speakers()
+        if action == action_check_text_positions:
+            self.check_coded_text_positions()
         if action == action_multiple_cells_value:
             self.multiple_cells_value()
 
@@ -1762,6 +1767,28 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.load_file_data()
         self.app.delete_backup = False
         self._emit_project_table_changes(['source'])
+
+    def check_coded_text_positions(self):
+        """ Check that the coded text of the selected and visible text files is at its saved coded
+        text, and show the segments that are not so they can be moved there. """
+
+        text_ids = {item['id'] for item in self.source if item['fulltext']}
+        ids = []
+        for row in self.visible_selected_rows() or [self.ui.tableWidget.currentRow()]:
+            id_item = self.ui.tableWidget.item(row, self.ID_COLUMN)
+            if id_item is not None and id_item.text().isdigit() and int(id_item.text()) in text_ids:
+                ids.append(int(id_item.text()))
+        if not ids:
+            return
+        ui = DialogTextPositionsCheck(self.app, ids, self)
+        if not ui.items:
+            Message(self.app, _("Coded text positions"),
+                    _("All the coded text of the selected files is at its saved coded text.")).exec()
+            return
+        ui.exec()
+        if ui.moved_count > 0:
+            self.parent_text_edit.append(_("Coded text segments moved to their saved coded text: ")
+                                         + str(ui.moved_count))
 
     def mark_speakers(self):
         """ Mark the speakers in text files.

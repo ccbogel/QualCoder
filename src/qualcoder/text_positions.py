@@ -27,6 +27,8 @@ Positions are converted only where they are read from, or given to, a Qt text cu
 """
 
 from bisect import bisect_left
+import datetime
+from pathlib import Path
 import re
 import sqlite3
 
@@ -512,41 +514,20 @@ def _drop_changes_that_duplicate(changes, unchanged_keys):
         changes = accepted
 
 
-def _coding_has_nothing_of_its_own(cur, ctid):
-    """ True if a coded text segment has no memo, importance, audio or video link, links to other
-    segments, memo links or graph items. Used before removing an exact duplicate. """
-
-    cur.execute("select ifnull(memo,''), ifnull(important,0), avid from code_text where ctid=?", [ctid])
-    memo, important, avid = cur.fetchone()
-    if memo != "" or important == 1 or avid is not None:
-        return False
-    checks = ("select 1 from coded_links where (fromtype='ctid' and fromid=?) or (totype='ctid' and toid=?)",
-              "select 1 from memo_links where (fromtype='coded_text' and fromid=cast(? as text)) "
-              "or (totype='coded_text' and toid=cast(? as text))",
-              "select 1 from gr_free_text_item where ctid=? or memo_ctid=?")
-    for sql in checks:
-        try:
-            cur.execute(sql, [ctid, ctid])
-        except sqlite3.OperationalError:  # Table from a later database version
-            continue
-        if cur.fetchone() is not None:
-            return False
-    return True
-
-
 def legacy_position_changes(cur):
     """ Work out the stored ranges for a project saved before database v21. Reads only.
     Args:
         cur : Cursor of the project database
     Returns:
         Dictionary with code_text, annotation, case_text: lists of (pos0, pos1, id) to update,
-        seltext: list of (seltext, ctid) to update, remove: list of (ctid,) to delete,
+        seltext: list of (seltext, ctid) to update,
         bookmark, av_bookmark: new bookmarkpos and avbookmarktextpos or None, details: list of
-        dictionaries of the rows that could not be confirmed by their coded text,
-        files: number of files with emojis or wide characters
+        dictionaries of the rows that could not be confirmed by their coded text or were left
+        where they were, files: number of files with emojis or wide characters
+    No row is deleted. A row whose new range is taken by another row of the same code is left as it is.
     """
 
-    result = {'code_text': [], 'seltext': [], 'remove': [], 'annotation': [], 'case_text': [], 'bookmark': None,
+    result = {'code_text': [], 'seltext': [], 'annotation': [], 'case_text': [], 'bookmark': None,
               'av_bookmark': None, 'details': [], 'files': 0}
     cur.execute("select id, name from source where fulltext glob ? or fulltext glob ?",
                 [WIDE_CHARACTER_GLOB, EMOJI_CHARACTER_GLOB])
@@ -596,9 +577,6 @@ def legacy_position_changes(cur):
         result['seltext'] = [update for update in result['seltext'] if update[1] not in duplicate_ids]
         for change in left_in_place:
             change['outcome'] = 'duplicate'
-            if _coding_has_nothing_of_its_own(cur, change['id']):
-                change['outcome'] = 'duplicate removed'
-                result['remove'].append((change['id'],))
         result['details'] += left_in_place
 
         cur.execute("select anid, pos0, pos1, owner from annotation where fid=? order by pos0, anid", [fid])
@@ -637,7 +615,6 @@ def apply_legacy_position_changes(cur, changes):
                         [(below_all, below_all, row[2]) for row in changes[table]])
         cur.executemany(f"update {table} set pos0=?, pos1=? where {id_column}=?", changes[table])
     cur.executemany("update code_text set seltext=? where ctid=?", changes['seltext'])
-    cur.executemany("delete from code_text where ctid=?", changes['remove'])
     cur.executemany("update case_text set pos0=?, pos1=? where id=?", changes['case_text'])
     if changes['bookmark'] is not None:
         cur.execute("update project set bookmarkpos=?", [changes['bookmark']])
@@ -659,7 +636,6 @@ def legacy_position_changes_report(changes):
                       ('by hand', _("Segments read as coded by hand, as the saved range cut words, please check:")),
                       ('restored', _("Segments kept in place with their coded text read again, please check:")),
                       ('assumed', _("Segments with coded text that is not in the file, please check:")),
-                      ('duplicate removed', _("Removed, the same coding is already at that place:")),
                       ('duplicate', _("Not updated, the same coding is already at that place, please check:")))
     for outcome, title in outcome_titles:
         details = [detail for detail in changes['details'] if detail['outcome'] == outcome]
@@ -673,3 +649,150 @@ def legacy_position_changes_report(changes):
         if len(details) > MAXIMUM_REPORTED_ROWS:
             lines.append(_("and more, not listed: ") + str(len(details) - MAXIMUM_REPORTED_ROWS))
     return "\n".join(lines)
+
+
+# --- coded text that is not at its saved coded text --- 2026-12-15
+def coded_text_not_at_its_range(cur, file_ids=None):
+    """ Coded text segments whose saved coded text is not the text of their range, as after coding
+    with a QualCoder earlier than database v21, and the place where that text is. Reads only.
+    Annotations and case text have no saved text, so they cannot be checked.
+    Args:
+        cur : Cursor of the project database
+        file_ids : List of source ids, or None for all files
+    Returns:
+        List of dictionaries with ctid, cid, owner, fid, file, pos0, pos1, seltext, text_in_place,
+        new_pos0, new_pos1 : the place of the saved coded text, or None if it is not in the file
+        found_as : 'qt' read as Qt positions, 'auto' as the earlier auto-code, 'only place',
+            'nearest place' or None
+        sure : True if it reads as saved by an earlier QualCoder, in one place only. A place found by
+            searching the text is not sure, as an earlier edit mode could save the coded text again
+        taken : True if another segment of the same code and coder is already at that place
+    """
+
+    cur.execute("select distinct fid from code_text")
+    coded_file_ids = [row[0] for row in cur.fetchall() if file_ids is None or row[0] in file_ids]
+    found = []
+    for fid in coded_file_ids:
+        cur.execute("select name, fulltext from source where id=?", [fid])
+        source = cur.fetchone()
+        if source is None or not isinstance(source[1], str):
+            continue
+        name, text = source
+        cur.execute("select ctid, cid, pos0, pos1, seltext, owner from code_text where fid=? order by pos0, ctid",
+                    [fid])
+        rows = cur.fetchall()
+        used_ranges = {(cid, pos0, pos1, owner) for _ctid, cid, pos0, pos1, _seltext, owner in rows}
+        legacy = None
+        for ctid, cid, pos0, pos1, seltext, owner in rows:
+            if not isinstance(seltext, str) or seltext == "":
+                continue
+            wanted = seltext.replace('\u2029', '\n')
+            sound_range = isinstance(pos0, int) and isinstance(pos1, int) and 0 <= pos0 <= pos1
+            if sound_range and text[pos0:pos1] == wanted:
+                continue
+            item = {'ctid': ctid, 'cid': cid, 'owner': owner, 'fid': fid, 'file': name, 'pos0': pos0, 'pos1': pos1,
+                    'seltext': seltext, 'text_in_place': text[pos0:pos1] if sound_range else "",
+                    'new_pos0': None, 'new_pos1': None, 'found_as': None, 'sure': False, 'taken': False}
+            place = None
+            if sound_range:
+                if legacy is None:
+                    legacy = LegacyTextPositions(text)
+                places = legacy._places_of_coded_text(pos0, pos1, seltext)
+                if places:
+                    item['found_as'] = 'qt' if 'qt' in places else 'auto'
+                    place = places[item['found_as']]
+                    item['sure'] = len(set(places.values())) == 1
+            if place is None:
+                place = text.find(wanted)
+                if place != -1 and text.find(wanted, place + 1) == -1:
+                    item['found_as'] = 'only place'
+                elif place != -1:
+                    item['found_as'] = 'nearest place'
+                    anchor = pos0 if sound_range else 0
+                    before, after = text.rfind(wanted, 0, anchor + len(wanted)), text.find(wanted, anchor)
+                    place = before if after == -1 or (before != -1 and anchor - before <= after - anchor) else after
+            if place is not None and place != -1:
+                item['new_pos0'], item['new_pos1'] = place, place + len(wanted)
+                new_range = (cid, item['new_pos0'], item['new_pos1'], owner)
+                item['taken'] = new_range in used_ranges
+                used_ranges.add(new_range)
+            found.append(item)
+    return found
+
+
+def move_coded_text_to_its_place(cur, items):
+    """ Write the new ranges of items from coded_text_not_at_its_range. The caller commits.
+    The saved coded text is not changed and no row is deleted. """
+
+    apply_legacy_position_changes(cur, {
+        'code_text': [(item['new_pos0'], item['new_pos1'], item['ctid']) for item in items], 'seltext': [],
+        'annotation': [], 'case_text': [], 'bookmark': None, 'av_bookmark': None})
+
+
+def coded_text_moves_report(items):
+    """ Text for the journal about the items moved by move_coded_text_to_its_place. """
+
+    lines = [_("Coded text segments moved to their saved coded text: ") + str(len(items))]
+    for item in items[:MAXIMUM_REPORTED_ROWS]:
+        text = item['seltext'].replace('\u2029', ' ').replace('\n', ' ')
+        lines.append(f"{item['file']}, ctid: {item['ctid']}  {item['pos0']}-{item['pos1']} > "
+                     f"{item['new_pos0']}-{item['new_pos1']}  {text[:60]}")
+    if len(items) > MAXIMUM_REPORTED_ROWS:
+        lines.append(_("and more, not listed: ") + str(len(items) - MAXIMUM_REPORTED_ROWS))
+    return "\n".join(lines)
+
+
+def unused_journal_name(cur, name):
+    """ The name, with a number added if a journal entry has that name already. Journal names are unique. """
+
+    unused_name = name
+    number = 1
+    while cur.execute("select 1 from journal where name=?", [unused_name]).fetchone() is not None:
+        number += 1
+        unused_name = f"{name} ({number})"
+    return unused_name
+
+
+def _backup_holds_the_positions(backup_path, cur):
+    """ True if the project backup has the coded text, annotation and case text ranges as they are now. """
+
+    database_path = Path(backup_path) / "data.qda"
+    if not database_path.is_file():
+        return False
+    queries = ("select ctid, pos0, pos1, seltext from code_text order by ctid",
+               "select anid, pos0, pos1 from annotation order by anid",
+               "select id, pos0, pos1 from case_text order by id")
+    try:
+        backup_conn = sqlite3.connect(database_path)
+        try:
+            backup_cur = backup_conn.cursor()
+            for query in queries:
+                if backup_cur.execute(query).fetchall() != cur.execute(query).fetchall():
+                    return False
+        finally:
+            backup_conn.close()
+    except sqlite3.Error:
+        return False
+    return True
+
+
+def save_backup_before_position_changes(app, suffix):
+    """ Save a project backup that is kept when the project closes, before positions are changed.
+    A backup of the same hour is used only if it holds the positions as they are now.
+    Args:
+        app : App object
+        suffix : String, end of the backup name
+    Returns:
+        msg, backup_path
+    Raises:
+        OSError if the backup could not be saved
+    """
+
+    msg, backup_path = app.save_backup(suffix)
+    if not _backup_holds_the_positions(backup_path, app.conn.cursor()):
+        minutes_seconds = datetime.datetime.now().strftime("%M%S")
+        msg, backup_path = app.save_backup(f"{suffix}_{minutes_seconds}")
+        if not _backup_holds_the_positions(backup_path, app.conn.cursor()):
+            raise OSError(_("The backup before the update could not be saved."))
+    app.delete_backup_path_name = ""  # Keep this backup when the project closes
+    return msg, backup_path
