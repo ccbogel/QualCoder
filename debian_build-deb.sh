@@ -11,7 +11,7 @@ NEW_DIR="qualcoder-${VERSION}"
 
 # A more robust check, it checks for the presence of the binaries,
 # the venv and the dist folder
-if [ -d dist ] && [ -d .venv ] && [ -n "$(ls -A dist 2>/dev/null)" ] && [ ! -d dist/_internal ]; then
+if [[ -d dist && -d .venv && -n "$(ls -A dist 2>/dev/null)" && ! -d dist/QualCoder/_internal && -f dist/QualCoder]]; then
     echo "Binary exist"
 else
     rm -rf dist/_internal
@@ -23,14 +23,16 @@ else
     pip install -r requirements.txt
     pyinstaller --clean qualcoder_onefile.spec
     deactivate
+    mv dist/QualCoder dist/QualCoder_one_file
 fi
 
 #  Create .deb
 echo "Copy template ${NEW_DIR}..."
 cp -r "dev/qualcoder-debian" "$NEW_DIR"
 
-mkdir -p "${NEW_DIR}/src"
-cp "dist/QualCoder" "${NEW_DIR}/src/qualcoder"
+mkdir -p "${NEW_DIR}/src"W
+
+cp "dist/QualCoder_one_file" "${NEW_DIR}/src/qualcoder"
 chmod +x "${NEW_DIR}/src/qualcoder"
 
 

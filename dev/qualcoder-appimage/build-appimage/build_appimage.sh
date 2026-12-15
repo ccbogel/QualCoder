@@ -177,6 +177,7 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
 
     # For the AppImage, using the "folder" spec results in a faster binary
     uv run pyinstaller --clean --noconfirm "qualcoder.spec"
+    [[ -d "$WORK"/dist/QualCoder/ ]] && mv "$WORK"/dist/QualCoder/ "$WORK"/dist/QualCoder_one_dir/
     deactivate
 else
     #  Build the pyinstaller binary
@@ -192,6 +193,7 @@ else
 
         # For the AppImage, using the "folder" spec results in a faster binary
         pyinstaller --clean --noconfirm "qualcoder.spec"
+        [[ -d "$WORK"/dist/QualCoder/ ]] && mv "$WORK"/dist/QualCoder/ "$WORK"/dist/QualCoder_one_dir/
         deactivate    
     else
         pretty_echo "Already built binary one-dir" true
@@ -209,10 +211,11 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     rm -rf "$WORK"/.venv
     pretty_echo "build venv deleted" false
 fi
+
 pretty_echo "Copying files to AppRun" true
 rm -rf "$WORK/QualCoder-${VERSION}-x86_64.AppDir" #if some artifacts exist for some reason
 install -d -m 755 "$WORK/QualCoder-${VERSION}-x86_64.AppDir/"
-cp -r "$WORK"/dist/QualCoder/. "$WORK/QualCoder-${VERSION}-x86_64.AppDir/"
+cp -r "$WORK"/dist/QualCoder_one_dir/. "$WORK/QualCoder-${VERSION}-x86_64.AppDir/"
 install -D -m 755 "$WORK"/dev/qualcoder-appimage/AppRun \
  "$WORK/QualCoder-${VERSION}-x86_64.AppDir/AppRun"
 
