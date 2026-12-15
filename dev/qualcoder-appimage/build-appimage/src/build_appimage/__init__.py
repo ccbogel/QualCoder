@@ -350,9 +350,18 @@ def cleanup(logger:logging.Logger)->None:
 # ============================
 # Container
 # ============================
-def checkout():
-    print()
+def check_appimage_root()->bool:
+    for file in ROOT.iterdir():
+        if file.suffix == ".AppImage":
+            return True
+    return False
 
+def check_appimage_dist()->bool:
+    dist=ROOT/"dist"
+    for file in dist.iterdir():
+        if file.suffix == ".AppImage":
+            return True
+    return False
 def docker_container_run():
     """
     Run the AppImage Build Container with docker
@@ -486,9 +495,13 @@ def docker_container_run():
     
     cleanup(logger)
 
-    logger.info("Build Done!")
-    sys.exit(0)
-
+    if check_appimage_dist() is True or check_appimage_root() is True:
+        logger.info("Build Done!")
+        sys.exit(0)
+    else:
+        logger.warning("The AppImage is missing. The build failed can have failed. Please check the build log")
+        sys.exit(1)
+    
 def main():
     docker_container_run()
 
