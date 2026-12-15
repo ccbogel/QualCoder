@@ -32,6 +32,8 @@ from PyQt6 import QtCore, QtWidgets
 
 from .helpers import Message
 from .memo import remap_segment_links
+from .text_positions import (EMOJI_CHARACTER_GLOB, LegacyTextPositions, WIDE_CHARACTER_GLOB,
+                             database_version_number, uses_legacy_positions)
 
 logger = logging.getLogger(__name__)
 
@@ -216,6 +218,7 @@ class MergeProjects:
         self.merged_memo_rows = []  # (table, column, rowid) of inserted memos with coded segment links
         self.cases_s = []
         self.case_text_s = []  # case text and links to non-text files
+        self.converted_text_positions = 0  # Positions converted from a source project older than v21
         self.preview_sections = []  # Read only summary of what would be added
         self.merge_cancelled = False
         self.copied_files = []  # Removed again if the merge is cancelled
@@ -540,6 +543,8 @@ class MergeProjects:
         add(_("Attribute values"), str(attribute_values))
         if self.memo_links_s:
             add(_("Links between memos"), str(len(self.memo_links_s)))
+        if self.converted_text_positions:
+            add(_("Text positions updated for emojis and special characters"), str(self.converted_text_positions))
         return sections
 
     def report_text(self, merged):
@@ -1111,6 +1116,34 @@ class MergeProjects:
         if added:
             self.summary_msg += _("Adding links between memos: ") + f"{added}\n"
 
+    def convert_legacy_text_positions(self, cur_s):
+        """ A source project saved before database v21 mixed Qt and text positions, and its
+        auto-coding shifted positions after emojis. Convert its coded text, annotations and case text
+        as when such a project is opened, so the merged positions and the check for codings already
+        in this project are right. Only files with emojis or characters that Qt counts twice need it. """
+
+        rows_by_file = {}
+        for kind, rows in (('code_text', self.code_text_s), ('annotation', self.annotations_s),
+                           ('case_text', self.case_text_s)):
+            for row in rows:
+                file_rows = rows_by_file.setdefault(row['fid'], {'code_text': [], 'annotation': [], 'case_text': []})
+                file_rows[kind].append(row)
+        cur_s.execute("select id from source where fulltext glob ? or fulltext glob ?",
+                      [WIDE_CHARACTER_GLOB, EMOJI_CHARACTER_GLOB])
+        for fid in [r[0] for r in cur_s.fetchall() if r[0] in rows_by_file]:
+            cur_s.execute("select fulltext from source where id=?", [fid])
+            legacy = LegacyTextPositions(cur_s.fetchone()[0])
+            coded = rows_by_file[fid]['code_text']
+            new_ranges = [result[:2] + (result[3],) for result in legacy.coded_text_ranges(coded)]
+            other = rows_by_file[fid]['annotation'] + rows_by_file[fid]['case_text']
+            new_ranges += [legacy.stored_range(row['pos0'], row['pos1'])[:2] + (None,) for row in other]
+            for row, (pos0, pos1, seltext) in zip(coded + other, new_ranges):
+                if seltext is not None:
+                    row['seltext'] = seltext
+                if (pos0, pos1) != (row['pos0'], row['pos1']):
+                    row['pos0'], row['pos1'] = pos0, pos1
+                    self.converted_text_positions += 1
+
     def get_source_data(self) -> bool:
         """ Load the database data into Lists of Dictionaries.
         Return:
@@ -1147,6 +1180,12 @@ class MergeProjects:
             self.summary_msg += _("Need to update the source project database.") + "\n"
             self.summary_msg += _("Please open the source project using QualCoder. Then close the project.") + "\n"
             self.summary_msg += _("This will update the database schema. Then try merging again.")
+            self.summary_msg += _("Project not merged") + "\n"
+            return False
+        cur_d = self.conn_d.cursor()
+        cur_d.execute("select databaseversion from project")
+        if database_version_number(version[0]) > database_version_number(cur_d.fetchone()[0]):
+            self.summary_msg += _("The source project was saved with a newer version of QualCoder.") + "\n"
             self.summary_msg += _("Project not merged") + "\n"
             return False
         # Journal data
@@ -1281,6 +1320,8 @@ class MergeProjects:
             c = {"caseid": i[0], "newcaseid": -1, "fid": i[1], "newfid": -1, "pos0": i[2], "pos1": i[3],
                  "owner": i[4], "date": i[5], "memo": i[6]}
             self.case_text_s.append(c)
+        if uses_legacy_positions(version[0]):
+            self.convert_legacy_text_positions(cur_s)
         # Attribute type data
         sql_attr_type = "select name, memo, date, owner, caseOrFile, valuetype from attribute_type"
         cur_s.execute(sql_attr_type)

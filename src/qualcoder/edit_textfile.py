@@ -33,6 +33,7 @@ import unicodedata
 
 from .GUI.ui_edit_text import Ui_Dialog_edit_text
 from .helpers import MarkdownHighlighter
+from .text_positions import EditorPositionMap
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +72,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
         self.code_deletions = []
         self.ui = Ui_Dialog_edit_text()
         self.ui.setupUi(self)
+        self.text_positions = EditorPositionMap(self.ui.plainTextEdit)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
         font = f'font: "{self.app.settings["font"]}" {self.app.settings["fontsize"]}pt;'
         self.setStyleSheet(font)
@@ -89,6 +91,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
         if self.name[-3:].lower() == ".md":
             highlighter = MarkdownHighlighter(self.ui.plainTextEdit, self.app)
         self.ui.plainTextEdit.setPlainText(self.text)
+        self.text_positions.refresh()
         self.detect_text_direction()
         self.ui.plainTextEdit.setFocus()
         self.prev_text = copy(self.text)
@@ -186,7 +189,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
         try:
             if direction == "next":
                 for match in pattern.finditer(self.text):
-                    if match.start() > cursor.position():
+                    if match.start() > self.text_positions.from_qt(cursor.position()):
                         result = match.start()
                         break
             else:  # previous
@@ -194,16 +197,16 @@ class DialogEditTextFile(QtWidgets.QDialog):
                 for match in pattern.finditer(self.text):
                     matches.insert(0, match.start())
                 for match in matches:
-                    if match + len(search_term) < cursor.position():
+                    if match + len(search_term) < self.text_positions.from_qt(cursor.position()):
                         result = match
                         break
         except re.error:
             logger.exception('Failed searching text for %s', search_term)
         if result is None:
             return
-        cursor.setPosition(result)
+        cursor.setPosition(self.text_positions.to_qt(result))
         self.ui.plainTextEdit.setTextCursor(cursor)
-        cursor.setPosition(cursor.position() + len(search_term), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(result + len(search_term)), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.plainTextEdit.setTextCursor(cursor)
 
     def update_positions(self):
@@ -225,7 +228,8 @@ class DialogEditTextFile(QtWidgets.QDialog):
 
         """
         self.has_changed = True # mark contents as beeing changed
-        
+        self.text_positions.refresh()
+
         if self.no_codes_annotes_cases:
             return
         self.text = self.ui.plainTextEdit.toPlainText()
@@ -552,22 +556,22 @@ class DialogEditTextFile(QtWidgets.QDialog):
         cursor = self.ui.plainTextEdit.textCursor()
         for item in self.casetext:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.green)
                 cursor.setCharFormat(format_)
         for item in self.annotations:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.yellow)
                 cursor.setCharFormat(format_)
         for item in self.codetext:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.red)
                 cursor.setCharFormat(format_)
@@ -583,7 +587,8 @@ class DialogEditTextFile(QtWidgets.QDialog):
         format_.setFontPointSize(self.app.settings['docfontsize'])
         cursor = self.ui.plainTextEdit.textCursor()
         cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(len(self.ui.plainTextEdit.toPlainText()), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(len(self.ui.plainTextEdit.toPlainText())),
+                           QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(format_)
         self.ui.plainTextEdit.blockSignals(False)
 

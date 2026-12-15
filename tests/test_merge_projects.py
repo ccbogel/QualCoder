@@ -106,7 +106,7 @@ def check(name, condition, detail=""):
     print(("PASS  " if condition else "FAIL  ") + name + (f"   {detail}" if detail else ""))
 
 
-def make(folder, rows, media=(), schema=None, project_row=True):
+def make(folder, rows, media=(), schema=None, project_row=True, version="v17"):
     folder = Path(folder)
     for sub in ("audio", "documents", "images", "video"):
         (folder / sub).mkdir(parents=True, exist_ok=True)
@@ -118,7 +118,7 @@ def make(folder, rows, media=(), schema=None, project_row=True):
         cur.execute(stmt)
     if project_row:
         cur.execute("insert into project values(?,?,?,?,?,?,?,?,null,null,null)",
-                    ("v17", "2026-08-24", "", "t", 0, 0, "tester", ""))
+                    (version, "2026-08-24", "", "t", 0, 0, "tester", ""))
     for sql in rows:
         cur.execute(sql)
     conn.commit()
@@ -982,6 +982,154 @@ def c7_hidden_progress_stays_hidden():
 MERGE_HOLDER = [None]
 
 
+# G. Text positions of files with emojis. Before database v21 the positions taken from the
+# text editor counted an emoji twice, positions from imports and auto-coding did not
+EMOJI_TEXT = "Hola \U0001F600 mundo. La variable \U0001D465 crece. Fin del texto."
+
+
+def _qt_position(index):
+    """ Position as the Qt text editor counts it: characters outside the basic plane take two. """
+
+    return index + sum(1 for char in EMOJI_TEXT[:index] if ord(char) > 0xFFFF)
+
+
+def _emoji_project_rows(code_text_rows=(), annotation_rows=(), case_text_rows=()):
+    rows = ["insert into source (id,name,fulltext,mediapath,memo,owner,date,av_text_id) "
+            f"values(1,'chat.txt','{EMOJI_TEXT}','/docs/chat.txt','','t','d',null)",
+            "insert into source (id,name,fulltext,mediapath,memo,owner,date,av_text_id) "
+            "values(2,'plain.txt','texto sin simbolos','/docs/plain.txt','','t','d',null)",
+            "insert into code_name (cid,name,memo,catid,owner,date,color,supercid) "
+            "values(1,'Tema','',null,'t','d','#F44336',null)",
+            "insert into cases (caseid,name,memo,owner,date) values(1,'Rosa','','t','d')"]
+    for ctid, (fid, seltext, pos0, pos1) in enumerate(code_text_rows, 1):
+        rows.append("insert into code_text (ctid,cid,fid,seltext,pos0,pos1,owner,date,memo,avid,important) "
+                    f"values({ctid},1,{fid},'{seltext}',{pos0},{pos1},'t','d','',null,0)")
+    for anid, (pos0, pos1) in enumerate(annotation_rows, 1):
+        rows.append(f"insert into annotation (anid,fid,pos0,pos1,memo,owner,date) values({anid},1,{pos0},{pos1},'n','t','d')")
+    for pos0, pos1 in case_text_rows:
+        rows.append(f"insert into case_text (caseid,fid,pos0,pos1,owner,date,memo) values(1,1,{pos0},{pos1},'t','d','')")
+    return rows
+
+
+def _merged_texts(conn, table="code_text"):
+    cur = conn.cursor()
+    cur.execute(f"select substr(source.fulltext, pos0 + 1, pos1 - pos0) from {table} "
+                f"join source on source.id={table}.fid where source.name='chat.txt' order by pos0")
+    return [r[0] for r in cur.fetchall()]
+
+
+def g1_legacy_source_positions_converted():
+    base = fresh("g1")
+    crece, fin, mundo = EMOJI_TEXT.find("crece"), EMOJI_TEXT.find("Fin"), EMOJI_TEXT.find("mundo")
+    make(base / "src.qda", _emoji_project_rows(
+        code_text_rows=[(1, "crece", _qt_position(crece), _qt_position(crece + 5)),  # coded by hand
+                        (1, "mundo", mundo, mundo + 5),  # imported or auto-coded
+                        (2, "texto", 0, 5)],
+        annotation_rows=[(_qt_position(fin), _qt_position(fin + 3))],
+        case_text_rows=[(0, len(EMOJI_TEXT))]), version="v20")
+    make(base / "dst.qda", [], version="v21")
+    app = StubApp(base / "dst.qda")
+    mp = merge_projects.MergeProjects(app, str(base / "src.qda"), show_preview=False)
+    check("G1 codings of a file with emojis point at their text", _merged_texts(app.conn) == ["mundo", "crece"],
+          str(_merged_texts(app.conn)))
+    check("G1 annotation points at its text", _merged_texts(app.conn, "annotation") == ["Fin"],
+          str(_merged_texts(app.conn, "annotation")))
+    cur = app.conn.cursor()
+    cur.execute("select pos0, pos1 from case_text")
+    check("G1 whole file case link keeps the text length", cur.fetchone() == (0, len(EMOJI_TEXT)))
+    cur.execute("select pos0, pos1 from code_text join source on source.id=fid where source.name='plain.txt'")
+    check("G1 file without emojis is not changed", cur.fetchone() == (0, 5))
+    check("G1 preview tells how many positions were updated",
+          sections_map(mp).get("Text positions updated for emojis and special characters") == "2")
+
+
+def g2_same_segment_not_duplicated():
+    base = fresh("g2")
+    crece = EMOJI_TEXT.find("crece")
+    make(base / "src.qda", _emoji_project_rows(
+        code_text_rows=[(1, "crece", _qt_position(crece), _qt_position(crece + 5))]), version="v20")
+    make(base / "dst.qda", _emoji_project_rows(code_text_rows=[(1, "crece", crece, crece + 5)]), version="v21")
+    app = StubApp(base / "dst.qda")
+    mp = merge_projects.MergeProjects(app, str(base / "src.qda"), show_preview=False)
+    cur = app.conn.cursor()
+    cur.execute("select count(*) from code_text")
+    check("G2 a segment coded in both projects is merged once", cur.fetchone()[0] == 1)
+    check("G2 preview counts it as already in this project",
+          sections_map(mp).get("Codings already in this project, not duplicated") == "1")
+
+
+def g3_current_source_not_converted():
+    base = fresh("g3")
+    crece = EMOJI_TEXT.find("crece")
+    make(base / "src.qda", _emoji_project_rows(code_text_rows=[(1, "crece", crece, crece + 5)],
+                                               annotation_rows=[(crece, crece + 5)]), version="v21")
+    make(base / "dst.qda", [], version="v21")
+    app = StubApp(base / "dst.qda")
+    mp = merge_projects.MergeProjects(app, str(base / "src.qda"), show_preview=False)
+    check("G3 positions of a v21 source are merged as they are",
+          _merged_texts(app.conn) == ["crece"] and _merged_texts(app.conn, "annotation") == ["crece"],
+          str(_merged_texts(app.conn) + _merged_texts(app.conn, "annotation")))
+    check("G3 nothing reported as updated", mp.converted_text_positions == 0)
+
+
+def g5_auto_coded_after_basic_plane_emojis():
+    """ The auto-code before v21 added the length of emojis as the heart or the copyright sign,
+    that Qt counts as Python does, so its positions were shifted. """
+
+    base = fresh("g5")
+    text = "\u2764\uFE0F Hola \u00A9 mundo \u2705 hola mundo \u2122 fin."
+    first = text.find("mundo")
+    second = text.find("mundo", first + 1)
+    rows = ["insert into source (id,name,fulltext,mediapath,memo,owner,date,av_text_id) "
+            f"values(1,'chat.txt','{text}','/docs/chat.txt','','t','d',null)",
+            "insert into code_name (cid,name,memo,catid,owner,date,color,supercid) "
+            "values(1,'Tema','',null,'t','d','#F44336',null)",
+            # Positions as that auto-code saved them: 3 and 4 characters to the right
+            "insert into code_text (ctid,cid,fid,seltext,pos0,pos1,owner,date,memo,avid,important) "
+            f"values(1,1,1,'mundo',{first + 3},{first + 8},'t','d','',null,0)",
+            "insert into code_text (ctid,cid,fid,seltext,pos0,pos1,owner,date,memo,avid,important) "
+            f"values(2,1,1,'mundo',{second + 4},{second + 9},'t','d','',null,0)"]
+    make(base / "src.qda", rows, version="v20")
+    make(base / "dst.qda", [], version="v21")
+    app = StubApp(base / "dst.qda")
+    merge_projects.MergeProjects(app, str(base / "src.qda"), show_preview=False)
+    check("G5 auto-coded segments shifted by basic plane emojis point at their text",
+          _merged_texts(app.conn) == ["mundo", "mundo"], str(_merged_texts(app.conn)))
+
+
+def g6_coded_text_saved_again_in_the_source():
+    """ Edit mode saved the coded text again from the saved range, so in a file coded by hand
+    it no longer tells that the ranges are Qt positions. The word boundaries do. """
+
+    base = fresh("g6")
+    words = ("mundo", "variable", "crece", "texto")
+    coded = []
+    for word in words:
+        start, end = _qt_position(EMOJI_TEXT.find(word)), _qt_position(EMOJI_TEXT.find(word) + len(word))
+        coded.append((1, EMOJI_TEXT[start:end], start, end))
+    make(base / "src.qda", _emoji_project_rows(code_text_rows=coded), version="v20")
+    make(base / "dst.qda", [], version="v21")
+    app = StubApp(base / "dst.qda")
+    merge_projects.MergeProjects(app, str(base / "src.qda"), show_preview=False)
+    check("G6 segments coded by hand in an edited file point at their words",
+          _merged_texts(app.conn) == list(words), str(_merged_texts(app.conn)))
+    cur = app.conn.cursor()
+    cur.execute("select seltext from code_text order by pos0")
+    check("G6 their coded text is merged as the words", [r[0] for r in cur.fetchall()] == list(words))
+
+
+def g4_newer_source_refused():
+    base = fresh("g4")
+    make(base / "src.qda", _emoji_project_rows(), version="v99")
+    make(base / "dst.qda", [], version="v21")
+    app = StubApp(base / "dst.qda")
+    before = counts(app.conn)
+    mp = merge_projects.MergeProjects(app, str(base / "src.qda"), show_preview=False)
+    check("G4 source saved by a newer QualCoder is refused", mp.projects_merged is False)
+    check("G4 nothing written", counts(app.conn) == before)
+    check("G4 reason in the summary", "newer version" in mp.summary_msg)
+
+
 if __name__ == "__main__":
     a1_preview_matches_reality()
     a2_idempotent()
@@ -1012,6 +1160,12 @@ if __name__ == "__main__":
     d2_cancel_inside_large_file()
     e1_journal_report()
     e2_preview_dialog_builds()
+    g1_legacy_source_positions_converted()
+    g2_same_segment_not_duplicated()
+    g3_current_source_not_converted()
+    g4_newer_source_refused()
+    g5_auto_coded_after_basic_plane_emojis()
+    g6_coded_text_saved_again_in_the_source()
     failed = [r for r in RESULTS if not r[1]]
     shutil.rmtree(TMP, ignore_errors=True)
     print(f"\n{len(RESULTS) - len(failed)}/{len(RESULTS)} checks passed")

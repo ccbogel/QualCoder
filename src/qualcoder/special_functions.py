@@ -22,10 +22,9 @@ https://qualcoder.org/
 """
 
 from contextlib import closing
-import emoji
 import logging
 from pathlib import Path
-from PyQt6 import QtCore, QtGui, QtWidgets
+from PyQt6 import QtCore, QtWidgets
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 import sqlite3
 
@@ -36,6 +35,7 @@ from .helpers import Message, select_file_to_open, select_file_to_save, select_f
 from .merge_projects import MergeProjects
 from .select_items import DialogSelectItems
 from .text_file_replacement import ReplaceTextFile
+from .text_positions import WIDE_CHARACTER
 
 logger = logging.getLogger(__name__)
 
@@ -316,8 +316,7 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
         file_dicts = self.app.get_file_texts()
         emoji_files = []
         for file_dict in file_dicts:
-            has_emoji = any(emoji.is_emoji(char) for char in file_dict['fulltext'])
-            if has_emoji:
+            if WIDE_CHARACTER.search(file_dict['fulltext']):
                 emoji_files.append(file_dict)
         counter = 0
         fixes_text = ""
@@ -325,15 +324,11 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
         sql_coded = "select ctid, pos0, pos1, seltext from code_text where fid=?"
         sql_fix = "update code_text set seltext=? where ctid=?"
         for text_file in emoji_files:
-            text_edit = QtWidgets.QPlainTextEdit(text_file['fulltext'])
             cur.execute(sql_coded, [text_file['id']])
             res = cur.fetchall()
             for r in res:
-                cursor = text_edit.textCursor()
-                cursor.setPosition(r[1])
-                cursor.setPosition(r[2], QtGui.QTextCursor.MoveMode.KeepAnchor)
-                seltext = cursor.selectedText()
-                if seltext != r[3]:
+                seltext = text_file['fulltext'][r[1]:r[2]]
+                if seltext != (r[3] or "").replace("\u2029", "\n"):
                     line = f"{text_file['name']}, (ctid,pos0,pos1): {r[0:3]}\n- {r[3]}\n+ {seltext}\n\n"
                     fixes_text += (line)
                     counter += 1

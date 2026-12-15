@@ -115,6 +115,8 @@ from qualcoder.dialog_text_stats import DialogTextStats
 from qualcoder.rqda import RqdaImport
 from qualcoder.settings import DialogSettings
 from qualcoder.special_functions import DialogSpecialFunctions
+from qualcoder.text_positions import (apply_legacy_position_changes, legacy_position_changes,
+                                      legacy_position_changes_report, uses_legacy_positions)
 from qualcoder.taguette_import import TaguetteImport
 from qualcoder.sonal_import import SonalImport
 from qualcoder.view_charts import ViewCharts
@@ -3283,6 +3285,7 @@ Click "Yes" to start now.')
         v18 coded_links - link ocded text/image/av segments
         v19 has coded_links.direction text added: forward, both or none
         v20 memo_links - links between memos of project, files, cases, codes, categories, attributes and coded segments
+        v21 text positions count characters as Python and SQLite do. Emojis no longer shift coded text
         An open project is only closed after the new project name is entered.
         Returns:
             True if the project was created and opened
@@ -3425,7 +3428,7 @@ Click "Yes" to start now.')
 
         self.app.update_coder_names()  # Create table coder_names, add current coder, create views, etc.
         cur.execute("INSERT INTO project VALUES(?,?,?,?,?,?,?,?,null,null,null)",
-                    ('v20', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
+                    ('v21', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
                      0, self.app.settings['codername'], ""))
         self.app.conn.commit()
         try:
@@ -3593,6 +3596,39 @@ Click "Yes" to start now.')
         progress.setLabelText(text)
         progress.setValue(value)
         QtWidgets.QApplication.processEvents()
+
+    def _update_text_positions_to_v21(self, cur):
+        """ Database version v21. Convert coded text, annotation and case text positions of files
+        with emojis or other characters that Qt counts twice. Other files are not changed.
+        A backup is saved first, and a journal entry lists what was changed. """
+
+        try:
+            changes = legacy_position_changes(cur)
+            rows_to_update = sum(len(changes[kind]) for kind in ('code_text', 'seltext', 'remove', 'annotation',
+                                                                 'case_text'))
+            if rows_to_update > 0 or changes['bookmark'] is not None or changes['av_bookmark'] is not None:
+                msg, backup_name = self.app.save_backup("_before_v21")
+                self.app.delete_backup_path_name = ""  # Keep this backup when the project closes
+                self.ui.textEdit.append(msg)
+                if not (Path(backup_name) / "data.qda").is_file():
+                    raise OSError(_("The backup before the update could not be saved."))
+                apply_legacy_position_changes(cur, changes)
+                now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+                cur.execute("insert into journal (name, jentry, owner, date) values (?,?,?,?)",
+                            [_("Text positions update") + f" {now_date}", legacy_position_changes_report(changes),
+                             self.app.settings['codername'], now_date])
+                self.ui.textEdit.append(_("Text positions updated. See the journal for details."))
+            cur.execute('update project set databaseversion="v21", about=?', [self.app.version])
+            self.app.conn.commit()
+            self.ui.textEdit.append(_("Updating database to version") + " v21")
+        except Exception as err:  # Any failure must roll back, a later commit would save half an update
+            self.app.conn.rollback()
+            logger.exception("Text positions were not updated to database version v21")
+            msg = _("Text positions could not be updated: ") + str(err) + "\n"
+            msg += _("Coded text may show shifted in files with emojis. The update is tried again when the "
+                     "project is opened.")
+            self.ui.textEdit.append(msg)
+            Message(self.app, _("Warning"), msg, "warning").exec()
 
     def _open_project_steps(self, proj_path, newproject, progress=None):
         """Validate, migrate and load the project at proj_path. See open_project."""
@@ -3990,6 +4026,10 @@ Click "Yes" to start now.')
             cur.execute('update project set databaseversion="v20", about=?', [self.app.version])
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v20")
+        # Database version v21. Text positions count characters as Python and SQLite do, emojis no longer shift them
+        cur.execute("select databaseversion from project")
+        if uses_legacy_positions(cur.fetchone()[0]):
+            self._update_text_positions_to_v21(cur)
 
         # Delete codings (fid, id) that do not have a matching source id
         sql = "select fid from code_text where fid not in (select source.id from source)"
