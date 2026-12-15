@@ -273,7 +273,7 @@ def resolve_update_info(version: str, logger: logging.Logger) -> str:
     """
     owner="ccbogel"
     repo="QualCoder"
-    remote_url=f"gh-releases-zsync|{owner}|{repo}|latest|QualCoder-{version}-x86_64.AppImage.zsync"
+    remote_url=f'\"gh-releases-zsync|{owner}|{repo}|latest|QualCoder-*-x86_64.AppImage.zsync\"'
     logger.debug("Remote zsync candidate: %s", remote_url)
     logger.info("Using remote update information for %s: %s", version, remote_url)
     return f'{remote_url}'
@@ -350,6 +350,8 @@ def cleanup(logger:logging.Logger)->None:
 # ============================
 # Container
 # ============================
+def checkout():
+    print()
 
 def docker_container_run():
     """
@@ -483,6 +485,7 @@ def docker_container_run():
     logger.info("Finished: %s (returncode=%d)", local_cmd, proc.returncode)
     
     cleanup(logger)
+
     logger.info("Build Done!")
     sys.exit(0)
 
