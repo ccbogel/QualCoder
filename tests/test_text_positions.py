@@ -591,3 +591,78 @@ class TestCodedTextNotAtItsRange(TestCase):
         app.save_backup = lambda suffix: ("", str(Path(self.folder.name) / "missing.qda"))
         with self.assertRaises(OSError):
             save_backup_before_position_changes(app, "_check")
+
+
+class TestSegmentsAtThePlaceOfAnother(TestCase):
+    """ Check of a project at v21 where a word coded with an earlier program was saved at a range
+    that reads the same word, so the range looks right and another segment belongs there. """
+
+    # The family emoji shifts Qt positions by 3 and the earlier auto-code by 5
+    AUTO_CODED = "\U0001F468\u200D\U0001F469\u200D\U0001F467 x sisi y si z"
+    BY_HAND = "\U0001F600\U0001F600\U0001F600 si si y mas"
+
+    def setUp(self):
+        self.conn = sqlite3.connect(":memory:")
+        cur = self.conn.cursor()
+        cur.execute("create table source (id integer primary key, name text, fulltext text)")
+        cur.execute("create table code_text (ctid integer primary key, cid integer, fid integer, seltext text, "
+                    "pos0 integer, pos1 integer, owner text, unique(cid,fid,pos0,pos1,owner))")
+        cur.execute("create table annotation (anid integer primary key, fid integer, pos0 integer, pos1 integer, "
+                    "owner text, unique(fid,pos0,pos1,owner))")
+        cur.execute("create table case_text (id integer primary key, caseid integer, fid integer, pos0 integer, "
+                    "pos1 integer)")
+        cur.execute("insert into source values (1,'auto.txt',?)", [self.AUTO_CODED])
+        cur.execute("insert into source values (2,null,?)", [self.BY_HAND])
+        rows = [(1, 1, 1, "si", 13, 15), (2, 1, 1, "si", 15, 17), (3, 1, 1, "si", 20, 22),  # Coded at 8, 10 and 15
+                (4, 1, 2, "si", 7, 9), (5, 1, 2, "si", 10, 12),  # Coded at 4 and 7
+                (6, 2, 2, "si", 7, 9),  # In place, of another code
+                (7, 2, 2, "y mas", 13, 18)]  # Coded at 10, the range is past the end of the text
+        cur.executemany("insert into code_text values (?,?,?,?,?,?,'a')", rows)
+        self.conn.commit()
+        self.found = {item['ctid']: item for item in coded_text_not_at_its_range(cur)}
+
+    def tearDown(self):
+        self.conn.close()
+
+    def test_range_that_reads_in_two_places_follows_the_ranges_of_its_code_that_read_in_one(self):
+        item = self.found[1]
+        self.assertEqual((item['new_pos0'], item['found_as'], item['places'], item['sure'], item['taken']),
+                         (8, 'auto', 2, False, False))
+
+    def test_segment_that_reads_its_text_at_the_place_of_another_is_listed_to_move_first(self):
+        held, item = self.found[2], self.found[3]
+        self.assertEqual((held['new_pos0'], held['new_pos1'], held['in_place'], held['sure'], held['taken']),
+                         (10, 12, True, False, False))
+        self.assertEqual((item['new_pos0'], item['moves_after'], item['taken'], item['sure']), (15, 2, False, False))
+
+    def test_segment_coded_by_hand_at_the_place_of_another(self):
+        held, item = self.found[4], self.found[5]
+        self.assertEqual((held['new_pos0'], held['in_place'], held['found_as'], held['file']), (4, True, 'qt', ""))
+        self.assertEqual((item['new_pos0'], item['moves_after'], item['sure']), (7, 4, False))
+
+    def test_segment_in_place_that_no_other_segment_wants_is_not_listed(self):
+        self.assertNotIn(6, self.found)
+        self.assertEqual((self.found[7]['new_pos0'], self.found[7]['sure']), (10, True))
+
+    def test_segment_in_place_is_not_listed_if_the_other_place_is_in_use(self):
+        cur = self.conn.cursor()
+        cur.execute("insert into code_text values (8,1,2,'si',4,6,'a')")
+        found = {item['ctid']: item for item in coded_text_not_at_its_range(cur)}
+        self.assertNotIn(4, found)
+        self.assertEqual((found[5]['taken'], found[5]['moves_after']), (True, None))
+
+    def test_segments_move_together_to_where_they_were_coded(self):
+        cur = self.conn.cursor()
+        move_coded_text_to_its_place(cur, list(self.found.values()))
+        self.conn.commit()
+        cur.execute("select ctid, pos0, pos1 from code_text order by ctid")
+        self.assertEqual(cur.fetchall(), [(1, 8, 10), (2, 10, 12), (3, 15, 17), (4, 4, 6), (5, 7, 9), (6, 7, 9),
+                                          (7, 10, 15)])
+        self.assertEqual(coded_text_not_at_its_range(cur), [])
+
+    def test_segment_cannot_move_alone_to_the_place_that_another_holds(self):
+        cur = self.conn.cursor()
+        with self.assertRaises(sqlite3.IntegrityError):
+            move_coded_text_to_its_place(cur, [self.found[3]])
+        self.conn.rollback()
+

@@ -3645,7 +3645,7 @@ Click "Yes" to start now.')
             return
         try:
             found = coded_text_not_at_its_range(cur)
-        except (sqlite3.Error, TypeError, ValueError):
+        except Exception:  # A check that only reads must not stop the project from opening
             logger.exception("Coded text positions could not be checked")
             return
         if not found:

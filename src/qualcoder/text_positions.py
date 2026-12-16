@@ -666,7 +666,11 @@ def coded_text_not_at_its_range(cur, file_ids=None):
             'nearest place' or None
         sure : True if it reads as saved by an earlier QualCoder, in one place only. A place found by
             searching the text is not sure, as an earlier edit mode could save the coded text again
-        taken : True if another segment of the same code and coder is already at that place
+        taken : True if a segment of the same code and coder that stays is at that place
+        moves_after : ctid of the listed segment that is at that place now and has to move too, or None
+        in_place : True if the range reads its coded text, but an earlier QualCoder would have saved
+            there a segment coded elsewhere, and another listed segment belongs at that range
+        places : Number of places where it reads as saved by an earlier QualCoder
     """
 
     cur.execute("select distinct fid from code_text")
@@ -677,47 +681,149 @@ def coded_text_not_at_its_range(cur, file_ids=None):
         source = cur.fetchone()
         if source is None or not isinstance(source[1], str):
             continue
-        name, text = source
         cur.execute("select ctid, cid, pos0, pos1, seltext, owner from code_text where fid=? order by pos0, ctid",
                     [fid])
-        rows = cur.fetchall()
-        used_ranges = {(cid, pos0, pos1, owner) for _ctid, cid, pos0, pos1, _seltext, owner in rows}
-        legacy = None
-        for ctid, cid, pos0, pos1, seltext, owner in rows:
-            if not isinstance(seltext, str) or seltext == "":
-                continue
-            wanted = seltext.replace('\u2029', '\n')
-            sound_range = isinstance(pos0, int) and isinstance(pos1, int) and 0 <= pos0 <= pos1
-            if sound_range and text[pos0:pos1] == wanted:
-                continue
-            item = {'ctid': ctid, 'cid': cid, 'owner': owner, 'fid': fid, 'file': name, 'pos0': pos0, 'pos1': pos1,
-                    'seltext': seltext, 'text_in_place': text[pos0:pos1] if sound_range else "",
-                    'new_pos0': None, 'new_pos1': None, 'found_as': None, 'sure': False, 'taken': False}
-            place = None
-            if sound_range:
-                if legacy is None:
-                    legacy = LegacyTextPositions(text)
-                places = legacy._places_of_coded_text(pos0, pos1, seltext)
-                if places:
-                    item['found_as'] = 'qt' if 'qt' in places else 'auto'
-                    place = places[item['found_as']]
-                    item['sure'] = len(set(places.values())) == 1
-            if place is None:
-                place = text.find(wanted)
-                if place != -1 and text.find(wanted, place + 1) == -1:
-                    item['found_as'] = 'only place'
-                elif place != -1:
-                    item['found_as'] = 'nearest place'
-                    anchor = pos0 if sound_range else 0
-                    before, after = text.rfind(wanted, 0, anchor + len(wanted)), text.find(wanted, anchor)
-                    place = before if after == -1 or (before != -1 and anchor - before <= after - anchor) else after
-            if place is not None and place != -1:
-                item['new_pos0'], item['new_pos1'] = place, place + len(wanted)
-                new_range = (cid, item['new_pos0'], item['new_pos1'], owner)
-                item['taken'] = new_range in used_ranges
-                used_ranges.add(new_range)
-            found.append(item)
+        found += _segments_not_at_their_coded_text(fid, source[0], source[1], cur.fetchall())
     return found
+
+
+def _segments_not_at_their_coded_text(fid, name, text, rows):
+    """ The items of coded_text_not_at_its_range for the code_text rows of one file. """
+
+    legacy = []  # Made when the first range needs it
+
+    def places_of_coded_text(pos0, pos1, seltext):
+        if not legacy:
+            legacy.append(LegacyTextPositions(text))
+        places = legacy[0]._places_of_coded_text(pos0, pos1, seltext)
+        places.pop('saved', None)
+        return places
+
+    def new_item(ctid, cid, pos0, pos1, seltext, owner, sound_range):
+        return {'ctid': ctid, 'cid': cid, 'owner': owner, 'fid': fid, 'file': "" if name is None else str(name),
+                'pos0': pos0, 'pos1': pos1, 'seltext': seltext, 'text_in_place': text[pos0:pos1] if sound_range else "",
+                'new_pos0': None, 'new_pos1': None, 'found_as': None, 'sure': False, 'taken': False,
+                'moves_after': None, 'in_place': False, 'places': 0}
+
+    items = {}  # ctid: item
+    earlier_places = {}  # ctid: places read as an earlier QualCoder saved them
+    for ctid, cid, pos0, pos1, seltext, owner in rows:
+        if not isinstance(seltext, str) or seltext == "":
+            continue
+        wanted = seltext.replace('\u2029', '\n')
+        sound_range = isinstance(pos0, int) and isinstance(pos1, int) and 0 <= pos0 <= pos1
+        if sound_range and text[pos0:pos1] == wanted:
+            continue
+        item = new_item(ctid, cid, pos0, pos1, seltext, owner, sound_range)
+        place = None
+        places = places_of_coded_text(pos0, pos1, seltext) if sound_range else {}
+        if places:
+            earlier_places[ctid] = places
+            item['found_as'] = 'qt' if 'qt' in places else 'auto'
+            place = places[item['found_as']]
+            item['places'] = len(set(places.values()))
+            item['sure'] = item['places'] == 1
+        if place is None:
+            place = text.find(wanted)
+            if place != -1 and text.find(wanted, place + 1) == -1:
+                item['found_as'] = 'only place'
+            elif place != -1:
+                item['found_as'] = 'nearest place'
+                anchor = pos0 if sound_range else 0
+                before, after = text.rfind(wanted, 0, anchor + len(wanted)), text.find(wanted, anchor)
+                place = before if after == -1 or (before != -1 and anchor - before <= after - anchor) else after
+        if place is not None and place != -1:
+            item['new_pos0'], item['new_pos1'] = place, place + len(wanted)
+        items[ctid] = item
+    if not items:
+        return []
+    # A range that reads in two places follows the ranges of its code and coded text that read in one.
+    # Without them it is taken as auto-coded if the code has that coded text more than once in the file
+    readings_of_group = {}
+    for ctid, places in earlier_places.items():
+        if len(places) == 1:
+            group = (items[ctid]['cid'], items[ctid]['owner'], items[ctid]['seltext'])
+            readings_of_group.setdefault(group, set()).update(places)
+    group_sizes = {}
+    for _ctid, cid, _pos0, _pos1, seltext, owner in rows:
+        if isinstance(seltext, str):
+            group_sizes[(cid, owner, seltext)] = group_sizes.get((cid, owner, seltext), 0) + 1
+    for ctid, places in earlier_places.items():
+        item = items[ctid]
+        if item['sure']:
+            continue
+        group = (item['cid'], item['owner'], item['seltext'])
+        readings = readings_of_group.get(group, set())
+        if readings == {'auto'} or (len(readings) != 1 and group_sizes[group] > 1):
+            item['found_as'] = 'auto'
+            item['new_pos0'], item['new_pos1'] = places['auto'], places['auto'] + item['new_pos1'] - item['new_pos0']
+    holders = {(cid, pos0, pos1, owner): ctid for ctid, cid, pos0, pos1, _seltext, owner in rows}
+    rows_by_ctid = {row[0]: row for row in rows}
+    # A segment at the place of a listed one reads its text by chance if it reads elsewhere as that one does
+    to_follow = [item for item in items.values() if item['found_as'] in ('qt', 'auto')]
+    while to_follow:
+        item = to_follow.pop()
+        holder = holders.get((item['cid'], item['new_pos0'], item['new_pos1'], item['owner']))
+        if holder is None or holder in items:
+            continue
+        ctid, cid, pos0, pos1, seltext, owner = rows_by_ctid[holder]
+        places = places_of_coded_text(pos0, pos1, seltext)
+        # The readings that put the listed segment at its place, the earlier auto-code first
+        readings = [reading for reading in ('auto', 'qt') if places.get(reading) not in (None, pos0)
+                    and earlier_places[item['ctid']].get(reading) == item['new_pos0']]
+        if not readings:
+            continue
+        place = places[readings[0]]
+        held = new_item(ctid, cid, pos0, pos1, seltext, owner, True)
+        held.update({'new_pos0': place, 'new_pos1': place + pos1 - pos0, 'in_place': True, 'places': 1,
+                     'found_as': 'qt' if places.get('qt') == place else 'auto'})
+        items[ctid] = held
+        earlier_places[ctid] = places
+        to_follow.append(held)
+    sure_alone = {ctid: item['sure'] for ctid, item in items.items()}
+    dropped = True
+    while dropped:
+        _settle_which_segments_can_move(items, holders, sure_alone)
+        # A segment that reads its text where it is and cannot move is not listed
+        stays = [ctid for ctid, item in items.items() if item['in_place'] and item['taken']]
+        dropped = len(stays) > 0
+        for ctid in stays:
+            del items[ctid]
+    order = {row[0]: number for number, row in enumerate(rows)}
+    return sorted(items.values(), key=lambda item: order[item['ctid']])
+
+
+def _settle_which_segments_can_move(items, holders, sure_alone):
+    """ Set taken, moves_after and sure of the items, by the segments that are at their places now.
+    Args:
+        items : Dictionary of ctid: item of coded_text_not_at_its_range, of one file
+        holders : Dictionary of (cid, pos0, pos1, owner): ctid, of the ranges of the file as saved
+        sure_alone : Dictionary of ctid: True if the place of the item is sure, leaving other segments aside
+    """
+
+    claimed = set()
+    for ctid, item in sorted(items.items(), key=lambda entry: not sure_alone[entry[0]]):
+        item['taken'], item['moves_after'], item['sure'] = False, None, sure_alone[ctid]
+        if item['new_pos0'] is None:
+            continue
+        new_range = (item['cid'], item['new_pos0'], item['new_pos1'], item['owner'])
+        holder = holders.get(new_range)
+        if new_range in claimed or (holder is not None and holder not in items):
+            item['taken'] = True
+        elif holder is not None:
+            item['moves_after'] = holder
+        claimed.add(new_range)
+    changed = True
+    while changed:
+        changed = False
+        for item in items.values():
+            if item['moves_after'] is None:
+                continue
+            other = items[item['moves_after']]
+            if other['taken'] or other['new_pos0'] is None:
+                item['taken'], item['moves_after'], changed = True, None, True
+            elif item['sure'] and not other['sure']:
+                item['sure'], changed = False, True
 
 
 def move_coded_text_to_its_place(cur, items):
