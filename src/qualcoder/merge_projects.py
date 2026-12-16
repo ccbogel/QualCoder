@@ -32,8 +32,7 @@ from PyQt6 import QtCore, QtWidgets
 
 from .helpers import Message
 from .memo import remap_segment_links
-from .text_positions import (EMOJI_CHARACTER_GLOB, LegacyTextPositions, WIDE_CHARACTER_GLOB,
-                             database_version_number, uses_legacy_positions)
+from .text_positions import EMOJI_CHARACTER_GLOB, LegacyTextPositions, WIDE_CHARACTER_GLOB, uses_legacy_positions
 
 logger = logging.getLogger(__name__)
 
@@ -1180,12 +1179,6 @@ class MergeProjects:
             self.summary_msg += _("Need to update the source project database.") + "\n"
             self.summary_msg += _("Please open the source project using QualCoder. Then close the project.") + "\n"
             self.summary_msg += _("This will update the database schema. Then try merging again.")
-            self.summary_msg += _("Project not merged") + "\n"
-            return False
-        cur_d = self.conn_d.cursor()
-        cur_d.execute("select databaseversion from project")
-        if database_version_number(version[0]) > database_version_number(cur_d.fetchone()[0]):
-            self.summary_msg += _("The source project was saved with a newer version of QualCoder.") + "\n"
             self.summary_msg += _("Project not merged") + "\n"
             return False
         # Journal data

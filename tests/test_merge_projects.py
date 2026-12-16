@@ -1118,18 +1118,6 @@ def g6_coded_text_saved_again_in_the_source():
     check("G6 their coded text is merged as the words", [r[0] for r in cur.fetchall()] == list(words))
 
 
-def g4_newer_source_refused():
-    base = fresh("g4")
-    make(base / "src.qda", _emoji_project_rows(), version="v99")
-    make(base / "dst.qda", [], version="v21")
-    app = StubApp(base / "dst.qda")
-    before = counts(app.conn)
-    mp = merge_projects.MergeProjects(app, str(base / "src.qda"), show_preview=False)
-    check("G4 source saved by a newer QualCoder is refused", mp.projects_merged is False)
-    check("G4 nothing written", counts(app.conn) == before)
-    check("G4 reason in the summary", "newer version" in mp.summary_msg)
-
-
 if __name__ == "__main__":
     a1_preview_matches_reality()
     a2_idempotent()
@@ -1163,7 +1151,6 @@ if __name__ == "__main__":
     g1_legacy_source_positions_converted()
     g2_same_segment_not_duplicated()
     g3_current_source_not_converted()
-    g4_newer_source_refused()
     g5_auto_coded_after_basic_plane_emojis()
     g6_coded_text_saved_again_in_the_source()
     failed = [r for r in RESULTS if not r[1]]
