@@ -1140,7 +1140,7 @@ class DialogCodeInImage(QtWidgets.QDialog):
         self.ui.graphicsView.setScene(self.scene)
         self.ui.graphicsView.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.graphicsView.customContextMenuRequested.connect(self.scene_context_menu)
-        tt = _("L rotate clockwise\nR rotate anti-clockwise\n+ - zoom in and out\nE Export Image")
+        tt = _("R rotate clockwise\nL rotate anti-clockwise\n+ - zoom in and out\nE Export Image")
         self.ui.graphicsView.setToolTip(tt)
         self.degrees = 0
         self.ui.graphicsView.setAlignment(QtCore.Qt.AlignmentFlag.AlignLeft | QtCore.Qt.AlignmentFlag.AlignTop)
