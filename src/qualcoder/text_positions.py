@@ -900,14 +900,17 @@ def coded_text_moves_report(items):
     return "\n".join(lines)
 
 
-def unused_journal_name(cur, name):
-    """ The name, with a number added if a journal entry has that name already. Journal names are unique. """
+def report_journal_name(cur, title, date_time):
+    """ Name for a journal entry that holds a report: an underscore first, to tell it from the journals
+    of the user, then the title and the date. Only the characters that the Journals dialog accepts,
+    and a number at the end if the name is taken, as journal names are unique. """
 
+    name = re.sub(r"[^\w -]", "_", f"_{title} {date_time.strftime('%Y-%m-%d %H%M%S')}")
     unused_name = name
     number = 1
     while cur.execute("select 1 from journal where name=?", [unused_name]).fetchone() is not None:
         number += 1
-        unused_name = f"{name} ({number})"
+        unused_name = f"{name}_{number}"
     return unused_name
 
 

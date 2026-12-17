@@ -32,7 +32,7 @@ import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 from .GUI.ui_dialog_text_positions_check import Ui_Dialog_textPositionsCheck
 from .helpers import Message
 from .text_positions import (coded_text_moves_report, coded_text_not_at_its_range, move_coded_text_to_its_place,
-                             save_backup_before_position_changes, unused_journal_name)
+                             report_journal_name, save_backup_before_position_changes)
 
 logger = logging.getLogger(__name__)
 
@@ -290,12 +290,12 @@ class DialogTextPositionsCheck(QtWidgets.QDialog):
             if to_move:
                 _msg, backup_path = save_backup_before_position_changes(self.app, "_before_positions_check")
                 move_coded_text_to_its_place(cur, to_move)
-                now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+                now = datetime.datetime.now().astimezone()
                 report = coded_text_moves_report(to_move) + "\n\n" + _("Backup saved before the update: ") \
                     + Path(backup_path).name
                 cur.execute("insert into journal (name, jentry, owner, date) values (?,?,?,?)",
-                            [unused_journal_name(cur, _("Coded text positions check") + f" {now_date}"), report,
-                             self.app.settings['codername'], now_date])
+                            [report_journal_name(cur, _("Coded text positions check"), now), report,
+                             self.app.settings['codername'], now.strftime("%Y-%m-%d %H:%M:%S")])
                 self.app.conn.commit()
         except Exception as err:  # Any failure must roll back, a later commit would save half of the moves
             self.app.conn.rollback()

@@ -117,8 +117,8 @@ from qualcoder.settings import DialogSettings
 from qualcoder.special_functions import DialogSpecialFunctions
 from qualcoder.text_positions import (apply_legacy_position_changes, coded_text_not_at_its_range,
                                       emojis_counted_without_library_note, legacy_position_changes,
-                                      legacy_position_changes_report, save_backup_before_position_changes,
-                                      unused_journal_name, uses_legacy_positions)
+                                      legacy_position_changes_report, report_journal_name,
+                                      save_backup_before_position_changes, uses_legacy_positions)
 from qualcoder.taguette_import import TaguetteImport
 from qualcoder.sonal_import import SonalImport
 from qualcoder.view_charts import ViewCharts
@@ -3621,10 +3621,10 @@ Click "Yes" to start now.')
                 apply_legacy_position_changes(cur, changes)
                 report += "\n\n" + _("Backup saved before the update: ") + Path(backup_name).name
             if rows_to_update > 0 or changes['details']:
-                now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+                now = datetime.datetime.now().astimezone()
                 cur.execute("insert into journal (name, jentry, owner, date) values (?,?,?,?)",
-                            [unused_journal_name(cur, _("Text positions update") + f" {now_date}"), report,
-                             self.app.settings['codername'], now_date])
+                            [report_journal_name(cur, _("Text positions update"), now), report,
+                             self.app.settings['codername'], now.strftime("%Y-%m-%d %H:%M:%S")])
                 self.ui.textEdit.append(_("Text positions updated. See the journal for details."))
             if changes['emojis_counted_without_library']:
                 self.ui.textEdit.append(emojis_counted_without_library_note())

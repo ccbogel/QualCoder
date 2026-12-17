@@ -1,4 +1,5 @@
 import builtins
+import datetime
 import os
 import random
 import re
@@ -22,8 +23,8 @@ from qualcoder.text_positions import (AUTO_CODE_TOLERANCE, EMOJI_AS_LISTED, EMOJ
                                       coded_text_not_at_its_range, database_version_number,
                                       emojis_counted_without_library_note,
                                       legacy_position_changes, legacy_position_changes_report,
-                                      move_coded_text_to_its_place, save_backup_before_position_changes,
-                                      unused_journal_name, uses_legacy_positions)
+                                      move_coded_text_to_its_place, report_journal_name,
+                                      save_backup_before_position_changes, uses_legacy_positions)
 from qualcoder.text_positions_check import DialogTextPositionsCheck  # noqa: E402
 
 KEEP_ANCHOR = QtGui.QTextCursor.MoveMode.KeepAnchor
@@ -669,12 +670,20 @@ class TestCodedTextNotAtItsRange(TestCase):
         self.assertIn("emoji.txt, ctid: 2", coded_text_moves_report(to_move))
         self.assertEqual(len(coded_text_moves_report(to_move).splitlines()), 3)
 
-    def test_journal_name_that_is_taken_gets_a_number(self):
+    def test_report_journal_name_starts_with_an_underscore_and_fits_the_journals_dialog(self):
         cur = self.conn.cursor()
-        self.assertEqual(unused_journal_name(cur, "Check"), "Check")
-        cur.execute("insert into journal (name, jentry) values ('Check', '')")
-        cur.execute("insert into journal (name, jentry) values ('Check (2)', '')")
-        self.assertEqual(unused_journal_name(cur, "Check"), "Check (3)")
+        date_time = datetime.datetime(2026, 12, 16, 20, 5, 9)
+        name = report_journal_name(cur, "Revisi\u00f3n: d'un (texte)", date_time)
+        self.assertEqual(name, "_Revisi\u00f3n_ d_un _texte_ 2026-12-16 200509")
+        self.assertRegex(name, r"^[\ \w-]+$")  # As the Journals dialog asks of a name, to export it as a file
+
+    def test_report_journal_name_that_is_taken_gets_a_number(self):
+        cur = self.conn.cursor()
+        date_time = datetime.datetime(2026, 12, 16, 20, 5, 9)
+        self.assertEqual(report_journal_name(cur, "Check", date_time), "_Check 2026-12-16 200509")
+        cur.execute("insert into journal (name, jentry) values ('_Check 2026-12-16 200509', '')")
+        cur.execute("insert into journal (name, jentry) values ('_Check 2026-12-16 200509_2', '')")
+        self.assertEqual(report_journal_name(cur, "Check", date_time), "_Check 2026-12-16 200509_3")
 
     def test_backup_of_the_same_hour_is_used_only_if_it_holds_the_positions_as_they_are(self):
         saved = []
@@ -889,6 +898,7 @@ class TestPositionsCheckDialog(TestCase):
                          (3, ["_before_positions_check"], False))
         journal = self.conn.execute("select name, jentry, owner from journal").fetchall()
         self.assertEqual(len(journal), 1)
+        self.assertRegex(journal[0][0], r"^_Coded text positions check \d{4}-\d\d-\d\d \d{6}$")
         self.assertIn("ctid: 7", journal[0][1])
         self.assertFalse(self.conn.in_transaction)
 
