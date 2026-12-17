@@ -1,23 +1,30 @@
 import builtins
 import os
 import random
+import re
 import sqlite3
+import sys
 import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import patch
 
 builtins._ = getattr(builtins, "_", lambda s: s)  # gettext is normally installed by the app
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from PyQt6 import QtGui, QtWidgets  # noqa: E402
+from PyQt6 import QtCore, QtGui, QtWidgets  # noqa: E402
 
-from qualcoder.text_positions import (EditorPositionMap, LegacyTextPositions, TextPositionMap,  # noqa: E402
+from qualcoder.text_positions import (AUTO_CODE_TOLERANCE, EMOJI_AS_LISTED, EMOJIS_WITH_SELECTOR,  # noqa: E402
+                                      EMOJIS_WITHOUT_SELECTOR,
+                                      EditorPositionMap, LegacyTextPositions, TextPositionMap,
                                       apply_legacy_position_changes, coded_text_moves_report,
                                       coded_text_not_at_its_range, database_version_number,
+                                      emojis_counted_without_library_note,
                                       legacy_position_changes, legacy_position_changes_report,
                                       move_coded_text_to_its_place, save_backup_before_position_changes,
                                       unused_journal_name, uses_legacy_positions)
+from qualcoder.text_positions_check import DialogTextPositionsCheck  # noqa: E402
 
 KEEP_ANCHOR = QtGui.QTextCursor.MoveMode.KeepAnchor
 # Emoji, mathematical letters, a heart with a variation selector, copyright sign and a family emoji
@@ -90,6 +97,10 @@ class TestTextPositionMap(TestCase):
         self.assertTrue(uses_legacy_positions("unknown"))
         self.assertFalse(uses_legacy_positions("v21"))
         self.assertFalse(uses_legacy_positions("v22"))
+        self.assertEqual(database_version_number(" V21 "), 21)
+        self.assertEqual(database_version_number("v22.1"), 22)
+        self.assertFalse(uses_legacy_positions("v21 beta"))
+        self.assertTrue(uses_legacy_positions(""))
 
 
 def master_auto_code_position(text, index):
@@ -145,6 +156,45 @@ class TestLegacyRanges(TestCase):
         self.assertEqual(legacy.stored_range(3, 7, "Hola"), (3, 7, 'kept'))
         # Without coded text nothing tells, and Qt counts this text as Python does
         self.assertEqual(legacy.stored_range(20, 25), (20, 25, 'kept'))
+
+    def test_replay_gives_the_position_of_the_earlier_auto_code_at_every_index(self):
+        import emoji
+        random.seed(11)
+        parts = ["si", "no", " ", "apoyo", "\U0001F600", "\u2764\ufe0f", "\U0001F468\u200D\U0001F469\u200D\U0001F467",
+                 "1\ufe0f\u20e3", "\U0001F1F2\U0001F1FD", "\U0001F44D\U0001F3FD", "\u2192", "\u26a1\ufe0f"]
+        for _count in range(300):
+            text = "".join(random.choice(parts) for _part in range(random.randint(1, 40)))
+            emojis = [(emo['match_end'], emo['match_end'] - emo['match_start']) for emo in emoji.emoji_list(text)]
+            legacy = LegacyTextPositions(text)
+            legacy._find_emojis()
+            for index in range(len(text) + 1):
+                position = index
+                for end, length in emojis:
+                    if end < position:
+                        position += length
+                self.assertEqual(legacy.auto_code_position(index), position, f"{text!r} at {index}")
+
+    def test_auto_coded_range_is_accepted_a_few_characters_away_and_no_more(self):
+        text = "Hola \u2764\ufe0f uno \u2764\ufe0f dos apoyo y fin"
+        index = text.find("apoyo")
+        saved = master_auto_code_position(text, index)
+        for difference in range(AUTO_CODE_TOLERANCE + 1):
+            self.assertEqual(LegacyTextPositions(text)._auto_coded_start(saved + difference, "apoyo"), index)
+        self.assertIsNone(LegacyTextPositions(text)._auto_coded_start(saved + AUTO_CODE_TOLERANCE + 1, "apoyo"))
+
+    def test_start_of_the_text_does_not_cut_a_word(self):
+        legacy = LegacyTextPositions("abc def")
+        self.assertEqual((legacy._word_cuts(0, 3), legacy._word_cuts(1, 3), legacy._word_cuts(4, 7)), (0, 1, 0))
+
+    def test_word_coded_by_hand_at_a_range_that_reads_the_word_again(self):
+        # Coded at the second 'si', the Qt positions saved are those of the third. The first tells nothing
+        text = "si \U0001F600\U0001F600\U0001F600 si si y mas"
+        rows = [{'cid': 1, 'owner': 'a', 'pos0': 0, 'pos1': 2, 'seltext': "si"},
+                {'cid': 1, 'owner': 'a', 'pos0': 10, 'pos1': 12, 'seltext': "si"},
+                {'cid': 2, 'owner': 'a', 'pos0': 18, 'pos1': 21, 'seltext': "mas"}]
+        self.assertEqual(text[7:9] + text[10:12] + text[15:18], "sisimas")
+        ranges = LegacyTextPositions(text).coded_text_ranges(rows)
+        self.assertEqual([found[:3] for found in ranges], [(0, 2, 'kept'), (7, 9, 'converted'), (15, 18, 'converted')])
 
     def test_coded_text_not_in_the_file_reads_as_qt_positions(self):
         pos0, pos1, index = qt_range(self.map, TEXT, "baja")
@@ -479,6 +529,64 @@ class TestLegacyProject(TestCase):
         self.assertIn("edited.txt, ctid: 22  cinco", report)
 
 
+def legacy_project(text, coded):
+    """ Database in memory with one text file and its code_text rows of (ctid, cid, seltext, pos0, pos1). """
+
+    conn = sqlite3.connect(":memory:")
+    cur = conn.cursor()
+    cur.execute("create table project (databaseversion text, bookmarkfile integer, bookmarkpos integer, "
+                "avbookmarkfile integer, avbookmarktextpos integer)")
+    cur.execute("insert into project values ('v20', null, null, null, null)")
+    cur.execute("create table source (id integer primary key, name text, fulltext text, av_text_id integer)")
+    cur.execute("create table code_text (ctid integer primary key, cid integer, fid integer, seltext text, "
+                "pos0 integer, pos1 integer, owner text, unique(cid,fid,pos0,pos1,owner))")
+    cur.execute("create table annotation (anid integer primary key, fid integer, pos0 integer, pos1 integer, "
+                "owner text, unique(fid,pos0,pos1,owner))")
+    cur.execute("create table case_text (id integer primary key, caseid integer, fid integer, pos0 integer, "
+                "pos1 integer)")
+    cur.execute("insert into source values (1, 'file.txt', ?, null)", [text])
+    cur.executemany("insert into code_text values (?,?,1,?,?,?,'a')", coded)
+    conn.commit()
+    return conn
+
+
+class TestLegacyProjectDetails(TestCase):
+
+    def test_row_left_in_place_as_a_duplicate_keeps_its_coded_text(self):
+        # Row 2 has no coded text and would be read as Qt positions, where row 1 of the same code is
+        conn = legacy_project("\U0001F600 crece y baja", [(1, 1, "crece", 2, 7), (2, 1, "", 3, 8)])
+        changes = legacy_position_changes(conn.cursor())
+        self.assertEqual((changes['code_text'], changes['seltext']), ([], []))
+        self.assertEqual([(detail['id'], detail['outcome']) for detail in changes['details']], [(2, 'duplicate')])
+        conn.close()
+
+    def test_changes_tell_if_emojis_were_counted_without_the_library(self):
+        text = "Hola \u2764\ufe0f uno \u2764\ufe0f dos apoyo y fin"
+        saved = master_auto_code_position(text, text.find("apoyo"))
+        conn = legacy_project(text, [(1, 1, "apoyo", saved, saved + 5)])
+        self.assertFalse(legacy_position_changes(conn.cursor())['emojis_counted_without_library'])
+        with patch("emoji.emoji_list", side_effect=AttributeError("changed")), self.assertLogs(level="WARNING"):
+            changes = legacy_position_changes(conn.cursor())
+        self.assertTrue(changes['emojis_counted_without_library'])
+        self.assertEqual(changes['code_text'], [(text.find("apoyo"), text.find("apoyo") + 5, 1)])
+        conn.close()
+
+    def test_rows_are_written_in_any_order_when_one_takes_the_range_another_leaves(self):
+        conn = legacy_project("abcdefghijklmnopqrstuvwxyz", [(1, 1, "", 20, 25), (2, 1, "", 10, 15), (3, 1, "", 0, 5)])
+        cur = conn.cursor()
+        cur.execute("insert into annotation values (1, 1, 20, 25, 'a')")
+        cur.execute("insert into annotation values (2, 1, 10, 15, 'a')")
+        changes = {'code_text': [(10, 15, 1), (5, 9, 2)], 'annotation': [(10, 15, 1), (5, 9, 2)], 'seltext': [],
+                   'case_text': [], 'bookmark': None, 'av_bookmark': None}
+        apply_legacy_position_changes(cur, changes)
+        conn.commit()
+        self.assertEqual(cur.execute("select ctid, pos0, pos1 from code_text order by ctid").fetchall(),
+                         [(1, 10, 15), (2, 5, 9), (3, 0, 5)])
+        self.assertEqual(cur.execute("select anid, pos0, pos1 from annotation order by anid").fetchall(),
+                         [(1, 10, 15), (2, 5, 9)])
+        conn.close()
+
+
 class TestCodedTextNotAtItsRange(TestCase):
     """ Check of a project at v21 where some coded text is not at its saved coded text. """
 
@@ -559,6 +667,7 @@ class TestCodedTextNotAtItsRange(TestCase):
         self.assertEqual(cur.execute("select pos0, pos1 from code_text where ctid=6").fetchone(), (16, 21))
         self.assertEqual(sorted(item['ctid'] for item in coded_text_not_at_its_range(cur)), [4, 6, 7, 8])
         self.assertIn("emoji.txt, ctid: 2", coded_text_moves_report(to_move))
+        self.assertEqual(len(coded_text_moves_report(to_move).splitlines()), 3)
 
     def test_journal_name_that_is_taken_gets_a_number(self):
         cur = self.conn.cursor()
@@ -660,9 +769,233 @@ class TestSegmentsAtThePlaceOfAnother(TestCase):
                                           (7, 10, 15)])
         self.assertEqual(coded_text_not_at_its_range(cur), [])
 
+    def test_segments_move_together_in_any_order(self):
+        cur = self.conn.cursor()
+        move_coded_text_to_its_place(cur, [self.found[ctid] for ctid in (5, 3, 4, 2)])
+        self.conn.commit()
+        cur.execute("select ctid, pos0, pos1 from code_text where ctid in (2, 3, 4, 5) order by ctid")
+        self.assertEqual(cur.fetchall(), [(2, 10, 12), (3, 15, 17), (4, 4, 6), (5, 7, 9)])
+
+    def test_range_that_reads_in_two_places_is_taken_as_auto_coded_if_its_code_has_the_word_again(self):
+        cur = self.conn.cursor()
+        # 'si' coded once reads as Qt positions at 10 and as the earlier auto-code at 8
+        cur.execute("delete from code_text where ctid in (2, 3)")
+        found = {item['ctid']: item for item in coded_text_not_at_its_range(cur)}
+        self.assertEqual((found[1]['new_pos0'], found[1]['found_as'], found[1]['places']), (10, 'qt', 2))
+        cur.execute("insert into code_text values (9,1,1,'si',0,2,'a')")
+        found = {item['ctid']: item for item in coded_text_not_at_its_range(cur)}
+        self.assertEqual((found[1]['new_pos0'], found[1]['new_pos1'], found[1]['found_as'], found[1]['sure']),
+                         (8, 10, 'auto', False))
+
     def test_segment_cannot_move_alone_to_the_place_that_another_holds(self):
         cur = self.conn.cursor()
         with self.assertRaises(sqlite3.IntegrityError):
             move_coded_text_to_its_place(cur, [self.found[3]])
         self.conn.rollback()
+
+
+class TestPositionsCheckDialog(TestCase):
+    """ The dialog that lists the segments out of place and moves the selected ones. """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.qt_app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+    def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.conn = sqlite3.connect(Path(self.folder.name) / "data.qda")
+        cur = self.conn.cursor()
+        cur.execute("create table source (id integer primary key, name text, fulltext text)")
+        cur.execute("create table code_name (cid integer primary key, name text)")
+        cur.execute("create table code_text (ctid integer primary key, cid integer, fid integer, seltext text, "
+                    "pos0 integer, pos1 integer, owner text, unique(cid,fid,pos0,pos1,owner))")
+        cur.execute("create table annotation (anid integer primary key, fid integer, pos0 integer, pos1 integer, "
+                    "owner text, unique(fid,pos0,pos1,owner))")
+        cur.execute("create table case_text (id integer primary key, caseid integer, fid integer, pos0 integer, "
+                    "pos1 integer)")
+        cur.execute("create table journal (jid integer primary key, name text, jentry text, owner text, date text, "
+                    "unique(name))")
+        cur.execute("insert into source values (1,'auto.txt',?)", [TestSegmentsAtThePlaceOfAnother.AUTO_CODED])
+        cur.execute("insert into source values (2,'hand.txt',?)", [TestSegmentsAtThePlaceOfAnother.BY_HAND])
+        cur.executemany("insert into code_name values (?,?)", [(1, "Uno"), (2, "Dos"), (3, None)])
+        rows = [(1, 1, 1, "si", 13, 15), (2, 1, 1, "si", 15, 17), (3, 1, 1, "si", 20, 22),  # 3 moves after 2
+                (4, 1, 2, "si", 10, 12), (5, 1, 2, "si", 7, 9), (6, 1, 2, "si", 4, 6),  # 5 is where 4 was coded
+                (7, 2, 2, "y mas", 13, 18),  # Safe to move
+                (8, 3, 2, "no esta", 0, 5),  # Its coded text is not in the file
+                (9, 2, 2, "si", 7, 9)]  # In place
+        cur.executemany("insert into code_text values (?,?,?,?,?,?,'a')", rows)
+        self.conn.commit()
+        self.backups = []
+
+        def save_backup(suffix):
+            backup = Path(self.folder.name) / f"backup{suffix}{len(self.backups)}.qda"
+            backup.mkdir()
+            backup_conn = sqlite3.connect(backup / "data.qda")
+            self.conn.backup(backup_conn)
+            backup_conn.close()
+            self.backups.append(suffix)
+            return "", str(backup)
+
+        self.app = SimpleNamespace(conn=self.conn, settings={'font': "Noto Sans", 'fontsize': 10, 'codername': "a"},
+                                   save_backup=save_backup, delete_backup_path_name="x", delete_backup=True)
+        self.dialog = DialogTextPositionsCheck(self.app)
+
+    def tearDown(self):
+        self.dialog.deleteLater()
+        self.conn.close()
+        self.folder.cleanup()
+
+    def move_cell(self, ctid):
+        return self.dialog.ui.tableWidget.item(self.dialog.rows_of_segments[ctid], self.dialog.MOVE_COLUMN)
+
+    def ranges(self):
+        return dict((ctid, (pos0, pos1)) for ctid, pos0, pos1 in
+                    self.conn.execute("select ctid, pos0, pos1 from code_text").fetchall())
+
+    def test_safe_segments_come_first_and_only_they_are_selected(self):
+        statuses = {item['ctid']: self.dialog._status(item) for item in self.dialog.items}
+        self.assertEqual(statuses, {7: 'safe', 1: 'check', 2: 'check', 3: 'check', 4: 'no', 8: 'no'})
+        self.assertEqual([item['ctid'] for item in self.dialog.items][0], 7)
+        self.assertEqual({item['ctid'] for item in self.dialog.items[-2:]}, {4, 8})
+        checkable = QtCore.Qt.ItemFlag.ItemIsUserCheckable
+        self.assertEqual({ctid: bool(self.move_cell(ctid).flags() & checkable) for ctid in statuses},
+                         {7: True, 1: True, 2: True, 3: True, 4: False, 8: False})
+        self.assertEqual([item['ctid'] for item in self.dialog._checked_items()], [7])
+        self.assertTrue(self.dialog.ui.pushButton_move.isEnabled())
+        self.assertIn("(1)", self.dialog.ui.pushButton_move.text())
+        self.assertIn("1 / 4", self.dialog.ui.label_selected_count.text())
+
+    def test_selecting_a_segment_selects_the_one_that_is_at_its_place(self):
+        self.move_cell(3).setCheckState(QtCore.Qt.CheckState.Checked)
+        self.assertEqual(sorted(item['ctid'] for item in self.dialog._checked_items()), [2, 3, 7])
+        self.move_cell(2).setCheckState(QtCore.Qt.CheckState.Unchecked)
+        self.assertEqual([item['ctid'] for item in self.dialog._checked_items()], [7])
+        self.dialog.ui.pushButton_select_all.click()
+        self.assertEqual(len(self.dialog._checked_items()), 4)
+        self.dialog.ui.pushButton_deselect_all.click()
+        self.assertFalse(self.dialog.ui.pushButton_move.isEnabled())
+        self.dialog.ui.pushButton_select_safe.click()
+        self.assertEqual([item['ctid'] for item in self.dialog._checked_items()], [7])
+
+    def test_selected_segments_are_moved_after_a_backup_and_listed_in_a_journal(self):
+        before = self.ranges()
+        self.move_cell(3).setCheckState(QtCore.Qt.CheckState.Checked)
+        self.dialog.accept()
+        after = self.ranges()
+        self.assertEqual((after[2], after[3], after[7]), ((10, 12), (15, 17), (10, 15)))
+        unmoved = (1, 4, 5, 6, 8, 9)
+        self.assertEqual({ctid: after[ctid] for ctid in unmoved}, {ctid: before[ctid] for ctid in unmoved})
+        self.assertEqual((self.dialog.moved_count, self.backups, self.app.delete_backup),
+                         (3, ["_before_positions_check"], False))
+        journal = self.conn.execute("select name, jentry, owner from journal").fetchall()
+        self.assertEqual(len(journal), 1)
+        self.assertIn("ctid: 7", journal[0][1])
+        self.assertFalse(self.conn.in_transaction)
+
+    def test_segment_is_not_moved_without_the_one_that_is_at_its_place(self):
+        self.dialog.ui.pushButton_deselect_all.click()
+        self.dialog.ui.tableWidget.blockSignals(True)  # As if the segment at its place was not listed any more
+        self.move_cell(3).setCheckState(QtCore.Qt.CheckState.Checked)
+        self.dialog.ui.tableWidget.blockSignals(False)
+        self.assertEqual([item['ctid'] for item in self.dialog._checked_items()], [3])
+        before = self.ranges()
+        with patch("qualcoder.text_positions_check.Message") as message:
+            self.dialog.accept()
+        message.assert_not_called()
+        self.assertEqual((self.ranges(), self.dialog.moved_count, self.backups), (before, 0, []))
+        self.assertEqual(self.conn.execute("select count(*) from journal").fetchone()[0], 0)
+
+    def test_segment_changed_in_another_window_meanwhile_is_not_moved(self):
+        self.conn.execute("update code_text set pos0=10, pos1=15 where ctid=7")
+        self.conn.commit()
+        self.dialog.accept()
+        self.assertEqual((self.dialog.moved_count, self.backups), (0, []))
+        self.assertEqual(self.conn.execute("select count(*) from journal").fetchone()[0], 0)
+
+    def test_failure_while_moving_changes_nothing_and_keeps_the_dialog_open(self):
+        before = self.ranges()
+
+        def fails_midway(cur, items):
+            cur.execute("update code_text set pos0=pos0+100, pos1=pos1+100")
+            raise sqlite3.OperationalError("disk full")
+
+        with patch("qualcoder.text_positions_check.move_coded_text_to_its_place", side_effect=fails_midway), \
+                patch("qualcoder.text_positions_check.Message") as message, self.assertLogs(level="ERROR"):
+            self.dialog.accept()
+        message.assert_called_once()
+        self.assertEqual((self.ranges(), self.dialog.moved_count, self.dialog.result()), (before, 0, 0))
+        self.assertEqual(self.conn.execute("select count(*) from journal").fetchone()[0], 0)
+
+
+class TestWithoutTheEmojiLibrary(TestCase):
+    """ The earlier auto-code is replayed with the emoji library. If it is missing or fails, emojis are
+    counted with the table of text_positions, the update goes on and the report says so. """
+
+    # Hearts in the basic plane: Qt positions are not shifted, so only the replay finds the word
+    HEARTS = "Hola \u2764\ufe0f uno \u2764\ufe0f dos apoyo y fin"
+
+    def setUp(self):
+        self.index = self.HEARTS.find("apoyo")
+        self.saved = master_auto_code_position(self.HEARTS, self.index)
+
+    def auto_coded_range_is_found(self):
+        legacy = LegacyTextPositions(self.HEARTS)
+        found = legacy.stored_range(self.saved, self.saved + 5, "apoyo")[:2]
+        return found == (self.index, self.index + 5), legacy.emojis_counted_without_library
+
+    def test_library_is_used_when_it_works(self):
+        self.assertEqual(self.auto_coded_range_is_found(), (True, False))
+
+    def test_update_goes_on_when_the_library_fails(self):
+        with patch("emoji.emoji_list", side_effect=AttributeError("changed")), self.assertLogs(level="WARNING"):
+            self.assertEqual(self.auto_coded_range_is_found(), (True, True))
+
+    def test_update_goes_on_when_the_library_is_missing(self):
+        with patch.dict(sys.modules, {"emoji": None}), self.assertLogs(level="WARNING"):
+            self.assertEqual(self.auto_coded_range_is_found(), (True, True))
+
+    def emojis_found_with_and_without_library(self, text):
+        with_library = LegacyTextPositions(text)
+        with_library._find_emojis()
+        without_library = LegacyTextPositions(text)
+        with patch("emoji.emoji_list", side_effect=AttributeError("changed")), self.assertLogs(level="WARNING"):
+            without_library._find_emojis()
+        return ((with_library.emoji_ends, with_library.emoji_length_sums),
+                (without_library.emoji_ends, without_library.emoji_length_sums))
+
+    def test_table_takes_a_keycap_a_flag_and_a_family_as_the_library_does(self):
+        text = "Paso 1\ufe0f\u20e3 en \U0001F1F2\U0001F1FD con \U0001F468\u200D\U0001F469\u200D\U0001F467 y apoyo"
+        with_library, without_library = self.emojis_found_with_and_without_library(text)
+        self.assertEqual(without_library, with_library)
+        self.assertEqual(with_library[1][-1], 10)
+
+    def test_table_leaves_out_the_symbols_that_the_library_does_not_list(self):
+        # Arrows, stars, squared letters, a selector the emoji does not take, and joiners on their own
+        text = "a \u2192 b \u2605 c \u2713 d \U0001F130\U0001F131 e \u26a1\ufe0f f \u200d g \ufe0f h \U0001F600 fin"
+        with_library, without_library = self.emojis_found_with_and_without_library(text)
+        self.assertEqual(without_library, with_library)
+        self.assertEqual(with_library[1][-1], 2)
+
+    def test_table_lists_each_emoji_of_the_library_as_the_library_does(self):
+        import emoji
+        known = re.compile(f"[#*0-9\u200d\ufe0f\u20e3\U0001f1e6-\U0001f1ff\U000e0020-\U000e007f"
+                           f"{EMOJIS_WITH_SELECTOR}{EMOJIS_WITHOUT_SELECTOR}]+")
+        listed_differently = []
+        for emoji_text in emoji.EMOJI_DATA:
+            if not known.fullmatch(emoji_text):  # Added to the library after the table was made
+                continue
+            text = f"uno {emoji_text} dos"
+            by_table = [(match.end(), match.end() - match.start()) for match in EMOJI_AS_LISTED.finditer(text)]
+            by_library = [(found['match_end'], found['match_end'] - found['match_start'])
+                          for found in emoji.emoji_list(text)]
+            if by_table != by_library:
+                listed_differently.append(emoji_text)
+        self.assertEqual(listed_differently, [])
+
+    def test_report_says_that_the_simpler_count_was_used(self):
+        changes = {'files': 1, 'code_text': [], 'annotation': [], 'case_text': [], 'seltext': [], 'details': [],
+                   'emojis_counted_without_library': True}
+        self.assertIn(emojis_counted_without_library_note(), legacy_position_changes_report(changes))
+        changes['emojis_counted_without_library'] = False
+        self.assertNotIn(emojis_counted_without_library_note(), legacy_position_changes_report(changes))
 

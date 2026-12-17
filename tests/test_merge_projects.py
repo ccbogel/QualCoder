@@ -12,6 +12,7 @@ import tempfile
 import types
 from contextlib import contextmanager
 from pathlib import Path
+from unittest.mock import patch
 
 builtins._ = lambda s: s  # merge_projects expects gettext to be installed
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -1092,9 +1093,19 @@ def g5_auto_coded_after_basic_plane_emojis():
     make(base / "src.qda", rows, version="v20")
     make(base / "dst.qda", [], version="v21")
     app = StubApp(base / "dst.qda")
-    merge_projects.MergeProjects(app, str(base / "src.qda"), show_preview=False)
+    mp = merge_projects.MergeProjects(app, str(base / "src.qda"), show_preview=False)
     check("G5 auto-coded segments shifted by basic plane emojis point at their text",
           _merged_texts(app.conn) == ["mundo", "mundo"], str(_merged_texts(app.conn)))
+    check("G5 no note about the emoji library", "emoji library" not in mp.summary_msg)
+    # The emoji library fails: the merge goes on with the emoji table of text_positions and says so
+    shutil.rmtree(base / "dst.qda")
+    make(base / "dst.qda", [], version="v21")
+    app = StubApp(base / "dst.qda")
+    with patch("emoji.emoji_list", side_effect=AttributeError("changed")):
+        mp = merge_projects.MergeProjects(app, str(base / "src.qda"), show_preview=False)
+    check("G5 without the emoji library the segments still point at their text",
+          _merged_texts(app.conn) == ["mundo", "mundo"], str(_merged_texts(app.conn)))
+    check("G5 without the emoji library the summary says so", "emoji library" in mp.summary_msg)
 
 
 def g6_coded_text_saved_again_in_the_source():

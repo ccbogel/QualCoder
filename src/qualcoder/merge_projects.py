@@ -32,7 +32,8 @@ from PyQt6 import QtCore, QtWidgets
 
 from .helpers import Message
 from .memo import remap_segment_links
-from .text_positions import EMOJI_CHARACTER_GLOB, LegacyTextPositions, WIDE_CHARACTER_GLOB, uses_legacy_positions
+from .text_positions import (EMOJI_CHARACTER_GLOB, LegacyTextPositions, WIDE_CHARACTER_GLOB,
+                             emojis_counted_without_library_note, uses_legacy_positions)
 
 logger = logging.getLogger(__name__)
 
@@ -1129,6 +1130,7 @@ class MergeProjects:
                 file_rows[kind].append(row)
         cur_s.execute("select id from source where fulltext glob ? or fulltext glob ?",
                       [WIDE_CHARACTER_GLOB, EMOJI_CHARACTER_GLOB])
+        counted_without_library = False
         for fid in [r[0] for r in cur_s.fetchall() if r[0] in rows_by_file]:
             cur_s.execute("select fulltext from source where id=?", [fid])
             legacy = LegacyTextPositions(cur_s.fetchone()[0])
@@ -1142,6 +1144,9 @@ class MergeProjects:
                 if (pos0, pos1) != (row['pos0'], row['pos1']):
                     row['pos0'], row['pos1'] = pos0, pos1
                     self.converted_text_positions += 1
+            counted_without_library = counted_without_library or legacy.emojis_counted_without_library
+        if counted_without_library:
+            self.summary_msg += emojis_counted_without_library_note() + "\n"
 
     def get_source_data(self) -> bool:
         """ Load the database data into Lists of Dictionaries.

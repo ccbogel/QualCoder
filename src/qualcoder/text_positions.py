@@ -28,9 +28,12 @@ Positions are converted only where they are read from, or given to, a Qt text cu
 
 from bisect import bisect_left
 import datetime
+import logging
 from pathlib import Path
 import re
 import sqlite3
+
+logger = logging.getLogger(__name__)
 
 WIDE_CHARACTER = re.compile('[\U00010000-\U0010ffff]')
 WIDE_CHARACTER_GLOB = '*[\U00010000-\U0010ffff]*'  # For sqlite: fulltext glob ?
@@ -38,10 +41,40 @@ WIDE_CHARACTER_GLOB = '*[\U00010000-\U0010ffff]*'  # For sqlite: fulltext glob ?
 EMOJI_CHARACTERS = ('\u00a9\u00ae\u203c\u2049\u2122\u2139\u2194-\u21aa\u231a-\u23ff\u24c2\u25aa-\u25fe\u2600-\u27bf'
                     '\u2934\u2935\u2b05-\u2b55\u3030\u303d\u3297\u3299\u200d\ufe0f\u20e3\U0001f000-\U0001faff'
                     '\U000e0020-\U000e007f')
-EMOJI_CHARACTER = re.compile(f'[{EMOJI_CHARACTERS}]')
 # Characters in a row that can make emojis, with the digit or sign of a keycap emoji
 EMOJI_RUN = re.compile(f'(?:[#*0-9](?=\ufe0f?\u20e3)|[{EMOJI_CHARACTERS}])+')
 EMOJI_CHARACTER_GLOB = f'*[{EMOJI_CHARACTERS}]*'  # For sqlite: fulltext glob ?
+# Characters that the emoji library 2.16.0 lists as emojis, to count them when the library cannot be used.
+# Those of the basic plane are the same since 1.7.0. The first ones are also listed with a variation selector
+EMOJIS_WITH_SELECTOR = (
+    '\u00a9\u00ae\u203c\u2049\u2122\u2139\u2194-\u2199\u21a9\u21aa\u2328\u23cf\u23ed-\u23ef\u23f1\u23f2\u23f8-\u23fa'
+    '\u24c2\u25aa\u25ab\u25b6\u25c0\u25fb\u25fc\u2600-\u2604\u260e\u2611\u2618\u261d\u2620\u2622\u2623\u2626\u262a'
+    '\u262e\u262f\u2638-\u263a\u2640\u2642\u265f\u2660\u2663\u2665\u2666\u2668\u267b\u267e\u2692\u2694-\u2697\u2699'
+    '\u269b\u269c\u26a0\u26a7\u26b0\u26b1\u26c8\u26cf\u26d1\u26d3\u26e9\u26f0\u26f1\u26f4\u26f7-\u26f9\u2702\u2708'
+    '\u2709\u270c\u270d\u270f\u2712\u2714\u2716\u271d\u2721\u2733\u2734\u2744\u2747\u2763\u2764\u27a1\u2934\u2935'
+    '\u2b05-\u2b07\u3030\u303d\u3297\u3299\U0001f170\U0001f171\U0001f17e\U0001f17f\U0001f202\U0001f237\U0001f321'
+    '\U0001f324-\U0001f32c\U0001f336\U0001f37d\U0001f396\U0001f397\U0001f399-\U0001f39b\U0001f39e\U0001f39f'
+    '\U0001f3cb-\U0001f3ce\U0001f3d4-\U0001f3df\U0001f3f3\U0001f3f5\U0001f3f7\U0001f43f\U0001f441\U0001f4fd\U0001f549'
+    '\U0001f54a\U0001f56f\U0001f570\U0001f573-\U0001f579\U0001f587\U0001f58a-\U0001f58d\U0001f590\U0001f5a5\U0001f5a8'
+    '\U0001f5b1\U0001f5b2\U0001f5bc\U0001f5c2-\U0001f5c4\U0001f5d1-\U0001f5d3\U0001f5dc-\U0001f5de\U0001f5e1'
+    '\U0001f5e3\U0001f5e8\U0001f5ef\U0001f5f3\U0001f5fa\U0001f6cb\U0001f6cd-\U0001f6cf\U0001f6e0-\U0001f6e5\U0001f6e9'
+    '\U0001f6f0\U0001f6f3')
+EMOJIS_WITHOUT_SELECTOR = (
+    '\u231a\u231b\u23e9-\u23ec\u23f0\u23f3\u25fd\u25fe\u2614\u2615\u2648-\u2653\u267f\u2693\u26a1\u26aa\u26ab\u26bd'
+    '\u26be\u26c4\u26c5\u26ce\u26d4\u26ea\u26f2\u26f3\u26f5\u26fa\u26fd\u2705\u270a\u270b\u2728\u274c\u274e'
+    '\u2753-\u2755\u2757\u2795-\u2797\u27b0\u27bf\u2b1b\u2b1c\u2b50\u2b55\U0001f004\U0001f0cf\U0001f18e'
+    '\U0001f191-\U0001f19a\U0001f201\U0001f21a\U0001f22f\U0001f232-\U0001f236\U0001f238-\U0001f23a\U0001f250'
+    '\U0001f251\U0001f300-\U0001f320\U0001f32d-\U0001f335\U0001f337-\U0001f37c\U0001f37e-\U0001f393'
+    '\U0001f3a0-\U0001f3ca\U0001f3cf-\U0001f3d3\U0001f3e0-\U0001f3f0\U0001f3f4\U0001f3f8-\U0001f43e\U0001f440'
+    '\U0001f442-\U0001f4fc\U0001f4ff-\U0001f53d\U0001f54b-\U0001f54e\U0001f550-\U0001f567\U0001f57a\U0001f595'
+    '\U0001f596\U0001f5a4\U0001f5fb-\U0001f64f\U0001f680-\U0001f6c5\U0001f6cc\U0001f6d0-\U0001f6d2'
+    '\U0001f6d5-\U0001f6d9\U0001f6dc-\U0001f6df\U0001f6eb\U0001f6ec\U0001f6f4-\U0001f6fc\U0001f7e0-\U0001f7eb'
+    '\U0001f7f0\U0001f90c-\U0001f93a\U0001f93c-\U0001f945\U0001f947-\U0001f9ff\U0001fa70-\U0001fa7c'
+    '\U0001fa80-\U0001fac6\U0001fac8\U0001facc-\U0001fadd\U0001fadf-\U0001faeb\U0001faef-\U0001fafa')
+EMOJI_PART = f'(?:[{EMOJIS_WITH_SELECTOR}]\ufe0f?|[{EMOJIS_WITHOUT_SELECTOR}])[\U0001f3fb-\U0001f3ff]?'
+# One emoji as the library lists it: a keycap, a flag, a flag of tags, or characters joined by zero width joiners
+EMOJI_AS_LISTED = re.compile('[#*0-9]\ufe0f?\u20e3|[\U0001f1e6-\U0001f1ff]{2}|\U0001f3f4[\U000e0020-\U000e007f]+'
+                             f'|{EMOJI_PART}(?:\u200d{EMOJI_PART})*')
 AUTO_CODE_TOLERANCE = 3  # Characters
 CLEAR_VOTES = 3  # Ranges that tell, and how many times those that tell the opposite, for clear evidence
 CLEAR_VOTES_RATIO = 5
@@ -112,12 +145,11 @@ class EditorPositionMap(TextPositionMap):
 
 
 def database_version_number(database_version):
-    """ Number of a database version as stored in the project table, as 'v21'. Zero if not readable. """
+    """ Number of a database version as stored in the project table, as 'v21'. Zero if not readable.
+    Text after the number is left out, so a version as 'v22.1' is not taken as saved before v21. """
 
-    try:
-        return int(str(database_version).strip().lstrip('vV'))
-    except ValueError:
-        return 0
+    match = re.match(r'\s*[vV]?(\d+)', str(database_version))
+    return int(match.group(1)) if match else 0
 
 
 def uses_legacy_positions(database_version):
@@ -137,6 +169,7 @@ class LegacyTextPositions:
         self.position_map = TextPositionMap(text)
         self.emoji_ends = None  # Filled when a range needs the earlier auto-code replayed
         self.emoji_length_sums = None
+        self.emojis_counted_without_library = False
         # Set by weigh_word_boundaries
         self.coded_by_hand_likely = False
         self.coded_by_hand_clear = False
@@ -153,8 +186,11 @@ class LegacyTextPositions:
             for run in EMOJI_RUN.finditer(self.text):  # The library is slow on a whole text
                 found += [(run.start() + emo['match_end'], emo['match_end'] - emo['match_start'])
                           for emo in emoji.emoji_list(run.group())]
-        except ImportError:
-            found = [(match.end(), 1) for match in EMOJI_CHARACTER.finditer(self.text)]
+        except Exception:  # Missing, or changed so that it fails. The update goes on with the table kept here
+            logger.warning("The emoji library could not be used, emojis are counted with the table of text_positions",
+                           exc_info=True)
+            self.emojis_counted_without_library = True
+            found = [(match.end(), match.end() - match.start()) for match in EMOJI_AS_LISTED.finditer(self.text)]
         self.emoji_ends = [end for end, _length in found]
         self.emoji_length_sums = [0]
         for _end, length in found:
@@ -178,17 +214,21 @@ class LegacyTextPositions:
         if self.emoji_ends is None:
             self._find_emojis()
         largest_shift = self.emoji_length_sums[bisect_left(self.emoji_ends, saved_pos0)]
-        best_start = None
-        best_difference = AUTO_CODE_TOLERANCE + 1
-        start = self.text.find(wanted, max(0, saved_pos0 - largest_shift))
-        while start != -1 and start < saved_pos0:
-            difference = abs(self.auto_code_position(start) - saved_pos0)
-            if difference == 0:
-                return start
-            if difference < best_difference:
-                best_start, best_difference = start, difference
-            start = self.text.find(wanted, start + 1)
-        return best_start
+        # If nothing is found, a few characters before too: the emoji list could be longer when it was saved
+        for characters_before in (0, AUTO_CODE_TOLERANCE):
+            best_start = None
+            best_difference = AUTO_CODE_TOLERANCE + 1
+            start = self.text.find(wanted, max(0, saved_pos0 - largest_shift - characters_before))
+            while start != -1 and start < saved_pos0:
+                difference = abs(self.auto_code_position(start) - saved_pos0)
+                if difference == 0:
+                    return start
+                if difference < best_difference:
+                    best_start, best_difference = start, difference
+                start = self.text.find(wanted, start + 1)
+            if best_start is not None:
+                return best_start
+        return None
 
     def _auto_coded_index(self, saved_pos0):
         """ Text index whose earlier auto-code position is exactly saved_pos0, or None.
@@ -523,12 +563,13 @@ def legacy_position_changes(cur):
         seltext: list of (seltext, ctid) to update,
         bookmark, av_bookmark: new bookmarkpos and avbookmarktextpos or None, details: list of
         dictionaries of the rows that could not be confirmed by their coded text or were left
-        where they were, files: number of files with emojis or wide characters
+        where they were, files: number of files with emojis or wide characters,
+        emojis_counted_without_library: True if the earlier auto-code was replayed without the emoji library
     No row is deleted. A row whose new range is taken by another row of the same code is left as it is.
     """
 
     result = {'code_text': [], 'seltext': [], 'annotation': [], 'case_text': [], 'bookmark': None,
-              'av_bookmark': None, 'details': [], 'files': 0}
+              'av_bookmark': None, 'details': [], 'files': 0, 'emojis_counted_without_library': False}
     cur.execute("select id, name from source where fulltext glob ? or fulltext glob ?",
                 [WIDE_CHARACTER_GLOB, EMOJI_CHARACTER_GLOB])
     files = cur.fetchall()
@@ -600,6 +641,8 @@ def legacy_position_changes(cur):
             new_pos0, new_pos1, outcome = legacy.stored_range(pos0, pos1)
             if (new_pos0, new_pos1) != (pos0, pos1):
                 result['case_text'].append((new_pos0, new_pos1, id_))
+        if legacy.emojis_counted_without_library:
+            result['emojis_counted_without_library'] = True
     return result
 
 
@@ -622,6 +665,13 @@ def apply_legacy_position_changes(cur, changes):
         cur.execute("update project set avbookmarktextpos=?", [changes['av_bookmark']])
 
 
+def emojis_counted_without_library_note():
+    """ Text for the user when the earlier auto-code was replayed without the emoji library. """
+
+    return _("The emoji library could not be used, so auto-coded segments after emojis were placed with the "
+             "emoji table kept in QualCoder. Please check the auto-coded segments of the files with emojis.")
+
+
 def legacy_position_changes_report(changes):
     """ Text for the user about the changes from legacy_position_changes. """
 
@@ -632,6 +682,8 @@ def legacy_position_changes_report(changes):
              _("Annotations updated: ") + str(len(changes['annotation'])),
              _("Case text assignments updated: ") + str(len(changes['case_text'])),
              _("Coded text read again from its segment: ") + str(len(changes['seltext']))]
+    if changes['emojis_counted_without_library']:
+        lines += ["", emojis_counted_without_library_note()]
     outcome_titles = (('relocated', _("Auto-coded segments found again by their coded text, please check:")),
                       ('by hand', _("Segments read as coded by hand, as the saved range cut words, please check:")),
                       ('restored', _("Segments kept in place with their coded text read again, please check:")),

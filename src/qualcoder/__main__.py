@@ -116,9 +116,9 @@ from qualcoder.rqda import RqdaImport
 from qualcoder.settings import DialogSettings
 from qualcoder.special_functions import DialogSpecialFunctions
 from qualcoder.text_positions import (apply_legacy_position_changes, coded_text_not_at_its_range,
-                                      legacy_position_changes, legacy_position_changes_report,
-                                      save_backup_before_position_changes, unused_journal_name,
-                                      uses_legacy_positions)
+                                      emojis_counted_without_library_note, legacy_position_changes,
+                                      legacy_position_changes_report, save_backup_before_position_changes,
+                                      unused_journal_name, uses_legacy_positions)
 from qualcoder.taguette_import import TaguetteImport
 from qualcoder.sonal_import import SonalImport
 from qualcoder.view_charts import ViewCharts
@@ -3606,7 +3606,10 @@ Click "Yes" to start now.')
     def _update_text_positions_to_v21(self, cur):
         """ Database version v21. Convert coded text, annotation and case text positions of files
         with emojis or other characters that Qt counts twice. Other files are not changed.
-        A backup is saved first, and a journal entry lists what was changed. """
+        A backup is saved first, and a journal entry lists what was changed.
+        Returns:
+            False if the update failed. The positions are unchanged and the project must not be opened, as
+            coding in it would mix both ways of counting and the next update would shift the new positions. """
 
         try:
             changes = legacy_position_changes(cur)
@@ -3623,17 +3626,28 @@ Click "Yes" to start now.')
                             [unused_journal_name(cur, _("Text positions update") + f" {now_date}"), report,
                              self.app.settings['codername'], now_date])
                 self.ui.textEdit.append(_("Text positions updated. See the journal for details."))
+            if changes['emojis_counted_without_library']:
+                self.ui.textEdit.append(emojis_counted_without_library_note())
             cur.execute('update project set databaseversion="v21", about=?', [self.app.version])
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v21")
         except Exception as err:  # Any failure must roll back, a later commit would save half an update
             self.app.conn.rollback()
             logger.exception("Text positions were not updated to database version v21")
-            msg = _("Text positions could not be updated: ") + str(err) + "\n"
-            msg += _("Coded text may show shifted in files with emojis. The update is tried again when the "
-                     "project is opened.")
+            msg = _("Text positions could not be updated, so the project was not opened. "
+                    "The saved positions were not changed.") + "\n"
+            # Folder, disk, memory or database file. Other database errors come from the statements
+            if isinstance(err, (OSError, MemoryError, sqlite3.OperationalError)) or type(err) is sqlite3.DatabaseError:
+                msg += str(err) + "\n" + _("Check that the project folder can be written to and that the disk "
+                                           "has free space, then open the project again.")
+            else:
+                msg += f"{type(err).__name__}: {err}\n" + _("This is an error in QualCoder, please report it with "
+                                                           "this message. The project still opens with the "
+                                                           "earlier version of QualCoder.")
             self.ui.textEdit.append(msg)
-            Message(self.app, _("Warning"), msg, "warning").exec()
+            Message(self.app, _("Cannot open project"), msg, "critical").exec()
+            return False
+        return True
 
     def _note_coded_text_not_at_its_range(self, cur):
         """ Tell in the action log if coded text segments are not at their saved coded text. Coding by
@@ -4058,8 +4072,9 @@ Click "Yes" to start now.')
             self.ui.textEdit.append(_("Updating database to version") + " v20")
         # Database version v21. Text positions count characters as Python and SQLite do, emojis no longer shift them
         cur.execute("select databaseversion from project")
-        if uses_legacy_positions(cur.fetchone()[0]):
-            self._update_text_positions_to_v21(cur)
+        if uses_legacy_positions(cur.fetchone()[0]) and not self._update_text_positions_to_v21(cur):
+            self.close_project()
+            return
 
         # Delete codings (fid, id) that do not have a matching source id
         sql = "select fid from code_text where fid not in (select source.id from source)"
