@@ -352,7 +352,8 @@ class Ui_DialogCharts(object):
 "Each word is excluded in the n-grams=1 Word cloud."))
         self.pushButton_stopwords.setText(_translate("DialogCharts", "Stop words"))
         self.comboBox_stopwords.setToolTip(_translate("DialogCharts", "Select stopwords list by language"))
-        self.checkBox_export_png.setToolTip(_translate("DialogCharts", "Export to PNG"))
+        self.checkBox_wrap.setToolTip(_translate("DialogCharts", "Word wrap"))
+        self.checkBox_export_png.setToolTip(_translate("DialogCharts", "Export to high-resolution PNG"))
         self.checkBox_export_png.setText(_translate("DialogCharts", "PNG"))
         self.label_export.setToolTip(_translate("DialogCharts", "Export"))
 
