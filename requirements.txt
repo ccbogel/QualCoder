@@ -4,6 +4,7 @@ charset-normalizer
 diff-match-patch
 EbookLib
 emoji
+kaleido
 matplotlib
 markdown-it-py
 networkx
