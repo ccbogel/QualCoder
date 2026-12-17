@@ -1667,6 +1667,9 @@ class ViewCharts(QDialog):
             Calculates code count and category count and displays in sunburst or treemap chart.
         """
 
+        label_breaks = False
+        if self.ui.checkBox_wrap.isChecked():
+            label_breaks = True
         title = chart + _(' chart of counts of coded text - total characters')
         owner, subtitle = self.owner_and_subtitle_helper()
         # Get all the coded data
@@ -1729,6 +1732,10 @@ class ViewCharts(QDialog):
                 sub_categories.remove(leaf_category)
             counter += 1
         combined = self.categories + self.codes
+        if label_breaks:
+            for item in combined:
+                item['name'] = textwrap.fill(item['name'], 20).replace("\n", "<br>")
+                item['parentname'] = textwrap.fill(item['parentname'], 20).replace("\n", "<br>")
         items = []
         values = []
         parents = []
@@ -1766,6 +1773,9 @@ class ViewCharts(QDialog):
             Displays in sunburst or treemap chart.
         """
 
+        label_breaks = False
+        if self.ui.checkBox_wrap.isChecked():
+            label_breaks = True
         title = chart + _(' chart of coded image areas - pixels')
         owner, subtitle = self.owner_and_subtitle_helper()
         # Get all the coded data
@@ -1816,6 +1826,10 @@ class ViewCharts(QDialog):
                 sub_categories.remove(leaf_category)
             counter += 1
         combined = self.categories + self.codes
+        if label_breaks:
+            for item in combined:
+                item['name'] = textwrap.fill(item['name'], 20).replace("\n", "<br>")
+                item['parentname'] = textwrap.fill(item['parentname'], 20).replace("\n", "<br>")
         items = []
         values = []
         parents = []
@@ -1853,6 +1867,9 @@ class ViewCharts(QDialog):
             Displays in sunburst or treemap chart.
         """
 
+        label_breaks = False
+        if self.ui.checkBox_wrap.isChecked():
+            label_breaks = True
         title = chart + _(' chart of coded audio/video segments - milliseconds')
         owner, subtitle = self.owner_and_subtitle_helper()
         # Get all the coded data
@@ -1903,6 +1920,10 @@ class ViewCharts(QDialog):
                 sub_categories.remove(leaf_category)
             counter += 1
         combined = self.categories + self.codes
+        if label_breaks:
+            for item in combined:
+                item['name'] = textwrap.fill(item['name'], 20).replace("\n", "<br>")
+                item['parentname'] = textwrap.fill(item['parentname'], 20).replace("\n", "<br>")
         items = []
         values = []
         parents = []
