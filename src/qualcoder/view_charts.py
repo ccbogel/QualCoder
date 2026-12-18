@@ -2147,7 +2147,12 @@ class ViewCharts(QDialog):
         self.get_selected_categories_and_codes()
         y_labels = []
         for c in codes:
-            y_labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 140:
+                trimmed_name = f"{c['name'][:140]}…"
+            y_labels.append(trimmed_name)
+            #y_labels.append(c['name'])
         category = self.ui.comboBox_category.currentText()
         self.ui.lineEdit_filter.setText("")
         self.ui.comboBox_case.setCurrentIndex(0)
