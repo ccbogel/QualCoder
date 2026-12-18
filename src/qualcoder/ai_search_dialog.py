@@ -794,36 +794,36 @@ class DialogAiSearch(QtWidgets.QDialog):
         return preview
 
     def _format_selected_code_memos(self, code_scope: list) -> str:
-        """Build a compact memo text for the selected top-level code-analysis scope."""
+        """Build model-facing memo text for the selected top-level code-analysis scope."""
 
         lines = []
         for idx, scope in enumerate(code_scope, start=1):
             memo = str(scope.get("memo", "")).strip()
             if memo == "":
                 continue
-            scope_type = _("Category") if scope.get("type") == "category" else _("Code")
+            scope_type = "Category" if scope.get("type") == "category" else "Code"
             path = str(scope.get("path", "")).strip()
             if len(code_scope) == 1:
                 lines.append(memo)
             else:
                 lines.append(f"{idx}. {scope_type}: {path}")
-                lines.append(_("Memo: ") + memo)
+                lines.append("Memo: " + memo)
         return "\n".join(lines).strip()
 
     def _build_search_scope_context(self, item: QtWidgets.QTreeWidgetItem, include_memos: bool) -> str:
-        """Build the semantic search context for one selected code/category tree item."""
+        """Build model-facing semantic search context for one selected tree item."""
 
         if item is None:
             return ''
         lines = []
         root_type = self._tree_item_scope_type(item)
-        root_type_label = _("Category") if root_type == 'category' else _("Code")
+        root_type_label = "Category" if root_type == 'category' else "Code"
         root_path = self._tree_item_path(item)
         root_memo = str(item.toolTip(2) if item.toolTip(2) is not None else '').strip()
         notes = []
         if include_memos and root_memo != '':
             lines.append(f"{root_type_label}: {root_path}")
-            lines.append(_("Memo: ") + root_memo)
+            lines.append("Memo: " + root_memo)
 
         descendants = self._iter_descendant_tree_items(item)
         descendant_total = len(descendants)
@@ -831,23 +831,23 @@ class DialogAiSearch(QtWidgets.QDialog):
         descendant_count_truncated = descendant_total > len(descendant_limited)
         if len(descendant_limited) > 0:
             lines.append(
-                _("Selected search scope includes {count} descendant categories/codes listed below.").format(
+                "Selected search scope includes {count} descendant categories/codes listed below.".format(
                     count=len(descendant_limited)
                 )
             )
             for descendant in descendant_limited:
                 descendant_type = self._tree_item_scope_type(descendant)
-                descendant_type_label = _("Category") if descendant_type == 'category' else _("Code")
+                descendant_type_label = "Category" if descendant_type == 'category' else "Code"
                 descendant_path = self._tree_item_path(descendant)
                 lines.append(f"- {descendant_type_label}: {descendant_path}")
                 if include_memos:
                     descendant_memo = str(descendant.toolTip(2) if descendant.toolTip(2) is not None else '').strip()
                     if descendant_memo != '':
-                        lines.append(_("Memo: ") + descendant_memo)
+                        lines.append("Memo: " + descendant_memo)
             if descendant_count_truncated:
                 omitted = descendant_total - len(descendant_limited)
                 notes.append(
-                    _("Note: Only the first {limit} descendant categories/codes are included here; {omitted} additional items were omitted.").format(
+                    "Note: Only the first {limit} descendant categories/codes are included here; {omitted} additional items were omitted.".format(
                         limit=AI_SEARCH_SCOPE_DESCENDANT_LIMIT,
                         omitted=omitted,
                     )
@@ -863,7 +863,7 @@ class DialogAiSearch(QtWidgets.QDialog):
         if len(combined_text) <= AI_SEARCH_SCOPE_CHAR_LIMIT:
             return combined_text
 
-        char_truncation_note = _(
+        char_truncation_note = (
             "Note: Search context was truncated at {limit} characters; some descendant items or memos were omitted."
         ).format(limit=AI_SEARCH_SCOPE_CHAR_LIMIT)
         final_notes = [note for note in notes if str(note).strip() != ""]

@@ -2397,12 +2397,12 @@ class AiMcpServer:
             signature = {"tool": "codes_delete_category", "catid": catid}
             preview_token = self._issue_preview_token("codes_delete_category", signature)
             warnings = [
-                _("Deleting this category removes the full subtree, including descendant categories, codes, and codings.")
+                "Deleting this category removes the full subtree, including descendant categories, codes, and codings."
             ]
             non_ai = int(impact["counts"].get("non_ai_codings", 0))
             if non_ai > 0:
                 warnings.append(
-                    _("Warning: {count} affected coding(s) are not owned by 'AI Agent'.").format(count=non_ai)
+                    "Warning: {count} affected coding(s) are not owned by 'AI Agent'.".format(count=non_ai)
                 )
             return {
                 "tool": "codes_preview_delete_category",
@@ -2429,12 +2429,12 @@ class AiMcpServer:
             signature = {"tool": "codes_delete_code", "cid": cid}
             preview_token = self._issue_preview_token("codes_delete_code", signature)
             warnings = [
-                _("Deleting this code removes the full subcode tree, including descendant subcodes and all codings that use any code in the subtree.")
+                "Deleting this code removes the full subcode tree, including descendant subcodes and all codings that use any code in the subtree."
             ]
             non_ai = int(impact["counts"].get("non_ai_codings", 0))
             if non_ai > 0:
                 warnings.append(
-                    _("Warning: {count} affected coding(s) are not owned by 'AI Agent'.").format(count=non_ai)
+                    "Warning: {count} affected coding(s) are not owned by 'AI Agent'.".format(count=non_ai)
                 )
             return {
                 "tool": "codes_preview_delete_code",
