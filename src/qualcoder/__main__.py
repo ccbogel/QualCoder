@@ -115,6 +115,10 @@ from qualcoder.dialog_text_stats import DialogTextStats
 from qualcoder.rqda import RqdaImport
 from qualcoder.settings import DialogSettings
 from qualcoder.special_functions import DialogSpecialFunctions
+from qualcoder.text_positions import (apply_legacy_position_changes, coded_text_not_at_its_range,
+                                      emojis_counted_without_library_note, legacy_position_changes,
+                                      legacy_position_changes_report, report_journal_name,
+                                      save_backup_before_position_changes, uses_legacy_positions)
 from qualcoder.taguette_import import TaguetteImport
 from qualcoder.sonal_import import SonalImport
 from qualcoder.view_charts import ViewCharts
@@ -332,6 +336,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ai_chat_tab_sidebar_button = None
         self.last_non_ai_chat_tab = None
         self.project = {"databaseversion": "", "date": "", "memo": "", "about": ""}
+        self.coded_text_positions_warning = ""  # Shown after a project is opened
         self.recent_projects = []  # a list of recent projects for the qmenu
         self.project_cards = {}  # Clickable frames in the Project tab mapped to their handlers
         self.project_panel_colors = {}
@@ -3283,6 +3288,7 @@ Click "Yes" to start now.')
         v18 coded_links - link ocded text/image/av segments
         v19 has coded_links.direction text added: forward, both or none
         v20 memo_links - links between memos of project, files, cases, codes, categories, attributes and coded segments
+        v21 text positions count characters as Python and SQLite do. Emojis no longer shift coded text
         An open project is only closed after the new project name is entered.
         Returns:
             True if the project was created and opened
@@ -3425,7 +3431,7 @@ Click "Yes" to start now.')
 
         self.app.update_coder_names()  # Create table coder_names, add current coder, create views, etc.
         cur.execute("INSERT INTO project VALUES(?,?,?,?,?,?,?,?,null,null,null)",
-                    ('v20', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
+                    ('v21', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
                      0, self.app.settings['codername'], ""))
         self.app.conn.commit()
         try:
@@ -3562,11 +3568,14 @@ Click "Yes" to start now.')
         # Older variable only listed the project path
         proj_path = path_.split("|", maxsplit=1)[-1]
         progress = self._show_project_open_progress(Path(proj_path).name)
+        self.coded_text_positions_warning = ""
         try:
             self._open_project_steps(proj_path, newproject, progress)
         finally:
             progress.close()
             progress.deleteLater()
+        if self.coded_text_positions_warning != "":
+            Message(self.app, _("Coded text positions"), self.coded_text_positions_warning, "warning").exec()
 
     def _show_project_open_progress(self, project_name):
         """Show a progress dialog so opening a project gives visible feedback."""
@@ -3593,6 +3602,77 @@ Click "Yes" to start now.')
         progress.setLabelText(text)
         progress.setValue(value)
         QtWidgets.QApplication.processEvents()
+
+    def _update_text_positions_to_v21(self, cur):
+        """ Database version v21. Convert coded text, annotation and case text positions of files
+        with emojis or other characters that Qt counts twice. Other files are not changed.
+        A backup is saved first, and a journal entry lists what was changed.
+        Returns:
+            False if the update failed. The positions are unchanged and the project must not be opened, as
+            coding in it would mix both ways of counting and the next update would shift the new positions. """
+
+        try:
+            changes = legacy_position_changes(cur)
+            rows_to_update = sum(len(changes[kind]) for kind in ('code_text', 'seltext', 'annotation', 'case_text'))
+            report = legacy_position_changes_report(changes)
+            if rows_to_update > 0 or changes['bookmark'] is not None or changes['av_bookmark'] is not None:
+                msg, backup_name = save_backup_before_position_changes(self.app, "_before_v21")
+                self.ui.textEdit.append(msg)
+                apply_legacy_position_changes(cur, changes)
+                report += "\n\n" + _("Backup saved before the update: ") + Path(backup_name).name
+            if rows_to_update > 0 or changes['details']:
+                now = datetime.datetime.now().astimezone()
+                cur.execute("insert into journal (name, jentry, owner, date) values (?,?,?,?)",
+                            [report_journal_name(cur, _("Text positions update"), now), report,
+                             self.app.settings['codername'], now.strftime("%Y-%m-%d %H:%M:%S")])
+                self.ui.textEdit.append(_("Text positions updated. See the journal for details."))
+            if changes['emojis_counted_without_library']:
+                self.ui.textEdit.append(emojis_counted_without_library_note())
+            cur.execute('update project set databaseversion="v21", about=?', [self.app.version])
+            self.app.conn.commit()
+            self.ui.textEdit.append(_("Updating database to version") + " v21")
+        except Exception as err:  # Any failure must roll back, a later commit would save half an update
+            self.app.conn.rollback()
+            logger.exception("Text positions were not updated to database version v21")
+            msg = _("Text positions could not be updated, so the project was not opened. "
+                    "The saved positions were not changed.") + "\n"
+            # Folder, disk, memory or database file. Other database errors come from the statements
+            if isinstance(err, (OSError, MemoryError, sqlite3.OperationalError)) or type(err) is sqlite3.DatabaseError:
+                msg += str(err) + "\n" + _("Check that the project folder can be written to and that the disk "
+                                           "has free space, then open the project again.")
+            else:
+                msg += f"{type(err).__name__}: {err}\n" + _("This is an error in QualCoder, please report it with "
+                                                           "this message. The project still opens with the "
+                                                           "earlier version of QualCoder.")
+            self.ui.textEdit.append(msg)
+            Message(self.app, _("Cannot open project"), msg, "critical").exec()
+            return False
+        return True
+
+    def _note_coded_text_not_at_its_range(self, cur):
+        """ Tell in the action log if coded text segments are not at their saved coded text. Coding by
+        hand with a QualCoder earlier than database v21 leaves them so, and that also gets a warning.
+        Nothing is changed. They are checked in Manage files. """
+
+        cur.execute("select databaseversion from project")
+        if uses_legacy_positions(cur.fetchone()[0]):
+            return
+        try:
+            found = coded_text_not_at_its_range(cur)
+        except Exception:  # A check that only reads must not stop the project from opening
+            logger.exception("Coded text positions could not be checked")
+            return
+        if not found:
+            return
+        file_names = sorted({item['file'] for item in found})
+        msg = _("Coded text segments that are not at their saved coded text: ") + str(len(found)) + "\n"
+        msg += _("Files: ") + ", ".join(file_names[:10])
+        if len(file_names) > 10:
+            msg += ", ..."
+        msg += "\n" + _("To check them: Manage files, right click on the file name, Check coded text positions.")
+        self.ui.textEdit.append(msg)
+        if any(item['found_as'] == 'qt' and item['sure'] for item in found):
+            self.coded_text_positions_warning = msg
 
     def _open_project_steps(self, proj_path, newproject, progress=None):
         """Validate, migrate and load the project at proj_path. See open_project."""
@@ -3990,6 +4070,11 @@ Click "Yes" to start now.')
             cur.execute('update project set databaseversion="v20", about=?', [self.app.version])
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v20")
+        # Database version v21. Text positions count characters as Python and SQLite do, emojis no longer shift them
+        cur.execute("select databaseversion from project")
+        if uses_legacy_positions(cur.fetchone()[0]) and not self._update_text_positions_to_v21(cur):
+            self.close_project()
+            return
 
         # Delete codings (fid, id) that do not have a matching source id
         sql = "select fid from code_text where fid not in (select source.id from source)"
@@ -4141,6 +4226,7 @@ Click "Yes" to start now.')
         self.ui.tabWidget.setCurrentWidget(self.ui.tab_action_log)
         self.show_menu_options()
         self.external_mcp.sync_with_application_state()
+        self._note_coded_text_not_at_its_range(cur)
         self._project_open_step(progress, 5, _("Project opened"))
 
     def project_summary_report(self):

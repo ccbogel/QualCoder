@@ -56,6 +56,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets, sip  # sip: detect deleted C++ objec
 from .color_selector import TextColor
 from .GUI.ui_dialog_code_context_image import Ui_Dialog_code_context_image
 from .GUI.ui_dialog_start_and_end_marks import Ui_Dialog_StartAndEndMarks
+from .text_positions import TextPositionMap
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -773,6 +774,7 @@ class DialogCodeInText(QtWidgets.QDialog):
         self.te = QtWidgets.QTextEdit()
         self.te.setStyleSheet(font)
         self.te.setPlainText(file_text['fulltext'])
+        self.text_positions = TextPositionMap(file_text['fulltext'])
         self.te.ensureCursorVisible()
         self.te.installEventFilter(self)
         self.te.setReadOnly(True)
@@ -783,7 +785,7 @@ class DialogCodeInText(QtWidgets.QDialog):
         # Make marked text visible in view.
         text_cursor = self.te.textCursor()
         cur_pos = self.data['pos1']
-        text_cursor.setPosition(cur_pos)
+        text_cursor.setPosition(self.text_positions.to_qt(cur_pos))
         self.te.setTextCursor(text_cursor)
         self.event_filter_on = True
         if self.event_filter_on:
@@ -801,11 +803,12 @@ class DialogCodeInText(QtWidgets.QDialog):
 
         cursor = self.te.textCursor()
         cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(len(self.te.toPlainText()) - 1, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(len(self.te.toPlainText()) - 1),
+                           QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(QtGui.QTextCharFormat())
 
-        cursor.setPosition(self.data['pos0'], QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(self.data['pos1'], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(self.data['pos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(self.text_positions.to_qt(self.data['pos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
         fmt = QtGui.QTextCharFormat()
         brush = QtGui.QBrush(QtGui.QColor(self.data['color']))
         fmt.setBackground(brush)
@@ -822,8 +825,8 @@ class DialogCodeInText(QtWidgets.QDialog):
 
         self.event_filter_on = False
         cursor = self.te.textCursor()
-        cursor.setPosition(data['pos0'], QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(data['pos1'], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(data['pos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(self.text_positions.to_qt(data['pos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
         fmt = QtGui.QTextCharFormat()
         brush = QtGui.QBrush(QtGui.QColor(data['color']))
         fmt.setBackground(brush)
@@ -833,7 +836,7 @@ class DialogCodeInText(QtWidgets.QDialog):
         # Make marked text visible, in view.
         text_cursor = self.te.textCursor()
         cur_pos = data['pos1']
-        text_cursor.setPosition(cur_pos)
+        text_cursor.setPosition(self.text_positions.to_qt(cur_pos))
 
     def eventFilter(self, object_, event):
         """ To detect key events in the textedit.
@@ -1738,7 +1741,7 @@ class CodeResizeHandle(QtWidgets.QWidget):
             self.raise_()
 
             # Clamp new position to text boundaries
-            new_pos = cursor.position() + self.main_dialog.file_['start']
+            new_pos = self.main_dialog.text_positions.from_qt(cursor.position()) + self.main_dialog.file_['start']
             max_pos = len(self.main_dialog.text) + self.main_dialog.file_['start']
             min_pos = self.main_dialog.file_['start']
             new_pos = max(min_pos, min(new_pos, max_pos))
@@ -1764,7 +1767,7 @@ class CodeResizeHandle(QtWidgets.QWidget):
             self.dragging = False
             viewport_pos = self.editor.viewport().mapFromGlobal(event.globalPosition().toPoint())
             cursor = self.editor.cursorForPosition(viewport_pos)
-            new_pos = cursor.position() + self.main_dialog.file_['start']
+            new_pos = self.main_dialog.text_positions.from_qt(cursor.position()) + self.main_dialog.file_['start']
             # Pass original positions for potential revert
             self.main_dialog.update_code_position_from_handle(self.code_items, new_pos, self.is_start, self.orig_pos0,
                                                               self.orig_pos1)
@@ -1896,6 +1899,7 @@ class ToolTipEventFilter(QtCore.QObject):
     offset = 0
     app = None
     linked_segment_keys = frozenset()  # Coded segments with links, set by the coding dialog
+    text_positions = None  # Position map of the text edit, set by the coding dialog
 
     def set_codes_and_annotations(self, app, code_text, codes, annotations, file_):
         """ Code_text contains the coded text to be displayed in a tooltip.
@@ -1926,6 +1930,8 @@ class ToolTipEventFilter(QtCore.QObject):
         if event.type() == QtCore.QEvent.Type.ToolTip:
             cursor = receiver.cursorForPosition(event.pos())
             pos = cursor.position()
+            if self.text_positions is not None:
+                pos = self.text_positions.from_qt(pos)
             receiver.setToolTip("")
             text_ = ""
             multiple_msg = '<p style="color:#f89407">' + _("Press O to cycle overlapping codes") + "</p>"

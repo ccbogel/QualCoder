@@ -38,6 +38,7 @@ from .helpers import Message, msecs_to_hours_mins_secs, ExportDirectoryPathDialo
 from .information import DialogInformation
 from .report_attributes import DialogSelectAttributeParameters
 from .select_items import DialogSelectItems
+from .text_positions import TextPositionMap
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -851,16 +852,17 @@ class DialogCompareCoderByFile(QtWidgets.QDialog):
         self.ui.textEdit.append(overall)
         cursor = self.ui.textEdit.textCursor()
         cursor.movePosition(QtGui.QTextCursor.MoveOperation.End)
-        pos = cursor.position()
+        pos = cursor.position() + 1  # The appended text starts in a new block
         self.ui.textEdit.append(fulltext[0])
+        text_positions = TextPositionMap(fulltext[0])
         # Apply brush, yellow for coder 1, blue for coder 2 and green for dual coded
         cursor = self.ui.textEdit.textCursor()
         fmt = QtGui.QTextCharFormat()
         # Foreground depends on the defined need_white_text color in color_selector
         for i, c in enumerate(char_list_coders):
             if c == 'b':
-                cursor.setPosition(pos + i, QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(pos + i + 1, QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(pos + text_positions.to_qt(i), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(pos + text_positions.to_qt(i + 1), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 color = "#81BEF7"
                 brush = QBrush(QtGui.QColor(color))
                 fmt.setBackground(brush)
@@ -868,8 +870,8 @@ class DialogCompareCoderByFile(QtWidgets.QDialog):
                 fmt.setForeground(text_brush)
                 cursor.setCharFormat(fmt)
             if c == 'g':
-                cursor.setPosition(pos + i, QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(pos + i + 1, QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(pos + text_positions.to_qt(i), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(pos + text_positions.to_qt(i + 1), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 color = "#81F781"
                 brush = QBrush(QtGui.QColor(color))
                 fmt.setBackground(brush)
@@ -877,8 +879,8 @@ class DialogCompareCoderByFile(QtWidgets.QDialog):
                 fmt.setForeground(text_brush)
                 cursor.setCharFormat(fmt)
             if c == 'y':
-                cursor.setPosition(pos + i, QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(pos + i + 1, QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(pos + text_positions.to_qt(i), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(pos + text_positions.to_qt(i + 1), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 color = "#F4FA58"
                 brush = QBrush(QtGui.QColor(color))
                 fmt.setBackground(brush)
