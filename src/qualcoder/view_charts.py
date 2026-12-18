@@ -853,7 +853,11 @@ class ViewCharts(QDialog):
             file_code_counts = Counter(file_names_long)
 
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 cases.append(item[0])
                 counts.append(item[1])
 
@@ -935,7 +939,11 @@ class ViewCharts(QDialog):
             file_code_counts = Counter(file_names_long)
 
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 cases.append(item[0])
                 counts.append(item[1])
 
@@ -1010,7 +1018,11 @@ class ViewCharts(QDialog):
                 file_names_long.append(r[0])
             file_code_counts = Counter(file_names_long)
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 files.append(item[0])
                 counts.append(item[1])
         # Create stacked bar chart
@@ -1084,7 +1096,11 @@ class ViewCharts(QDialog):
                 file_names_long.append(r[0])
             file_code_counts = Counter(file_names_long)
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 files.append(item[0])
                 counts.append(item[1])
         # Create stacked bar chart
