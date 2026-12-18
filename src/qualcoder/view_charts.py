@@ -1352,7 +1352,12 @@ class ViewCharts(QDialog):
                 sql = "select count(cid) from code_av where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res_av = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 120:
+                trimmed_name = f"{c['name'][:120]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res_text[0] + res_image[0] + res_av[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Count': values}
@@ -1392,8 +1397,12 @@ class ViewCharts(QDialog):
                 sql += "and code_text.pos0 >= case_text.pos0 and code_text.pos1 <= case_text.pos1 "
                 cur.execute(sql, [c['cid'], owner, self.case_id])
                 res = cur.fetchone()   
-            
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 120:
+                trimmed_name = f"{c['name'][:120]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Total characters': values}
@@ -1422,7 +1431,12 @@ class ViewCharts(QDialog):
                 sql = "select ifnull(sum(cast(width as int) * cast(height as int)), 0) from code_image where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 120:
+                trimmed_name = f"{c['name'][:120]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Total pixels': values}
@@ -1451,7 +1465,12 @@ class ViewCharts(QDialog):
                 sql = "select ifnull(sum(pos1 - pos0), 0) from code_av where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 120:
+                trimmed_name = f"{c['name'][:120]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Total millisecs': values}
