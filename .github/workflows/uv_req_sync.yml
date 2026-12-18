@@ -7,8 +7,8 @@ on:
     paths:
       - 'requirements.txt'
       - 'dev/uv_req_sync/template/pyproject.toml'
-  workflow-dispatch:
-  
+  workflow_dispatch:
+
 permissions:
   contents: write
   pull-requests: write
