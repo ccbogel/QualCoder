@@ -808,6 +808,19 @@ join attribute as attribute2 on  attribute2.id =  case_text.caseid \n\
 -- code_name.name in ( "Aggression", "Increased workload") and -- uncomment and put code names in list here to filter by code names \n\
 (code_text.pos0 >= case_text.pos0 and code_text.pos1 <= case_text.pos1)',
 
+'-- OVERLAPPING TEXT CODES\n\
+SELECT s.name AS text_file, a.pos0, a.pos1,  a.seltext AS extract, \n\
+x.name as code_name, group_concat(DISTINCT y.name) AS overlapping_codes, a.owner \n\
+FROM code_text a \n\
+JOIN source s ON s.id = a.fid \n\
+JOIN code_name x ON x.cid = a.cid \n\
+JOIN code_text b ON b.fid = a.fid AND b.ctid <> a.ctid \n\
+  AND b.pos0 < a.pos1 AND b.pos1 > a.pos0 \n\
+JOIN code_name y ON y.cid = b.cid \n\
+-- WHERE x.name = "code name"  -- Uncomment and give a specific code name to filter the results \n\
+GROUP BY a.ctid \n\
+ORDER BY s.name, a.pos0',
+
                '-- ALL OR SELECTED ANNOTATIONS\nselect annotation.anid as "Annotation ID" , annotation.memo as "Annotation text", \n\
 annotation.fid as "File ID" , source.name as "File name", annotation.pos0 as "Start position", \n\
 annotation.pos1 as "End position", annotation.owner as "Coder name", annotation.date as "Date" from annotation \n\
