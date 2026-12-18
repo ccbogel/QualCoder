@@ -20,8 +20,10 @@ https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
 
+#from choreographer.browsers.chromium import find_chromium_executable
 from collections import Counter
 from copy import copy, deepcopy
+import kaleido
 import logging
 from pathlib import Path
 import tempfile  # Create a temporary file
@@ -32,6 +34,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtWidgets import QDialog
 from PyQt6.QtGui import QIcon
 import shutil
+import textwrap
 
 from .GUI.ui_dialog_charts import Ui_DialogCharts
 from .helpers import ExportDirectoryPathDialog, Message, select_file_to_open, select_file_to_save
@@ -40,6 +43,14 @@ from .simple_wordcloud import Wordcloud
 from . import stopwords
 
 logger = logging.getLogger(__name__)
+'''if not find_chromium_executable():
+    print("Needs chrome or chromium for high resolution png exports")
+    logger.warning("Needs chrome or chromium for high resolution png exports")
+    try:
+        kaleido.get_chrome_sync()  # For png image exports
+    except Exception as err:
+        print(err)
+        logger.warning(err)'''
 
 
 class ViewCharts(QDialog):
@@ -198,12 +209,18 @@ class ViewCharts(QDialog):
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
 
+        self.ui.label_export.setPixmap(qta.icon('mdi6.export').pixmap(26, 26))
+        self.ui.checkBox_wrap.setIcon(qta.icon('mdi6.wrap', options=[{'scale_factor': 1.3}]))
+
+        self.label_breaks = False
+
     def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
         """Keep unhandled Escape presses from closing the workspace."""
 
         if event.key() == QtCore.Qt.Key.Key_Escape:
             event.accept()
             return
+        
         super().keyPressEvent(event)
 
     def _load_attributes(self):
@@ -610,8 +627,8 @@ class ViewCharts(QDialog):
             return ""
         return cutoff_text
 
-    def helper_export_html(self, fig, chart_name):
-        """ Export chart as html. Used for all created charts.
+    def helper_export(self, fig, chart_name):
+        """ Export chart as html and/or higer resolution png. Used for all created charts.
         Args:
             fig : plotly figure
             chart_name : String of chart type for the suggested file name, e.g. Pie_chart_code_count """
@@ -622,7 +639,20 @@ class ViewCharts(QDialog):
             if filepath is None:
                 return
             fig.write_html(filepath)
-
+        if self.ui.checkBox_export_png.isChecked():
+            export_path = ExportDirectoryPathDialog(self.app, f"{chart_name}.png")
+            filepath = export_path.filepath
+            if filepath is None:
+                return
+            # Might get Chrome / Chromium not installed error
+            try:
+                #fig.write_image(filepath, width=1200, height=800, scale=2)
+                fig.write_image(filepath, width=1800, height=1200, scale=2)
+                #fig.write_image(filepath, width=2400, height=1600, scale=2)
+            except Exception as err:  #BrowserFailedError:
+                logger.warning(err)
+                Message(self.app, _("PNG export error"), err, "warning").exec()
+        
     def show_word_cloud(self):
         """ Show word cloud.
          Can be by file and/or by category. """
@@ -823,7 +853,11 @@ class ViewCharts(QDialog):
             file_code_counts = Counter(file_names_long)
 
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 cases.append(item[0])
                 counts.append(item[1])
 
@@ -842,7 +876,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig, "Stacked_bar_chart_codes_by_cases")
+        self.helper_export(fig, "Stacked_bar_chart_codes_by_cases")
 
     def stacked_barchart_cases_by_codes(self):
         """ Frequency of codes in each case (file collection), cumulative across codes, for each code row.
@@ -905,7 +939,11 @@ class ViewCharts(QDialog):
             file_code_counts = Counter(file_names_long)
 
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 cases.append(item[0])
                 counts.append(item[1])
 
@@ -924,7 +962,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig, "Stacked_bar_chart_cases_by_codes")
+        self.helper_export(fig, "Stacked_bar_chart_cases_by_codes")
 
     def stacked_barchart_files_by_codes(self):
         """ Frequency of codes in each file, cumulative across codes, for each code row.
@@ -980,7 +1018,11 @@ class ViewCharts(QDialog):
                 file_names_long.append(r[0])
             file_code_counts = Counter(file_names_long)
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 files.append(item[0])
                 counts.append(item[1])
         # Create stacked bar chart
@@ -998,7 +1040,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig, "Stacked_bar_chart_files_by_codes")
+        self.helper_export(fig, "Stacked_bar_chart_files_by_codes")
 
     def stacked_barchart_codes_by_files(self):
         """ Frequency of codes in each file, cumulative across files, for each code row.
@@ -1054,7 +1096,11 @@ class ViewCharts(QDialog):
                 file_names_long.append(r[0])
             file_code_counts = Counter(file_names_long)
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 files.append(item[0])
                 counts.append(item[1])
         # Create stacked bar chart
@@ -1072,7 +1118,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig, "Stacked_bar_chart_codes_by_files")
+        self.helper_export(fig, "Stacked_bar_chart_codes_by_files")
 
     def show_bar_chart(self):
         """ https://www.tutorialspoint.com/plotly/plotly_bar_and_pie_chart.htm
@@ -1134,7 +1180,12 @@ class ViewCharts(QDialog):
                 sql = "select count(cid) from code_av where cid=? and owner like ? and id " + file_ids
             cur.execute(sql, [c['cid'], owner])
             res_av = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res_text[0] + res_image[0] + res_av[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Count': values}
@@ -1146,7 +1197,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.bar(df[mask], y='Code names', x='Count', orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig, "Bar_chart_code_count")
+        self.helper_export(fig, "Bar_chart_code_count")
 
     def barchart_code_volume_by_characters(self):
         """ Count of codes in files text by character volume. """
@@ -1174,8 +1225,12 @@ class ViewCharts(QDialog):
                 sql += "and code_text.pos0 >= case_text.pos0 and code_text.pos1 <= case_text.pos1 "
                 cur.execute(sql, [c['cid'], owner, self.case_id])
                 res = cur.fetchone()   
-
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Total characters': values}
@@ -1187,7 +1242,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.bar(df[mask], x='Total characters', y='Code names', orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig, "Bar_chart_code_text_characters")
+        self.helper_export(fig, "Bar_chart_code_text_characters")
 
     def barchart_code_volume_by_area(self):
         """ Codes by image area volume. """
@@ -1204,7 +1259,12 @@ class ViewCharts(QDialog):
                 sql = "select ifnull(sum(cast(width as int) * cast(height as int)), 0) from code_image where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Pixels': values}
@@ -1216,7 +1276,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.bar(df[mask], x='Pixels', y='Code names', orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig, "Bar_chart_code_image_area")
+        self.helper_export(fig, "Bar_chart_code_image_area")
 
     def barchart_code_volume_by_segments(self):
         """ Codes by audio/video segment volume. """
@@ -1233,7 +1293,12 @@ class ViewCharts(QDialog):
                 sql = "select ifnull(sum(pos1 - pos0), 0) from code_av where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Total millisecs': values}
@@ -1245,7 +1310,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.bar(df[mask], x='Total millisecs', y='Code names', orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig, "Bar_chart_code_av_segments")
+        self.helper_export(fig, "Bar_chart_code_av_segments")
 
     def show_pie_chart(self):
         """ Various pie chart options.
@@ -1303,7 +1368,12 @@ class ViewCharts(QDialog):
                 sql = "select count(cid) from code_av where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res_av = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 120:
+                trimmed_name = f"{c['name'][:120]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res_text[0] + res_image[0] + res_av[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Count': values}
@@ -1315,7 +1385,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.pie(df[mask], values='Count', names='Code names', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig, "Pie_chart_code_count")
+        self.helper_export(fig, "Pie_chart_code_count")
 
     def piechart_code_volume_by_characters(self):
         """ Count of codes in files text by character volume. """
@@ -1343,8 +1413,12 @@ class ViewCharts(QDialog):
                 sql += "and code_text.pos0 >= case_text.pos0 and code_text.pos1 <= case_text.pos1 "
                 cur.execute(sql, [c['cid'], owner, self.case_id])
                 res = cur.fetchone()   
-            
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 120:
+                trimmed_name = f"{c['name'][:120]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Total characters': values}
@@ -1356,7 +1430,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.pie(df[mask], values='Total characters', names='Code names', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig, "Pie_chart_code_text_characters")
+        self.helper_export(fig, "Pie_chart_code_text_characters")
 
     def piechart_code_volume_by_area(self):
         """ Codes by image area volume. """
@@ -1373,7 +1447,12 @@ class ViewCharts(QDialog):
                 sql = "select ifnull(sum(cast(width as int) * cast(height as int)), 0) from code_image where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 120:
+                trimmed_name = f"{c['name'][:120]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Total pixels': values}
@@ -1385,7 +1464,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.pie(df[mask], values='Total pixels', names='Code names', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig, "Pie_chart_code_image_area")
+        self.helper_export(fig, "Pie_chart_code_image_area")
 
     def piechart_code_volume_by_segments(self):
         """ Codes by audio/video segment volume. """
@@ -1402,7 +1481,12 @@ class ViewCharts(QDialog):
                 sql = "select ifnull(sum(pos1 - pos0), 0) from code_av where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 120:
+                trimmed_name = f"{c['name'][:120]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
         data = {'Code names': labels, 'Total millisecs': values}
@@ -1414,7 +1498,7 @@ class ViewCharts(QDialog):
             subtitle += _("Values") + " >= " + cutoff
         fig = px.pie(df[mask], values='Total millisecs', names='Code names', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig, "Pie_chart_code_av_segments")
+        self.helper_export(fig, "Pie_chart_code_av_segments")
 
     def show_hierarchy_chart(self):
         """ Disp;lay treemaps and sunburst charts.
@@ -1512,6 +1596,10 @@ class ViewCharts(QDialog):
         Calculates code count and category count and displays in sunburst or treemap chart.
         """
 
+        label_breaks = False
+        if self.ui.checkBox_wrap.isChecked():
+            label_breaks = True
+
         title = chart + _(' chart of counts of codes and categories')
         owner, subtitle = self.owner_and_subtitle_helper()
         # Get all the coded data
@@ -1588,15 +1676,23 @@ class ViewCharts(QDialog):
                 sub_categories.remove(leaf_category)
             counter += 1
         combined = self.categories + self.codes
+
+        if label_breaks:
+            for item in combined:
+                item['name'] = textwrap.fill(item['name'], 20).replace("\n", "<br>")
+                item['parentname'] = textwrap.fill(item['parentname'], 20).replace("\n", "<br>")
+
         items = []
         values = []
         parents = []
         colors_map = {}  # sector colour: the code's own colour, neutral grey for categories
         for sb_combined in combined:
+            item_name = sb_combined['name']
             items.append(sb_combined['name'])
             values.append(sb_combined['count'])
             parents.append(sb_combined['parentname'])
             colors_map[sb_combined['name']] = sb_combined.get('color') or '#BFBFBF'
+
         # Create pandas DataFrame and Figure
         data = {'item': items, 'value': values, 'parent': parents}
         df = pd.DataFrame(data)
@@ -1609,22 +1705,25 @@ class ViewCharts(QDialog):
             fig = px.sunburst(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                               color='item', color_discrete_map=colors_map,
                               title=title + subtitle)
-            self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable
+            self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable        
             fig.show()
-            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_count")
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_count")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable
             fig.show()
-            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_count")
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_count")
 
     def hierarchy_code_volume_by_characters(self, chart="sunburst"):
         """ Count of code characters across text files.
             Calculates code count and category count and displays in sunburst or treemap chart.
         """
 
+        label_breaks = False
+        if self.ui.checkBox_wrap.isChecked():
+            label_breaks = True
         title = chart + _(' chart of counts of coded text - total characters')
         owner, subtitle = self.owner_and_subtitle_helper()
         # Get all the coded data
@@ -1687,6 +1786,10 @@ class ViewCharts(QDialog):
                 sub_categories.remove(leaf_category)
             counter += 1
         combined = self.categories + self.codes
+        if label_breaks:
+            for item in combined:
+                item['name'] = textwrap.fill(item['name'], 20).replace("\n", "<br>")
+                item['parentname'] = textwrap.fill(item['parentname'], 20).replace("\n", "<br>")
         items = []
         values = []
         parents = []
@@ -1710,20 +1813,23 @@ class ViewCharts(QDialog):
                               title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_text_characters")
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_text_characters")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_text_characters")
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_text_characters")
 
     def hierarchy_code_volume_by_area(self, chart="sunburst"):
         """ Count of coded image areas across image files.
             Displays in sunburst or treemap chart.
         """
 
+        label_breaks = False
+        if self.ui.checkBox_wrap.isChecked():
+            label_breaks = True
         title = chart + _(' chart of coded image areas - pixels')
         owner, subtitle = self.owner_and_subtitle_helper()
         # Get all the coded data
@@ -1774,6 +1880,10 @@ class ViewCharts(QDialog):
                 sub_categories.remove(leaf_category)
             counter += 1
         combined = self.categories + self.codes
+        if label_breaks:
+            for item in combined:
+                item['name'] = textwrap.fill(item['name'], 20).replace("\n", "<br>")
+                item['parentname'] = textwrap.fill(item['parentname'], 20).replace("\n", "<br>")
         items = []
         values = []
         parents = []
@@ -1797,20 +1907,23 @@ class ViewCharts(QDialog):
                               title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_image_area")
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_image_area")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_image_area")
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_image_area")
 
     def hierarchy_code_volume_by_segments(self, chart="sunburst"):
         """ Count of codes segment durations across audio/video files.
             Displays in sunburst or treemap chart.
         """
 
+        label_breaks = False
+        if self.ui.checkBox_wrap.isChecked():
+            label_breaks = True
         title = chart + _(' chart of coded audio/video segments - milliseconds')
         owner, subtitle = self.owner_and_subtitle_helper()
         # Get all the coded data
@@ -1861,6 +1974,10 @@ class ViewCharts(QDialog):
                 sub_categories.remove(leaf_category)
             counter += 1
         combined = self.categories + self.codes
+        if label_breaks:
+            for item in combined:
+                item['name'] = textwrap.fill(item['name'], 20).replace("\n", "<br>")
+                item['parentname'] = textwrap.fill(item['parentname'], 20).replace("\n", "<br>")
         items = []
         values = []
         parents = []
@@ -1884,14 +2001,14 @@ class ViewCharts(QDialog):
                               title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_av_segments")
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_av_segments")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig, f"{chart.capitalize()}_chart_code_av_segments")
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_av_segments")
 
     # ATTRIBUTES CHARTS SECTION
     def fill_combobox_attributes(self):
@@ -1955,7 +2072,7 @@ class ViewCharts(QDialog):
         df = pd.DataFrame(data)
         fig = px.bar(df, x='Count', y='Value', orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig, "Bar_chart_attribute")
+        self.helper_export(fig, "Bar_chart_attribute")
 
     def numeric_attribute_charts(self):
         """ Character attributes are displayed as boxplot charts. """
@@ -1983,7 +2100,7 @@ class ViewCharts(QDialog):
         df = pd.DataFrame(data)
         fig = px.histogram(df, x=attribute, title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig, "Histogram_attribute")
+        self.helper_export(fig, "Histogram_attribute")
 
     # HEATMAP CHARTS SECTION
     def heatmap_counter_by_file_and_code(self, owner, fid, cid, caseid=None):
@@ -2046,7 +2163,12 @@ class ViewCharts(QDialog):
         self.get_selected_categories_and_codes()
         y_labels = []
         for c in codes:
-            y_labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 140:
+                trimmed_name = f"{c['name'][:140]}…"
+            y_labels.append(trimmed_name)
+            #y_labels.append(c['name'])
         category = self.ui.comboBox_category.currentText()
         self.ui.lineEdit_filter.setText("")
         self.ui.comboBox_case.setCurrentIndex(0)
@@ -2133,7 +2255,7 @@ class ViewCharts(QDialog):
                         )
         fig.update_xaxes(side="top")
         fig.show()
-        self.helper_export_html(fig, f"Heatmap_codes_by_{heatmap_type.lower()}")
+        self.helper_export(fig, f"Heatmap_codes_by_{heatmap_type.lower()}")
         self.ui.comboBox_heatmap.blockSignals(True)
         self.ui.comboBox_heatmap.setCurrentIndex(0)
         self.ui.comboBox_heatmap.blockSignals(False)
