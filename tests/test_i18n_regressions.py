@@ -59,6 +59,9 @@ class TestI18nSourceSafety(unittest.TestCase):
                     str(SRC_DIR / "themes.py"),
                     str(SRC_DIR / "view_graph_models.py"),
                     str(SRC_DIR / "attributes.py"),
+                    str(SRC_DIR / "ai_chat.py"),
+                    str(SRC_DIR / "ai_search_dialog.py"),
+                    str(SRC_DIR / "ai_mcp_server.py"),
                 ],
                 check=True,
             )
@@ -74,8 +77,23 @@ class TestI18nSourceSafety(unittest.TestCase):
                 "character",
                 "Category hierarchy: Categories > Subcategories > Codes > Coded segments.",
                 "Network of code co-occurrences with configurable overlap types and edge weights.",
+                "(unknown reference)",
+                "Visible coders; ",
+                "explicit file filter",
+                "Internal reflection timed out; proceeding with the collected evidence.",
             ):
                 self.assertIn(expected, msgids)
+            for internal in (
+                "(empty prompt)",
+                "(no description provided)",
+                "(no memo provided)",
+                "one selected code",
+                "{} selected codes",
+                "Invalid MCP response.",
+                "Tool execution failed.",
+                "Prepared the selected text passage for analysis.",
+            ):
+                self.assertNotIn(internal, msgids)
 
     @unittest.skipUnless(shutil.which("pylupdate6"), "pylupdate6 not installed")
     def test_pylupdate6_extracts_synced_ui_keys(self):
