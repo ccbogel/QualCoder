@@ -78,4 +78,4 @@ debian/qualcoder
 *.AppDir/
 *.AppImage
 *.AppImage.zsync
-apptime-runtime-cache/
+appimage-runtime-cache/
