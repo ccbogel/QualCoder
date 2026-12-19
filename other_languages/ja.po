@@ -12335,72 +12335,65 @@ msgid "Field name invalid."
 msgstr "フィールド名が無効です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:258
-#, fuzzy
 msgid "Grounded Theory (Strauss & Corbin)"
-msgstr "地上理論(ストラウス&コルビン)"
+msgstr "グラウンデッド・セオリー（Strauss & Corbin）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:259
-#, fuzzy
 msgid "Qualitative Content Analysis (Mayring)"
-msgstr "定性コンテンツ解析(Mayring)"
+msgstr "質的内容分析（Mayring）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:260
-#, fuzzy
 msgid "Phenomenology (Moustakas / van Manen)"
-msgstr "現象学(Moustakas/ヴァン・マネン)"
+msgstr "現象学（Moustakas / van Manen）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:261
-#, fuzzy
 msgid "Thematic Analysis (Braun & Clarke)"
-msgstr "テーマ分析(ブラウン&クラーク)"
+msgstr "テーマ分析（Braun & Clarke）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:262
-#, fuzzy
 msgid "Discourse Analysis"
 msgstr "ディスコース分析"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:266
-#, fuzzy
 msgid ""
 "Relations derived from Strauss & Corbin's axial coding paradigm model. Used "
 "during open, axial, and selective coding to articulate the structure around "
 "a central phenomenon."
 msgstr ""
-"ストラウス&コルビンの軸コーディングパラダイムモデルから得られた関係。 "
-"中央現象のまわりの構造を連結するために開いた、軸および選択的なコーディングの間に使用される。"
+"Strauss & Corbin の軸足コーディングのパラダイムモデルに基づく関係です。"
+"オープン・コーディング、軸足コーディング、選択的コーディングの各段階で、"
+"中心となる現象を取り巻く構造を明確にするために使います。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:269
-#, fuzzy
 msgid ""
 "Relations for structuring deductive and inductive category systems following"
 " Mayring's systematic approach to qualitative content analysis."
-msgstr "Mayringの定性コンテンツ分析に対する体系的なアプローチに従った誘導的および誘導的カテゴリシステムの構築のための関係。"
+msgstr "Mayring の質的内容分析における体系的な手順に基づき、演繹的・帰納的にカテゴリー体系を構築するための関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:271
-#, fuzzy
 msgid ""
 "Relations for articulating the structure of lived experience, following "
 "Moustakas' transcendental phenomenology and van Manen's hermeneutic "
 "phenomenology."
-msgstr "Moustakasの経常現象とヴァン・マネンの解釈現象を追って、生きた経験の構造を芸術化するための関係。"
+msgstr "Moustakas の超越論的現象学と van Manen の解釈学的現象学に基づき、生きられた経験の構造を明らかにするための関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:274
-#, fuzzy
 msgid ""
 "Relations for reflexive thematic analysis following Braun & Clarke's six-"
 "phase approach. Emphasizes researcher reflexivity and the active role of the"
 " researcher in generating themes."
-msgstr "ブラウン&クラークの6相アプローチによる反射性テーマ分析のための関係。 研究者の反射とテーマを生成する研究者の積極的な役割を強調する。"
+msgstr ""
+"Braun & Clarke の6つのフェーズに基づくリフレクシブ・テーマ分析のための関係です。"
+"研究者の再帰性（リフレクシビティ）と、テーマを生成する過程における研究者の能動的な役割を重視します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:277
-#, fuzzy
 msgid ""
 "Relations for Critical Discourse Analysis (Fairclough) and Foucauldian "
 "discourse analysis. Focus on how language constructs social reality, power "
 "relations, and subject positions."
 msgstr ""
-"クリティカル・ディスコース分析(Fairclough)とフォカルディアン・ディスコースの分析に関する関係。 "
-"社会的な現実、パワーリレーション、被写体の位置をいかに構築するかに焦点を当てます。"
+"批判的ディスコース分析（Fairclough）とフーコー派のディスコース分析のための関係です。"
+"言語が社会的現実、権力関係、主体の位置をどのように構築するかに焦点を当てます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:280
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:959
@@ -12408,1120 +12401,910 @@ msgstr ""
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1083
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1129
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1156
-#, fuzzy
 msgid "User-defined relation types. Add your own relations here."
-msgstr "ユーザー定義のリレーションタイプ。 自分の関係をここに追加してください。"
+msgstr "ユーザーが定義する関係の種類です。ここに独自の関係を追加できます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:283
-#, fuzzy
 msgid "(No label)"
-msgstr "(ラベルなし)"
+msgstr "（ラベルなし）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:284
-#, fuzzy
 msgid "is associated with"
 msgstr "関連する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:285
-#, fuzzy
 msgid "is cause of"
-msgstr "原因は"
+msgstr "原因である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:286
-#, fuzzy
 msgid "is part of"
-msgstr "の部分"
+msgstr "一部である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:287
-#, fuzzy
 msgid "is a"
-msgstr "お問い合わせ"
+msgstr "一種である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:288
-#, fuzzy
 msgid "is property of"
-msgstr "プロパティ"
+msgstr "プロパティである"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:289
-#, fuzzy
 msgid "contradicts"
-msgstr "矛盾"
+msgstr "矛盾する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:290
-#, fuzzy
 msgid "supports"
-msgstr "サポート"
+msgstr "支持する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:291
-#, fuzzy
 msgid "is context for"
-msgstr "コンテキストは"
+msgstr "文脈となる"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:292
-#, fuzzy
 msgid "precedes"
-msgstr "プリセット"
+msgstr "先行する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:293
-#, fuzzy
 msgid "justifies"
-msgstr "ログイン"
+msgstr "正当化する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:294
-#, fuzzy
 msgid "is condition for"
-msgstr "条件はのためのです"
+msgstr "条件となる"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:295
-#, fuzzy
 msgid "is strategy for"
-msgstr "戦略は"
+msgstr "戦略である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:296
-#, fuzzy
 msgid "is consequence of"
-msgstr "の結果"
+msgstr "帰結である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:297
-#, fuzzy
 msgid "intervenes in"
-msgstr "介入する"
+msgstr "介在する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:298
-#, fuzzy
 msgid "is central phenomenon"
-msgstr "中央現象"
+msgstr "中心となる現象である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:299
-#, fuzzy
 msgid "is dimension of"
-msgstr "次元はあります"
+msgstr "ディメンションである"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:300
-#, fuzzy
 msgid "is subcategory of"
-msgstr "サブカテゴリ"
+msgstr "下位カテゴリーである"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:301
-#, fuzzy
 msgid "leads to"
 msgstr "つながる"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:302
-#, fuzzy
 msgid "is main category of"
-msgstr "主なカテゴリ"
+msgstr "上位カテゴリーである"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:303
-#, fuzzy
 msgid "is anchor example for"
-msgstr "アンカー例"
+msgstr "アンカー例（典型例）である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:304
-#, fuzzy
 msgid "is coding rule for"
-msgstr "コーディングルールは"
+msgstr "コーディングルールである"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:305
-#, fuzzy
 msgid "overlaps with"
-msgstr "オーバーラップと"
+msgstr "部分的に重なる"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:306
-#, fuzzy
 msgid "refines"
-msgstr "リファイン"
+msgstr "精緻化する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:307
-#, fuzzy
 msgid "summarizes"
-msgstr "まとめ"
+msgstr "要約する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:308
-#, fuzzy
 msgid "explicates"
-msgstr "スプレッド"
+msgstr "明確化する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:309
-#, fuzzy
 msgid "structures"
-msgstr "構造体"
+msgstr "構造化する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:310
-#, fuzzy
 msgid "is textural description of"
-msgstr "テキストの記述は"
+msgstr "経験内容の記述である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:311
-#, fuzzy
 msgid "is structural description of"
-msgstr "の構造記述はあります"
+msgstr "経験構造の記述である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:312
-#, fuzzy
 msgid "is essence of"
-msgstr "の本質です"
+msgstr "本質である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:313
-#, fuzzy
 msgid "is horizon of"
-msgstr "の地平線"
+msgstr "地平である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:314
-#, fuzzy
 msgid "is theme of"
-msgstr "テーマは"
+msgstr "テーマである"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:315
-#, fuzzy
 msgid "is embodied in"
-msgstr "で浮彫りになります"
+msgstr "身体を通して現れる"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:316
-#, fuzzy
 msgid "is situated in"
-msgstr "お問い合わせ"
+msgstr "空間的に位置づけられている"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:317
-#, fuzzy
 msgid "is temporalized as"
-msgstr "としてtemporalizedあります"
+msgstr "時間化されている"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:318
-#, fuzzy
 msgid "is relational to"
-msgstr "関係する"
+msgstr "他者との関係にある"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:319
-#, fuzzy
 msgid "constitutes"
-msgstr "構成"
+msgstr "構成する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:320
-#, fuzzy
 msgid "is initial code for"
-msgstr "初期コードは"
+msgstr "初期コードである"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:321
-#, fuzzy
 msgid "is candidate theme for"
-msgstr "候補者テーマ"
+msgstr "テーマ候補である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:322
-#, fuzzy
 msgid "is subtheme of"
-msgstr "のサブテーマ"
+msgstr "サブテーマである"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:323
-#, fuzzy
 msgid "defines"
-msgstr "ディレクティブ"
+msgstr "定義する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:324
-#, fuzzy
 msgid "illustrates"
-msgstr "イラスト"
+msgstr "例示する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:325
-#, fuzzy
 msgid "constructs"
-msgstr "ビルド"
+msgstr "構築する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:326
-#, fuzzy
 msgid "legitimizes"
-msgstr "合法化"
+msgstr "正統性を付与する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:327
-#, fuzzy
 msgid "resists"
-msgstr "レジスト"
+msgstr "抵抗する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:328
-#, fuzzy
 msgid "naturalizes"
-msgstr "ナチュラル化"
+msgstr "自然化する"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:329
-#, fuzzy
 msgid "is intertextual with"
-msgstr "と対話"
+msgstr "間テクスト的な関係にある"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:330
-#, fuzzy
 msgid "positions subject as"
-msgstr "位置 主題として"
+msgstr "主体を位置づける"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:331
-#, fuzzy
 msgid "is register of"
-msgstr "会員登録"
+msgstr "レジスター（言語使用域）である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:332
-#, fuzzy
 msgid "is modality of"
-msgstr "のモダリティ"
+msgstr "モダリティ（様相）である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:333
-#, fuzzy
 msgid "presupposes"
-msgstr "プロモーション"
+msgstr "前提とする"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:334
-#, fuzzy
 msgid "is metaphor for"
-msgstr "メタファー"
+msgstr "メタファー（比喩）である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:337
-#, fuzzy
 msgid "Connection without a named relation type."
-msgstr "名前付きリレーションタイプのない接続。"
+msgstr "関係の種類を指定しない接続です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:338
-#, fuzzy
 msgid ""
 "Two concepts co-occur or are linked but without a specified causal or "
 "hierarchical direction."
-msgstr "2つのコンセプトは、co-occurまたはリンクされていますが、指定された原因または階層方向なしで。"
+msgstr "2つの概念が共起しているか、互いに関連していますが、因果関係の方向や階層関係の上下は特定されていません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:339
-#, fuzzy
 msgid "One concept produces, generates, or leads to another."
-msgstr "1つのコンセプトが生成し、生成し、または別のものにつながります。"
+msgstr "ある概念が別の概念を生み出す、または別の概念につながる関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:340
-#, fuzzy
 msgid "One concept is a component, dimension, or facet of another."
-msgstr "1つのコンセプトは、コンポーネント、寸法、または別の面の要素です。"
+msgstr "ある概念が別の概念の構成要素、ディメンション、または側面である関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:341
-#, fuzzy
 msgid "Subsumption: one concept is a type or instance of another."
-msgstr "仮定: 1 つの概念は別のタイプのまたはインスタンスです。"
+msgstr "ある概念が別の概念の一種または具体例であるという包摂関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:342
-#, fuzzy
 msgid "One concept describes an attribute or quality of another."
-msgstr "1つのコンセプトは、別の属性や品質を記述します。"
+msgstr "ある概念が別の概念の属性や特性を表す関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:343
-#, fuzzy
 msgid "Two concepts are in tension, opposition, or mutual exclusion."
-msgstr "2つの概念は緊張、反対、または相互排除にあります。"
+msgstr "2つの概念が緊張関係にある、対立している、または互いに排他的であることを示します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:344
-#, fuzzy
 msgid ""
 "One concept provides evidence, confirmation, or reinforcement for another."
-msgstr "1つのコンセプトは、証拠、確認、または補強を提供します。"
+msgstr "ある概念が別の概念を裏づけたり、補強したりする関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:345
-#, fuzzy
 msgid "One concept provides the situational backdrop for another."
-msgstr "1つのコンセプトは、別の状況の背景を提供します。"
+msgstr "ある概念が別の概念の背景となる状況を示す関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:346
-#, fuzzy
 msgid "One concept occurs before another in time or sequence."
-msgstr "時間や順序で別の概念が発生します。"
+msgstr "ある概念が、時間的に、または順序の上で別の概念に先行する関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:347
-#, fuzzy
 msgid "One concept provides the rationale or legitimation for another."
-msgstr "1つのコンセプトは、他者のための合理的または正当な手段を提供します。"
+msgstr "ある概念が別の概念に根拠や正当性を与える関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:348
-#, fuzzy
 msgid ""
 "A causal, intervening, or contextual condition that influences the "
 "phenomenon."
-msgstr "原因、介入、または現象に影響を与えるコンテキスト状態。"
+msgstr "現象に影響を与える因果的条件、介在条件、または文脈的条件です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:349
-#, fuzzy
 msgid ""
 "An action/interaction strategy used in response to or to manage the "
 "phenomenon."
-msgstr "アクション/インタラクション・ストラテジーは、現象の応答や管理に使用されます。"
+msgstr "現象への対応や管理のために用いられる、行為・相互行為の戦略です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:350
-#, fuzzy
 msgid "A result or outcome that follows from action/interaction strategies."
-msgstr "アクション/インタラクション戦略から続く結果または結果。"
+msgstr "行為・相互行為の戦略によってもたらされる帰結です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:351
-#, fuzzy
 msgid "The set of conditions within which strategies are enacted."
-msgstr "戦略が制定されている条件のセット。"
+msgstr "戦略が実行される文脈を構成する一連の条件です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:352
-#, fuzzy
 msgid ""
 "A broader structural condition that facilitates or constrains strategies."
-msgstr "戦略を簡素化または制約する広範な構造条件。"
+msgstr "戦略の実行を促進したり制約したりする、より広範な構造的条件です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:353
-#, fuzzy
 msgid ""
 "The core category or central idea to which all other categories relate."
-msgstr "他のすべてのカテゴリが関連するコアカテゴリまたは中央のアイデア。"
+msgstr "他のすべてのカテゴリーが関連づけられる、コアカテゴリーまたは中心的な概念です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:354
-#, fuzzy
 msgid "A property varies along this continuum or range."
-msgstr "プロパティは、この連続または範囲によって異なります。"
+msgstr "プロパティが変化する連続体または範囲です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:355
-#, fuzzy
 msgid "One category is subsumed under or elaborates a higher-order category."
-msgstr "1つのカテゴリは、より高い注文カテゴリの下または精巧に仮定されます。"
+msgstr "あるカテゴリーが、より上位のカテゴリーに包摂される、またはそれを精緻化する関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:356
-#, fuzzy
 msgid "Two concepts co-occur without specified directionality."
-msgstr "特定の方向性のない2つのコンセプトのコオクカー。"
+msgstr "2つの概念が共起しており、その関係の方向性は特定されていません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:357
-#, fuzzy
 msgid "A processual or temporal link between phases."
-msgstr "段階間のプロセス的または一時的なリンク。"
+msgstr "複数の段階の間にみられる、プロセス上または時間上のつながりです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:358
-#, fuzzy
 msgid "A superordinate category that organizes subcategories."
-msgstr "サブカテゴリーを整理するカテゴリ。"
+msgstr "下位カテゴリーをまとめる上位カテゴリーです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:359
-#, fuzzy
 msgid "A subordinate category under a main category."
-msgstr "メインカテゴリのサブ座標カテゴリ。"
+msgstr "上位カテゴリーに属する下位カテゴリーです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:360
-#, fuzzy
 msgid "A prototypical text passage that defines a category."
-msgstr "カテゴリを定義するプロトタイピングテキストパス。"
+msgstr "カテゴリーの定義を具体的に示す、典型的なテキストの一節です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:361
-#, fuzzy
 msgid "A decision rule that resolves ambiguity between categories."
-msgstr "カテゴリ間の曖昧さを解決する決定ルール。"
+msgstr "どのカテゴリーに分類するかが曖昧な場合に用いる判断基準です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:362
-#, fuzzy
 msgid "Two categories share some coded segments or meaning."
-msgstr "2つのカテゴリは、いくつかのコードされたセグメントや意味を共有します。"
+msgstr "2つのカテゴリーで、コーディング箇所や意味が部分的に重なっています。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:363
-#, fuzzy
 msgid "One category is a more precise version of another after revision."
-msgstr "1つのカテゴリは、変更後の別のより正確なバージョンです。"
+msgstr "あるカテゴリーが、別のカテゴリーを見直して精緻化したものです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:364
-#, fuzzy
 msgid "Two categories or findings are in tension."
-msgstr "2つのカテゴリまたは結果は緊張しています。"
+msgstr "2つのカテゴリーまたは知見が緊張関係にあります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:365
-#, fuzzy
 msgid "One category captures the gist of several lower-level categories."
-msgstr "1つのカテゴリは、いくつかの低レベルのカテゴリの拳をキャプチャします。"
+msgstr "あるカテゴリーが、複数の下位カテゴリーの要点をまとめています。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:366
-#, fuzzy
 msgid "One category clarifies the meaning of another through context."
-msgstr "1つのカテゴリは、コンテキストを通じて別の意味を明確にします。"
+msgstr "あるカテゴリーが、文脈を通じて別のカテゴリーの意味を明確にします。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:367
-#, fuzzy
 msgid "One category provides the organizing frame for others."
-msgstr "1つのカテゴリは、他の人のための整理フレームを提供します。"
+msgstr "あるカテゴリーが、他のカテゴリーを整理する枠組みとなります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:368
-#, fuzzy
 msgid "Describes WHAT was experienced (the noema)."
-msgstr "経験を積んだもの(浮腫)を記述します。"
+msgstr "「何が」経験されたのか（ノエマ）を記述します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:369
-#, fuzzy
 msgid "Describes HOW the experience was lived (the noesis)."
-msgstr "経験が生きた方法を説明する(仮説)。"
+msgstr "その経験が「どのように」生きられたのか（ノエシス）を記述します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:370
-#, fuzzy
 msgid "The invariant meaning that persists across individual experiences."
-msgstr "インヴァリアントは、個々の経験を乗り越えることを意味する。"
+msgstr "個々の経験に共通して見いだされる、不変の意味です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:371
-#, fuzzy
 msgid "A meaning unit that bounds or delimits the experience."
-msgstr "経験を左右する意味の単位。"
+msgstr "経験の範囲を画定する意味単位です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:372
-#, fuzzy
 msgid "An experiential structure that recurs across participants."
-msgstr "参加者を横断する体験型構造"
+msgstr "複数の研究参加者に共通して繰り返し現れる経験の構造です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:373
-#, fuzzy
 msgid ""
 "The experience manifests through bodily sensation or corporeal presence."
-msgstr "経験は、身体の感覚や冠状の存在を通して現れます。"
+msgstr "経験は、身体感覚や身体の存在を通して現れます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:374
-#, fuzzy
 msgid "The experience occurs within a specific spatial context."
-msgstr "特定の空間コンテキスト内での経験が起こります。"
+msgstr "経験は、特定の空間的文脈の中で生じます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:375
-#, fuzzy
 msgid "The experience unfolds within subjective time."
-msgstr "主観的な時間内での経験は展開します。"
+msgstr "経験は、主観的な時間の中で展開します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:376
-#, fuzzy
 msgid "The experience involves connection with others."
-msgstr "経験は、他者とのつながりを含みます。"
+msgstr "経験は、他者とのつながりを伴います。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:377
-#, fuzzy
 msgid "One meaning unit participates in constructing a broader theme."
-msgstr "より広いテーマの構成に1つの意味の単位は参加します。"
+msgstr "ある意味単位が、より包括的なテーマの構成に関わります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:378
-#, fuzzy
 msgid "A data-driven or theory-driven label assigned to a data segment."
-msgstr "データセグメントに割り当てられたデータ主導または理論主導のラベル。"
+msgstr "データや理論に基づいて、データの一部分に付与されるラベルです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:379
-#, fuzzy
 msgid "A provisional theme that groups related codes."
-msgstr "関連するコードをグループ化する暫定テーマ。"
+msgstr "関連するコードをまとめた暫定的なテーマです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:380
-#, fuzzy
 msgid "A theme nested within a broader overarching theme."
-msgstr "より広い階層階層のテーマ内でネストされたテーマ。"
+msgstr "より包括的なテーマの下に位置づけられるテーマです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:381
-#, fuzzy
 msgid "Two themes share codes or meaning territory."
-msgstr "2つのテーマ共有コードまたは意味領域。"
+msgstr "2つのテーマの間で、コードや意味の範囲が部分的に重なっています。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:382
-#, fuzzy
 msgid "A revised version of a theme after review."
-msgstr "見直し後のテーマの改訂版。"
+msgstr "テーマを見直し、修正したものです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:383
-#, fuzzy
 msgid "The 'essence' or core meaning of a theme."
-msgstr "テーマの「本質」または中核の意味。"
+msgstr "テーマの「本質」または中核となる意味です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:384
-#, fuzzy
 msgid "A vivid data extract that captures the theme."
-msgstr "テーマを捉える鮮やかなデータ抽出物。"
+msgstr "テーマを端的に示す、印象的なデータの抜粋です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:385
-#, fuzzy
 msgid "One theme provides the situational backdrop for another."
-msgstr "1つのテーマは、別の状況の背景を提供します。"
+msgstr "あるテーマが、別のテーマの背景となる状況を示します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:386
-#, fuzzy
 msgid "Two themes or codes are in tension."
-msgstr "2つのテーマまたはコードは緊張しています。"
+msgstr "2つのテーマまたはコードが緊張関係にあります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:387
-#, fuzzy
 msgid "Co-occurrence or conceptual affinity."
-msgstr "共存または概念的特徴。"
+msgstr "共起または概念的な親和性を示す関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:388
-#, fuzzy
 msgid ""
 "A discursive practice that produces a social object or subject position."
-msgstr "社会的物体や被写体を生成する差別的な実践。"
+msgstr "社会的な対象や主体の位置を生み出すディスコース実践です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:389
-#, fuzzy
 msgid "One discourse provides justification or authority to another."
-msgstr "1つのディスコースは、正当化または別の機関に提供します。"
+msgstr "あるディスコースが、別のディスコースに正当性や権威を付与します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:390
-#, fuzzy
 msgid "A counter-discourse that challenges or subverts a dominant discourse."
-msgstr "課題を克服したり、ドミナント・ディスコースをサブバートしたりする反対論争。"
+msgstr "支配的なディスコースに異議を唱えたり、それを覆したりする対抗ディスコースです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:391
-#, fuzzy
 msgid "A discourse that makes a social construction appear self-evident."
-msgstr "社会的な構造を生み出せる談話は、自明です。"
+msgstr "社会的に構築されたものを、あたかも自明のものであるかのように見せるディスコースです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:392
-#, fuzzy
 msgid "One text draws on, references, or transforms another text."
-msgstr "1つのテキストは、別のテキストを描画、参照、または変換します。"
+msgstr "あるテクストが、別のテクストに依拠したり、それを参照したり、変形したりします。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:393
-#, fuzzy
 msgid "The discourse assigns an identity or role to social actors."
-msgstr "ディスコースは、社会的俳優にアイデンティティまたは役割を割り当てます。"
+msgstr "ディスコースが、社会的行為者に特定のアイデンティティや役割を付与します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:394
-#, fuzzy
 msgid "The linguistic variety associated with a social context."
-msgstr "社会的文脈に関連した言語の多様性。"
+msgstr "特定の社会的文脈に応じて用いられる言語変種です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:395
-#, fuzzy
 msgid "The degree of certainty, obligation, or commitment expressed."
-msgstr "特定の義務、義務、または約束の程度は表現しました。"
+msgstr "言明に表れる確信や義務、発言内容へのコミットメントの度合いです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:396
-#, fuzzy
 msgid "One statement takes another as given or assumed."
-msgstr "一つのステートメントは、与えられたか、または仮定したように別のものを取ります。"
+msgstr "ある言明が、別の言明を所与のもの、または前提として扱います。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:397
-#, fuzzy
 msgid "One concept is understood through the frame of another."
-msgstr "ひとつのコンセプトは、もうひとつの枠で理解しています。"
+msgstr "ある概念が、別の概念の枠組みを通して理解されます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:400
-#, fuzzy
 msgid "Use for simple visual links between codes."
-msgstr "コード間の簡単な視覚リンクのために使用して下さい。"
+msgstr "コード同士を単に線で結びたい場合に使います。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:401
-#, fuzzy
 msgid "Symmetric relation. Most common default."
-msgstr "対称関係。 最も一般的なデフォルト。"
+msgstr "対称関係です。最も一般的に使われる既定の関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:402
-#, fuzzy
 msgid "Asymmetric: A causes B ≠ B causes A."
-msgstr "Asymmetric: B が B の B を引き起こします。"
+msgstr "非対称：AがBを引き起こしても、BがAを引き起こすとは限りません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:403
-#, fuzzy
 msgid "Mereological relation (part-whole)."
-msgstr "気象関係(パートホール)。"
+msgstr "部分と全体の関係（メレオロジー）です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:404
-#, fuzzy
 msgid "Taxonomic / ISA hierarchy."
-msgstr "税理士 / ISA階層。"
+msgstr "分類上の階層関係（is-a関係）です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:405
-#, fuzzy
 msgid "Property-bearer relation."
-msgstr "プロパティ・ベアラーの関係。"
+msgstr "プロパティと、それをもつ対象との関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:406
-#, fuzzy
 msgid "Useful for mapping analytical tensions."
-msgstr "分析緊張をマッピングするのに便利です。"
+msgstr "分析上の緊張関係を図示する際に役立ちます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:407
-#, fuzzy
 msgid "Evidential or corroborative link."
-msgstr "証拠または腐食性リンク。"
+msgstr "証拠や裏づけとなる関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:408
-#, fuzzy
 msgid "Contextual framing relation."
-msgstr "コンテキストフラミングの関係。"
+msgstr "文脈によって意味を枠づける関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:409
-#, fuzzy
 msgid "Temporal or processual ordering."
-msgstr "一時的な注文またはプロセス的な注文。"
+msgstr "時間上またはプロセス上の順序を示します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:410
-#, fuzzy
 msgid "Argumentative or normative link."
-msgstr "指導的または規範的なリンク。"
+msgstr "論証上または規範上のつながりです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:411
-#, fuzzy
 msgid "Axial coding: conditions → phenomenon."
-msgstr "軸コーディング:条件→現象。"
+msgstr "軸足コーディング：条件 → 現象"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:412
-#, fuzzy
 msgid "Axial coding: phenomenon → strategies."
-msgstr "軸コーディング: 現象 → 戦略."
+msgstr "軸足コーディング：現象 → 戦略"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:413
-#, fuzzy
 msgid "Axial coding: strategies → consequences."
-msgstr "軸コーディング:戦略 → 結果。"
+msgstr "軸足コーディング：戦略 → 帰結"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:414
-#, fuzzy
 msgid "Narrow situational conditions."
-msgstr "狭い状況条件。"
+msgstr "特定の状況に限定される条件です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:415
-#, fuzzy
 msgid "Intervening conditions in paradigm model."
-msgstr "パラダイムモデルの介入条件。"
+msgstr "パラダイムモデルにおける介在条件です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:416
-#, fuzzy
 msgid "Identified during selective coding."
-msgstr "選択的なコーディング中に識別される。"
+msgstr "選択的コーディングの段階で特定されます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:417
-#, fuzzy
 msgid "Properties and dimensions of categories."
-msgstr "カテゴリのプロパティと寸法。"
+msgstr "カテゴリーのプロパティとディメンションです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:418
-#, fuzzy
 msgid "Hierarchical abstraction."
-msgstr "階層的抽象化。"
+msgstr "抽象度の違いに基づく階層関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:419
-#, fuzzy
 msgid "Open coding: provisional link."
-msgstr "オープンコーディング:暫定リンク。"
+msgstr "オープン・コーディング：暫定的な関連づけ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:420
-#, fuzzy
 msgid "Process coding: sequential stages."
-msgstr "プロセスコーディング:シーケンシャルステージ。"
+msgstr "プロセス・コーディング：連続する段階"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:421
-#, fuzzy
 msgid "Deductive: from theory. Inductive: from data."
-msgstr "導電性:理論から。 誘導:データから。"
+msgstr "演繹的アプローチでは理論から、帰納的アプローチではデータからカテゴリーを導きます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:422
-#, fuzzy
 msgid "Hierarchical nesting."
-msgstr "階層のネスティング。"
+msgstr "階層的な入れ子構造です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:423
-#, fuzzy
 msgid "Anchor examples fix category meaning."
-msgstr "アンカー例の修正カテゴリの意味。"
+msgstr "アンカー例（典型例）によって、カテゴリーの意味を確定します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:424
-#, fuzzy
 msgid "Delineates category boundaries."
-msgstr "カテゴリの境界線を解除します。"
+msgstr "カテゴリー間の境界を明確にします。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:425
-#, fuzzy
 msgid "Signals need for coding rule refinement."
-msgstr "符号化規則の改良のための信号の必要性。"
+msgstr "コーディングルールを見直し、精緻化する必要があることを示します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:426
-#, fuzzy
 msgid "Used during iterative category revision."
-msgstr "反復的なカテゴリーの修正の間に使用される。"
+msgstr "カテゴリーの見直しと修正を繰り返す際に使います。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:427
-#, fuzzy
 msgid "Analytically productive tensions."
-msgstr "分析的に生産的な緊張。"
+msgstr "分析を深める手がかりとなる緊張関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:428
-#, fuzzy
 msgid "Summarizing content analysis."
-msgstr "コンテンツ分析の最適化"
+msgstr "要約的内容分析"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:429
-#, fuzzy
 msgid "Explicating content analysis."
-msgstr "コンテンツ分析の活用"
+msgstr "説明的内容分析"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:430
-#, fuzzy
 msgid "Structuring content analysis."
-msgstr "コンテンツ分析の推進"
+msgstr "構造化内容分析"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:431
-#, fuzzy
 msgid "Moustakas: textural = content of experience."
-msgstr "Moustakas: textural = 体験内容."
+msgstr "Moustakas：textural＝経験の内容"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:432
-#, fuzzy
 msgid "Moustakas: structural = conditions/context."
-msgstr "Moustakas:構造=条件/コンテキスト。"
+msgstr "Moustakas：structural＝経験の条件・文脈"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:433
-#, fuzzy
 msgid "Composite textural-structural description."
-msgstr "合成文具構造の説明。"
+msgstr "経験内容の記述と経験構造の記述を統合したものです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:434
-#, fuzzy
 msgid "Horizonalization: each statement has equal value."
-msgstr "Horizonalization: 各ステートメントは等しい値を持っています。"
+msgstr "地平化（Horizonalization）：一つひとつの言明を同等の価値をもつものとして扱います。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:435
-#, fuzzy
 msgid "van Manen: existential themes."
-msgstr "ヴァン・マネン:存在感のあるテーマ。"
+msgstr "van Manen：実存的テーマ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:436
-#, fuzzy
 msgid "Lived body (corporeality)."
-msgstr "生きている体(共生)。"
+msgstr "生きられた身体（身体性）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:437
-#, fuzzy
 msgid "Lived space (spatiality)."
-msgstr "ライブスペース(満足)。"
+msgstr "生きられた空間（空間性）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:438
-#, fuzzy
 msgid "Lived time (temporality)."
-msgstr "生きている時間(一時)。"
+msgstr "生きられた時間（時間性）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:439
-#, fuzzy
 msgid "Lived relation (relationality)."
-msgstr "生きている関係(関連性)。"
+msgstr "生きられた関係（関係性）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:440
-#, fuzzy
 msgid "Phenomenological constitution."
-msgstr "哲学的な憲法。"
+msgstr "現象学的構成（constitution）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:441
-#, fuzzy
 msgid "Phase 2: generating initial codes."
-msgstr "フェーズ2:初期コードを生成する。"
+msgstr "フェーズ2：初期コードの生成"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:442
-#, fuzzy
 msgid "Phase 3: searching for themes."
-msgstr "フェーズ3:テーマ検索"
+msgstr "フェーズ3：テーマの探索"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:443
-#, fuzzy
 msgid "Hierarchical thematic structure."
-msgstr "階層的なテーマ構造。"
+msgstr "テーマの階層構造を示します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:444
-#, fuzzy
 msgid "May signal need to merge or split."
-msgstr "信号をマージするか、または割れる必要があるかもしれません。"
+msgstr "テーマの統合や分割が必要であることを示す場合があります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:445
-#, fuzzy
 msgid "Phase 4: reviewing themes."
-msgstr "フェーズ4:テーマの見直し"
+msgstr "フェーズ4：テーマの見直し"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:446
-#, fuzzy
 msgid "Phase 5: defining and naming themes."
-msgstr "フェーズ5:テーマを定義し、命名する。"
+msgstr "フェーズ5：テーマの定義と命名"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:447
-#, fuzzy
 msgid "Phase 6: producing the report."
-msgstr "フェーズ6:レポートの作成。"
+msgstr "フェーズ6：レポートの作成"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:448
-#, fuzzy
 msgid "Contextual or framing relation."
-msgstr "コンテキストまたはフラミングの関係。"
+msgstr "文脈を示したり、意味を枠づけたりする関係です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:449
-#, fuzzy
 msgid "Analytically productive contradiction."
-msgstr "分析的に生産的な矛盾。"
+msgstr "分析を深める手がかりとなる矛盾です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:450
-#, fuzzy
 msgid "Provisional semantic link."
-msgstr "暫定的なセマンティックリンク。"
+msgstr "意味上の暫定的なつながりです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:451
-#, fuzzy
 msgid "Constitutive function of discourse."
-msgstr "ディスコースの構成関数。"
+msgstr "ディスコースの構成的機能"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:452
-#, fuzzy
 msgid "Power/knowledge nexus."
-msgstr "パワー/ナレッジネクサス。"
+msgstr "権力と知の連関（power/knowledge nexus）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:453
-#, fuzzy
 msgid "Counter-hegemonic practice."
-msgstr "カウンターヘジモニック練習。"
+msgstr "ヘゲモニーに対抗する実践"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:454
-#, fuzzy
 msgid "Ideological function."
-msgstr "Ideological機能。"
+msgstr "イデオロギー的機能"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:455
-#, fuzzy
 msgid "Intertextuality (Fairclough)."
-msgstr "インターテクチュアリティ(Fairclough)。"
+msgstr "間テクスト性（Fairclough）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:456
-#, fuzzy
 msgid "Subject positioning."
-msgstr "主題の位置。"
+msgstr "主体の位置づけ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:457
-#, fuzzy
 msgid "Field, tenor, mode (Halliday)."
-msgstr "フィールド、テナー、モード(一日)。"
+msgstr "Hallidayのレジスターの3要素：活動領域（field）、役割関係（tenor）、伝達様式（mode）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:458
-#, fuzzy
 msgid "Epistemic and deontic modality."
-msgstr "エピステミック・デオンティック・モダリティ"
+msgstr "認識的モダリティ（epistemic modality）と義務的モダリティ（deontic modality）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:459
-#, fuzzy
 msgid "Pragmatic presupposition."
-msgstr "実用的プレッサ。"
+msgstr "語用論的前提"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:460
-#, fuzzy
 msgid "Conceptual metaphor (Lakoff & Johnson)."
-msgstr "コンセプトのメタファー(Lakoff & Johnson)。"
+msgstr "概念メタファー（Lakoff & Johnson）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:473
-#, fuzzy
 msgid "Dotted with arrow"
-msgstr "矢印でドット"
+msgstr "点線（片方向矢印）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:474
-#, fuzzy
 msgid "Solid with arrow"
-msgstr "矢印でソリッド"
+msgstr "実線（片方向矢印）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:475
-#, fuzzy
 msgid "Dotted without arrow"
-msgstr "矢印なしでドット"
+msgstr "点線（矢印なし）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:476
-#, fuzzy
 msgid "Solid without arrow"
-msgstr "矢印なしで固体"
+msgstr "実線（矢印なし）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:477
-#, fuzzy
 msgid "Dotted with bidirectional arrow"
-msgstr "双方向矢印でドット"
+msgstr "点線（双方向矢印）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:478
-#, fuzzy
 msgid "Solid with bidirectional arrow"
-msgstr "双方向矢印でソリッド"
+msgstr "実線（双方向矢印）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:481
-#, fuzzy
 msgid "Framework:"
-msgstr "フレームワーク:"
+msgstr "分析の枠組み："
+
+#: src/qualcoder/view_graph_relations.py:597
+msgid "Framework: "
+msgstr "分析の枠組み： "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:482
-#, fuzzy
 msgid "Search relations..."
-msgstr "検索関係..."
+msgstr "関係を検索…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:483
-#, fuzzy
 msgid "Custom label:"
-msgstr "カスタムラベル:"
+msgstr "カスタムラベル："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:484
-#, fuzzy
 msgid "Override with a custom label..."
-msgstr "カスタムラベルでオーバーライド..."
+msgstr "任意のラベルを入力して上書き…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:485
-#, fuzzy
 msgid "Color:"
-msgstr "色:"
+msgstr "色："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:486
-#, fuzzy
 msgid "Line type:"
-msgstr "ライン タイプ:"
+msgstr "線の種類："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:488
-#, fuzzy
 msgid "Edit"
 msgstr "編集"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:490
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import.py:158
-#, fuzzy
 msgid "Import"
 msgstr "インポート"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:492
-#, fuzzy
 msgid "Connect"
-msgstr "ログイン"
+msgstr "接続"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:494
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:955
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:996
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1005
-#, fuzzy
 msgid "Duplicate relation"
-msgstr "重複関係"
+msgstr "関係の重複"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:495
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:956
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1006
-#, fuzzy
 msgid "A relation with this name already exists in the User framework."
-msgstr "ユーザーフレームワークに既に存在するこの名前との関係。"
+msgstr "同じ名前の関係がすでにユーザー定義として登録されています。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:496
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:997
-#, fuzzy
 msgid "Another relation with this name already exists in the User framework."
-msgstr "すでにUserフレームワークに存在するこの名前と別の関係。"
+msgstr "同じ名前の別の関係がすでにユーザー定義として登録されています。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:497
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1014
-#, fuzzy
 msgid "Saved to User"
-msgstr "ユーザーの保存"
+msgstr "ユーザー定義の関係として保存"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:498
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1015
-#, fuzzy
 msgid ""
 "The edited relation has been saved as a new entry in the User framework. The"
 " original system relation remains unchanged."
-msgstr "編集されたリレーションは、ユーザーフレームワークの新しいエントリとして保存されています。 元のシステム関係は変わりません。"
+msgstr "編集した関係を、ユーザー定義の関係として新たに保存しました。元の関係は変更されていません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:500
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1036
-#, fuzzy
 msgid ""
 "System relations cannot be deleted. They are part of the academic reference "
 "frameworks. Only relations in the User framework can be removed."
-msgstr "システムリレーションは削除できません。 学術的参照フレームワークの一部です。 ユーザーフレームワークのリレーションのみを削除できます。"
+msgstr "あらかじめ用意されている関係は、研究方法論に基づく分析の枠組みの一部であるため、削除できません。削除できるのはユーザー定義の関係のみです。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:502
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1162
-#, fuzzy
 msgid "Auto-saved from custom label."
-msgstr "カスタムラベルから自動保存。"
+msgstr "カスタムラベルから自動的に保存されました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:503
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1057
-#, fuzzy
 msgid "Import user relations"
-msgstr "インポートユーザーリレーション"
+msgstr "ユーザー定義の関係をインポート"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:504
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1121
-#, fuzzy
 msgid "Export user relations"
-msgstr "ユーザリレーションのエクスポート"
+msgstr "ユーザー定義の関係をエクスポート"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:506
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1140
-#, fuzzy
 msgid "Export error"
 msgstr "エクスポートエラー"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:507
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1067
-#, fuzzy
 msgid "Could not read JSON file:\n"
-msgstr "JSON ファイルが読み込まれない:"
+msgstr "JSONファイルを読み込めませんでした。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:508
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1141
-#, fuzzy
 msgid "Could not write JSON file:\n"
-msgstr "JSONファイルを書くことができません。"
+msgstr "JSONファイルに書き込めませんでした。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:509
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1071
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1078
-#, fuzzy
 msgid "Invalid format"
-msgstr "無効なフォーマット"
+msgstr "無効なファイル形式"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:510
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1072
-#, fuzzy
 msgid ""
 "The file does not contain a valid User-framework structure. Expected JSON "
 "with a top-level 'User' key."
-msgstr "ファイルが有効なUser-framework構造を含んでいません。 上位レベルの「ユーザー」キーでJSONを期待。"
+msgstr "ユーザー定義の関係を読み込めません。JSONの最上位に「User」キーが必要です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:512
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1079
-#, fuzzy
 msgid ""
 "The 'User' framework in the file does not contain a valid 'relations' list."
-msgstr "ファイルの 'User' フレームワークには、有効な 'relations' リストが含まれていません。"
+msgstr "ファイル内の「User」に、有効な「relations」リストが含まれていません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:513
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1112
-#, fuzzy
 msgid "Import complete"
 msgstr "インポート完了"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:514
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1136
-#, fuzzy
 msgid "Export complete"
-msgstr "輸出完了"
+msgstr "エクスポート完了"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:515
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1113
-#, fuzzy
 msgid "Imported: "
-msgstr "インポート:"
+msgstr "インポート件数： "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:516
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1114
-#, fuzzy
 msgid "Skipped (duplicates or invalid): "
-msgstr "スキップ(重複または無効):"
+msgstr "スキップ件数（重複または無効）： "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:517
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1137
-#, fuzzy
 msgid "User relations exported to:\n"
-msgstr "ユーザーにエクスポートされたリレーション:"
+msgstr "ユーザー定義の関係をエクスポートしました。保存先：\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:591
-#, fuzzy
 msgid "Relation detail"
-msgstr "関係の細部"
+msgstr "関係の詳細"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:601
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:650
-#, fuzzy
 msgid "Relation name:"
-msgstr "関係の名前:"
+msgstr "関係名："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:610
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:655
-#, fuzzy
 msgid "Definition:"
-msgstr "定義:"
+msgstr "定義："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:619
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:660
-#, fuzzy
 msgid "Comments:"
-msgstr "コメント:"
+msgstr "コメント："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:630
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/pdf_preview.py:228
@@ -13530,76 +13313,62 @@ msgid "Close"
 msgstr "閉じる"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:644
-#, fuzzy
 msgid "Add relation"
-msgstr "リレーを追加"
+msgstr "関係の追加"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:644
-#, fuzzy
 msgid "Edit relation"
-msgstr "編集関係"
+msgstr "関係の編集"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:649
-#, fuzzy
 msgid "e.g., is consequence of"
-msgstr "e.g. は、"
+msgstr "例：帰結である"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:653
-#, fuzzy
 msgid "Brief definition of the relation..."
-msgstr "関係の短い定義..."
+msgstr "関係の定義を簡潔に入力…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:658
-#, fuzzy
 msgid "Methodological notes, references, usage tips..."
-msgstr "方法論的メモ、参照、使用のヒント..."
+msgstr "研究方法論に関するメモ、参考文献、使い方のヒントなど…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:669
-#, fuzzy
 msgid "OK"
-msgstr "お問い合わせ"
+msgstr "OK"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:683
-#, fuzzy
 msgid "Validation"
-msgstr "バリデーション"
+msgstr "入力内容の確認"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:684
-#, fuzzy
 msgid "Relation name cannot be empty."
-msgstr "関係名を空にすることはできません。"
+msgstr "関係名を入力してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:983
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1031
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1035
-#, fuzzy
 msgid "Info"
-msgstr "インフォメーション"
+msgstr "情報"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:983
-#, fuzzy
 msgid "The '(No label)' entry cannot be edited."
-msgstr "'(ラベルなし)' エントリは編集できません。"
+msgstr "「ラベルなし」の項目は編集できません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1031
-#, fuzzy
 msgid "The '(No label)' entry cannot be deleted."
-msgstr "'(ラベルなし)' エントリは削除できません。"
+msgstr "「ラベルなし」の項目は削除できません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1040
-#, fuzzy
 msgid "Delete relation"
 msgstr "関係の削除"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1041
-#, fuzzy
 msgid "Delete relation '"
-msgstr "関係を削除 '"
+msgstr "関係「"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:1041
-#, fuzzy
 msgid "'?"
-msgstr "お問い合わせ"
+msgstr "」を削除しますか？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:330
 #, fuzzy, python-brace-format
