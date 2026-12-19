@@ -1470,7 +1470,7 @@ class DialogSelectCodedSegments(QDialog):
             display += self._cooc_suffix(ic)
             item = QtWidgets.QListWidgetItem(display)
             item.setToolTip(
-                f"File: {ic['filename']}\nArea: x:{ic['x']} y:{ic['y']} width:{ic['width']} height:{ic['height']}"
+                _("File") + f": {ic['filename']}\n" + _("Area") + f": x:{ic['x']} y:{ic['y']} " + _("width") +f": {ic['width']} " + _("height") + f": {ic['height']}"
                 + self._cooc_tooltip(ic))
             self.list_image.addItem(item)
         v_img.addWidget(self.list_image)
@@ -1478,7 +1478,7 @@ class DialogSelectCodedSegments(QDialog):
 
         # --- A/V sub-section
         v_av = QtWidgets.QVBoxLayout()
-        label_av = QtWidgets.QLabel(f"A/V segments ({len(av_codings)})")
+        label_av = QtWidgets.QLabel(_("A/V segments") + f" ({len(av_codings)})")
         label_av.setStyleSheet("font-weight: bold; margin-top: 4px;")
         v_av.addWidget(label_av)
         self.list_av = QtWidgets.QListWidget()
@@ -1489,7 +1489,7 @@ class DialogSelectCodedSegments(QDialog):
                 display = f"{ac['codename']}: {display}"
             display += self._cooc_suffix(ac)
             item = QtWidgets.QListWidgetItem(display)
-            item.setToolTip(f"File: {ac['filename']}\nDuration: {ac['pos0']} - {ac['pos1']} msecs"
+            item.setToolTip(_("File") + f": {ac['filename']}\n" +_("Duration") + f": {ac['pos0']} - {ac['pos1']} msecs"
                             + self._cooc_tooltip(ac))
             self.list_av.addItem(item)
         v_av.addWidget(self.list_av)
@@ -5625,8 +5625,8 @@ class ViewGraph(QDialog):
                 tt += _("Code: ") + r[2] + "\n"
                 if self.app.settings['showids']:
                     tt += f"imid: {r[7]}\n"
-                tt += _("Memo for area: ") + f"x:{int(r[3])} y:{int(r[4])} " + _("width:") + \
-                      str(int(r[5])) + " " + _("height:") + str(int(r[6]))
+                tt += _("Memo for area") + f": x:{int(r[3])} y:{int(r[4])} " + _("width") + \
+                      f": {int(r[5])} " + _("height") + f": {int(r[6])}"
                 cur.execute("update gr_free_text_item set tooltip=? where gfreeid=?", [tt, r[0]])
                 self.app.conn.commit()
             except IndexError:
@@ -9040,9 +9040,9 @@ class TextGraphicsItem(QtWidgets.QGraphicsTextItem):
             y += 40
             item = PixmapGraphicsItem(self.app, s['imid'], x, y, s['x'], s['y'], s['width'], s['height'],
                                       s['path'], None, s['pdf_page'])
-            msg = f"IMID:{s['imid']} File: {s['filename']}\nCode: {s['codename']}"
+            msg = f"IMID:{s['imid']} " + _("File") + f": {s['filename']}\n" + _("Code") + f": {s['codename']}"
             if s['memo']:
-                msg += f"\nMemo: {s['memo']}"
+                msg += "\n" + _("Memo") + f" {s['memo']}"
             item.setToolTip(msg)
             item.code_or_cat['cid'] = cid
             scene.addItem(item)
@@ -9051,10 +9051,10 @@ class TextGraphicsItem(QtWidgets.QGraphicsTextItem):
         for s in selected_av:
             y += 40
             item = AVGraphicsItem(self.app, s['avid'], x, y, s['pos0'], s['pos1'], s['path'])
-            msg = f"AVID:{s['avid']} File: {s['filename']}\nCode: {s['codename']}"
+            msg = f"AVID:{s['avid']} " + _("File") + f": {s['filename']}\n" + _("Code") + f": {s['codename']}"
             msg += f"\n{s['pos0']} - {s['pos1']} msecs"
             if s['memo']:
-                msg += f"\nMemo: {s['memo']}"
+                msg += "\n" + _("Memo") + f": {s['memo']}"
             item.setToolTip(msg)
             item.code_or_cat['cid'] = cid
             scene.addItem(item)

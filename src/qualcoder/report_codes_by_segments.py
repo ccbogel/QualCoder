@@ -830,7 +830,7 @@ class DialogCodesBySegments(QtWidgets.QDialog):
         num_rows = self.ui.tableWidget.rowCount()
         for row in range(0, num_rows):
             self.ui.tableWidget.removeRow(0)
-        self.horizontal_labels = ["caseid", "case name", "fileid", "file name", "pos0", "pos1", "text"] + self.code_columns
+        self.horizontal_labels = ["caseid", _("case name"), "fileid", _("file name"), "pos0", "pos1", _("text")] + self.code_columns
         self.ui.tableWidget.setColumnCount(len(self.horizontal_labels))
         self.ui.tableWidget.setHorizontalHeaderLabels(self.horizontal_labels)
         self.ui.tableWidget.setRowCount(len(self.segment_rows))

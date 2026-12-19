@@ -20,7 +20,6 @@ https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
 
-#from choreographer.browsers.chromium import find_chromium_executable
 from collections import Counter
 from copy import copy, deepcopy
 import kaleido
@@ -43,14 +42,6 @@ from .simple_wordcloud import Wordcloud
 from . import stopwords
 
 logger = logging.getLogger(__name__)
-'''if not find_chromium_executable():
-    print("Needs chrome or chromium for high resolution png exports")
-    logger.warning("Needs chrome or chromium for high resolution png exports")
-    try:
-        kaleido.get_chrome_sync()  # For png image exports
-    except Exception as err:
-        print(err)
-        logger.warning(err)'''
 
 
 class ViewCharts(QDialog):
@@ -67,8 +58,11 @@ class ViewCharts(QDialog):
         self.case_id = -1
         self.attributes_msg = ""  # Tooltip msg for filtering based on attribute selection
         self.attribute_case_ids_and_names = []  # Used for Case heatmaps based on attribute selection
-
         self.stopwords_filepath = None
+        self.code_names = _("Code names")  # Used for translations in data frame and plot display
+        self.code_count = _("Code count")  # Used for translations in data frame and plot display
+        self.total_characters = _("Total characters")  # Used for translations in data frame and plot display
+        self.total_pixels = _("Total pixels")  # Used for translations in data frame and plot display
         # Set up the user interface from Designer.
         self.ui = Ui_DialogCharts()
         self.ui.setupUi(self)
@@ -1188,14 +1182,18 @@ class ViewCharts(QDialog):
             #labels.append(c['name'])
             values.append(res_text[0] + res_image[0] + res_av[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Count': values}
+        #data = {'Code names': labels, 'Count': values}
+        data = {self.code_names: labels, self.code_count: values}
         df = pd.DataFrame(data)
         cutoff = self._get_filter_cutoff_text()
-        mask = df['Count'] != 0
+        #mask = df['Count'] != 0
+        mask = df[self.code_count] != 0
         if cutoff != "":
-            mask = df['Count'] >= int(cutoff)
+            #mask = df['Count'] >= int(cutoff)
+            mask = df[self.code_count] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.bar(df[mask], y='Code names', x='Count', orientation='h', title=title + subtitle)
+        #fig = px.bar(df[mask], y='Code names', x='Count', orientation='h', title=title + subtitle)
+        fig = px.bar(df[mask], y=self.code_names, x=self.code_count, orientation='h', title=title + subtitle)
         fig.show()
         self.helper_export(fig, "Bar_chart_code_count")
 
@@ -1233,14 +1231,18 @@ class ViewCharts(QDialog):
             #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Total characters': values}
+        #data = {'Code names': labels, 'Total characters': values}
+        data = {self.code_names: labels, self.total_characters: values}
         df = pd.DataFrame(data)
-        mask = df['Total characters'] != 0
+        #mask = df['Total characters'] != 0
+        mask = df[self.total_characters] != 0
         cutoff = self._get_filter_cutoff_text()
         if cutoff != "":
-            mask = df['Total characters'] >= int(cutoff)
+            #mask = df['Total characters'] >= int(cutoff)
+            mask = df[self.total_characters] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.bar(df[mask], x='Total characters', y='Code names', orientation='h', title=title + subtitle)
+        #fig = px.bar(df[mask], x='Total characters', y='Code names', orientation='h', title=title + subtitle)
+        fig = px.bar(df[mask], x=self.total_characters, y=self.code_names, orientation='h', title=title + subtitle)
         fig.show()
         self.helper_export(fig, "Bar_chart_code_text_characters")
 
@@ -1267,14 +1269,18 @@ class ViewCharts(QDialog):
             #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Pixels': values}
+        #data = {'Code names': labels, 'Pixels': values}
+        data = {self.code_names: labels, self.total_pixels: values}
         df = pd.DataFrame(data)
-        mask = df['Pixels'] != 0
+        #mask = df['Pixels'] != 0
+        mask = df[self.total_pixels] != 0
         cutoff = self._get_filter_cutoff_text()
         if cutoff != "":
-            mask = df['Pixels'] >= int(cutoff)
+            #mask = df['Pixels'] >= int(cutoff)
+            mask = df[self.total_pixels] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.bar(df[mask], x='Pixels', y='Code names', orientation='h', title=title + subtitle)
+        #fig = px.bar(df[mask], x='Pixels', y='Code names', orientation='h', title=title + subtitle)
+        fig = px.bar(df[mask], x=self.total_pixels, y=self.code_names, orientation='h', title=title + subtitle)
         fig.show()
         self.helper_export(fig, "Bar_chart_code_image_area")
 
@@ -1301,14 +1307,16 @@ class ViewCharts(QDialog):
             #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Total millisecs': values}
+        #data = {'Code names': labels, 'Total millisecs': values}
+        data = {self.code_names: labels, 'Total millisecs': values}
         df = pd.DataFrame(data)
         mask = df['Total millisecs'] != 0
         cutoff = self._get_filter_cutoff_text()
         if cutoff != "":
             mask = df['Total millisecs'] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.bar(df[mask], x='Total millisecs', y='Code names', orientation='h', title=title + subtitle)
+        #fig = px.bar(df[mask], x='Total millisecs', y='Code names', orientation='h', title=title + subtitle)
+        fig = px.bar(df[mask], x='Total millisecs', y=self.code_names, orientation='h', title=title + subtitle)
         fig.show()
         self.helper_export(fig, "Bar_chart_code_av_segments")
 
@@ -1370,20 +1378,25 @@ class ViewCharts(QDialog):
             res_av = cur.fetchone()
             # Tried textwrap but with lots of labels this overlaps into a mess
             trimmed_name = c['name']
-            if len(c['name']) > 120:
-                trimmed_name = f"{c['name'][:120]}…"
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
             labels.append(trimmed_name)
             #labels.append(c['name'])
             values.append(res_text[0] + res_image[0] + res_av[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Count': values}
+
+        #data = {'Code names': labels, 'Count': values}
+        data = {self.code_names: labels, self.code_count: values}
         df = pd.DataFrame(data)
-        mask = df['Count'] != 0
+        #mask = df['Count'] != 0
+        mask = df[self.code_count] != 0
         cutoff = self._get_filter_cutoff_text()
         if cutoff != "":
-            mask = df['Count'] >= int(cutoff)
+            #mask = df['Count'] >= int(cutoff)
+            mask = df[self.code_count] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.pie(df[mask], values='Count', names='Code names', title=title + subtitle)
+        #fig = px.pie(df[mask], values='Count', names='Code names', title=title + subtitle)
+        fig = px.pie(df[mask], values=self.code_count, names=self.code_names, title=title + subtitle)
         fig.show()
         self.helper_export(fig, "Pie_chart_code_count")
 
@@ -1415,20 +1428,24 @@ class ViewCharts(QDialog):
                 res = cur.fetchone()   
             # Tried textwrap but with lots of labels this overlaps into a mess
             trimmed_name = c['name']
-            if len(c['name']) > 120:
-                trimmed_name = f"{c['name'][:120]}…"
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
             labels.append(trimmed_name)
             #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Total characters': values}
+        #data = {'Code names': labels, 'Total characters': values}
+        data = {self.code_names: labels, self.total_characters: values}
         df = pd.DataFrame(data)
         cutoff = self._get_filter_cutoff_text()
-        mask = df['Total characters'] != 0
+        #mask = df['Total characters'] != 0
+        mask = df[self.total_characters] != 0
         if cutoff != "":
-            mask = df['Total characters'] >= int(cutoff)
+            #mask = df['Total characters'] >= int(cutoff)
+            mask = df[self.total_characters] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.pie(df[mask], values='Total characters', names='Code names', title=title + subtitle)
+        #fig = px.pie(df[mask], values='Total characters', names='Code names', title=title + subtitle)
+        fig = px.pie(df[mask], values=self.total_characters, names=self.code_names, title=title + subtitle)
         fig.show()
         self.helper_export(fig, "Pie_chart_code_text_characters")
 
@@ -1449,20 +1466,24 @@ class ViewCharts(QDialog):
             res = cur.fetchone()
             # Tried textwrap but with lots of labels this overlaps into a mess
             trimmed_name = c['name']
-            if len(c['name']) > 120:
-                trimmed_name = f"{c['name'][:120]}…"
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
             labels.append(trimmed_name)
             #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Total pixels': values}
+        #data = {'Code names': labels, 'Total pixels': values}
+        data = {self.code_names: labels, self.total_pixels: values}
         df = pd.DataFrame(data)
         cutoff = self._get_filter_cutoff_text()
-        mask = df['Total pixels'] != 0
+        #mask = df['Total pixels'] != 0
+        mask = df[self.total_pixels] != 0
         if cutoff != "":
-            mask = df['Total pixels'] >= int(cutoff)
+            #mask = df['Total pixels'] >= int(cutoff)
+            mask = df[self.total_pixels] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.pie(df[mask], values='Total pixels', names='Code names', title=title + subtitle)
+        #fig = px.pie(df[mask], values='Total pixels', names='Code names', title=title + subtitle)
+        fig = px.pie(df[mask], values=self.total_pixels, names=self.code_names, title=title + subtitle)
         fig.show()
         self.helper_export(fig, "Pie_chart_code_image_area")
 
@@ -1483,20 +1504,22 @@ class ViewCharts(QDialog):
             res = cur.fetchone()
             # Tried textwrap but with lots of labels this overlaps into a mess
             trimmed_name = c['name']
-            if len(c['name']) > 120:
-                trimmed_name = f"{c['name'][:120]}…"
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
             labels.append(trimmed_name)
             #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Total millisecs': values}
+        #data = {'Code names': labels, 'Total millisecs': values}
+        data = {self.code_names: labels, 'Total millisecs': values}
         df = pd.DataFrame(data)
         cutoff = self._get_filter_cutoff_text()
         mask = df['Total millisecs'] != 0
         if cutoff != "":
             mask = df['Total millisecs'] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.pie(df[mask], values='Total millisecs', names='Code names', title=title + subtitle)
+        #fig = px.pie(df[mask], values='Total millisecs', names='Code names', title=title + subtitle)
+        fig = px.pie(df[mask], values='Total millisecs', names=self.code_names, title=title + subtitle)
         fig.show()
         self.helper_export(fig, "Pie_chart_code_av_segments")
 
@@ -2165,8 +2188,8 @@ class ViewCharts(QDialog):
         for c in codes:
             # Tried textwrap but with lots of labels this overlaps into a mess
             trimmed_name = c['name']
-            if len(c['name']) > 140:
-                trimmed_name = f"{c['name'][:140]}…"
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
             y_labels.append(trimmed_name)
             #y_labels.append(c['name'])
         category = self.ui.comboBox_category.currentText()

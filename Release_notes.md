@@ -170,11 +170,13 @@ Overall, improved the user interface styling to give a modern look. Reduced the 
 
 Used AI to identify hard to see bugs, with fixes.
 
-## Chinese and Japanese interface languages
+## Chinese, Japanese, Portuguese interface languages
 
 Thanks to fangconquerord on GitHub for updating the Chinese lanaguage transations and adding extra coding to allow for splitting Chinese language into words used in various parts of the software.
 
 Thanks to takahiroNS on GitHub for updating the Japanese language translations.
+
+Thanks to BetoNeu fo the portuguese (Brazil) translations.
 
 ## AI 
 
