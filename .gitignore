@@ -1,46 +1,81 @@
-.venv/
-venv/
+# --- Python-generated files ---
+__pycache__/
+*.py[cod]
+build/
+dist*/
+.env
+wheels/
+*.egg-info/
+.eggs/
+
+# --- Build / compiled ---
+*.so
+*.pyd
+
+# --- Virtual environments ---
 .env/
 env/
+.venv/
+venv/
+
+# --- IDE ---
+*.code-workspace
+.DS_Store
+.vscode/
+
+#  --- Logs  ---
+*.log*
+log/
+
+# --- Markdowns ---
+AGENTS.md
+ai_readme.md
+roadmap.md
+todo.md
+
+#  --- Tooling ---
+# Caches (Python tooling)
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.tox/
+.nox/
+htmlcov/
+.ipynb_checkpoints/
+
+# Coverage
+.coverage
+.coverage.*
+coverage.xml
+
+# MCPB
+tools/mcpb/node_modules/
+tools/QualCoder.mcpb
+
+# uv locks
+uv.lock
+
+# --- QualCoder build ---
+.pybuild/
+tmp/
+tmp.*
+windows_run_from_conda_*.bat
+
+# --- Packages ---
+# Flatpak
+.flatpak-*/
+*.flatpak
+
+# Debian
 debian/.debhelper/
 debian/debhelper-build-stamp
 debian/files
 debian/qualcoder.substvars
 debian/qualcoder
-**dist*/
-.eggs
-.pybuild/
-*.egg-info
 *.deb
-*.lock
-/uv.lock
-/dev/uv_req_sync/uv.lock
-*/__pycache__
-__pycache__
-build
-.DS_Store
-.vscode
-*.code-workspace
-ai_readme.md
-roadmap.md
-tmp*.*
-.coverage
-tools/QualCoder.mcpb
-tools/mcpb/node_modules/
 
-.flatpak-*/
-*.flatpak
-AGENTS.md
-windows_run_from_conda_*.bat
-*.code-workspace
+# AppImage
 *.AppDir/
 *.AppImage
-squashfs-root/
-*.zsync
-log
-log/*
-*.log
-*.log*
-cache/
-cache/*
-dummy.py
+*.AppImage.zsync
+appimage-runtime-cache/

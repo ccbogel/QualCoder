@@ -51,7 +51,7 @@ TODAY=datetime.now()
 """Today's date"""
 ROOT=Path(__file__).parent.parent.parent.parent.parent.parent
 """Project root"""
-CACHE = ROOT/"cache"
+CACHE = ROOT/"$WORK/appimage-runtime-cache"
 """x86_64 runtime dir"""
 RUNTIME = CACHE / "runtime-x86_64"
 """Place where the runtime file will be downloaded"""
@@ -362,6 +362,7 @@ def check_appimage_dist()->bool:
         if file.suffix == ".AppImage":
             return True
     return False
+
 def docker_container_run():
     """
     Run the AppImage Build Container with docker

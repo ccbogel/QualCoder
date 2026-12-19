@@ -247,7 +247,7 @@ install -m 644 "$WORK/QualCoder-${VERSION}-x86_64.AppDir/usr/share/applications/
 # Tools
 # ------
 AppImageTool=/tmp/appimagetool
-OldRuntimeFile="$WORK"/cache/runtime-x86_64
+OldRuntimeFile="$WORK"/appimage-runtime-cache/runtime-x86_64
 NewRuntimeFile="$OldRuntimeFile"
 
 # Fetch runtime
@@ -258,7 +258,7 @@ else
     # A sanity check if the user runned this script from the sh file
     echo "Downloading runtime file:"
     if [[ ! -f "$OldRuntimeFile" ]]; then
-        [[ ! -d "$WORK/cache" ]] && mkdir -p "$WORK/cache"
+        [[ ! -d "$WORK/appimage-runtime-cache" ]] && mkdir -p "$WORK/appimage-runtime-cache"
         curl -fL --retry 5 --retry-delay 2 -o "$OldRuntimeFile" \
             "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
         [[ -f "$OldRuntimeFile" ]] || {
