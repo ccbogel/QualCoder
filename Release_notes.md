@@ -176,7 +176,7 @@ Thanks to fangconquerord on GitHub for updating the Chinese lanaguage transation
 
 Thanks to takahiroNS on GitHub for updating the Japanese language translations.
 
-Thanks to BetoNeu fo the portuguese (Brazil) translations.
+Thanks to BetoNetu fo the portuguese (Brazil) translations.
 
 ## AI 
 
