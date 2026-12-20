@@ -1,19 +1,20 @@
 #
 # Auto-translated via Argostranslate (EN -> FR) <>, 2026.
 # Justin <>, 2026.
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: unnamed project\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 10:55+0100\n"
-"PO-Revision-Date: 2026-12-14 11:04+0100\n"
+"POT-Creation-Date: 2026-12-20 19:17+0100\n"
+"PO-Revision-Date: 2026-12-20 19:26+0100\n"
 "Last-Translator: Justin\n"
 "Language-Team: FR <LL@li.org>\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.4.2\n"
+"X-Generator: Gtranslator 51.0\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/error_dlg.py:47
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_prompt_library.py:1277
@@ -220,9 +221,9 @@ msgstr "Caractères : "
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:2785
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5866
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_in_all_files.py:266
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:514
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:515
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:598
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:525
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:526
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:609
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1518
 msgid "Case: "
 msgstr "Cas : "
@@ -668,7 +669,7 @@ msgstr "Mémo pour fichier : "
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4564
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4568
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4795
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1233
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1232
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/case_file_manager.py:625
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:1532
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4149
@@ -1082,8 +1083,8 @@ msgstr ""
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5624
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5645
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5886
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:500
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:596
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:511
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:607
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:998
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1026
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1054
@@ -1287,9 +1288,6 @@ msgstr "Code : "
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:4060
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:4068
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:4267
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:810
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:826
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:846
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:463
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:5040
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:5669
@@ -1472,9 +1470,9 @@ msgstr "Copier avec les métadonnées"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:4661
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4048
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4159
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4645
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4661
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5455
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4677
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5471
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2307
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2396
 msgid "AI Text Analysis"
@@ -1955,9 +1953,7 @@ msgstr "Restructuration de la mise en page"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:6827
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:6887
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:6922
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:804
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:820
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:840
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:381
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:956
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:2742
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:1180
@@ -1970,6 +1966,8 @@ msgstr "Restructuration de la mise en page"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:6025
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8599
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8601
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:9043
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:9054
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:567
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:600
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:620
@@ -1993,7 +1991,7 @@ msgstr "Code"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:653
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:82
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:370
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:189
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:194
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:631
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:592
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:1045
@@ -2012,8 +2010,8 @@ msgstr "Cas"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:7763
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8260
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8485
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:680
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:693
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:704
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:717
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:598
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:686
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:845
@@ -2086,8 +2084,8 @@ msgid "File:"
 msgstr "Fichier :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:6581
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5752
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5756
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5768
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5772
 msgid "Date:"
 msgstr "Date :"
 
@@ -2152,8 +2150,8 @@ msgstr "Export du rapport ODT"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:6769
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:1179
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2121
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2127
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2120
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2126
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:82
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:507
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:1172
@@ -2167,15 +2165,20 @@ msgstr "Projet"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:1179
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:1339
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:1580
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1473
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1492
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4243
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4911
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4986
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:7287
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:7316
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:9043
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:9054
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:835
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:82
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:370
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:189
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:194
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:947
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:605
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1644
 msgid "File"
@@ -2632,10 +2635,10 @@ msgstr "Convertir un journal en fichier source"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:1202
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:290
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:717
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:281
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:302
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:323
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:326
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:292
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:313
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:334
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:337
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:950
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:586
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:600
@@ -3516,12 +3519,12 @@ msgid "AI Initialization"
 msgstr "Initialisation de l’IA"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4961
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2468
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2480
 msgid "Do you really want to cancel the AI operation?"
 msgstr "Voulez-vous annuler l’opération IA ?"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:4969
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2479
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2491
 msgid ""
 "The AI operation could not be aborted immediately. It may take a moment for "
 "the AI to be ready again."
@@ -3537,7 +3540,7 @@ msgstr "Erreur IA :\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_llm.py:5036
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_vectorstore.py:125
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9222
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9239
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:53
 msgid "Uncaught exception: "
 msgstr "Exception non interceptée : "
@@ -3858,6 +3861,8 @@ msgstr "Id"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:7409
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8688
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8690
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:9045
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:9057
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/select_linked_coded.py:622
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:1118
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_in_all_files.py:407
@@ -3884,6 +3889,7 @@ msgstr "Mémo"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_code_summary.py:206
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:365
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:382
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes_by_segments.py:434
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:613
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4763
@@ -4105,7 +4111,7 @@ msgid "Image exported: "
 msgstr "Image exportée : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_image.py:1857
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:690
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:714
 msgid "Image saved"
 msgstr "Image sauvegardée"
 
@@ -4271,9 +4277,9 @@ msgstr "Aucune instruction n’est disponible pour ce type d’analyse."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:254
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:564
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4697
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4771
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5468
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4713
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4787
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5484
 msgid "AI prompts"
 msgstr "Instructions IA"
 
@@ -4315,7 +4321,7 @@ msgstr "Sélection du codeur⋅se"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:611
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_attributes.py:450
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:415
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:426
 msgid "Show files:"
 msgstr "Afficher les fichiers :"
 
@@ -4346,60 +4352,6 @@ msgstr ""
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:653
 msgid "Search in all cases"
 msgstr "Recherche dans tous les cas"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:804
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:820
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:840
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:159
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:714
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:1180
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:921
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4942
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:6023
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8607
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8609
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8673
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:590
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:612
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:83
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_tree.py:835
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3838
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3881
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:701
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:811
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:938
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:1142
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_html.py:101
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_html.py:125
-msgid "Category"
-msgstr "Catégorie"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:834
-#, python-brace-format
-msgid ""
-"Selected search scope includes {count} descendant categories/codes listed "
-"below."
-msgstr ""
-"La portée de recherche sélectionnée comprend {count} catégories/codes "
-"descendants répertoriés ci-dessous."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:850
-#, python-brace-format
-msgid ""
-"Note: Only the first {limit} descendant categories/codes are included here; "
-"{omitted} additional items were omitted."
-msgstr ""
-"Remarque : seules les {limit} premières catégories/codes descendants sont "
-"répertoriés ici ; {omitted} éléments supplémentaires ont été omis."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:867
-#, python-brace-format
-msgid ""
-"Note: Search context was truncated at {limit} characters; some descendant "
-"items or memos were omitted."
-msgstr ""
-"Remarque : le contexte de recherche a été tronqué à {limit} caractères ; "
-"certains éléments descendants ou mémos ont été omis."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:884
 msgid "The AI ist not ready to fulfill your request (status: "
@@ -4689,8 +4641,8 @@ msgstr "caractère"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/attributes.py:122
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/attributes.py:295
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:491
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:600
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:502
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:611
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:4190
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:414
 msgid "Attributes: "
@@ -4804,7 +4756,7 @@ msgstr "Supprimer une instruction ou un dossier"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_prompt_library.py:592
 msgid "Root of the prompt library"
-msgstr "Répertoire racine de la bibliothèque des instructions"
+msgstr "Dossier racine de la bibliothèque d’instructions"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_prompt_library.py:1037
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_prompt_library.py:1042
@@ -4844,7 +4796,7 @@ msgid "Clipboard does not contain a valid Markdown prompt."
 msgstr "Le presse-papiers ne contient pas d’instruction Markdown valide."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_prompt_library.py:1059
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5527
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5543
 msgid "Do you really want to delete "
 msgstr "Voulez-vous vraiment supprimer "
 
@@ -5880,7 +5832,7 @@ msgid "PDF without text"
 msgstr "PDF sans texte"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:3449
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1233
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1232
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/text_file_replacement.py:334
 msgid "Cannot import"
 msgstr "Impossible d’importer"
@@ -5999,10 +5951,10 @@ msgstr "Maximum : "
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_comparison_table.py:429
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:331
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:507
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:989
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:996
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1062
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1069
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1025
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1032
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1102
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1109
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1394
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import.py:523
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:371
@@ -6066,19 +6018,19 @@ msgstr "Attribuer des attributs aux cas (coché). Fichiers (décoché)"
 msgid "Autocode text segments using column name"
 msgstr "Autocoder des segments de texte avec le nom de colonne"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:139
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:138
 msgid "Select plain text codes file"
 msgstr "Sélectionner un fichier de codes en texte clair"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:141
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:140
 msgid "Codes list text file not imported"
 msgstr "Le fichier texte de la liste des codes n’est pas importé"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:143
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:142
 msgid "Importing codes from: "
 msgstr "Import de codes à partir de : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:148
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:147
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:987
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:1018
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:506
@@ -6086,29 +6038,62 @@ msgstr "Import de codes à partir de : "
 msgid "Import error"
 msgstr "Erreur d’import"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:190
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:189
 msgid "Imported category: "
 msgstr "Catégorie importée : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:201
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:212
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:200
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:211
 msgid "Duplicate code not imported: "
 msgstr "Code dupliqué non importé : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:215
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:214
 msgid "Imported code: "
 msgstr "Code importé : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:423
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:442
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:373
+msgid "Codebook"
+msgstr "Grille de codage"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:379
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:159
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:714
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:1180
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:921
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4942
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:6023
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8607
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8609
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8673
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:590
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:612
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:83
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_tree.py:835
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3838
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3881
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:701
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:811
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:938
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:1142
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_html.py:101
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_html.py:125
+msgid "Category"
+msgstr "Catégorie"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:380
+msgid "MEMO"
+msgstr "MÉMO"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:426
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:445
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2218
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2219
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2220
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4157
 msgid "Codebook exported"
 msgstr "Grille de codage exportée"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:424
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:443
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:427
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/codebook.py:446
 msgid "Codebook exported to "
 msgstr "Grille de codage exportée vers "
 
@@ -6606,7 +6591,7 @@ msgstr ""
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:2929
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:1490
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:594
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:605
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:402
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:639
 msgid "Category: "
@@ -7178,7 +7163,7 @@ msgstr "MÉMO CODÉ"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:1326
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:1567
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:2792
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:592
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:603
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_segment_links.py:652
 msgid "Coder: "
 msgstr "Codeur⋅se : "
@@ -7325,10 +7310,8 @@ msgid " loaded."
 msgstr " chargé."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:434
-msgid "REFI-QDA PROJECT IMPORT EXPERIMENTAL FUNCTION - NOT FULLY TESTED\n"
-msgstr ""
-"IMPORT DE PROJET REFI-QDA : FONCTION EXPÉRIMENTALE - NON TESTÉE "
-"COMPLÈTEMENT\n"
+msgid "REFI-QDA PROJECT IMPORT - NOT GUARANTEED TO IMPORT CORRECTLY\n"
+msgstr "IMPORT DE PROJET REFI-QDA - IMPORTATION CORRECTE NON GARANTIE\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:435
 msgid ""
@@ -7338,25 +7321,18 @@ msgstr ""
 "l’importation.\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:436
-msgid ""
-"Audio/video transcripts: transcript codings and synchpoints not tested.\n"
-msgstr ""
-"Retranscriptions audio/vidéo : les codages et les points de synchronisation "
-"des retranscriptions n’ont pas été testés.\n"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:437
 msgid "Set components may be imported as file attributes.\n"
 msgstr ""
 "Les composants du jeu peuvent être importés en tant qu’attributs de "
 "fichier.\n"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:438
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:437
 msgid "Graphs not imported as QualCoder does not have this functionality.\n"
 msgstr ""
 "Graphiques non importés car QualCoder ne dispose pas de cette "
 "fonctionnalité.\n"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:439
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:438
 msgid ""
 "Boolean variables treated as character (text). Integer variables treated as "
 "floating point. \n"
@@ -7364,19 +7340,19 @@ msgstr ""
 "Variables booléennes traitées comme des caractères (texte). Les variables "
 "entières sont traitées comme des variables à virgule flottante.\n"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:440
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:439
 msgid ""
 "All variables are stored as text. Cast as text or float for SQL operations.\n"
 msgstr ""
 "Les variables sont stockées sous forme de texte et converties en texte ou en "
 "flottant pour les opérations SQL.\n"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:441
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:440
 msgid "Relative paths to external files are untested.\n"
 msgstr ""
 "Les chemins d’accès relatifs aux fichiers externes ne sont pas testés.\n"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:442
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:441
 msgid ""
 "Select a coder name in Settings dropbox, otherwise coded text and media may "
 "appear uncoded."
@@ -7384,133 +7360,133 @@ msgstr ""
 "Sélectionnez un nom de codeur⋅se dans la liste déroulante des paramètres, "
 "sinon le texte et les médias codés peuvent apparaître non codés."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:443
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:442
 msgid "REFI-QDA Project import"
 msgstr "Importer un projet REFI-QDA"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:482
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:481
 msgid "Cannot read text source from Note: "
 msgstr "Impossible de lire la source du texte de la note : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:618
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1971
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:617
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1970
 msgid "Variable import error"
 msgstr "Erreur dans l’import de la variable"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:618
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1971
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:617
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1970
 msgid "Variable name already exists: "
 msgstr "Le nom de la variable existe déjà : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:682
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:681
 msgid "Error entering Case into database"
 msgstr "Erreur de saisie du cas dans la base de données"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:906
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:905
 msgid "Replaced filename characters that are illegal on Windows: "
 msgstr ""
 "Remplacement des caractères non autorisés dans les noms de fichiers sous "
 "Windows : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:931
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:930
 msgid "Cannot copy Image file from: "
 msgstr "Impossible de copier le fichier image de : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:942
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:941
 msgid "Cannot copy image file from: "
 msgstr "Impossible de copier le fichier image depuis : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1033
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1044
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1032
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1043
 msgid "Cannot copy Audio file from: "
 msgstr "Impossible de copier le fichier audio de : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1100
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1111
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1099
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1110
 msgid "Cannot copy Video file from: "
 msgstr "Impossible de copier le fichier vidéo de : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1212
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1211
 msgid "Cannot copy transcript file from: "
 msgstr "Impossible de copier le fichier de la retranscription : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1387
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1399
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1386
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1398
 msgid "Cannot copy PDF file from: "
 msgstr "Impossible de copier le fichier PDF de : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1598
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1597
 msgid "Cannot read from TextSource: "
 msgstr "Impossible de lire depuis TextSource : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1608
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1607
 msgid "Cannot copy text file from: "
 msgstr "Impossible de copier le fichier texte depuis : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1618
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1634
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1617
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1633
 msgid "Cannot copy TextSource file from: "
 msgstr "Impossible de copier le fichier TextSource depuis : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1752
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1751
 msgid "Duplicated text coding for code and coder. Only one loaded."
 msgstr "Codage de texte dupliqué pour le code et le codeur⋅se. Un seul chargé."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1753
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1752
 msgid " Positions:"
 msgstr " Positions :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1773
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1772
 msgid "Duplicated annotation skipped."
 msgstr "Annotation en double ignorée."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1844
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:1843
 msgid "Trying to read Note element: "
 msgstr "Essai de lecture de l’élément Note : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2120
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2119
 msgid "Project export error "
 msgstr "Erreur à l’export du projet "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2121
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2127
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2120
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2126
 msgid "Project not exported. Exiting. "
 msgstr "Projet non exporté. Sortie. "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2200
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2199
 msgid "REFI-QDA PROJECT EXPORT EXPERIMENTAL FUNCTION.\n"
 msgstr "FONCTION EXPÉRIMENTALE D’EXPORT DU PROJET REFI-QDA.\n"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2201
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2200
 msgid ""
 "This project exchange is not guaranteed compliant with the exchange "
 "standard.\n"
 msgstr ""
 "Cet échange de projet n’est pas garanti conforme à la norme d’échange.\n"
 
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2204
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2205
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2206
 msgid "Project exported"
 msgstr "Projet exporté"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2217
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2216
 msgid "Codebook has been exported to "
 msgstr "La grille de codage a été exportée vers "
 
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2222
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2223
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:2224
 msgid "Codebook NOT exported"
 msgstr "Grille de codage NON exportée"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:3146
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:3145
 msgid "A/V Media not found"
 msgstr "Média A/V non trouvé"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:3149
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:3148
 msgid "VLC not installed, final end character timepoint will be inaccurate"
 msgstr "VLC n’est pas installé, l’horodatage du caractère final sera imprécis"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:3150
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:3149
 msgid "VLC not found"
 msgstr "VLC non trouvé"
 
@@ -7658,6 +7634,19 @@ msgstr "Rapport exporté : "
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1277
 msgid "Report exported"
 msgstr "Rapport exporté"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes_by_segments.py:833
+msgid "case name"
+msgstr "nom du cas"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes_by_segments.py:833
+msgid "file name"
+msgstr "nom du fichier"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes_by_segments.py:833
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_exact_matches.py:543
+msgid "text"
+msgstr "texte"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_color_scheme.py:60
 msgid "Normal vision"
@@ -8055,7 +8044,7 @@ msgstr "Proportion : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/edit_textfile.py:661
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/case_file_manager.py:451
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6079
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6095
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_exact_matches.py:782
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:1228
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1588
@@ -8100,17 +8089,19 @@ msgstr ""
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/helpers.py:1051
 msgid "Co-occurring:"
-msgstr "Cooccurrences :"
+msgstr "En cooccurrence :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/helpers.py:1143
 msgid ""
-"L rotate clockwise\n"
-"R rotate anti-clockwise\n"
+"R rotate clockwise\n"
+"L rotate anti-clockwise\n"
 "+ - zoom in and out\n"
 "E Export Image"
 msgstr ""
-"L pivoter à droite\\nR pivoter à gauche\\n+ - zoomer et dézoomer\\nE "
-"Exporter l’image"
+"R pivoter à droite\n"
+"L pivoter à gauche\n"
+"+ - zoomer et dézoomer\n"
+"E Exporter l’image"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/helpers.py:1241
 msgid "Scale:"
@@ -8598,6 +8589,7 @@ msgid "Deleted segment"
 msgstr "Segment supprimé"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:2898
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1473
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_segment_links.py:393
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_segment_links.py:1119
 msgid "Area"
@@ -8775,21 +8767,18 @@ msgstr "Mémo pour : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:836
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3751
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5628
 msgid "Memo for area: "
 msgstr "Mémo pour la zone : "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:836
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3751
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4887
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5628
 msgid "width:"
 msgstr "largeur :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:836
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3752
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4888
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5629
 msgid "height:"
 msgstr "hauteur :"
 
@@ -8798,6 +8787,24 @@ msgstr "hauteur :"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5649
 msgid "Memo for duration: "
 msgstr "Mémo pour la durée : "
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1473
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5628
+msgid "width"
+msgstr "largeur"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1473
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5629
+msgid "height"
+msgstr "hauteur"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1481
+msgid "A/V segments"
+msgstr "Segments A/V"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1492
+msgid "Duration"
+msgstr "Durée"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1532
 msgid "Co-occurring codes: "
@@ -9094,27 +9101,27 @@ msgid "blue"
 msgstr "bleu"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3881
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:152
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:157
 msgid "cyan"
 msgstr "cyan"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3881
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:152
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:157
 msgid "magenta"
 msgstr "magenta"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3882
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:151
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:156
 msgid "green"
 msgstr "vert"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3882
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:151
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:156
 msgid "red"
 msgstr "rouge"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3883
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:151
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:156
 msgid "yellow"
 msgstr "jaune"
 
@@ -9123,12 +9130,12 @@ msgid "orange"
 msgstr "orange"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3885
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:150
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:155
 msgid "white"
 msgstr "blanc"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3886
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:150
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:155
 msgid "black"
 msgstr "noir"
 
@@ -9471,6 +9478,10 @@ msgstr "Du plus récent au plus ancien"
 msgid "Load graph"
 msgstr "Charger le graphe"
 
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5628
+msgid "Memo for area"
+msgstr "Mémo pour la zone"
+
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5678
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:3015
 msgid "The graph has unsaved changes."
@@ -9632,7 +9643,7 @@ msgstr "Gris"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:7149
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:7395
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:7681
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:144
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:149
 msgid "Black"
 msgstr "Noir"
 
@@ -9640,7 +9651,7 @@ msgstr "Noir"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:7396
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:7682
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8234
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:145
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:150
 msgid "White"
 msgstr "Blanc"
 
@@ -10591,10 +10602,10 @@ msgstr "Raccourcis clavier du menu Gestion"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:331
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:508
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:832
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:839
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:915
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:922
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:860
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:867
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:947
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:954
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1395
 msgid "Cases"
 msgstr "Cas"
@@ -12030,40 +12041,44 @@ msgstr " valeurs d’attributs de fichiers importées"
 msgid " case linked texts imported"
 msgstr " textes liés aux cas importés"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:622
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:94
+msgid "(unknown reference)"
+msgstr "(référence inconnue)"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:632
 msgid "<your question>"
 msgstr "<votre question>"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:900
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:910
 msgid "Prompt category: "
 msgstr "Catégorie de l’instruction : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:910
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:920
 msgid "Prompt description: "
 msgstr "Description de l’instruction : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1019
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1029
 msgid ""
 "Start a new chat with the AI Agent first with the \"New\" button on the left."
 msgstr ""
 "Commencez par lancer une nouvelle discussion avec l’agent IA en cliquant sur "
 "le bouton « Nouveau » situé à gauche."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1020
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2068
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2099
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2247
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2344
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2487
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2509
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2547
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2593
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6820
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9604
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9609
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9614
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9641
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1030
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2080
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2111
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2259
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2356
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2499
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2521
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2559
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2605
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6837
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9621
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9626
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9631
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9658
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9675
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2629
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2635
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2740
@@ -12073,54 +12088,54 @@ msgstr ""
 msgid "AI Agent"
 msgstr "Agent IA"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1590
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1602
 msgid "AI Permissions:"
 msgstr "Autorisations IA :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1985
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1997
 msgid "New Chat with the AI Agent"
 msgstr "Nouvelle discussion avec l’agent IA"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1986
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1998
 msgid "Analyze your data together with an AI Agent."
 msgstr "Analysez vos données avec l’aide d’un agent IA."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1990
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2002
 msgid "New topic exploration"
 msgstr "Nouvelle exploration thématique"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1991
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2003
 msgid "Explore a free-search topic together with the AI agent."
 msgstr "Explorez un sujet de recherche libre avec l’agent IA."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1995
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2007
 msgid "New text analysis"
 msgstr "Nouvelle analyse de texte"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1996
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2008
 msgid "Analyse a piece of text from your empirical data together with the AI."
 msgstr "Analysez un extrait de texte issu de vos données empiriques avec l’IA."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2000
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2012
 msgid "New code analysis"
 msgstr "Nouvelle analyse du code"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2001
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2013
 msgid ""
 "Analyze the data collected under a certain code together with the AI agent."
 msgstr "Analyser les données collectées sous un code donné avec l’agent IA."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2074
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2130
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2086
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2142
 msgid "Unknown AI Agent New-menu target: "
 msgstr "Agent IA inconnu – Cible du menu Nouveau : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2097
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2109
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:761
 msgid "Cannot open link: "
 msgstr "Impossible d’ouvrir le lien : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2120
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2132
 msgid ""
 "This menu is shown from the New button. Please use the New button at the "
 "bottom left."
@@ -12128,189 +12143,177 @@ msgstr ""
 "Ce menu est affiché à partir du bouton Nouveau. Veuillez utiliser le bouton "
 "Nouveau en bas à gauche."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2134
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2146
 msgid "Unsupported AI Agent tab link target."
 msgstr "Cible du lien de l’onglet « Agent IA » non prise en charge."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2166
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2178
 msgid "AI Agent Chat"
 msgstr "Discussion avec l’agent IA"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2168
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4673
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4703
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4711
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2180
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4689
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4719
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4727
 msgid "Code analysis"
 msgstr "Analyse de code"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2170
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2182
 msgid "Code analysis (legacy)"
 msgstr "Analyse de code (ancienne version)"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2172
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5489
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2184
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5505
 msgid "Text analysis"
 msgstr "Analyse de texte"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2174
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2186
 msgid "Text analysis (legacy)"
 msgstr "Analyse de texte (ancienne version)"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2176
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4750
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4781
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2188
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4766
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4797
 msgid "Topic exploration"
 msgstr "Exploration thématique"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2178
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2190
 msgid "Topic exploration (legacy)"
 msgstr "Exploration thématique (ancienne version)"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2182
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2194
 msgid "New Agent Chat"
 msgstr "Nouvelle discussion avec l’IA"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2344
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2356
 msgid "Please enter a chat title."
 msgstr "Veuillez saisir un titre pour la discussion."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2487
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2512
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4648
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4676
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4753
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5458
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2499
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2524
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4664
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4692
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4769
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5474
 msgid "No project open."
 msgstr "Aucun projet ouvert."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2513
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2517
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4649
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4653
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4677
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4681
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4754
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4758
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5459
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5463
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2525
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2529
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4665
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4669
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4693
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4697
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4770
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4774
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5475
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5479
 msgid "AI not enabled"
 msgstr "L’IA n’est pas activée"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2516
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4652
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4680
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4757
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5462
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2528
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4668
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4696
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4773
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5478
 msgid "The AI is disabled. Go to \"AI > Setup Wizard\" first."
 msgstr "L’IA est désactivée. Accédez d’abord à IA > Configuration."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2546
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2558
 msgid ""
 "The AI-readiness prompt \"Check-project-AI-readiness.md\" could not be found."
 msgstr ""
 "L’instruction de préparation de l’IA « Check-project-AI-readiness.md » est "
 "introuvable."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2550
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2562
 msgid "Project AI readiness check"
 msgstr "Vérification de la préparation de l’IA au projet"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2592
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2604
 msgid "The internal AI support prompt \"_help.md\" could not be found."
 msgstr "L’instruction d’aide interne de l’IA « _help.md » est introuvable."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2819
-msgid "(empty prompt)"
-msgstr "(instruction vide)"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3068
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3082
 msgid "Whole project corpus (no file, case, or attribute filters)."
 msgstr ""
 "Ensemble des données du projet (sans filtre sur les fichiers, les cas ou les "
 "attributs)."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3072
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3086
 msgid "explicit file filter"
 msgstr "filtre de fichiers explicite"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3074
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3088
 msgid "case(s): {}"
 msgstr "cas : {}"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3076
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3090
 msgid "case filter"
 msgstr "filtre de cas"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3078
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3092
 msgid "attribute filter"
 msgstr "filtre d’attributs"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3082
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3096
 msgid "restricted material selection"
 msgstr "sélection restreinte des matériaux"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3085
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3099
 msgid "{}; resulting document subset."
 msgstr "{}; sous-ensemble du document obtenu."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3090
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3104
 msgid "{}; documents ({}): {}"
 msgstr "{}; documents ({}) : {}"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3104
-msgid "(no description provided)"
-msgstr "(aucune description fournie)"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3297
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4770
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3311
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4786
 msgid "The selected topic exploration prompt could not be loaded."
 msgstr ""
 "L’instruction d’exploration thématique sélectionnée n’a pas pu être chargée."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3317
-msgid "Prepared the initial topic exploration evidence."
-msgstr "Éléments initiaux de l’exploration thématique préparés."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3403
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3417
 msgid "Preparing topic exploration..."
 msgstr "Préparation de l’exploration thématique…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3425
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8508
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3439
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8525
 msgid "Working..."
 msgstr "En cours…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3433
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8516
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3447
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8533
 msgid "Internal planning"
 msgstr "Planification interne"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3439
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8522
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3453
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8539
 msgid "Internal planning timed out. Please try again."
 msgstr "Le délai de la planification interne a expiré. Veuillez réessayer."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3487
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8571
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3501
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8588
 msgid "The AI skipped the retrieval steps; retrying planning."
 msgstr ""
 "L’IA a ignoré les étapes de récupération ; elle tente à nouveau la "
 "planification."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3507
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3755
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8591
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8839
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3521
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3769
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8608
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8856
 msgid "Internal replanning"
 msgstr "Replanification interne"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3513
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8597
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3527
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8614
 msgid "Internal replanning timed out. Please try again."
 msgstr "Le délai de la replanification interne a expiré. Veuillez réessayer."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3563
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8647
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3577
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8664
 msgid ""
 "Error: The AI returned an inconsistent retrieval plan without executable "
 "steps. Please try again or choose a different model."
@@ -12318,80 +12321,64 @@ msgstr ""
 "Erreur : l’IA a renvoyé un plan de recherche incohérent ne comportant aucune "
 "étape exécutable. Veuillez réessayer ou choisir un autre modèle."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3667
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4460
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5269
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8750
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3681
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4476
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5285
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8767
 msgid "Internal reflection"
 msgstr "Réflexion interne"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3673
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4466
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5275
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8756
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3687
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4482
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5291
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8773
 msgid "Internal reflection timed out; proceeding with the collected evidence."
 msgstr ""
 "La réflexion interne a atteint son délai d’expiration ; on passe à l’analyse "
 "des éléments de preuve recueillis."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3761
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8845
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3775
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8862
 msgid "Internal replanning timed out; proceeding with the current results."
 msgstr ""
 "Le délai de la replanification interne a expiré ; on poursuit avec les "
 "résultats actuels."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3824
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4597
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5406
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8909
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3838
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4613
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5422
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8926
 msgid "Preparing response..."
 msgstr "Préparation de la réponse…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3864
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3878
 msgid "Error during MCP-based topic exploration bootstrap: "
 msgstr ""
 "Erreur lors de la procédure de bootstrap pour l’exploration des thèmes basée "
 "sur le MCP : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4037
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4053
 msgid "Visible coders; "
 msgstr "Codeurs⋅ses visibles ; "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4038
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4054
 msgid "Coders: {}; "
 msgstr "Codeur⋅ses : {}; "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4147
-msgid "(no memo provided)"
-msgstr "(aucun mémo fourni)"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4148
-msgid "one selected code"
-msgstr "un code sélectionné"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4150
-msgid "{} selected codes"
-msgstr "{} codes sélectionnés"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4207
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4696
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4223
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4712
 msgid "The selected code analysis prompt could not be loaded."
 msgstr "L’instruction d’analyse de code sélectionnée n’a pas pu être chargée."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4218
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4234
 msgid "No codes are available for this code analysis."
 msgstr "Aucun code n’est disponible pour cette analyse de code."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4259
-msgid "Prepared the selected coded segments for analysis."
-msgstr "Les segments codés sélectionnés ont été préparés pour l’analyse."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4370
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4386
 msgid "Preparing coded segments..."
 msgstr "Préparation des segments codés…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4389
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4405
 #, python-brace-format
 msgid ""
 "The selected coded material is too large for a meaningful first-pass code "
@@ -12408,11 +12395,11 @@ msgstr ""
 "vous souhaitez tout de même continuer, envoyez un message de suivi tel que "
 "« Analyser quand même »."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4637
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4653
 msgid "Error during MCP-based code analysis bootstrap: "
 msgstr "Erreur lors de la phase initiale d’analyse du code basée sur le MCP : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4656
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4672
 msgid ""
 "We will now switch to the text coding workspace.\n"
 " There you can open a document, select a piece of text, right click on it "
@@ -12422,7 +12409,7 @@ msgstr ""
 "Vous pouvez y ouvrir un document, sélectionner un passage, faire un clic "
 "droit et choisir « Analyse de texte par IA » dans le menu contextuel."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4702
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4718
 msgid ""
 "No codings found for this particuar combination of coder, document filter, "
 "and code."
@@ -12430,15 +12417,15 @@ msgstr ""
 "Aucun codage trouvé pour cette combinaison de codeur⋅se, filtre de document "
 "et code."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4706
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4722
 msgid "Analyzing the data coded as \"{}\" ({} matching segments in scope.)"
 msgstr ""
 "Analyse des données codées « {} » ({} segments correspondants dans le "
 "périmètre.)"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4708
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4778
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5486
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4724
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4794
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5502
 msgid ""
 "\n"
 "Prompt:"
@@ -12446,8 +12433,8 @@ msgstr ""
 "\n"
 "Instruction :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4709
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4779
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4725
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4795
 msgid ""
 "\n"
 "Material:"
@@ -12455,8 +12442,8 @@ msgstr ""
 "\n"
 "Matériaux :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4715
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4785
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4731
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4801
 msgid ""
 "Note that it is highly recommended to use the project memo (Menu \"Project > "
 "Project Memo\") to include a short description of your project's research "
@@ -12470,11 +12457,11 @@ msgstr ""
 "Ces informations seront transmises avec chaque requête envoyée à l’IA, ce "
 "qui améliorera considérablement la pertinence des résultats."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4774
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4790
 msgid "Exploring the free topic \"{}\" in the data."
 msgstr "Exploration du thème libre « {} » dans les données."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4776
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4792
 msgid ""
 "\n"
 "Description:"
@@ -12482,58 +12469,54 @@ msgstr ""
 "\n"
 "Description :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4836
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8969
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9163
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4852
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8986
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9180
 msgid "Chat has been canceled by the user."
 msgstr "La discussion a été annulée par l’utilisateur."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4841
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4857
 msgid "Sorry, the AI could could not find any data related to \""
 msgstr "L’IA n’a pu trouver aucune donnée relative à «"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4848
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4864
 msgid "Found related data. Analyzing the most relevant segments closer."
 msgstr ""
 "Données connexes trouvées. Analyse des segments les plus pertinents en "
 "détail."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4918
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4934
 msgid "Analyze more data..."
 msgstr "Analyser plus de données…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4943
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4959
 msgid "Error: There is no more data to analyze."
 msgstr "Erreur : Aucune donnée supplémentaire à analyser."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4948
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4964
 msgid "Expanding the analysis with more data."
 msgstr "Élargissement de l’analyse avec davantage de données."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5114
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5467
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5130
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5483
 msgid "The selected text analysis prompt could not be loaded."
 msgstr "L’instruction d’analyse de texte sélectionnée n’a pas pu être chargée."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5116
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5132
 msgid "No text passage is available for this text analysis."
 msgstr "Aucun passage n’est disponible pour cette analyse de texte."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5145
-msgid "Prepared the selected text passage for analysis."
-msgstr "Préparation du passage choisi en vue de son analyse."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5204
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5220
 msgid "Preparing selected text passage..."
 msgstr "Préparation du passage sélectionné…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5446
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5462
 msgid "Error during MCP-based text analysis bootstrap: "
 msgstr ""
 "Erreur lors de la procédure de bootstrap de l’analyse de texte basée sur le "
 "MCP : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5473
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5489
 msgid ""
 "The text is too long to be analyzed in one go. Please select a shorter "
 "passage."
@@ -12541,92 +12524,92 @@ msgstr ""
 "Le texte est trop long pour une analyse en une fois. Sélectionnez un extrait "
 "plus court."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5474
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5490
 msgid "AI text analysis"
 msgstr "Analyse de texte par l’IA"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5481
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5497
 msgid "Analyzing text from "
 msgstr "Analyse du texte depuis "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5484
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5500
 msgid " characters)."
 msgstr " caractères)."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5528
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6085
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5544
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6101
 msgid "Delete Chat"
 msgstr "Supprimer la discussion"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5530
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5546
 #, python-brace-format
 msgid "Do you really want to delete {count} selected chats?"
 msgstr "Voulez-vous vraiment supprimer {count} discussions sélectionnées ?"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5531
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6095
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5547
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6111
 msgid "Delete Chats"
 msgstr "Supprimer les discussions"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5564
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5580
 msgid "Send your question to the AI"
 msgstr "Envoyer votre question à l’IA"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5570
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5586
 msgid "Cancel AI generation"
 msgstr "Annuler la génération de l’IA"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5752
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5756
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5768
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5772
 msgid "Type:"
 msgstr "Type :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5752
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5756
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5768
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5772
 msgid "Summary:"
 msgstr "Résumé :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5752
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5768
 msgid "Prompt:"
 msgstr "Instruction :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5820
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5836
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:264
 msgid "User"
 msgstr "Utilisateur"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5834
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5850
 msgid "Info:"
 msgstr "Info :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5851
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5867
 msgid "Thinking..."
 msgstr "Réflexion…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5931
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5957
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5972
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5947
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5973
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5988
 msgid "(source reference)"
 msgstr "(référence de la source)"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6084
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6100
 msgid "Edit Title"
 msgstr "Modifier le titre"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6086
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6128
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6102
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6144
 msgid "Export Chat"
 msgstr "Export de la discussion"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6114
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6130
 msgid "Edit chat title"
 msgstr "Modifier le titre de la discussion"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6114
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6130
 msgid "Title:"
 msgstr "Titre :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6817
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6834
 msgid ""
 "The AI is busy generating a response. Click on the button on the right to "
 "stop."
@@ -12634,47 +12617,34 @@ msgstr ""
 "L’IA est en cours de génération. Cliquez sur le bouton à droite pour "
 "interrompre."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6818
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6835
 msgid "AI busy"
 msgstr "IA occupée"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6839
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6856
 msgid "Please select a chat or create a new one."
 msgstr "Veuillez sélectionner une discussion ou en créer une nouvelle."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6840
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6857
 msgid "Chat selection"
 msgstr "Sélection de la discussion"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6917
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6934
 #, python-brace-format
 msgid "Loaded prompt: {name}"
 msgstr "Instruction chargée : {name}"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6926
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:6943
 #, python-brace-format
 msgid "Loaded prompts: {names}"
 msgstr "Instructions chargées : {names}"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7154
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7275
-msgid "Invalid MCP response."
-msgstr "Réponse MCP non valide."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7167
-msgid "Unknown MCP error."
-msgstr "Erreur MCP inconnue."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7201
-msgid "Tool execution failed."
-msgstr "L’exécution de l’outil a échoué."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7436
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7505
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7453
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7522
 msgid "Internal step"
 msgstr "Étape interne"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7439
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7456
 #, python-brace-format
 msgid ""
 "{step} has reached QualCoder's time limit. Do you want to stop the "
@@ -12685,7 +12655,7 @@ msgstr ""
 "interrompre la réflexion et générer une réponse provisoire à partir des "
 "résultats recueillis jusqu’à présent ?"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7443
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7460
 #, python-brace-format
 msgid ""
 "{step} has reached QualCoder's time limit. Do you want to abort the AI "
@@ -12694,55 +12664,45 @@ msgstr ""
 "{step} a atteint la limite de temps imposée par QualCoder. Souhaitez-vous "
 "interrompre le processus d’IA ?"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7492
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7509
 msgid "Analyzing..."
 msgstr "Analyse…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7568
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7585
 #, python-brace-format
 msgid "{step} is taking longer than expected..."
 msgstr "L’étape {step} prend plus de temps que prévu…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7593
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7610
 #, python-brace-format
 msgid "{step} is continuing at your request..."
 msgstr "{step} se poursuit à votre demande…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8307
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8334
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8342
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8347
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8350
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8354
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8362
-msgid "(unknown reference)"
-msgstr "(référence inconnue)"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8948
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8965
 msgid "Error during MCP-based AI agent chat: "
 msgstr "Erreur lors d’une discussion avec un agent IA basé sur le MCP : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8958
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:8975
 msgid "Error: Invalid result from MCP AI agent chat worker."
 msgstr ""
 "Erreur : résultat non valide provenant du module de discussion de l’agent IA "
 "MCP."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9022
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9039
 msgid "Error: Invalid message stream from MCP AI agent chat worker."
 msgstr ""
 "Erreur : flux de messages non valide provenant du module de discussion de "
 "l’agent IA MCP."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9057
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9074
 msgid "AI timeout"
 msgstr "Délai d’attente de l’IA"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9140
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9157
 msgid "Repairing invalid final answer format..."
 msgstr "Correction du format incorrect de la réponse finale…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9148
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9165
 msgid ""
 "Error: The AI returned an internal control message instead of a final "
 "answer. Please try again."
@@ -12750,14 +12710,14 @@ msgstr ""
 "Erreur : l’IA a renvoyé un message de contrôle interne au lieu d’une réponse "
 "définitive. Veuillez réessayer."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9153
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9159
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9170
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9176
 msgid "Chat has been canceled by the user. The partial response was kept."
 msgstr ""
 "La discussion a été annulée par l’utilisateur. La réponse partielle a été "
 "conservée."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9165
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9182
 msgid ""
 "Error: The AI returned an empty result. This may indicate that the AI model "
 "is not available at the moment. Try again later or choose a different model."
@@ -12766,7 +12726,7 @@ msgstr ""
 "d’IA n’est pas disponible pour le moment. Réessayez plus tard ou choisissez "
 "un autre modèle."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9202
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9219
 msgid ""
 "The AI response was interrupted before it was complete. The partial response "
 "was kept."
@@ -12774,34 +12734,34 @@ msgstr ""
 "La réponse générée par l’IA a été interrompue avant d’être terminée. La "
 "réponse partielle a été conservée."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9209
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9226
 msgid "Error communicating with "
 msgstr "Erreur de communication avec "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9227
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9244
 msgid "The AI response was interrupted before it was complete."
 msgstr "La réponse générée par l’IA a été interrompue avant d’être terminée."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9236
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9253
 msgid "Error while handling AI error callback: "
 msgstr "Erreur lors du traitement de la fonction de rappel d’erreur de l’IA : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9289
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9306
 msgid "Open prompt in library"
 msgstr "Ouvrir l’instruction dans la bibliothèque"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9532
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9553
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9640
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9549
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9570
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9657
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9674
 msgid "Invalid source reference."
 msgstr "Référence source invalide."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9566
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9583
 msgid "Error retrieving source text"
 msgstr "Erreur de récupération du texte source"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9569
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9586
 msgid ""
 "This expands the data basis for the analysis. However, be careful not to "
 "overdo it, as this can also dilute the focus of the analysis."
@@ -12809,19 +12769,19 @@ msgstr ""
 "Cela élargit la base de données de l’analyse. Cependant, veillez à ne pas en "
 "abuser, car cela peut également diluer l’objet de l’analyse."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9603
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9608
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9613
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9620
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9625
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9630
 msgid "Invalid help reference."
 msgstr "Référence d’aide non valide."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9683
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9700
 msgid "The selected prompt could not be found in the prompt library."
 msgstr ""
 "L’instruction sélectionnée est introuvable dans la bibliothèque "
 "d’instructions."
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9684
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9701
 msgid "AI Prompt Library"
 msgstr "Bibliothèque des instructions IA"
 
@@ -13117,31 +13077,6 @@ msgstr "Examen de passages tirés de « {name} »…"
 msgid "Reviewing project material..."
 msgstr "Examen du contenu du projet…"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:2400
-msgid ""
-"Deleting this category removes the full subtree, including descendant "
-"categories, codes, and codings."
-msgstr ""
-"La suppression de cette catégorie entraîne la suppression de l’arborescence "
-"complète, y compris les catégories, codes et codages qui en dépendent."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:2405
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:2437
-#, python-brace-format
-msgid "Warning: {count} affected coding(s) are not owned by 'AI Agent'."
-msgstr ""
-"Avertissement : les {count} codages concernés n’appartiennent pas à « Agent "
-"IA »."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:2432
-msgid ""
-"Deleting this code removes the full subcode tree, including descendant "
-"subcodes and all codings that use any code in the subtree."
-msgstr ""
-"La suppression de ce code entraîne la suppression de l’arborescence complète "
-"des sous-codes, y compris les sous-codes descendants et tous les codages qui "
-"utilisent un code quelconque de cette sous-arborescence."
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:261
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:678
 msgid "Show value like"
@@ -13300,16 +13235,17 @@ msgid "All memos"
 msgstr "Tous les mémos"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_memos.py:508
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:833
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:840
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:914
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:921
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:988
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:995
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1063
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1070
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:861
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:868
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:946
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:953
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1024
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1031
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1103
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1110
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_tree.py:1078
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1396
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:945
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:100
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:101
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:230
@@ -13644,334 +13580,354 @@ msgstr "Nom :"
 msgid "Identifier:"
 msgstr "Identifiant :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:106
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:124
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:62
+msgid "Code names"
+msgstr "Noms des codes"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:63
+msgid "Code count"
+msgstr "Nombre de codes"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:64
+msgid "Total characters"
+msgstr "Total des caractères"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:65
+msgid "Total pixels"
+msgstr "Total des pixels"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:111
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:129
 msgid "Code frequency"
 msgstr "Fréquence des codes"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:107
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:125
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:112
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:130
 msgid "Code by characters"
 msgstr "Code par caractères"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:108
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:126
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:113
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:131
 msgid "Code by image area"
 msgstr "Code par zone d’image"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:109
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:127
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:114
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:132
 msgid "Code by audio/video segments"
 msgstr "Code par segments audio/vidéo"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:113
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:118
 msgid "Code frequency sunburst"
 msgstr "Sunburst des fréquences de codes"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:114
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:119
 msgid "Code frequency treemap"
 msgstr "Carte proportionnelle des fréquences de codes"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:115
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:120
 msgid "Code by characters sunburst"
 msgstr "Sunburst des codes par caractères"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:116
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:121
 msgid "Code by characters treemap"
 msgstr "Carte proportionnelle des codes par caractères"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:117
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:122
 msgid "Code by image area sunburst"
 msgstr "Sunburst des codes par zone d’image"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:118
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:123
 msgid "Code by image area treemap"
 msgstr "Carte proportionnelle des codes par zone d’image"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:119
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:124
 msgid "Code by A/V sunburst"
 msgstr "Sunburst des codes par A/V"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:120
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:125
 msgid "Code by A/V treemap"
 msgstr "Carte proportionnelle des codes par A/V"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:130
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:135
 msgid "Files by codes"
 msgstr "Fichiers par codes"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:131
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:136
 msgid "Codes by files"
 msgstr "Codes par fichiers"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:132
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:137
 msgid "Cases by codes"
 msgstr "Cas par codes"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:133
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:138
 msgid "Codes by cases"
 msgstr "Codes par cas"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:142
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:147
 msgid "Word cloud made from coded text segments"
 msgstr "Nuage de mots créé à partir de segments de texte codés"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:150
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:155
 msgid "grey"
 msgstr "gris"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:152
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:157
 msgid "deepskyblue"
 msgstr "bleu ciel"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:153
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:158
 msgid "indigo"
 msgstr "indigo"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:153
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:158
 msgid "lightcoral"
 msgstr "corail clair"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:153
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:158
 msgid "olive"
 msgstr "olive"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:153
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:158
 msgid "tan"
 msgstr "beige"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:154
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:159
 msgid "greys"
 msgstr "gris"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:154
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:159
 msgid "greens"
 msgstr "verts"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:154
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:159
 msgid "oranges"
 msgstr "oranges"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:155
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:160
 msgid "pinks"
 msgstr "roses"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:155
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:160
 msgid "reds"
 msgstr "rouges"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:155
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:160
 msgid "yellows"
 msgstr "jaunes"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:155
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:160
 msgid "blues"
 msgstr "bleus"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:156
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:161
 msgid "blue to yellow"
 msgstr "du bleu au jaune"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:156
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:161
 msgid "blue to orange"
 msgstr "du bleu à l’orange"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:157
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:162
 msgid "blue to red"
 msgstr "du bleu au rouge"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:157
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:162
 msgid "blue to aqua"
 msgstr "du bleu au cyan"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:158
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:163
 msgid "grey to red"
 msgstr "du gris au rouge"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:158
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:163
 msgid "black to pink"
 msgstr "du noir au rose"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:159
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:164
 msgid "orange to purple"
 msgstr "de l’orange au violet"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:159
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:164
 msgid "salmon to aqua"
 msgstr "du saumon au cyan"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:160
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:165
 msgid "green to blue"
 msgstr "du vert au bleu"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:160
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:165
 msgid "yellow to green"
 msgstr "du jaune au vert"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:161
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:166
 msgid "aqua to pink"
 msgstr "du cyan au rose"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:161
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:166
 msgid "river nights"
 msgstr "nuits de rivière"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:162
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:167
 msgid "random"
 msgstr "aléatoire"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:284
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:295
 msgid "File filter"
 msgstr "Filtre de fichier"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:284
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:305
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:326
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:295
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:316
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:337
 msgid "Text:"
 msgstr "Texte :"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:305
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:316
 msgid "Case filter"
 msgstr "Filtre de cas"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:467
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:478
 msgid "Select stopwords file"
 msgstr "Sélectionner le fichier de mots vides"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:590
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:601
 msgid "Coders: all"
 msgstr "Codeurs : tous"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:680
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:648
+msgid "PNG export error"
+msgstr "Erreur lors de l’export PNG"
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:704
 msgid "Error loading stopwords or generating wordcloud: "
 msgstr ""
 "Erreur lors du chargement des mots vides ou de la génération du nuage de "
 "mots : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:690
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:714
 msgid "Wordcloud saved successfully to:\n"
 msgstr "Le nuage de mots a été enregistré avec succès vers :\n"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:777
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:801
 msgid "Cumulative code count in cases by case"
 msgstr "Nombre cumulé de codes par cas"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:834
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:838
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:916
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:920
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:990
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:994
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1064
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1068
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:862
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:866
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:948
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:952
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1026
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1030
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1104
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1108
 msgid "Counts"
 msgstr "Occurrences"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:859
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:887
 msgid "Cumulative code count in cases by code"
 msgstr "Nombre cumulé de codes dans les cas par code"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:941
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:973
 msgid "Cumulative code count in files by code"
 msgstr "Nombre cumulé de codes dans les fichiers par code"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1015
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1051
 msgid "Cumulative code count in codes by file"
 msgstr "Nombre cumulé de codes dans les codes par fichier"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1101
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1273
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1141
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1346
 msgid "Code count - text, images and Audio/Video"
 msgstr "Nombre de codes - texte, images et audio/vidéo"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1146
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1187
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1216
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1245
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1315
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1356
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1385
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1414
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1607
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1706
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1793
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1880
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1194
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1243
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1281
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1317
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1397
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1446
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1484
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1520
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1726
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1832
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1926
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2020
 msgid "Values"
 msgstr "Valeurs"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1154
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1323
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1203
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1406
 msgid "Code text by character count"
 msgstr "Coder le texte par nombre de caractères"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1195
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1364
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1252
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1455
 msgid "Code volume by image area (pixels)"
 msgstr "Volume du code par zone d’image (pixels)"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1224
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1393
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1290
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1493
 msgid "Code volume by audio/video segments (milliseconds)"
 msgstr "Volume du code par segments audio/vidéo (millisecondes)"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1515
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1626
 msgid " chart of counts of codes and categories"
 msgstr " graphique des occurrences des codes et des catégories"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1628
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1750
 msgid " chart of counts of coded text - total characters"
 msgstr " graphique des occurrences du texte codé - total des caractères"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1727
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1856
 msgid " chart of coded image areas - pixels"
 msgstr " graphique des zones d’images codées - pixels"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1814
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1950
 msgid " chart of coded audio/video segments - milliseconds"
 msgstr " graphique des segments audio/vidéo codés - millisecondes"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1937
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2077
 msgid "Attribute bar chart"
 msgstr "Graphique à barres des attributs"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1938
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1968
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2078
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2108
 msgid " attribute: "
 msgstr " attribut : "
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:1967
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2107
 msgid "Attribute histogram"
 msgstr "Histogramme des attributs"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2040
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2180
 msgid "Too many codes"
 msgstr "Trop de codes"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2040
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2180
 msgid "Too many codes for display. Restricted to 40"
 msgstr "Trop de codes pour l’affichage. Limité à 40"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2045
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2185
 msgid "Heatmap"
 msgstr "Carte thermique"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2072
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2217
 msgid "Too many files"
 msgstr "Trop de fichiers"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2072
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2217
 msgid "Too many files for display. Restricted to 40"
 msgstr "Trop de fichiers pour l’affichage. Limité à 40"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2089
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2234
 msgid "Too many cases"
 msgstr "Trop de cas"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2089
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2234
 msgid "Too many cases for display. Restricted to 40"
 msgstr "Trop de cas pour l’affichage. Limité à 40"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2122
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:2267
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:554
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:638
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:652
@@ -14408,7 +14364,7 @@ msgstr "Changer en texte"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/import_survey.py:641
 msgid "Change field name"
-msgstr "Changer le nom du champ"
+msgstr "Changer le champ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/import_survey.py:641
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_segment_links.py:498
@@ -14425,7 +14381,7 @@ msgstr ""
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/import_survey.py:649
 msgid "Field name invalid"
-msgstr "Le nom du champ n’est pas valide"
+msgstr "Le champ n’est pas valide"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/import_survey.py:652
 msgid " Already in use"
@@ -14433,7 +14389,7 @@ msgstr " Déjà utilisé"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/import_survey.py:653
 msgid "Field name invalid."
-msgstr "Nom de champ invalide."
+msgstr "Champ invalide."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:259
 msgid "Grounded Theory (Strauss & Corbin)"
@@ -16495,7 +16451,11 @@ msgstr "Le fichier a été exporté avec succès au format GraphML pour Gephi :"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:904
 msgid "No visible rows or columns to export."
-msgstr "Aucune colonne ou ligne visible à exporter."
+msgstr "Aucune ligne ou colonne visible à exporter."
+
+#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:946
+msgid "Coders"
+msgstr "Codeurs⋅ses"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:1206
 msgid ""
@@ -16575,10 +16535,6 @@ msgstr "Filtre « inférieur ou égal à » : "
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_exact_matches.py:543
 msgid "code name"
 msgstr "nom de code"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_exact_matches.py:543
-msgid "text"
-msgstr "texte"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_exact_matches.py:543
 msgid "File name"
@@ -16950,7 +16906,7 @@ msgstr "Aucune catégorie dans ce projet."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:337
 msgid "code as"
-msgstr "code comme"
+msgstr "coder comme"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:337
 msgid "Additional codes"
@@ -18786,7 +18742,7 @@ msgid ""
 "Use Ctrl or Shift and mouse click"
 msgstr ""
 "Sélectionnez 2 codes ou plus\n"
-"Utilisez les touches Ctrl ou Shift et clic-gauche"
+"Utilisez les touches Ctrl ou Shift et clic gauche"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:543
 msgid "Selection warning"
@@ -19223,6 +19179,91 @@ msgid ""
 msgstr ""
 "Sélectionnez une variable de partition pour calculer également les "
 "spécificités du khi-deux."
+
+#, python-brace-format
+#~ msgid ""
+#~ "Selected search scope includes {count} descendant categories/codes listed "
+#~ "below."
+#~ msgstr ""
+#~ "La portée de recherche sélectionnée comprend {count} catégories/codes "
+#~ "descendants répertoriés ci-dessous."
+
+#, python-brace-format
+#~ msgid ""
+#~ "Note: Only the first {limit} descendant categories/codes are included "
+#~ "here; {omitted} additional items were omitted."
+#~ msgstr ""
+#~ "Remarque : seules les {limit} premières catégories/codes descendants sont "
+#~ "répertoriés ici ; {omitted} éléments supplémentaires ont été omis."
+
+#, python-brace-format
+#~ msgid ""
+#~ "Note: Search context was truncated at {limit} characters; some descendant "
+#~ "items or memos were omitted."
+#~ msgstr ""
+#~ "Remarque : le contexte de recherche a été tronqué à {limit} caractères ; "
+#~ "certains éléments descendants ou mémos ont été omis."
+
+#~ msgid ""
+#~ "Audio/video transcripts: transcript codings and synchpoints not tested.\n"
+#~ msgstr ""
+#~ "Retranscriptions audio/vidéo : les codages et les points de "
+#~ "synchronisation des retranscriptions n’ont pas été testés.\n"
+
+#~ msgid "(empty prompt)"
+#~ msgstr "(instruction vide)"
+
+#~ msgid "(no description provided)"
+#~ msgstr "(aucune description fournie)"
+
+#~ msgid "Prepared the initial topic exploration evidence."
+#~ msgstr "Éléments initiaux de l’exploration thématique préparés."
+
+#~ msgid "(no memo provided)"
+#~ msgstr "(aucun mémo fourni)"
+
+#~ msgid "one selected code"
+#~ msgstr "un code sélectionné"
+
+#~ msgid "{} selected codes"
+#~ msgstr "{} codes sélectionnés"
+
+#~ msgid "Prepared the selected coded segments for analysis."
+#~ msgstr "Les segments codés sélectionnés ont été préparés pour l’analyse."
+
+#~ msgid "Prepared the selected text passage for analysis."
+#~ msgstr "Préparation du passage choisi en vue de son analyse."
+
+#~ msgid "Invalid MCP response."
+#~ msgstr "Réponse MCP non valide."
+
+#~ msgid "Unknown MCP error."
+#~ msgstr "Erreur MCP inconnue."
+
+#~ msgid "Tool execution failed."
+#~ msgstr "L’exécution de l’outil a échoué."
+
+#~ msgid ""
+#~ "Deleting this category removes the full subtree, including descendant "
+#~ "categories, codes, and codings."
+#~ msgstr ""
+#~ "La suppression de cette catégorie entraîne la suppression de "
+#~ "l’arborescence complète, y compris les catégories, codes et codages qui "
+#~ "en dépendent."
+
+#, python-brace-format
+#~ msgid "Warning: {count} affected coding(s) are not owned by 'AI Agent'."
+#~ msgstr ""
+#~ "Avertissement : les {count} codages concernés n’appartiennent pas à "
+#~ "« Agent IA »."
+
+#~ msgid ""
+#~ "Deleting this code removes the full subcode tree, including descendant "
+#~ "subcodes and all codings that use any code in the subtree."
+#~ msgstr ""
+#~ "La suppression de ce code entraîne la suppression de l’arborescence "
+#~ "complète des sous-codes, y compris les sous-codes descendants et tous les "
+#~ "codages qui utilisent un code quelconque de cette sous-arborescence."
 
 #~ msgid ""
 #~ "Migrating the existing AI memory to the new internal search database..."
