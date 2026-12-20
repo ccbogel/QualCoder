@@ -3174,7 +3174,7 @@ Click "Yes" to start now.')
 
         if not self.force_quit:
             reply = QtWidgets.QMessageBox.question(
-                self, 'Message', _("Are you sure you want to quit?"),
+                self, _('Exit'), _("Are you sure you want to quit?"),
                 QtWidgets.QMessageBox.StandardButton.Yes,
                 QtWidgets.QMessageBox.StandardButton.No
             )
