@@ -58,7 +58,7 @@ uv.lock
 # --- QualCoder build ---
 .pybuild/
 tmp/
-tmp.*
+tmp*.*
 windows_run_from_conda_*.bat
 
 # --- Packages ---

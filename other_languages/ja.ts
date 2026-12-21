@@ -3593,7 +3593,7 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Framework:</source>
-<translation type="unfinished">フレームワーク:</translation>
+<translation>分析の枠組み：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
@@ -3603,27 +3603,27 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Search relations...</source>
-<translation type="unfinished">検索関係...</translation>
+<translation>関係を検索…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Custom label:</source>
-<translation type="unfinished">カスタムラベル:</translation>
+<translation>カスタムラベル：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Override with a custom label...</source>
-<translation type="unfinished">カスタムラベルでオーバーライド...</translation>
+<translation>任意のラベルを入力して上書き…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Color:</source>
-<translation type="unfinished">色:</translation>
+<translation>色：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Line type:</source>
-<translation type="unfinished">ライン タイプ:</translation>
+<translation>線の種類：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
@@ -3643,17 +3643,17 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Import user relations</source>
-<translation type="unfinished">インポートユーザーリレーション</translation>
+<translation>ユーザー定義の関係をインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Export user relations</source>
-<translation type="unfinished">ユーザリレーションのエクスポート</translation>
+<translation>ユーザー定義の関係をエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Connect</source>
-<translation type="unfinished">ログイン</translation>
+<translation>接続</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>

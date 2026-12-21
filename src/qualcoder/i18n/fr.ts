@@ -147,8 +147,13 @@ Les calculs se font à partir du texte complet.</translation>
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Export HTML file</source>
-      <translation>Exporter le fichier HTML</translation>
+      <source>Export to HTML</source>
+      <translation>Exporter en HTML</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>HTML</source>
+      <translation>HTML</translation>
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -270,6 +275,26 @@ Chaque mot sera exclu du nuage de mots « n-grams=1 ».</translation>
       <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Select stopwords list by language</source>
       <translation>Sélectionner la liste des mots vides par langue</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Word wrap</source>
+      <translation>Retour à la ligne automatique</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export to high-resolution PNG</source>
+      <translation>Exporter en PNG haute résolution</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>PNG</source>
+      <translation>PNG</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export</source>
+      <translation>Exporter</translation>
     </message>
   </context>
   <context>
