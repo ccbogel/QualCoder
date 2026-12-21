@@ -14509,120 +14509,98 @@ msgid "New colour: "
 msgstr "新しい色: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:85
-#, fuzzy
 msgid "1. Category hierarchical"
-msgstr "1.カテゴリ階層"
+msgstr "1. カテゴリー階層"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:86
-#, fuzzy
 msgid "2. File hierarchical"
 msgstr "2. ファイル階層"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:87
-#, fuzzy
 msgid "3. File comparative (2 files)"
-msgstr "3. ファイル比較(2ファイル)"
+msgstr "3. ファイル比較（2ファイル）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:88
-#, fuzzy
 msgid "4. Case hierarchical"
-msgstr "4. 場合の階層"
+msgstr "4. ケース階層"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:89
-#, fuzzy
 msgid "5. Case comparative (2 cases)"
-msgstr "5. ケース比較(2件)"
+msgstr "5. ケース比較（2ケース）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:90
-#, fuzzy
 msgid "6. Co-occurrence network"
-msgstr "6. 共存ネットワーク"
+msgstr "6. 共起ネットワーク"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:209
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:237
-#, fuzzy
 msgid "Max coded segments per code (0 = none):"
-msgstr "コードごとの最大コードされたセグメント (0 = なし):"
+msgstr "コードごとのコーディング箇所の表示上限（0＝表示しない）:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:223
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:251
-#, fuzzy
 msgid "Comparison level:"
 msgstr "比較レベル:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:227
-#, fuzzy
 msgid "You will select 2 cases after clicking Generate."
-msgstr "Generateをクリックすると2件選択します。"
+msgstr "「生成」をクリックしてから、ケースを2つ選択してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:255
-#, fuzzy
 msgid "You will select 2 files after clicking Generate."
-msgstr "Generateをクリックすると2ファイルを選択します。"
+msgstr "「生成」をクリックしてから、ファイルを2つ選択してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:265
-#, fuzzy
 msgid "Co-occurrence types:"
-msgstr "共存タイプ:"
+msgstr "共起の種類:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:266
-#, fuzzy
 msgid "Overlap (partial intersection)"
-msgstr "オーバーラップ(部分交差点)"
+msgstr "重なり（部分的に重なる）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:269
-#, fuzzy
 msgid "Inclusion (one inside another)"
-msgstr "インクルージョン(別)"
+msgstr "包含（一方が他方に含まれる）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:271
-#, fuzzy
 msgid "Exact (identical span)"
-msgstr "正確な(代表的なスパン)"
+msgstr "完全一致（同じ範囲）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:273
-#, fuzzy
 msgid "Proximity (within N characters)"
-msgstr "近接(N文字以内)"
+msgstr "近接（N文字以内）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:276
-#, fuzzy
 msgid "  Proximity threshold (characters):"
-msgstr "近接しきい値(キャラクター):"
+msgstr "  近接とみなす文字数:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:284
-#, fuzzy
 msgid "Show categories as parent nodes"
-msgstr "親ノードとしてカテゴリを表示する"
+msgstr "カテゴリーを親ノードとして表示"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:295
-#, fuzzy
 msgid "Select 2 or more categories after clicking Generate."
-msgstr "Generateをクリックすると2つ以上のカテゴリを選択します。"
+msgstr "「生成」をクリックしてから、カテゴリーを2つ以上選択してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:296
-#, fuzzy
 msgid "Max segments to display:"
-msgstr "表示する最高の区分:"
+msgstr "コーディング箇所の表示上限:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:858
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:211
-#, fuzzy
 msgid "No cases"
 msgstr "ケースなし"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:858
-#, fuzzy
 msgid "No cases in this project."
-msgstr "このプロジェクトでは事例はありません。"
+msgstr "このプロジェクトにはケースがありません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:870
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1184
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1459
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1662
-#, fuzzy
 msgid "No codes in this project."
-msgstr "このプロジェクトではコードはありません。"
+msgstr "このプロジェクトにはコードがありません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:873
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:881
@@ -14630,526 +14608,446 @@ msgstr "このプロジェクトではコードはありません。"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1195
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1639
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1650
-#, fuzzy
 msgid "All categories"
-msgstr "すべてのカテゴリ"
+msgstr "すべてのカテゴリー"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:876
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1190
-#, fuzzy
 msgid "Filter by categories (or select All)"
-msgstr "カテゴリー別フィルタ(またはすべて選択)"
+msgstr "カテゴリーで絞り込み（または「すべてのカテゴリー」を選択）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1075
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1078
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1352
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1355
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1467
-#, fuzzy
 msgid "Selection error"
 msgstr "選択エラー"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1075
-#, fuzzy
 msgid "Select both cases."
-msgstr "両方のケースを選択します。"
+msgstr "両方のケースを選択してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1078
-#, fuzzy
 msgid "Both cases are the same. Select two different cases."
-msgstr "どちらの場合も同じです。 2つの異なるケースを選択します。"
+msgstr "同じケースが選択されています。異なる2つのケースを選択してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1172
-#, fuzzy
 msgid "No files in this project."
-msgstr "このプロジェクトではファイルがありません。"
+msgstr "このプロジェクトにはファイルがありません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1352
-#, fuzzy
 msgid "Select both files."
-msgstr "両方のファイルを選択します。"
+msgstr "両方のファイルを選択してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1355
-#, fuzzy
 msgid "Both files are the same. Select two different files."
-msgstr "ファイルも同じです。 2つの異なるファイルを選択します。"
+msgstr "同じファイルが選択されています。異なる2つのファイルを選択してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1453
-#, fuzzy
 msgid "No type selected"
-msgstr "選択するタイプ無し"
+msgstr "共起の種類が選択されていません"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1454
-#, fuzzy
 msgid "Select at least one co-occurrence type."
-msgstr "少なくとも1つのコオクレレンスタイプを選択します。"
+msgstr "共起の種類を1つ以上選択してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1462
-#, fuzzy
 msgid "Select codes for co-occurrence network"
-msgstr "コオクサーンネットワークのコードを選択します。"
+msgstr "共起ネットワークに含めるコードを選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1468
-#, fuzzy
 msgid "Select at least 2 codes to build a co-occurrence network."
-msgstr "少なくとも2つのコードを選択して、コロケーションネットワークを構築します。"
+msgstr "共起ネットワークを生成するには、コードを2つ以上選択してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1521
-#, fuzzy
 msgid "No co-occurrences found for the selected codes and types."
-msgstr "選択されたコードおよびタイプのために見つけられるco-occurrences無し。"
+msgstr "選択したコードと共起の種類では、共起が見つかりませんでした。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:1636
-#, fuzzy
 msgid "No categories in this project."
-msgstr "このプロジェクトではカテゴリはありません。"
+msgstr "このプロジェクトにはカテゴリーがありません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:336
-#, fuzzy
 msgid "code as"
-msgstr "コードとして"
+msgstr "コード名"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:336
-#, fuzzy
 msgid "Additional codes"
 msgstr "追加コード"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:336
-#, fuzzy
 msgid "Example"
-msgstr "事例紹介"
+msgstr "発言例"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:343
-#, fuzzy
 msgid "e.g."
-msgstr "例)"
+msgstr "例:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:343
-#, fuzzy
 msgid "or"
 msgstr "または"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:345
-#, fuzzy
 msgid ""
 "The pattern may match anywhere in the line.\n"
 "With a capturing group, group 1 is the speaker name: ~(\\w+): detects QknowSubject\n"
 "Without a group, the whole match is the name: ~\\w+: detects ~QknowSubject:\n"
 "Several markers on one line each start their own turn."
 msgstr ""
-"パターンは、ラインのどこにでも一致させることができます。\n"
-"キャプチャグループでは、グループ1はスピーカー名です。~(\\w+):QknowSubjectを検出します\n"
-"グループがなければ、全一致は名前です:~\\w+:~QknowSubjectを検出します:\n"
-"複数のマーカーを1行ずつ起動します。"
+"行内のどの位置でもパターンを検出できます。\n"
+"キャプチャグループがある場合は、最初のグループを発言者名として認識します。例: ~(\\w+): → QknowSubject\n"
+"キャプチャグループがない場合は、一致した文字列全体を発言者名として認識します。例: ~\\w+: → ~QknowSubject:\n"
+"1行に複数のマーカーがある場合は、各マーカーを新しい発言の開始位置とみなします。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:372
-#, fuzzy
 msgid "Press 'Detect speakers' to scan the selected files."
-msgstr "選択したファイルをスキャンするために「スピーカーを検出」を押します。"
+msgstr "「発言者を検出」をクリックすると、選択したファイルをスキャンします。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:410
-#, fuzzy
 msgid "Custom (regex)"
-msgstr "カスタム(正規)"
+msgstr "カスタム（正規表現）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:426
-#, fuzzy
 msgid "Select identifiers"
-msgstr "識別子の選択"
+msgstr "識別子を選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:429
-#, fuzzy
 msgid ""
 "Click a format name to use only that one. Click its checkbox to add or remove it\n"
 "from a combination. Check 'Custom (regex)' to add your own pattern to the mix."
 msgstr ""
-"フォーマット名をクリックすると、その形式のみが使用されます。 チェックボックスをクリックして追加または削除します\n"
-"組み合わせから。 'Custom (regex)' をチェックして、独自のパターンをミックスに追加します。"
+"形式名をクリックすると、その形式だけが選択されます。チェックボックスで複数の形式を組み合わせることができます。\n"
+"「カスタム（正規表現）」にチェックを入れると、独自のパターンも追加できます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:610
-#, fuzzy
 msgid "Mark Speakers"
-msgstr "マークスピーカー"
+msgstr "発言者にマークを付ける"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:615
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1564
-#, fuzzy
 msgid "files"
 msgstr "ファイル"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:643
-#, fuzzy
 msgid "No text files found."
 msgstr "テキストファイルが見つかりません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:647
-#, fuzzy
 msgid "Select files to scan for speakers"
-msgstr "スピーカーのためにスキャンするファイルを選択します"
+msgstr "発言者を検出するファイルを選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:675
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:181
 msgid "No files selected"
-msgstr "ファイルが選択されていない"
+msgstr "ファイルが選択されていません"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:698
-#, fuzzy
 msgid "Settings changed. Press 'Detect speakers' to scan {} files."
-msgstr "設定を変更しました。 「スピーカーを検出」を押して{}ファイルをスキャンします。"
+msgstr "設定が変更されました。「発言者を検出」をクリックすると、{}個のファイルをスキャンします。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:767
-#, fuzzy
 msgid "Saved regex patterns"
-msgstr "保存された正規表現パターン"
+msgstr "保存済みの正規表現パターン"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:770
-#, fuzzy
 msgid ""
 "Patterns saved for this project. Double click one to edit it. 'Use' copies "
 "the current pattern to the regex field."
-msgstr ""
-"このプロジェクトのために保存されたパターン。 ダブルクリックして編集します。 'Use' は現在のパターンを regex フィールドにコピーします。"
+msgstr "このプロジェクトに保存されたパターンです。ダブルクリックすると編集できます。「使用」をクリックすると、選択したパターンが正規表現欄にコピーされます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:784
-#, fuzzy
 msgid "Use"
-msgstr "ユーザー"
+msgstr "使用"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:785
-#, fuzzy
 msgid "Copy the current pattern to the regex field and re-scan."
-msgstr "現在のパターンをregexフィールドと再スキャンにコピーします。"
+msgstr "選択したパターンを正規表現欄にコピーし、再スキャンします。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:787
-#, fuzzy
 msgid "Remove the selected pattern(s) from the saved list."
-msgstr "選択した項目をグラフから削除する"
+msgstr "選択したパターンを保存済みの一覧から削除します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:797
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:964
-#, fuzzy
 msgid "Invalid regex: "
-msgstr "無効なregex:"
+msgstr "無効な正規表現: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:949
-#, fuzzy
 msgid "Select at least one identifier."
-msgstr "少なくとも1つの識別子を選択します。"
+msgstr "識別子を1つ以上選択してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:957
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:967
-#, fuzzy
 msgid "Enter a custom regular expression."
-msgstr "カスタム正規表現を入力します。"
+msgstr "カスタムの正規表現を入力してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1018
-#, fuzzy
 msgid "Scanning files for speakers"
-msgstr "スピーカーのためにスキャンするファイルを選択します"
+msgstr "ファイルをスキャンして発言者を検出中"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1040
-#, fuzzy
 msgid "Scan cancelled: partial results for {} of {} files."
-msgstr "キャンセル: {} ファイルの部分的な結果。"
+msgstr "スキャンをキャンセルしました。{}個のファイルの結果を表示しています（全{}個）。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1044
-#, fuzzy
 msgid "{} file(s) could not be scanned (see log): "
-msgstr "ファイルが保存できません。"
+msgstr "{}個のファイルをスキャンできませんでした（ログを参照）: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1355
-#, fuzzy
 msgid "Inline codes per turn: "
-msgstr "ターンごとのインライン コード:"
+msgstr "発言ごとにマーカーで指定されたコード: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1357
-#, fuzzy
 msgid ""
 "The combinations VARY across turns. Edit them per segment in Preview "
 "segments (right click the row)."
-msgstr "ターン全体でVARYの組み合わせ。 プレビューセグメントごとに編集(右クリック)。"
+msgstr "コードの組み合わせが発言ごとに異なります。行を右クリックして「箇所のプレビュー」を開き、個別に編集してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1370
-#, fuzzy
 msgid ""
 "Use ';' to code these turns to more than one code, e.g. Ana; woman; migrant"
-msgstr "';' を使用して、これらのコードを 1 つのコード以上、例えば Ana; 女性; migrant"
+msgstr "「;」で区切ると、これらの発言に複数のコードを付けることができます。例: Ana; 女性; 移民"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1387
-#, fuzzy
 msgid "Ticked segments / total. Right-click the row to preview."
-msgstr "切られた区分/合計。 行を右クリックしてプレビューします。"
+msgstr "チェックした箇所の数／総数。行を右クリックするとプレビューできます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1432
-#, fuzzy
 msgid "Attribute codes, ';' separated"
-msgstr "属性コード、';' を区切る"
+msgstr "属性コード（「;」で区切る）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1433
-#, fuzzy
 msgid ""
 "Extra codes applied to this speaker's turns, in addition to 'code as'.\n"
 "Type new ones (separate several with ';') or pick a previous one from the list to add it."
 msgstr ""
-"'code as' に加えて、このスピーカーのターンに適用される余分コード。\n"
-"新しいもの(';' で複数区切る)を入力するか、リストから前のものを選択して追加します。"
+"「コード名」で指定したコードに加えて、この発言者の発言に付けるコードです。\n"
+"新しいコードを入力するか、一覧から既存のコードを選択してください。複数入力する場合は「;」で区切ります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1439
-#, fuzzy
 msgid "Inline ';' codes, applied PER TURN: "
-msgstr "インライン ';' のコード、応用 PER TURN:"
+msgstr "マーカー内のコード（「;」区切り、発言ごとに適用）: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1440
-#, fuzzy
 msgid ""
 "* = not in every turn (inconsistent). Edit them per segment in Preview "
 "segments; they cannot be edited here."
-msgstr "* = 毎回ではなく(矛盾)。 プレビューセグメントごとに編集します。ここで編集することはできません。"
+msgstr "* は、一部の発言にのみ付いているコードを示します。「箇所のプレビュー」で個別に編集してください。ここでは編集できません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1564
-#, fuzzy
 msgid "speakers"
-msgstr "スピーカー"
+msgstr "発言者"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1564
-#, fuzzy
 msgid "turns"
-msgstr "ターン"
+msgstr "発言"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1572
 msgid ""
 "The speaker name cannot be empty. If you want to exclude a speaker from "
 "being marked, deselect the check box on the left."
-msgstr "発言者名を空にすることはできません。発言者をマークから除外したい場合は、左側のチェックボックスの選択を解除します。"
+msgstr "発言者名は空欄にできません。マークの対象から除外する場合は、左側のチェックを外してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1586
-#, fuzzy
 msgid "Preview segments"
-msgstr "プレビューセグメント"
+msgstr "箇所のプレビュー"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1588
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1704
-#, fuzzy
 msgid "Deselect all"
-msgstr "すべて選択解除"
+msgstr "すべての選択を解除"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1614
-#, fuzzy
 msgid "No segments for this speaker."
-msgstr "このスピーカーのセグメントはありません。"
+msgstr "この発言者の発言はありません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1635
-#, fuzzy
 msgid "Segments"
-msgstr "セグメント"
+msgstr "発言箇所"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1639
-#, fuzzy
 msgid ""
 "Ticked segments will be coded. Untick the ones to skip.\n"
 "Inline codes (';' in the marker) apply PER SEGMENT and are editable; right click one to copy it to all segments or promote it to the whole row."
 msgstr ""
-"クリックされたセグメントはコードされます。 スキップを解除します。\n"
-"インライン コード (';';' マーカー) PER SEGMENT を適用し、編集可能; 右クリック 1 すべてのセグメントにコピーするか、行全体にそれを宣伝します。"
+"チェックした箇所がコーディングされます。除外する箇所はチェックを外してください。\n"
+"マーカー内のコード（「;」で区切ったコード）は箇所ごとに適用され、個別に編集できます。右クリックすると、すべての箇所にコピーしたり、発言者全体の追加コードに変更したりできます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1643
-#, fuzzy
 msgid "Inline codes"
-msgstr "コードの削除"
+msgstr "マーカー内のコード"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1643
-#, fuzzy
 msgid "Segment"
-msgstr "セグメント"
+msgstr "発言箇所"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1674
-#, fuzzy
 msgid ""
 "Codes applied to THIS segment only, ';'-separated. Edit freely: the changes "
 "are used when the main dialog is accepted."
-msgstr "このセグメントのみに適用されるコード、';'-separated。 自由に編集:メインダイアログが受け入れられるときに変更が使用されます。"
+msgstr "この発言箇所だけに適用するコードです。複数のコードは「;」で区切ります。自由に編集できます。変更内容は、元の画面で操作を確定すると反映されます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1748
-#, fuzzy
 msgid "Copy these inline codes to ALL segments"
-msgstr "選択したコードをセグメントに追加"
+msgstr "マーカー内のコードをすべての発言箇所にコピー"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1749
-#, fuzzy
 msgid "Promote to Additional codes (whole row)"
-msgstr "追加コード(全行)へのプロモート"
+msgstr "発言者全体の追加コードに変更"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1750
-#, fuzzy
 msgid "Clear inline codes on ALL segments"
-msgstr "コードされたセグメントの準備..."
+msgstr "すべての発言箇所からマーカー内のコードを消去"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1837
-#, fuzzy
 msgid "{} code name(s) already exist outside the Speakers category:"
-msgstr "{} コード名(s)は、既にスピーカーのカテゴリ外に存在します。"
+msgstr "「発言者」カテゴリー以外に、同じ名前のコードが{}個あります:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1839
-#, fuzzy
 msgid ""
 "Use those existing codes, or create new codes under Speakers with a numeric "
 "suffix, e.g. \"{}\"?"
-msgstr "既存のコードとカテゴリ(重複なし)を再利用するか、数値サフィックスでコピーとしてインポートするか?"
+msgstr "既存のコードを使用しますか？それとも、名前の末尾に番号を付けて「発言者」カテゴリー内に新しいコードを作成しますか？（例: 「{}」）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1842
-#, fuzzy
 msgid "Use existing codes"
-msgstr "既存の再利用"
+msgstr "既存のコードを使用"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1843
-#, fuzzy
 msgid "Create new (suffix)"
-msgstr "新しいフォルダーを作成する"
+msgstr "新規作成（末尾に番号を付ける）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1858
 msgid "This contains all the speakers that have been marked in documents."
-msgstr "これには、ドキュメント内でマークされているすべての発言者が含まれます。"
+msgstr "このカテゴリーには、文書ファイル内でマークされたすべての発言者が含まれます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1869
-#, fuzzy
 msgid "Speakers category could not be found or created."
-msgstr "スピーカーカテゴリが見つかりませんでした。"
+msgstr "「発言者」カテゴリーが見つからず、作成もできませんでした。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1892
-#, fuzzy
 msgid "Applying speaker codes"
-msgstr "ストップワードの適用:"
+msgstr "発言者のコードを適用中"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:1971
-#, fuzzy
 msgid "Cancelled. No speaker codes were applied."
-msgstr "キャンセル。 スピーカーコードは適用されません。"
+msgstr "キャンセルしました。発言者のコードは適用されていません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/speakers.py:2041
-#, fuzzy
 msgid "Speaker code could not be found or created."
-msgstr "スピーカーコードが見つかりませんでした。"
+msgstr "発言者のコードが見つからず、作成もできませんでした。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:121
 msgid "The same project"
-msgstr "同プロジェクト"
+msgstr "同じプロジェクトは選択できません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:123
 msgid "into"
-msgstr "に"
+msgstr "マージ先:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:124
 msgid "Press Run Button to merge projects"
-msgstr "実行ボタンを押してプロジェクトをマージする"
+msgstr "「実行」をクリックすると、プロジェクトをマージします。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:153
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:185
 msgid "Select text file to replace"
-msgstr "置換するテキストファイルを選択する"
+msgstr "置換対象のテキストファイルを選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:155
-#, fuzzy
 msgid "Replacing: "
-msgstr "交換:"
+msgstr "置換対象: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:163
 msgid "Replacement file"
-msgstr "交換用ファイル"
+msgstr "置換用ファイル"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:167
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:187
 msgid "Select replacement text file"
-msgstr "置換テキストファイルを選択する"
+msgstr "置換用のテキストファイルを選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:170
-#, fuzzy
 msgid "Replacement file: "
-msgstr "交換ファイル:"
+msgstr "置換用ファイル: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:173
 msgid "Press to replace the text file"
-msgstr "を押してテキストファイルを置き換える"
+msgstr "クリックするとテキストファイルを置換します"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:181
 msgid "No existing or replacement file selected"
-msgstr "選択された既存または置換ファイルがない"
+msgstr "置換対象または置換用のファイルが選択されていません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:203
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:105
-#, fuzzy
 msgid "Change ALL text code start positions in ALL text files by "
-msgstr "すべてのテキストコードの開始位置をテキストファイルで変更"
+msgstr "すべてのテキストファイルで、コーディングした箇所の開始位置を一括で "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:204
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:251
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:106
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:149
-#, fuzzy
 msgid " characters.\n"
-msgstr "文字。"
+msgstr " 文字ずらします。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:205
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:252
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:107
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:150
-#, fuzzy
 msgid "Made by coder: "
-msgstr "コードラーによって作られる:"
+msgstr "対象のコーダー: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:206
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:253
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:108
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:151
-#, fuzzy
 msgid " to change."
-msgstr "変更する。"
+msgstr " 件が変更対象です。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:207
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:254
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:109
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:152
-#, fuzzy
 msgid "Backup project before performing this function.\n"
-msgstr "この機能を実行する前にバックアッププロジェクト。"
+msgstr "この機能を実行する前に、プロジェクトのバックアップを取ってください。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:208
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:255
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:110
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:153
 msgid "Press OK to continue."
-msgstr "OKを押して続ける。"
+msgstr "続けるには「OK」をクリックしてください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:209
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:111
 msgid "Change code start positions"
-msgstr "コード開始位置の変更"
+msgstr "コーディング開始位置の変更"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:231
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:278
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:131
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:174
-#, fuzzy
 msgid "All text codings by "
-msgstr "すべてのテキストコーディングによる"
+msgstr "コーダー "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:231
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:278
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:131
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:174
-#, fuzzy
 msgid " resized by "
-msgstr "リサイズ"
+msgstr " のすべてのコーディング箇所の調整量: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:250
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:148
-#, fuzzy
 msgid "Change ALL text code end positions in ALL text files by "
-msgstr "すべてのテキストコードの終端位置を全テキストファイルで変更"
+msgstr "すべてのテキストファイルで、コーディングした箇所の終了位置を一括で "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:256
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:154
 msgid "Change code end positions"
-msgstr "コードエンド位置の変更"
+msgstr "コーディング終了位置の変更"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:171
 msgid "EDITING TEXT MODE (Ctrl+E)"
@@ -15160,31 +15058,27 @@ msgid ""
 "Avoid selecting sections of text with a combination of not underlined (not "
 "coded / annotated / case-assigned) and underlined (coded, annotated, case-"
 "assigned)."
-msgstr ""
-"下線なし（コードなし／注釈あり／ケース指定あり）と下線あり（コードあり／注釈あり／ケース指定あり）の組み合わせでテキストのセクションを選択することは避けてください。"
+msgstr "下線のある箇所（コーディング・注釈・ケースの割り当てがある箇所）と、下線のない箇所をまとめて選択しないでください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:176
 msgid ""
 "Positions of the underlying codes / annotations / case-assigned may not "
 "correctly adjust if text is typed over or deleted."
-msgstr "テキストが打ち直されたり削除されたりした場合、基礎となるコード/注釈/ケース割り当ての位置が正しく調整されないことがある。"
+msgstr "テキストを上書きしたり削除したりすると、コーディング・注釈・ケースの割り当ての位置が正しく調整されないことがあります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:323
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1250
-#, fuzzy
 msgid "Select document font and size."
-msgstr "ドキュメントフォントとサイズを選択します。"
+msgstr "文書のフォントとサイズを選択します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:471
-#, fuzzy
 msgid "Right click for highlighting options"
-msgstr "ハイライトオプションの右クリック"
+msgstr "右クリックでハイライトの設定を表示"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1387
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1454
-#, fuzzy
 msgid "From:"
-msgstr "から:"
+msgstr "範囲:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1396
 msgid "REF"
@@ -15196,36 +15090,32 @@ msgstr "参考文献"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1583
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2711
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2738
-#, fuzzy
 msgid "Filtered: "
-msgstr "フィルター:"
+msgstr "フィルター: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1759
 msgid "Examples:"
-msgstr "例を挙げよう："
+msgstr "例:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1793
-#, fuzzy
 msgid "Delete all codings in this file made by "
-msgstr "このファイルで作られたすべてのコーディングを削除"
+msgstr "このファイルから、次のコーダーによるコーディングをすべて削除します: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1804
-#, fuzzy
 msgid "All codes by "
-msgstr "すべてのコードによる"
+msgstr "コーダー "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1804
-#, fuzzy
 msgid " deleted from "
-msgstr "削除"
+msgstr " によるコーディングをすべて削除しました。対象ファイル: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1954
 msgid "Automatic search 3 or more characters"
-msgstr "3文字以上の自動検索"
+msgstr "3文字以上で自動検索"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:1955
 msgid "Automatic search 5 or more characters"
-msgstr "5文字以上の自動検索"
+msgstr "5文字以上で自動検索"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2167
 msgid "Show control panel (H)"
@@ -15233,19 +15123,17 @@ msgstr "コントロールパネルを表示 (H)"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2169
 msgid "Hide control panel (H)"
-msgstr "コントロールパネルを隠す (H)"
+msgstr "コントロールパネルを非表示 (H)"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2170
-#, fuzzy
 msgid "Toggle tooltips"
-msgstr "自動サイズ変更を切り替える"
+msgstr "ツールチップの表示を切り替え"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2533
 msgid "Shift codings after clicked position"
-msgstr "クリックした位置の後にコーデイングをシフトする"
+msgstr "クリックした位置より後のコーディング位置を調整"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2536
-#, fuzzy
 msgid ""
 "Shift code positions for all codes after you have clicked on a position in the text.\n"
 "Back up the project before running this action.\n"
@@ -15253,105 +15141,89 @@ msgid ""
 "Positive numbers (moves right) or negative numbers (moves left) (-500 to 500)\n"
 "Clicked character position: "
 msgstr ""
-"Shift コードは、テキストの位置をクリックした後、すべてのコードの位置を表示します。\n"
-"このアクションを実行する前にプロジェクトをバックアップします。\n"
-"この関数は、コードされたテキストを編集し、コードが位置の外にある場合に役立ちます。\n"
-"正の数(右下)または負数(左下)(500～500本)\n"
-"クリックされた文字の位置:"
+"クリックした位置より後に始まるすべてのコーディング箇所を移動します。\n"
+"実行前にプロジェクトのバックアップを取ってください。\n"
+"テキストの編集によってコーディング位置がずれた場合に使用します。\n"
+"移動する文字数を入力してください。正の数で右へ、負の数で左へ移動します（-500〜500）。\n"
+"クリックした文字位置: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3115
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3271
-#, fuzzy
 msgid "Generated report: "
-msgstr "生成されたレポート:"
+msgstr "生成したレポート: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3155
-#, fuzzy
 msgid "Include journal"
-msgstr "研究日誌を含む"
+msgstr "研究日誌を含める"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3156
 msgid "Journals are linked to this file. Include them in the report?"
 msgstr "このファイルには研究日誌がリンクされています。レポートに含めますか？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3422
-#, fuzzy
 msgid "Frequency / Coverage"
-msgstr "頻度/適用範囲"
+msgstr "出現頻度／カバー率"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3423
-#, fuzzy
 msgid "First coded"
-msgstr "最初のコード"
+msgstr "最初のコーディング日時"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3423
-#, fuzzy
 msgid "Last coded"
-msgstr "最後のコード"
+msgstr "最後のコーディング日時"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3477
-#, fuzzy
 msgid "Codes and Memos"
 msgstr "コードとメモ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3514
-#, fuzzy
 msgid "Coded Segments"
-msgstr "コードセグメント"
+msgstr "コーディング箇所"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3549
-#, fuzzy
 msgid "No coded memo"
-msgstr "コードなしメモ"
+msgstr "なし"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3560
 msgid "Full File (highlight)"
 msgstr "ファイル全体（ハイライト）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3566
-#, fuzzy
 msgid "File Memo"
-msgstr "ファイルメモ"
+msgstr "ファイルのメモ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3572
-#, fuzzy
 msgid "File Journal"
 msgstr "ファイルの研究日誌"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3702
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3773
-#, fuzzy
 msgid "Coded text file exported to: "
-msgstr "にエクスポートされたコード化されたテキストファイル:"
+msgstr "コーディング済みテキストファイルをエクスポートしました: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3704
 msgid "Coded html file exported"
-msgstr "コーディングされたhtmlファイルをエクスポート"
+msgstr "コーディング済みHTMLファイルをエクスポートしました"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3754
-#, fuzzy
 msgid "CODES LIST"
-msgstr "コーズリスト"
+msgstr "コード一覧"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3758
-#, fuzzy
 msgid "CATEGORY"
-msgstr "[カテゴリー]"
+msgstr "カテゴリー"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3760
-#, fuzzy
 msgid "CODE MEMO"
-msgstr "コードドメモ"
+msgstr "コードのメモ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3789
-#, fuzzy
 msgid "This file has no assigned codes to export."
-msgstr "このファイルはエクスポートに割り当てられたコードはありません。"
+msgstr "このファイルには、エクスポート対象のコードがありません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3808
-#, fuzzy
 msgid "Codebook exported to: "
-msgstr "にエクスポートされたコードブック:"
+msgstr "コードブックをエクスポートしました: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3887
 msgid "Select a code"
@@ -15361,177 +15233,168 @@ msgstr "コードを選択"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4141
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4156
 msgid "Show previous coding of selected code"
-msgstr "選択したコードの以前のコーディングを表示する"
+msgstr "選択中のコードの前のコーディング箇所を表示"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4073
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4145
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4159
 msgid "Show next coding of selected code"
-msgstr "選択したコードの次のコーディングを表示する"
+msgstr "選択中のコードの次のコーディング箇所を表示"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4286
 msgid "view original text file"
-msgstr "元のテキストファイルを見る"
+msgstr "元のテキストファイルを表示"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4352
-#, fuzzy
 msgid "Cannot open text file in browser "
-msgstr "ブラウザでテキストファイルを開くことができません"
+msgstr "ブラウザでテキストファイルを開けません: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4458
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6688
 msgid "Entire text file will be loaded"
-msgstr "テキストファイル全体が読み込まれる"
+msgstr "テキストファイル全体を読み込みます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4459
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6689
 msgid "Information"
-msgstr "インフォメーション"
+msgstr "情報"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4628
-#, fuzzy
 msgid "Code text: "
-msgstr "コードテキスト:"
+msgstr "テキストのコーディング: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:4953
-#, fuzzy
 msgid "Open a search result before coding"
-msgstr "コーディング前の検索結果を開く"
+msgstr "コーディングする前に、検索結果を開いてください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5009
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6554
-#, fuzzy
 msgid "AI interpretation: "
-msgstr "AIの解釈:"
+msgstr "AIの解釈: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5010
-#, fuzzy
 msgid ""
 "\n"
 "\n"
 "AI search prompt: "
-msgstr "AIの調査のプロンプト:"
+msgstr ""
+"\n"
+"\n"
+"AI検索のプロンプト: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5011
-#, fuzzy
 msgid ""
 "\n"
 "AI model: "
-msgstr "AIモデル:"
+msgstr ""
+"\n"
+"AIモデル: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5014
 msgid ""
 "Do you want to store the AI interpretation in a memo together with the "
 "coding?<br/><br/>"
-msgstr "人工知能の解釈をコーディングと一緒にメモに保存しますか？"
+msgstr "AIの解釈をコーディングメモに保存しますか？<br/><br/>"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5017
-#, fuzzy
 msgid "AI Interpretation"
-msgstr "AI通訳"
+msgstr "AIの解釈"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5743
 msgid "Text reverted to prior to edit"
-msgstr "テキストを編集前に戻す"
+msgstr "テキストを編集前の状態に戻しました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5744
 msgid "Undo last edited text"
-msgstr "最後に編集したテキストを元に戻す"
+msgstr "直前のテキスト編集を取り消す"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5771
-#, fuzzy
 msgid ""
 "This file is a PDF. Its stored text is not editable: it matches, character "
 "by character, the text extracted from the PDF pages, and the PDF coding view"
 " depends on that mapping."
-msgstr ""
-"PDFファイルです。 保存されたテキストは編集できません。文字、PDFページから抽出されたテキスト、PDF "
-"コーディングビューは、そのマッピングに依存します。"
+msgstr "このファイルはPDFのため、保存されているテキストは編集できません。PDF上のコーディング箇所を正しく表示するには、各ページから抽出したテキストと1文字ずつ対応している必要があります。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5775
-#, fuzzy
 msgid ""
 "To work with an editable copy of the text use Manage Files > 'Extract pdf "
 "text to new file'."
-msgstr "テキストの編集可能なコピーを使用して作業するには ファイルの管理 > 'PDF テキストを新しいファイルに抽出する'。"
+msgstr "テキストを編集するには、「管理 > ファイル」から「PDFのテキストを新しいファイルに抽出」を選択し、作成されたファイルを編集してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6351
 msgid "Please finish editing the text before starting an AI search."
-msgstr "人工知能の検索を開始する前に、テキストの編集を終了してください。"
+msgstr "AI検索を開始する前に、テキストの編集を終了してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6355
 msgid ""
 "The AI is already performing a search. Please stop it before starting a new "
 "one."
-msgstr "人工知能はすでに検索を実行しています。新しい検索を開始する前に停止してください。"
+msgstr "AI検索を実行中です。新しい検索を開始する前に、現在の検索を停止してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6394
 msgid "Searching for related data, please wait..."
-msgstr "関連データを検索中です、しばらくお待ちください..."
+msgstr "関連するデータを検索しています。しばらくお待ちください…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6428
 msgid "AI: No related data found for \""
-msgstr "人工知能 「に関連するデータは見つかりませんでした。"
+msgstr "AI：次のコードに関連するデータは見つかりませんでした: \""
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6468
 msgid "AI: No new data found for \""
-msgstr "人工知能 「」に関する新しいデータは見つからなかった。"
+msgstr "AI：コード「"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6469
 msgid "\" beside what has already been coded with this code."
-msgstr "このコードですでにコード化されたものを横に置く。"
+msgstr "」で既にコーディングされた箇所以外に、新しいデータは見つかりませんでした。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6475
 msgid ""
 "Potentially related data found, inspecting it closer. Please be patient..."
-msgstr "関連する可能性のあるデータが見つかりました。しばらくお待ちください。"
+msgstr "関連する可能性のあるデータが見つかりました。詳細を確認しています。しばらくお待ちください…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6519
-#, fuzzy
 msgid "The closer inspection of the first "
-msgstr "第一次審査の終了"
+msgstr "最初の "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6520
 msgid ""
 "pieces of data yielded no results. You can continue to inspect more by "
 "clicking on \"find more\" in the list on the left."
-msgstr "のデータでは結果が得られなかった。左のリストにある 「find more 」をクリックすれば、さらに詳しく調べることができる。"
+msgstr "件のデータを詳しく確認しましたが、該当するデータはありませんでした。さらに調べるには、左の一覧の「>> もっと見る」をクリックしてください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6529
 msgid ""
 "Upon closer inspection, no pieces of data relevant to your search query "
 "could be identified. Please start a new search."
-msgstr "詳しく調べたところ、検索クエリに関連するデータが見つかりませんでした。新しい検索を開始してください。"
+msgstr "詳しく確認しましたが、検索条件に該当するデータは見つかりませんでした。新しい検索を開始してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6553
-#, fuzzy
 msgid "Quote: "
-msgstr "引用:"
+msgstr "引用: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6593
 msgid ">> Searching (click here to cancel)"
-msgstr ">> 検索 (キャンセルするにはここをクリック)"
+msgstr ">> 検索中（クリックでキャンセル）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6595
 msgid "Click here to stop the search"
-msgstr "検索を停止するにはここをクリック"
+msgstr "ここをクリックすると検索を停止します"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6600
 msgid ">> Find more..."
-msgstr ">> もっと見る"
+msgstr ">> もっと見る…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6601
 msgid "Click here to analyze more data"
-msgstr "より詳細なデータ分析はこちら"
+msgstr "ここをクリックすると、さらにデータを分析します"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6609
 msgid "(search aborted due to an error)"
 msgstr "（エラーのため検索を中止しました）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6611
-#, fuzzy
 msgid "(search canceled)"
-msgstr "（検索完了）"
+msgstr "（検索をキャンセルしました）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6613
 msgid "(search finished)"
@@ -15539,7 +15402,7 @@ msgstr "（検索完了）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6628
 msgid "Do you want to stop the search?"
-msgstr "捜索を止めますか？"
+msgstr "検索を停止しますか？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:6640
 msgid ""
@@ -15552,47 +15415,39 @@ msgid "Font and size"
 msgstr "フォントとサイズ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ris.py:337
-#, fuzzy
 msgid "Select RIS or NBIB references file"
-msgstr "RIS または NBIB 参照ファイルを選択します。"
+msgstr "RISまたはNBIB形式の文献ファイルを選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ris.py:505
-#, fuzzy
 msgid "No references found in: "
-msgstr "参照が見つからない場合:"
+msgstr "文献が見つかりませんでした: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ris.py:574
-#, fuzzy
 msgid "Bibliography loaded from: "
-msgstr "から読み込まれた伝記:"
+msgstr "文献の読み込み元: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ris.py:575
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:553
-#, fuzzy
 msgid "References imported: "
-msgstr "輸入される参照:"
+msgstr "インポートした文献数: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ris.py:577
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:555
-#, fuzzy
 msgid "Attachments linked: "
-msgstr "添付ファイル:"
+msgstr "リンクした添付ファイル数: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ris.py:580
-#, fuzzy
 msgid "Attachments not imported: "
-msgstr "付属品は輸入しませんでした:"
+msgstr "インポートできなかった添付ファイル: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ris.py:582
-#, fuzzy
 msgid "Attachment files not found: "
-msgstr "添付ファイルが見つからない場合:"
+msgstr "見つからなかった添付ファイル: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ris.py:630
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:356
-#, fuzzy
 msgid "(untitled)"
-msgstr "(必須)"
+msgstr "（無題）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:380
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:399
@@ -15601,110 +15456,89 @@ msgstr "(必須)"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:496
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:558
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:573
-#, fuzzy
 msgid "Zotero import"
-msgstr "Zoteroの輸入"
+msgstr "Zoteroからのインポート"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:381
-#, fuzzy
 msgid "Could not connect to the local Zotero API."
-msgstr "ローカルZotero APIに接続できません。"
+msgstr "ローカルのZotero APIに接続できませんでした。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:382
-#, fuzzy
 msgid "Requirements:"
-msgstr "条件:"
+msgstr "必要な条件:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:383
-#, fuzzy
 msgid "- Zotero open and running (version 7 or newer)."
-msgstr "- Zotero が開いて実行 (バージョン 7 または newer)."
+msgstr "- Zotero（バージョン7以降）を起動してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:384
-#, fuzzy
 msgid ""
 "- Enable the local API in Zotero: Settings, Advanced, General, and check "
 "'Allow other applications on this computer to communicate with Zotero'."
-msgstr ""
-"- Zotero のローカル API を有効にする: 設定、詳細、一般、および 'Zotero' "
-"と通信するために、このコンピュータ上の他のアプリケーションを許可します。"
+msgstr "- Zoteroの「設定 > 詳細 > 一般」で「Allow other applications on this computer to communicate with Zotero」（このコンピューター上の他のアプリケーションがZoteroと通信することを許可）にチェックを入れ、ローカルAPIを有効にしてください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:386
-#, fuzzy
 msgid ""
 "- If you cannot find that option: Settings, Advanced, Config Editor, set "
 "extensions.zotero.httpServer.enabled to true."
-msgstr ""
-"- そのオプションが見つからない場合は、設定、アドバンスト、設定エディタ、set "
-"extensions.zotero.httpServer.enabled を true に設定します。"
+msgstr "- この項目が見つからない場合は、「設定 > 詳細 > Config Editor（設定エディター）」で extensions.zotero.httpServer.enabled を true に設定してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:388
-#, fuzzy
 msgid "Then restart Zotero."
-msgstr "それから Zotero を再起動します。"
+msgstr "その後、Zoteroを再起動してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:397
-#, fuzzy
 msgid "Fetching references from Zotero..."
-msgstr "Zotero からの参照の取得..."
+msgstr "Zoteroから文献を取得しています…"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:404
-#, fuzzy
 msgid "References fetched: "
-msgstr "参照 fetched:"
+msgstr "取得した文献数: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:411
-#, fuzzy
 msgid "No references were found."
-msgstr "参照が見つかりませんでした。"
+msgstr "文献が見つかりませんでした。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:418
-#, fuzzy
 msgid "Attachments scanned: "
-msgstr "添付ファイルスキャン:"
+msgstr "スキャンした添付ファイル数: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:483
-#, fuzzy
 msgid "No references were selected."
-msgstr "参照は選択されません。"
+msgstr "文献が選択されていません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:494
-#, fuzzy
 msgid "Importing references"
-msgstr "参考文献のインポート"
+msgstr "文献をインポート中"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:557
-#, fuzzy
 msgid "Attachments not retrieved: "
-msgstr "添付ファイルが見つかりません:"
+msgstr "取得できなかった添付ファイル数: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:567
-#, fuzzy
 msgid "Whole library"
-msgstr "全ライブラリ"
+msgstr "ライブラリ全体"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:573
-#, fuzzy
 msgid "Import from:"
-msgstr "輸入から:"
+msgstr "インポート元:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:144
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:199
-#, fuzzy
 msgid "Files selected: "
-msgstr "選択したファイル:"
+msgstr "選択したファイル: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:259
 msgid ""
 "Select 2 or more codes\n"
 "Use Ctrl or Shift and mouse click"
 msgstr ""
-"2つ以上のコードを選択する\n"
-"CtrlキーまたはShiftキーを押しながらマウスをクリックする"
+"コードを2つ以上選択してください。\n"
+"CtrlキーまたはShiftキーを押しながらクリックします。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:260
 msgid "Selection warning"
-msgstr "選択警告"
+msgstr "選択に関する警告"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:705
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:706
@@ -15712,13 +15546,13 @@ msgstr "選択警告"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:735
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:890
 msgid "Overlap"
-msgstr "重複"
+msgstr "重なり"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:706
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:890
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:891
 msgid "Union"
-msgstr "組合員数"
+msgstr "和集合"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:707
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:891
@@ -15728,25 +15562,25 @@ msgstr "距離"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:707
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:891
 msgid "Text before"
-msgstr "テキスト前"
+msgstr "重なりの前のテキスト"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:707
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:891
 msgid "Text after"
-msgstr "テキスト"
+msgstr "重なりの後のテキスト"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:707
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:891
 msgid "Owner"
-msgstr "オーナー"
+msgstr "コーダー"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:733
 msgid "Proximity"
-msgstr "近さ"
+msgstr "近接"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:737
 msgid "Exact"
-msgstr "正確"
+msgstr "完全一致"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:739
 msgid "Inclusion"
@@ -15754,11 +15588,11 @@ msgstr "包含"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:867
 msgid "Report of exact matches for text codings by file and code"
-msgstr "ファイルおよびコードごとのテキストコーディングの完全一致のレポート"
+msgstr "ファイル別・コード別のコーディング完全一致レポート"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:868
 msgid "Each row contains filename, codename, pos0, pos1, text, owner."
-msgstr "各行には、ファイル名、コードネーム、pos0、pos1、テキスト、オーナーが含まれる。"
+msgstr "各行には、ファイル名、コード名、開始位置（pos0）、終了位置（pos1）、テキスト、コーダーが含まれます。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:887
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:888
@@ -15769,7 +15603,7 @@ msgstr "名称"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:889
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:940
 msgid "Minimum"
-msgstr "最低限"
+msgstr "最小値"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:889
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:941
@@ -15778,155 +15612,130 @@ msgstr "最大値"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:891
 msgid "Text overlap"
-msgstr "テキストの重なり"
+msgstr "重なり部分のテキスト"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:959
-#, fuzzy
 msgid "Code relations file exported to: "
-msgstr "コードリレーションファイル:"
+msgstr "コード間の関係をファイルにエクスポートしました: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:1010
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:1019
 msgid "Code pair"
-msgstr "コード・ペア"
+msgstr "コードの組み合わせ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:1010
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:1019
 msgid "Distance (characters)"
-msgstr "距離（文字）"
+msgstr "距離（文字数）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:124
-#, fuzzy
 msgid "Hide column: "
-msgstr "列を隠す:"
+msgstr "列を非表示: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:128
-#, fuzzy
 msgid "Show column: "
-msgstr "列を表示する:"
+msgstr "列を表示: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:400
-#, fuzzy
 msgid "selected"
-msgstr "選択する"
+msgstr "件選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:618
-#, fuzzy
 msgid "Project: "
-msgstr "プロジェクト:"
+msgstr "プロジェクト: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:642
-#, fuzzy
 msgid "Coding frequencies text file exported to: "
-msgstr "frequencies テキストファイルをエクスポートする:"
+msgstr "コーディング頻度をテキストファイルにエクスポートしました: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:643
 msgid "Text file Export"
 msgstr "テキストファイルのエクスポート"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:703
-#, fuzzy
 msgid "selected files"
-msgstr "選択したファイル"
+msgstr "件選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:747
-#, fuzzy
 msgid "Report"
 msgstr "レポート"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:749
-#, fuzzy
 msgid "Outline"
-msgstr "インフォメーション"
+msgstr "アウトライン"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:759
-#, fuzzy
 msgid "Data"
-msgstr "データデータ"
+msgstr "データ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:760
-#, fuzzy
 msgid "Category level"
-msgstr "カテゴリーレベル"
+msgstr "カテゴリーの階層"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:762
-#, fuzzy
 msgid "Code level 1"
-msgstr "コードレベル 1"
+msgstr "コードの第1階層"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:762
-#, fuzzy
 msgid "Sub-code level"
-msgstr "サブコードレベル"
+msgstr "サブコードの階層"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:763
-#, fuzzy
 msgid "Depth"
-msgstr "フィードバック"
+msgstr "階層の深さ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:785
-#, fuzzy
 msgid "Coding frequencies exported to: "
-msgstr "エクスポート頻度:"
+msgstr "コーディング頻度をエクスポートしました: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1126
 msgid "Export Excel"
-msgstr "エクセルのエクスポート"
+msgstr "Excelにエクスポート"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1212
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1462
-#, fuzzy
 msgid "Files: All"
-msgstr "ファイル："
+msgstr "ファイル: すべて"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1250
-#, fuzzy
 msgid "Coder comparisons report exported: "
-msgstr "Coderの比較は、エクスポートされたレポート:"
+msgstr "コーダー比較レポートをエクスポートしました: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1274
 msgid "CODER COMPARISON"
 msgstr "コーダー比較"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1274
-#, fuzzy
 msgid "Selected coders: "
-msgstr "選択したコーダ:"
+msgstr "選択したコーダー: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1279
-#, fuzzy
 msgid "Selected files: "
-msgstr "選択したファイル"
+msgstr "選択したファイル: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1297
-#, fuzzy
 msgid "agreement: "
-msgstr "合意:"
+msgstr "一致率: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1299
-#, fuzzy
 msgid ", dual coded: "
-msgstr "の二重コード:"
+msgstr ", 両者がコーディングした割合: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1301
-#, fuzzy
 msgid ", uncoded: "
-msgstr ", 符号なし:"
+msgstr ", 両者ともコーディングしなかった割合: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1303
-#, fuzzy
 msgid ", disagreement: "
-msgstr ", 意見:"
+msgstr ", 不一致率: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1305
-#, fuzzy
 msgid ", agree coded only: "
-msgstr ", コードのみ同意する:"
+msgstr ", コーディングされた範囲の一致率: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1453
-#, fuzzy
 msgid "Select files for the comparison subcorpus"
-msgstr "スピーカーのためにスキャンするファイルを選択します"
+msgstr "比較対象のサブコーパスに含めるファイルを選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/add_item_name.py:78
 msgid "Duplicated"
@@ -15934,17 +15743,17 @@ msgstr "重複"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/add_item_name.py:78
 msgid "This already exists"
-msgstr "これはすでに存在する"
+msgstr "同じ名前がすでに存在します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:160
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:212
 msgid "No select query"
-msgstr "セレクトクエリーなし"
+msgstr "SELECTクエリがありません"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:160
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:212
 msgid "No data to export"
-msgstr "エクスポートするデータがない"
+msgstr "エクスポートするデータがありません。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:165
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:217
@@ -15952,26 +15761,24 @@ msgid "SQL error"
 msgstr "SQLエラー"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:201
-#, fuzzy
 msgid "Results exported: "
-msgstr "輸出される結果:"
+msgstr "結果をエクスポートしました: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:202
 msgid "Results exported"
-msgstr "結果がエクスポートされました"
+msgstr "結果をエクスポートしました"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:239
-#, fuzzy
 msgid "SQL Results exported to: "
-msgstr "SQL 結果のエクスポート:"
+msgstr "SQLの実行結果をエクスポートしました: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:241
 msgid "Query:"
-msgstr "クエリー："
+msgstr "クエリ:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:242
 msgid "CSV file export"
-msgstr "CSVファイルエクスポート"
+msgstr "CSVファイルのエクスポート"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:279
 msgid "Running query. Please wait."
@@ -15979,32 +15786,28 @@ msgstr "クエリを実行しています。しばらくお待ちください。
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:299
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:629
-#, fuzzy
 msgid " rows"
-msgstr "ログイン"
+msgstr " 行"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:302
 msgid "Table created"
-msgstr "作成された表"
+msgstr "テーブルを作成しました"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:305
 msgid "Index created"
-msgstr "インデックス作成"
+msgstr "インデックスを作成しました"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:309
-#, fuzzy
 msgid " rows deleted"
-msgstr "削除された行"
+msgstr " 行を削除しました"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:314
-#, fuzzy
 msgid " rows updated"
-msgstr "更新された行"
+msgstr " 行を更新しました"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:319
-#, fuzzy
 msgid "Using selected text"
-msgstr "選択したテキストの使用"
+msgstr "選択したテキストを使用"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:346
 msgid "SQL Error"
@@ -16015,83 +15818,76 @@ msgid ""
 "Table view\n"
 "Based on coder_names visibility"
 msgstr ""
-"テーブル表示\n"
-"coder_names の可視性に基づく"
+"テーブルビュー\n"
+"coder_names の表示設定に基づく"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:395
 msgid "Default Queries"
-msgstr "デフォルトのクエリー"
+msgstr "デフォルトのクエリ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:411
 msgid "Saved Queries"
-msgstr "保存されたクエリー"
+msgstr "保存済みのクエリ"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:429
 msgid "Delete stored sql"
-msgstr "保存されたSQLを削除する"
+msgstr "保存済みのSQLクエリを削除"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:467
 msgid "Save query"
-msgstr "クエリの保存"
+msgstr "クエリを保存"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:471
-#, fuzzy
 msgid "Comment out selected text"
 msgstr "選択したテキストをコメントアウト"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:529
 msgid "The query must have a name"
-msgstr "クエリーには"
+msgstr "クエリ名を入力してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:562
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:659
 msgid "Filter on text like"
-msgstr "のようなテキストにフィルタをかける。"
+msgstr "フィルター（指定した文字列を含む）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:564
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:661
 msgid "Filter on text starts with"
-msgstr "で始まるテキストにフィルタをかける"
+msgstr "フィルター（指定した文字列で始まる）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:576
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:582
-#, fuzzy
 msgid " rows ["
-msgstr "行 ["
+msgstr " 行 ["
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:576
-#, fuzzy
 msgid " asc]"
-msgstr "アスク"
+msgstr " 昇順]"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:582
-#, fuzzy
 msgid " desc]"
-msgstr "デスク"
+msgstr " 降順]"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:587
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:601
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:682
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:692
 msgid "Text contains:"
-msgstr "テキストは以下を含む："
+msgstr "検索する文字列:"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:593
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:607
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:619
-#, fuzzy
 msgid " rows [filtered]"
-msgstr "行 [フィルタリング]"
+msgstr " 行 [フィルター適用中]"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_sql.py:610
-#, fuzzy
 msgid " starts with: "
-msgstr "で始まる:"
+msgstr " が次の文字列で始まる: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/GUI/special_functions.py:54
-#, fuzzy
 msgid "Uncaught Exception"
-msgstr "Uncaught 例外"
+msgstr "捕捉されない例外"
 
 msgid "Select files to view"
 msgstr "閲覧するファイルを選択する"
@@ -16319,10 +16115,10 @@ msgid " renamed code(s) would be restored to their old names."
 msgstr "code(s) は旧名に復元されます。"
 
 msgid "original"
-msgstr "独自"
+msgstr "オリジナル"
 
 msgid "dark"
-msgstr "暗い"
+msgstr "ダーク"
 
 msgid "purple"
 msgstr "紫"
