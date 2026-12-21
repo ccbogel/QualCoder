@@ -453,13 +453,13 @@ Right-click for options</source>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Max coded segments per code (0 = none):</source>
-<translation type="unfinished">コードごとの最大コードされたセグメント (0 = なし):</translation>
+<translation>コードごとのコーディング箇所の表示上限（0＝表示しない）:</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Comparison level:</source>
-<translation type="unfinished">比較レベル:</translation>
+<translation>比較レベル:</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -484,37 +484,37 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Co-occurrence types:</source>
-<translation type="unfinished">共存タイプ:</translation>
+<translation>共起の種類:</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Overlap (partial intersection)</source>
-<translation type="unfinished">オーバーラップ(部分交差点)</translation>
+<translation>重なり（部分的に重なる）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Inclusion (one inside another)</source>
-<translation type="unfinished">インクルージョン(別)</translation>
+<translation>包含（一方が他方に含まれる）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Exact (identical span)</source>
-<translation type="unfinished">正確な(代表的なスパン)</translation>
+<translation>完全一致（同じ範囲）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Proximity (within N characters)</source>
-<translation type="unfinished">近接(N文字以内)</translation>
+<translation>近接（N文字以内）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>  Proximity threshold (characters):</source>
-<translation type="unfinished">近接しきい値(キャラクター):</translation>
+<translation>  近接とみなす文字数:</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Show categories as parent nodes</source>
-<translation type="unfinished">親ノードとしてカテゴリを表示する</translation>
+<translation>カテゴリーを親ノードとして表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -529,7 +529,7 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Generate</source>
-<translation type="unfinished">生成する</translation>
+<translation>生成</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -4708,7 +4708,7 @@ This is an experimental feature. Use it with care.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Mark Speakers</source>
-<translation>マークスピーカー</translation>
+<translation>発言者にマークを付ける</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
