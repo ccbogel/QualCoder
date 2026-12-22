@@ -2039,7 +2039,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>This coded area</source>
-<translation type="unfinished">このコードされた領域</translation>
+<translation>このコーディング領域</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2049,57 +2049,57 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Export image as html file.</source>
-<translation type="unfinished">htmlファイルとして画像をエクスポートします。</translation>
+<translation>画像をHTMLファイルとしてエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Show captions</source>
-<translation type="unfinished">ショーキャプション</translation>
+<translation>キャプションを表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Zoom in. W or +</source>
-<translation type="unfinished">ズームイン。 W または +</translation>
+<translation>拡大（W または +）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Zoom out. Q or -</source>
-<translation type="unfinished">ズームアウト。 Q または -</translation>
+<translation>縮小（Q または -）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Rotate counter-clockwise</source>
-<translation type="unfinished">反時計回りを回して下さい</translation>
+<translation>反時計回りに回転</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Rotate clockwise</source>
-<translation type="unfinished">時計回りの回転</translation>
+<translation>時計回りに回転</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Previous</source>
-<translation type="unfinished">前へ</translation>
+<translation>前のページへ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Next</source>
-<translation type="unfinished">次へ</translation>
+<translation>次のページへ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Pages</source>
-<translation type="unfinished">サイトマップ</translation>
+<translation>ページ数</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Last Page</source>
-<translation type="unfinished">サイトマップ</translation>
+<translation>最後のページへ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Go to page</source>
-<translation type="unfinished">サイトマップ</translation>
+<translation>指定ページへ移動</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2119,7 +2119,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Coder</source>
-<translation type="unfinished">コーダー</translation>
+<translation>コーダー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2134,17 +2134,17 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>File with latest coding</source>
-<translation type="unfinished">最新のコーディングファイル</translation>
+<translation>最近コーディングしたファイル</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Next file</source>
-<translation type="unfinished">次のファイル</translation>
+<translation>次のファイル</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>File memo</source>
-<translation type="unfinished">ファイルメモ</translation>
+<translation>ファイルのメモ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2164,7 +2164,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Code name filter</source>
-<translation type="unfinished">コード名 フィルター</translation>
+<translation>コード名で絞り込み</translation>
 </message>
 </context>
 <context>
@@ -2531,22 +2531,22 @@ check Case sensitive for case sensitive search
 check All files for searching all files search
 
 Right-click to change automatic searching options</source>
-<translation type="unfinished">テキスト検索
-場合の敏感な調査のための場合の敏感な点検場合
-すべてのファイルを検索するためのすべてのファイルをチェック
+<translation>テキストを検索
+「大文字と小文字を区別」にチェックすると、大文字と小文字を区別して検索します。
+「すべてのファイル」にチェックすると、すべてのファイルを検索します。
 
-右クリックで自動検索オプションを変更</translation>
+右クリックで自動検索の設定を変更できます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>search case sensitive</source>
-<translation type="unfinished">検索ケース 敏感</translation>
+<translation>大文字と小文字を区別して検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>search all files</source>
-<translation type="unfinished">すべてのファイルを検索</translation>
+<translation>すべてのファイルを検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2557,24 +2557,24 @@ Right-click to change automatic searching options</source>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Previous</source>
-<translation type="unfinished">前へ</translation>
+<translation>前へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Next</source>
-<translation type="unfinished">次へ</translation>
+<translation>次へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Search text. All text files.</source>
-<translation type="unfinished">テキストを検索します。 すべてのテキストファイル。</translation>
+<translation>すべてのテキストファイルを検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Search text. Case sensitive</source>
-<translation type="unfinished">テキストを検索します。 場合の敏感</translation>
+<translation>大文字と小文字を区別して検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2586,22 +2586,22 @@ Right click for options: all (default), first, code within code.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Undo auto coding</source>
-<translation type="unfinished">Undo 自動コーディング</translation>
+<translation>自動コーディングを元に戻す</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Delete all codes by this coder from this file</source>
-<translation type="unfinished">このファイルからすべてのコードを削除</translation>
+<translation>このファイルで現在のコーダーが行ったコーディングをすべて削除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Annotate selection</source>
-<translation type="unfinished">選択を注釈付け</translation>
+<translation>選択範囲に注釈を付ける</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Memo for this coded section</source>
-<translation type="unfinished">このコードされたセクションのメモ</translation>
+<translation>このコーディング箇所のメモ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2611,17 +2611,17 @@ A ‘?’ after a character will match one or none times that character, e.g. �
 A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-<translation type="unfinished">Regex関数を使用して検索します。
-「.」はワイルドカードとして使われています。例えば「.ears」は「bears」と「years」にマッチします。
-キャラクターが1つまたは1つにマッチした後の「?」は「クマ」と「クマ」にマッチします。
-文字が0回以上マッチすると「*」になります。
-'\. は、ドット記号にマッチします。'\?' は、問題マークにマッチします。 「\n」は、行末のシンボルにマッチします。
-Regexチートシート:www.rexegg.com/regex-quickstart.html</translation>
+<translation>正規表現で検索します。
+ドット「.」はワイルドカードです。例えば「.ears」は「bears」と「years」に一致します。
+文字の後の「?」は、その文字が0回または1回あることを表します。例えば「bears?」は「bear」と「bears」に一致します。
+文字の後の「*」は、その文字が0回以上続くことを表します。
+「\.」はドット記号、「\?」は疑問符、「\n」は行末記号に一致します。
+正規表現のチートシート: www.rexegg.com/regex-quickstart.html</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Auto code using start and end marks.</source>
-<translation type="unfinished">開始および端の印を使用して自動コード。</translation>
+<translation>開始文字列と終了文字列を指定して自動コーディング</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2689,12 +2689,12 @@ As all assigned positions may be incorrect. </source>
 <source>codebook</source>
 <translation>コードブック</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>After editing the text:
 Review edited text to confirm code positions are correct. Press button to Undo edited text, if code positions are incorrect.</source>
-<translation type="unfinished">テキストを編集した後:
-編集されたテキストをレビューして、コードの位置が正しいことを確認します。 コード位置が間違っている場合は、編集されたテキストを非表示にボタンを押します。</translation>
+<translation>テキストの編集後に、コーディング箇所がずれていないか確認してください。
+ずれている場合は、このボタンを押して編集を元に戻してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2704,7 +2704,7 @@ Review edited text to confirm code positions are correct. Press button to Undo e
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Show side pane</source>
-<translation type="unfinished">ショーサイドペイン</translation>
+<translation>サイドペインを表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2734,7 +2734,7 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Coder</source>
-<translation type="unfinished">コーダー</translation>
+<translation>コーダー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2759,7 +2759,7 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Search for text</source>
-<translation type="unfinished">テキスト検索</translation>
+<translation>テキストを検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2774,22 +2774,22 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>File with latest coding</source>
-<translation type="unfinished">最新のコーディングファイル</translation>
+<translation>最近コーディングしたファイル</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Go to bookmark</source>
-<translation type="unfinished">ブックマークへ</translation>
+<translation>ブックマークへ移動</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Next file</source>
-<translation type="unfinished">次のファイル</translation>
+<translation>次のファイル</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>File memo</source>
-<translation type="unfinished">ファイルメモ</translation>
+<translation>ファイルのメモ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2859,7 +2859,7 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Code name filter</source>
-<translation type="unfinished">コード名 フィルター</translation>
+<translation>コード名で絞り込み</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
