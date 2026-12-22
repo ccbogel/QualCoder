@@ -4276,7 +4276,7 @@ Not recommended unless you have many large files slowing the backup.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>0</source>
-<translation>0 の 0</translation>
+<translation>0</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4296,12 +4296,12 @@ Not recommended unless you have many large files slowing the backup.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>4</source>
-<translation>3</translation>
+<translation>4</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>5</source>
-<translation>5月5日</translation>
+<translation>5</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4329,7 +4329,7 @@ Not recommended unless you have many large files slowing the backup.</source>
 <source>Language</source>
 <translation>言語</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Close and open the software for the change in language to occur.
 Languages regularly updated (by human and / or AI) are: de, es, fr, ja, pt, sv, zh.
@@ -4338,13 +4338,13 @@ To do this update the config.ini  file to another language that is available.
 Find the line beginning language =
 Then update it. For example:
 language = it</source>
-<translation type="unfinished">言語の変更のためにソフトウェアを閉じて開きます。
-言語は定期的に更新されます(人間と/またはAIによって):de、es、fr、ja、pt、sv、zh。
-src/qualcoder/i18n フォルダにリストされていると追加の言語を追加できます。
-これを行うには、config.iniファイルを別の言語に更新します。
-言語の先頭の行を見つける =
-それから更新して下さい。 例えば:
-言語 = それ</translation>
+<translation>言語の変更を反映するには、QualCoderを再起動してください。
+翻訳者やAIによって定期的に更新されている言語は、de、es、fr、ja、pt、sv、zhです。
+src/qualcoder/i18nフォルダにある他の言語も追加できます。
+言語を追加するには、config.iniファイルを開きます。
+「language =」で始まる行を探し、
+使用する言語の言語コードに書き換えてください。
+例：language = it</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4381,57 +4381,57 @@ src/qualcoder/i18n フォルダにリストされていると追加の言語を�
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>8</source>
-<translation>8月8日</translation>
+<translation>8</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>10</source>
-<translation>10月10日</translation>
+<translation>10</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>12</source>
-<translation>12月12日</translation>
+<translation>12</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>14</source>
-<translation>14 日</translation>
+<translation>14</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>16</source>
-<translation>16 日</translation>
+<translation>16</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>18</source>
-<translation>18歳</translation>
+<translation>18</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>100</source>
-<translation>100円</translation>
+<translation>100</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>200</source>
-<translation>200円</translation>
+<translation>200</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>300</source>
-<translation>300円</translation>
+<translation>300</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4441,62 +4441,67 @@ src/qualcoder/i18n フォルダにリストされていると追加の言語を�
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Used when entering speaker name in transcription</source>
-<translation type="unfinished">転写時にスピーカー名を入力するときに使用される</translation>
+<translation>文字起こしで発言者名を入力するときに使用します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Speaker format</source>
-<translation>スピーカー形式</translation>
+<translation>発言者名の表記形式</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Show the identifying numbers for files, cases, codes, et cetera.</source>
-<translation type="unfinished">ファイル、ケース、コード、および et cetera の識別番号を表示します。</translation>
+<translation>ファイル、ケース、コードなどの識別番号を表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Used when entering time position in transcription</source>
-<translation type="unfinished">転写時に時刻位置を入力するときに使用される</translation>
+<translation>文字起こしでタイムスタンプを入力するときに使用します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Time format</source>
 <translation>時間形式</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Codes stripe view</source>
-<translation type="unfinished">コード ストライプ ビュー</translation>
+<translation>コードストライプ表示欄</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Style</source>
 <translation>スタイル</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Where the Project, Manage, Coding, Reports and AI Agent tabs are shown</source>
-<translation type="unfinished">プロジェクト、管理、コーディング、レポート、AIエージェントのタブが表示される場所</translation>
+<translation>「プロジェクト」「管理」「コーディング」「レポート」「AIエージェント」の各タブの表示位置</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Main tabs</source>
-<translation type="unfinished">メインタブ</translation>
+<translation>メインタブ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Code highlight style</source>
-<translation type="unfinished">コードハイライトスタイル</translation>
+<translation>コードのハイライト形式</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>marker</source>
-<translation type="unfinished">マーカー</translation>
+<translation>マーカー</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+<source>marker light</source>
+<translation>マーカー（薄め）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>underline</source>
-<translation type="unfinished">サイトマップ</translation>
+<translation>下線</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4508,19 +4513,19 @@ src/qualcoder/i18n フォルダにリストされていると追加の言語を�
 <source>enable AI integration</source>
 <translation>人工知能の統合を可能にする</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>This allows external AI agents such as Claude Code, Codex, OpenCode, or Hermes Agent to access the currently opened QualCoder project via MCP on localhost (127.0.0.1).
 The same AI permissions apply as for the internal AI agent (Read-Only / Sandboxed / Full Access).
 This is an experimental feature. Use it with care.</source>
-<translation type="unfinished">これにより、Claude Code、Codex、OpenCode、またはHermes Agentなどの外部AIエージェントが、現在開いているQualCoderプロジェクトを localhost(127.0.0.1)でアクセスできるようになりました。
-同じAI権限は、内部AIエージェント(読み取り専用/サンドボックス/フルアクセス)として適用されます。
-実験的な機能です。 注意して使用してください。</translation>
+<translation>Claude Code、Codex、OpenCode、Hermes Agentなどの外部AIエージェントが、localhost（127.0.0.1）上のMCPを通じて、現在開いているQualCoderプロジェクトにアクセスできるようにします。
+QualCoder内蔵のAIエージェントと同じアクセス権（読み取り専用／サンドボックス／フルアクセス）が適用されます。
+この機能は実験段階です。注意して使用してください。</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>allow external MCP access</source>
-<translation type="unfinished">外部MCPアクセスを許可</translation>
+<translation>外部からのMCPアクセスを許可</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4543,30 +4548,30 @@ This is an experimental feature. Use it with care.</source>
 - Read-only: The AI agent cannot make any changes.
 - Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
 - Full access: The AI agent can change everything, but will usually ask for confirmation first.</source>
-<translation type="unfinished">プロジェクト内でAIエージェントに許可される動作を定義してください：
-- 読み取り専用：AIエージェントは一切の変更を行うことができません。
-- サンドボックス（デフォルト）：AIエージェントはコードやメモに変更を加えることはできませんが、独自のコードやメモを作成することは可能です。
-- フルアクセス：AIエージェントはすべてを変更できますが、通常はまず確認を求めます。</translation>
+<translation>プロジェクト内でAIエージェントに許可する操作を設定します。
+- 読み取り専用：AIエージェントは一切の変更ができません。
+- サンドボックス（既定）：AIエージェントはユーザーが作成したコードやメモを変更できませんが、独自のコードやメモを作成できます。
+- フルアクセス：AIエージェントはすべてを変更できますが、通常は変更前に確認を求めます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Read-only</source>
-<translation type="unfinished">読み取り専用</translation>
+<translation>読み取り専用</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Sandboxed</source>
-<translation type="unfinished">サンドボックス化された</translation>
+<translation>サンドボックス</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Full access</source>
-<translation type="unfinished">すべてのコンテンツへのアクセス</translation>
+<translation>フルアクセス</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Permissions:</source>
-<translation type="unfinished">権限：</translation>
+<translation>アクセス権:</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4578,10 +4583,10 @@ This is an experimental feature. Use it with care.</source>
 <source>Edit Name</source>
 <translation>編集名</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Authentication:</source>
-<translation type="unfinished">認証:</translation>
+<translation>認証:</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4591,12 +4596,12 @@ This is an experimental feature. Use it with care.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Click to open the ChatGPT sign-in page in your default browser. Use it to authorize QualCoder to access AI models through this account.</source>
-<translation type="unfinished">既定のブラウザでChatGPT のサインインページを開くにはクリックします。 このアカウントでQualCoderを認証してAIモデルにアクセスすることができます。</translation>
+<translation>クリックすると、既定のブラウザでChatGPTのサインインページが開きます。QualCoderがこのアカウントを通じてAIモデルにアクセスすることを許可してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Authenticate...</source>
-<translation type="unfinished">認証...</translation>
+<translation>認証…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4640,10 +4645,10 @@ This is an experimental feature. Use it with care.</source>
 <source>General Parameters:</source>
 <translation>一般パラメータ：</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Advanced option. Only change when you know what you are doing.</source>
-<translation type="unfinished">高度なオプション。 あなたが何をしているか知っているときだけ変更。</translation>
+<translation>詳細設定です。設定内容を理解している場合のみ変更してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5285,108 +5290,108 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <source>Project</source>
 <translation>プロジェクト</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Show the action log panel</source>
-<translation type="unfinished">アクションログパネルを表示する</translation>
+<translation>アクションログパネルを表示</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Create a new QualCoder project (Ctrl+N)</source>
-<translation type="unfinished">新しいQualCoderプロジェクト(Ctrl+N)を作成する</translation>
+<translation>新しいQualCoderプロジェクトを作成 (Ctrl+N)</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Create new project</source>
-<translation type="unfinished">新規プロジェクトの作成</translation>
+<translation>新しいプロジェクトを作成</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>New project</source>
-<translation type="unfinished">新規プロジェクト</translation>
+<translation>新しいプロジェクト</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Create a new project</source>
-<translation type="unfinished">新規プロジェクトの作成</translation>
+<translation>新しいプロジェクトを作成</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Open an existing QualCoder project (Ctrl+O)</source>
-<translation type="unfinished">既存のQualCoderプロジェクト(Ctrl+O)を開きます。</translation>
+<translation>既存のQualCoderプロジェクトを開く (Ctrl+O)</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Open project</source>
-<translation type="unfinished">プロジェクトを開く</translation>
+<translation>プロジェクトを開く</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Open an existing project</source>
-<translation type="unfinished">既存のプロジェクトを開く</translation>
+<translation>既存のプロジェクトを開く</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Recent projects</source>
-<translation type="unfinished">最近のプロジェクト</translation>
+<translation>最近のプロジェクト</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Choose a recently opened project to open it</source>
-<translation type="unfinished">最近開いているプロジェクトを選択</translation>
+<translation>最近開いたプロジェクトを選択して開く</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Choose a recent project</source>
-<translation type="unfinished">最近のプロジェクトを選択</translation>
+<translation>最近のプロジェクトを選択</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Recent activity</source>
-<translation type="unfinished">最近の活動</translation>
+<translation>最近の活動</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Your recent work in this project will appear here.</source>
-<translation type="unfinished">このプロジェクトでは、最近の作品が紹介されています。</translation>
+<translation>このプロジェクトでの最近の作業がここに表示されます。</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Project contents</source>
-<translation type="unfinished">プロジェクト内容</translation>
+<translation>プロジェクトの内容</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>No project open. Its contents will appear here.</source>
-<translation type="unfinished">プロジェクトが開いていません。 その内容がここに現れます。</translation>
+<translation>プロジェクトが開かれていません。プロジェクトを開くと、ここに内容が表示されます。</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Hide the action log panel</source>
-<translation type="unfinished">アクションログパネルを隠す</translation>
+<translation>アクションログパネルを非表示</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Action log</source>
-<translation type="unfinished">アクションログ</translation>
+<translation>アクションログ</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Show or hide the action log</source>
-<translation type="unfinished">アクションログを表示または非表示</translation>
+<translation>アクションログの表示／非表示を切り替え</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Select an option from the Project menu</source>
-<translation type="unfinished">プロジェクトメニューからオプションを選択します</translation>
+<translation>「プロジェクト」メニューから項目を選択してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5397,7 +5402,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Select an option from the Manage menu</source>
-<translation type="unfinished">管理メニューからオプションを選択します。</translation>
+<translation>「管理」メニューから項目を選択してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5408,7 +5413,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Select an option from the coding menu</source>
-<translation type="unfinished">コーディングメニューからオプションを選択します</translation>
+<translation>「コーディング」メニューから項目を選択してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5419,12 +5424,12 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Select an option from the Analysis or Reports menu</source>
-<translation type="unfinished">分析またはレポートメニューからオプションを選択します。</translation>
+<translation>「分析」または「レポート」メニューから項目を選択してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>AI Agent</source>
-<translation type="unfinished">AIエージェント</translation>
+<translation>AIエージェント</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5456,10 +5461,10 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <source>Analysis</source>
 <translation>分析</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>AI assisted analysis</source>
-<translation type="unfinished">AI支援分析</translation>
+<translation>AI支援分析</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5546,7 +5551,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Code retrieval</source>
-<translation type="unfinished">コード検索</translation>
+<translation>コーディング箇所の検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5750,20 +5755,20 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <source>Code text exact matches</source>
 <translation>コードテキストの完全一致</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Setup wizard</source>
-<translation type="unfinished">セットアップウィザード</translation>
+<translation>セットアップウィザード</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Rebuild internal memory</source>
-<translation type="unfinished">内部メモリを再構築</translation>
+<translation>AIメモリの再構築</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>AI Agent chat</source>
-<translation type="unfinished">AIエージェントのチャット</translation>
+<translation>AIエージェントチャット</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5781,10 +5786,10 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <source>Prompt library</source>
 <translation>プロンプト・ライブラリー</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Edit AI prompts that can be used in various stages of the analysis</source>
-<translation type="unfinished">分析のさまざまな段階で使用できるAIプロンプトの編集</translation>
+<translation>分析のさまざまな段階で使用するAIプロンプトを編集</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5811,65 +5816,70 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <source>Taguette import</source>
 <translation>タゲットのインポート</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Sonal import</source>
-<translation type="unfinished">ソナル輸入</translation>
+<translation>Sonalプロジェクトをインポート</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Agent sidebar view</source>
-<translation type="unfinished">エージェントサイドバービュー</translation>
+<translation>AIエージェントのサイドバー表示</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Show the AI agent conversation in a sidebar next to other workspaces</source>
-<translation type="unfinished">他のワークスペースの横にAIエージェントの会話を表示</translation>
+<translation>他のワークスペースの横にあるサイドバーにAIエージェントとの会話を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Ask the AI Agent</source>
-<translation type="unfinished">AIエージェントに質問する</translation>
+<translation>AIエージェントに質問</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>AI topic exploration</source>
-<translation type="unfinished">AIトピック調査</translation>
+<translation>AIトピック探索</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Explore a free-search topic together with the AI agent.</source>
-<translation type="unfinished">人工知能エージェントとの無料検索トピックを一緒に探しましょう。</translation>
+<translation>AIエージェントと一緒に、フリー検索でトピックを探索します。</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>AI text analysis</source>
-<translation type="unfinished">AIテキスト解析</translation>
+<translation>AIテキスト分析</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Analyse a piece of text from your empirical data together with the AI.</source>
-<translation type="unfinished">AIとともに、あなたの帝国データからテキストの一部を分析します。</translation>
+<translation>収集したデータからテキストの一部を選び、AIと一緒に分析します。</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>AI code analysis</source>
-<translation type="unfinished">AIコード解析</translation>
+<translation>AIコード分析</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Analyze the data collected under a certain code together with the AI agent.</source>
-<translation type="unfinished">特定のコードで収集したデータをAIエージェントとともに分析します。</translation>
+<translation>特定のコードが付けられたデータを、AIエージェントと一緒に分析します。</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Check project AI readiness</source>
-<translation type="unfinished">プロジェクトAIの信頼性をチェック</translation>
+<translation>プロジェクトのAI利用準備状況を確認</translation>
 </message>
-<message type="unfinished">
+<message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Checks whether the current QualCoder project is well prepared for working with the AI agent and produces a report</source>
-<translation type="unfinished">QualCoderプロジェクトがAIエージェントと連携してレポートを作成するために準備が整っているかどうかをチェック</translation>
+<translation>現在のQualCoderプロジェクトでAIエージェントを利用する準備が整っているかを確認し、レポートを作成します。</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+<source>Text statistics</source>
+<translation>テキスト統計</translation>
 </message>
 </context>
 </TS>
