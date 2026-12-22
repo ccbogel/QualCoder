@@ -24,11 +24,10 @@ https://qualcoder.org/
 import datetime
 import logging
 from pathlib import Path
+from PyQt6 import QtCore, QtWidgets
 import re
 import shutil
 import sqlite3
-
-from PyQt6 import QtCore, QtWidgets
 
 from .helpers import Message
 from .memo import remap_segment_links
@@ -180,7 +179,7 @@ class DialogMergePreview(QtWidgets.QDialog):
 
 
 class MergeProjects:
-    """ Merge one external Qualcoder project (source) database into existing project (destination).
+    """ Merge one external QualCoder project (source) database into existing project (destination).
     Copies unmatched files from source project folders to destination project folders.
     Adds new (unmatched) source categories to destination database.
     Adds new (unmatched) source code names to destination database.
@@ -189,6 +188,7 @@ class MergeProjects:
     Adds cases and case_text (links to text file segments and images and A/V)
     Add attributes for files and cases.
     Existing attribute values in destination are not over-written, unless already blank
+    Add Linked Coded Segments
      """
 
     def __init__(self, app, path_s, show_preview=True):
@@ -213,6 +213,7 @@ class MergeProjects:
         self.attribute_types_s = []  # For new attributes that are not existing in the destination database
         self.attributes_s = []  # values for Case and File attributes
         self.memo_links_s = []  # links between memos, from database version v20
+        self.coded_links_s = []  # links between coded segments, from database version v20
         self.merged_memo_rows = []  # (table, column, rowid) of inserted memos with coded segment links
         self.cases_s = []
         self.case_text_s = []  # case text and links to non-text files
@@ -272,6 +273,7 @@ class MergeProjects:
             self.insert_attributes()
             self.update_segment_links_in_merged_memos()
             self.insert_memo_links()
+            self.insert_linked_coded_segments()
             self.conn_d.commit()  # One transaction for the whole merge
         except MergeCancelled:
             self.conn_d.rollback()
@@ -285,6 +287,7 @@ class MergeProjects:
             logger.exception("Merge projects failed")
             self.summary_msg += "\n" + _("Merge failed, no changes were made. ") + f"{err}\n"
             self.close_connections()
+            print(err)  # tmp
             Message(self.app, _('Project not merged'), _("Merge failed") + f"\n{err}").exec()
             return
         try:
@@ -1111,6 +1114,40 @@ class MergeProjects:
         if added:
             self.summary_msg += _("Adding links between memos: ") + f"{added}\n"
 
+    def insert_linked_coded_segments(self):
+        """ Links between coded segments, with the ids of this project.
+        self.update_segment_links_in_merged_memos() has been called
+        """
+
+        if not self.coded_links_s:
+            return
+        cur_d = self.conn_d.cursor()
+        added = 0
+        for coded_link_tuple in self.coded_links_s:
+            # Update fromid and toid
+            coded_link = list(coded_link_tuple)
+            types = [0, 2]  # positions for fromtype, totype, +1 for fromid, toid
+            for coded_type in types:
+                if coded_link[coded_type] == 'ctid':
+                    for dest_coded_text in self.code_text_s:
+                        if dest_coded_text['ctid'] == coded_link[coded_type + 1]:
+                            coded_link[coded_type + 1] = dest_coded_text['newctid']
+                if coded_link[coded_type] == 'imid':
+                    for dest_coded_text in self.code_image_s:
+                        if dest_coded_text['imid'] == coded_link[coded_type + 1]:
+                            coded_link[coded_type + 1] = dest_coded_text['newimid']
+                if coded_link[coded_type] == 'avid':
+                    for dest_coded_text in self.code_image_s:
+                        if dest_coded_text['avid'] == coded_link[coded_type + 1]:
+                            coded_link[coded_type + 1] = dest_coded_text['avid']
+
+            # coded_link: fromtype, fromid, totype, toid,reltype,relstrength, memo, direction, date, owner
+            cur_d.execute("insert into coded_links (fromtype, fromid, totype, toid, reltype,relstrength,memo,direction, date, owner) "
+                          "values (?,?,?,?,?,?,?,?,?,?)", coded_link)
+            added += 1
+        if added:
+            self.summary_msg += _("Adding coded segment links: ") + f"{added}\n"
+
     def get_source_data(self) -> bool:
         """ Load the database data into Lists of Dictionaries.
         Return:
@@ -1131,6 +1168,7 @@ class MergeProjects:
         self.attribute_types_s = []
         self.attributes_s = []
         self.memo_links_s = []
+        self.coded_links_s = []
         cur_s = self.conn_s.cursor()
         # Database version must be v5 or higher
         try:
@@ -1313,4 +1351,9 @@ class MergeProjects:
         if cur_s.fetchone() is not None:
             cur_s.execute("select fromtype, fromid, totype, toid, date, owner from memo_links")
             self.memo_links_s = cur_s.fetchall()
+        # Linked coded segments, from database v20
+        cur_s.execute("select 1 from sqlite_master where type='table' and name='coded_links'")
+        if cur_s.fetchone() is not None:
+            cur_s.execute("select fromtype, fromid, totype, toid,reltype,relstrength,memo,direction, date, owner from coded_links")
+        self.coded_links_s = cur_s.fetchall()
         return True
