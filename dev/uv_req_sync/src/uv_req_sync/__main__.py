@@ -45,16 +45,16 @@ def argparser() -> Namespace:
     ---
     Implemented:
     - -h | --help (built-in)
-    - -f | --force -> Generates `pyrpoject.toml` regardless of `hashmap.py`
-    - -m | --metadatav -> Allows edition to template `pyrpoject.toml` and overrides it
+    - -f | --force -> Generates `pyproject.toml` regardless of `hashmap.py`
+    - -m | --metadatav -> Allows edition to template `pyproject.toml` and overrides it
     after a sucessfull generation
     """
     parser = ArgumentParser(
                     prog='uv_req_sync',
-                    description='Syncs Uv\'s pyptoject.toml with requirements.txt.\n\
+                    description='Syncs Uv\'s pyproject.toml with requirements.txt.\n\
                                  By Default it checks hashmap.py to see if requirements.txt\
-                                 wasn changed, if so, syncs pyproject.toml with it ',
-                    epilog='See the utilitiy\'s README.md for more info',
+                                 was not changed, if so, syncs pyproject.toml with it ',
+                    epilog='See the utility\'s README.md for more info',
     )
     parser.add_argument(
         '-f',
@@ -119,7 +119,7 @@ def process(metadata:bool=False) -> None:
         template_data= tomllib.load(toml_file,parse_float=str)
 
 # Ensures that the old file stays the same and 
-# it's data's copy is the thing being mutated
+# it's data's copy is the object being mutated
     print("Copy the data\n")
     data=template_data.copy()
 
@@ -133,7 +133,7 @@ def process(metadata:bool=False) -> None:
         print("------------------------")
         print("Metadata elements")
         print("------------------------")
-        print("Metadata flag (-m|--metadata) was passed.\nAllowing metada edition")
+        print("Metadata flag (-m|--metadata) was passed.\nAllowing metadata edition")
         
         project["name"]=check_and_return(project, 'project',"name")
         project["version"]=check_and_return(project, 'project',"version")
@@ -144,9 +144,9 @@ def process(metadata:bool=False) -> None:
         project["authors"]=authors_processing(project["authors"])
     
     # Scripts is already configured, it depends on project's 
-    # main entrypoint, so it is easier to "manually" config
+    # main entry point, so it is easier to "manually" config
     
-    # If at some point these thing need to be edited manually
+    # If at some point these options need to be edited manually
     # via the script they can be acessed with
         
         #scripts=project["scripts"]
@@ -168,7 +168,7 @@ def process(metadata:bool=False) -> None:
     new_toml_deps:list[str]=compare_deps(copy(project["dependencies"]),versionated_or_new)
     
     
-# Checks weather any old dependency was removed from
+# Checks if any old dependency was removed from
 # requirements.txt or needs a special index.
     from uv_req_sync.internals.specially_indexed import specially_indexed
     
@@ -294,7 +294,7 @@ def process(metadata:bool=False) -> None:
 # ----------------------------------
     if not OUT_TOML.exists():
             print(f"{OUT_TOML} was not generated sucessfully.")
-            print("Please verify your paths, permissions and module instalation.")
+            print("Please verify your paths, permissions and module installation.")
             exit(1)
     print(f"A \"pyproject.toml\" was sucessfully generated at {ROOT}")
     print("You can now run \"uv sync\" from project ROOT so you can use uv")
@@ -350,7 +350,7 @@ def main():
 
     else:
     # It is easier to just copy the code from internals/hash.py
-    # then to change it to hold variables and assign them dinamically
+    # than to change it to hold variables and assign them dinamically
         from hashlib import sha256
 
         from uv_req_sync.hashmap import file_hash
@@ -385,9 +385,7 @@ def main():
 
 if __name__ ==  "__main__":
 # Added Ctrl+C as Exit
-# It already is but, in this,
-# way it is handled gracefully
-# instead of "crashing"
+# It already is but in this, way it is handled gracefully instead of crashing
     try:
         main()
     except KeyboardInterrupt:
