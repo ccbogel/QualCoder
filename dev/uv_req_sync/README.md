@@ -1,19 +1,19 @@
 # uv_req_sync
 ### The custom QC utility for syncing pyproject.toml based on requirements.txt. 
 ---
-This script builds a new `pyproject.toml` based on the contents of `requirements.txt`, effectively, "synchying" both documents, making so that only one dependency list (`requirements.txt`) needs to be maintained.As a result, this utility allows QualCoder develompemnt to be compatible with Atral's [`uv`](https://github.com/astral-sh/uv) tool while maintaining only one the regular depency list.
-It is recomended that if you use uv on your workflow to always give the utility a quick run (preferably with force) before each work session to check the Qualcoder Team has updated any dependency on `requirements.txt` the utility. 
+This script builds a new `pyproject.toml` based on the contents of `requirements.txt`, syncing both documents, so that only one dependency list `requirements.txt` needs to be maintained. This utility allows QualCoder develompment to be compatible with Atral's [`uv`](https://github.com/astral-sh/uv) tool while maintaining only the regular dependency list.
+If you use uv on your workflow always give the utility a run (preferably with force) before each work session. This checks any updated dependencies in `requirements.txt`. 
 
-It is also recomended to take quick look at `pyproject.toml` and `requirements.txt` to check if an error was ever commited to either QualCoder or the utility
+It is recomended to look at `pyproject.toml` and `requirements.txt` to check if an error was commited to either QualCoder or the utility
 
 >[!CAUTION]
->The utility is deliberatly isolated from QualCoder's source code and develop/runtime 
+>The utility is deliberately isolated from QualCoder's source code and develop/runtime 
 >enviroment. It has it's own virtual enviroment and dependency list, it is best to always 
 >call it directly by going (`cd`) to `dev/uv_req_sync` or `dev/uv_req_sync/src` 
->dependending on the tool used to summon the utility
+>dependending on the tool used to summon the utility.
 
 >[!TIP]
->The steps here assume you have uv already installed and added it to your PATH. 
+>The steps here assume you have uv already installed and added uv to your PATH. 
 >If you don't have it (or don't want to install it) on your system, you can first
 >install it via `pip` + `venv` on your virtual enviroment (Qualcoder's or utility's)
 >
@@ -37,12 +37,12 @@ uv_req_sync [-a|--arguments]
 
 Arguments:
   -h, --help      show this help message and exit
-  -f, --force     force TOML generation regardless off hashmap state
-  -m, --metadata  enable edits for the metadata of pyproject.toml and generate a new template at the end of TOML generation
+  -f, --force     force TOML generation regardless of hashmap state
+  -m, --metadata  enable edits for the metadata of `pyproject.toml` and generate a new template at the end of TOML generation
 
 ##### Running with deafult Python:
 
-Since the tool is isolated in order to run one needs to go into the utiliy's directory
+Since the tool is isolated, to run first go into the utility's directory
 (`cd dev/uv_req_sync/`) before running it
 
 ```bash
@@ -59,7 +59,7 @@ python -m uv_req_sync
 
 ##### Running with uv:
 
-One can run the utility with uv in two ways:
+Run the utility with uv in two ways:
 
 1. By going into utility's root (`cd dev/uv_req_sync/`) before before running it
 ```bash
@@ -78,6 +78,6 @@ uv run --project dev/uv_req_sync uv-req-sync
 ```
 
 > [!TIP]
-> uv also can pass command arguments to the utility just like regular with Python
+> uv also can pass command arguments to the utility just like is done with Python
 >
 > e.g.`uv run uv-req-sync -m`
