@@ -88,8 +88,7 @@ Wildcards for 'like' are % and _</string>
        </rect>
       </property>
       <property name="toolTip">
-       <string>Save filter settings.
-Do not use apostrophe or comma in any values.</string>
+       <string>Save filter settings</string>
       </property>
       <property name="text">
        <string/>

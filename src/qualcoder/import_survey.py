@@ -23,6 +23,7 @@ https://qualcoder.org/
 
 import csv
 import datetime
+import io
 import json
 import logging
 import os
@@ -37,7 +38,8 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
 
 from .GUI.ui_dialog_import import Ui_Dialog_Import
-from .helpers import Message, select_file_to_open
+from .helpers import attribute_name_for_import, Message, select_file_to_open, xlsx_cell_to_text
+from .text_decoding import decode_text_with_best_encoding
 
 path = os.path.abspath(os.path.dirname(__file__))
 logger = logging.getLogger(__name__)
@@ -176,9 +178,7 @@ class DialogImportSurvey(QtWidgets.QDialog):
         for value in sheet.iter_rows(values_only=True):
             # Some rows may be complete blank so ignore importation
             if (set(value)) != {None}:
-                # Values are tuples, convert to list, and remove 'None' string
-                row = [item if item else "" for item in value]
-                self.data.append(row)
+                self.data.append([xlsx_cell_to_text(item) for item in value])
         # Get field names and replace blanks with a placeholder
         self.fields = []
         for i, field in enumerate(self.data[0]):
@@ -205,7 +205,8 @@ class DialogImportSurvey(QtWidgets.QDialog):
         """
 
         self.data = []
-        with open(self.filepath, 'r', newline='') as f:
+        text_, encoding = decode_text_with_best_encoding(self.filepath)
+        with io.StringIO(text_, newline='') as f:
             delimiter_ = self.ui.lineEdit_delimiter.text()
             if delimiter_ == '':
                 msg = _("A column delimiter has not been set.")
@@ -223,7 +224,8 @@ class DialogImportSurvey(QtWidgets.QDialog):
             reader = csv.reader(f, delimiter=delimiter_, quoting=quoting_)
             try:
                 for row in reader:
-                    self.data.append(row)
+                    if row:  # Not a blank line
+                        self.data.append(row)
             except csv.Error as err:
                 logger.error(('file %s, line %d: %s' % (self.filepath, reader.line_num, err)))
                 self.parent_textEdit.append(f"Row error: {reader.line_num}  {err}")
@@ -391,6 +393,7 @@ class DialogImportSurvey(QtWidgets.QDialog):
         sql = "insert into attribute_type (name,date,owner,memo, valueType, caseOrFile) values(?,?,?,?,?,?)"
         for col, name in enumerate(self.fields):
             if self.fields_type[col] != "qualitative" and col > 0:  # col==0 is the case identifier
+                name = self.fields[col] = attribute_name_for_import(self.app, name, "case")
                 if name not in existing_attr_names:
                     logger.debug(f"{name} is not in case attribute_types. Adding.")
                     cur.execute(sql, (name, now_date, self.app.settings['codername'], "",

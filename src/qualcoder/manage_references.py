@@ -38,7 +38,7 @@ from .GUI.ui_reference_editor import Ui_DialogReferenceEditor
 from .GUI.ui_manage_references import Ui_Dialog_manage_references
 from .confirm_delete import DialogConfirmDelete
 from .information import DialogInformation
-from .helpers import Message, extract_epub_fulltext, ExportDirectoryPathDialog
+from .helpers import Message, extract_epub_fulltext, ExportDirectoryPathDialog, TableRowFilter
 from .pdf_preview import DialogPdfPreview
 from .manage_references_import import ATTACHMENT_EXTENSIONS, IMAGE_EXTENSIONS, existing_reference_signatures, \
     file_names_for_log, is_web_address
@@ -135,6 +135,8 @@ class DialogReferenceManager(QtWidgets.QDialog):
         self.ui.pushButton_export.pressed.connect(self.export_references)
         self.ui.pushButton_create.setIcon(qta.icon('mdi6.note-plus-outline', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_create.pressed.connect(self.create_reference)
+        self.files_row_filter = TableRowFilter(self.ui.tableWidget_files)
+        self.refs_row_filter = TableRowFilter(self.ui.tableWidget_refs)
 
         self.get_data()
         self.ui.tableWidget_refs.setTabKeyNavigation(False)
@@ -144,8 +146,6 @@ class DialogReferenceManager(QtWidgets.QDialog):
         self.ui.checkBox_hide_files.toggled.connect(self.fill_table_files)
         self.ui.checkBox_hide_refs.toggled.connect(self.fill_table_refs)
         self.ui.splitter.setSizes([500, 200])
-        self.table_files_rows_hidden = False
-        self.table_refs_rows_hidden = False
 
     def _emit_project_table_changes(self, tables):
         """Notify other open dialogs about changed project tables."""
@@ -231,6 +231,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
         if self.ui.tableWidget_files.columnWidth(1) > 600:
             self.ui.tableWidget_files.setColumnWidth(1, 600)
         self.ui.tableWidget_files.resizeRowsToContents()
+        self.files_row_filter.hide_rows()
 
     def table_files_header_menu(self, position):
         """ Sort ascending or descending. Open file to view. """
@@ -274,7 +275,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
         if regex_no_protocol.match(ref_text).hasMatch() or regex_http.match(ref_text).hasMatch():
             action_url = menu.addAction(_("Open URL"))
         action_show_all_rows = None
-        if self.table_files_rows_hidden:
+        if self.files_row_filter.criteria:
             action_show_all_rows = menu.addAction(_("Show all rows"))
         action = menu.exec(self.ui.tableWidget_files.mapToGlobal(position))
         if action is None:  # Dismissed menu: None matches unbuilt actions
@@ -282,19 +283,15 @@ class DialogReferenceManager(QtWidgets.QDialog):
         if action == action_url:
             print("URL To Do")
         if action == action_show_all_rows:
-            for r in range(0, self.ui.tableWidget_files.rowCount()):
-                self.ui.tableWidget_files.setRowHidden(r, False)
-            self.table_files_rows_hidden = False
+            self.files_row_filter.clear()
+            self.fill_table_files()
             return
         if action == action_show_value_like:
             text_value, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Show value like:"),
                                                             QtWidgets.QLineEdit.EchoMode.Normal)
             if not ok or text_value == '':
                 return
-            for r in range(0, self.ui.tableWidget_files.rowCount()):
-                if self.ui.tableWidget_files.item(r, 1).text().find(text_value) == -1:
-                    self.ui.tableWidget_files.setRowHidden(r, True)
-            self.table_files_rows_hidden = True
+            self.files_row_filter.add(1, "like", text_value)
             return
         if action == action_files_desc:
             sorted_list = sorted(self.files, key=lambda x: x['name'], reverse=True)
@@ -524,6 +521,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
         if self.ui.tableWidget_refs.columnWidth(REF_JOURNAL) > 350:
             self.ui.tableWidget_refs.setColumnWidth(REF_JOURNAL, 350)
         self.ui.tableWidget_refs.resizeRowsToContents()
+        self.refs_row_filter.hide_rows()
 
     def table_refs_header_menu(self, position):
         """ Sort ascending or descending. """
@@ -667,6 +665,13 @@ class DialogReferenceManager(QtWidgets.QDialog):
         row = self.ui.tableWidget_refs.currentRow()
         col = self.ui.tableWidget_refs.currentColumn()
         if row == -1:  # Catch None type error
+            if self.refs_row_filter.criteria:  # All the rows may be hidden
+                menu = QtWidgets.QMenu()
+                menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
+                menu.addAction(_("Show all rows"))
+                if menu.exec(self.ui.tableWidget_refs.mapToGlobal(position)) is not None:
+                    self.refs_row_filter.clear()
+                    self.fill_table_refs()
             return
         item = self.ui.tableWidget_refs.item(row, col)
         item_text = ""
@@ -677,7 +682,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
         action_show_this_value = menu.addAction(_("Show this value"))
         action_show_value_like = menu.addAction(_("Show value like"))
         action_show_all_rows = None
-        if self.table_refs_rows_hidden:
+        if self.refs_row_filter.criteria:
             action_show_all_rows = menu.addAction(_("Show all rows"))
         action_copy_to_clipboard = menu.addAction(_("Copy to clipboard"))
         action_copy_apa_to_clipboard = menu.addAction(_("Copy to clipboard.  APA style"))
@@ -703,25 +708,18 @@ class DialogReferenceManager(QtWidgets.QDialog):
         if action is None:  # Dismissed menu: None matches unbuilt actions
             return
         if action == action_show_all_rows:
-            for r in range(0, self.ui.tableWidget_refs.rowCount()):
-                self.ui.tableWidget_refs.setRowHidden(r, False)
-            self.table_refs_rows_hidden = False
+            self.refs_row_filter.clear()
+            self.fill_table_refs()
             return
         if action == action_show_this_value:
-            for r in range(0, self.ui.tableWidget_refs.rowCount()):
-                if self.ui.tableWidget_refs.item(r, col).text() != item_text:
-                    self.ui.tableWidget_refs.setRowHidden(r, True)
-            self.table_refs_rows_hidden = True
+            self.refs_row_filter.add(col, "=", item_text)
             return
         if action == action_show_value_like:
             text_value, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Show value like:"),
                                                             QtWidgets.QLineEdit.EchoMode.Normal)
             if not ok or text_value == '':
                 return
-            for r in range(0, self.ui.tableWidget_refs.rowCount()):
-                if self.ui.tableWidget_refs.item(r, col).text().find(text_value) == -1:
-                    self.ui.tableWidget_refs.setRowHidden(r, True)
-            self.table_refs_rows_hidden = True
+            self.refs_row_filter.add(col, "like", text_value)
             return
         if action == action_copy_to_clipboard:
             reference_text = self.ui.tableWidget_refs.item(row, 1).text()
@@ -1253,7 +1251,8 @@ class DialogReferenceManager(QtWidgets.QDialog):
             if not file_row_model_index:
                 return
             for i in file_row_model_index:
-                fid_list.append(i.data())
+                if not self.ui.tableWidget_files.isRowHidden(i.row()):
+                    fid_list.append(i.data())
         if not fid_list:
             return
 
@@ -1310,7 +1309,8 @@ class DialogReferenceManager(QtWidgets.QDialog):
             if not file_row_model_index:
                 return
             for i in file_row_model_index:
-                fid_list.append(i.data())
+                if not self.ui.tableWidget_files.isRowHidden(i.row()):
+                    fid_list.append(i.data())
 
         attr_values = {"Ref_Authors": "", "Ref_Title": "", "Ref_Type": "", "Ref_Year": "", "Ref_Journal": ""}
         # Authors, as in the citation; the editors of an edited work without authors

@@ -71,6 +71,9 @@ class DialogCompareCoderByFile(QtWidgets.QDialog):
         self.categories = []
         self.codes = []
         self.files = []
+        self.attributes = []  # Active attribute filter
+        self.filter_file_ids = []  # Active file filter, empty for all files
+        self.filter_case_id = None  # Case of the active file filter, if any
         self.code_ = None  # Selected code
         self.file_ = None  # Selected file
         self.pixmap = None
@@ -150,6 +153,10 @@ class DialogCompareCoderByFile(QtWidgets.QDialog):
         if source is self or not isinstance(tables, list):
             return
         tables = set(tables)
+        if self.attributes and tables.intersection({"attribute", "attribute_type", "case_text"}):
+            self._update_files_from_attributes()
+        if self.filter_case_id is not None and "case_text" in tables:
+            self._update_case_files()
         if "code_cat" not in tables and "code_name" not in tables:
             return
         self.codes, self.categories = self.app.get_codes_categories()
@@ -165,9 +172,6 @@ class DialogCompareCoderByFile(QtWidgets.QDialog):
             position :
         """
 
-        selected = self.ui.listWidget_files.currentItem()
-        if not selected:
-            return
         menu = QtWidgets.QMenu()
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
         action_show_files_like = menu.addAction(_("Show files like"))
@@ -214,13 +218,41 @@ class DialogCompareCoderByFile(QtWidgets.QDialog):
         if not selection:
             return
         if selection['id'] == -1:
-            self.get_files()
+            self._show_all_files()
             return
         cur = self.app.conn.cursor()
         cur.execute('select fid from case_text where caseid=?', [selection['id']])
         res = cur.fetchall()
-        file_ids = [r[0] for r in res]
+        self._show_only_files([r[0] for r in res], selection['id'])
+
+    def _update_case_files(self):
+        """ The files linked to the case of the active file filter changed. """
+
+        case_id = self.filter_case_id
+        cur = self.app.conn.cursor()
+        cur.execute('select fid from case_text where caseid=?', [case_id])
+        file_ids = [r[0] for r in cur.fetchall()] or [-1]
+        if set(file_ids) != set(self.filter_file_ids):
+            self.get_files(file_ids)
+            self.filter_case_id = case_id
+
+    def _show_all_files(self):
+        """ Remove any file filter. """
+
+        self.attributes = []
+        self.get_files([])
+
+    def _show_only_files(self, file_ids, case_id=None):
+        """ Limit the file list to these files, in place of any other file filter.
+        Called by: show_case_files, show_files_like """
+
+        project_file_ids = {f['id'] for f in self.app.get_filenames()}
+        if project_file_ids.isdisjoint(file_ids):
+            Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
+            return
+        self.attributes = []
         self.get_files(file_ids)
+        self.filter_case_id = case_id
 
     def show_files_like(self):
         """ Show files that contain specified filename text.
@@ -238,13 +270,12 @@ class DialogCompareCoderByFile(QtWidgets.QDialog):
             return
         text_ = str(dialog.textValue())
         if text_ == "":
-            self.get_files()
+            self._show_all_files()
             return
         cur = self.app.conn.cursor()
         cur.execute('select id from source where name like ?', ['%' + text_ + '%'])
         res = cur.fetchall()
-        file_ids = [r[0] for r in res]
-        self.get_files(file_ids)
+        self._show_only_files([r[0] for r in res])
 
     def get_files_from_attributes(self):
         """ Select files based on attribute selections.
@@ -254,30 +285,46 @@ class DialogCompareCoderByFile(QtWidgets.QDialog):
         """
 
         ui = DialogSelectAttributeParameters(self.app)
-        attributes = []
+        ui.fill_parameters(self.attributes)
         ok = ui.exec()
         if not ok:
             return
-        attributes = ui.parameters
-        if len(attributes) == 1:  # Boolean parameter, no attributes
-            self.get_files()
+        if len(ui.parameters) == 1:  # Boolean parameter, no attributes
+            self._show_all_files()
             return
         if not ui.result_file_ids:
             Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
             return
+        self.attributes = ui.parameters
         self.get_files(ui.result_file_ids)
+
+    def _update_files_from_attributes(self):
+        """ Match the attributes again, as their values or the files of the cases changed.
+        Called by: _on_project_data_changed """
+
+        ui = DialogSelectAttributeParameters(self.app)
+        ui.match_parameters(self.attributes)
+        if len(ui.parameters) == 1:  # Boolean parameter, the attributes no longer exist
+            self._show_all_files()
+            return
+        file_ids = ui.result_file_ids if ui.result_file_ids else [-1]
+        if set(file_ids) != set(self.filter_file_ids):
+            self.get_files(file_ids)
 
     def get_files(self, ids:list[int]|None=None, sort:str="name asc"):
         """ Get source files with additional details and fill list widget.
         Add file type to dictionary for each file.
         Args:
-            ids : list, fill with ids to limit file selection list.
+            ids : list of ids to limit the files. Empty for all files, None to keep the active file filter.
             sort : String Sort options, name asc, name, desc, case asc, case desc
         """
 
         self.ui.listWidget_files.clear()
         if ids is None:
-            ids = []
+            ids = self.filter_file_ids
+        else:
+            self.filter_case_id = None
+        self.filter_file_ids = ids
         self.files = self.app.get_filenames(ids)
         # Fill additional details about each file in the memo
         cur = self.app.conn.cursor()

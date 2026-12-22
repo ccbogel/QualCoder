@@ -84,8 +84,7 @@ class Ui_Dialog_report_attribute_parameters(object):
 "between requires 2 values separated by ; e.g. 1;100\n"
 " in and not in require 1 or more values separated by ;\n"
 "Wildcards for \'like\' are % and _"))
-        self.pushButton_save_filter.setToolTip(_translate("Dialog_report_attribute_parameters", "Save filter settings.\n"
-"Do not use apostrophe or comma in any values."))
+        self.pushButton_save_filter.setToolTip(_translate("Dialog_report_attribute_parameters", "Save filter settings"))
         self.pushButton_clear.setToolTip(_translate("Dialog_report_attribute_parameters", "Clear attribute selections"))
         self.pushButton_clear.setText(_translate("Dialog_report_attribute_parameters", "Clear"))
         self.radioButton_and.setToolTip(_translate("Dialog_report_attribute_parameters", "Boolean And\n"

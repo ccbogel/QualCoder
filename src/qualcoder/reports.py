@@ -271,16 +271,34 @@ class DialogReportCodeFrequencies(QtWidgets.QDialog):
         self.file_ids = ui.result_file_ids
         self._set_file_filter_buttons('attributes', ui.tooltip_msg)
         self.attributes = ui.parameters
-        msg = ""
-        filenames = self.app.get_filenames()
-        for i, f in enumerate(filenames):
-            if f['id'] in ui.result_file_ids:
-                if i < 20:
-                    msg += f"\n{f['name']}"
-        if len(ui.result_file_ids) > 20:
-            msg += f"\nand more. Total files: {len(ui.result_file_ids)}"
-        Message(self.app, _("Files selected by attributes"), msg).exec()
+        result_file_ids = set(ui.result_file_ids)
+        file_names = [f['name'] for f in self.app.get_filenames() if f['id'] in result_file_ids]
+        Message(self.app, _("Files selected by attributes"), self._names_tooltip("", file_names)).exec()
         self._refresh_report()
+
+    def _update_files_from_attributes(self):
+        """ Match the attributes again, as their values changed.
+        Called by: _on_project_data_changed
+        Returns:
+            True if the files of the report changed
+        """
+
+        previous_file_ids = set(self.file_ids)
+        ui = DialogSelectAttributeParameters(self.app)
+        ui.match_parameters(self.attributes)
+        if len(ui.parameters) == 1:  # Boolean parameter, the attributes no longer exist
+            self.file_ids = []
+            self._set_file_filter_buttons(None)
+            return True
+        self.file_ids = ui.result_file_ids or [-1]  # An empty list is all files, no file has id -1
+        self._set_file_filter_buttons('attributes', ui.tooltip_msg)
+        self.attributes = ui.parameters
+        return set(self.file_ids) != previous_file_ids
+
+    def _count_selected_files(self):
+        """ Get the number of files of the active file filter. """
+
+        return len([id_ for id_ in self.file_ids if id_ != -1])
 
     def select_codes(self):
         """ Limit the report to the selected codes and their nested sub-codes. """
@@ -405,7 +423,7 @@ class DialogReportCodeFrequencies(QtWidgets.QDialog):
 
         lines = []
         if self.file_ids:
-            lines.append(_("Files: ") + f"{len(self.file_ids)} " + _("selected"))
+            lines.append(_("Files: ") + f"{self._count_selected_files()} " + _("selected"))
         else:
             lines.append(_("Files: ") + _("All files"))
         if self.selected_case_names:
@@ -598,8 +616,11 @@ class DialogReportCodeFrequencies(QtWidgets.QDialog):
         if source is self or not isinstance(tables, list):
             return
         tables = set(tables)
+        files_changed = False
+        if self.attributes and not tables.isdisjoint({"attribute", "attribute_type", "case_text"}):
+            files_changed = self._update_files_from_attributes()
         watched_tables = {"code_cat", "code_name", "code_text", "code_av", "code_image"}
-        if watched_tables.isdisjoint(tables):
+        if watched_tables.isdisjoint(tables) and not files_changed:
             return
         self._refresh_report()
 
@@ -708,7 +729,7 @@ class DialogReportCodeFrequencies(QtWidgets.QDialog):
 
         date_str = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
         if self.file_ids:
-            files_txt = f"{len(self.file_ids)} " + _("selected files")
+            files_txt = f"{self._count_selected_files()} " + _("selected files")
         else:
             files_txt = _("All files")
         header = [_("Code Tree")] + [headers_item.text(i) for i in visible_cols]
@@ -1245,6 +1266,9 @@ class DialogReportCoderComparisons(QtWidgets.QDialog):
     def export_excel(self):
         """ Export to Excel. """
 
+        if len(self.selected_coders) < 2:
+            Message(self.app, _("Warning"), _("No coders selected"), "warning").exec()
+            return
         filename = "Coder_comparison.xlsx"
         export_path = ExportDirectoryPathDialog(self.app, filename)
         filepath = export_path.filepath

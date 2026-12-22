@@ -64,16 +64,16 @@ colors = [
     "#CEDAEC", "#9EB5D9", "#6D91C6", "#3D6CB3", "#0D47A1", "#E8E8E8", "#D8D8D8", "#C8C8C8", "#B8B8B8", "#A8A8A8"
     ]
 
-colour_ranges = [{'name': 'yellow', 'min': 0, 'max': 5},
-                 {'name': 'orange', 'min': 6, 'max': 30},
-                 {'name': 'red', 'min': 31, 'max': 45},
-                 {'name': 'pink', 'min': 46, 'max': 60},
-                 {'name': 'green', 'min': 61, 'max': 85},
-                 {'name': 'cyan', 'min': 86, 'max': 90},
-                 {'name': 'purple', 'min': 91, 'max': 100},
-                 {'name': 'blue', 'min': 101, 'max': 115},
-                 {'name': 'gray', 'min': 116, 'max': 120},
-                 {'name': 'all', 'min': 0, 'max': 120}]
+colour_ranges = [{'name': 'yellow', 'min': 0, 'max': 4},
+                 {'name': 'orange', 'min': 5, 'max': 29},
+                 {'name': 'red', 'min': 30, 'max': 44},
+                 {'name': 'pink', 'min': 45, 'max': 59},
+                 {'name': 'green', 'min': 60, 'max': 84},
+                 {'name': 'cyan', 'min': 85, 'max': 89},
+                 {'name': 'purple', 'min': 90, 'max': 99},
+                 {'name': 'blue', 'min': 100, 'max': 114},
+                 {'name': 'gray', 'min': 115, 'max': 119},
+                 {'name': 'all', 'min': 0, 'max': 119}]
 
 # www.color-blindness.com/coblis-color-blindness-simulator/
 # https://imagecolorpicker.com/en
@@ -177,7 +177,7 @@ def show_codes_of_colour_range(app, code_tree, codes, selected_color):
             idx = colors.index(color_hex)
         except ValueError:
             return False
-        return selected_color['min'] <= idx < selected_color['max']
+        return selected_color['min'] <= idx <= selected_color['max']
 
     def _process(item):
         """ Post-order traversal. Returns True if this code item or any descendant code matches. """

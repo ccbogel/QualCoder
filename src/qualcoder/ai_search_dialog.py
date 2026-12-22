@@ -579,7 +579,6 @@ class DialogAiSearch(QtWidgets.QDialog):
         ok = ui.exec()
         if not ok:
             self.attributes = temp_attributes
-            self.ui.label_attributes.setText('')
             #if self.attributes:
             #    pm = QtGui.QPixmap()
             #    pm.loadFromData(QtCore.QByteArray.fromBase64(attributes_selected_icon), "png")
@@ -607,6 +606,9 @@ class DialogAiSearch(QtWidgets.QDialog):
         self.attributes = ui.parameters
         if len(self.attributes) == 1:
             self.ui.label_attributes.setText('')
+            return
+        if not ui.result_file_ids:
+            Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
             return
         self.ui.label_attributes.setText(ui.tooltip_msg[len(_("Show files:")):])
         self.attribute_file_ids = ui.result_file_ids

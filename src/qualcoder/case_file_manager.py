@@ -177,7 +177,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         The entire text of the selected files is then added to the selected case.
         """
 
-        index_list = self.ui.tableWidget.selectionModel().selectedIndexes()
+        index_list = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
         rows = []
         for i in index_list:
             rows.append(i.row())
@@ -190,6 +190,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         msg = ""
         for file_ in selected_files:
             msg += self.add_file_to_case(file_)
+        self._emit_project_table_changes(['case_text'])
         # Update messages and table widget
         self.get_files()
         self.show_or_hide_rows()
@@ -226,7 +227,6 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         cur.execute(sql, (link['caseid'], link['fid'], link['pos0'], link['pos1'],
                           link['owner'], link['date'], link['memo']))
         self.app.conn.commit()
-        self._emit_project_table_changes(['case_text'])
         msg = f'{file_[1]} {_("added to case.")}\n'
 
         # Update table entry assigned to Yes
@@ -242,7 +242,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
     def remove_files_from_case(self):
         """ Remove selected files from case. """
 
-        index_list = self.ui.tableWidget.selectionModel().selectedIndexes()
+        index_list = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
         rows = []
         for i in index_list:
             rows.append(i.row())
@@ -341,7 +341,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         """ Row selection changed.
         If first row is text, show the text in textEdit. """
 
-        index_list = self.ui.tableWidget.selectionModel().selectedIndexes()
+        index_list = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
         rows = []
         for i in index_list:
             rows.append(i.row())
@@ -367,7 +367,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
          Check media file link works, as media may have moved.
          Text files are displayed via row_selection_changed. """
 
-        index_list = self.ui.tableWidget.selectionModel().selectedIndexes()
+        index_list = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
         index = None
         if len(index_list) > 0:
             index = index_list[0].row()
@@ -602,7 +602,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         Each selected_file is a tuple of id, name,fulltext, mediapath, memo, owner, date
         """
 
-        index_list = self.ui.tableWidget.selectionModel().selectedIndexes()
+        index_list = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
         rows = []
         for i in index_list:
             rows.append(i.row())

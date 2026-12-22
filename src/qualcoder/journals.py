@@ -37,7 +37,7 @@ from .add_attribute import DialogAddAttribute
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_journals import Ui_Dialog_journals
 from .context_help import open_module_help
-from .helpers import Message, ExportDirectoryPathDialog, MarkdownHighlighter
+from .helpers import Message, ExportDirectoryPathDialog, MarkdownHighlighter, TableRowFilter
 from .memo import DialogMemo, DialogSelectQuote, DialogSelectReference, SegmentLinksInEditor, go_to_segment_link, \
     setup_markdown_format_buttons, text_without_broken_characters
 
@@ -66,9 +66,9 @@ class DialogJournals(QtWidgets.QDialog):
         self.keypress_timer = datetime.datetime.now()  # Timer to reduce overly sensitive key events
         self.text_changed_flag = False
         self._notify_on_close = True
-        self.rows_hidden = False
         self.ui = Ui_Dialog_journals()
         self.ui.setupUi(self)
+        self.row_filter = TableRowFilter(self.ui.tableWidget)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(font)
@@ -180,15 +180,18 @@ class DialogJournals(QtWidgets.QDialog):
             # Get attribute value type
             cur.execute("select valuetype from attribute_type where name=?", [att_name])
             res = cur.fetchone()
+            if res is None:  # The attribute was deleted or renamed in another window
+                self.load_journals()
+                return
             valuetype = res[0]
             sql = "select journal.name, journal.date, jentry, journal.owner, journal.jid from journal "
             sql += "join attribute on attribute.id=journal.jid where attribute.attr_type='journal' "
-            sql += f"and attribute.name='{att_name}'"
+            sql += "and attribute.name=?"
             if valuetype == "numeric":
-                sql += f" order by cast(attribute.value as real) {att_ordering}"
+                sql += f" order by attribute.value glob '*[0-9]*' desc, cast(attribute.value as real) {att_ordering}"
             else:
                 sql += f" order by attribute.value {att_ordering}"
-            cur.execute(sql)
+            cur.execute(sql, [att_name])
             result = cur.fetchall()
             for row in result:
                 self.journals.append({'name': row[0], 'date': row[1], 'jentry': row[2], 'owner': row[3], 'jid': row[4],
@@ -457,6 +460,7 @@ class DialogJournals(QtWidgets.QDialog):
             self.ui.tableWidget.hideColumn(JID_COLUMN)
         self.ui.tableWidget.resizeColumnsToContents()
         self.ui.tableWidget.resizeRowsToContents()
+        self.row_filter.hide_rows()
         self.jid = None
         self.ui.tableWidget.clearSelection()
         self.ui.tableWidget.blockSignals(False)
@@ -553,7 +557,7 @@ class DialogJournals(QtWidgets.QDialog):
             action_attribute_ascending = menu.addAction(_("Ascending"))
             action_attribute_descending = menu.addAction(_("Descending"))
         action_show_all = None
-        if self.rows_hidden:
+        if self.row_filter.criteria:
             action_show_all = menu.addAction(_("Show all rows Ctrl A"))
         # Convert journal to source file <- L    
         action_convert_to_source = None
@@ -585,19 +589,13 @@ class DialogJournals(QtWidgets.QDialog):
             self.load_journals(f"{attribute_name}|desc")
             return
         if action == action_show_all:
-            for r in range(0, self.ui.tableWidget.rowCount()):
-                self.ui.tableWidget.setRowHidden(r, False)
-            self.rows_hidden = False
+            self.row_filter.clear()
             return
         if action == action_show_name_like:
             text_value, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Show names like:"),
                                                             QtWidgets.QLineEdit.EchoMode.Normal, item_text)
             if ok and text_value != '':
-                if ok and text_value != '':
-                    for r in range(0, self.ui.tableWidget.rowCount()):
-                        if self.ui.tableWidget.item(r, NAME_COLUMN).text().find(text_value) == -1:
-                            self.ui.tableWidget.setRowHidden(r, True)
-                    self.rows_hidden = True
+                self.row_filter.add(NAME_COLUMN, "like", text_value)
             # To prevent text entry errors clear journal area
             self.ui.label_jname.setText(_("Journal: "))
             self.jid = None
@@ -608,11 +606,7 @@ class DialogJournals(QtWidgets.QDialog):
             text_value, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Show values like:"),
                                                             QtWidgets.QLineEdit.EchoMode.Normal, item_text)
             if ok and text_value != '':
-                if ok and text_value != '':
-                    for r in range(0, self.ui.tableWidget.rowCount()):
-                        if self.ui.tableWidget.item(r, col).text().find(text_value) == -1:
-                            self.ui.tableWidget.setRowHidden(r, True)
-                    self.rows_hidden = True
+                self.row_filter.add(col, "like", text_value)
             # To prevent text entry errors clear journal area
             self.ui.label_jname.setText(_("Journal: "))
             self.jid = None
@@ -631,11 +625,7 @@ class DialogJournals(QtWidgets.QDialog):
             return
         if action == action_show_this_coder:
             coder_selected = self.ui.tableWidget.item(row, OWNER_COLUMN).text()
-            for r in range(0, self.ui.tableWidget.rowCount()):
-                coder_name = self.ui.tableWidget.item(r, OWNER_COLUMN).text()
-                if coder_selected != coder_name:
-                    self.ui.tableWidget.setRowHidden(r, True)
-            self.rows_hidden = True
+            self.row_filter.add(OWNER_COLUMN, "=", coder_selected)
             # To prevent text entry errors clear journal area
             self.ui.label_jname.setText(_("Journal: "))
             self.jid = None
@@ -900,7 +890,7 @@ class DialogJournals(QtWidgets.QDialog):
             result = cur.fetchone()
             if result is None:
                 return
-            if result[0] == "numeric":
+            if result[0] == "numeric" and value != "":
                 try:
                     float(value)
                 except ValueError:

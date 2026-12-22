@@ -162,7 +162,7 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
         for attribute in attributes:
             attribute['name'] = f"{attribute['true_name']} [{attribute['caseOrFile']}]"
             if attribute['valuetype'] == 'numeric':
-                sql = "select cast(value as real) from attribute where name=? and attr_type=? and value is not null order by cast(value as real) asc"
+                sql = "select cast(value as real) from attribute where name=? and attr_type=? and value glob '*[0-9]*' order by cast(value as real) asc"
                 cur.execute(sql, [attribute['true_name'], attribute['caseOrFile']])
                 result = cur.fetchall()
                 value_range = [r[0] for r in result]
@@ -212,12 +212,14 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
         if not ok:
             return
         attribute = ui.get_selected()
+        if not attribute:
+            return
         split_value = None
         if attribute['valuetype'] == 'numeric':
             title = f"{attribute['name']}[{attribute['caseOrFile']}]"
             msg = f"Enter split number (Min: {attribute['min']} - Max: {attribute['max']}):"
             split_value, ok = QtWidgets.QInputDialog.getDouble(self, title, msg)
-            if not ok or not split_value:
+            if not ok:
                 self.clear_table_and_data()
                 return
 
@@ -236,17 +238,20 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
                 self.files.append({'id': r[0], 'name': f"{group}\nCase: {r[2]}\n{r[1]}", 'memo': "", 'group': group})
 
         if attribute['caseOrFile'] == 'case' and attribute['valuetype'] == 'numeric':
-            sql = "select distinct fid, source.name, cases.name, cast(value as real) from attribute " \
+            sql = "select distinct fid, source.name, cases.name, " \
+                  "case when value glob '*[0-9]*' then cast(value as real) end as number from attribute " \
                   "join cases on cases.caseid=attribute.id " \
                   "join case_text on cases.caseid=case_text.caseid " \
                   "join source on source.id=case_text.fid " \
                   "where attr_type='case' and attribute.name=? " \
-                  "order by cast(value as real), cases.name, source.name asc"
+                  "order by number, cases.name, source.name asc"
             cur.execute(sql, [attribute['true_name']])
             res = cur.fetchall()
             for r in res:
                 attr_split_msg = attribute['true_name'] + " "
-                if r[3] is None or r[3] < split_value:
+                if r[3] is None:  # Blank or not a number, own group as in character attributes
+                    attr_split_msg = f"{attribute['true_name']}: "
+                elif r[3] < split_value:
                     attr_split_msg += f"< {split_value}"
                 elif isclose(r[3], split_value):
                     attr_split_msg += f"= {split_value}"
@@ -267,15 +272,18 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
                 self.files.append({'id': r[0], 'name': f"{group}\n{r[1]}", 'memo': "", 'group': group})
 
         if attribute['caseOrFile'] == 'file' and attribute['valuetype'] == 'numeric':
-            sql = "select source.id, source.name, cast(value as real) from attribute " \
+            sql = "select source.id, source.name, " \
+                  "case when value glob '*[0-9]*' then cast(value as real) end as number from attribute " \
                   "join source on source.id=attribute.id " \
                   "where attr_type='file' and attribute.name=? " \
-                  "order by cast(value as real), source.name asc"
+                  "order by number, source.name asc"
             cur.execute(sql, [attribute['true_name']])
             res = cur.fetchall()
             for r in res:
                 attr_split_msg = attribute['true_name'] + " "
-                if r[2] is None or r[2] < split_value:
+                if r[2] is None:  # Blank or not a number, own group as in character attributes
+                    attr_split_msg = f"{attribute['true_name']}: "
+                elif r[2] < split_value:
                     attr_split_msg += f"< {split_value}"
                 elif isclose(r[2], split_value):
                     attr_split_msg += f"= {split_value}"
@@ -873,8 +881,8 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
 
         row = self.ui.tableWidget.currentRow()
         col = self.ui.tableWidget.currentColumn()
-        text = self.ui.tableWidget.item(row, col).text()
-        if text == "":
+        item = self.ui.tableWidget.item(row, col)
+        if item is None or item.text() == "":
             self.ui.listWidget.clear()
             self.data_list_widget = []
             return
