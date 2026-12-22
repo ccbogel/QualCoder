@@ -25,7 +25,7 @@
 
 [project]
 name = "qualcoder"
-version = "4.0"
+version = "4.1"
 description = "The free, open source desktop software for qualitative data analysis"
 readme = "README.md"
 authors = [
