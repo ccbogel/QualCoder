@@ -4720,92 +4720,107 @@ QualCoder内蔵のAIエージェントと同じアクセス権（読み取り専
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Identifier:</source>
-<translation type="unfinished">識別子：</translation>
+<translation>識別子：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>How each speaker is marked at the start of a line: Name: , #Name: , @Name: , [Name] , {Name} , or a custom pattern. Auto-detect picks the format with the most turns.</source>
-<translation type="unfinished">各スピーカーが、行の先頭でどのように表記されるか：Name: 、#Name: 、@Name: 、[Name] 、{Name} 、またはカスタムパターン。自動検出では、最も多くのターン数がある形式が選択されます。</translation>
+<translation>行頭で発言者を識別する形式を指定します。
+Name:、#Name:、@Name:、[Name]、{Name}、または独自のパターンを使用できます。
+自動検出では、最も多くの発言を検出できる形式が選択されます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Detect speakers: scan the selected files with the checked identifiers. Detection only runs when you press this button, so changing identifiers or files with many documents does not freeze the dialog. The scan shows progress and can be cancelled.</source>
-<translation type="unfinished">スピーカーの検出: チェックされた識別子で選択したファイルをスキャンします。 このボタンを押すと検出のみが実行されます。そのため、多くのドキュメントで識別子やファイルを変更してもダイアログをフリーズしません。 スキャンは進行状況を示し、キャンセルすることができます。</translation>
+<translation>発言者を検出：チェックを入れた識別子を使って、選択したファイルから発言者を検出します。
+多数の文書を扱う場合でも、識別子やファイルの変更時に画面が応答しなくなるのを防ぐため、このボタンを押したときだけ検出を実行します。
+検出中は進捗状況が表示され、途中でキャンセルできます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Choose which text files to scan for speakers. You can mark speakers across several files at once.</source>
-<translation type="unfinished">スピーカーを検索するテキストファイルを選択してください。複数のファイルにまたがるスピーカーを一度に選択することができます。</translation>
+<translation>発言者を検出するテキストファイルを選択します。複数のファイルにわたって、発言者に一括でマークを付けることができます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Select files</source>
-<translation type="unfinished">ファイルを選択</translation>
+<translation>ファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Files currently selected for the speaker scan. Hover to see the full list; use Select files to adjust it.</source>
-<translation type="unfinished">スピーカースキャンで現在選択されているファイル。 完全なリストを見るためにHover; それを調節するために選択ファイルを使用して下さい。</translation>
+<translation>発言者の検出対象として現在選択されているファイルです。マウスポインターを合わせると一覧が表示されます。「ファイルを選択」から変更できます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Help</source>
-<translation type="unfinished">ヘルプ</translation>
+<translation>ヘルプ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Custom regular expression. It must contain one capture group for the speaker name. Example: ^\s*&gt;&gt;\s*(.+?):</source>
-<translation type="unfinished">カスタム正規表現。話者名を表すキャプチャグループを1つ含んでいる必要があります。例：^\s*&gt;&gt;\s*(.+?):</translation>
+<translation>独自の正規表現を指定します。発言者名を抽出するためのキャプチャグループを1つ含める必要があります。
+例：^\s*&gt;&gt;\s*(.+?):</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>regex with one group, e.g. ^\s*(.+?):</source>
-<translation type="unfinished">1つのグループを持つ正規表現。例：^\s*(.+?):</translation>
+<translation>キャプチャグループを1つ含む正規表現。例：^\s*(.+?):</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Saved regex patterns for this project: load one into the field, edit or delete them.</source>
-<translation type="unfinished">このプロジェクトのための保存された正規表現パターン:フィールドに1つをロードし、編集または削除します。</translation>
+<translation>このプロジェクトに保存されている正規表現のパターンです。入力欄への読み込み、編集、削除ができます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Number of speakers and turns detected with the current identifier and files.</source>
-<translation type="unfinished">現在の識別子とファイルで検出された話者数および発言回数。</translation>
+<translation>現在の識別子と選択したファイルで検出された発言者数と発言回数です。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Double-click a "code as" cell to rename a speaker. Give two rows the same "code as" to merge them, for example to fix a typo.</source>
-<translation type="unfinished">「コードとして」のセルをダブルクリックして、話者の名前を変更します。たとえば、タイプミスを修正する場合など、2つの行に同じ「コードとして」を設定することで、それらを統合できます。</translation>
+<translation>「コード名」のセルをダブルクリックすると、発言者のコード名を変更できます。入力ミスの修正などで2つの行を統合するには、同じコード名を指定します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Tick the speakers to mark. OK creates a code for each one in the “📌 Speakers” category and codes their turns.</source>
-<translation type="unfinished">マークしたいスピーカーにチェックを入れます。「OK」をクリックすると、「📌 スピーカー」カテゴリ内の各スピーカーにコードが割り当てられ、発言順がコード化されます。</translation>
+<translation>マークを付ける発言者にチェックを入れてください。「OK」をクリックすると、「📌 発言者」カテゴリーに発言者ごとのコードが作成され、それぞれの発言がコーディングされます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Code the whole turn including the speaker label. Uncheck to code only the response text, without the name.</source>
-<translation type="unfinished">発言者のラベルを含めて、そのターン全体をコード化します。名前を除いて応答テキストのみをコード化するには、このチェックを外してください。</translation>
+<translation>発言者名を含む発言全体をコーディングします。チェックを外すと、発言者名を除いた発言内容のみをコーディングします。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Include speaker name</source>
-<translation type="unfinished">発表者の氏名を記載する</translation>
+<translation>発言者名を含める</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Ignore time stamps during detection, so they are not mistaken for speaker names. Covers the transcript formats used in Code A/V: [hh:mm:ss] [mm:ss] [hh.mm.ss] [mm.ss] {hh:mm:ss} #hh:mm:ss.sss#, subtitle arrows in SRT (hh:mm:ss,sss --&gt; hh:mm:ss,sss) and WebVTT (hh:mm:ss.sss --&gt; hh:mm:ss.sss, hours optional), and bare hh:mm:ss / mm:ss times.</source>
-<translation type="unfinished">検出中にタイムスタンプを無視するので、スピーカー名に間違いはありません。 コードA / Vで使用されるトランスクリプト形式: [hh:mm:ss] [mm:ss] [hh.mm.s] [mm.s] [mm.s] {h:mm:s} #hh:mm:sss#、SRTのサブタイトル矢印(hh:mm:ssssss --&gt; hh:mm:ss、sssss)とWebVTT(hh:h:h:mm:sssssssssssssssssssssssss#、h:h:h:mm:mm:h:h:mm:h:mm:sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss</translation>
+<translation>タイムスタンプを発言者名と誤認しないように、発言者の検出時に除外します。
+以下の形式に対応しています。
+
+・音声・動画のコーディング画面で使用される文字起こしの形式
+  [hh:mm:ss] [mm:ss] [hh.mm.ss] [mm.ss] {hh:mm:ss} #hh:mm:ss.sss#
+・SRT形式の字幕の時刻指定
+  hh:mm:ss,sss --&gt; hh:mm:ss,sss
+・WebVTT形式の字幕の時刻指定
+  hh:mm:ss.sss --&gt; hh:mm:ss.sss（時間部分は省略可能）
+・記号で囲まれていない時刻
+  hh:mm:ss / mm:ss</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Filter time stamps</source>
-<translation type="unfinished">フィルタータイムスタンプ</translation>
+<translation>タイムスタンプを除外</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Double-click a "code as" name to edit</source>
-<translation type="unfinished">"code as" の名前をダブルクリックして編集</translation>
+<translation>「コード名」をダブルクリックして編集</translation>
 </message>
 </context>
 <context>
@@ -4970,17 +4985,17 @@ or reduce (negative numbers)</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Double click inserts the element into the transcription at the cursor position.</source>
-<translation type="unfinished">ダブルクリックすると、要素をカーソル位置のトランスクリプションに差し込みます。</translation>
+<translation>ダブルクリックすると、文字起こし内のカーソル位置に項目を挿入します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Insert the next speaker automatically on each line break (Alt+Enter inserts one regardless).</source>
-<translation type="unfinished">各行のブレーク(Alt+Enter インサート 1 個)で、次のスピーカーを自動的に入力します。</translation>
+<translation>改行するたびに、次の発言者名を自動挿入します。この設定にかかわらず、Alt+Enterで次の発言者名を挿入できます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Alternate</source>
-<translation type="unfinished">オルタナティブ</translation>
+<translation>発言者を自動切り替え</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -4997,18 +5012,18 @@ red underline = Assigned to code or annotation</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Search for text.</source>
-<translation type="unfinished">テキストを検索する。</translation>
+<translation>文字列を検索します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Case sensitive</source>
-<translation type="unfinished">場合の敏感</translation>
+<translation>大文字と小文字を区別</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Next</source>
-<translation type="unfinished">次へ</translation>
+<translation>次の検索結果へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -5018,17 +5033,17 @@ A ‘?’ after a character will match one or none times that character, e.g. �
 A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-<translation type="unfinished">Regex関数を使用して検索します。
-「.」はワイルドカードとして使われています。例えば「.ears」は「bears」と「years」にマッチします。
-キャラクターが1つまたは1つにマッチした後の「?」は「クマ」と「クマ」にマッチします。
-文字が0回以上マッチすると「*」になります。
-'\. は、ドット記号にマッチします。'\?' は、問題マークにマッチします。 「\n」は、行末のシンボルにマッチします。
-Regexチートシート:www.rexegg.com/regex-quickstart.html</translation>
+<translation>検索には正規表現が使用できます。
+「.」は任意の1文字に一致します。例えば「.ears」は「bears」や「years」に一致します。
+文字の後に「?」を付けると、直前の文字が0回または1回出現する場合に一致します。例えば「bears?」は「bear」や「bears」に一致します。
+文字の後に「*」を付けると、直前の文字が0回以上繰り返される場合に一致します。
+「\.」はピリオド、「\?」は疑問符、「\n」は改行に一致します。
+正規表現の早見表：www.rexegg.com/regex-quickstart.html</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Previous</source>
-<translation type="unfinished">前へ</translation>
+<translation>前の検索結果へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -5038,57 +5053,56 @@ Regexチートシート:www.rexegg.com/regex-quickstart.html</translation>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Insert timestamp</source>
-<translation type="unfinished">インサートタイムスタンプ</translation>
+<translation>タイムスタンプを挿入</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Load a transcription file (.txt, .srt, .vtt) into the transcription</source>
-<translation type="unfinished">トランスクリプションファイル(.txt、.srt、.vtt)をトランスクリプションに読み込みます。</translation>
+<translation>文字起こしファイル（.txt、.srt、.vtt）を読み込みます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Go to bookmark (Ctrl Shift B)</source>
-<translation type="unfinished">ブックマークに移動 (Ctrl シフト B)</translation>
+<translation>ブックマークに移動（Ctrl+Shift+B）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Set bookmark (Ctrl B)</source>
-<translation type="unfinished">ブックマークの設定 (Ctrl B)</translation>
+<translation>ブックマークを設定（Ctrl+B）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Media player backend</source>
-<translation type="unfinished">メディアプレーヤーのバックエンド</translation>
+<translation>メディア再生エンジン</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Left click on the slider button and drag left or right to change media position.</source>
-<translation type="unfinished">左クリックでスライダボタンをクリックし、左右にドラッグしてメディアの位置を変更します。</translation>
+<translation>スライダーのつまみを左クリックし、左右にドラッグして再生位置を変更します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Time</source>
-<translation type="unfinished">タイムタイム</translation>
+<translation>再生時間</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Play / Pause
 Ctrl + S start/pause
 Ctrl + P start/pause</source>
-<translation type="unfinished">遊ぶ / ポーズ
-Ctrl + S 起動/停止
-Ctrl + P 起動/停止</translation>
+<translation>再生／一時停止
+Ctrl+S または Ctrl+P</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Volume</source>
-<translation type="unfinished">ボリューム</translation>
+<translation>音量</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Change audio track if multiple tracks available</source>
-<translation type="unfinished">複数のトラックが利用可能な場合、オーディオトラックを変更</translation>
+<translation>複数の音声トラックがある場合に切り替えます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -5104,8 +5118,8 @@ Ctrl + P 起動/停止</translation>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Ctrl + Shift + &gt; increase play rate, maximum 2.0
 Ctrl + Shift + &lt; decrease play rate, minimum 0.1</source>
-<translation type="unfinished">Ctrl + シフト + &gt; プレイレートを増加、最大2.0
-Ctrl + シフト + &lt; 減少再生率、最小 0.1</translation>
+<translation>再生速度を上げる（Ctrl+Shift+&gt;、最大2.0倍）
+再生速度を下げる（Ctrl+Shift+&lt;、最小0.1倍）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -5116,61 +5130,57 @@ Ctrl + シフト + &lt; 減少再生率、最小 0.1</translation>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Decrease play rate
 Ctrl + Shift + &lt;</source>
-<translation type="unfinished">プレイレートの減少
-Ctrl + シフト + &lt;</translation>
+<translation>再生速度を下げる（Ctrl+Shift+&lt;）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Increase play rate
 Ctrl + Shift + &gt;</source>
-<translation type="unfinished">プレイレートを増やす
-Ctrl + シフト + &gt;</translation>
+<translation>再生速度を上げる（Ctrl+Shift+&gt;）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Rewind 5 seconds
 Ctrl + R</source>
-<translation type="unfinished">巻き戻し5秒
-Ctrl + R</translation>
+<translation>5秒戻る（Ctrl+R）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Rewind 30 seconds
 Alt + Minus</source>
-<translation type="unfinished">巻き戻し 30秒
-Alt + マイナス</translation>
+<translation>30秒戻る（Alt＋マイナス）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Forward 30 seconds. Alt + Plus
 Forward 5 seconds. Press 5</source>
-<translation type="unfinished">30秒進む。 Alt +プラス
-5秒進む。 プレス 5</translation>
+<translation>30秒進む（Alt＋プラス）
+5キーで5秒進む</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Detach / dock the video window</source>
-<translation type="unfinished">Detach/ビデオウィンドウをドック</translation>
+<translation>動画を別ウィンドウで表示／元の位置に戻す</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Stop segment / loop playback</source>
-<translation type="unfinished">セグメント/ループ再生を停止する</translation>
+<translation>区間再生／繰り返し再生を停止</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
-<source>Play the selected range (wave selection, or transcript selection)</source>
-<translation type="unfinished">選択した範囲(波選択、またはトランスクリプト選択)を再生する</translation>
+<source>Play the selected range (from the bar or the transcript)</source>
+<translation>再生バーまたは文字起こしで選択した範囲を再生</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Loop the selected range</source>
-<translation type="unfinished">選択した範囲をループ</translation>
+<translation>選択した範囲を繰り返し再生</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
-<source>Clear the wave selection</source>
-<translation type="unfinished">波の選択をクリア</translation>
+<source>Clear the selected range</source>
+<translation>選択範囲を解除</translation>
 </message>
 </context>
 <context>
