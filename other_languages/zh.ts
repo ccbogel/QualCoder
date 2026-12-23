@@ -147,13 +147,8 @@ Codings from the entire text file are used for the calculations.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Export to HTML</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>HTML</source>
-      <translation type="unfinished"/>
+      <source>Export HTML file</source>
+      <translation>导出 HTML 文件</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -275,26 +270,6 @@ Each word is excluded in the n-grams=1 Word cloud.</source>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Select stopwords list by language</source>
       <translation>按语言选择停用词列表</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Word wrap</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Export to high-resolution PNG</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>PNG</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Export</source>
-      <translation type="unfinished">导出</translation>
     </message>
   </context>
   <context>
@@ -571,40 +546,8 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Try again</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Libraries</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Sources</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Types</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Reference types</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Filter by title, creator or year</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Clear filter</source>
-      <translation type="unfinished">清除筛选</translation>
+      <source>Select the references to import. Items already in the project (duplicates) are unchecked by default.</source>
+      <translation>选择要导入的参考文献。项目中已存在的条目（重复项）默认不勾选。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
@@ -623,33 +566,18 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Import attachments (PDF/EPUB)</source>
+      <translation>导入附件（PDF/EPUB）</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
       <source>Import</source>
       <translation>导入</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Title</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Creator</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Year</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Type</source>
-      <translation type="unfinished">类型</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Attachment</source>
-      <translation>附件</translation>
+      <source>Reference</source>
+      <translation>参考文献</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
@@ -658,8 +586,13 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Import attachments</source>
-      <translation type="unfinished"/>
+      <source>Attachment</source>
+      <translation>附件</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Attachment status</source>
+      <translation>附件状态</translation>
     </message>
   </context>
   <context>
@@ -941,6 +874,13 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text analysis information</source>
+      <translation>文本分析信息</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Current corpus selection: files, cases and codes. 'Codes: all' = the whole documents are used (only the file selection applies); specific codes = only their coded texts are used</source>
       <translation>当前语料库选择：文件、个案和编码。“编码：全部” = 使用整篇文档（仅文件选择生效）；指定编码 = 仅使用其编码文本</translation>
     </message>
@@ -956,12 +896,10 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Document</source>
       <translation>文档</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Case</source>
       <translation>个案</translation>
@@ -978,15 +916,15 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Statistics</source>
       <translation>统计</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Minimum frequency for a form to be an active form.
-   Forms occurring at least this many times in the corpus are used in the analyses.</source>
-      <translation type="unfinished"/>
+Forms occurring at least this many times in the corpus are used in the analyses.</source>
+      <translation>词形成为活跃词形的最小频率。
+语料库中出现次数不低于该值的词形将纳入分析。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -996,8 +934,9 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Minimum frequency for a form to be an active form. 
-   Forms occurring at least this many times in the corpus are used in the analyses.</source>
-      <translation type="unfinished"/>
+Forms occurring at least this many times in the corpus are used in the analyses.</source>
+      <translation>词形成为活跃词形的最小频率。
+语料库中出现次数不低于该值的词形将纳入分析。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1020,6 +959,11 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Probability threshold:</source>
       <translation>概率阈值：</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text analysis information.</source>
+      <translation>文本分析信息。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1054,14 +998,21 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Calculate runs all the statistics in the report. 
-   Text statistics (corpus summary, frequency table, hapax, breakdown by the partition variable) and, when a partition variable is selected, the chi-square specificities (green = over-represented, red = under-represented). 
-   Definitions:
-   Segments = the analysed text units (coded texts of the selected codes, or whole documents)
-   Occurrences = total number of words
-   Forms = distinct word forms after normalisation
-   Active forms = forms occurring at least the minimum frequency (rarer forms are supplementary)
-   Hapax = forms occurring only once.</source>
-      <translation type="unfinished"/>
+Text statistics (corpus summary, frequency table, hapax, breakdown by the partition variable) and, when a partition variable is selected, the chi-square specificities (green = over-represented, red = under-represented). 
+Definitions:
+Segments = the analysed text units (coded texts of the selected codes, or whole documents)
+Occurrences = total number of words
+Forms = distinct word forms after normalisation
+Active forms = forms occurring at least the minimum frequency (rarer forms are supplementary)
+Hapax = forms occurring only once.</source>
+      <translation>点击“计算”将运行报告中的全部统计。
+包括文本统计（语料库摘要、频率表、单现词、按分组变量细分），以及在选定分组变量时的卡方词汇特异性（绿色 = 显著超现，红色 = 显著欠现）。
+定义：
+文本段 = 所分析的文本单元（所选编码的编码文本，或整篇文档）
+词次 = 词的总出现次数
+词形 = 规范化后的不同词形
+活跃词形 = 出现次数不低于最小频率的词形（更低频的词形为补充词形）
+单现词 = 仅出现一次的词形。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1074,132 +1025,6 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
       <translation>所有统计汇总为单份报告：降序文本统计（语料库摘要、词频、单现词、按变量细分）以及所选分组变量的卡方词汇特异性</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Concordance</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Search:</source>
-      <translation type="unfinished">搜索：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Word or phrase to search (whole words), or a regular expression when the Regex option is checked</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Context words:</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Number of words shown on each side of the match</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Match upper and lower case exactly (unchecked: case-insensitive)</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Case sensitive</source>
-      <translation type="unfinished">区分大小写</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Interpret the search string as a Python regular expression</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Regex</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Sort:</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Order of the concordance lines: corpus order, or KWIC-sorted by right context, left context or match</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Search the corpus and show the KWIC concordance.</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the concordance as CSV.</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Left context</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Match</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Right context</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Crosstabs</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Row variable:</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Partition variable for the rows (code, case, document or attribute); with no column variable, a simple frequency table of this variable is shown</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Column variable:</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Partition variable for the columns; leave on None for a frequency table of the row variable</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Test:</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Chi-square test of independence of the crosstab; the McNemar test applies to a paired 2x2 table</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Compute the crosstab (or frequency table) of the selected variables.</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the crosstab as CSV.</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Graphs</source>
       <translation>图表</translation>
@@ -1258,8 +1083,9 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Detect communities of strongly associated forms with the Louvain algorithm.
-   Each community gets its own colour in the graph.</source>
-      <translation type="unfinished"/>
+Each community gets its own colour in the graph.</source>
+      <translation>使用 Louvain 算法检测强关联词形的社群。
+各社群在图中以不同颜色区分。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1275,10 +1101,13 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Similarity graph
-   Each node is a form (size = frequency).
-   Each edge links two forms co-occurring in the same segment (width = association strength)
-   Node colours = detected communities.</source>
-      <translation type="unfinished"/>
+Each node is a form (size = frequency).
+Each edge links two forms co-occurring in the same segment (width = association strength)
+Node colours = detected communities.</source>
+      <translation>相似度图
+每个节点表示一个词形（大小 = 频率）。
+每条边连接在同一文本段中共现的两个词形（宽度 = 关联强度）。
+节点颜色 = 检测到的社群。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1289,11 +1118,6 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Summary of the last graph: nodes, edges, communities</source>
       <translation>最近一次相似度图摘要：节点数、边数、社群数</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>No plot yet — run the analysis to display the figure here.</source>
-      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1329,9 +1153,11 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Correspondence analysis of the forms x columns table.
-   The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
-   Bblue points = forms. R red = columns. Point size = frequency.</source>
-      <translation type="unfinished"/>
+The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
+Bblue points = forms. R red = columns. Point size = frequency.</source>
+      <translation>“词形 × 列”表的对应分析。
+轴 1 × 2 上的因子图展示哪些词形最能表征各列类别。
+蓝点 = 词形；红点 = 列；点大小 = 频率。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1345,12 +1171,10 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Axis</source>
       <translation>坐标轴</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Eigenvalue</source>
       <translation>特征值</translation>
@@ -1362,7 +1186,6 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Cumulative %</source>
       <translation>累计占比 (%)</translation>
     </message>
@@ -1370,71 +1193,6 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Total inertia, number of forms and columns of the last correspondence analysis</source>
       <translation>最近一次对应分析的总惯量、词形数和列数</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>No plot yet — run the analysis to display the factor map here.</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>MCA</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Multiple Correspondence Analysis (MCA), also called AFCM: correspondence analysis of the indicator (disjunctive) matrix of the checked categorical variables</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>MCA (Multiple Correspondence Analysis)</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Variables (check to include):</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Categorical partition variables included in the multiple correspondence analysis</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Minimum modality count:</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Drop the modalities of a variable with fewer segments than this count</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Compute the multiple correspondence analysis (AFCM) of the checked variables.</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the modality coordinates as CSV.</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the factor map as PNG.</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>%</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>No plot yet — run the MCA to display the factor map here.</source>
-      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1538,46 +1296,6 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Keyness measure:</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Keyness measure of each class profile: chi-square, log-likelihood ratio, raw frequency, or difference of document proportions</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Terms per class:</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Number of most characteristic forms shown per class</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Also show the under-represented (negative) forms of each class</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Show negative</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Keyness of the forms of each Reinert class (as rainette_stats).</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the class keyness table as CSV.</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Reinert CHD: the corpus is split into text segments (segments of about the text segments size in occurrences), then into classes by successive binary splits maximizing the chi-square between classes. Click a class in the tree to see its characteristic forms (profile) and its most representative text segments.</source>
       <translation>Reinert 降序层次分类 (CHD)：先将语料库切分为文本段（每段词次数约为设定的文本段大小），再通过最大化类间卡方值的连续二分法划分为若干聚类类别。点击树中任一类别可查看其特征词形（特征剖面）与最具代表性的文本段。</translation>
@@ -1594,7 +1312,6 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Class</source>
       <translation>类</translation>
     </message>
@@ -1602,12 +1319,6 @@ Used in the forms x text segments table (default 3)</source>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Initial context units</source>
       <translation>初始语境单元</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>chi2</source>
-      <translation>卡方值</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1621,12 +1332,10 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Form</source>
       <translation>词形</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Frequency</source>
       <translation>频率</translation>
@@ -1650,31 +1359,6 @@ Used in the forms x text segments table (default 3)</source>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Most representative initial text segments of the selected class</source>
       <translation>所选聚类类别最具代表性的初始文本段</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Keyness of the forms of each class (positive = over-represented, negative = under-represented)</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Value</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Sign</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>p</source>
-      <translation type="unfinished"/>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Topics</source>
-      <translation>主题</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1801,6 +1485,14 @@ Used in the forms x text segments table (default 3)</source>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Distribution of the topics per modality of the selected variable</source>
       <translation>按所选变量的各类别取值统计的主题分布</translation>
+    </message>
+    <message>
+      <source>Topics</source>
+      <translation>主题</translation>
+    </message>
+    <message>
+      <source>chi2</source>
+      <translation>卡方值</translation>
     </message>
   </context>
   <context>
@@ -5688,28 +5380,8 @@ Select 2 coders, 1 file, 1 code.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Export Excel</source>
-      <translation>导出 Excel</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Run comparison</source>
-      <translation>运行比较</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Coders:</source>
-      <translation>编码员：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Select two coders</source>
       <translation>选择两位编码员</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Clear selection</source>
-      <translation>清除选择</translation>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
@@ -5723,13 +5395,23 @@ Select 2 coders, 1 file, 1 code.</source>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Statistics help</source>
-      <translation>统计帮助</translation>
+      <source>Run comparison</source>
+      <translation>运行比较</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Files: all text files</source>
-      <translation>文件：全部文本文件</translation>
+      <source>Clear selection</source>
+      <translation>清除选择</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Export Excel</source>
+      <translation>导出 Excel</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Statistics help</source>
+      <translation>统计帮助</translation>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
@@ -5737,7 +5419,17 @@ Select 2 coders, 1 file, 1 code.</source>
       <translation>选择用于比较的子语料库文件。</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <location filename="../src/qualcoder/GUI/ui_dialog_report_comparisons.py" line="0"/>
+      <source>Coders:</source>
+      <translation>编码员：</translation>
+    </message>
+    <message>
+      <location filename="../src/qualcoder/GUI/ui_dialog_report_comparisons.py" line="0"/>
+      <source>Files: all text files</source>
+      <translation>文件：全部文本文件</translation>
+    </message>
+    <message>
+      <location filename="../src/qualcoder/GUI/ui_dialog_report_comparisons.py" line="0"/>
       <source>Select Files</source>
       <translation>选择文件</translation>
     </message>
@@ -5767,8 +5459,10 @@ in 和 not in 需要 1 个或多个以 ; 分隔的值
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
-      <source>Save filter settings</source>
-      <translation type="unfinished"/>
+      <source>Save filter settings.
+Do not use apostrophe or comma in any values.</source>
+      <translation>保存筛选设置。
+请勿在任何值中使用撇号（'）或逗号（,）。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -6543,11 +6237,6 @@ or reduce (negative numbers)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
-      <source>Tables</source>
-      <translation>数据表</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
       <source>SQL reports</source>
       <translation>SQL 报告</translation>
     </message>
@@ -6600,6 +6289,10 @@ or reduce (negative numbers)</source>
       <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
       <source>Quote</source>
       <translation>加引号</translation>
+    </message>
+    <message>
+      <source>Tables</source>
+      <translation>数据表</translation>
     </message>
   </context>
   <context>
