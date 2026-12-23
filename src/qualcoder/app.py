@@ -61,7 +61,10 @@ BUILTIN_LANGUAGE_LABELS = [
     ("de", "Deutsch"),
     ("en", "English"),
     ("es", "Español"),
-    ("fr", "Français")
+    ("fr", "Français"),
+    ("ja", "日本語"),
+    ("pt", "Português"),
+    ("zh", "中国人")
 ]
 
 
