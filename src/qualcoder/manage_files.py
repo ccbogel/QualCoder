@@ -25,6 +25,7 @@ import datetime
 import pymupdf
 import json
 import openpyxl
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 import pandas as pd
 import platform
 from pathlib import Path
@@ -56,7 +57,7 @@ from .confirm_delete import DialogConfirmDelete
 from .docx import opendocx, getdocumenttext
 from .edit_textfile import DialogEditTextFile
 from .GUI.ui_dialog_manage_files import Ui_Dialog_manage_files
-from .helpers import ExportDirectoryPathDialog, Message, msecs_to_hours_mins_secs, \
+from .helpers import attribute_name_for_import, ExportDirectoryPathDialog, Message, msecs_to_hours_mins_secs, \
     extract_epub_fulltext, confirm_replace_existing_files, select_file_to_open, select_files_to_open, select_folder
 from .html_parser import *
 from .irastats.corpus import iramuteq_to_rows, parse_iramuteq
@@ -345,6 +346,10 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.ui.tableWidget.setAlternatingRowColors(True)
         self.ui.tableWidget.verticalHeader().hide()
         self.load_file_data()
+        self.reload_timer = QtCore.QTimer(self)
+        self.reload_timer.setSingleShot(True)
+        self.reload_timer.setInterval(300)
+        self.reload_timer.timeout.connect(self._reload_when_no_window_is_open)
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
 
@@ -386,12 +391,21 @@ class DialogManageFiles(QtWidgets.QDialog):
         self._restore_current_source(current_source_id)
 
     def _on_project_data_changed(self, tables, source):
-        """Refresh the file table when attributes change elsewhere."""
+        """Refresh the file table when attributes or cases change elsewhere."""
 
         if source is self or not isinstance(tables, list):
             return
         changed_tables = set(tables)
-        if not changed_tables.intersection({"attribute", "attribute_type"}):
+        if not changed_tables.intersection({"attribute", "attribute_type", "case_text", "cases"}):
+            return
+        self._reload_when_no_window_is_open()
+
+    def _reload_when_no_window_is_open(self):
+        """ An open menu or modal window works with the current rows, reload after it closes. """
+
+        if QtWidgets.QApplication.activeModalWidget() is not None or \
+                QtWidgets.QApplication.activePopupWidget() is not None:
+            self.reload_timer.start()
             return
         self._reload_after_attribute_change()
 
@@ -658,6 +672,19 @@ class DialogManageFiles(QtWidgets.QDialog):
             return True
         return any(self.header_filters.values())
 
+    def _criterion_name(self, col):
+        """ Column name for the rows_hidden criteria. An attribute named as a base column gets the prefix attr: """
+
+        name = self.header_labels[col]
+        return f"attr:{name}" if col >= self.ATTRIBUTE_START_COLUMN and self.header_labels.index(name) != col else name
+
+    def _criterion_column(self, name):
+        """ Column index of a rows_hidden criterion, or None when the column is gone. """
+
+        if name in self.header_labels:
+            return self.header_labels.index(name)
+        return self.column_of_filter_key(name) if name.startswith("attr:") else None
+
     def row_hidden_by_criteria(self, row):
         """
         True when a rows_hidden criterion (context menu or loaded display) hides this row.
@@ -669,11 +696,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 colname, operator, value = criterion.split("\t")
             except ValueError:
                 continue
-            col_idx = None
-            for c in range(self.ui.tableWidget.columnCount()):
-                if self.ui.tableWidget.horizontalHeaderItem(c).text() == colname:
-                    col_idx = c
-                    break
+            col_idx = self._criterion_column(colname)
             if col_idx is None:
                 continue
             item = self.ui.tableWidget.item(row, col_idx)
@@ -802,6 +825,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         if not ok:
             return
         selection = ui.get_selected()
+        if not selection:
+            return
         column_name_width_list = selection['tblcolumns'].split("\t\t")  # Will contain a '' at the end
         column_name_width_list.pop()
         msg = _("Load table display settings") + f"\nProfile: {selection['name']}\n"
@@ -820,9 +845,9 @@ class DialogManageFiles(QtWidgets.QDialog):
                     self.ui.tableWidget.setColumnHidden(col, True)  # Sets different Qt flags
                     msg += _("Hidden column: ") + colname + "\n"
                     break
-        if selection['tblrows'] == "":
-            return
-        row_parameters_list = selection['tblrows'].split("\t\t")
+        # Three fields and a separator per criterion, the value may be blank
+        fields = selection['tblrows'].split("\t")
+        row_parameters_list = ["\t".join(fields[i:i + 3]) for i in range(0, len(fields) - 2, 4)]
         # Need to re-create self.rows_hidden variable , for menu options and for any further display saving.
         self.rows_hidden = []
         for rpl in row_parameters_list:
@@ -834,12 +859,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         for rpl in row_parameters_list:
             colname, operator, value = rpl.split("\t")
             msg += f"{colname} {operator} {value}\n"
-            found = False
-            for c in range(0, self.ui.tableWidget.columnCount()):
-                if self.ui.tableWidget.horizontalHeaderItem(c).text() == colname:
-                    found = True
-                    break
-            if not found:
+            if self._criterion_column(colname) is None:
                 warning += f"Column name not found: {colname}\n"
         if warning:
             Message(self.app, _("Table column not present"), warning).exec()
@@ -866,6 +886,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         if not ok:
             return
         selection = ui.get_selected()
+        if not selection:
+            return
         cur.execute("delete from manage_files_display where name=?", [selection['name']])
         self.app.conn.commit()
         Message(self.app, _("Deleted display"), selection['name']).exec()
@@ -912,12 +934,16 @@ class DialogManageFiles(QtWidgets.QDialog):
             if key == QtCore.Qt.Key.Key_C:
                 x = self.ui.tableWidget.currentRow()
                 y = self.ui.tableWidget.currentColumn()
-                self.clipboard_text = self.ui.tableWidget.item(x, y).text()
+                item = self.ui.tableWidget.item(x, y)
+                if item is not None:
+                    self.clipboard_text = item.text()
                 return
             if key == QtCore.Qt.Key.Key_V:
                 x = self.ui.tableWidget.currentRow()
                 y = self.ui.tableWidget.currentColumn()
-                self.ui.tableWidget.item(x, y).setText(self.clipboard_text)
+                item = self.ui.tableWidget.item(x, y)
+                if item is not None:
+                    item.setText(self.clipboard_text)
                 return
 
     def eventFilter(self, object_, event):
@@ -1008,6 +1034,13 @@ class DialogManageFiles(QtWidgets.QDialog):
             id_ = int(self.ui.tableWidget.item(row, self.ID_COLUMN).text())
         except AttributeError:
             # Occurs if a table cell is not clicked, but click occurs elsewhere in container
+            if self.rows_hidden:  # All the rows may be hidden
+                menu = QtWidgets.QMenu()
+                menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
+                menu.addAction(_("Show all rows Ctrl A"))
+                if menu.exec(self.ui.tableWidget.mapToGlobal(position)) is not None:
+                    self.rows_hidden = []
+                    self.apply_file_filter()
             return
         for s in self.source:
             if s['id'] == id_:
@@ -1188,21 +1221,21 @@ class DialogManageFiles(QtWidgets.QDialog):
             # Hide rows that do not match this value
             item_to_compare = self.ui.tableWidget.item(row, col)
             compare_text = item_to_compare.text()
-            self.rows_hidden.append(f'{self.ui.tableWidget.horizontalHeaderItem(col).text()}\t=\t{compare_text}')
+            self.rows_hidden.append(f'{self._criterion_name(col)}\t=\t{compare_text}')
             self.apply_file_filter()
             return
         if action == action_show_values_like:
             text_value, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Show values like:"),
                                                             QtWidgets.QLineEdit.EchoMode.Normal)
             if ok and text_value != '':
-                self.rows_hidden.append(f'{self.ui.tableWidget.horizontalHeaderItem(col).text()}\tlike\t{text_value}')
+                self.rows_hidden.append(f'{self._criterion_name(col)}\tlike\t{text_value}')
                 self.apply_file_filter()
             return
         if action == action_hide_values_like:
             text_value, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Hide values like:"),
                                                             QtWidgets.QLineEdit.EchoMode.Normal)
             if ok and text_value != '':
-                self.rows_hidden.append(f'{self.ui.tableWidget.horizontalHeaderItem(col).text()}\thide\t{text_value}')
+                self.rows_hidden.append(f'{self._criterion_name(col)}\thide\t{text_value}')
                 self.apply_file_filter()
             return
         if action == action_show_all:
@@ -1260,10 +1293,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 continue
             # Check if cell it an editable attribute
             if col > self.CASE_COLUMN and self.header_labels[col] not in ("Ref_Authors", "Ref_Journal","Ref_Title","Ref_Type","Ref_Year"):
-                try:
-                    prev_value = str(self.ui.tableWidget.item(row, col).text()).strip()
-                except AttributeError:
-                    prev_value = ""
+                cell_value = value
                 attribute_name = self.header_labels[col]
                 cur = self.app.conn.cursor()
                 # Check numeric for numeric attributes, clear "" if it cannot be cast
@@ -1271,24 +1301,24 @@ class DialogManageFiles(QtWidgets.QDialog):
                             (attribute_name,))
                 result = cur.fetchone()
                 if result is None:
-                    return
+                    continue
+                att_pos = col - self.ATTRIBUTE_START_COLUMN
                 if result[0] == "numeric" and value != "":
                     try:
                         float(value)
-                    except ValueError:
-                        value = prev_value
+                    except ValueError:  # Keep the previous value
+                        cell_value = self.source[row]['attributes'][att_pos]
                         msg = _("Value must be numeric")
                 cur.execute("update attribute set value=? where id=? and name=? and attr_type='file'",
-                            (value, self.source[row]['id'], attribute_name))
-                item = QtWidgets.QTableWidgetItem(value)
+                            (cell_value, self.source[row]['id'], attribute_name))
+                item = QtWidgets.QTableWidgetItem(cell_value)
                 self.ui.tableWidget.blockSignals(True)  # Otherwise, cell_modified() is called
                 self.ui.tableWidget.setItem(row,col, item)
                 self.ui.tableWidget.blockSignals(False)
                 # Keep the loaded sources in sync for the header filters
-                att_pos = col - self.ATTRIBUTE_START_COLUMN
-                if 0 <= att_pos < len(self.source[row]['attributes']):
-                    self.source[row]['attributes'][att_pos] = value
+                self.source[row]['attributes'][att_pos] = cell_value
             self.app.conn.commit()
+        self.app.delete_backup = False
         self._emit_project_table_changes(["attribute"])
         if self.file_filter_active():
             # An edited value may now be excluded by a header filter
@@ -1874,7 +1904,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     data = self.ui.tableWidget.item(row, col).text()
                 except AttributeError:
                     pass
-                cell.value = data
+                cell.value = ILLEGAL_CHARACTERS_RE.sub("", data)
             out_row += 1
         wb.save(filepath)
         msg = _("File attributes exported to: ") + filepath
@@ -1943,7 +1973,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if attr_type == "character":
                 sql += "order by lower(attribute.value) asc "
             else:
-                sql += "order by cast(attribute.value as numeric) asc"
+                sql += "order by attribute.value glob '*[0-9]*' desc, cast(attribute.value as numeric) asc"  # Blanks last
             placeholders = [attribute_name]
 
         if order_by[:15] == "attribute desc:":
@@ -1957,7 +1987,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if attr_type == "character":
                 sql += "order by lower(attribute.value) desc "
             else:
-                sql += "order by cast(attribute.value as numeric) desc"
+                sql += "order by attribute.value glob '*[0-9]*' desc, cast(attribute.value as numeric) desc"  # Blanks last
             placeholders = [attribute_name]
 
         if placeholders is not None:
@@ -2696,7 +2726,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         att_sql = 'select name from attribute_type where caseOrFile ="file"'
         cur.execute(att_sql)
         attr_types = cur.fetchall()
-        insert_sql = "insert into attribute (name, attr_type, value, id, date, owner) values(?,'file','',?,?,?)"
+        insert_sql = "insert or ignore into attribute (name, attr_type, value, id, date, owner) values(?,'file','',?,?,?)"
         for a in attr_types:
             placeholders = [a[0], id_, datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                             self.app.settings['codername']]
@@ -2705,7 +2735,8 @@ class DialogManageFiles(QtWidgets.QDialog):
             item['attributes'].append('')
         self.update_files_in_dialogs()
         self.parent_text_edit.append(_("File created: ") + item['name'])
-        self.source.append(item)
+        if all(s['id'] != id_ for s in self.source):  # Not loaded by a refresh in the meantime
+            self.source.append(item)
         self.fill_table()
         self.app.delete_backup = False
         self._emit_project_table_changes(['source', 'attribute'])
@@ -2810,12 +2841,14 @@ class DialogManageFiles(QtWidgets.QDialog):
         cur = self.app.conn.cursor()
         now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         new_attributes = {}  # Change from character to numeric attribute_type after checking when loading data
+        attribute_names = {}  # Attribute name of each survey column
         for col in attr_cols:
-            cur.execute("select name from attribute_type where name=?", [col])
+            attribute_names[col] = attribute_name_for_import(self.app, col, attr_file_or_case)
+            cur.execute("select name from attribute_type where name=?", [attribute_names[col]])
             if not cur.fetchone():
                 cur.execute("insert into attribute_type (name, date, owner, memo, caseOrFile, valuetype) values(?,?,?,?,?,?)",
-                            (col, now, self.app.settings['codername'], "", attr_file_or_case, "character"))
-                new_attributes[col] = 'numeric'
+                            (attribute_names[col], now, self.app.settings['codername'], "", attr_file_or_case, "character"))
+                new_attributes[attribute_names[col]] = 'numeric'
 
         def sanitize_name(name_str:str):
             return re.sub(r'[\\/:*?"<>|]', '-', str(name_str)).strip()
@@ -2917,24 +2950,23 @@ class DialogManageFiles(QtWidgets.QDialog):
             updated_data = False
             for i, col in enumerate(attr_cols):
                 val = str(row[col]) if pd.notna(row[col]) else ""
-                if val != "":
+                col = attribute_names[col]
+                if val != "" and col in new_attributes:  # The type of an existing attribute is not changed
                     try:
                         float(val)
                     except ValueError:
-                        try:
-                            new_attributes[col] = "character"
-                        except KeyError:
-                            pass
+                        new_attributes[col] = "character"
                 file_or_case_id = file_id
                 if attr_file_or_case == "case":
                     file_or_case_id = case_id
                 # Check if fid is None, try getting from a file name match
-                if attr_file_or_case == "file":
+                if attr_file_or_case == "file" and file_id is None:
                     for item in existing_files:
                         if item['name'] in (base_filename + ".txt", base_filename):
                             file_or_case_id = item['id']
                             break
-
+                if file_or_case_id in (None, -1):  # No file or case for this row
+                    continue
                 try:
                     # print(f"Insert name:{col}, value:{val}, Fid/Cid:{file_or_case_id}, F/C:{attr_file_or_case}")
                     cur.execute("insert into attribute (name, value, id, attr_type, date, owner) values(?,?,?,?,?,?)",
@@ -4085,9 +4117,11 @@ class DialogManageFiles(QtWidgets.QDialog):
             value_type = res_val_type[0]
         if value_type == "numeric":
             sql = 'select min(cast(value as real)), max(cast(value as real)) from attribute where name=? and ' \
-                  'attr_type="file"'
+                  'attr_type="file" and value glob "*[0-9]*"'
             cur.execute(sql, [attribute_name])
             res = cur.fetchone()
+            if res[0] is None:
+                return tt
             tt = _("Minimum: ") + f"{res[0]}\n"
             tt += _("Maximum: ") + str(res[1])
         if value_type == "character":

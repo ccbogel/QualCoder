@@ -228,7 +228,7 @@ class DialogSQL(QtWidgets.QDialog):
         if self.ui.checkBox_quote.isChecked():
             quote_option = csv.QUOTE_ALL
         delimiter_ = str(self.ui.comboBox_delimiter.currentText())
-        if delimiter_ == "tab":
+        if len(delimiter_) > 1:  # The word tab, also when it is translated
             delimiter_ = "\t"
         with open(filepath, 'wt', encoding='utf-8-sig') as export_file:
             csv_writer = csv.writer(export_file, delimiter=delimiter_, quoting=quote_option)
@@ -585,10 +585,11 @@ class DialogSQL(QtWidgets.QDialog):
 
         text_, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Text contains:"),
                                                    QtWidgets.QLineEdit.EchoMode.Normal, str(self.cell_value))
-        if ok and text_ != '':
-            for r in range(0, self.ui.tableWidget_results.rowCount()):
-                if self.ui.tableWidget_results.item(r, self.col).text().find(text_) == -1:
-                    self.ui.tableWidget_results.setRowHidden(r, True)
+        if not ok or text_ == '':
+            return
+        for r in range(0, self.ui.tableWidget_results.rowCount()):
+            if self.ui.tableWidget_results.item(r, self.col).text().find(text_) == -1:
+                self.ui.tableWidget_results.setRowHidden(r, True)
         self.ui.label.setText(str(len(self.file_data) - 1) + _(" rows [filtered]"))
         self.queryFilters += "\n" + self.ui.tableWidget_results.horizontalHeaderItem(self.col).text() + \
                              " like: " + text_
@@ -599,10 +600,11 @@ class DialogSQL(QtWidgets.QDialog):
 
         text_, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Text contains:"),
                                                    QtWidgets.QLineEdit.EchoMode.Normal, str(self.cell_value))
-        if ok and text_ != '':
-            for r in range(0, self.ui.tableWidget_results.rowCount()):
-                if self.ui.tableWidget_results.item(r, self.col).text().startswith(text_) is False:
-                    self.ui.tableWidget_results.setRowHidden(r, True)
+        if not ok or text_ == '':
+            return
+        for r in range(0, self.ui.tableWidget_results.rowCount()):
+            if self.ui.tableWidget_results.item(r, self.col).text().startswith(text_) is False:
+                self.ui.tableWidget_results.setRowHidden(r, True)
         self.ui.label.setText(str(len(self.file_data) - 1) + _(" rows [filtered]"))
         self.ui.label.setToolTip(self.queryTime)
         self.queryFilters += "\n" + self.ui.tableWidget_results.horizontalHeaderItem(self.col).text() + \

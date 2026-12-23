@@ -23,9 +23,11 @@ https://qualcoder.org/
 
 import csv
 import datetime
+import io
 import logging
 import openpyxl
 from openpyxl import load_workbook
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from pathlib import Path
 import qtawesome as qta
 import sqlite3
@@ -40,9 +42,11 @@ from .case_file_manager import DialogCaseFileManager
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_cases import Ui_Dialog_cases
 from .context_help import open_module_help
-from .helpers import Message, ExportDirectoryPathDialog, select_file_to_open
+from .helpers import attribute_name_for_import, Message, ExportDirectoryPathDialog, select_file_to_open, \
+    TableRowFilter, xlsx_cell_to_text
 
 from .memo import DialogMemo
+from .text_decoding import decode_text_with_best_encoding
 from .view_av import DialogViewAV
 from .view_image import DialogViewImage
 
@@ -118,6 +122,7 @@ class DialogCases(QtWidgets.QDialog):
         self.clipboard_text = ""  # Used to copy text into another cell
 
         self.overwrite_attributes_on_import = False
+        self.row_filter = TableRowFilter(self.ui.tableWidget)
         self.load_cases_data()
         self.fill_table()
         # Initial resize of table columns
@@ -160,14 +165,16 @@ class DialogCases(QtWidgets.QDialog):
             if key == QtCore.Qt.Key.Key_C:
                 x = self.ui.tableWidget.currentRow()
                 y = self.ui.tableWidget.currentColumn()
-                self.clipboard_text = self.ui.tableWidget.item(x, y).text()
-                if self.clipboard_text is None:
-                    self.clipboard_text = ""
+                item = self.ui.tableWidget.item(x, y)
+                if item is not None:
+                    self.clipboard_text = item.text()
                 return
             if key == QtCore.Qt.Key.Key_V:
                 x = self.ui.tableWidget.currentRow()
                 y = self.ui.tableWidget.currentColumn()
-                self.ui.tableWidget.item(x, y).setText(self.clipboard_text)
+                item = self.ui.tableWidget.item(x, y)
+                if item is not None:
+                    item.setText(self.clipboard_text)
                 return
 
     def eventFilter(self, object_, event):
@@ -179,8 +186,7 @@ class DialogCases(QtWidgets.QDialog):
             key = event.key()
             mod = event.modifiers()
             if key == QtCore.Qt.Key.Key_A and mod == QtCore.Qt.KeyboardModifier.ControlModifier:
-                for r in range(0, self.ui.tableWidget.rowCount()):
-                    self.ui.tableWidget.setRowHidden(r, False)
+                self.show_all_rows()
                 return True
         return False
 
@@ -270,7 +276,7 @@ class DialogCases(QtWidgets.QDialog):
         return i
 
     def export_attributes(self):
-        """ Export attributes from table as an Excel file. """
+        """ Export attributes from table as an Excel file. Hidden rows are not exported. """
 
         filename = "case_attributes.xlsx"
         export_dialog = ExportDirectoryPathDialog(self.app, filename)
@@ -286,15 +292,19 @@ class DialogCases(QtWidgets.QDialog):
         for col, col_name in enumerate(header):
             h_cell = ws.cell(row=1, column=col + 1)
             h_cell.value = col_name
+        out_row = 2
         for row in range(rows):
+            if self.ui.tableWidget.isRowHidden(row):
+                continue
             for col in range(cols):
-                cell = ws.cell(row=row + 2, column=col + 1)
+                cell = ws.cell(row=out_row, column=col + 1)
                 data = ""
                 try:
                     data = self.ui.tableWidget.item(row, col).text()
                 except AttributeError:
                     pass
-                cell.value = data
+                cell.value = ILLEGAL_CHARACTERS_RE.sub("", data)
+            out_row += 1
         wb.save(filepath)
         msg = _("Case attributes file exported to: ") + filepath
         Message(self.app, _('File export'), msg).exec()
@@ -341,7 +351,7 @@ class DialogCases(QtWidgets.QDialog):
             if attr_type == "character":
                 sql += "order by lower(attribute.value) asc "
             else:
-                sql += "order by cast(attribute.value as numeric) asc"
+                sql += "order by attribute.value glob '*[0-9]*' desc, cast(attribute.value as numeric) asc"  # Blanks last
             cur.execute(sql, [attribute_name])
             result = cur.fetchall()
         if order_by[:15] == "attribute desc:":
@@ -355,7 +365,7 @@ class DialogCases(QtWidgets.QDialog):
             if attr_type == "character":
                 sql += "order by lower(attribute.value) desc "
             else:
-                sql += "order by cast(attribute.value as numeric) desc"
+                sql += "order by attribute.value glob '*[0-9]*' desc, cast(attribute.value as numeric) desc"  # Blanks last
             cur.execute(sql, [attribute_name])
             result = cur.fetchall()
 
@@ -394,12 +404,13 @@ class DialogCases(QtWidgets.QDialog):
         self.fill_table()
 
     def update_label(self):
-        """ Update label when loading data, adding or deleting cases. """
+        """ Update label when loading data, filtering rows, adding or deleting cases. """
 
         cur = self.app.conn.cursor()
         cur.execute("select count(caseid) from cases")
         total_cases = cur.fetchone()[0]
-        msg = _("Cases: ") + f"{total_cases} "
+        hidden = sum(self.ui.tableWidget.isRowHidden(r) for r in range(self.ui.tableWidget.rowCount()))
+        msg = _("Cases: ") + (f"{total_cases - hidden}/{total_cases} " if hidden else f"{total_cases} ")
         self.ui.label_cases.setText(msg)
 
     def add_attribute(self):
@@ -452,6 +463,18 @@ class DialogCases(QtWidgets.QDialog):
         if filepath[-5:].lower() == ".xlsx":
             self.import_xlsx(filepath)
 
+    @staticmethod
+    def _is_numeric_column(data, col):
+        """ True when the values of the column are numbers. Blank cells are ignored. """
+
+        values = [row[col] for row in data if row[col] != ""]
+        try:
+            for value in values:
+                float(value)
+        except ValueError:
+            return False
+        return len(values) > 0
+
     def import_xlsx(self, filepath:str):
         """ Import from a xlsx file with the cases and any attributes.
         The file must have a header row which details the attribute names.
@@ -465,9 +488,10 @@ class DialogCases(QtWidgets.QDialog):
         for value in sheet.iter_rows(values_only=True):
             # Some rows may be blank so ignore importation
             if (set(value)) != {None}:
-                # Values are tuples, convert to list, and remove 'None' string
-                row = [item if item else "" for item in value]
-                data.append(row)
+                data.append([xlsx_cell_to_text(item) for item in value])
+        if len(data) <= 1:
+            logger.info(_("Cannot import from xlsx, only one row in file"))
+            return
         now_date = str(datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"))
         # Get field names and replace blanks with a placeholder
         fields = []
@@ -495,17 +519,15 @@ class DialogCases(QtWidgets.QDialog):
         # Determine attribute type
         attribute_value_type = ["character"] * len(fields)
         for col, att_name in enumerate(fields):
-            numeric = True
-            for val in data:
-                try:
-                    float(val[col])
-                except ValueError:
-                    numeric = False
-            if numeric:
+            if self._is_numeric_column(data, col):
                 attribute_value_type[col] = "numeric"
         # Insert attribute types
         for col, att_name in enumerate(fields):
             if col > 0:
+                fields[col] = attribute_name_for_import(self.app, att_name, "case")
+                if fields[col] != att_name:
+                    self.parent_text_edit.append(_("Attribute added to cases: ") + fields[col])
+                    att_name = fields[col]
                 try:
                     cur.execute(sql_insert_attr_type, (att_name, now_date, self.app.settings['codername'], "",
                                       attribute_value_type[col], 'case'))
@@ -548,11 +570,13 @@ class DialogCases(QtWidgets.QDialog):
         """
 
         values = []
-        with open(filepath, 'r', newline='') as f:
+        text_, encoding = decode_text_with_best_encoding(filepath)
+        with io.StringIO(text_, newline='') as f:
             reader = csv.reader(f, delimiter=',', quoting=csv.QUOTE_MINIMAL)
             try:
                 for row in reader:
-                    values.append(row)
+                    if row:  # Not a blank line
+                        values.append(row)
             except csv.Error as e:
                 logger.warning(('file %s, line %d: %s' % (filepath, reader.line_num, e)))
         if len(values) <= 1:
@@ -560,7 +584,8 @@ class DialogCases(QtWidgets.QDialog):
             return
         now_date = str(datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"))
         fields = values[0]
-        data = values[1:]
+        # Same number of cells in every row
+        data = [(row + [""] * len(fields))[:len(fields)] for row in values[1:]]
 
         # Insert cases
         cur = self.app.conn.cursor()
@@ -579,17 +604,15 @@ class DialogCases(QtWidgets.QDialog):
         # Determine attribute type
         attribute_value_type = ["character"] * len(fields)
         for col, att_name in enumerate(fields):
-            numeric = True
-            for val in data:
-                try:
-                    float(val[col])
-                except ValueError:
-                    numeric = False
-            if numeric:
+            if self._is_numeric_column(data, col):
                 attribute_value_type[col] = "numeric"
         # Insert attribute types
         for col, att_name in enumerate(fields):
             if col > 0:
+                fields[col] = attribute_name_for_import(self.app, att_name, "case")
+                if fields[col] != att_name:
+                    self.parent_text_edit.append(_("Attribute added to cases: ") + fields[col])
+                    att_name = fields[col]
                 try:
                     cur.execute(sql_insert_attr_type, (att_name, now_date, self.app.settings['codername'], "",
                                       attribute_value_type[col], 'case'))
@@ -887,7 +910,7 @@ class DialogCases(QtWidgets.QDialog):
         except AttributeError:  # NoneType error
             pass
         # Check and get all selected indexes
-        selected_indexes = self.ui.tableWidget.selectionModel().selectedIndexes()
+        selected_indexes = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
 
         menu = QtWidgets.QMenu()
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
@@ -898,8 +921,11 @@ class DialogCases(QtWidgets.QDialog):
             action_view_case = menu.addAction(_("View case"))
             action_asc = menu.addAction(_("Order ascending"))
             action_desc = menu.addAction(_("Order descending"))
-        action_show_values_like = menu.addAction(_("Show values like"))
-        action_equals_value = menu.addAction(_("Show this value"))
+        action_show_values_like = None
+        action_equals_value = None
+        if row >= 0 and col >= 0:
+            action_show_values_like = menu.addAction(_("Show values like"))
+            action_equals_value = menu.addAction(_("Show this value"))
         action_order_by_value_asc = None
         action_order_by_value_desc = None
         action_multiple_cells_value = None
@@ -936,31 +962,28 @@ class DialogCases(QtWidgets.QDialog):
             self.load_cases_data("attribute desc:" + self.header_labels[col])
         if action == action_equals_value:
             # Hide rows that do not match this value
-            item_to_compare = self.ui.tableWidget.item(row, col)
-            if item_to_compare is None:
-                item_to_compare = ""
-            compare_text = item_to_compare.text()
-            for r in range(0, self.ui.tableWidget.rowCount()):
-                item = self.ui.tableWidget.item(r, col)
-                text_ = item.text()
-                if compare_text != text_:
-                    self.ui.tableWidget.setRowHidden(r, True)
+            self.row_filter.add(col, "=", item_text)
+            self.update_label()
             return
         if action == action_show_values_like:
             text_value, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Show values like:"),
                                                        QtWidgets.QLineEdit.EchoMode.Normal)
             if ok and text_value != '':
-                for r in range(0, self.ui.tableWidget.rowCount()):
-                    if self.ui.tableWidget.item(r, col).text().find(text_value) == -1:
-                        self.ui.tableWidget.setRowHidden(r, True)
+                self.row_filter.add(col, "like", text_value)
+                self.update_label()
             return
         if action == action_show_all:
-            for r in range(0, self.ui.tableWidget.rowCount()):
-                self.ui.tableWidget.setRowHidden(r, False)
+            self.show_all_rows()
         if action == action_url:
             webbrowser.open(item_text)
         if action == action_multiple_cells_value:
             self.multiple_cells_value()
+
+    def show_all_rows(self):
+        """ Remove the filters of the table rows. """
+
+        self.row_filter.clear()
+        self.update_label()
 
     def multiple_cells_value(self):
         """ Assign a value to all selected attribute cells. """
@@ -970,15 +993,12 @@ class DialogCases(QtWidgets.QDialog):
         if not ok: return
         msg = ""
         value = value.strip()
-        selected_indexes = self.ui.tableWidget.selectionModel().selectedIndexes()
+        selected_indexes = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
         for i in selected_indexes:
             col, row =  i.column(), i.row()
             # Check if cell is an editable attribute
             if col >= self.ATTRIBUTE_START_COLUMN:
-                try:
-                    prev_value = str(self.ui.tableWidget.item(col, row).text()).strip()
-                except AttributeError:
-                    prev_value = ""
+                cell_value = value
                 attribute_name = self.header_labels[col]
                 cur = self.app.conn.cursor()
                 # Check numeric for numeric attributes, clear "" if it cannot be cast
@@ -986,20 +1006,22 @@ class DialogCases(QtWidgets.QDialog):
                             (attribute_name,))
                 result = cur.fetchone()
                 if result is None:
-                    return
+                    continue
                 if result[0] == "numeric" and value != "":
                     try:
                         float(value)
-                    except ValueError:
-                        value = prev_value
+                    except ValueError:  # Keep the previous value
+                        cell_value = self.cases[row]['attributes'][col - self.ATTRIBUTE_START_COLUMN]
                         msg = _("Value must be numeric")
                 cur.execute("update attribute set value=? where id=? and name=? and attr_type='case'",
-                            (value, self.cases[row]['caseid'], attribute_name))
-                item = QtWidgets.QTableWidgetItem(value)
+                            (cell_value, self.cases[row]['caseid'], attribute_name))
+                self.cases[row]['attributes'][col - self.ATTRIBUTE_START_COLUMN] = cell_value
+                item = QtWidgets.QTableWidgetItem(cell_value)
                 self.ui.tableWidget.blockSignals(True)  # Otherwise, cell_modified() is called
                 self.ui.tableWidget.setItem(row,col, item)
                 self.ui.tableWidget.blockSignals(False)
             self.app.conn.commit()
+        self.app.delete_backup = False
         self._emit_project_table_changes(["attribute"])
         if msg != "":
             Message(self.app, _("Value error"), msg).exec()
@@ -1007,7 +1029,6 @@ class DialogCases(QtWidgets.QDialog):
     def fill_table(self):
         """ Fill the table widget with case details. """
 
-        self.update_label()
         self.ui.tableWidget.blockSignals(True)
         self.ui.tableWidget.setColumnCount(len(self.header_labels))
         rows = self.ui.tableWidget.rowCount()
@@ -1045,6 +1066,8 @@ class DialogCases(QtWidgets.QDialog):
         for i, attribute_name in enumerate(self.attribute_labels_ordered):
             tt = self.get_tooltip_values(attribute_name)
             self.ui.tableWidget.horizontalHeaderItem(self.ATTRIBUTE_START_COLUMN + i).setToolTip(_("Right click header row to hide columns") + f"\n{tt}")
+        self.row_filter.hide_rows()
+        self.update_label()
         self.ui.tableWidget.blockSignals(False)
 
     def get_tooltip_values(self, attribute_name:str):
@@ -1062,9 +1085,11 @@ class DialogCases(QtWidgets.QDialog):
             value_type = res_val_type[0]
         if value_type == "numeric":
             sql = 'select min(cast(value as real)), max(cast(value as real)) from attribute where name=? and ' \
-                  'attr_type="case"'
+                  'attr_type="case" and value glob "*[0-9]*"'
             cur.execute(sql, [attribute_name])
             res = cur.fetchone()
+            if res[0] is None:
+                return tt
             tt = f"{_('Minimum:')} {res[0]}\n{_('Maximum:')} {res[1]}"
         if value_type == "character":
             sql = 'select distinct value from attribute where name=? and attr_type="case" and length(value)>0 limit 10'

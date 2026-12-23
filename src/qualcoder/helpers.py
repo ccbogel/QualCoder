@@ -1869,6 +1869,70 @@ def single_line_text(text):
     return " ".join(str(text or "").split())
 
 
+def xlsx_cell_to_text(value):
+    """ Text of an Excel cell value. Zero is kept, a date without time is yyyy-mm-dd. """
+
+    if value is None:
+        return ""
+    if isinstance(value, datetime.datetime) and value.time() == datetime.time():
+        value = value.date()
+    return str(value)
+
+
+def attribute_name_for_import(app, name, case_or_file):
+    """ An attribute name can only be used once in a project.
+    A name already used by the other type of attribute gets a prefix, e.g. case_Name or file_Name. """
+
+    cur = app.conn.cursor()
+    cur.execute("select caseOrFile from attribute_type where name=?", [name])
+    res = cur.fetchone()
+    if res is None or res[0] == case_or_file:
+        return name
+    return attribute_name_for_import(app, f"{case_or_file}_{name}", case_or_file)
+
+
+class TableRowFilter:
+    """ Rows hidden by the context menu filters of a table.
+    The criteria are kept, to hide the rows again when the table is refilled. """
+
+    def __init__(self, table):
+        self.table = table
+        self.criteria = []  # Tuples of column header, its occurrence, operator (= or like), text
+
+    def add(self, column, operator, text_):
+        """ Hide the rows that do not match this column text. """
+
+        headers = self._headers()
+        # An attribute may be named as another column, e.g. Name
+        self.criteria.append((headers[column], headers[:column].count(headers[column]), operator, text_))
+        self.hide_rows()
+
+    def _headers(self):
+        return [self.table.horizontalHeaderItem(column).text() for column in range(self.table.columnCount())]
+
+    def clear(self):
+        """ Show all rows. """
+
+        self.criteria = []
+        for row in range(self.table.rowCount()):
+            self.table.setRowHidden(row, False)
+
+    def hide_rows(self):
+        """ Hide the rows that do not match every criterion. """
+
+        headers = self._headers()
+        for header, occurrence, operator, text_ in self.criteria:
+            columns = [column for column, name in enumerate(headers) if name == header]
+            if occurrence >= len(columns):  # Attribute renamed or deleted
+                continue
+            column = columns[occurrence]
+            for row in range(self.table.rowCount()):
+                item = self.table.item(row, column)
+                cell_text = item.text() if item is not None else ""
+                if (operator == "=" and cell_text != text_) or (operator == "like" and text_ not in cell_text):
+                    self.table.setRowHidden(row, True)
+
+
 def annotations_tooltip_html(annotations):
     """ Tooltip of the annotation icon in a coding margin. """
 

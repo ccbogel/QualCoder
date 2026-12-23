@@ -101,11 +101,14 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.highlight_rect_item = None    # Area highlighted while its name is hovered in the code margin
         self.important = False  # Show/hide important flagged codes
         self.attributes = []
+        self.filter_file_ids = []  # Files shown by the active file filter, empty for all files
+        self.filter_case_id = None  # Case of the active file filter, if any
         self.degrees = 0  # For image rotation
         self.get_codes_and_categories()
         self.show_code_captions = 0  # 0 = no, 1 = code name, 2 = codename + memo
         self.default_new_code_color = None
         self.show_codes_like_filter = ""  # gets filled when text strings are used to show specific code names
+        self.show_codes_like_case_sensitive = False
         self.show_codes_colour_filter = ""  # gets filled when a code colur is selected
         self.show_codes_branch_filter = ""  # gets filled when a category or code branch is selected
 
@@ -592,17 +595,21 @@ class DialogCodeImage(QtWidgets.QDialog):
         for row in results:
             self.code_areas.append(dict(zip(keys, row)))
 
-    def get_files(self, ids=None, sort="name asc"):
+    def get_files(self, ids=None, sort="name asc", preserve_current_file: bool = False):
         """ Load the image and pdf file data.
         Exclude those image and pdf file data where there are bad links.
         Fill List widget with the files.
         args:
-            ids : list of Integer ids to restrict files
+            ids : list of Integer ids to restrict files. Empty for all files, None to keep the active file filter.
             sort : String Sort options, name asc, name, desc, case asc, case desc
+            preserve_current_file: Keep the open file open when it is still in the list.
         """
 
         if ids is None:
-            ids = []
+            ids = self.filter_file_ids
+        else:
+            self.filter_case_id = None
+        self.filter_file_ids = ids
         bad_links = self.app.check_bad_file_links()
         bad_link_sql = ""
         for bad_link in bad_links:
@@ -666,7 +673,15 @@ class DialogCodeImage(QtWidgets.QDialog):
             item = QtWidgets.QListWidgetItem(file_['name'])
             item.setToolTip(file_['tooltip'])
             self.ui.listWidget.addItem(item)
-        self.clear_file()
+        current_file = None
+        if preserve_current_file and self.file_ is not None:
+            current_file = next((f for f in self.files if f['id'] == self.file_['id']), None)
+        if current_file is None:
+            self.clear_file()
+        else:
+            row = self.files.index(current_file)
+            self.file_ = self.files[row] = {**self.file_, **current_file}
+            self.ui.listWidget.setCurrentRow(row)
         del selection_blocker
 
     def get_files_from_attributes(self, refresh_only: bool = False):
@@ -683,8 +698,6 @@ class DialogCodeImage(QtWidgets.QDialog):
         if refresh_only and len(self.attributes) <= 1:
             return
 
-        # Clear ui
-        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
         ui = DialogSelectAttributeParameters(self.app)
         previous_attributes = deepcopy(self.attributes)
         ui.fill_parameters(deepcopy(self.attributes))
@@ -699,40 +712,40 @@ class DialogCodeImage(QtWidgets.QDialog):
             ok = ui.exec()
             if not ok:
                 self.attributes = temp_attributes
-                self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable'))
-                self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-                if self.attributes:
-                    self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box'))
                 return
         self.attributes = ui.parameters
         if len(self.attributes) == 1:
             if refresh_only and len(previous_attributes) > 1:
                 self.clear_file_filter()
                 return
-            self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box'))
+            self.attributes = []
+            self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable'))
             self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            self.get_files()
+            self.get_files([])
+            self.ui.pushButton_clear_filter_file.setVisible(False)
+            self.ui.pushButton_clear_filter_file.setStyleSheet("")
             return
         if not ui.result_file_ids:
             if not refresh_only:
                 Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
-                self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable'))
-                self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+                # The file list did not change, keep the previous attributes
+                self.attributes = temp_attributes
                 return
             selection_model = self.ui.listWidget.selectionModel()
             selection_blocker = QtCore.QSignalBlocker(selection_model) if selection_model is not None else None
-            self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable'))
+            self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box'))
             self.ui.pushButton_file_attributes.setToolTip(ui.tooltip_msg)
             self.ui.listWidget.clear()
             self.files = []
+            self.filter_file_ids = [-1]  # The filter is active and no file matches
             self.clear_file()
             self.ui.pushButton_clear_filter_file.setVisible(True)
             self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
             del selection_blocker
             return
-        self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable'))
+        self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box'))
         self.ui.pushButton_file_attributes.setToolTip(ui.tooltip_msg)
-        self.get_files(ui.result_file_ids)
+        self.get_files(ui.result_file_ids, preserve_current_file=refresh_only)
         self.ui.pushButton_clear_filter_file.setVisible(True)  # for clear filter
         self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
 
@@ -911,6 +924,8 @@ class DialogCodeImage(QtWidgets.QDialog):
          Assumes one or more items in the list widget.
          As the coding dialog will not open with no AV files. """
 
+        if not self.files:  # The file filter matches no file
+            return
         if self.file_ is None:
             self.file_ = self.files[0]
             self.ui.listWidget.setCurrentRow(0)
@@ -977,6 +992,22 @@ class DialogCodeImage(QtWidgets.QDialog):
         if action == action_sort_date_desc:
             self.get_files(None, "date desc")
 
+    def _show_only_files(self, file_ids, case_id=None):
+        """ Limit the file list to these files, in place of any other file filter.
+        Called by: show_case_files, show_files_like """
+
+        module_file_ids = {f['id'] for f in self.app.get_image_and_pdf_filenames()}
+        if module_file_ids.isdisjoint(file_ids):
+            Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
+            return
+        self.attributes = []
+        self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+        self.get_files(file_ids)
+        self.filter_case_id = case_id
+        self.ui.pushButton_clear_filter_file.setVisible(True)
+        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
+
     def show_case_files(self):
         """ Show files of specified case.
         Or show all files. """
@@ -991,9 +1022,7 @@ class DialogCodeImage(QtWidgets.QDialog):
         if not selection:
             return
         if selection['id'] == -1:
-            self.get_files()
-            self.ui.pushButton_clear_filter_file.setVisible(False)  # reset filter button when showing all
-            self.ui.pushButton_clear_filter_file.setStyleSheet("")
+            self.clear_file_filter()
             return
         cur = self.app.conn.cursor()
         cur.execute('select fid from case_text where caseid=?', [selection['id']])
@@ -1001,9 +1030,18 @@ class DialogCodeImage(QtWidgets.QDialog):
         file_ids = []
         for r in res:
             file_ids.append(r[0])
-        self.get_files(file_ids)
-        self.ui.pushButton_clear_filter_file.setVisible(True)  # for clear filter
-        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
+        self._show_only_files(file_ids, selection['id'])
+
+    def _update_case_files(self):
+        """ The files linked to the case of the active file filter changed. """
+
+        case_id = self.filter_case_id
+        cur = self.app.conn.cursor()
+        cur.execute('select fid from case_text where caseid=?', [case_id])
+        file_ids = [r[0] for r in cur.fetchall()] or [-1]
+        if set(file_ids) != set(self.filter_file_ids):
+            self.get_files(file_ids, preserve_current_file=True)
+            self.filter_case_id = case_id
 
     def show_files_like(self):
         """ Show files that contain specified filename text.
@@ -1021,9 +1059,7 @@ class DialogCodeImage(QtWidgets.QDialog):
             return
         text_ = str(dialog.textValue())
         if text_ == "":
-            self.get_files()
-            self.ui.pushButton_clear_filter_file.setVisible(False)  # hide filter button when showing all
-            self.ui.pushButton_clear_filter_file.setStyleSheet("")
+            self.clear_file_filter()
             return
         cur = self.app.conn.cursor()
         cur.execute("select id from source where name like ? and "  # restrict to image/pdf files only
@@ -1032,9 +1068,7 @@ class DialogCodeImage(QtWidgets.QDialog):
                     ['%' + text_ + '%'])
         res = cur.fetchall()
         file_ids = [r[0] for r in res]
-        self.get_files(file_ids)
-        self.ui.pushButton_clear_filter_file.setVisible(True)  # for clear filter file
-        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
+        self._show_only_files(file_ids)
 
     def file_selection_changed(self):
         """ Item selected so fill current file variable and load. """
@@ -1056,6 +1090,10 @@ class DialogCodeImage(QtWidgets.QDialog):
         Called by null file in load_file, and from ManageFiles.delete. """
 
         self.file_ = None
+        self.pdf_controls_toggle()
+        self.pdf_page = None
+        self.pdf_total_pages = None
+        self.ui.label_pages.setText("")
         self.loaded_file_id = None
         self.selection = None
         self.scale = 1.0
@@ -1257,8 +1295,10 @@ class DialogCodeImage(QtWidgets.QDialog):
         if source is self or not isinstance(tables, list):
             return
         tables = set(tables)
-        if ("attribute" in tables or "attribute_type" in tables) and len(self.attributes) > 1:
+        if tables.intersection({"attribute", "attribute_type", "case_text"}) and len(self.attributes) > 1:
             self.get_files_from_attributes(refresh_only=True)
+        if "case_text" in tables and self.filter_case_id is not None:
+            self._update_case_files()
 
         code_tree_changed = "code_cat" in tables or "code_name" in tables
         refresh_areas = "code_image" in tables or ("code_name" in tables and bool(self.code_areas))
@@ -1423,6 +1463,8 @@ class DialogCodeImage(QtWidgets.QDialog):
                Called by QButton_export.
                """
 
+        if self.file_ is None:
+            return
         filename = self.file_['name'].replace(".", "_") + ".html"
         export_dir = ExportDirectoryPathDialog(self.app, filename)
         filepath = export_dir.filepath
@@ -1505,14 +1547,14 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.get_coded_areas()
         self.redraw_scene()
 
-    def show_codes_branch(self):
+    def show_codes_branch(self, target_item=None):
         """  Show categories and codes of selected branch. """
 
-        target_item = self.ui.treeWidget.currentItem()
+        if target_item is None:
+            target_item = self.ui.treeWidget.currentItem()
         if target_item is None:
             return
-        self.show_codes_like_filter = ""
-        self.show_codes_colour_filter = ""
+        self.clear_code_filter()
         self.show_codes_branch_filter = target_item.text(1)
 
         # Hide all items initially
@@ -1560,7 +1602,7 @@ class DialogCodeImage(QtWidgets.QDialog):
              preset: None of called from tree_menu, or a string value if called from filer_code_text line edit
         """
 
-        case_sensitive = True
+        case_sensitive = False
         if preset is None:
             dialog = QtWidgets.QDialog(None)
             dialog.setStyleSheet(f"* {{font-size:{self.app.settings['fontsize']}pt}} ")
@@ -1586,12 +1628,16 @@ class DialogCodeImage(QtWidgets.QDialog):
             ok = dialog.exec()
             if not ok:
                 return
-            self.show_codes_colour_filter = ""
-            self.show_codes_branch_filter = ""
             case_sensitive = chkbox.isChecked()
             self.show_codes_like_filter = line.text()
+            self.ui.lineEdit_code_filter.blockSignals(True)
+            self.ui.lineEdit_code_filter.setText(line.text())
+            self.ui.lineEdit_code_filter.blockSignals(False)
         else:
             self.show_codes_like_filter = preset
+        self.show_codes_like_case_sensitive = case_sensitive
+        self.show_codes_colour_filter = ""
+        self.show_codes_branch_filter = ""
         root = self.ui.treeWidget.invisibleRootItem()
         self.recursive_traverse(root, "")  # Show all codes in tree
         root = self.ui.treeWidget.invisibleRootItem()
@@ -1613,18 +1659,15 @@ class DialogCodeImage(QtWidgets.QDialog):
         if not ok:
             return
         selected = ui.get_selected()
+        if not selected:
+            return
+        self.clear_code_filter()
+        if selected['name'] == "all":
+            return
         self.show_codes_colour_filter = selected['name']  # colour range name
-        if self.show_codes_colour_filter == "all":
-            self.show_codes_colour_filter = ""
         show_codes_of_colour_range(self.app, self.ui.treeWidget, self.codes, selected)
-        self.show_codes_like_filter = ""
-        self.show_codes_branch_filter = ""
-        if self.show_codes_colour_filter == "":  # for clear filter code
-            self.ui.pushButton_clear_filter_code.setVisible(False)
-            self.ui.pushButton_clear_filter_code.setStyleSheet("")
-        else:
-            self.ui.pushButton_clear_filter_code.setVisible(True)
-            self.ui.pushButton_clear_filter_code.setStyleSheet("background-color: #1e90ff; color: white;")
+        self.ui.pushButton_clear_filter_code.setVisible(True)
+        self.ui.pushButton_clear_filter_code.setStyleSheet("background-color: #1e90ff; color: white;")
 
     def clear_code_filter(self):
         """ Clear any active code filter (show codes like or show codes of colour)
@@ -1646,7 +1689,7 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.attributes = []
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-        self.get_files()  # reload all files without filter
+        self.get_files([])  # reload all files without filter
         self.ui.treeWidget.setCurrentItem(None)  # clear code selection to prevent unintended coding
         self.ui.pushButton_clear_filter_file.setVisible(False)
         self.ui.pushButton_clear_filter_file.setStyleSheet("")  # reset blue style

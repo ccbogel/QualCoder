@@ -34,7 +34,7 @@ from PyQt6.QtGui import QBrush, QColor
 
 #from .__main__ import App
 from .add_item_name import DialogAddItemName
-from .color_selector import DialogColorSelect, colors, TextColor
+from .color_selector import colour_ranges, DialogColorSelect, colors, show_codes_of_colour_range, TextColor
 from .confirm_delete import DialogConfirmDelete
 from .helpers import Message, restore_persistent_tree_widths
 from .manage_memos import rename_memo_links
@@ -146,6 +146,28 @@ class CodeTreeController(QtCore.QObject):
         tree.addTopLevelItems(top_items)
         for item in top_items:
             sort_children(item)
+        self._reapply_code_filter()
+
+    def _reapply_code_filter(self):
+        """ A refilled tree shows all the codes. Hide again those left out by the active code filter. """
+
+        like_filter = getattr(self.host, 'show_codes_like_filter', "")
+        colour_filter = getattr(self.host, 'show_codes_colour_filter', "")
+        branch_filter = getattr(self.host, 'show_codes_branch_filter', "")
+        if like_filter:
+            self.host.recursive_traverse(self.tree.invisibleRootItem(), like_filter,
+                                         getattr(self.host, 'show_codes_like_case_sensitive', False))
+        if colour_filter:
+            selected = next(colour_range for colour_range in colour_ranges if colour_range['name'] == colour_filter)
+            show_codes_of_colour_range(self.app, self.tree, self.codes, selected)
+        if branch_filter:
+            it = QtWidgets.QTreeWidgetItemIterator(self.tree)
+            while it.value() and it.value().text(1) != branch_filter:
+                it += 1
+            if it.value():
+                self.host.show_codes_branch(it.value())
+            else:  # The branch was deleted
+                self.host.clear_code_filter()
 
     def fill_tree(self):
         """ Fill tree widget, top level items are main categories and unlinked codes.
@@ -306,6 +328,7 @@ class CodeTreeController(QtCore.QObject):
             it += 1
         self.app.coding_tree_collapsed &= present_ids
         blocker.unblock()
+        self._reapply_code_filter()
         if self.fill_counts_callback is not None:
             self.fill_counts_callback()
         restore_persistent_tree_widths(
