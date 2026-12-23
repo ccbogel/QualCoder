@@ -387,7 +387,7 @@ def analyze_translation_file(file_path: PathInput, file_type: str) -> Dict[str, 
 def analyze_translation_status(language: Optional[str] = None) -> str:
     """Generate a LANGUAGES_REPORT.md with translation status."""
     language_names = {
-        "de": "Deutsch", "en": "English", "es": "Español", "fr": "Français", "ht": "Haitian Creole",
+        "de": "Deutsch", "en": "English", "es": "Español", "fr": "Français", "ht": "Kreyòl ayisyen",
         "it": "Italiano", "ja": "日本語", "pt": "Português", "ro": "Română",
         "sv": "Svenska", "zh": "中文", "eu": "Euskara", "eo": "Esperanto", "oc": "Occitan", "fa": "فارسی",
     }
