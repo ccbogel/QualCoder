@@ -147,8 +147,13 @@ Beräkningarna baseras på kodningarna från hela textfilen.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Export HTML file</source>
-      <translation>Exportera HTML-fil</translation>
+      <source>Export to HTML</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>HTML</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -270,6 +275,26 @@ Varje ord exkluderas i n-gram = 1 Word Cloud.</translation>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Select stopwords list by language</source>
       <translation>Välj lista över stoppord efter språk</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Word wrap</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export to high-resolution PNG</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>PNG</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">Exportera</translation>
     </message>
   </context>
   <context>
@@ -546,8 +571,40 @@ Högerklicka för alternativ</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Select the references to import. Items already in the project (duplicates) are unchecked by default.</source>
-      <translation type="unfinished">Välj referenserna att importera. Objekt som redan finns i projektet (dubbletter) är avikryssade som standard.</translation>
+      <source>Try again</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Libraries</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Sources</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Types</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Reference types</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Filter by title, creator or year</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Rensa filter</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
@@ -566,23 +623,28 @@ Högerklicka för alternativ</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Import attachments (PDF/EPUB)</source>
-      <translation type="unfinished">Importera bilagor (PDF/EPUB)</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
       <source>Import</source>
       <translation type="unfinished">Importera</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Reference</source>
-      <translation type="unfinished">Referens</translation>
+      <source>Title</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Status</source>
-      <translation type="unfinished">Status</translation>
+      <source>Creator</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Year</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Type</source>
+      <translation type="unfinished">Typ</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
@@ -591,8 +653,13 @@ Högerklicka för alternativ</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Attachment status</source>
-      <translation type="unfinished">Bilagestatus</translation>
+      <source>Status</source>
+      <translation type="unfinished">Status</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Import attachments</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -874,13 +941,6 @@ Hela dokument om alla koder är valda, annars de valda kodernas kodade texter.</
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Text analysis information</source>
-      <translation type="unfinished">Textanalysinformation</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Current corpus selection: files, cases and codes. 'Codes: all' = the whole documents are used (only the file selection applies); specific codes = only their coded texts are used</source>
       <translation type="unfinished">Aktuellt korpusval: filer, fall och koder. "Koder: alla" = hela dokumenten används (endast filvalet gäller); specifika koder = endast deras kodade texter används</translation>
     </message>
@@ -896,10 +956,12 @@ Hela dokument om alla koder är valda, annars de valda kodernas kodade texter.</
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Document</source>
       <translation type="unfinished">Dokument</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Case</source>
       <translation type="unfinished">Fall</translation>
@@ -916,15 +978,15 @@ Hela dokument om alla koder är valda, annars de valda kodernas kodade texter.</
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Statistics</source>
       <translation type="unfinished">Statistik</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Minimum frequency for a form to be an active form.
-Forms occurring at least this many times in the corpus are used in the analyses.</source>
-      <translation type="unfinished">Minimifrekvens för att en form ska vara en aktiv form.
-Former som förekommer minst så många gånger i korpusen används i analyserna.</translation>
+   Forms occurring at least this many times in the corpus are used in the analyses.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -934,9 +996,8 @@ Former som förekommer minst så många gånger i korpusen används i analyserna
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Minimum frequency for a form to be an active form. 
-Forms occurring at least this many times in the corpus are used in the analyses.</source>
-      <translation type="unfinished">Minimifrekvens för att en form ska vara en aktiv form. 
-Former som förekommer minst så många gånger i korpusen används i analyserna.</translation>
+   Forms occurring at least this many times in the corpus are used in the analyses.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -959,11 +1020,6 @@ Former som förekommer minst så många gånger i korpusen används i analyserna
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Probability threshold:</source>
       <translation type="unfinished">Sannolikhetströskel:</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Text analysis information.</source>
-      <translation type="unfinished">Textanalysinformation.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -998,21 +1054,14 @@ Former som förekommer minst så många gånger i korpusen används i analyserna
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Calculate runs all the statistics in the report. 
-Text statistics (corpus summary, frequency table, hapax, breakdown by the partition variable) and, when a partition variable is selected, the chi-square specificities (green = over-represented, red = under-represented). 
-Definitions:
-Segments = the analysed text units (coded texts of the selected codes, or whole documents)
-Occurrences = total number of words
-Forms = distinct word forms after normalisation
-Active forms = forms occurring at least the minimum frequency (rarer forms are supplementary)
-Hapax = forms occurring only once.</source>
-      <translation type="unfinished">Beräkna kör all statistik i rapporten. 
-Textstatistik (korpusöversikt, frekvenstabell, hapax, uppdelning efter partitionsvariabeln) och, när en partitionsvariabel valts, chi-kvadrat-specifikiteterna (grön = överrepresenterad, röd = underrepresenterad). 
-Definitioner:
-Segment = de analyserade textenheterna (kodade texter för de valda koderna, eller hela dokument)
-Förekomster = totalt antal ord
-Former = distinkta ordformer efter normalisering
-Aktiva former = former som förekommer minst minimifrekvensen (sällsyntare former är supplementära)
-Hapax = former som endast förekommer en gång.</translation>
+   Text statistics (corpus summary, frequency table, hapax, breakdown by the partition variable) and, when a partition variable is selected, the chi-square specificities (green = over-represented, red = under-represented). 
+   Definitions:
+   Segments = the analysed text units (coded texts of the selected codes, or whole documents)
+   Occurrences = total number of words
+   Forms = distinct word forms after normalisation
+   Active forms = forms occurring at least the minimum frequency (rarer forms are supplementary)
+   Hapax = forms occurring only once.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1025,6 +1074,132 @@ Hapax = former som endast förekommer en gång.</translation>
       <translation type="unfinished">All statistik i en enda rapport: textstatistik i sjunkande ordning (korpusöversikt, frekvenser, hapax, uppdelning efter variabel) samt chi-kvadrat-specifikiteter för den valda partitionsvariabeln</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Concordance</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Search:</source>
+      <translation type="unfinished">Söka:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Word or phrase to search (whole words), or a regular expression when the Regex option is checked</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Context words:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of words shown on each side of the match</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Match upper and lower case exactly (unchecked: case-insensitive)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Skiftlägeskänslig</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Interpret the search string as a Python regular expression</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Regex</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Sort:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Order of the concordance lines: corpus order, or KWIC-sorted by right context, left context or match</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Search the corpus and show the KWIC concordance.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the concordance as CSV.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Left context</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Match</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Right context</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Crosstabs</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Row variable:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Partition variable for the rows (code, case, document or attribute); with no column variable, a simple frequency table of this variable is shown</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Column variable:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Partition variable for the columns; leave on None for a frequency table of the row variable</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Test:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Chi-square test of independence of the crosstab; the McNemar test applies to a paired 2x2 table</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Compute the crosstab (or frequency table) of the selected variables.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the crosstab as CSV.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Graphs</source>
       <translation type="unfinished">Grafer</translation>
@@ -1083,9 +1258,8 @@ Hapax = former som endast förekommer en gång.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Detect communities of strongly associated forms with the Louvain algorithm.
-Each community gets its own colour in the graph.</source>
-      <translation type="unfinished">Detektera gemenskaper av starkt förknippade former med Louvain-algoritmen.
-Varje gemenskap får sin egen färg i grafen.</translation>
+   Each community gets its own colour in the graph.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1101,13 +1275,10 @@ Varje gemenskap får sin egen färg i grafen.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Similarity graph
-Each node is a form (size = frequency).
-Each edge links two forms co-occurring in the same segment (width = association strength)
-Node colours = detected communities.</source>
-      <translation type="unfinished">Likhetsgraf
-Varje nod är en form (storlek = frekvens).
-Varje kant länkar två former som samförekommer i samma segment (bredd = associationsstyrka)
-Nodfärger = detekterade gemenskaper.</translation>
+   Each node is a form (size = frequency).
+   Each edge links two forms co-occurring in the same segment (width = association strength)
+   Node colours = detected communities.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1118,6 +1289,11 @@ Nodfärger = detekterade gemenskaper.</translation>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Summary of the last graph: nodes, edges, communities</source>
       <translation type="unfinished">Sammanfattning av den senaste grafen: noder, kanter, gemenskaper</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>No plot yet — run the analysis to display the figure here.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1153,11 +1329,9 @@ Nodfärger = detekterade gemenskaper.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Correspondence analysis of the forms x columns table.
-The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
-Bblue points = forms. R red = columns. Point size = frequency.</source>
-      <translation type="unfinished">Korrespondensanalys av tabellen former x kolumner.
-Faktorkartan på axlarna 1 x 2 visar vilka former som är karakteristiska för vilka kolumnkategorier.
-Blå punkter = former. Röd = kolumner. Punktstorlek = frekvens.</translation>
+   The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
+   Bblue points = forms. R red = columns. Point size = frequency.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1171,10 +1345,12 @@ Blå punkter = former. Röd = kolumner. Punktstorlek = frekvens.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Axis</source>
       <translation type="unfinished">Axel</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Eigenvalue</source>
       <translation type="unfinished">Egenvärde</translation>
@@ -1186,6 +1362,7 @@ Blå punkter = former. Röd = kolumner. Punktstorlek = frekvens.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Cumulative %</source>
       <translation type="unfinished">Kumulativt %</translation>
     </message>
@@ -1193,6 +1370,71 @@ Blå punkter = former. Röd = kolumner. Punktstorlek = frekvens.</translation>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Total inertia, number of forms and columns of the last correspondence analysis</source>
       <translation type="unfinished">Total tröghet, antal former och kolumner i den senaste korrespondensanalysen</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>No plot yet — run the analysis to display the factor map here.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>MCA</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Multiple Correspondence Analysis (MCA), also called AFCM: correspondence analysis of the indicator (disjunctive) matrix of the checked categorical variables</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>MCA (Multiple Correspondence Analysis)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Variables (check to include):</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Categorical partition variables included in the multiple correspondence analysis</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum modality count:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Drop the modalities of a variable with fewer segments than this count</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Compute the multiple correspondence analysis (AFCM) of the checked variables.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the modality coordinates as CSV.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the factor map as PNG.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>%</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>No plot yet — run the MCA to display the factor map here.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1296,6 +1538,46 @@ Används i tabellen former x textsegment (standard 3)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keyness measure:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keyness measure of each class profile: chi-square, log-likelihood ratio, raw frequency, or difference of document proportions</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Terms per class:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of most characteristic forms shown per class</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Also show the under-represented (negative) forms of each class</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Show negative</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keyness of the forms of each Reinert class (as rainette_stats).</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the class keyness table as CSV.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Reinert CHD: the corpus is split into text segments (segments of about the text segments size in occurrences), then into classes by successive binary splits maximizing the chi-square between classes. Click a class in the tree to see its characteristic forms (profile) and its most representative text segments.</source>
       <translation type="unfinished">Reinert CHD: korpusen delas upp i textsegment (segment på ungefär textsegmentstorleken i förekomster) och därefter i klasser genom successiva binära uppdelningar som maximerar chi-kvadraten mellan klasserna. Klicka på en klass i trädet för att se dess karakteristiska former (profil) och dess mest representativa textsegment.</translation>
@@ -1312,6 +1594,7 @@ Används i tabellen former x textsegment (standard 3)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Class</source>
       <translation type="unfinished">Klass</translation>
     </message>
@@ -1319,6 +1602,12 @@ Används i tabellen former x textsegment (standard 3)</translation>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Initial context units</source>
       <translation type="unfinished">Ursprungliga kontextenheter</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>chi2</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1332,10 +1621,12 @@ Används i tabellen former x textsegment (standard 3)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Form</source>
       <translation type="unfinished">Form</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Frequency</source>
       <translation type="unfinished">Frekvens</translation>
@@ -1359,6 +1650,31 @@ Används i tabellen former x textsegment (standard 3)</translation>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Most representative initial text segments of the selected class</source>
       <translation type="unfinished">Mest representativa ursprungliga textsegmenten för den valda klassen</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keyness of the forms of each class (positive = over-represented, negative = under-represented)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Value</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Sign</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>p</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topics</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -2063,9 +2379,6 @@ Om avikryssat: Varje kvalitativt svar blir en egen textfil i databasen.</transla
     </message>
   </context>
   <context>
-    <name>Dialog_Import_twitter</name>
-  </context>
-  <context>
     <name>Dialog_QueryDetails</name>
     <message>
       <location filename="../src/GUI_UIs/ui_queryDetails.ui" line="0"/>
@@ -2573,8 +2886,8 @@ Då öppnas en meny med alternativ.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
-      <source>Drag on the wave to select, then click a code in the tree to assign it.</source>
-      <translation type="unfinished">Dra på vågformen för att markera och klicka sedan på en kod i trädet för att tilldela den.</translation>
+      <source>Drag on the waveform to select, then click a code in the tree to assign it.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -2593,8 +2906,8 @@ Då öppnas en meny med alternativ.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
-      <source>When coding text, also create the matching segment on the wave, using the transcript timestamps.</source>
-      <translation type="unfinished">När text kodas skapas även motsvarande segment på vågformen med hjälp av transkriptionens tidsstämplar.</translation>
+      <source>When coding text, also create the matching segment on the waveform, using the transcript timestamps.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -3870,94 +4183,198 @@ kryssa i Alla journaler för att söka i alla journaler</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Heading 1</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Heading 2</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Bold</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Italic</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Underline</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Bulleted list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Numbered list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Insert current date and time at the cursor position</source>
       <translation type="unfinished">Infoga aktuellt datum och tid vid markörens position</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Insert date and time</source>
+      <translation type="unfinished"/>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Insert coded segments from any file, case or code in the project</source>
       <translation type="unfinished">Infoga kodade segment från någon fil, fall eller kod i projektet</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Insert coded segments</source>
+      <translation type="unfinished"/>
+    </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Insert a bibliographic reference from the project</source>
       <translation type="unfinished">infoga en bibliografisk referens från projektet</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Insert reference</source>
+      <translation type="unfinished"/>
+    </message>
   </context>
   <context>
     <name>Dialog_link_coded</name>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Link Coded Segments</source>
       <translation type="unfinished">Länka kodade segment</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Delete the link</source>
       <translation type="unfinished">Ta bort länken</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Delete</source>
       <translation type="unfinished">Ta bort</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Choose an existing relation or type a new one. Matching relations are suggested while typing.</source>
       <translation type="unfinished">Välj en befintlig relation eller skriv en ny. Matchande relationer föreslås medan du skriver.</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Direction of the link. Unidirectional goes from the first segment to the second, bidirectional goes both ways, and undirected relates them without a direction.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Heading 1</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Heading 2</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Bold</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Italic</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Underline</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Bulleted list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Numbered list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Relation strength</source>
       <translation type="unfinished">Relationsstyrka</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>From -1.0 (strong negative relationship) to 1.0 (strong positive relationship). 0.0 is neutral.</source>
       <translation type="unfinished">Från -1.0 (starkt negativt samband) till 1.0 (starkt positivt samband). 0.0 är neutralt.</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>0.0</source>
       <translation type="unfinished">0.0</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Memo</source>
       <translation type="unfinished">Anteckning</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Assign relation type</source>
       <translation type="unfinished">Tilldela relationstyp</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Neutral</source>
       <translation type="unfinished">Neutral</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>0</source>
       <translation type="unfinished">0</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Strong negative relationship</source>
       <translation type="unfinished">Starkt negativt samband</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>-</source>
       <translation type="unfinished">-</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Strong positive relationship</source>
       <translation type="unfinished">Starkt positivt samband</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>+</source>
       <translation type="unfinished">+</translation>
     </message>
@@ -4182,6 +4599,215 @@ t.ex. från C:/users/OldUser/Images till C:/usersNewUser/Images</translation>
     </message>
   </context>
   <context>
+    <name>Dialog_manage_memos</name>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">Exportera</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>This memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Memo trail</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Listed memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Reload memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Memos: </source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Show the memos of this type</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Memo type</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Also list items without a memo, to write a new one</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Show items without memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Filter memos by name or memo text</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Search memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Rensa filter</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Heading 1</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Heading 2</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Bold</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Italic</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Underline</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Bulleted list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Numbered list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert current date and time at the cursor position</source>
+      <translation type="unfinished">Infoga aktuellt datum och tid vid markörens position</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert date and time</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert coded segments linked to this item</source>
+      <translation type="unfinished">Infoga kodade segment länkade till detta objekt</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert coded segments</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert a bibliographic reference linked to this item</source>
+      <translation type="unfinished">Infoga en bibliografisk referens länkad till detta objekt</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert reference</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Formatted view: show the memo with its markdown formatting</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Formatted view</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Go to this coded segment in its file</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Go to coded segment</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Memo text</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Formatted memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Linked memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Link this memo to other memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Link memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Remove the selected links</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Remove links</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Double click to show the linked memo</source>
+      <translation type="unfinished"/>
+    </message>
+  </context>
+  <context>
     <name>Dialog_manage_references</name>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
@@ -4344,6 +4970,16 @@ Review after applying the function.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Direction</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Direction of the selected links. Unidirectional goes from source to target, bidirectional goes both ways, and undirected relates them without a direction.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Strength</source>
       <translation type="unfinished">Styrka</translation>
     </message>
@@ -4377,8 +5013,55 @@ Review after applying the function.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Heading 1</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Heading 2</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Bold</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Italic</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Underline</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Bulleted list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Numbered list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
       <source>Insert current date and time at the cursor position</source>
       <translation type="unfinished">Infoga aktuellt datum och tid vid markörens position</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Insert date and time</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
@@ -4387,13 +5070,38 @@ Review after applying the function.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Insert coded segments</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
       <source>Insert a bibliographic reference linked to this item</source>
       <translation type="unfinished">Infoga en bibliografisk referens länkad till detta objekt</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Insert reference</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
       <source>Export memo as ODT file</source>
       <translation type="unfinished">Exportera anteckning som ODT-fil</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Export memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Open in the memo manager, to see and follow the linked memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Open in memo manager</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
@@ -4737,11 +5445,6 @@ För att även exportera variabler, kryssa i variabelrutan och välj formatet cs
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Coding report</source>
-      <translation>Kodningsrapport</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>File and case matrix options</source>
       <translation>Alternativ för fil och fallmatris</translation>
     </message>
@@ -4900,6 +5603,18 @@ Unchecked. Maximum image width or height 400 pixels.</source>
       <translation type="unfinished">Ikryssat. Maximera bildstorlek för A4-sida.
 Avikryssat. Maximal bildbredd eller höjd 400 pixlar.</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Filter results for coded segments that have links</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Show the links of each coded segment</source>
+      <translation type="unfinished"/>
+    </message>
   </context>
   <context>
     <name>Dialog_reportCompareCoderFile</name>
@@ -4967,13 +5682,28 @@ Välj 2 kodare, 1 fil, 1 kod.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Coder</source>
-      <translation type="unfinished">Kodare</translation>
+      <source>Export Excel</source>
+      <translation type="unfinished">Exportera Excel</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Run comparison</source>
+      <translation type="unfinished">Run jämförelse</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Coders:</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Select two coders</source>
       <translation type="unfinished">Välj två kodare</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Clear selection</source>
+      <translation type="unfinished">Rensa markering</translation>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
@@ -4987,33 +5717,23 @@ Välj 2 kodare, 1 fil, 1 kod.</translation>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Run comparison</source>
-      <translation type="unfinished">Run jämförelse</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Clear selection</source>
-      <translation type="unfinished">Rensa markering</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Export Excel</source>
-      <translation type="unfinished">Exportera Excel</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Statistics help</source>
       <translation type="unfinished">Statistikhjälp</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Files: all text files</source>
+      <translation type="unfinished"/>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Select files for comparison subcorpus.</source>
       <translation type="unfinished">Välj filer för jämförelse subcorpus.</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Files: All</source>
-      <translation type="unfinished">Filer: Alla</translation>
+      <source>Select Files</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -5041,10 +5761,8 @@ Jokertecken för 'som' är % och _</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
-      <source>Save filter settings.
-Do not use apostrophe or comma in any values.</source>
-      <translation type="unfinished">Spara filterinställningar.
-Använd inte apostrof eller kommatecken i värdena.</translation>
+      <source>Save filter settings</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -5819,6 +6537,11 @@ eller minska (negativa tal)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>Tables</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
       <source>SQL reports</source>
       <translation>SQL rapporterar</translation>
     </message>
@@ -6077,8 +6800,8 @@ Framåt 5 sekunder. Tryck 5</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
-      <source>Play the selected range (wave selection, or transcript selection)</source>
-      <translation type="unfinished">Spela upp det valda intervallet (markering i vågformen eller i transkriptionen)</translation>
+      <source>Play the selected range (from the bar or the transcript)</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -6087,8 +6810,8 @@ Framåt 5 sekunder. Tryck 5</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
-      <source>Clear the wave selection</source>
-      <translation type="unfinished">Rensa markeringen i vågformen</translation>
+      <source>Clear the selected range</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -6437,6 +7160,16 @@ Kod inte den här texten förrän du laddar om kodning - kodtext från menyfält
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Journals</source>
       <translation>Tidskrifter</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>View, edit, link and export all memos</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
