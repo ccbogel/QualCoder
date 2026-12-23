@@ -226,7 +226,7 @@ File selection is now available for Kappa on a subcorpus.
 
 ## Charts
 
-Added cumulative bar charts. Sunburst and treemap charts now have optional word wrapping and high-resolution PNG export. Improved label wrapping and length limits for bar, pie, heatmap, hierarchy and cumulative charts.
+Sunburst and treemap charts now have optional word wrapping and high-resolution PNG export. Improved label wrapping and length limits for bar, pie, heatmap, hierarchy and cumulative charts.
 
 Improved case selection for bar, pie, sunburst and treemap charts when one text file has multiple case portions assigned.
 
