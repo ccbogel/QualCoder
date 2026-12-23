@@ -1701,17 +1701,17 @@ csv または xlsx ファイルからインポートします。
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>File with latest coding</source>
-<translation type="unfinished">最新のコーディングファイル</translation>
+<translation>最近コーディングしたファイル</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Next file</source>
-<translation type="unfinished">次のファイル</translation>
+<translation>次のファイル</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>File memo</source>
-<translation type="unfinished">ファイルメモ</translation>
+<translation>ファイルメモ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1727,8 +1727,8 @@ csv または xlsx ファイルからインポートします。
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Go to bookmark (Shift B)
 To set a bookmark press B</source>
-<translation type="unfinished">ブックマークに移動 (シフトB)
-ブックマークプレスBを設定する</translation>
+<translation>ブックマークに移動（Shift+B）
+ブックマークを設定するには B キーを押します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1738,7 +1738,7 @@ To set a bookmark press B</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Code name filter</source>
-<translation type="unfinished">コード名 フィルター</translation>
+<translation>コード名で絞り込み</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1764,24 +1764,25 @@ To set a bookmark press B</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Rewind 30 seconds. Alt + Minus</source>
-<translation type="unfinished">巻き戻し30秒。 Alt + マイナス</translation>
+<translation>30秒戻る（Alt＋マイナス）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Forward 30 seconds. Alt + Plus
 Keypress 5 - Forward 5 seconds</source>
-<translation type="unfinished">30秒進む。 Alt +プラス
-キープレス5 - フォワード5秒</translation>
+<translation>30秒進む（Alt＋プラス）
+5キーで5秒進む</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Decrease play rate Key &lt;</source>
-<translation type="unfinished">プレイ率の低下 キー &lt;</translation>
+<translation>再生速度を下げる（Ctrl+Shift+&lt;）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Ctrl + Shift + &gt; increase, Ctrl + Shift + &lt; decrease</source>
-<translation type="unfinished">Ctrl + Shift + &gt; 増加、Ctrl + Shift + &lt; 減少</translation>
+<translation>再生速度を上げる（Ctrl+Shift+&gt;）
+再生速度を下げる（Ctrl+Shift+&lt;）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1791,155 +1792,154 @@ Keypress 5 - Forward 5 seconds</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Increase play rate Key &gt;</source>
-<translation type="unfinished">プレイレートキーを増やす &gt;</translation>
+<translation>再生速度を上げる（Ctrl+Shift+&gt;）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Change track, if multiple available.</source>
-<translation type="unfinished">複数の利用可能な場合は、トラックを変更します。</translation>
+<translation>複数の音声トラックがある場合に切り替えます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Detach the video into a floating window. Close the window to dock it back.</source>
-<translation type="unfinished">ビデオをフローティングウィンドウにデタッチします。 ウィンドウを閉じて、それを戻します。</translation>
+<translation>動画を別ウィンドウで表示します。ウィンドウを閉じると元の位置に戻ります。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Volume</source>
-<translation type="unfinished">ボリューム</translation>
+<translation>音量</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Left click on the slider button and drag left or right to change media position.</source>
-<translation type="unfinished">左クリックでスライダボタンをクリックし、左右にドラッグしてメディアの位置を変更します。</translation>
+<translation>スライダーのつまみを左クリックし、左右にドラッグして再生位置を変更します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Transcript</source>
-<translation type="unfinished">トランスクリプト</translation>
+<translation>文字起こし</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Coder</source>
-<translation type="unfinished">コーダー</translation>
+<translation>コーダー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Coder visibility</source>
-<translation type="unfinished">コーダーの可視性</translation>
+<translation>コーダーの表示設定</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>...</source>
-<translation type="unfinished">・・・</translation>
+<translation>・・・</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Show annotations</source>
-<translation type="unfinished">注釈の表示</translation>
+<translation>注釈を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Show memos</source>
-<translation type="unfinished">メモを表示する</translation>
+<translation>メモを表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Auto code the transcript with exact text.
 Use | to code multiple texts.</source>
-<translation type="unfinished">正確なテキストでトランスクリプトを自動コードします。
-| を使用して複数のテキストをコードします。</translation>
+<translation>文字起こし内で指定した文字列と完全に一致する箇所を自動コーディングします。
+複数の文字列を指定する場合は | で区切ります。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Undo auto coding</source>
-<translation type="unfinished">Undo 自動コーディング</translation>
+<translation>自動コーディングを元に戻す</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Search transcript text</source>
-<translation type="unfinished">トランスクリプトテキスト検索</translation>
+<translation>文字起こし内を検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Search for text.
 Check Case sensitive to match case.</source>
-<translation type="unfinished">テキスト検索
-ケースに敏感なケースを確認してください。</translation>
+<translation>文字列を検索します。
+大文字と小文字を区別する場合はチェックを入れてください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>search case sensitive</source>
-<translation type="unfinished">検索ケース 敏感</translation>
+<translation>大文字と小文字を区別して検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Search text. Case sensitive</source>
-<translation type="unfinished">テキストを検索します。 場合の敏感</translation>
+<translation>大文字と小文字を区別して検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Previous</source>
-<translation type="unfinished">前へ</translation>
+<translation>前の検索結果へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Next</source>
-<translation type="unfinished">次へ</translation>
+<translation>次の検索結果へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>0 / 0</source>
-<translation type="unfinished"/>
+<translation/>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Press the Start segment button to begin coding the audio/video segment. Press the End segment button to end the coded segment. Key shortcut: Ctrl S
 Open memo and apply segment to currently selected code. Key shortcut: G</source>
-<translation type="unfinished">[スタート] セグメント ボタンを押して、オーディオ/ビデオ セグメントのコーディングを開始します。 エンドセグメントボタンを押して、コードされたセグメントを終了します。 キーショートカット: Ctrl S
-memo を開き、選択したコードにセグメントを適用します。 主ショートカット:G</translation>
+<translation>「区間の選択を開始」ボタンを押して、音声・動画のコーディング対象区間の選択を開始し、「区間の終了」ボタンで選択を終了します（Ctrl+S）。
+メモを開き、選択中のコードを区間に割り当てます（G）。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Start segment</source>
-<translation>開始セグメント</translation>
+<translation>区間の選択を開始</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Button to select a segment.
 Then a menu of options will open.</source>
-<translation type="unfinished">セグメントを選択するボタン。
-オプションのメニューが開きます。</translation>
+<translation>区間を選択すると、操作メニューが開きます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
-<source>Drag on the wave to select, then click a code in the tree to assign it.</source>
-<translation type="unfinished">選択するために波をドラッグし、ツリー内のコードをクリックして割り当てます。</translation>
+<source>Drag on the waveform to select, then click a code in the tree to assign it.</source>
+<translation>波形上をドラッグして区間を選択し、コードツリー内のコードをクリックして割り当てます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Segment:</source>
-<translation>セグメント：</translation>
+<translation>区間：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Cannot code text when play transcript box is checked.</source>
-<translation>トランスクリプトの再生ボックスにチェックが入っていると、テキストをコーディングできない。</translation>
+<translation>「文字起こしを自動スクロール」にチェックが入っている間は、テキストをコーディングできません。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Scroll transcript</source>
-<translation type="unfinished">スクロールトランスクリプト</translation>
+<translation>文字起こしを自動スクロール</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
-<source>When coding text, also create the matching segment on the wave, using the transcript timestamps.</source>
-<translation type="unfinished">テキストをコーディングするときは、波のマッチングセグメントも作成します。トランスクリプトのタイムスタンプを使用します。</translation>
+<source>When coding text, also create the matching segment on the waveform, using the transcript timestamps.</source>
+<translation>テキストをコーディングするときに、文字起こしのタイムスタンプを使って、波形上にも対応する区間を作成します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Sync coding</source>
-<translation type="unfinished">同期コーディング</translation>
+<translation>コーディングを同期</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1949,22 +1949,22 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Screenshot</source>
-<translation type="unfinished">スクリーンショット</translation>
+<translation>スクリーンショットを保存</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Project image from screenshot</source>
-<translation type="unfinished">スクリーンショットからプロジェクトイメージ</translation>
+<translation>スクリーンショットをプロジェクトに画像として追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Mark speakers in the transcript</source>
-<translation type="unfinished">トランスクリプトのマークスピーカー</translation>
+<translation>文字起こし内の発言者にマークを付ける</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Media player backend</source>
-<translation type="unfinished">メディアプレーヤーのバックエンド</translation>
+<translation>メディア再生エンジン</translation>
 </message>
 </context>
 <context>
