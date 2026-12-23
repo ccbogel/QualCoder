@@ -99,12 +99,12 @@ Codings from the entire text file are used for the calculations.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Data filters</source>
-<translation type="unfinished">データフィルタ</translation>
+<translation>データの絞り込み</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Coding charts</source>
-<translation type="unfinished">コーディングチャート</translation>
+<translation>コーディングのチャート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -123,7 +123,7 @@ Codings from the entire text file are used for the calculations.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Attribute charts</source>
-<translation type="unfinished">属性チャート</translation>
+<translation>属性のチャート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -153,7 +153,7 @@ Codings from the entire text file are used for the calculations.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Heatmap charts</source>
-<translation type="unfinished">ヒートマップチャート</translation>
+<translation>ヒートマップ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -173,7 +173,7 @@ Codings from the entire text file are used for the calculations.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Make Word Cloud</source>
-<translation type="unfinished">ワードクラウドを作る</translation>
+<translation>ワードクラウドを作成</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -220,8 +220,8 @@ Codings from the entire text file are used for the calculations.</source>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>This is to allow a wider spread of heatmap colours when there are extreme count differences.
 0 represents no limit.</source>
-<translation type="unfinished">これは、極端なカウント差がある場合にヒートマップ色のより広いスプレッドを可能にすることです。
-0 は制限なしを表します。</translation>
+<translation>件数に極端な差がある場合に、ヒートマップの色の濃淡をより幅広く表現できるようにします。
+0を指定すると上限なしになります。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -246,7 +246,7 @@ Codings from the entire text file are used for the calculations.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Cumulative barchart</source>
-<translation type="unfinished">累積バーチャート</translation>
+<translation>積み上げ棒グラフ</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -255,11 +255,11 @@ This is temporary and must be selected each time the Charts screen is opened.
 
 The file must be plain text with one word per line.
 Each word is excluded in the n-grams=1 Word cloud.</source>
-<translation type="unfinished">ここでテキストファイルを選択すると、ソフトウェア内の既存のストップワードをオーバーライドし、.qualcoder 設定フォルダに保存されたストワードをオーバーライドします。
-チャート画面が開いているたびに、一時的に選択されなければなりません。
+<translation>ここでテキストファイルを選択すると、ソフトウェアにあらかじめ登録されているストップワードと、.qualcoder設定フォルダに保存されているストップワードに代わって、選択したファイルの内容が使用されます。
+この設定は一時的なもので、チャート画面を開くたびにファイルを選択する必要があります。
 
-ファイルは行ごとに1つの単語でテキストをプレーンする必要があります。
-各単語はn-grams=1で除外されます ワードクラウド。</translation>
+ファイルはプレーンテキスト形式で、1行につき1単語を記載してください。
+記載された単語は、n-grams=1のワードクラウドから除外されます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -282,52 +282,52 @@ Each word is excluded in the n-grams=1 Word cloud.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Show minimap</source>
-<translation type="unfinished">ミニマップを表示</translation>
+<translation>ミニマップを表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Align horizontal</source>
-<translation type="unfinished">水平なアライナー</translation>
+<translation>横一列に整列</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Align vertical</source>
-<translation type="unfinished">縦に並べる</translation>
+<translation>縦一列に整列</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Distribute vertical</source>
-<translation type="unfinished">縦方向の</translation>
+<translation>縦方向に等間隔で配置</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Distribute horizontal</source>
-<translation type="unfinished">水平方向を分散</translation>
+<translation>横方向に等間隔で配置</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Compact graph</source>
-<translation type="unfinished">コンパクトグラフ</translation>
+<translation>ノードの間隔を狭める</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Expand graph</source>
-<translation type="unfinished">グラフの拡大</translation>
+<translation>ノードの間隔を広げる</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Organize graph</source>
-<translation type="unfinished">グラフの整理</translation>
+<translation>グラフの配置を整理</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Remove nodes</source>
-<translation type="unfinished">ノードを削除</translation>
+<translation>ノードを削除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Undo changes</source>
-<translation type="unfinished">変更なし</translation>
+<translation>変更を元に戻す</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -379,7 +379,7 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Add relationship line</source>
-<translation type="unfinished">関係線の追加</translation>
+<translation>関係線を追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -424,12 +424,12 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Graph models</source>
-<translation type="unfinished">グラフモデル</translation>
+<translation>グラフモデル</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Export Graph Summary</source>
-<translation type="unfinished">エクスポートグラフの概要</translation>
+<translation>グラフの概要をエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -442,49 +442,49 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Graph Models</source>
-<translation type="unfinished">グラフモデル</translation>
+<translation>グラフモデル</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Select graph model:</source>
-<translation type="unfinished">グラフモデルを選択します。</translation>
+<translation>グラフモデルを選択：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Max coded segments per code (0 = none):</source>
-<translation>コードごとのコーディング箇所の表示上限（0＝表示しない）:</translation>
+<translation>コードごとのコーディング箇所の表示上限（0＝表示しない）：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Comparison level:</source>
-<translation>比較レベル:</translation>
+<translation>比較レベル：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Case 1:</source>
-<translation type="unfinished">ケース1:</translation>
+<translation>ケース1：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Case 2:</source>
-<translation type="unfinished">ケース2:</translation>
+<translation>ケース2：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>File 1:</source>
-<translation type="unfinished">ファイル1:</translation>
+<translation>ファイル1：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>File 2:</source>
-<translation type="unfinished">ファイル2:</translation>
+<translation>ファイル2：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Co-occurrence types:</source>
-<translation>共起の種類:</translation>
+<translation>共起の種類：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -509,7 +509,7 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>  Proximity threshold (characters):</source>
-<translation>  近接とみなす文字数:</translation>
+<translation>  近接とみなす文字数：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -519,12 +519,12 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Select 1 or more categories after clicking Generate.</source>
-<translation type="unfinished">Generateをクリックした後に1つ以上のカテゴリを選択します。</translation>
+<translation>「生成」をクリックした後、カテゴリーを1つ以上選択してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Max segments to display  (0 = none):</source>
-<translation type="unfinished">表示する最大セグメント(0 =なし):</translation>
+<translation>コーディング箇所の表示上限（0＝表示しない）：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -534,7 +534,7 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>Cancel</source>
-<translation type="unfinished">キャンセル</translation>
+<translation>キャンセル</translation>
 </message>
 </context>
 <context>
@@ -3068,27 +3068,27 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_picker.ui" line="0"/>
 <source>Graphs</source>
-<translation type="unfinished">グラフ</translation>
+<translation>グラフ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_picker.ui" line="0"/>
 <source>Saved graphs:</source>
-<translation type="unfinished">保存されたグラフ:</translation>
+<translation>保存済みのグラフ：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_picker.ui" line="0"/>
 <source>Order:</source>
-<translation type="unfinished">注文:</translation>
+<translation>並び順：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_picker.ui" line="0"/>
 <source>Sort the graph list</source>
-<translation type="unfinished">グラフリストをソートする</translation>
+<translation>グラフの一覧を並べ替え</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_picker.ui" line="0"/>
 <source>Preview:</source>
-<translation type="unfinished">プレビュー:</translation>
+<translation>プレビュー：</translation>
 </message>
 </context>
 <context>
@@ -3590,17 +3590,17 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Select relation</source>
-<translation type="unfinished">関係の選択</translation>
+<translation>関係の選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Framework:</source>
-<translation>分析の枠組み：</translation>
+<translation>理論的枠組み：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Select a theoretical framework</source>
-<translation type="unfinished">理論的なフレームワークを選択</translation>
+<translation>理論的枠組みを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
@@ -3630,17 +3630,17 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Add a new custom relation type</source>
-<translation type="unfinished">新しいカスタムリレーションタイプを追加</translation>
+<translation>ユーザー定義の関係を新規追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Edit the selected relation</source>
-<translation type="unfinished">選択した関係を編集する</translation>
+<translation>選択した関係を編集</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Delete the selected custom relation</source>
-<translation type="unfinished">選択したカスタム関係を削除します。</translation>
+<translation>選択したユーザー定義の関係を削除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
@@ -3660,7 +3660,7 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
 <source>Cancel</source>
-<translation type="unfinished">キャンセル</translation>
+<translation>キャンセル</translation>
 </message>
 </context>
 <context>
