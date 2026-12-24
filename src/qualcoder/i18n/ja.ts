@@ -1637,7 +1637,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
 <source>Double click the file row to view image, audio, or video</source>
-<translation type="unfinished">ファイルの行をダブルクリックして画像、オーディオ、またはビデオを表示</translation>
+<translation>ファイルの行をダブルクリックすると、画像を表示したり、音声や動画を再生したりできます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
@@ -2510,7 +2510,7 @@ ODTレポート：コーディングしたテキストと画像領域のレポ�
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
 <source>Search for next occurrence in results</source>
-<translation type="unfinished">結果の次の発生を検索</translation>
+<translation>検索結果内で次の一致箇所を検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
@@ -2915,7 +2915,7 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
 <source>Choose (✓) your coder name. Adjust visibility of others:</source>
-<translation type="unfinished">コード名(✓)を選択します。 他人の可視性を調整する:</translation>
+<translation>自分のコーダー名にチェック（✓）を入れ、他のコーダーの表示・非表示を設定してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
@@ -3071,7 +3071,7 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
 <source>Search for next occurrence in results</source>
-<translation type="unfinished">結果の次の発生を検索</translation>
+<translation>検索結果内で次の一致箇所を検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
@@ -3529,7 +3529,7 @@ Review after applying the function.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
 <source>Export references</source>
-<translation type="unfinished">輸出参照</translation>
+<translation>文献をエクスポート</translation>
 </message>
 </context>
 <context>
@@ -4933,8 +4933,8 @@ Name:、#Name:、@Name:、[Name]、{Name}、または独自のパターンを使
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Number of characters to extend (positive numbers)
 or reduce (negative numbers)</source>
-<translation type="unfinished">拡張する文字数(陽性数字)
-または減らして下さい(負数)</translation>
+<translation>拡張する文字数（正の数）
+または縮小する文字数（負の数）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
@@ -5229,7 +5229,7 @@ Forward 5 seconds. Press 5</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_image.ui" line="0"/>
 <source>Memo</source>
-<translation type="unfinished">メモ</translation>
+<translation>メモ</translation>
 </message>
 </context>
 <context>
