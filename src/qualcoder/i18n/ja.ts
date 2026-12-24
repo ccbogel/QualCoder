@@ -1154,7 +1154,7 @@ Ordered by file name and code name.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Show the overlapping codes.</source>
-<translation type="unfinished">重複コードを表示します。</translation>
+<translation>重なり合うコードを表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
@@ -1164,7 +1164,7 @@ Ordered by file name and code name.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Export to file</source>
-<translation type="unfinished">ファイルへのエクスポート</translation>
+<translation>ファイルにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
@@ -1174,47 +1174,62 @@ Ordered by file name and code name.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Sum the code counts per case or per attribute value, instead of showing each file separately.</source>
-<translation type="unfinished">各ファイルを個別に表示するのではなく、ケースまたは属性値あたりのコードカウントを省略します。</translation>
+<translation>ファイルごとに個別に表示せず、ケースごとまたは属性値ごとにコーディング件数を合計します。</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Sum counts by case / attribute</source>
-<translation type="unfinished">ケース / 属性による sum カウント</translation>
+<translation>ケース別／属性別に集計</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Select files</source>
-<translation type="unfinished">ファイルを選択</translation>
+<translation>ファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Select categories</source>
-<translation type="unfinished">カテゴリーを選択</translation>
+<translation>カテゴリーを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Select codes</source>
-<translation type="unfinished">コードを選択</translation>
+<translation>コードを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Select attribute</source>
-<translation type="unfinished">属性を選択</translation>
+<translation>属性を選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Select cases</source>
-<translation type="unfinished">ケースの選択</translation>
+<translation>ケースを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Highlight colour</source>
-<translation type="unfinished">ハイライトカラー</translation>
+<translation>ハイライトの色を変更</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Transpose table</source>
-<translation type="unfinished">トランスポーズテーブル</translation>
+<translation>表の行と列を入れ替える</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+<source>Sum by case / attribute</source>
+<translation>ケース別／属性別に集計</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+<source>Show sub-code count, code count (sub-code count)</source>
+<translation>コーディング件数の後に、サブコードのコーディング件数を括弧内に表示します。</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+<source>(Sub-codes)</source>
+<translation>（サブコード）</translation>
 </message>
 </context>
 <context>
