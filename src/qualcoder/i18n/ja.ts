@@ -763,7 +763,7 @@ Warning. No Undo option.</source>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Text filter</source>
-<translation type="unfinished">テキストフィルタ</translation>
+<translation>テキストフィルター</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
@@ -773,12 +773,12 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Coder</source>
-<translation type="unfinished">コーダー</translation>
+<translation>コーダー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Select coder. Blank for all</source>
-<translation type="unfinished">コーダを選択します。 すべての空白</translation>
+<translation>コーダーを選択します。空欄の場合はすべてのコーダーが対象になります。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
@@ -793,22 +793,22 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Select files by attributes</source>
-<translation type="unfinished">属性でファイルを選択する</translation>
+<translation>属性でファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Files. Right click for selection options.</source>
-<translation type="unfinished">ファイル。 選択オプションの右クリック</translation>
+<translation>ファイル。右クリックで選択オプションを表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Cases. Right click for selection options.</source>
-<translation type="unfinished">ケース。 選択オプションの右クリック</translation>
+<translation>ケース。右クリックで選択オプションを表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Codes. Right click for options</source>
-<translation type="unfinished">コード。 オプションの右クリック</translation>
+<translation>コード。右クリックでオプションを表示します。</translation>
 </message>
 </context>
 <context>
