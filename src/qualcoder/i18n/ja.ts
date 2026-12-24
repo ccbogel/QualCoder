@@ -3013,41 +3013,41 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Memo</source>
-<translation type="unfinished">メモ</translation>
+<translation>メモ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Clear</source>
-<translation type="unfinished">クリア</translation>
+<translation>全文を消去</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Case sensitive</source>
-<translation type="unfinished">場合の敏感</translation>
+<translation>大文字と小文字を区別</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Previous</source>
-<translation type="unfinished">前へ</translation>
+<translation>前の一致箇所へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Search for text.</source>
-<translation type="unfinished">テキストを検索する。</translation>
+<translation>テキストを検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Next</source>
-<translation type="unfinished">次へ</translation>
+<translation>次の一致箇所へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>When editing text: Avoid selecting text combinations of unmarked text sections and coded/annotated/case-assigned sections.
 Positions may not correctly adjust. Make  a backup copy of the project before editing text.
 </source>
-<translation type="unfinished">テキストを編集するとき: マークされていないテキストセクションとコード/注釈/ケース署名されたセクションのテキストの組み合わせを選択しないでください。
-位置が正しく調整されない場合があります。 テキストを編集する前にプロジェクトのバックアップコピーを作成します。</translation>
+<translation>テキストを編集する際は、コーディング、注釈、ケースへの割り当てがある部分と、いずれもない部分をまたいで選択しないでください。
+位置が正しく調整されない場合があります。編集前にプロジェクトのバックアップを作成してください。</translation>
 </message>
 </context>
 <context>
