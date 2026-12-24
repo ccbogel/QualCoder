@@ -686,7 +686,7 @@ Checked - any selected codes must match exactly.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Create category</source>
-<translation type="unfinished">カテゴリを作成する</translation>
+<translation>カテゴリーを作成</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
@@ -702,8 +702,8 @@ Checked - any selected codes must match exactly.</source>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Apply changed structure.
 Warning. No Undo option.</source>
-<translation type="unfinished">変更された構造を適用して下さい。
-お知らせ Undoオプションはありません。</translation>
+<translation>変更したコードツリーの構造を適用します。
+注意：この操作は元に戻せません。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
@@ -713,12 +713,12 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Add code</source>
-<translation type="unfinished">コードを追加</translation>
+<translation>コードを追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Import and edit codebook</source>
-<translation type="unfinished">コードブックのインポートと編集</translation>
+<translation>コードブックをインポートして編集</translation>
 </message>
 </context>
 <context>
