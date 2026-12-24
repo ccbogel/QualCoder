@@ -1484,7 +1484,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>AI Agent</source>
-<translation type="unfinished">AIエージェント</translation>
+<translation>AIエージェント</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -1499,7 +1499,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Selectively undo AI induced changes</source>
-<translation type="unfinished">AIによる変更を選択的に元に戻す</translation>
+<translation>AIによる変更を選択して元に戻す</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -1522,40 +1522,40 @@ If unchecked: Each qualitative answer will be an individual text file within the
 - Read-only: The AI agent cannot make any changes.
 - Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
 - Full access: The AI agent can change everything, but will usually ask for confirmation first.</source>
-<translation type="unfinished">プロジェクト内でAIエージェントに許可される動作を定義します：
-- 読み取り専用：AIエージェントは一切の変更を行うことができません。
-- サンドボックス（デフォルト）：AIエージェントはコードやメモに変更を加えることはできませんが、独自のコードやメモを作成することは可能です。
-- フルアクセス：AIエージェントはすべてを変更できますが、通常はまず確認を求めます。</translation>
+<translation>プロジェクト内でAIエージェントに許可する操作を設定します。
+・読み取り専用：AIエージェントは一切変更を加えられません。
+・サンドボックス（初期設定）：AIエージェントはユーザーのコードやメモを変更できませんが、独自のコードやメモを作成できます。
+・フルアクセス：AIエージェントはすべてを変更できますが、通常は事前に確認を求めます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Read-only</source>
-<translation type="unfinished">読み取り専用</translation>
+<translation>読み取り専用</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Sandboxed</source>
-<translation type="unfinished">サンドボックス化された</translation>
+<translation>サンドボックス</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Full access</source>
-<translation type="unfinished">すべてのコンテンツへのアクセス</translation>
+<translation>フルアクセス</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Enlarge AI Agent</source>
-<translation type="unfinished">AIエージェントを拡大</translation>
+<translation>AIエージェントの画面を拡大</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>&lt;Select chat&gt;</source>
-<translation type="unfinished">&lt;チャットを選択&gt;</translation>
+<translation>&lt;チャットを選択&gt;</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>...</source>
-<translation type="unfinished">・・・</translation>
+<translation>…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
