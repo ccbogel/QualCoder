@@ -3542,22 +3542,22 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
 <source>Insert current date and time at the cursor position</source>
-<translation type="unfinished">カーソル位置の現在の日付と時刻を入力</translation>
+<translation>カーソル位置に現在の日時を挿入</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
 <source>Insert coded segments linked to this item</source>
-<translation type="unfinished">この項目にリンクされているインサートコードされたセグメント</translation>
+<translation>この項目に関連付けられたコーディング済みの箇所を挿入</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
 <source>Insert a bibliographic reference linked to this item</source>
-<translation type="unfinished">この項目にリンクされているバイブリグラフ参照をインサートする</translation>
+<translation>この項目に関連付けられた参考文献を挿入</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
 <source>Export memo as ODT file</source>
-<translation type="unfinished">ODTファイルとしてメモをエクスポートする</translation>
+<translation>メモをODTファイルとしてエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
@@ -5252,7 +5252,7 @@ Forward 5 seconds. Press 5</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
 <source>Next</source>
-<translation type="unfinished">次へ</translation>
+<translation>次の一致箇所へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
@@ -5272,17 +5272,17 @@ A ‘?’ after a character will match one or none times that character, e.g. �
 A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-<translation type="unfinished">Regex関数を使用して検索します。
-「.」はワイルドカードとして使われています。例えば「.ears」は「bears」と「years」にマッチします。
-キャラクターが1つまたは1つにマッチした後の「?」は「クマ」と「クマ」にマッチします。
-文字が0回以上マッチすると「*」になります。
-'\. は、ドット記号にマッチします。'\?' は、問題マークにマッチします。 「\n」は、行末のシンボルにマッチします。
-Regexチートシート:www.rexegg.com/regex-quickstart.html</translation>
+<translation>検索には正規表現を使用します。
+「.」は任意の1文字に一致します。例：「.ears」は「bears」と「years」に一致します。
+「?」は直前の文字が0回または1回出現する場合に一致します。例：「bears?」は「bear」と「bears」に一致します。
+「*」は直前の文字が0回以上出現する場合に一致します。
+「\.」はピリオド、「\?」は疑問符、「\n」は改行に一致します。
+正規表現の早見表：www.rexegg.com/regex-quickstart.html</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
 <source>Previous</source>
-<translation type="unfinished">前へ</translation>
+<translation>前の一致箇所へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
