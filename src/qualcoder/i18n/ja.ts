@@ -3253,56 +3253,56 @@ check All journals for searching all journals</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>File name filter</source>
-<translation type="unfinished">ファイル名 フィルター</translation>
+<translation>ファイル名フィルター</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Clear filter</source>
-<translation type="unfinished">明確なフィルター</translation>
+<translation>フィルターを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>View file</source>
-<translation type="unfinished">ファイルを見る</translation>
+<translation>ファイルを表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Create a text file</source>
-<translation type="unfinished">テキストファイルを作成する</translation>
+<translation>テキストファイルを作成</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Export selected file.
 Text files (from any source) are exported from the text stored in the database as .txt files.
 (You can open the project folder and copy/paste the original text file if preferred.)</source>
-<translation type="unfinished">選択したファイルをエクスポートします。
-テキストファイル(任意のソースから)は、.txtファイルとしてデータベースに保存されたテキストからエクスポートされます。
-(プロジェクトフォルダを開き、必要に応じて元のテキストファイルをコピー/ペーストすることができます。)</translation>
+<translation>選択したファイルをエクスポートします。
+テキストファイルは、元のファイル形式にかかわらず、データベースに保存されているテキストを.txt形式でエクスポートします。
+（元のテキストファイルが必要な場合は、プロジェクトフォルダを開いてコピー＆ペーストすることもできます。）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Select files for deletion</source>
-<translation type="unfinished">削除するファイルを選択します</translation>
+<translation>削除するファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Import file into project folder</source>
-<translation type="unfinished">プロジェクトフォルダにファイルをインポートする</translation>
+<translation>ファイルをプロジェクトフォルダにインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Add attribute</source>
-<translation type="unfinished">Add 属性</translation>
+<translation>属性を追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Link to a file that is outside the project folder</source>
-<translation type="unfinished">プロジェクトフォルダ外にあるファイルへのリンク</translation>
+<translation>プロジェクトフォルダ外のファイルにリンク</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Import linked file into project folder</source>
-<translation type="unfinished">リンク先ファイルをプロジェクトフォルダにインポートする</translation>
+<translation>外部リンクのファイルをプロジェクトフォルダに取り込む</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3314,7 +3314,7 @@ Cannot export text transcription file associated with an audio or video as a lin
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Export attributes to file</source>
-<translation type="unfinished">ファイルに属性をエクスポートする</translation>
+<translation>属性をファイルにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3324,7 +3324,7 @@ Cannot export text transcription file associated with an audio or video as a lin
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Undo file rename</source>
-<translation type="unfinished">Undoファイルの名前</translation>
+<translation>データベース上の名前の変更を取り消す</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3332,24 +3332,24 @@ Cannot export text transcription file associated with an audio or video as a lin
 Only rename visible file rows. Can show only some rows by using attribute selection, or show/hide value like...
 Renamed as: User chosen prefix and numbered suffix _nnn.
 e.g. interview_001</source>
-<translation type="unfinished">データベース名ファイルエントリの一括リネーム。
-可視ファイル行のみの名前を変更します。 属性選択、または show/hide 値を使用して、いくつかの行のみを表示できます。
-名称: ユーザはプレフィックスと番号付きサフィックス  nnn を選択した。
-例:インタビュー 001</translation>
+<translation>データベース上のファイル名を一括変更します。
+表示されている行のファイルのみが対象です。属性の選択や、特定の文字列を含む値の表示・非表示によって、対象を絞り込めます。
+指定した接頭辞に連番（_nnn）を付けた名前に変更します。
+例：interview_001</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Save table display settings.
 (Hidden rows and columns and column sizing)</source>
-<translation type="unfinished">テーブルの表示設定を保存します。
-(ハイデン行と列と列サイジング)</translation>
+<translation>テーブル表示設定を保存します。
+（非表示の行と列、および列幅）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Load saved table display setting.
 (Hidden rows and columns and column sizing)</source>
-<translation type="unfinished">保存したテーブルの表示設定をロードします。
-(ハイデン行と列と列サイジング)</translation>
+<translation>保存したテーブル表示設定を読み込みます。
+（非表示の行と列、および列幅）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
