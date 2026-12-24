@@ -3446,7 +3446,7 @@ CSVおよびTSVファイルの場合、列名には以下の文字を使用し�
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
 <source>Automatic search through folders for the file</source>
-<translation type="unfinished">ファイル用のフォルダによる自動検索</translation>
+<translation>フォルダ内のファイルを自動検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
@@ -3459,15 +3459,15 @@ CSVおよびTSVファイルの場合、列名には以下の文字を使用し�
 This is useful when you have a big change such as copying the project and external files to another computer.
 
 e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
-<translation type="unfinished">ファイルのパスリンクをすべてのファイルに変更します。
-プロジェクトや外部ファイルを別のコンピュータにコピーするなどの大きな変更がある場合に便利です。
+<translation>すべてのファイルのリンク先パスを一括変更します。
+プロジェクトと外部ファイルを別のコンピューターにコピーした場合などに便利です。
 
-例:C:/users/OldUser/ImagesからC:/usersNewUser/Images</translation>
+例：C:/users/OldUser/Images から C:/users/NewUser/Images に変更</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
 <source>Bulk change</source>
-<translation type="unfinished">バルク変更</translation>
+<translation>一括変更</translation>
 </message>
 </context>
 <context>
@@ -4958,22 +4958,22 @@ or reduce (negative numbers)</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>Run</source>
-<translation type="unfinished">実行する</translation>
+<translation>実行</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>Export to Excel</source>
-<translation type="unfinished">エクセルファイルのエクスポート</translation>
+<translation>Excelにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>Export to CSV file</source>
-<translation type="unfinished">CSVファイルへのエクスポート</translation>
+<translation>CSVファイルにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>Delimiter for export</source>
-<translation type="unfinished">輸出のためのDelimiter</translation>
+<translation>エクスポート時の区切り文字</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
