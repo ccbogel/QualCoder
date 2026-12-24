@@ -16,7 +16,7 @@
 <message>
 <location filename="../src/GUI_UIs/ui_attribute.ui" line="0"/>
 <source>Character</source>
-<translation>キャラクター</translation>
+<translation>文字列</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_attribute.ui" line="0"/>
@@ -34,7 +34,7 @@
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Charts displayed in the default web browser</source>
-<translation>デフォルトのウェブブラウザで表示されるチャート</translation>
+<translation>チャートは既定のウェブブラウザーで表示されます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -49,13 +49,13 @@
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Sunburst and treemap charts</source>
-<translation>サンバースト・チャートとトレマップ・チャート</translation>
+<translation>サンバーストとツリーマップ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Select coder</source>
-<translation>コーダーの選択</translation>
+<translation>コーダーを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -73,8 +73,9 @@
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>If portions of a text file are assigned to a case, the code frequency and total text characters may be incorrect.
 Codings from the entire text file are used for the calculations.</source>
-<translation>テキストファイルの一部が症例に割り当てられている場合、コード頻度とテキスト文字数の合計が正しくない可能性があります。
-計算には、テキストファイル全体のコードが使用されます。</translation>
+<translation>テキストファイルの一部のみがケースに割り当てられている場合、
+コードの出現頻度やテキストの総文字数が不正確になる可能性があります。
+計算には、テキストファイル全体のコードデータが使用されます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -89,12 +90,12 @@ Codings from the entire text file are used for the calculations.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Filter out values below:</source>
-<translation>以下の値を除外する：</translation>
+<translation>指定値未満を除外：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Enter number for filter cut off</source>
-<translation>フィルターカットオフの数値を入力</translation>
+<translation>表示する値の下限を入力してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -133,7 +134,7 @@ Codings from the entire text file are used for the calculations.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Character attributes</source>
-<translation>キャラクター属性</translation>
+<translation>文字列属性</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -143,7 +144,7 @@ Codings from the entire text file are used for the calculations.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Case</source>
-<translation>事例</translation>
+<translation>ケース</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -188,33 +189,33 @@ Codings from the entire text file are used for the calculations.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Max words</source>
-<translation>最大文字数</translation>
+<translation>最大単語数</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Reverse colour range</source>
-<translation>リバースカラーレンジ</translation>
+<translation>配色の順序を反転</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Reverse range</source>
-<translation>リバースレンジ</translation>
+<translation>順序を反転</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Number of conjoined words in phrase. Stopwords applies to selection of 1 word only.</source>
-<translation>フレーズ内の結合語の数。Stopwordsは1語のみの選択に適用されます。</translation>
+<translation>ひとまとまりとして扱う単語数を指定します。1語の場合はストップワードを除外し、2語以上の場合はすべての単語がストップワードであるフレーズを除外します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>n-grams</source>
-<translation>エングラム</translation>
+<translation>n-gram</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>1=One word, 3=3 word phrase, 4=4 word phrase</source>
-<translation>1=1語、3=3語フレーズ、4=4語フレーズ</translation>
+<translation>1＝1語、2＝2語のフレーズ、3＝3語のフレーズ、4＝4語のフレーズ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -226,7 +227,7 @@ Codings from the entire text file are used for the calculations.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Upper count limiter</source>
-<translation>上限カウントリミッター</translation>
+<translation>件数の上限</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -241,7 +242,7 @@ Codings from the entire text file are used for the calculations.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Maximum words</source>
-<translation>最大文字数</translation>
+<translation>最大単語数</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -269,7 +270,7 @@ Each word is excluded in the n-grams=1 Word cloud.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
 <source>Select stopwords list by language</source>
-<translation>言語ごとにストップワードリストを選択する</translation>
+<translation>言語別のストップワードリストを選択</translation>
 </message>
 </context>
 <context>
@@ -337,29 +338,29 @@ Each word is excluded in the n-grams=1 Word cloud.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Click on the graph area and press + or W to zoom in. Press - or Q to zoom in or zoom out.</source>
-<translation>グラフ領域をクリックし、＋またはWを押してズームインする。またはQを押して拡大または縮小します。</translation>
+<translation>グラフ領域をクリックし、＋キーまたはWキーで拡大、−キーまたはQキーで縮小します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Reveal hidden items</source>
-<translation>隠された項目を明らかにする</translation>
+<translation>非表示の項目を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Save graph</source>
-<translation>保存グラフ</translation>
+<translation>グラフの保存</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Load graph
 Right-click for options</source>
-<translation>ロードグラフ
-オプションの右クリック</translation>
+<translation>グラフの読み込み
+右クリックで並び順を選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Delete graph</source>
-<translation>削除グラフ</translation>
+<translation>保存済みグラフの削除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -384,32 +385,32 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Select code branch</source>
-<translation>コードブランチを選択</translation>
+<translation>コードツリーのブランチを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Clear</source>
-<translation>クリア</translation>
+<translation>グラフの全項目を消去</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Show coded segments of text files</source>
-<translation>テキストファイルのコード化されたセグメントを表示する</translation>
+<translation>テキストファイルのコーディング箇所を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Show coding memos of coded segments</source>
-<translation>コーディングされたセグメントのコーディングメモを表示する</translation>
+<translation>各コーディング箇所のメモを表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Show coded areas of image files</source>
-<translation>画像ファイルのコード化された領域を表示する</translation>
+<translation>画像ファイルのコーディング領域を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Show coded av segments</source>
-<translation>コード化されたオーディオ/ビデオ・セグメントを表示</translation>
+<translation>音声・動画のコーディング区間を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -434,7 +435,7 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
 <source>Changing to another report will lose unsaved graph.</source>
-<translation>他のレポートに変更すると、保存されていないグラフが失われます。</translation>
+<translation>別のグラフに切り替えると、保存していない変更内容が失われます。</translation>
 </message>
 </context>
 <context>
@@ -509,7 +510,7 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
 <source>  Proximity threshold (characters):</source>
-<translation>  近接とみなす文字数：</translation>
+<translation>近接とみなす文字数：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -625,12 +626,12 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Export Excel file</source>
-<translation>エクセルファイルのエクスポート</translation>
+<translation>Excelにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Run</source>
-<translation>実行する</translation>
+<translation>実行</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -647,8 +648,8 @@ Right-click for options</source>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Unchecked - all selected codes must match exactly.
 Checked - any selected codes must match exactly.</source>
-<translation>チェックなし - 選択されたコードはすべて正確に一致しなければならない。
-チェックあり - 選択されたコードはすべて正確に一致する必要があります。</translation>
+<translation>チェックなし：選択したすべてのコードが同一範囲に付与されている箇所を表示します。
+チェックあり：選択したコードのうち、2つ以上が同一範囲に付与されている箇所を表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -681,7 +682,7 @@ Checked - any selected codes must match exactly.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Click on the graph area and press + or W to zoom in. Press - or Q to zoom in or zoom out.</source>
-<translation>グラフ領域をクリックし、＋またはWを押してズームインする。またはQを押して拡大または縮小します。</translation>
+<translation>グラフ領域をクリックし、＋キーまたはWキーで拡大、−キーまたはQキーで縮小します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
@@ -691,12 +692,13 @@ Checked - any selected codes must match exactly.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Select code branch</source>
-<translation>コードブランチを選択</translation>
+<translation>コードツリーのブランチを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Code organiser. Right click on codes and categories to link and merge. Add new categories. Re-structure codes tree.</source>
-<translation>コード・オーガナイザー。コードとカテゴリーを右クリックしてリンクし、マージする。新しいカテゴリを追加します。コードツリーの再構築。</translation>
+<translation>コードオーガナイザーでは、カテゴリーを追加してコードツリーを整理できます。
+コードやカテゴリーを右クリックすると、リンクやマージができます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
@@ -708,7 +710,7 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Apply</source>
-<translation>応募する</translation>
+<translation>適用</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
@@ -726,7 +728,7 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_reference_editor.ui" line="0"/>
 <source>Reference Editor</source>
-<translation>リファレンス・エディター</translation>
+<translation>文献の編集</translation>
 </message>
 </context>
 <context>
@@ -734,17 +736,17 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_save_query.ui" line="0"/>
 <source>Save Query</source>
-<translation>クエリーの保存</translation>
+<translation>クエリの保存</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_save_query.ui" line="0"/>
 <source>Query name:</source>
-<translation>クエリー名:</translation>
+<translation>クエリ名：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_save_query.ui" line="0"/>
 <source>Query Group</source>
-<translation>クエリーグループ</translation>
+<translation>クエリグループ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_save_query.ui" line="0"/>
@@ -757,7 +759,7 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Report Segment Codings</source>
-<translation>レポートセグメントの符号化</translation>
+<translation>テキスト区間別のコーディングレポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
@@ -768,7 +770,7 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Run report</source>
-<translation>レポートを実行する</translation>
+<translation>レポートを実行</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
@@ -788,7 +790,7 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Export to Excel</source>
-<translation>エクセルファイルのエクスポート</translation>
+<translation>Excelにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
@@ -816,7 +818,7 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_edit_prompts.ui" line="0"/>
 <source>AI Prompts Library</source>
-<translation>プロンプト・ライブラリー</translation>
+<translation>AIプロンプトライブラリ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_edit_prompts.ui" line="0"/>
@@ -826,12 +828,12 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_edit_prompts.ui" line="0"/>
 <source>New</source>
-<translation>新しい</translation>
+<translation>新規</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_edit_prompts.ui" line="0"/>
 <source>Duplicate</source>
-<translation>重複</translation>
+<translation>複製</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_edit_prompts.ui" line="0"/>
@@ -843,7 +845,7 @@ Warning. No Undo option.</source>
 <location filename="../src/GUI_UIs/ui_ai_edit_prompts.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_ai_edit_prompts.ui" line="0"/>
 <source>...</source>
-<translation>・・・</translation>
+<translation>…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_edit_prompts.ui" line="0"/>
@@ -898,7 +900,7 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_edit_prompts.ui" line="0"/>
 <source>Prompt text (this will be send to the AI):</source>
-<translation>プロンプトテキスト（これは人工知能に送信されます）：</translation>
+<translation>プロンプト本文（AIに送信されます）：</translation>
 </message>
 </context>
 <context>
@@ -926,22 +928,22 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>Send not only the name but also the memo associated with a code to the AI?</source>
-<translation>名前だけでなく、コードに関連するメモも人工知能に送るのか？</translation>
+<translation>コード名に加えて、コードのメモもAIに送信します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>Send memo to AI</source>
-<translation>人工知能にメモを送る</translation>
+<translation>AIにメモを送信</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>If deselected (default), the AI searches for new material only. Segments already coded with this code are excluded from the results.</source>
-<translation>非選択（デフォルト）の場合、AIは新しい素材のみを検索する。すでにこのコードでコード化されているセグメントは結果から除外される。</translation>
+<translation>チェックを外した場合（既定）、AIはこのコードがまだ割り当てられていない箇所のみを検索します。すでにこのコードでコーディングした箇所は検索結果から除外されます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>Include coded segments</source>
-<translation>コード化されたセグメントを含む</translation>
+<translation>コーディング済みの箇所を含める</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
@@ -951,12 +953,12 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>Select coders</source>
-<translation>選りすぐりのコーダー</translation>
+<translation>コーダーを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>Free search</source>
-<translation>無料検索</translation>
+<translation>自由検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
@@ -966,27 +968,27 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>Enter a good descriptive name for what you are looking for.</source>
-<translation>探しているものを説明するのに適した名前を入力してください。</translation>
+<translation>検索するトピックや現象を具体的に表す名前を入力してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>Description:</source>
-<translation>説明する：</translation>
+<translation>説明：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>Give a short description so that the AI can better understand what you are looking for</source>
-<translation>人工知能があなたが探しているものをよりよく理解できるように、簡単な説明をしてください。</translation>
+<translation>AIが検索内容を理解しやすいように、簡単な説明を入力してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>2) How to analyze the data?</source>
-<translation>2) データをどのように分析するか？</translation>
+<translation>2）データをどのように分析しますか？</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>Analytic Prompt:</source>
-<translation>分析的なプロンプト：</translation>
+<translation>分析用プロンプト：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
@@ -996,17 +998,17 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source> Edit </source>
-<translation> 編集 </translation>
+<translation>編集</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>3) Filter the data?</source>
-<translation>3) データにフィルタをかける？</translation>
+<translation>3）データを絞り込みますか？</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
 <source>Filter with the help of attributes</source>
-<translation>属性の助けを借りてフィルタリングする</translation>
+<translation>属性で絞り込む</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
@@ -1019,27 +1021,27 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Code relations</source>
-<translation>コード関係</translation>
+<translation>コード間の関係</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Relations between codes in text files.</source>
-<translation>テキストファイルのコード間の関係。</translation>
+<translation>テキストファイル内のコード間の関係</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Export file</source>
-<translation>ファイルのエクスポート</translation>
+<translation>Excelファイルにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Calculate</source>
-<translation>計算する</translation>
+<translation>計算</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>This coder</source>
-<translation>このコーダー</translation>
+<translation>現在のコーダー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1049,7 +1051,7 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Select text files.</source>
-<translation>テキストファイルを選択する。</translation>
+<translation>テキストファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1064,7 +1066,7 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Overlap</source>
-<translation>オーバーラップ</translation>
+<translation>重なり</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1074,42 +1076,42 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Exact</source>
-<translation>正確</translation>
+<translation>完全一致</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Proximity</source>
-<translation>近さ</translation>
+<translation>近接</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Overlap Inclusion</source>
-<translation>オーバーラップ・インクルージョン</translation>
+<translation>重なり・包含</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Overlap Inclusion Exact</source>
-<translation>オーバーラップ インクルージョン イグザクト</translation>
+<translation>重なり・包含・完全一致</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Relationship</source>
-<translation>人間関係</translation>
+<translation>関係</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Boxplots of distance between code pairs.</source>
-<translation>コードペア間の距離の箱ひげ図。</translation>
+<translation>コード間の距離を箱ひげ図で表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Search Results for:</source>
-<translation>検索結果</translation>
+<translation>結果内を検索：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Search results for text</source>
-<translation>テキストの検索結果</translation>
+<translation>検索結果内でテキストを検索</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1126,12 +1128,12 @@ Ordered by file name and code name.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>E</source>
-<translation>Eメール</translation>
+<translation>E</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Select text files by attributes</source>
-<translation>テキストファイルを属性で選択する</translation>
+<translation>属性でテキストファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1141,7 +1143,7 @@ Ordered by file name and code name.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Summary statistics</source>
-<translation>サマリー統計</translation>
+<translation>要約統計</translation>
 </message>
 </context>
 <context>
@@ -1169,7 +1171,7 @@ Ordered by file name and code name.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Hide blank lines</source>
-<translation>空白行を隠す</translation>
+<translation>空白行を非表示</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
@@ -1252,12 +1254,12 @@ Ordered by file name and code name.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Export to file</source>
-<translation>ファイルへのエクスポート</translation>
+<translation>ファイルにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Hide blank lines</source>
-<translation>空白行を隠す</translation>
+<translation>空白行を非表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1277,12 +1279,12 @@ Ordered by file name and code name.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Select files by attributes</source>
-<translation>属性でファイルを選択する</translation>
+<translation>属性でファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Export to Gephi. GraphML format</source>
-<translation>Gephiにエクスポート。GraphML形式</translation>
+<translation>GraphML形式でGephiにエクスポート</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1296,8 +1298,8 @@ Right-click for format options</source>
 <source>Export Cluster Graph Image
 Right-click for format options
 </source>
-<translation>クラスターグラフの画像をエクスポート
-右クリックで形式のオプションを表示</translation>
+<translation>クラスターグラフを画像としてエクスポート
+右クリックで書式設定を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1315,12 +1317,12 @@ Right-click for format options
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>Import</source>
-<translation>輸入</translation>
+<translation>インポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>Survey Import Options</source>
-<translation>アンケートのインポートオプション</translation>
+<translation>質問紙のインポート設定</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1342,7 +1344,7 @@ Enter 'ta' for 'tab'</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>Quote format:</source>
-<translation>引用の形式：</translation>
+<translation>引用符の形式：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1356,27 +1358,27 @@ ALL（すべて引用符で囲む）"123", "abc"</translation>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>NONE</source>
-<translation>メニュー</translation>
+<translation>NONE</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>MINIMAL</source>
-<translation>ミニマル</translation>
+<translation>MINIMAL</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>ALL</source>
-<translation>お問い合わせ</translation>
+<translation>ALL</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>Changes made on the top row will override any user changes to field names and field types below. Right-click on a column heading below to change the column name or to change from Character (attribute) to Qualitative (creates a text file from the text).</source>
-<translation>一番上の行で行った変更は、その下のフィールド名やフィールドタイプに対するユーザーの変更より優先されます。下の列見出しを右クリックすると、列名を変更したり、Character（属性）からQualitative（テキストからテキストファイルを作成）に変更することができます。</translation>
+<translation>最上段の設定を変更すると、下の表で変更したフィールド名とフィールドの型が上書きされます。列見出しを右クリックすると、列名を変更したり、文字列（属性）から質的データに切り替えたりできます。質的データの列からはテキストファイルが作成されます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>Press OK to import.</source>
-<translation>OKを押してインポートする。</translation>
+<translation>「OK」を押すとインポートします。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1388,7 +1390,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>One file per qualitative column</source>
-<translation>質的列ごとに1ファイル</translation>
+<translation>質的データの列ごとにファイルを作成</translation>
 </message>
 </context>
 <context>
@@ -1425,7 +1427,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_queryDetails.ui" line="0"/>
 <source>Query Name</source>
-<translation>クエリー名</translation>
+<translation>クエリ名</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_queryDetails.ui" line="0"/>
@@ -1438,27 +1440,27 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_start_and_end_marks.ui" line="0"/>
 <source>Define start and end marks for auto assigning</source>
-<translation>自動割り当てのための開始マークと終了マークの定義</translation>
+<translation>自動割り当ての開始・終了文字列の設定</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_start_and_end_marks.ui" line="0"/>
 <source>Define the start and end text marks.</source>
-<translation>テキスト開始記号とテキスト終了記号を定義する。</translation>
+<translation>開始文字列と終了文字列を指定してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_start_and_end_marks.ui" line="0"/>
 <source>.</source>
-<translation>お問い合わせ</translation>
+<translation>.</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_start_and_end_marks.ui" line="0"/>
 <source>Start mark</source>
-<translation>スタートマーク</translation>
+<translation>開始文字列</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_start_and_end_marks.ui" line="0"/>
 <source>End mark</source>
-<translation>エンドマーク</translation>
+<translation>終了文字列</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_start_and_end_marks.ui" line="0"/>
@@ -1490,7 +1492,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Delete the selected chat</source>
-<translation>選択したチャットを削除する</translation>
+<translation>選択したチャットを削除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -1510,12 +1512,12 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Create a new chat</source>
-<translation>新しいチャットを作成する</translation>
+<translation>新しいチャットを作成</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>New</source>
-<translation>新しい</translation>
+<translation>新規</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -1524,9 +1526,15 @@ If unchecked: Each qualitative answer will be an individual text file within the
 - Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
 - Full access: The AI agent can change everything, but will usually ask for confirmation first.</source>
 <translation>プロジェクト内でAIエージェントに許可する操作を設定します。
-・読み取り専用：AIエージェントは一切変更を加えられません。
-・サンドボックス（初期設定）：AIエージェントはユーザーのコードやメモを変更できませんが、独自のコードやメモを作成できます。
-・フルアクセス：AIエージェントはすべてを変更できますが、通常は事前に確認を求めます。</translation>
+
+・読み取り専用
+AIエージェントはプロジェクトに変更を加えることができません。
+
+・サンドボックス（既定）
+AIエージェントはユーザーが作成したコードやメモを変更できませんが、独自のコードやメモを作成できます。
+
+・フルアクセス
+AIエージェントはプロジェクト内のすべてを変更できますが、通常は変更前に確認を求めます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -1561,7 +1569,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Enter your question here and press Enter to continue the chat</source>
-<translation>ここに質問を入力し、Enterキーを押してチャットを続けます。</translation>
+<translation>ここに質問を入力し、Enterキーを押して送信してください。</translation>
 </message>
 </context>
 <context>
@@ -1574,7 +1582,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_assign_attribute.ui" line="0"/>
 <source>Cases</source>
-<translation>事例</translation>
+<translation>ケース</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_assign_attribute.ui" line="0"/>
@@ -1584,7 +1592,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_assign_attribute.ui" line="0"/>
 <source>Assign attribute to:</source>
-<translation>属性の割り当て:</translation>
+<translation>属性の割り当て先：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_assign_attribute.ui" line="0"/>
@@ -1597,42 +1605,42 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
 <source>Case file manager</source>
-<translation>ケースファイルマネージャー</translation>
+<translation>ケースのファイル管理</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
 <source>Actions</source>
-<translation>行動</translation>
+<translation>操作</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
 <source>Auto assign file text to case</source>
-<translation>ファイルテキストを自動的にケースに割り当てる</translation>
+<translation>ファイル内のテキストをケースに自動で割り当てる</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
 <source>Add selected files to case</source>
-<translation>選択したファイルをケースに追加する</translation>
+<translation>選択したファイルをケースに追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
 <source>Remove selected files from case</source>
-<translation>ケースから選択したファイルを削除する</translation>
+<translation>選択したファイルのケースへの割り当てを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
 <source>Hide assigned files</source>
-<translation>割り当てられたファイルを隠す</translation>
+<translation>割り当て済みのファイルを非表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
 <source>Can assign text in a file to this case. Right click to mark selected text in a file to assign to this case.</source>
-<translation>ファイル内のテキストをこのケースに割り当てることができます。右クリックで、このケースに割り当てるファイル内の選択したテキストをマークします。</translation>
+<translation>ファイル内のテキストを選択し、右クリックして［マーク］を選ぶと、このケースに割り当てられます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
 <source>Case:</source>
-<translation>事例:</translation>
+<translation>ケース:</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
@@ -1647,7 +1655,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
 <source>Files linked: </source>
-<translation>リンクされているファイル：</translation>
+<translation>割り当て済みのファイル: </translation>
 </message>
 </context>
 <context>
@@ -1655,12 +1663,12 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Cases</source>
-<translation>事例</translation>
+<translation>ケース</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Double click case name to change the name. Click on Memo to edit a memo for the case. Click on Files to link files and file text to the case.</source>
-<translation>ケース名をダブルクリックして、名前を変更します。メモ]をクリックすると、ケースのメモを編集できます。ファイル]をクリックして、ファイルとファイルテキストをケースにリンクします。</translation>
+<translation>ケース名をダブルクリックすると、名前を変更できます。［メモ］をクリックすると、ケースのメモを編集できます。［ファイル］をクリックすると、ファイルやファイル内のテキストをケースに関連付けることができます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -1689,7 +1697,7 @@ CSVまたはXLSXファイルからインポートします。
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>.</source>
-<translation>お問い合わせ</translation>
+<translation>.</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -1709,7 +1717,7 @@ CSVまたはXLSXファイルからインポートします。
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Cases: </source>
-<translation>事例: </translation>
+<translation>ケース: </translation>
 </message>
 </context>
 <context>
@@ -1717,7 +1725,7 @@ CSVまたはXLSXファイルからインポートします。
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Code Audio Video</source>
-<translation>コード オーディオ ビデオ</translation>
+<translation>音声・動画のコーディング</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1732,17 +1740,17 @@ CSVまたはXLSXファイルからインポートします。
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>File memo</source>
-<translation>ファイルメモ</translation>
+<translation>ファイルのメモ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Show files with selected file attributes</source>
-<translation>選択したファイル属性のファイルを表示する</translation>
+<translation>ファイル属性で絞り込んで表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Clear file filter</source>
-<translation>ファイルフィルターをクリアする</translation>
+<translation>ファイルのフィルターを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1754,7 +1762,7 @@ To set a bookmark press B</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Clear code filter</source>
-<translation>コードフィルターをクリアする</translation>
+<translation>コードのフィルターを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1764,23 +1772,22 @@ To set a bookmark press B</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Show codings flagged important</source>
-<translation>重要なフラグを付けたコーディングを表示する</translation>
+<translation>重要フラグ付きのコードを表示する</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Find code</source>
-<translation>コードを検索
-</translation>
+<translation>コードを検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Ctrl P or Ctrl D Play/Pause</source>
-<translation>Ctrl P または Ctrl D 再生/一時停止</translation>
+<translation>再生／一時停止（Ctrl+P または Ctrl+D）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Rewind 5 seconds. Ctrl + R</source>
-<translation>5秒巻き戻す。Ctrl + R</translation>
+<translation>5秒巻き戻す（Ctrl+R）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1808,7 +1815,7 @@ Keypress 5 - Forward 5 seconds</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>1.0x</source>
-<translation>1.0xの</translation>
+<translation>1.0x</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1853,7 +1860,7 @@ Keypress 5 - Forward 5 seconds</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>...</source>
-<translation>・・・</translation>
+<translation>…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1886,8 +1893,8 @@ Use | to code multiple texts.</source>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
 <source>Search for text.
 Check Case sensitive to match case.</source>
-<translation>文字列を検索します。
-大文字と小文字を区別する場合はチェックを入れてください。</translation>
+<translation>テキストを検索します。
+大文字と小文字を区別するには、［大文字と小文字を区別して検索］にチェックを入れてください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -2003,7 +2010,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
 <source>Codes colour scheme. Select colours in order. Select codes. Apply.</source>
-<translation>コード配色。順番に色を選択します。コードを選択します。適用する。</translation>
+<translation>適用する順に色を選択し、対象のコードを選択してから、［コードに色を適用］をクリックしてください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
@@ -2014,22 +2021,22 @@ Then a menu of options will open.</source>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
 <source>Clear selection</source>
-<translation>クリアセレクション</translation>
+<translation>選択を解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
 <source>Apply colours to codes</source>
-<translation>コードに色を付ける</translation>
+<translation>コードに色を適用</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
 <source>Perspective: normal vision</source>
-<translation>遠近法：通常の視力</translation>
+<translation>色覚タイプ: 通常の色覚</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
 <source>Change perspective</source>
-<translation>視点を変える</translation>
+<translation>色覚タイプを切り替える</translation>
 </message>
 </context>
 <context>
@@ -2055,7 +2062,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Coded area:</source>
-<translation>コード化された領域：</translation>
+<translation>コーディング領域：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2065,7 +2072,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Show codings flagged important</source>
-<translation>重要なフラグを付けたコーディングを表示する</translation>
+<translation>重要フラグ付きのコードを表示する</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2125,7 +2132,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Set default colour for new codes</source>
-<translation>新しいコードのデフォルトの色を設定する</translation>
+<translation>新しいコードの既定の色を設定</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2145,12 +2152,12 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Coder visibility</source>
-<translation>コーダーの可視性</translation>
+<translation>コーダーの表示設定</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>...</source>
-<translation>・・・</translation>
+<translation>…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2170,17 +2177,17 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Show files using selected file attributes</source>
-<translation>選択したファイル属性を使用してファイルを表示する</translation>
+<translation>ファイル属性で絞り込んで表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Clear file filter</source>
-<translation>ファイルフィルターをクリアする</translation>
+<translation>ファイルのフィルターを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
 <source>Clear code filter</source>
-<translation>コードフィルターをクリアする</translation>
+<translation>コードのフィルターを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2208,12 +2215,12 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
 <source>Coder visibility</source>
-<translation>コーダーの可視性</translation>
+<translation>コーダーの表示設定</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
 <source>...</source>
-<translation>・・・</translation>
+<translation>…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2233,7 +2240,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
 <source>Set a default colour for new codes, instead of a random colour</source>
-<translation>新しいコードにランダムな色を割り当てず、デフォルトの色を使用</translation>
+<translation>新しいコードにランダムな色を割り当てず、既定の色を使用</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2457,12 +2464,12 @@ ODTレポート：コーディングしたテキストと画像領域のレポ�
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
 <source>Show files with file attributes</source>
-<translation>ファイル属性を持つファイルを表示する</translation>
+<translation>ファイル属性で絞り込んで表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
 <source>Clear file filter</source>
-<translation>ファイルフィルターをクリアする</translation>
+<translation>ファイルのフィルターを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2492,7 +2499,7 @@ ODTレポート：コーディングしたテキストと画像領域のレポ�
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
 <source>Clear code filter</source>
-<translation>コードフィルターをクリアする</translation>
+<translation>コードのフィルターを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2505,7 +2512,7 @@ ODTレポート：コーディングしたテキストと画像領域のレポ�
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
 <source>Code summary</source>
-<translation>コード概要</translation>
+<translation>コードの概要</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
@@ -2515,7 +2522,7 @@ ODTレポート：コーディングしたテキストと画像領域のレポ�
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
 <source>Search results for text</source>
-<translation>テキストの検索結果</translation>
+<translation>検索結果内でテキストを検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
@@ -2525,12 +2532,12 @@ ODTレポート：コーディングしたテキストと画像領域のレポ�
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
 <source>Code summary report</source>
-<translation>コード・サマリー・レポート</translation>
+<translation>コードの概要レポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
 <source>Select stopwords list by language</source>
-<translation>言語ごとにストップワードリストを選択する</translation>
+<translation>言語別のストップワードリストを選択</translation>
 </message>
 </context>
 <context>
@@ -2538,14 +2545,15 @@ ODTレポート：コーディングしたテキストと画像領域のレポ�
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Code Text</source>
-<translation>コード・テキスト</translation>
+<translation>テキストのコーディング</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Auto code with exact text.
 Right click for options: all, first, last, within another code.</source>
-<translation>正確なテキストで自動コード化。
-オプションを表示するには右クリック：すべて、最初、最後、別のコード内。</translation>
+<translation>入力したテキストに一致する箇所を自動コーディングします。
+右クリックでオプションを変更できます。
+すべて／最初／最後／指定したコードの範囲内</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2554,9 +2562,10 @@ check Case sensitive for case sensitive search
 check All files for searching all files search
 
 Right-click to change automatic searching options</source>
-<translation>テキストを検索
-「大文字と小文字を区別」にチェックすると、大文字と小文字を区別して検索します。
-「すべてのファイル」にチェックすると、すべてのファイルを検索します。
+<translation>テキストを検索します。
+
+大文字と小文字を区別するには、［大文字と小文字を区別して検索］にチェックを入れてください。
+検索対象をすべてのファイルに広げるには、［すべてのファイルを検索］にチェックを入れてください。
 
 右クリックで自動検索の設定を変更できます。</translation>
 </message>
@@ -2603,8 +2612,8 @@ Right-click to change automatic searching options</source>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Text fragment to auto code sentences.
 Right click for options: all (default), first, code within code.</source>
-<translation>テキスト断片を自動コード化します。
-右クリックでオプション選択：すべて（デフォルト）、最初のみ、コード内コード。</translation>
+<translation>指定した文字列を含む文を自動コーディングします。
+右クリックで対象を選択：すべて（初期設定）、最初のみ、別のコードの範囲内。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2634,12 +2643,19 @@ A ‘?’ after a character will match one or none times that character, e.g. �
 A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-<translation>正規表現で検索します。
-ドット「.」はワイルドカードです。例えば「.ears」は「bears」と「years」に一致します。
-文字の後の「?」は、その文字が0回または1回あることを表します。例えば「bears?」は「bear」と「bears」に一致します。
-文字の後の「*」は、その文字が0回以上続くことを表します。
-「\.」はドット記号、「\?」は疑問符、「\n」は行末記号に一致します。
-正規表現のチートシート: www.rexegg.com/regex-quickstart.html</translation>
+<translation>検索には正規表現を使用します。
+
+「.」は改行を除く任意の1文字に一致します。
+例：「.ears」は「bears」や「years」に一致します。
+
+「?」は直前の文字が0回または1回出現する場合に一致します。
+例：「bears?」は「bear」と「bears」に一致します。
+
+「*」は直前の文字が0回以上出現する場合に一致します。
+
+「\.」はピリオド、「\?」は疑問符、「\n」は改行に一致します。
+
+正規表現の早見表：www.rexegg.com/regex-quickstart.html</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2654,12 +2670,12 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Show memos</source>
-<translation>メモを表示する</translation>
+<translation>メモを表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Show annotations</source>
-<translation>注釈の表示</translation>
+<translation>注釈を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2669,28 +2685,33 @@ Select text that is not underlined and delete or paste over.
 Avoid selecting text to delete or paste over if the selected text is underlined:
 (coded - red, annotated - yellow, case-assigned - green)
 As all assigned positions may be incorrect. </source>
-<translation>テキストの編集 
-テキストを選択せずに位置をクリックすると、テキストの入力、削除、貼り付けができます。
-下線が引かれていないテキストを選択し、削除またはペーストします。
-選択したテキストに下線が引かれている場合は、テキストを選択して削除または貼り付けることは避けてください：
-(コード化 - 赤、注釈 - 黄、ケース指定 - 緑）。
-割り当てられた位置がすべて正しくない可能性があるためです。</translation>
+<translation>テキストの編集
+
+テキストを選択せずに編集したい位置をクリックすると、文字の入力、削除、貼り付けができます。
+下線のないテキストは、範囲を選択して削除したり、別のテキストを貼り付けて置き換えたりできます。
+
+下線のある箇所を選択して削除したり、貼り付けて置き換えたりすることは避けてください。コーディングや注釈、ケースの割り当て位置がずれるおそれがあります。
+
+下線の色と意味
+赤：コーディング箇所
+黄：注釈のある箇所
+緑：ケースに割り当てられた箇所</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Export</source>
-<translation>輸出</translation>
+<translation>エクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>odt highlight</source>
-<translation>odtのハイライト</translation>
+<translation>ハイライト付きODT</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>odt comment</source>
-<translation>odt コメント</translation>
+<translation>コメント付きODT</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2700,12 +2721,12 @@ As all assigned positions may be incorrect. </source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>txt</source>
-<translation>ログイン</translation>
+<translation>txt</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>html</source>
-<translation>ツイート</translation>
+<translation>html</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2722,7 +2743,7 @@ Review edited text to confirm code positions are correct. Press button to Undo e
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Set default colour for new codes</source>
-<translation>新しいコードのデフォルトの色を設定する</translation>
+<translation>新しいコードの既定の色を設定</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2733,13 +2754,13 @@ Review edited text to confirm code positions are correct. Press button to Undo e
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Apply REGEX to autocoding for exact text and sentences buttons.
 https://www.datacamp.com/cheat-sheet/regular-expresso</source>
-<translation>REGEX をオートコーディングに適用して、正確なテキストとセンテンス・ボタンを作成する。
+<translation>テキストの完全一致と文単位の自動コーディングに正規表現を使用します。
 https://www.datacamp.com/cheat-sheet/regular-expresso</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>REGEX</source>
-<translation>リベックス</translation>
+<translation>正規表現</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2748,11 +2769,10 @@ Limited to names up to 63 characters long.
 The name must be at the start of a new line.
 Formatted like below for name detection.
 "Name:", "{Name}, or "[Name]"</source>
-<translation>スピーカーをマークする。
-名前は最大63文字まで。
-名前は必ず改行の先頭に配置すること。
-名前の検出用に以下のようにフォーマットする。
-「Name:」, 「{Name}」, または 「[Name]」</translation>
+<translation>発言者にマークを付けます。
+発言者名は63文字以内で、各行の先頭に入力してください。
+発言者名を検出できる表記形式の例：
+「名前:」「{名前}」「[名前]」</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2762,22 +2782,22 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Coder visibility</source>
-<translation>コーダーの可視性</translation>
+<translation>コーダーの表示設定</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>...</source>
-<translation>・・・</translation>
+<translation>…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Select document font and size</source>
-<translation>文書用のフォントとサイズを選択してください</translation>
+<translation>文書のフォントとサイズを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Exit Edit text </source>
-<translation>テキストの編集を終了する </translation>
+<translation>テキストの編集を終了</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2787,12 +2807,12 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Documents</source>
-<translation>書類</translation>
+<translation>文書</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Select a document</source>
-<translation>ドキュメントを選択する</translation>
+<translation>文書を選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2817,32 +2837,32 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Show files with file attributes</source>
-<translation>ファイル属性を持つファイルを表示する</translation>
+<translation>ファイル属性で絞り込んで表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Clear file filter</source>
-<translation>ファイルフィルターをクリアする</translation>
+<translation>ファイルのフィルターを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>AI Assistance</source>
-<translation>人工知能による支援</translation>
+<translation>AIによる支援</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Use the AI to find data</source>
-<translation>人工知能を使ってデータを見つける</translation>
+<translation>AIを使ってデータを検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Click here to define the options for the AI based search</source>
-<translation>すべてのコーディングを表示する</translation>
+<translation>クリックしてAI検索の条件を設定します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>&lt;Start AI Search&gt;</source>
-<translation>人工知能の検索を開始する</translation>
+<translation>AI検索を開始</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2852,17 +2872,17 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Show previous coding of selected code</source>
-<translation>選択したコードの前のコーディングを表示</translation>
+<translation>選択中のコードの前のコーディング箇所を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Show next coding of selected code.</source>
-<translation>選択したコードの次のコーディングを表示します。</translation>
+<translation>選択中のコードの次のコーディング箇所を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Show codings flagged important</source>
-<translation>重要なフラグを付けたコーディングを表示する</translation>
+<translation>重要フラグ付きのコードを表示する</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2877,7 +2897,7 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Clear code filter</source>
-<translation>コードフィルターをクリアする</translation>
+<translation>コードのフィルターを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2887,7 +2907,7 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Code rule with examples</source>
-<translation>コード・ルールとその例</translation>
+<translation>コーディングルールと具体例を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2897,12 +2917,12 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>Project memo</source>
-<translation>プロジェクトメモ</translation>
+<translation>プロジェクトのメモ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
 <source>.</source>
-<translation>お問い合わせ</translation>
+<translation>.</translation>
 </message>
 </context>
 <context>
@@ -2920,27 +2940,27 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
 <source>Add a new coder name</source>
-<translation>新しいコーダー名を追加する</translation>
+<translation>新しいコーダー名を追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
 <source>New</source>
-<translation>新しい</translation>
+<translation>新規</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
 <source>Rename the selected coder. Note that this will affect the entire project.</source>
-<translation>選択したコーダーの名前を変更します。この操作はプロジェクト全体に影響を与えることに注意してください。</translation>
+<translation>選択したコーダーの名前を変更します。変更はプロジェクト全体に反映されます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
 <source>Rename</source>
-<translation>名前を変更する</translation>
+<translation>名前を変更</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
 <source>Warning: There is no undo. Make a project backup first.</source>
-<translation>警告：元に戻す操作はできません。まずプロジェクトのバックアップを作成してください。</translation>
+<translation>警告：この操作は元に戻せません。事前にプロジェクトのバックアップを作成してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
@@ -2950,7 +2970,7 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
 <source>(Go to Project &gt; Settings for more options)</source>
-<translation>(詳細なオプションについては、プロジェクト &gt; 設定に移動してください)</translation>
+<translation>（その他の設定は［プロジェクト］→［設定］で変更できます）</translation>
 </message>
 </context>
 <context>
@@ -2958,12 +2978,12 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_colour_selector.ui" line="0"/>
 <source>Colour selector</source>
-<translation>カラーセレクター</translation>
+<translation>色の選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_colour_selector.ui" line="0"/>
 <source>* Used</source>
-<translation>* 中古</translation>
+<translation>* 使用中</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_colour_selector.ui" line="0"/>
@@ -2973,27 +2993,27 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_colour_selector.ui" line="0"/>
 <source>Normal</source>
-<translation>ノーマル</translation>
+<translation>通常の色覚</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_colour_selector.ui" line="0"/>
 <source>Red weak</source>
-<translation>赤が弱い</translation>
+<translation>1型3色覚</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_colour_selector.ui" line="0"/>
 <source>Red blind</source>
-<translation>赤いブラインド</translation>
+<translation>1型2色覚</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_colour_selector.ui" line="0"/>
 <source>Green weak</source>
-<translation>グリーン・ウィーク</translation>
+<translation>2型3色覚</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_colour_selector.ui" line="0"/>
 <source>Green blind</source>
-<translation>グリーンブラインド</translation>
+<translation>2型2色覚</translation>
 </message>
 </context>
 <context>
@@ -3006,7 +3026,7 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_confirm_delete.ui" line="0"/>
 <source>.</source>
-<translation>お問い合わせ</translation>
+<translation>.</translation>
 </message>
 </context>
 <context>
@@ -3056,7 +3076,7 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
 <source>File summary</source>
-<translation>ファイル概要</translation>
+<translation>ファイルの概要</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
@@ -3066,7 +3086,7 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
 <source>Search results for text</source>
-<translation>テキストの検索結果</translation>
+<translation>検索結果内でテキストを検索</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
@@ -3076,12 +3096,12 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
 <source>File summary report</source>
-<translation>ファイル概要レポート</translation>
+<translation>ファイルの概要レポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
 <source>Select stopwords list by language</source>
-<translation>言語ごとにストップワードリストを選択する</translation>
+<translation>言語別のストップワードリストを選択</translation>
 </message>
 </context>
 <context>
@@ -3117,7 +3137,7 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_information.ui" line="0"/>
 <source>Information</source>
-<translation>インフォメーション</translation>
+<translation>情報</translation>
 </message>
 </context>
 <context>
@@ -3135,7 +3155,7 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Export</source>
-<translation>輸出</translation>
+<translation>エクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3155,7 +3175,7 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Export all journals as single text file.</source>
-<translation>すべての研究日誌を単一のテキストファイルとしてエクスポート</translation>
+<translation>すべての研究日誌を1つのテキストファイルにまとめてエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3166,10 +3186,17 @@ A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
 <translation>検索には正規表現を使用します。
-「.」は任意の1文字に一致します。例：「.ears」は「bears」と「years」に一致します。
-「?」は直前の文字が0回または1回出現する場合に一致します。例：「bears?」は「bear」と「bears」に一致します。
+
+「.」は改行を除く任意の1文字に一致します。
+例：「.ears」は「bears」や「years」に一致します。
+
+「?」は直前の文字が0回または1回出現する場合に一致します。
+例：「bears?」は「bear」と「bears」に一致します。
+
 「*」は直前の文字が0回以上出現する場合に一致します。
+
 「\.」はピリオド、「\?」は疑問符、「\n」は改行に一致します。
+
 正規表現の早見表：www.rexegg.com/regex-quickstart.html</translation>
 </message>
 <message>
@@ -3187,7 +3214,7 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
 <source>Search for text.
 check All journals for searching all journals</source>
 <translation>テキストを検索します。
-すべての研究日誌を検索するには、「すべての研究日誌を検索」にチェックを入れてください。</translation>
+すべての研究日誌を検索するには、［すべての研究日誌を検索］にチェックを入れてください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3208,7 +3235,7 @@ check All journals for searching all journals</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Add Attribute</source>
-<translation>属性を追加する</translation>
+<translation>属性を追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3218,7 +3245,7 @@ check All journals for searching all journals</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Modified</source>
-<translation>変形</translation>
+<translation>更新日時</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3329,8 +3356,8 @@ Text files (from any source) are exported from the text stored in the database a
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Export file from project folder as a linked file.
 Cannot export text transcription file associated with an audio or video as a linked file.</source>
-<translation>プロジェクトフォルダからファイルをリンクファイルとして書き出すことができません。
-オーディオまたはビデオに関連付けられたテキスト書き起こしファイルを、リンクファイルとして書き出すことができません。</translation>
+<translation>プロジェクトフォルダ内のファイルを外部に移動し、リンクファイルとして管理します。
+音声・動画に関連付けられた文字起こしファイルは対象外です。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3375,7 +3402,7 @@ e.g. interview_001</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Delete saved table display settings. </source>
-<translation>保存されたテーブル表示設定を削除します。</translation>
+<translation>保存した表の表示設定を削除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3390,16 +3417,20 @@ Does not work with PDF files. Instead extract the plain text and only import the
 The pseudonyms are stored in the qda data folder as pseudonyms.json
 After all text files are imported, remove this file from the project folder and store it securely.
 </source>
-<translation>仮名化（データの匿名化）
-テキストファイルをインポートする前に、置換対象となる名前やフレーズのリストを作成してください。
-以下のファイル形式に適用されます：docx、epub、htm、html、md、rtf、odt、txt、定性列の調査インポート。
-仮名置換は大文字小文字を区別します。
-したがって「Tom」と「TOM」には別々の項目が必要です。
+<translation>仮名化（データの非識別化）
 
-PDFファイルでは機能しません。代わりにPDFからプレーンテキストを抽出し、プレーンテキストのみをインポートしてください。
+テキストファイルをインポートする前に、仮名に置き換える名前や語句の一覧を作成してください。
 
-仮名はqdaデータフォルダ内のpseudonyms.jsonに保存されます。
-全テキストファイルのインポート完了後、このファイルをプロジェクトフォルダから削除し、安全に保管してください。</translation>
+対象ファイル形式：docx、epub、htm、html、md、rtf、odt、txt
+質問紙をインポートする際は、質的データの列も対象になります。
+
+置換時には大文字と小文字が区別されます。
+例えば、「Tom」と「TOM」は別々に登録する必要があります。
+
+PDFファイルには適用できません。PDFからプレーンテキストを抽出し、抽出したテキストのみをインポートしてください。
+
+元の名前や語句と仮名の対応表は、プロジェクトフォルダ（.qda）内にpseudonyms.jsonとして保存されます。
+すべてのテキストファイルのインポートが完了したら、このファイルをプロジェクトフォルダの外に移動し、安全に保管してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3407,10 +3438,9 @@ PDFファイルでは機能しません。代わりにPDFからプレーンテ�
 The speaker name must be at the start of a new line and less than 64 characters long.
 Formatted like below for name detection.
 "Name:", "{Name} or "[Name]"</source>
-<translation>話者をマークするテキスト文字起こしを選択してください。
-話者名は必ず改行の先頭に配置し、64文字未満にしてください。
-名前検出のため、以下の形式で記述してください。
-「名前:」, 「{名前} または 」[名前]"</translation>
+<translation>発言者にマークを付ける文字起こしファイルを選択してください。
+発言者名は63文字以内で、必ず行頭に置いてください。
+検出できる形式の例は「名前:」「{名前}」「[名前]」です。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3419,11 +3449,12 @@ Formatted like below for name detection.
 For csv and tsv files, please avoid using the following in the column names:  , ; |
 
 Surveys with many entries (e.g. more than 1,000) please wait, as importation will be slow.</source>
-<translation>インポートに関する注意事項
+<translation>質問紙のインポート
 
-CSVおよびTSVファイルの場合、列名には以下の文字を使用しないでください：  , ; |
+CSV・TSVファイルの列名には、次の記号を使用しないでください。
+カンマ（,）、セミコロン（;）、縦線（|）
 
-エントリ数が非常に多いアンケート（例：1,000件以上）については、インポートに時間がかかるため、しばらくお待ちください。</translation>
+回答件数が多い場合（例：1,000件を超える場合）は、インポートに時間がかかります。しばらくお待ちください。</translation>
 </message>
 </context>
 <context>
@@ -3436,12 +3467,12 @@ CSVおよびTSVファイルの場合、列名には以下の文字を使用し�
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
 <source>Manage bad links to files</source>
-<translation>ファイルへの不正リンクの管理</translation>
+<translation>リンク先が見つからないファイルの管理</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
 <source>Click on the file name to browse to the correct file location.</source>
-<translation>ファイル名をクリックして、正しいファイルの場所を参照してください。</translation>
+<translation>ファイル名をクリックして、正しい保存場所を指定してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
@@ -3451,7 +3482,7 @@ CSVおよびTSVファイルの場合、列名には以下の文字を使用し�
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
 <source>Search folders</source>
-<translation>検索フォルダ</translation>
+<translation>フォルダ内を検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
@@ -3475,47 +3506,47 @@ e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
 <message>
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
 <source>Reference manager</source>
-<translation>リファレンス・マネージャー</translation>
+<translation>文献の管理</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
 <source>Assign selected file(s) to selected reference. Press L or Link button below.</source>
-<translation>選択したファイルを選択した参照に割り当てます。下のLまたはLinkボタンを押してください。</translation>
+<translation>選択したファイルを選択中の文献に関連付けます。Lキーまたは下のリンクボタンを押してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
 <source>Hide assigned files</source>
-<translation>割り当てられたファイルを隠す</translation>
+<translation>割り当て済みのファイルを非表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
 <source>Hide assigned references</source>
-<translation>割り当てられた参照を隠す</translation>
+<translation>割り当て済みの文献を非表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
 <source>Delete selected reference</source>
-<translation>選択した参照を削除する</translation>
+<translation>選択した文献を削除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
 <source>Link selected files to selected reference</source>
-<translation>選択したファイルを選択したリファレンスにリンクする</translation>
+<translation>選択したファイルを選択中の文献にリンク</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
 <source>Unlink selected files from references</source>
-<translation>選択したリファレンスから選択したファイルを削除する</translation>
+<translation>選択したファイルと文献のリンクを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
 <source>Edit reference</source>
-<translation>参照を編集</translation>
+<translation>文献を編集</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
 <source>Import references. RIS or NBIB (PubMed) format.</source>
-<translation>参考文献のインポート RISフォーマット。</translation>
+<translation>RIS形式またはNBIB形式（PubMed）の文献をインポートします。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
@@ -3524,7 +3555,8 @@ Word matching uses words from reference title.
 Strong matches with 70% or more matching words are linked.
 Linking may be incorrect.
 Review after applying the function.</source>
-<translation>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;未割り当てのファイル名へのリファレンスを自動的にリンクします。&lt;/p&gt;&lt;p&gt;ワードマッチはリファレンスタイトルの単語を使用します。&lt;/p&gt;&lt;p&gt;70%以上の単語が一致する強いマッチがリンクされます。&lt;/p&gt;&lt;p&gt;リンクが正しくない場合があります。&lt;/p&gt;&lt;p&gt;機能適用後に見直してください。&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</translation>
+<translation>未割り当てのファイル名と文献タイトルの単語を照合し、一致率が70％を超える文献のうち、最も一致率の高いものに自動でリンクします。
+誤ってリンクされることがあるため、実行後に結果を確認してください。</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
@@ -3562,7 +3594,7 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
 <source>Clear</source>
-<translation>クリア</translation>
+<translation>全文消去</translation>
 </message>
 </context>
 <context>
@@ -3575,22 +3607,22 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_move_resize_rectangle.ui" line="0"/>
 <source>Move horizontally</source>
-<translation>水平移動</translation>
+<translation>横方向の移動量</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_move_resize_rectangle.ui" line="0"/>
 <source>Move vertically</source>
-<translation>垂直に動く</translation>
+<translation>縦方向の移動量</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_move_resize_rectangle.ui" line="0"/>
 <source>Resize horizontally</source>
-<translation>水平リサイズ</translation>
+<translation>幅の変更量</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_move_resize_rectangle.ui" line="0"/>
 <source>Resize vertically</source>
-<translation>縦方向のリサイズ</translation>
+<translation>高さの変更量</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_move_resize_rectangle.ui" line="0"/>
@@ -3603,7 +3635,7 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_move_resize_rectangle.ui" line="0"/>
 <source>Enter the amount of change required. e.g. 10 for 10 pixels or -10 for a reduction of 10 pixels.</source>
-<translation>例：10ピクセルの場合は10、10ピクセル減らす場合は-10。</translation>
+<translation>変更量をピクセル単位で入力してください。例えば、幅を10ピクセル広げる場合は10、狭める場合は-10と入力します。</translation>
 </message>
 </context>
 <context>
@@ -3716,7 +3748,7 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_pseudonyms.ui" line="0"/>
 <source>Click on a row to delete entry.</source>
-<translation>行をクリックすると項目が削除されます。</translation>
+<translation>削除する項目の行をクリックしてください。</translation>
 </message>
 </context>
 <context>
@@ -3729,17 +3761,18 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_refi_export_endings.ui" line="0"/>
 <source>No change to line endings</source>
-<translation>行末に変更はない</translation>
+<translation>改行コードを変更しない</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_refi_export_endings.ui" line="0"/>
 <source>Add line ending character for MAXQDA importation</source>
-<translation>MAXQDAインポートに行末文字を追加</translation>
+<translation>MAXQDAへのインポート用に改行コードを変更する</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_refi_export_endings.ui" line="0"/>
 <source>REFI-QDA project export. Plain text representation may need adjustment of line endings so that codes do not shift on import into other software.</source>
-<translation>REFI-QDAプロジェクトのエクスポート。プレーンテキスト表現では、他のソフトウェアにインポートする際にコードがずれないように、行末の調整が必要な場合があります。</translation>
+<translation>REFI-QDAプロジェクトのエクスポート
+他のソフトウェアにインポートしたときにコーディング箇所がずれないよう、プレーンテキストの改行コードを調整する必要がある場合があります。</translation>
 </message>
 </context>
 <context>
@@ -3747,12 +3780,12 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Code frequencies</source>
-<translation>コード周波数</translation>
+<translation>コードの出現頻度</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Code and category frequencies: overall and by coder</source>
-<translation>コードとカテゴリーの頻度：全体およびコーダー別</translation>
+<translation>コードとカテゴリーの出現頻度（全体・コーダー別）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
@@ -3868,27 +3901,27 @@ Attribute selection will override files or cases selected in the left-hand-side 
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>html</source>
-<translation>ツイート</translation>
+<translation>html</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>txt</source>
-<translation>ログイン</translation>
+<translation>txt</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>odt</source>
-<translation>ログイン</translation>
+<translation>odt</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>xlsx</source>
-<translation>ログイン</translation>
+<translation>xlsx</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>csv</source>
-<translation>ログイン</translation>
+<translation>csv</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3903,12 +3936,12 @@ Attribute selection will override files or cases selected in the left-hand-side 
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>File and case matrix options</source>
-<translation>ファイルおよびケースマトリックスのオプション</translation>
+<translation>ファイル別・ケース別のマトリックスを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Filter results for those marked Important</source>
-<translation>重要のマークが付いた結果を絞り込む</translation>
+<translation>重要フラグ付きの結果のみを表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3919,12 +3952,12 @@ Attribute selection will override files or cases selected in the left-hand-side 
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Memo reporting options</source>
-<translation>メモ報告オプション</translation>
+<translation>レポートに含めるメモを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Display summary statistics</source>
-<translation>要約統計を表示する</translation>
+<translation>要約統計を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3934,7 +3967,7 @@ Attribute selection will override files or cases selected in the left-hand-side 
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Transpose matrix</source>
-<translation>転置行列</translation>
+<translation>行と列を入れ替える</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3951,7 +3984,7 @@ Change Settings for number of characters and display style.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Search results for text</source>
-<translation>テキストの検索結果</translation>
+<translation>検索結果内でテキストを検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3973,12 +4006,12 @@ Set this before running results.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>A - z</source>
-<translation>A - Z</translation>
+<translation>コード名（昇順）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Z - a</source>
-<translation>郵便番号</translation>
+<translation>コード名（降順）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -4008,7 +4041,7 @@ Set this before running results.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Export matrix</source>
-<translation>輸出マトリックス</translation>
+<translation>マトリックス出力</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -4042,8 +4075,7 @@ Set this before running results.</source>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>To compare coding.
 Select two coders, one file, one code.</source>
-<translation>コーディングの比較
-2人のコーダー、1つのファイル、1つのコードを選択します。</translation>
+<translation>コーディングを比較するには、2人のコーダーと、ファイル、コードをそれぞれ1つずつ選択してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -4053,7 +4085,7 @@ Select two coders, one file, one code.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>Coders selected</source>
-<translation>選ばれたコーダー</translation>
+<translation>選択したコーダー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -4063,7 +4095,7 @@ Select two coders, one file, one code.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>Export ODT file</source>
-<translation>ODTファイルのエクスポート</translation>
+<translation>ODTファイルにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -4075,7 +4107,7 @@ Select 2 coders, 1 file, 1 code.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>Statistics explanation</source>
-<translation>統計の説明</translation>
+<translation>統計指標の説明を表示</translation>
 </message>
 </context>
 <context>
@@ -4138,7 +4170,7 @@ Select 2 coders, 1 file, 1 code.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Coders:</source>
-<translation>コーダー:</translation>
+<translation>コーダー：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
@@ -4156,7 +4188,7 @@ Select 2 coders, 1 file, 1 code.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Attribute selection parameters</source>
-<translation>属性選択パラメータ</translation>
+<translation>属性の選択条件</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4169,10 +4201,9 @@ Select 2 coders, 1 file, 1 code.</source>
 between requires 2 values separated by ; e.g. 1;100
  in and not in require 1 or more values separated by ;
 Wildcards for 'like' are % and _</source>
-<translation>属性のパラメータを選択します。
-betweenには、;で区切られた2つの値が必要です。
- in と not in は、.で区切られた1つ以上の値を必要とします；
-like' のワイルドカードは % と _ です。</translation>
+<translation>between：2つの値を ; で区切る（例：1;100）
+in / not in：1つ以上の値を ; で区切る
+like：ワイルドカードは % と _</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4184,12 +4215,12 @@ Do not use apostrophe or comma in any values.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Clear attribute selections</source>
-<translation>属性選択をクリアする</translation>
+<translation>属性の選択を解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Clear</source>
-<translation>クリア</translation>
+<translation>条件をクリア</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4201,7 +4232,7 @@ For all parameter selections</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>and</source>
-<translation>そして、</translation>
+<translation>かつ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4218,7 +4249,7 @@ For all parameter selections</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Delete saved filter settings</source>
-<translation>保存されたフィルター設定を削除する</translation>
+<translation>保存したフィルター設定を削除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4238,12 +4269,12 @@ For all parameter selections</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Operator</source>
-<translation>オペレーター</translation>
+<translation>演算子</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Value list</source>
-<translation>価値リスト</translation>
+<translation>値の一覧</translation>
 </message>
 </context>
 <context>
@@ -4297,19 +4328,21 @@ For all parameter selections</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Default project directory</source>
-<translation>デフォルトのプロジェクトディレクトリ</translation>
+<translation>既定のプロジェクトフォルダ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Backup video and audio files. Uncheck to speed up backups.
 Not recommended unless you have many large files slowing the backup.</source>
-<translation>ビデオファイルとオーディオファイルをバックアップします。チェックを外すとバックアップが高速化されます。
-バックアップに時間がかかる大きなファイルが多数ある場合を除き、お勧めしません。</translation>
+<translation>音声・動画ファイルもバックアップする
+チェックを外すとバックアップ時間を短縮できますが、
+容量の大きいファイルが多数ある場合を除き、
+チェックを外すことは推奨しません。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Backups</source>
-<translation>バックアップ</translation>
+<translation>バックアップの保存数</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4345,7 +4378,7 @@ Not recommended unless you have many large files slowing the backup.</source>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Set this name as the current coder.
 </source>
-<translation>この名前を現在のコーダーとして設定する。</translation>
+<translation>この名前を現在のコーダーとして設定</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4355,7 +4388,7 @@ Not recommended unless you have many large files slowing the backup.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Current coder: </source>
-<translation>現在のコーダー </translation>
+<translation>現在のコーダー：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4387,7 +4420,7 @@ src/qualcoder/i18nフォルダにある他の言語も追加できます。
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>General font and size</source>
-<translation>一般的なフォントとサイズ</translation>
+<translation>基本フォントとサイズ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4402,17 +4435,17 @@ src/qualcoder/i18nフォルダにある他の言語も追加できます。
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Reports with text context</source>
-<translation>テキスト・コンテキスト付きレポート</translation>
+<translation>レポートに前後の文脈を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Characters before and after</source>
-<translation>前後の文字</translation>
+<translation>前後に表示する文字数</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Text context, coded text style</source>
-<translation>テキストコンテキスト、コード化されたテキストスタイル</translation>
+<translation>コーディング箇所の強調方法</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4474,7 +4507,7 @@ src/qualcoder/i18nフォルダにある他の言語も追加できます。
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Show IDs</source>
-<translation>識別子を表示</translation>
+<translation>IDを表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4544,12 +4577,12 @@ src/qualcoder/i18nフォルダにある他の言語も追加できます。
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>AI Integration</source>
-<translation>人工知能の統合</translation>
+<translation>AI連携</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>enable AI integration</source>
-<translation>人工知能の統合を可能にする</translation>
+<translation>AI連携を有効にする</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4573,12 +4606,12 @@ QualCoder内蔵のAIエージェントと同じアクセス権（読み取り専
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>...</source>
-<translation>・・・</translation>
+<translation>…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>AI Profile:</source>
-<translation>人工知能のプロフィール：</translation>
+<translation>AIプロファイル：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4587,9 +4620,15 @@ QualCoder内蔵のAIエージェントと同じアクセス権（読み取り専
 - Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
 - Full access: The AI agent can change everything, but will usually ask for confirmation first.</source>
 <translation>プロジェクト内でAIエージェントに許可する操作を設定します。
-- 読み取り専用：AIエージェントは一切の変更ができません。
-- サンドボックス（既定）：AIエージェントはユーザーが作成したコードやメモを変更できませんが、独自のコードやメモを作成できます。
-- フルアクセス：AIエージェントはすべてを変更できますが、通常は変更前に確認を求めます。</translation>
+
+・読み取り専用
+AIエージェントはプロジェクトに変更を加えることができません。
+
+・サンドボックス（既定）
+AIエージェントはユーザーが作成したコードやメモを変更できませんが、独自のコードやメモを作成できます。
+
+・フルアクセス
+AIエージェントはプロジェクト内のすべてを変更できますが、通常は変更前に確認を求めます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4609,7 +4648,7 @@ QualCoder内蔵のAIエージェントと同じアクセス権（読み取り専
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Permissions:</source>
-<translation>アクセス権:</translation>
+<translation>アクセス権：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4619,17 +4658,17 @@ QualCoder内蔵のAIエージェントと同じアクセス権（読み取り専
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Edit Name</source>
-<translation>編集名</translation>
+<translation>名前を編集</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Authentication:</source>
-<translation>認証:</translation>
+<translation>認証：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Description:</source>
-<translation>説明 :</translation>
+<translation>説明：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4644,39 +4683,39 @@ QualCoder内蔵のAIエージェントと同じアクセス権（読み取り専
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Advanced AI Options...</source>
-<translation>高度な人工知能オプション</translation>
+<translation>高度なAIオプション…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>   Top_p:</source>
-<translation>トップ p:</translation>
+<translation>top_p：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Reasoning:</source>
-<translation>理由:</translation>
+<translation>推論レベル：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Select an available AI model. The large model is used for most of the AI features in QualCoder.</source>
-<translation>利用可能な人工知能モデルを選択します。大きなモデルは、QualCoder のほとんどの人工知能機能に使用されます。</translation>
+<translation>利用可能なAIモデルを選択してください。大型モデルは、QualCoderのほとんどのAI機能で使用されます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>&lt;select available model&gt;</source>
-<translation>利用可能なモデルを選択してください</translation>
+<translation>利用可能なモデルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>1.0</source>
-<translation>1.0 の</translation>
+<translation>1.0</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Temperature:</source>
-<translation>温度だ：</translation>
+<translation>温度（Temperature）：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4691,22 +4730,22 @@ QualCoder内蔵のAIエージェントと同じアクセス権（読み取り専
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>API Base URL:</source>
-<translation>API ベース URL:</translation>
+<translation>APIベースURL：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>If selected, the conversations will be in the same language as the rest of the user interface. You can select this language at the top of this window.</source>
-<translation>選択した場合、会話は他のユーザーインターフェイスと同じ言語で表示されます。この言語は、このウィンドウの上部で選択できます。</translation>
+<translation>チェックを入れると、AIとの会話に画面の表示言語を使用します。表示言語は、このウィンドウの上部で選択できます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>same as UI</source>
-<translation>ユーザーインターフェースと同じ</translation>
+<translation>画面の表示言語と同じ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>New AI Profile...</source>
-<translation>新しいAIプロフィール...</translation>
+<translation>新しいAIプロファイル…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4716,34 +4755,33 @@ QualCoder内蔵のAIエージェントと同じアクセス権（読み取り専
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Enter the name of your language here</source>
-<translation>ここに言語名を入力してください</translation>
+<translation>AIとの会話に使用する言語名を入力してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>context window:</source>
-<translation>コンテキストウィンドウ:</translation>
+<translation>コンテキストウィンドウ：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Large Model:</source>
-<translation>大型モデル:</translation>
+<translation>大型モデル：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Select an available AI model (can be the same as the large model). The fast model is used for simple tasks only.</source>
-<translation>利用可能な人工知能モデルを選択します (大規模モデルと同じにすることもできます)。高速モデルは単純なタスクにのみ使用されます。</translation>
+<translation>利用可能なAIモデルを選択してください。大型モデルと同じモデルも選択できます。高速モデルは、簡単な処理にのみ使用されます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>Language for AI conversations: </source>
-<translation>人工知能の会話のための言語： </translation>
+<translation>AIとの会話に使用する言語：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
 <source>   Fast Model:</source>
-<translation>高速モデル:
-</translation>
+<translation>高速モデル：</translation>
 </message>
 </context>
 <context>
@@ -4756,7 +4794,7 @@ QualCoder内蔵のAIエージェントと同じアクセス権（読み取り専
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Identifier:</source>
-<translation>識別子：</translation>
+<translation>表記形式：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
@@ -4768,8 +4806,10 @@ Name:、#Name:、@Name:、[Name]、{Name}、または独自のパターンを使
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Detect speakers: scan the selected files with the checked identifiers. Detection only runs when you press this button, so changing identifiers or files with many documents does not freeze the dialog. The scan shows progress and can be cancelled.</source>
-<translation>発言者を検出：チェックを入れた識別子を使って、選択したファイルから発言者を検出します。
-多数の文書を扱う場合でも、識別子やファイルの変更時に画面が応答しなくなるのを防ぐため、このボタンを押したときだけ検出を実行します。
+<translation>選択した表記形式に基づいて、指定したファイルから発言者を検出します。
+
+多数の文書を扱う際に、表記形式やファイルを変更するたびに画面が応答しなくなるのを防ぐため、このボタンを押したときだけ検出を実行します。
+
 検出中は進捗状況が表示され、途中でキャンセルできます。</translation>
 </message>
 <message>
@@ -4811,7 +4851,7 @@ Name:、#Name:、@Name:、[Name]、{Name}、または独自のパターンを使
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
 <source>Number of speakers and turns detected with the current identifier and files.</source>
-<translation>現在の識別子と選択したファイルで検出された発言者数と発言回数です。</translation>
+<translation>現在の表記形式に基づいて、選択したファイルから検出された発言者数と発言回数です。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
@@ -4869,64 +4909,64 @@ Name:、#Name:、@Name:、[Name]、{Name}、または独自のパターンを使
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Backup project before running these functions.</source>
-<translation>これらの関数を実行する前に、プロジェクトをバックアップしてください。</translation>
+<translation>これらの機能を実行する前に、プロジェクトをバックアップしてください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Dynamic update text content</source>
-<translation>テキストコンテンツの動的更新</translation>
+<translation>テキストファイルの差し替え</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Run update text content</source>
-<translation>テキスト内容の更新を実行する</translation>
+<translation>テキストの更新を実行</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Select text file to update</source>
-<translation>更新するテキストファイルを選択する</translation>
+<translation>更新対象のテキストファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Select replacement text file</source>
-<translation>置換テキストファイルを選択する</translation>
+<translation>差し替え用のテキストファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Merge project into this project</source>
-<translation>プロジェクトをこのプロジェクトにマージする</translation>
+<translation>現在のプロジェクトに別のプロジェクトをマージ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Run merge projects</source>
-<translation>マージプロジェクトを実行する</translation>
+<translation>プロジェクトのマージを実行</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Select project to merge</source>
-<translation>マージするプロジェクトを選択する</translation>
+<translation>マージするプロジェクトを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Select project to merge into this project</source>
-<translation>このプロジェクトにマージするプロジェクトを選択する</translation>
+<translation>現在のプロジェクトにマージするプロジェクトを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Change text positions</source>
-<translation>テキスト位置の変更</translation>
+<translation>コーディング位置の一括変更</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Change text code end positions ALL codes ALL files for current owner.</source>
-<translation>テキストコードの終了位置を変更する すべてのコード 現在の所有者のためのすべてのファイル。</translation>
+<translation>全ファイルで、現在のコーダーによるコーディングの終了位置を一括変更します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Change text code start positions ALL codes ALL files for current owner.</source>
-<translation>テキストコードの開始位置を変更する すべてのコード 現在の所有者のためのすべてのファイル。</translation>
+<translation>全ファイルで、現在のコーダーによるコーディングの開始位置を一括変更します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
@@ -4940,7 +4980,7 @@ or reduce (negative numbers)</source>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Run</source>
-<translation>実行する</translation>
+<translation>実行</translation>
 </message>
 </context>
 <context>
@@ -4948,7 +4988,7 @@ or reduce (negative numbers)</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>SQL_statements</source>
-<translation>SQL_ステートメント</translation>
+<translation>SQL文</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
@@ -4988,22 +5028,22 @@ or reduce (negative numbers)</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>;</source>
-<translation>;;;</translation>
+<translation>;</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>|</source>
-<translation>お問い合わせ</translation>
+<translation>|</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>All fields quoted with quotation marks.</source>
-<translation>すべてのフィールドを引用符で囲む。</translation>
+<translation>すべてのフィールドを二重引用符で囲む</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>Quote</source>
-<translation>引用</translation>
+<translation>引用符で囲む</translation>
 </message>
 </context>
 <context>
@@ -5043,12 +5083,12 @@ red underline = Assigned to code or annotation</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Transcription:</source>
-<translation>テープ起こし：</translation>
+<translation>文字起こし：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Search for text.</source>
-<translation>文字列を検索します。</translation>
+<translation>テキストを検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -5069,11 +5109,18 @@ A ‘?’ after a character will match one or none times that character, e.g. �
 A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-<translation>検索には正規表現が使用できます。
-「.」は任意の1文字に一致します。例えば「.ears」は「bears」や「years」に一致します。
-文字の後に「?」を付けると、直前の文字が0回または1回出現する場合に一致します。例えば「bears?」は「bear」や「bears」に一致します。
-文字の後に「*」を付けると、直前の文字が0回以上繰り返される場合に一致します。
+<translation>検索には正規表現を使用します。
+
+「.」は改行を除く任意の1文字に一致します。
+例：「.ears」は「bears」や「years」に一致します。
+
+「?」は直前の文字が0回または1回出現する場合に一致します。
+例：「bears?」は「bear」と「bears」に一致します。
+
+「*」は直前の文字が0回以上出現する場合に一致します。
+
 「\.」はピリオド、「\?」は疑問符、「\n」は改行に一致します。
+
 正規表現の早見表：www.rexegg.com/regex-quickstart.html</translation>
 </message>
 <message>
@@ -5143,12 +5190,12 @@ Ctrl+S または Ctrl+P</translation>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Audio:</source>
-<translation>オーディオ：</translation>
+<translation>音声：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>Scroll transcript while playing. (Transcript is read only)</source>
-<translation>再生中にトランスクリプトをスクロールします。(読み上げのみ）</translation>
+<translation>再生に合わせて文字起こしをスクロールします（読み取り専用）。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -5160,7 +5207,7 @@ Ctrl + Shift + &lt; decrease play rate, minimum 0.1</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
 <source>1.0x</source>
-<translation>1.0xの</translation>
+<translation>1.0x</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -5257,7 +5304,7 @@ Forward 5 seconds. Press 5</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
 <source>Search for text.</source>
-<translation>テキストを検索する。</translation>
+<translation>テキストを検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
@@ -5273,10 +5320,17 @@ A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
 <translation>検索には正規表現を使用します。
-「.」は任意の1文字に一致します。例：「.ears」は「bears」と「years」に一致します。
-「?」は直前の文字が0回または1回出現する場合に一致します。例：「bears?」は「bear」と「bears」に一致します。
+
+「.」は改行を除く任意の1文字に一致します。
+例：「.ears」は「bears」や「years」に一致します。
+
+「?」は直前の文字が0回または1回出現する場合に一致します。
+例：「bears?」は「bear」と「bears」に一致します。
+
 「*」は直前の文字が0回以上出現する場合に一致します。
+
 「\.」はピリオド、「\?」は疑問符、「\n」は改行に一致します。
+
 正規表現の早見表：www.rexegg.com/regex-quickstart.html</translation>
 </message>
 <message>
@@ -5289,16 +5343,16 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
 <source>Avoid selecting sections of text with a combination of not underlined (not coded / annotated / case-assigned) and underlined (coded, annotated, case-assigned).
 Positions of the underlying codes / annotations / case-assigned may not correctly adjust if text is typed over or deleted.
 Do not code this text until you reload Coding - Code Text from the menu bar.</source>
-<translation>下線なし（コードなし／注釈あり／ケース指定あり）と下線あり（コードあり／注釈あり／ケース指定あり）の組み合わせでテキストのセクションを選択することは避けてください。
-テキストを打ち直したり、削除したりすると、コード/注釈/大文字小文字の位置が正しく調整されないことがあります。
-メニューバーから「コーディング - コードテキスト」を再読み込みするまで、このテキストをコーディングしないでください。</translation>
+<translation>下線のない部分と下線のある部分（コード、注釈、ケースへの割り当てがある箇所）をまとめて選択するのは避けてください。
+上書きや削除をすると、コード、注釈、ケースへの割り当ての位置がずれるおそれがあります。
+コーディングの再開前に、［コーディング］→［テキストのコーディング］を開き直してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
 <source>Do not select sections of text with a combination of not underlined (not coded / annotated / case-assigned) and underlined (coded, annotated, case-assigned). Positions of the underlying codes / annotations / case-assigned may not correctly adjust if selected text is typed over or deleted.
 Do not code this text until you reload Coding - Code Text from the menu bar.</source>
-<translation>下線なし(コードなし/注釈あり/ケース指定あり)と下線あり(コードあり/注釈あり/ケース指定あり)の組み合わせでテキストのセクションを選択しないでください。選択したテキストを打ち直したり、削除したりすると、コード/注釈/ケースアサイ ントの位置が正しく調整されないことがあります。
-メニューバーから「コーディング - コードテキスト」を再読み込みするまで、このテキストをコーディングしないでください。</translation>
+<translation>下線の有無が異なる部分をまとめて選択しないでください。上書きや削除で、コード、注釈、ケースへの割り当ての位置がずれるおそれがあります。
+コーディングの再開前に、［コーディング］→［テキストのコーディング］を開き直してください。</translation>
 </message>
 </context>
 <context>
@@ -5306,7 +5360,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_error_dlg.ui" line="0"/>
 <source>Uncaught exception</source>
-<translation>未捕捉の例外</translation>
+<translation>処理されなかった例外</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_error_dlg.ui" line="0"/>
@@ -5316,7 +5370,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_error_dlg.ui" line="0"/>
 <source>Error traceback (most recent call last):</source>
-<translation>エラーのトレースバック（最新の呼び出しが最後）：</translation>
+<translation>エラーのトレースバック（最後に実行された処理が末尾に表示されます）：</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_error_dlg.ui" line="0"/>
@@ -5487,12 +5541,12 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Export</source>
-<translation>輸出</translation>
+<translation>エクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Import</source>
-<translation>輸入</translation>
+<translation>インポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5502,7 +5556,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>AI</source>
-<translation>人工知能</translation>
+<translation>AI</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5517,23 +5571,23 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Create New Project</source>
-<translation>新規プロジェクトの作成</translation>
+<translation>新しいプロジェクトを作成</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Open Project</source>
-<translation>オープン・プロジェクト</translation>
+<translation>プロジェクトを開く</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Close Project</source>
-<translation>プロジェクト終了</translation>
+<translation>プロジェクトを閉じる</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Project Memo</source>
-<translation>プロジェクト・メモ</translation>
+<translation>プロジェクトのメモ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5544,7 +5598,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Exit</source>
-<translation>出口</translation>
+<translation>終了</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5554,7 +5608,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Cases</source>
-<translation>事例</translation>
+<translation>ケース</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5569,7 +5623,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Code text</source>
-<translation>コード・テキスト</translation>
+<translation>テキストのコーディング</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5594,7 +5648,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Import Attributes</source>
-<translation>インポート属性</translation>
+<translation>属性のインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5614,18 +5668,18 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Contents</source>
-<translation>内容</translation>
+<translation>マニュアルを開く</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>About</source>
-<translation>について</translation>
+<translation>バージョン情報</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Import survey</source>
-<translation>輸入調査</translation>
+<translation>質問紙のインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5640,7 +5694,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Coding comparison</source>
-<translation>コーディング比較</translation>
+<translation>コーダー間のコーディング比較</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5655,17 +5709,17 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Export codebook as ODT file</source>
-<translation>コードブックをODTファイルとしてエクスポート</translation>
+<translation>コードブックをODT形式でエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Code image</source>
-<translation>コード画像</translation>
+<translation>画像のコーディング</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Code frequencies</source>
-<translation>コード周波数</translation>
+<translation>コードの出現頻度</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5675,13 +5729,13 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Code audio/video</source>
-<translation>コード・オーディオ/ビデオ</translation>
+<translation>音声・動画のコーディング</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>REFI-QDA Project export</source>
-<translation>REFI-QDAプロジェクト輸出</translation>
+<translation>REFI-QDAプロジェクトのエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5701,12 +5755,12 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>RQDA Project import</source>
-<translation>RQDAプロジェクト輸入</translation>
+<translation>RQDAプロジェクトのインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Project summary</source>
-<translation>プロジェクト概要</translation>
+<translation>プロジェクトの概要</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5716,7 +5770,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Code relations</source>
-<translation>コード関係</translation>
+<translation>コード間の関係</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5726,7 +5780,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Bad links to files</source>
-<translation>ファイルへのリンクが切れている</translation>
+<translation>リンク先が見つからないファイル</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5736,17 +5790,17 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>File summary</source>
-<translation>ファイル概要</translation>
+<translation>ファイルの概要</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Code summary</source>
-<translation>コード概要</translation>
+<translation>コードの概要</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Coding comparison by file</source>
-<translation>ファイル別コーディング比較</translation>
+<translation>ファイル別のコーダー間比較</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5761,12 +5815,12 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Export codebook with memos as ODT file</source>
-<translation>メモを含むコードブックをODTファイルとしてエクスポート</translation>
+<translation>メモ付きコードブックをODT形式でエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Import references RIS format</source>
-<translation>参考文献のインポート RISフォーマット</translation>
+<translation>RIS形式の文献をインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5776,12 +5830,12 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Colour scheme</source>
-<translation>カラースキーム</translation>
+<translation>配色設定</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Import plain text codes list</source>
-<translation>プレーンテキストコードリストのインポート</translation>
+<translation>プレーンテキスト形式のコード一覧をインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5796,7 +5850,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Code pdf</source>
-<translation>コードpdf</translation>
+<translation>PDFのコーディング</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5822,17 +5876,17 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>AI assisted coding</source>
-<translation>人工知能によるコーディング支援</translation>
+<translation>AIによるコーディング支援</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>AI related Settings</source>
-<translation>人工知能関連の設定</translation>
+<translation>AI関連の設定</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Prompt library</source>
-<translation>プロンプト・ライブラリー</translation>
+<translation>プロンプトライブラリ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5842,7 +5896,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Code organiser</source>
-<translation>コード・オーガナイザー</translation>
+<translation>コードオーガナイザー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5852,17 +5906,17 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Code co-occurrence</source>
-<translation>コード共起</translation>
+<translation>コードの共起</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Code counts by file/case</source>
-<translation>ファイル/ケースごとのコード数</translation>
+<translation>ファイル別・ケース別のコード数</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
 <source>Taguette import</source>
-<translation>タゲットのインポート</translation>
+<translation>Taguetteプロジェクトをインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
