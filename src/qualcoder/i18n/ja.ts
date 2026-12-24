@@ -1237,17 +1237,17 @@ Ordered by file name and code name.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Code Co-occurrence</source>
-<translation type="unfinished">コード 共存</translation>
+<translation>コードの共起</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Show the overlapping codes.</source>
-<translation type="unfinished">重複コードを表示します。</translation>
+<translation>重なり合うコードを表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Code co-occurrence</source>
-<translation type="unfinished">コード共起</translation>
+<translation>コードの共起</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1288,8 +1288,8 @@ Ordered by file name and code name.</source>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Export Co-occurrence Graph Image
 Right-click for format options</source>
-<translation type="unfinished">Co-occurrence グラフ画像のエクスポート
-フォーマットオプションの右クリック</translation>
+<translation>共起グラフを画像としてエクスポート
+右クリックで書式設定を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1302,12 +1302,12 @@ Right-click for format options
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Highlight colour</source>
-<translation type="unfinished">ハイライトカラー</translation>
+<translation>ハイライトの色を変更</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Transpose</source>
-<translation type="unfinished">トランスポーズ</translation>
+<translation>コードの表示順を逆にする</translation>
 </message>
 </context>
 <context>
