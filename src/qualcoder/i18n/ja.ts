@@ -3845,7 +3845,7 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Run report</source>
-<translation type="unfinished">レポートを実行する</translation>
+<translation>レポートを実行</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3856,13 +3856,13 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Attributes.
 Attribute selection will override files or cases selected in the left-hand-side lists.</source>
-<translation type="unfinished">属性。
-属性選択は、左側のリストで選択したファイルやケースを上書きします。</translation>
+<translation>属性を選択します。
+属性による選択は、左側のリストで選択したファイルやケースよりも優先されます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Export</source>
-<translation type="unfinished">輸出</translation>
+<translation>エクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3939,8 +3939,8 @@ Attribute selection will override files or cases selected in the left-hand-side 
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Surround coded text with pre-text and post-text.
 Change Settings for number of characters and display style.</source>
-<translation type="unfinished">コード化されたテキストをプレテキストとポストテキストで囲みます。
-文字数と表示スタイルの設定変更。</translation>
+<translation>コーディングしたテキストの前後の文章も表示します。
+表示する文字数と表示形式は「設定」で変更できます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3960,14 +3960,14 @@ Change Settings for number of characters and display style.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Search for next occurrence in results</source>
-<translation type="unfinished">結果の次の発生を検索</translation>
+<translation>検索結果内で次の一致箇所を検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Code names sort order.
 Set this before running results.</source>
-<translation type="unfinished">コード名ソート順。
-結果を実行する前にこれを設定します。</translation>
+<translation>コード名の並べ替え順を指定します。
+レポートを実行する前に設定してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3997,7 +3997,7 @@ Set this before running results.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Export file or case variables in columns for CSV or XLSX export</source>
-<translation type="unfinished">CSV または XLSX エクスポート用の列のファイルまたはケース変数</translation>
+<translation>CSVまたはXLSX形式でエクスポートする際に、ファイルまたはケースの属性を列として出力</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -4012,7 +4012,7 @@ Set this before running results.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Show references</source>
-<translation type="unfinished">参照を表示</translation>
+<translation>参考文献を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
