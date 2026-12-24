@@ -1054,7 +1054,7 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Relationship types</source>
-<translation type="unfinished">関係のタイプ</translation>
+<translation>関係の種類</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1114,7 +1114,7 @@ Warning. No Undo option.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Search for next occurrence in results</source>
-<translation type="unfinished">結果の次の発生を検索</translation>
+<translation>検索結果内で次の一致箇所を検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1998,7 +1998,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
 <source>This coded area</source>
-<translation type="unfinished">このコードされた領域</translation>
+<translation>このコーディング領域</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
@@ -2008,7 +2008,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
 <source>Undo all changes.</source>
-<translation type="unfinished">すべての変更を行わない。</translation>
+<translation>すべての変更を元に戻します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
@@ -3256,12 +3256,12 @@ check All journals for searching all journals</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_attributes.ui" line="0"/>
 <source>Add</source>
-<translation type="unfinished">追加する</translation>
+<translation>追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_attributes.ui" line="0"/>
 <source>Delete</source>
-<translation type="unfinished">削除</translation>
+<translation>削除</translation>
 </message>
 </context>
 <context>
