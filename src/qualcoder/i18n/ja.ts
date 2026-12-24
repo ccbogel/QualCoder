@@ -610,17 +610,17 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Select coder. Blank for all.</source>
-<translation type="unfinished">コーダを選択します。 すべてのために空白。</translation>
+<translation>コーダーを選択します。空欄の場合はすべてのコーダーが対象になります。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Exact match text segments report</source>
-<translation type="unfinished">正確なマッチテキストセグメントレポート</translation>
+<translation>テキストコーディングの完全一致レポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Select coder. Blank for all</source>
-<translation type="unfinished">コーダを選択します。 すべての空白</translation>
+<translation>コーダーを選択します。空欄の場合はすべてのコーダーが対象になります。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -636,7 +636,7 @@ Right-click for options</source>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Coded text filter. Must include this text.</source>
-<translation type="unfinished">コードされたテキスト フィルター。 このテキストを含む必要があります。</translation>
+<translation>指定した文字列を含むコーディング済みテキストに絞り込みます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -653,7 +653,7 @@ Checked - any selected codes must match exactly.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Matching exact coded text for multiple codes are collated into one line.</source>
-<translation type="unfinished">複数のコードのコード化されたテキストを1行にまとめます。</translation>
+<translation>複数のコードでコーディング範囲が完全に一致する場合、結果を1行にまとめて表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -663,7 +663,7 @@ Checked - any selected codes must match exactly.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>File attributes filter</source>
-<translation type="unfinished">ファイル属性フィルタ</translation>
+<translation>ファイル属性フィルター</translation>
 </message>
 </context>
 <context>
