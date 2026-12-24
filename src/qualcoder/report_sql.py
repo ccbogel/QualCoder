@@ -822,6 +822,25 @@ JOIN code_name y ON y.cid = b.cid \n\
 -- WHERE x.name = "code name"  -- Uncomment and give a specific code name to filter the results \n\
 GROUP BY a.ctid \n\
 ORDER BY s.name, a.pos0',
+               '-- OVERLAPPING TEXT CODES WITH DOUBLE UPs\n\
+-- SHOWS CODE1 SHARED WITH CODE2 AND ON A SEPARATE LINE CODE2 SHARED WITH CODE1\n\
+SELECT s.name AS Filename, a.seltext AS Extract1, \n\
+  substr(a.seltext, max(b.pos0 - a.pos0, 0) + 1,\n\
+    min(a.pos1, b.pos1) - max(a.pos0, b.pos0)) AS shared_text,\n\
+  a.owner AS Coder1, x.name as Code1,\n\
+ b.owner AS Coder2, y.name AS Code2,\n\
+  CASE WHEN a.ctid IN (SELECT ctid FROM code_text_visible)\n\
+        AND b.ctid IN (SELECT ctid FROM code_text_visible)\n\
+       THEN "" ELSE "hidden coder" END AS note\n\
+FROM code_text a\n\
+JOIN source s ON s.id = a.fid\n\
+JOIN code_name x ON x.cid = a.cid\n\
+JOIN code_text b ON b.fid = a.fid AND b.cid <> a.cid\n\
+  AND b.pos0 < a.pos1 AND b.pos1 > a.pos0\n\
+JOIN code_name y ON y.cid = b.cid\n\
+--WHERE x.name = "codename1"  -- limit which codes\n\
+--  AND y.name IN ("codename2","codename3")  -- limit which overlapping codes\n\
+ORDER BY length(shared_text), s.name, a.pos0',
 
                '-- ALL OR SELECTED ANNOTATIONS\nselect annotation.anid as "Annotation ID" , annotation.memo as "Annotation text", \n\
 annotation.fid as "File ID" , source.name as "File name", annotation.pos0 as "Start position", \n\
