@@ -32,10 +32,13 @@ https://qualcoder.org/
 
 import argparse
 import os
+import re
 import shutil
+import string
 import subprocess
 import sys
 import zipfile
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -475,6 +478,260 @@ def analyze_translation_status(language: Optional[str] = None) -> str:
     return str(output_path)
 
 # --- Translation Checks ---
+_PERCENT_SPEC_RE = re.compile(
+    r"%(?:\((?P<key>[^)]*)\))?"
+    r"(?P<flags>[-+ #0]*)"
+    r"(?P<width>[0-9]+|\*)?"
+    r"(?P<precision>\.(?:[0-9]+|\*))?"
+    r"(?P<length>[hlL])?"
+    r"(?P<conversion>[diouxXeEfFgGcrsa])"
+)
+_PERCENT_CANDIDATE_RE = re.compile(
+    r"%(?:\([^)]*\))?[-+ #0]*(?:[0-9]+|\*)?(?:\.(?:[0-9]+|\*))?[hlL]?[a-zA-Z]?"
+)
+_QT_PLACEHOLDER_RE = re.compile(r"%(?:L[1-9][0-9]?|[1-9][0-9]?)(?![0-9])|%n\b")
+
+
+def _canonical_field_name(name: str) -> Optional[str]:
+    if not name:
+        return None
+    root_end = len(name)
+    for index, char in enumerate(name):
+        if char in ".[":
+            root_end = index
+            break
+    root = name[:root_end]
+    if not root:
+        return None
+    if root.isdigit():
+        try:
+            root = str(int(root))
+        except ValueError:
+            return None
+    elif not root.isidentifier() and any(
+        char.isspace() or char in "\"'{}[],:" for char in root
+    ):
+        return None
+    result = root
+    position = root_end
+    while position < len(name):
+        if name[position] == ".":
+            position += 1
+            start = position
+            while position < len(name) and name[position] not in ".[":
+                if name[position] in "]}":
+                    return None
+                position += 1
+            attribute = name[start:position]
+            if not attribute or any(
+                char.isspace() or char in "\"'[]{}" for char in attribute
+            ):
+                return None
+            result += "." + attribute
+        elif name[position] == "[":
+            end = name.find("]", position + 1)
+            if end == -1:
+                return None
+            index = name[position + 1:end]
+            if not index or "[" in index or "]" in index:
+                return None
+            if index.isdigit():
+                try:
+                    index = str(int(index))
+                except ValueError:
+                    return None
+            result += "[" + index + "]"
+            position = end + 1
+        else:
+            return None
+    return result
+
+
+def _is_positional_field(name: str) -> bool:
+    root_end = len(name)
+    for index, char in enumerate(name):
+        if char in ".[":
+            root_end = index
+            break
+    return name[:root_end].isdigit()
+
+
+def _brace_fields(text: str) -> Optional[tuple]:
+    """Return canonical replacement fields, including nested format specifications."""
+    auto_index = 0
+
+    def parse_template(template: str) -> tuple:
+        nonlocal auto_index
+        tokens = []
+        for literal, name, format_spec, conversion in string.Formatter().parse(template):
+            if literal:
+                tokens.append(("literal", literal))
+            if name is None:
+                continue
+            if conversion not in (None, "r", "s", "a"):
+                raise ValueError
+            if name == "":
+                name = str(auto_index)
+                auto_index += 1
+            name = _canonical_field_name(name)
+            if name is None:
+                raise ValueError
+            nested = parse_template(format_spec) if format_spec else ()
+            tokens.append(("field", (name, conversion, nested)))
+        return tuple(tokens)
+
+    try:
+        tokens = parse_template(text)
+    except ValueError:
+        return None
+    return tuple(token[1] for token in tokens if token[0] == "field")
+
+
+def _brace_fields_equal(source: tuple, translated: tuple) -> bool:
+    source_positional = tuple(field for field in source if _is_positional_field(field[0]))
+    translated_positional = tuple(field for field in translated if _is_positional_field(field[0]))
+    source_named = Counter(field for field in source if not _is_positional_field(field[0]))
+    translated_named = Counter(field for field in translated if not _is_positional_field(field[0]))
+    return source_positional == translated_positional and source_named == translated_named
+
+
+def _format_brace_field(field: tuple) -> str:
+    name, conversion, spec = field
+    result = name + (("!" + conversion) if conversion else "")
+    if spec:
+        result += ":" + "".join(
+            token[1] if token[0] == "literal" else "{" + _format_brace_field(token[1]) + "}"
+            for token in spec
+        )
+    return result
+
+
+def _normalize_percent_spec(spec: str) -> tuple:
+    match = _PERCENT_SPEC_RE.fullmatch(spec)
+    if match is None:
+        return None, "", "", "", "invalid:" + spec
+    key = match.group("key")
+    flags = set(match.group("flags"))
+    width = match.group("width") or ""
+    precision = match.group("precision") or ""
+    conversion = match.group("conversion")
+    if conversion in "iu":
+        conversion = "d"
+    if width.isdigit():
+        width = str(int(width))
+    if precision.startswith(".") and precision[1:].isdigit():
+        precision = "." + str(int(precision[1:]))
+    if conversion in "srac":
+        flags -= set("#0+ ")
+    else:
+        if conversion in "diu" or (conversion in "eEfF" and precision not in (".0", ".*")):
+            flags.discard("#")
+        if not width or "-" in flags:
+            flags.discard("0")
+        if "+" in flags:
+            flags.discard(" ")
+    if not width:
+        flags.discard("-")
+        flags.discard("0")
+    normalized_flags = "".join(flag for flag in "-+ #0" if flag in flags)
+    return key, normalized_flags, width, precision, conversion
+
+
+def _percent_specs(text: str) -> list[str]:
+    specs = []
+    position = 0
+    while position < len(text):
+        if text[position] != "%":
+            position += 1
+            continue
+        if position + 1 < len(text) and text[position + 1] == "%":
+            position += 2
+            continue
+        match = _PERCENT_CANDIDATE_RE.match(text, position)
+        if match is None:
+            position += 1
+            continue
+        specs.append(match.group(0))
+        position = match.end()
+    return specs
+
+
+def _percent_placeholder_problem(msgid: str, msgstr: str) -> str:
+    source_specs = _percent_specs(msgid)
+    translated_specs = _percent_specs(msgstr)
+    source_normalized = [_normalize_percent_spec(spec) for spec in source_specs]
+    translated_normalized = [_normalize_percent_spec(spec) for spec in translated_specs]
+    named = any(spec[0] is not None for spec in source_normalized + translated_normalized)
+    if named:
+        equal = Counter(source_normalized) == Counter(translated_normalized)
+    else:
+        equal = source_normalized == translated_normalized
+    if not equal:
+        return f"expected {source_specs}, found {translated_specs}"
+    return ""
+
+
+def _qt_placeholders(text: str) -> Counter:
+    placeholders = Counter()
+    position = 0
+    while position < len(text):
+        if text[position] != "%":
+            position += 1
+            continue
+        if position + 1 < len(text) and text[position + 1] == "%":
+            position += 2
+            continue
+        match = _QT_PLACEHOLDER_RE.match(text, position)
+        if match is None:
+            position += 1
+            continue
+        placeholders[match.group(0)] += 1
+        position = match.end()
+    return placeholders
+
+
+def _qt_placeholder_problem(source: str, translation: str) -> str:
+    source_placeholders = _qt_placeholders(source)
+    translated_placeholders = _qt_placeholders(translation)
+    if source_placeholders != translated_placeholders:
+        expected = sorted(source_placeholders.elements())
+        found = sorted(translated_placeholders.elements())
+        return f"expected {expected}, found {found}"
+    return ""
+
+
+def _ts_placeholder_problem(source, translation) -> str:
+    source_text = "".join(source.itertext())
+    forms = translation.findall("numerusform")
+    if forms:
+        for form in forms:
+            problem = _qt_placeholder_problem(source_text, "".join(form.itertext()))
+            if problem:
+                return problem
+        return ""
+    return _qt_placeholder_problem(source_text, "".join(translation.itertext()))
+
+
+def find_placeholder_problem(msgid: str, msgstr: str, flags: Tuple[str, ...] = ()) -> str:
+    """Describe how the placeholders of a translation differ from its source, or return "".
+
+    A lost or renamed placeholder hides information or raises an error at runtime.
+    """
+    source_fields = _brace_fields(msgid)
+    if source_fields:
+        translated_fields = _brace_fields(msgstr)
+        if translated_fields is None:
+            return "invalid braces"
+        if not _brace_fields_equal(source_fields, translated_fields):
+            expected = sorted(_format_brace_field(field) for field in source_fields)
+            found = sorted(_format_brace_field(field) for field in translated_fields)
+            return f"expected {expected}, found {found}"
+
+    if "python-format" in flags:
+        return _percent_placeholder_problem(msgid, msgstr)
+    return ""
+
+
 def check_translations(language: Optional[str] = None) -> str:
     """Check .po and .ts files for errors and generate a report."""
     print("\n--- Starting translation check ---")
@@ -498,6 +755,10 @@ def check_translations(language: Optional[str] = None) -> str:
                         issues.append(f"[PO] {lang}: Untranslated entry -> '{entry.msgid}'")
                     if "fuzzy" in entry.flags:
                         issues.append(f"[PO] {lang}: Fuzzy entry -> '{entry.msgid}'")
+                    if entry.msgstr and not entry.obsolete:
+                        problem = find_placeholder_problem(entry.msgid, entry.msgstr, tuple(entry.flags))
+                        if problem:
+                            issues.append(f"[PO] {lang}: Placeholder mismatch ({problem}) -> '{entry.msgid}'")
             except Exception as e:
                 issues.append(f"[PO] {lang}: Error reading file -> {str(e)}")
 
@@ -516,13 +777,19 @@ def check_translations(language: Optional[str] = None) -> str:
                 for message in root.xpath("//message"):
                     source = message.find("source")
                     translation = message.find("translation")
+                    source_text = "".join(source.itertext()) if source is not None else ""
+                    translation_text = "".join(translation.itertext()) if translation is not None else ""
                     if source is not None and translation is None:
-                        issues.append(f"[TS] {lang}: Missing translation for -> '{source.text}'")
+                        issues.append(f"[TS] {lang}: Missing translation for -> '{source_text}'")
                     elif translation is not None:
-                        if not translation.text or not translation.text.strip():
-                            issues.append(f"[TS] {lang}: Empty translation for -> '{source.text}'")
+                        if not translation_text.strip():
+                            issues.append(f"[TS] {lang}: Empty translation for -> '{source_text}'")
                         if translation.get("type") == "unfinished":
-                            issues.append(f"[TS] {lang}: Unfinished translation for -> '{source.text}'")
+                            issues.append(f"[TS] {lang}: Unfinished translation for -> '{source_text}'")
+                        if source is not None and translation_text.strip():
+                            problem = _ts_placeholder_problem(source, translation)
+                            if problem:
+                                issues.append(f"[TS] {lang}: Placeholder mismatch ({problem}) -> '{source_text}'")
             except Exception as e:
                 issues.append(f"[TS] {lang}: Error reading file -> {str(e)}")
 
