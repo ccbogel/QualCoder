@@ -1664,26 +1664,26 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Add case</source>
-<translation type="unfinished">ケースの追加</translation>
+<translation>ケースを追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Delete case</source>
-<translation type="unfinished">ケースの削除</translation>
+<translation>ケースを削除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Import cases
 Import from a csv or xlsx file.
 The file must have a header row and the first column must have the unique case names or identifiers. Subsequent columns are attributes for each case.</source>
-<translation type="unfinished">インポートケース
-csv または xlsx ファイルからインポートします。
-ファイルがヘッダ行と最初の列に固有のケース名または識別子を持っている必要があります。 サブシーケントカラムは各ケースの属性です。</translation>
+<translation>ケースをインポート
+CSVまたはXLSXファイルからインポートします。
+ファイルには見出し行が必要です。1列目には重複しないケース名または識別子を、2列目以降には各ケースの属性を入力してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Add attribute</source>
-<translation type="unfinished">Add 属性</translation>
+<translation>属性を追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -1693,12 +1693,12 @@ csv または xlsx ファイルからインポートします。
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Case file manager</source>
-<translation type="unfinished">ケースファイルマネージャー</translation>
+<translation>ケースのファイル管理</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Export attributes to file</source>
-<translation type="unfinished">ファイルに属性をエクスポートする</translation>
+<translation>属性をファイルにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
