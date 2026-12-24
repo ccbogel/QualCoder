@@ -841,8 +841,23 @@ JOIN code_name y ON y.cid = b.cid\n\
 --WHERE x.name = "codename1"  -- limit which codes\n\
 --  AND y.name IN ("codename2","codename3")  -- limit which overlapping codes\n\
 ORDER BY length(shared_text), s.name, a.pos0',
+'-- OVERLAPPING CODED TEXT OF ALL CODES UNDER TWO CATEGORIES\n\
+SELECT x.name AS Category1_codes, y.name AS Category2_codes, s.name AS File,\n\
+  a.seltext AS Extract1, b.seltext AS Extract2,\n\
+  a.owner AS Coder1, b.owner AS Coder2\n\
+FROM code_text a\n\
+JOIN source s ON s.id = a.fid\n\
+JOIN code_name x ON x.cid = a.cid\n\
+JOIN code_cat xcat ON xcat.catid = x.catid\n\
+JOIN code_text b ON b.fid = a.fid\n\
+  AND b.pos0 < a.pos1 AND b.pos1 > a.pos0\n\
+JOIN code_name y ON y.cid = b.cid\n\
+JOIN code_cat ycat ON ycat.catid = y.catid\n\
+WHERE xcat.name = "CATEGORYNAME1"  -- Replace category name\n\
+  AND ycat.name = "CATEGORYNAME2" -- Replace category name\n\
+ORDER BY x.name, y.name, s.name, a.pos0, b.pos0',
 
-               '-- ALL OR SELECTED ANNOTATIONS\nselect annotation.anid as "Annotation ID" , annotation.memo as "Annotation text", \n\
+'-- ALL OR SELECTED ANNOTATIONS\nselect annotation.anid as "Annotation ID" , annotation.memo as "Annotation text", \n\
 annotation.fid as "File ID" , source.name as "File name", annotation.pos0 as "Start position", \n\
 annotation.pos1 as "End position", annotation.owner as "Coder name", annotation.date as "Date" from annotation \n\
 left join source on source.id = annotation.fid \n\
