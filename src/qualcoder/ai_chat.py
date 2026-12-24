@@ -7270,7 +7270,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                         + '\nReturn one corrected JSON object using the response schema and phase rules. '
                         'Use nonempty executable calls for call_mcp; for ask_user provide a question, '
                         'set user_decision_required=true and leave executable calls empty; '
-                        'for final_answer clear all calls and decision fields. '
+                        'for final_answer leave all call lists empty. '
                         'A blocking methodology decision requires final_answer. '
                         + MCP_CONTROL_FORMAT_INSTRUCTIONS
                     )),

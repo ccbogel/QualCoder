@@ -14,7 +14,10 @@ MCP_CONTROL_FORMAT_INSTRUCTIONS = (
     'For MCP calls in this response, encode tools/call params.arguments as a JSON '
     'string containing an object, for example "{\\"name\\": \\"value\\"}". '
     'Use null for unused cursor, start, or length fields required by the response schema. '
-    'Keep params itself an object. All other controller fields follow the phase instructions.'
+    'Keep params itself an object. Include every controller field shown in the phase instructions. '
+    'Use an empty string ("") for unused text fields. '
+    'For call_mcp and final_answer, set user_decision_required to false and use empty strings '
+    'for decision_question and decision_context.'
 )
 
 
@@ -124,6 +127,11 @@ def parse_mcp_control_response(payload: Any, reflection: bool = False) -> dict[s
     if not isinstance(payload, dict):
         raise ValueError('The MCP controller response must be an object.')
     data = deepcopy(payload)
+    if data.get('action') in ('call_mcp', 'final_answer') and data.get('user_decision_required') is False:
+        for field_name in ('decision_question', 'decision_context'):
+            if data.get(field_name) is None:
+                data[field_name] = ''
+
     calls_key = 'revised_calls' if reflection else 'calls'
     # Also accept native argument objects and omitted optional parameters from
     # providers using the existing fallback without response_format.

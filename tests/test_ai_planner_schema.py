@@ -150,6 +150,35 @@ class TestMcpControlValidation(TestCase):
                 with self.subTest(reflection=reflection, fields=fields), self.assertRaises(ValueError):
                     parse_mcp_control_response(controller_payload(reflection, **fields), reflection)
 
+    def test_unused_decision_fields_accept_missing_and_null_values(self):
+        for reflection in (False, True):
+            calls_key = 'revised_calls' if reflection else 'calls'
+            for action in ('call_mcp', 'final_answer'):
+                expected = controller_payload(reflection, action=action)
+                if action == 'call_mcp':
+                    expected[calls_key] = [{'method': 'initialize', 'params': {}}]
+                for missing in (False, True):
+                    with self.subTest(reflection=reflection, action=action, missing=missing):
+                        payload = deepcopy(expected)
+                        for field_name in ('decision_question', 'decision_context'):
+                            if missing:
+                                del payload[field_name]
+                            else:
+                                payload[field_name] = None
+                        original = deepcopy(payload)
+                        self.assertEqual(expected, parse_mcp_control_response(payload, reflection))
+                        self.assertEqual(original, payload)
+
+    def test_ask_user_requires_a_question(self):
+        for reflection in (False, True):
+            for missing in (False, True):
+                with self.subTest(reflection=reflection, missing=missing), self.assertRaises(ValueError):
+                    payload = controller_payload(reflection, action='ask_user', user_decision_required=True,
+                                                 decision_question=None)
+                    if missing:
+                        del payload['decision_question']
+                    parse_mcp_control_response(payload, reflection)
+
     def test_tool_arguments_round_trip_without_changing_nested_values(self):
         arguments = {'text': 'Grüße "quoted"\nline', 'nested': {'value': None}, 'items': [1, True]}
         for encoded_arguments in (arguments, json.dumps(arguments, ensure_ascii=False)):
@@ -194,6 +223,7 @@ class TestMcpControlValidation(TestCase):
 
     def test_missing_unknown_and_wrongly_typed_fields_are_rejected(self):
         for field_name, value in (('action', 'unknown'), ('user_decision_required', 'false'),
+                                  ('decision_question', False), ('decision_context', []),
                                   ('calls', {}), ('unexpected', True)):
             with self.subTest(field=field_name), self.assertRaises(ValueError):
                 parse_mcp_control_response(controller_payload(**{field_name: value}))
