@@ -4250,27 +4250,27 @@ For all parameter selections</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
 <source>Select quotes</source>
-<translation type="unfinished">引用符の選択</translation>
+<translation>引用箇所の選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
 <source>Coded segments</source>
-<translation type="unfinished">コードされたセグメント</translation>
+<translation>コーディング済みの箇所</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
 <source>Filter by segment type</source>
-<translation type="unfinished">セグメントタイプによるフィルタ</translation>
+<translation>コーディング箇所の種類で絞り込み</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
 <source>Filter rows by any text</source>
-<translation type="unfinished">任意のテキストで行をフィルタリング</translation>
+<translation>指定した文字列を含む行に絞り込み</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
 <source>Filter</source>
-<translation type="unfinished">フィルター</translation>
+<translation>フィルター</translation>
 </message>
 </context>
 <context>
