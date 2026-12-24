@@ -542,57 +542,62 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Import references</source>
-<translation type="unfinished">インポートリファレンス</translation>
+<translation>文献をインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Select the references to import. Items already in the project (duplicates) are unchecked by default.</source>
-<translation type="unfinished">インポートする参照を選択します。 プロジェクト(重複)に既にある項目はデフォルトでチェックされていない。</translation>
+<translation>インポートする文献を選択してください。プロジェクトに登録済みの文献（重複）は、初期状態では選択されていません。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Select all</source>
-<translation type="unfinished">すべてを選択</translation>
+<translation>すべて選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Deselect all</source>
-<translation type="unfinished">すべて選択解除</translation>
+<translation>すべての選択を解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Only New</source>
-<translation type="unfinished">新着情報</translation>
+<translation>未登録の文献のみ選択</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+<source>Import attachments</source>
+<translation>添付ファイルをインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Import attachments (PDF/EPUB)</source>
-<translation type="unfinished">インポートアタッチメント(PDF/EPUB)</translation>
+<translation>添付ファイルをインポート（PDF／EPUB）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Import</source>
-<translation type="unfinished">輸入</translation>
+<translation>インポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Reference</source>
-<translation type="unfinished">参考文献</translation>
+<translation>参考文献</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Status</source>
-<translation type="unfinished">ステータス</translation>
+<translation>状態</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Attachment</source>
-<translation type="unfinished">添付ファイル</translation>
+<translation>添付ファイル</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Attachment status</source>
-<translation type="unfinished">添付ファイルの状態</translation>
+<translation>添付ファイルの状態</translation>
 </message>
 </context>
 <context>
