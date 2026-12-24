@@ -4082,57 +4082,72 @@ Select 2 coders, 1 file, 1 code.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Coder Comparisons</source>
-<translation type="unfinished">Coderの比較</translation>
+<translation>コーダー間比較</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Coder</source>
-<translation type="unfinished">コーダー</translation>
+<translation>コーダー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Select two coders</source>
-<translation type="unfinished">2つのコーダを選択</translation>
+<translation>2人のコーダーを選択</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Coder comparisons - text files</source>
-<translation type="unfinished">Coderの比較 - テキストファイル</translation>
+<translation>コーダー間比較（テキストファイル）</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Coders selected:</source>
-<translation type="unfinished">選択したコーダ:</translation>
+<translation>選択したコーダー:</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Run comparison</source>
-<translation type="unfinished">比較を実行</translation>
+<translation>比較を実行</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Clear selection</source>
-<translation type="unfinished">クリアセレクション</translation>
+<translation>選択を解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Export Excel</source>
-<translation type="unfinished">エクセルファイルのエクスポート</translation>
+<translation>Excelにエクスポート</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Statistics help</source>
-<translation type="unfinished">統計ヘルプ</translation>
+<translation>統計指標のヘルプ</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Select files for comparison subcorpus.</source>
-<translation type="unfinished">比較サブコーパスのファイルを選択します。</translation>
+<translation>比較対象のファイルを選択します。</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Files: All</source>
-<translation type="unfinished">ファイル: すべて</translation>
+<translation>ファイル: すべて</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+<source>Coders:</source>
+<translation>コーダー:</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+<source>Files: all text files</source>
+<translation>ファイル: すべてのテキストファイル</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+<source>Select Files</source>
+<translation>ファイルを選択</translation>
 </message>
 </context>
 <context>
