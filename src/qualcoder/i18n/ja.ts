@@ -1331,8 +1331,8 @@ Right-click for format options
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>Delimiter must be a single character.
 Enter 'ta' for 'tab'</source>
-<translation type="unfinished">Delimiter は 1 つの文字でなければなりません。
-'ta' を 'tab' に入力</translation>
+<translation>区切り文字は1文字で指定してください。
+タブを使用する場合は「ta」と入力してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1349,9 +1349,9 @@ Enter 'ta' for 'tab'</source>
 <source>NONE 123, abc
 MINIMAL 123, "abc"
 ALL "123", "abc"</source>
-<translation type="unfinished">NONE 123, abc, キプロス
-MINIMAL 123、 "abc"
-全「123」「abc」</translation>
+<translation>NONE（引用符なし）123, abc
+MINIMAL（必要な場合のみ）123, "abc"
+ALL（すべて引用符で囲む）"123", "abc"</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1382,8 +1382,8 @@ MINIMAL 123、 "abc"
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>If checked: All the rows of a qualitative column will be collated into one text file.
 If unchecked: Each qualitative answer will be an individual text file within the database.</source>
-<translation type="unfinished">チェックした場合: 定性列のすべての行が 1 つのテキストファイルにまとめられます。
-チェックされていない場合:各定性応答は、データベース内の個々のテキストファイルになります。</translation>
+<translation>チェックあり：質的データの列の全回答を1つのテキストファイルにまとめます。
+チェックなし：質的データの回答ごとに、データベース内に個別のテキストファイルを作成します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1396,22 +1396,23 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
 <source>Twitter data import</source>
-<translation type="unfinished">Twitterのデータインポート</translation>
+<translation>Twitterデータのインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
 <source>Import twitter data file</source>
-<translation type="unfinished">twitterデータのインポート</translation>
+<translation>Twitterデータファイルをインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
 <source>Use the R statistics package to get the twitter data and create a csv file. Then import the csv file.</source>
-<translation type="unfinished">R 統計パッケージを使用して Twitter のデータを取得し、csv ファイルを作成します。 csv ファイルをインポートします。</translation>
+<translation>統計解析ソフトRを使用してTwitterデータを取得し、CSVファイルを作成します。
+その後、作成したCSVファイルをインポートしてください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
 <source>Select file</source>
-<translation type="unfinished">ファイルを選択</translation>
+<translation>ファイルを選択</translation>
 </message>
 </context>
 <context>
