@@ -3736,12 +3736,12 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Select codes</source>
-<translation type="unfinished">コードを選択</translation>
+<translation>コードを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Select categories</source>
-<translation type="unfinished">カテゴリーを選択</translation>
+<translation>カテゴリーを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
@@ -3751,63 +3751,63 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Select cases</source>
-<translation type="unfinished">ケースの選択</translation>
+<translation>ケースを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Select files by attributes</source>
-<translation type="unfinished">属性でファイルを選択する</translation>
+<translation>属性でファイルを選択</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Sort order</source>
-<translation type="unfinished">順序を分類して下さい</translation>
+<translation>並べ替え順</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>A - z</source>
-<translation type="unfinished">A - Z</translation>
+<translation>名前↑</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Z - a</source>
-<translation type="unfinished">郵便番号</translation>
+<translation>名前↓</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>10 - 1</source>
-<translation type="unfinished"/>
+<translation>頻度↓</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>1 - 10</source>
-<translation type="unfinished">1 ～ 10</translation>
+<translation>頻度↑</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Export</source>
-<translation type="unfinished">輸出</translation>
+<translation>エクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>txt</source>
-<translation type="unfinished">ログイン</translation>
+<translation>txt</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>xlsx</source>
-<translation type="unfinished">ログイン</translation>
+<translation>xlsx</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Show frequencies broken down by where they were coded</source>
-<translation type="unfinished">彼らがコードされた場所によって壊れた頻度を表示</translation>
+<translation>ソースの種類別にコーディング頻度を表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Breakdown by source (text / image / A/V)</source>
-<translation type="unfinished">ソースによるブレイクダウン(テキスト/イメージ/A/V)</translation>
+<translation>ソース別の内訳（テキスト／画像／音声・動画）</translation>
 </message>
 </context>
 <context>
