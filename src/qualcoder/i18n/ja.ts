@@ -4031,12 +4031,12 @@ Set this before running results.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>Coders</source>
-<translation type="unfinished">コーダー</translation>
+<translation>コーダー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>Select two coders</source>
-<translation type="unfinished">2つのコーダを選択</translation>
+<translation>2人のコーダーを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -4058,7 +4058,7 @@ Select two coders, one file, one code.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>Clear selection</source>
-<translation type="unfinished">クリアセレクション</translation>
+<translation>選択を解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -4069,8 +4069,8 @@ Select two coders, one file, one code.</source>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>Run comparison.
 Select 2 coders, 1 file, 1 code.</source>
-<translation type="unfinished">比較を実行します。
-2つのコーダ、1つのファイル、1つのコードを選択します。</translation>
+<translation>比較を実行します。
+コーダーを2人、ファイルを1つ、コードを1つ選択してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -4161,7 +4161,7 @@ Select 2 coders, 1 file, 1 code.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Load filter settings</source>
-<translation type="unfinished">フィルター設定をロードする</translation>
+<translation>フィルター設定を読み込む</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4178,8 +4178,8 @@ like' のワイルドカードは % と _ です。</translation>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Save filter settings.
 Do not use apostrophe or comma in any values.</source>
-<translation type="unfinished">フィルター設定を保存します。
-任意の値で apostrophe またはコンマを使用しないでください。</translation>
+<translation>フィルター設定を保存します。
+値にはアポストロフィ（'）やカンマ（,）を使用しないでください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4195,8 +4195,8 @@ Do not use apostrophe or comma in any values.</source>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Boolean And
 For all parameter selections</source>
-<translation type="unfinished">ボオラン そして
-すべてのパラメータ選択のために</translation>
+<translation>AND条件（論理積）
+選択したすべての条件を満たすものを抽出します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4207,8 +4207,8 @@ For all parameter selections</source>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Boolean Or
 For all parameter selections</source>
-<translation type="unfinished">ボオランか
-すべてのパラメータ選択のために</translation>
+<translation>OR条件（論理和）
+選択した条件のいずれかを満たすものを抽出します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
