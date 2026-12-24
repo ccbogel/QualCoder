@@ -542,57 +542,62 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Import references</source>
-<translation type="unfinished">インポートリファレンス</translation>
+<translation>文献をインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Select the references to import. Items already in the project (duplicates) are unchecked by default.</source>
-<translation type="unfinished">インポートする参照を選択します。 プロジェクト(重複)に既にある項目はデフォルトでチェックされていない。</translation>
+<translation>インポートする文献を選択してください。プロジェクトに登録済みの文献（重複）は、初期状態では選択されていません。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Select all</source>
-<translation type="unfinished">すべてを選択</translation>
+<translation>すべて選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Deselect all</source>
-<translation type="unfinished">すべて選択解除</translation>
+<translation>すべての選択を解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Only New</source>
-<translation type="unfinished">新着情報</translation>
+<translation>未登録の文献のみ選択</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+<source>Import attachments</source>
+<translation>添付ファイルをインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Import attachments (PDF/EPUB)</source>
-<translation type="unfinished">インポートアタッチメント(PDF/EPUB)</translation>
+<translation>添付ファイルをインポート（PDF／EPUB）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Import</source>
-<translation type="unfinished">輸入</translation>
+<translation>インポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Reference</source>
-<translation type="unfinished">参考文献</translation>
+<translation>参考文献</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Status</source>
-<translation type="unfinished">ステータス</translation>
+<translation>状態</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Attachment</source>
-<translation type="unfinished">添付ファイル</translation>
+<translation>添付ファイル</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
 <source>Attachment status</source>
-<translation type="unfinished">添付ファイルの状態</translation>
+<translation>添付ファイルの状態</translation>
 </message>
 </context>
 <context>
@@ -605,17 +610,17 @@ Right-click for options</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Select coder. Blank for all.</source>
-<translation type="unfinished">コーダを選択します。 すべてのために空白。</translation>
+<translation>コーダーを選択します。空欄の場合はすべてのコーダーが対象になります。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Exact match text segments report</source>
-<translation type="unfinished">正確なマッチテキストセグメントレポート</translation>
+<translation>テキストコーディングの完全一致レポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Select coder. Blank for all</source>
-<translation type="unfinished">コーダを選択します。 すべての空白</translation>
+<translation>コーダーを選択します。空欄の場合はすべてのコーダーが対象になります。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -631,7 +636,7 @@ Right-click for options</source>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Coded text filter. Must include this text.</source>
-<translation type="unfinished">コードされたテキスト フィルター。 このテキストを含む必要があります。</translation>
+<translation>指定した文字列を含むコーディング済みテキストに絞り込みます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -648,7 +653,7 @@ Checked - any selected codes must match exactly.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>Matching exact coded text for multiple codes are collated into one line.</source>
-<translation type="unfinished">複数のコードのコード化されたテキストを1行にまとめます。</translation>
+<translation>複数のコードでコーディング範囲が完全に一致する場合、結果を1行にまとめて表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -658,7 +663,7 @@ Checked - any selected codes must match exactly.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
 <source>File attributes filter</source>
-<translation type="unfinished">ファイル属性フィルタ</translation>
+<translation>ファイル属性フィルター</translation>
 </message>
 </context>
 <context>
@@ -681,7 +686,7 @@ Checked - any selected codes must match exactly.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Create category</source>
-<translation type="unfinished">カテゴリを作成する</translation>
+<translation>カテゴリーを作成</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
@@ -697,8 +702,8 @@ Checked - any selected codes must match exactly.</source>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Apply changed structure.
 Warning. No Undo option.</source>
-<translation type="unfinished">変更された構造を適用して下さい。
-お知らせ Undoオプションはありません。</translation>
+<translation>変更したコードツリーの構造を適用します。
+注意：この操作は元に戻せません。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
@@ -708,12 +713,12 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Add code</source>
-<translation type="unfinished">コードを追加</translation>
+<translation>コードを追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
 <source>Import and edit codebook</source>
-<translation type="unfinished">コードブックのインポートと編集</translation>
+<translation>コードブックをインポートして編集</translation>
 </message>
 </context>
 <context>
@@ -758,7 +763,7 @@ Warning. No Undo option.</source>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Text filter</source>
-<translation type="unfinished">テキストフィルタ</translation>
+<translation>テキストフィルター</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
@@ -768,12 +773,12 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Coder</source>
-<translation type="unfinished">コーダー</translation>
+<translation>コーダー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Select coder. Blank for all</source>
-<translation type="unfinished">コーダを選択します。 すべての空白</translation>
+<translation>コーダーを選択します。空欄の場合はすべてのコーダーが対象になります。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
@@ -788,22 +793,22 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Select files by attributes</source>
-<translation type="unfinished">属性でファイルを選択する</translation>
+<translation>属性でファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Files. Right click for selection options.</source>
-<translation type="unfinished">ファイル。 選択オプションの右クリック</translation>
+<translation>ファイル。右クリックで選択オプションを表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Cases. Right click for selection options.</source>
-<translation type="unfinished">ケース。 選択オプションの右クリック</translation>
+<translation>ケース。右クリックで選択オプションを表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
 <source>Codes. Right click for options</source>
-<translation type="unfinished">コード。 オプションの右クリック</translation>
+<translation>コード。右クリックでオプションを表示します。</translation>
 </message>
 </context>
 <context>
@@ -1049,7 +1054,7 @@ Warning. No Undo option.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Relationship types</source>
-<translation type="unfinished">関係のタイプ</translation>
+<translation>関係の種類</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1109,7 +1114,7 @@ Warning. No Undo option.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
 <source>Search for next occurrence in results</source>
-<translation type="unfinished">結果の次の発生を検索</translation>
+<translation>検索結果内で次の一致箇所を検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1149,7 +1154,7 @@ Ordered by file name and code name.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Show the overlapping codes.</source>
-<translation type="unfinished">重複コードを表示します。</translation>
+<translation>重なり合うコードを表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
@@ -1159,7 +1164,7 @@ Ordered by file name and code name.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Export to file</source>
-<translation type="unfinished">ファイルへのエクスポート</translation>
+<translation>ファイルにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
@@ -1169,47 +1174,62 @@ Ordered by file name and code name.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Sum the code counts per case or per attribute value, instead of showing each file separately.</source>
-<translation type="unfinished">各ファイルを個別に表示するのではなく、ケースまたは属性値あたりのコードカウントを省略します。</translation>
+<translation>ファイルごとに個別に表示せず、ケースごとまたは属性値ごとにコーディング件数を合計します。</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Sum counts by case / attribute</source>
-<translation type="unfinished">ケース / 属性による sum カウント</translation>
+<translation>ケース別／属性別に集計</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Select files</source>
-<translation type="unfinished">ファイルを選択</translation>
+<translation>ファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Select categories</source>
-<translation type="unfinished">カテゴリーを選択</translation>
+<translation>カテゴリーを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Select codes</source>
-<translation type="unfinished">コードを選択</translation>
+<translation>コードを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Select attribute</source>
-<translation type="unfinished">属性を選択</translation>
+<translation>属性を選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Select cases</source>
-<translation type="unfinished">ケースの選択</translation>
+<translation>ケースを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Highlight colour</source>
-<translation type="unfinished">ハイライトカラー</translation>
+<translation>ハイライトの色を変更</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
 <source>Transpose table</source>
-<translation type="unfinished">トランスポーズテーブル</translation>
+<translation>表の行と列を入れ替える</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+<source>Sum by case / attribute</source>
+<translation>ケース別／属性別に集計</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+<source>Show sub-code count, code count (sub-code count)</source>
+<translation>コーディング件数の後に、サブコードのコーディング件数を括弧内に表示します。</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+<source>(Sub-codes)</source>
+<translation>（サブコード）</translation>
 </message>
 </context>
 <context>
@@ -1217,17 +1237,17 @@ Ordered by file name and code name.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Code Co-occurrence</source>
-<translation type="unfinished">コード 共存</translation>
+<translation>コードの共起</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Show the overlapping codes.</source>
-<translation type="unfinished">重複コードを表示します。</translation>
+<translation>重なり合うコードを表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Code co-occurrence</source>
-<translation type="unfinished">コード共起</translation>
+<translation>コードの共起</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1268,8 +1288,8 @@ Ordered by file name and code name.</source>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Export Co-occurrence Graph Image
 Right-click for format options</source>
-<translation type="unfinished">Co-occurrence グラフ画像のエクスポート
-フォーマットオプションの右クリック</translation>
+<translation>共起グラフを画像としてエクスポート
+右クリックで書式設定を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1282,12 +1302,12 @@ Right-click for format options
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Highlight colour</source>
-<translation type="unfinished">ハイライトカラー</translation>
+<translation>ハイライトの色を変更</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
 <source>Transpose</source>
-<translation type="unfinished">トランスポーズ</translation>
+<translation>コードの表示順を逆にする</translation>
 </message>
 </context>
 <context>
@@ -1311,8 +1331,8 @@ Right-click for format options
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>Delimiter must be a single character.
 Enter 'ta' for 'tab'</source>
-<translation type="unfinished">Delimiter は 1 つの文字でなければなりません。
-'ta' を 'tab' に入力</translation>
+<translation>区切り文字は1文字で指定してください。
+タブを使用する場合は「ta」と入力してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1329,9 +1349,9 @@ Enter 'ta' for 'tab'</source>
 <source>NONE 123, abc
 MINIMAL 123, "abc"
 ALL "123", "abc"</source>
-<translation type="unfinished">NONE 123, abc, キプロス
-MINIMAL 123、 "abc"
-全「123」「abc」</translation>
+<translation>NONE（引用符なし）123, abc
+MINIMAL（必要な場合のみ）123, "abc"
+ALL（すべて引用符で囲む）"123", "abc"</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1362,8 +1382,8 @@ MINIMAL 123、 "abc"
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
 <source>If checked: All the rows of a qualitative column will be collated into one text file.
 If unchecked: Each qualitative answer will be an individual text file within the database.</source>
-<translation type="unfinished">チェックした場合: 定性列のすべての行が 1 つのテキストファイルにまとめられます。
-チェックされていない場合:各定性応答は、データベース内の個々のテキストファイルになります。</translation>
+<translation>チェックあり：質的データの列の全回答を1つのテキストファイルにまとめます。
+チェックなし：質的データの回答ごとに、データベース内に個別のテキストファイルを作成します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1376,22 +1396,23 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
 <source>Twitter data import</source>
-<translation type="unfinished">Twitterのデータインポート</translation>
+<translation>Twitterデータのインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
 <source>Import twitter data file</source>
-<translation type="unfinished">twitterデータのインポート</translation>
+<translation>Twitterデータファイルをインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
 <source>Use the R statistics package to get the twitter data and create a csv file. Then import the csv file.</source>
-<translation type="unfinished">R 統計パッケージを使用して Twitter のデータを取得し、csv ファイルを作成します。 csv ファイルをインポートします。</translation>
+<translation>統計解析ソフトRを使用してTwitterデータを取得し、CSVファイルを作成します。
+その後、作成したCSVファイルをインポートしてください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
 <source>Select file</source>
-<translation type="unfinished">ファイルを選択</translation>
+<translation>ファイルを選択</translation>
 </message>
 </context>
 <context>
@@ -1464,7 +1485,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>AI Agent</source>
-<translation type="unfinished">AIエージェント</translation>
+<translation>AIエージェント</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -1479,7 +1500,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Selectively undo AI induced changes</source>
-<translation type="unfinished">AIによる変更を選択的に元に戻す</translation>
+<translation>AIによる変更を選択して元に戻す</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -1502,40 +1523,40 @@ If unchecked: Each qualitative answer will be an individual text file within the
 - Read-only: The AI agent cannot make any changes.
 - Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
 - Full access: The AI agent can change everything, but will usually ask for confirmation first.</source>
-<translation type="unfinished">プロジェクト内でAIエージェントに許可される動作を定義します：
-- 読み取り専用：AIエージェントは一切の変更を行うことができません。
-- サンドボックス（デフォルト）：AIエージェントはコードやメモに変更を加えることはできませんが、独自のコードやメモを作成することは可能です。
-- フルアクセス：AIエージェントはすべてを変更できますが、通常はまず確認を求めます。</translation>
+<translation>プロジェクト内でAIエージェントに許可する操作を設定します。
+・読み取り専用：AIエージェントは一切変更を加えられません。
+・サンドボックス（初期設定）：AIエージェントはユーザーのコードやメモを変更できませんが、独自のコードやメモを作成できます。
+・フルアクセス：AIエージェントはすべてを変更できますが、通常は事前に確認を求めます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Read-only</source>
-<translation type="unfinished">読み取り専用</translation>
+<translation>読み取り専用</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Sandboxed</source>
-<translation type="unfinished">サンドボックス化された</translation>
+<translation>サンドボックス</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Full access</source>
-<translation type="unfinished">すべてのコンテンツへのアクセス</translation>
+<translation>フルアクセス</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>Enlarge AI Agent</source>
-<translation type="unfinished">AIエージェントを拡大</translation>
+<translation>AIエージェントの画面を拡大</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>&lt;Select chat&gt;</source>
-<translation type="unfinished">&lt;チャットを選択&gt;</translation>
+<translation>&lt;チャットを選択&gt;</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
 <source>...</source>
-<translation type="unfinished">・・・</translation>
+<translation>…</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -1616,7 +1637,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
 <source>Double click the file row to view image, audio, or video</source>
-<translation type="unfinished">ファイルの行をダブルクリックして画像、オーディオ、またはビデオを表示</translation>
+<translation>ファイルの行をダブルクリックすると、画像を表示したり、音声や動画を再生したりできます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_case_file_manager.ui" line="0"/>
@@ -1644,26 +1665,26 @@ If unchecked: Each qualitative answer will be an individual text file within the
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Add case</source>
-<translation type="unfinished">ケースの追加</translation>
+<translation>ケースを追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Delete case</source>
-<translation type="unfinished">ケースの削除</translation>
+<translation>ケースを削除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Import cases
 Import from a csv or xlsx file.
 The file must have a header row and the first column must have the unique case names or identifiers. Subsequent columns are attributes for each case.</source>
-<translation type="unfinished">インポートケース
-csv または xlsx ファイルからインポートします。
-ファイルがヘッダ行と最初の列に固有のケース名または識別子を持っている必要があります。 サブシーケントカラムは各ケースの属性です。</translation>
+<translation>ケースをインポート
+CSVまたはXLSXファイルからインポートします。
+ファイルには見出し行が必要です。1列目には重複しないケース名または識別子を、2列目以降には各ケースの属性を入力してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Add attribute</source>
-<translation type="unfinished">Add 属性</translation>
+<translation>属性を追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -1673,12 +1694,12 @@ csv または xlsx ファイルからインポートします。
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Case file manager</source>
-<translation type="unfinished">ケースファイルマネージャー</translation>
+<translation>ケースのファイル管理</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
 <source>Export attributes to file</source>
-<translation type="unfinished">ファイルに属性をエクスポートする</translation>
+<translation>属性をファイルにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -1977,7 +1998,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
 <source>This coded area</source>
-<translation type="unfinished">このコードされた領域</translation>
+<translation>このコーディング領域</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
@@ -1987,7 +2008,7 @@ Then a menu of options will open.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
 <source>Undo all changes.</source>
-<translation type="unfinished">すべての変更を行わない。</translation>
+<translation>すべての変更を元に戻します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
@@ -2489,7 +2510,7 @@ ODTレポート：コーディングしたテキストと画像領域のレポ�
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
 <source>Search for next occurrence in results</source>
-<translation type="unfinished">結果の次の発生を検索</translation>
+<translation>検索結果内で次の一致箇所を検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
@@ -2894,7 +2915,7 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
 <source>Choose (✓) your coder name. Adjust visibility of others:</source>
-<translation type="unfinished">コード名(✓)を選択します。 他人の可視性を調整する:</translation>
+<translation>自分のコーダー名にチェック（✓）を入れ、他のコーダーの表示・非表示を設定してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
@@ -2993,41 +3014,41 @@ Formatted like below for name detection.
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Memo</source>
-<translation type="unfinished">メモ</translation>
+<translation>メモ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Clear</source>
-<translation type="unfinished">クリア</translation>
+<translation>全文を消去</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Case sensitive</source>
-<translation type="unfinished">場合の敏感</translation>
+<translation>大文字と小文字を区別</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Previous</source>
-<translation type="unfinished">前へ</translation>
+<translation>前の一致箇所へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Search for text.</source>
-<translation type="unfinished">テキストを検索する。</translation>
+<translation>テキストを検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>Next</source>
-<translation type="unfinished">次へ</translation>
+<translation>次の一致箇所へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
 <source>When editing text: Avoid selecting text combinations of unmarked text sections and coded/annotated/case-assigned sections.
 Positions may not correctly adjust. Make  a backup copy of the project before editing text.
 </source>
-<translation type="unfinished">テキストを編集するとき: マークされていないテキストセクションとコード/注釈/ケース署名されたセクションのテキストの組み合わせを選択しないでください。
-位置が正しく調整されない場合があります。 テキストを編集する前にプロジェクトのバックアップコピーを作成します。</translation>
+<translation>テキストを編集する際は、コーディング、注釈、ケースへの割り当てがある部分と、いずれもない部分をまたいで選択しないでください。
+位置が正しく調整されない場合があります。編集前にプロジェクトのバックアップを作成してください。</translation>
 </message>
 </context>
 <context>
@@ -3050,7 +3071,7 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
 <source>Search for next occurrence in results</source>
-<translation type="unfinished">結果の次の発生を検索</translation>
+<translation>検索結果内で次の一致箇所を検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
@@ -3144,12 +3165,12 @@ A ‘?’ after a character will match one or none times that character, e.g. �
 A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-<translation type="unfinished">Regex関数を使用して検索します。
-「.」はワイルドカードとして使われています。例えば「.ears」は「bears」と「years」にマッチします。
-キャラクターが1つまたは1つにマッチした後の「?」は「クマ」と「クマ」にマッチします。
-文字が0回以上マッチすると「*」になります。
-'\. は、ドット記号にマッチします。'\?' は、問題マークにマッチします。 「\n」は、行末のシンボルにマッチします。
-Regexチートシート:www.rexegg.com/regex-quickstart.html</translation>
+<translation>検索には正規表現を使用します。
+「.」は任意の1文字に一致します。例：「.ears」は「bears」と「years」に一致します。
+「?」は直前の文字が0回または1回出現する場合に一致します。例：「bears?」は「bear」と「bears」に一致します。
+「*」は直前の文字が0回以上出現する場合に一致します。
+「\.」はピリオド、「\?」は疑問符、「\n」は改行に一致します。
+正規表現の早見表：www.rexegg.com/regex-quickstart.html</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3165,8 +3186,8 @@ Regexチートシート:www.rexegg.com/regex-quickstart.html</translation>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Search for text.
 check All journals for searching all journals</source>
-<translation type="unfinished">テキスト検索
-すべての研究日誌を検索するためのすべての研究日誌をチェック</translation>
+<translation>テキストを検索します。
+すべての研究日誌を検索するには、「すべての研究日誌を検索」にチェックを入れてください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3212,17 +3233,17 @@ check All journals for searching all journals</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Insert current date and time at the cursor position</source>
-<translation type="unfinished">カーソル位置の現在の日付と時刻を入力</translation>
+<translation>カーソル位置に現在の日時を挿入</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Insert coded segments from any file, case or code in the project</source>
-<translation type="unfinished">任意のファイル、ケース、またはプロジェクト内のコードからコードされたセグメントをインサート</translation>
+<translation>プロジェクト内のファイル、ケース、またはコードからコーディング済みの箇所を挿入</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Insert a bibliographic reference from the project</source>
-<translation type="unfinished">プロジェクトから書誌を参照する</translation>
+<translation>プロジェクトに登録されている参考文献を挿入</translation>
 </message>
 </context>
 <context>
@@ -3235,12 +3256,12 @@ check All journals for searching all journals</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_attributes.ui" line="0"/>
 <source>Add</source>
-<translation type="unfinished">追加する</translation>
+<translation>追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_attributes.ui" line="0"/>
 <source>Delete</source>
-<translation type="unfinished">削除</translation>
+<translation>削除</translation>
 </message>
 </context>
 <context>
@@ -3253,56 +3274,56 @@ check All journals for searching all journals</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>File name filter</source>
-<translation type="unfinished">ファイル名 フィルター</translation>
+<translation>ファイル名フィルター</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Clear filter</source>
-<translation type="unfinished">明確なフィルター</translation>
+<translation>フィルターを解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>View file</source>
-<translation type="unfinished">ファイルを見る</translation>
+<translation>ファイルを表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Create a text file</source>
-<translation type="unfinished">テキストファイルを作成する</translation>
+<translation>テキストファイルを作成</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Export selected file.
 Text files (from any source) are exported from the text stored in the database as .txt files.
 (You can open the project folder and copy/paste the original text file if preferred.)</source>
-<translation type="unfinished">選択したファイルをエクスポートします。
-テキストファイル(任意のソースから)は、.txtファイルとしてデータベースに保存されたテキストからエクスポートされます。
-(プロジェクトフォルダを開き、必要に応じて元のテキストファイルをコピー/ペーストすることができます。)</translation>
+<translation>選択したファイルをエクスポートします。
+テキストファイルは、元のファイル形式にかかわらず、データベースに保存されているテキストを.txt形式でエクスポートします。
+（元のテキストファイルが必要な場合は、プロジェクトフォルダを開いてコピー＆ペーストすることもできます。）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Select files for deletion</source>
-<translation type="unfinished">削除するファイルを選択します</translation>
+<translation>削除するファイルを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Import file into project folder</source>
-<translation type="unfinished">プロジェクトフォルダにファイルをインポートする</translation>
+<translation>ファイルをプロジェクトフォルダにインポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Add attribute</source>
-<translation type="unfinished">Add 属性</translation>
+<translation>属性を追加</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Link to a file that is outside the project folder</source>
-<translation type="unfinished">プロジェクトフォルダ外にあるファイルへのリンク</translation>
+<translation>プロジェクトフォルダ外のファイルにリンク</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Import linked file into project folder</source>
-<translation type="unfinished">リンク先ファイルをプロジェクトフォルダにインポートする</translation>
+<translation>外部リンクのファイルをプロジェクトフォルダに取り込む</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3314,7 +3335,7 @@ Cannot export text transcription file associated with an audio or video as a lin
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Export attributes to file</source>
-<translation type="unfinished">ファイルに属性をエクスポートする</translation>
+<translation>属性をファイルにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3324,7 +3345,7 @@ Cannot export text transcription file associated with an audio or video as a lin
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Undo file rename</source>
-<translation type="unfinished">Undoファイルの名前</translation>
+<translation>データベース上の名前の変更を取り消す</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3332,24 +3353,24 @@ Cannot export text transcription file associated with an audio or video as a lin
 Only rename visible file rows. Can show only some rows by using attribute selection, or show/hide value like...
 Renamed as: User chosen prefix and numbered suffix _nnn.
 e.g. interview_001</source>
-<translation type="unfinished">データベース名ファイルエントリの一括リネーム。
-可視ファイル行のみの名前を変更します。 属性選択、または show/hide 値を使用して、いくつかの行のみを表示できます。
-名称: ユーザはプレフィックスと番号付きサフィックス  nnn を選択した。
-例:インタビュー 001</translation>
+<translation>データベース上のファイル名を一括変更します。
+表示されている行のファイルのみが対象です。属性の選択や、特定の文字列を含む値の表示・非表示によって、対象を絞り込めます。
+指定した接頭辞に連番（_nnn）を付けた名前に変更します。
+例：interview_001</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Save table display settings.
 (Hidden rows and columns and column sizing)</source>
-<translation type="unfinished">テーブルの表示設定を保存します。
-(ハイデン行と列と列サイジング)</translation>
+<translation>テーブル表示設定を保存します。
+（非表示の行と列、および列幅）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
 <source>Load saved table display setting.
 (Hidden rows and columns and column sizing)</source>
-<translation type="unfinished">保存したテーブルの表示設定をロードします。
-(ハイデン行と列と列サイジング)</translation>
+<translation>保存したテーブル表示設定を読み込みます。
+（非表示の行と列、および列幅）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3425,7 +3446,7 @@ CSVおよびTSVファイルの場合、列名には以下の文字を使用し�
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
 <source>Automatic search through folders for the file</source>
-<translation type="unfinished">ファイル用のフォルダによる自動検索</translation>
+<translation>フォルダ内のファイルを自動検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
@@ -3438,15 +3459,15 @@ CSVおよびTSVファイルの場合、列名には以下の文字を使用し�
 This is useful when you have a big change such as copying the project and external files to another computer.
 
 e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
-<translation type="unfinished">ファイルのパスリンクをすべてのファイルに変更します。
-プロジェクトや外部ファイルを別のコンピュータにコピーするなどの大きな変更がある場合に便利です。
+<translation>すべてのファイルのリンク先パスを一括変更します。
+プロジェクトと外部ファイルを別のコンピューターにコピーした場合などに便利です。
 
-例:C:/users/OldUser/ImagesからC:/usersNewUser/Images</translation>
+例：C:/users/OldUser/Images から C:/users/NewUser/Images に変更</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
 <source>Bulk change</source>
-<translation type="unfinished">バルク変更</translation>
+<translation>一括変更</translation>
 </message>
 </context>
 <context>
@@ -3508,7 +3529,7 @@ Review after applying the function.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
 <source>Export references</source>
-<translation type="unfinished">輸出参照</translation>
+<translation>文献をエクスポート</translation>
 </message>
 </context>
 <context>
@@ -3521,22 +3542,22 @@ Review after applying the function.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
 <source>Insert current date and time at the cursor position</source>
-<translation type="unfinished">カーソル位置の現在の日付と時刻を入力</translation>
+<translation>カーソル位置に現在の日時を挿入</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
 <source>Insert coded segments linked to this item</source>
-<translation type="unfinished">この項目にリンクされているインサートコードされたセグメント</translation>
+<translation>この項目に関連付けられたコーディング済みの箇所を挿入</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
 <source>Insert a bibliographic reference linked to this item</source>
-<translation type="unfinished">この項目にリンクされているバイブリグラフ参照をインサートする</translation>
+<translation>この項目に関連付けられた参考文献を挿入</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
 <source>Export memo as ODT file</source>
-<translation type="unfinished">ODTファイルとしてメモをエクスポートする</translation>
+<translation>メモをODTファイルとしてエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
@@ -3736,12 +3757,12 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Select codes</source>
-<translation type="unfinished">コードを選択</translation>
+<translation>コードを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Select categories</source>
-<translation type="unfinished">カテゴリーを選択</translation>
+<translation>カテゴリーを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
@@ -3751,63 +3772,63 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Select cases</source>
-<translation type="unfinished">ケースの選択</translation>
+<translation>ケースを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Select files by attributes</source>
-<translation type="unfinished">属性でファイルを選択する</translation>
+<translation>属性でファイルを選択</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Sort order</source>
-<translation type="unfinished">順序を分類して下さい</translation>
+<translation>並べ替え順</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>A - z</source>
-<translation type="unfinished">A - Z</translation>
+<translation>名前↑</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Z - a</source>
-<translation type="unfinished">郵便番号</translation>
+<translation>名前↓</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>10 - 1</source>
-<translation type="unfinished"/>
+<translation>頻度↓</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>1 - 10</source>
-<translation type="unfinished">1 ～ 10</translation>
+<translation>頻度↑</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Export</source>
-<translation type="unfinished">輸出</translation>
+<translation>エクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>txt</source>
-<translation type="unfinished">ログイン</translation>
+<translation>txt</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>xlsx</source>
-<translation type="unfinished">ログイン</translation>
+<translation>xlsx</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Show frequencies broken down by where they were coded</source>
-<translation type="unfinished">彼らがコードされた場所によって壊れた頻度を表示</translation>
+<translation>ソースの種類別にコーディング頻度を表示します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
 <source>Breakdown by source (text / image / A/V)</source>
-<translation type="unfinished">ソースによるブレイクダウン(テキスト/イメージ/A/V)</translation>
+<translation>ソース別の内訳（テキスト／画像／音声・動画）</translation>
 </message>
 </context>
 <context>
@@ -3825,7 +3846,7 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Run report</source>
-<translation type="unfinished">レポートを実行する</translation>
+<translation>レポートを実行</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3836,13 +3857,13 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Attributes.
 Attribute selection will override files or cases selected in the left-hand-side lists.</source>
-<translation type="unfinished">属性。
-属性選択は、左側のリストで選択したファイルやケースを上書きします。</translation>
+<translation>属性を選択します。
+属性による選択は、左側のリストで選択したファイルやケースよりも優先されます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Export</source>
-<translation type="unfinished">輸出</translation>
+<translation>エクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3919,8 +3940,8 @@ Attribute selection will override files or cases selected in the left-hand-side 
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Surround coded text with pre-text and post-text.
 Change Settings for number of characters and display style.</source>
-<translation type="unfinished">コード化されたテキストをプレテキストとポストテキストで囲みます。
-文字数と表示スタイルの設定変更。</translation>
+<translation>コーディングしたテキストの前後の文章も表示します。
+表示する文字数と表示形式は「設定」で変更できます。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3940,14 +3961,14 @@ Change Settings for number of characters and display style.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Search for next occurrence in results</source>
-<translation type="unfinished">結果の次の発生を検索</translation>
+<translation>検索結果内で次の一致箇所を検索</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Code names sort order.
 Set this before running results.</source>
-<translation type="unfinished">コード名ソート順。
-結果を実行する前にこれを設定します。</translation>
+<translation>コード名の並べ替え順を指定します。
+レポートを実行する前に設定してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3977,7 +3998,7 @@ Set this before running results.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Export file or case variables in columns for CSV or XLSX export</source>
-<translation type="unfinished">CSV または XLSX エクスポート用の列のファイルまたはケース変数</translation>
+<translation>CSVまたはXLSX形式でエクスポートする際に、ファイルまたはケースの属性を列として出力</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3992,7 +4013,7 @@ Set this before running results.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
 <source>Show references</source>
-<translation type="unfinished">参照を表示</translation>
+<translation>参考文献を表示</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -4010,12 +4031,12 @@ Set this before running results.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>Coders</source>
-<translation type="unfinished">コーダー</translation>
+<translation>コーダー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>Select two coders</source>
-<translation type="unfinished">2つのコーダを選択</translation>
+<translation>2人のコーダーを選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -4037,7 +4058,7 @@ Select two coders, one file, one code.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>Clear selection</source>
-<translation type="unfinished">クリアセレクション</translation>
+<translation>選択を解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -4048,8 +4069,8 @@ Select two coders, one file, one code.</source>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
 <source>Run comparison.
 Select 2 coders, 1 file, 1 code.</source>
-<translation type="unfinished">比較を実行します。
-2つのコーダ、1つのファイル、1つのコードを選択します。</translation>
+<translation>比較を実行します。
+コーダーを2人、ファイルを1つ、コードを1つ選択してください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -4062,57 +4083,72 @@ Select 2 coders, 1 file, 1 code.</source>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Coder Comparisons</source>
-<translation type="unfinished">Coderの比較</translation>
+<translation>コーダー間比較</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Coder</source>
-<translation type="unfinished">コーダー</translation>
+<translation>コーダー</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Select two coders</source>
-<translation type="unfinished">2つのコーダを選択</translation>
+<translation>2人のコーダーを選択</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Coder comparisons - text files</source>
-<translation type="unfinished">Coderの比較 - テキストファイル</translation>
+<translation>コーダー間比較（テキストファイル）</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Coders selected:</source>
-<translation type="unfinished">選択したコーダ:</translation>
+<translation>選択したコーダー:</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Run comparison</source>
-<translation type="unfinished">比較を実行</translation>
+<translation>比較を実行</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Clear selection</source>
-<translation type="unfinished">クリアセレクション</translation>
+<translation>選択を解除</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Export Excel</source>
-<translation type="unfinished">エクセルファイルのエクスポート</translation>
+<translation>Excelにエクスポート</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Statistics help</source>
-<translation type="unfinished">統計ヘルプ</translation>
+<translation>統計指標のヘルプ</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Select files for comparison subcorpus.</source>
-<translation type="unfinished">比較サブコーパスのファイルを選択します。</translation>
+<translation>比較対象のファイルを選択します。</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
 <source>Files: All</source>
-<translation type="unfinished">ファイル: すべて</translation>
+<translation>ファイル: すべて</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+<source>Coders:</source>
+<translation>コーダー:</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+<source>Files: all text files</source>
+<translation>ファイル: すべてのテキストファイル</translation>
+</message>
+<message>
+<location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+<source>Select Files</source>
+<translation>ファイルを選択</translation>
 </message>
 </context>
 <context>
@@ -4125,7 +4161,7 @@ Select 2 coders, 1 file, 1 code.</source>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Load filter settings</source>
-<translation type="unfinished">フィルター設定をロードする</translation>
+<translation>フィルター設定を読み込む</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4142,8 +4178,8 @@ like' のワイルドカードは % と _ です。</translation>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Save filter settings.
 Do not use apostrophe or comma in any values.</source>
-<translation type="unfinished">フィルター設定を保存します。
-任意の値で apostrophe またはコンマを使用しないでください。</translation>
+<translation>フィルター設定を保存します。
+値にはアポストロフィ（'）やカンマ（,）を使用しないでください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4159,8 +4195,8 @@ Do not use apostrophe or comma in any values.</source>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Boolean And
 For all parameter selections</source>
-<translation type="unfinished">ボオラン そして
-すべてのパラメータ選択のために</translation>
+<translation>AND条件（論理積）
+選択したすべての条件を満たすものを抽出します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4171,8 +4207,8 @@ For all parameter selections</source>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
 <source>Boolean Or
 For all parameter selections</source>
-<translation type="unfinished">ボオランか
-すべてのパラメータ選択のために</translation>
+<translation>OR条件（論理和）
+選択した条件のいずれかを満たすものを抽出します。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4215,27 +4251,27 @@ For all parameter selections</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
 <source>Select quotes</source>
-<translation type="unfinished">引用符の選択</translation>
+<translation>引用箇所の選択</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
 <source>Coded segments</source>
-<translation type="unfinished">コードされたセグメント</translation>
+<translation>コーディング済みの箇所</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
 <source>Filter by segment type</source>
-<translation type="unfinished">セグメントタイプによるフィルタ</translation>
+<translation>コーディング箇所の種類で絞り込み</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
 <source>Filter rows by any text</source>
-<translation type="unfinished">任意のテキストで行をフィルタリング</translation>
+<translation>指定した文字列を含む行に絞り込み</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
 <source>Filter</source>
-<translation type="unfinished">フィルター</translation>
+<translation>フィルター</translation>
 </message>
 </context>
 <context>
@@ -4897,8 +4933,8 @@ Name:、#Name:、@Name:、[Name]、{Name}、または独自のパターンを使
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
 <source>Number of characters to extend (positive numbers)
 or reduce (negative numbers)</source>
-<translation type="unfinished">拡張する文字数(陽性数字)
-または減らして下さい(負数)</translation>
+<translation>拡張する文字数（正の数）
+または縮小する文字数（負の数）</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
@@ -4922,22 +4958,22 @@ or reduce (negative numbers)</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>Run</source>
-<translation type="unfinished">実行する</translation>
+<translation>実行</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>Export to Excel</source>
-<translation type="unfinished">エクセルファイルのエクスポート</translation>
+<translation>Excelにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>Export to CSV file</source>
-<translation type="unfinished">CSVファイルへのエクスポート</translation>
+<translation>CSVファイルにエクスポート</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
 <source>Delimiter for export</source>
-<translation type="unfinished">輸出のためのDelimiter</translation>
+<translation>エクスポート時の区切り文字</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
@@ -5193,7 +5229,7 @@ Forward 5 seconds. Press 5</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_image.ui" line="0"/>
 <source>Memo</source>
-<translation type="unfinished">メモ</translation>
+<translation>メモ</translation>
 </message>
 </context>
 <context>
@@ -5216,7 +5252,7 @@ Forward 5 seconds. Press 5</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
 <source>Next</source>
-<translation type="unfinished">次へ</translation>
+<translation>次の一致箇所へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
@@ -5236,17 +5272,17 @@ A ‘?’ after a character will match one or none times that character, e.g. �
 A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-<translation type="unfinished">Regex関数を使用して検索します。
-「.」はワイルドカードとして使われています。例えば「.ears」は「bears」と「years」にマッチします。
-キャラクターが1つまたは1つにマッチした後の「?」は「クマ」と「クマ」にマッチします。
-文字が0回以上マッチすると「*」になります。
-'\. は、ドット記号にマッチします。'\?' は、問題マークにマッチします。 「\n」は、行末のシンボルにマッチします。
-Regexチートシート:www.rexegg.com/regex-quickstart.html</translation>
+<translation>検索には正規表現を使用します。
+「.」は任意の1文字に一致します。例：「.ears」は「bears」と「years」に一致します。
+「?」は直前の文字が0回または1回出現する場合に一致します。例：「bears?」は「bear」と「bears」に一致します。
+「*」は直前の文字が0回以上出現する場合に一致します。
+「\.」はピリオド、「\?」は疑問符、「\n」は改行に一致します。
+正規表現の早見表：www.rexegg.com/regex-quickstart.html</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
 <source>Previous</source>
-<translation type="unfinished">前へ</translation>
+<translation>前の一致箇所へ</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
