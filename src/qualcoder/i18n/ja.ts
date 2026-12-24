@@ -3164,12 +3164,12 @@ A ‘?’ after a character will match one or none times that character, e.g. �
 A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-<translation type="unfinished">Regex関数を使用して検索します。
-「.」はワイルドカードとして使われています。例えば「.ears」は「bears」と「years」にマッチします。
-キャラクターが1つまたは1つにマッチした後の「?」は「クマ」と「クマ」にマッチします。
-文字が0回以上マッチすると「*」になります。
-'\. は、ドット記号にマッチします。'\?' は、問題マークにマッチします。 「\n」は、行末のシンボルにマッチします。
-Regexチートシート:www.rexegg.com/regex-quickstart.html</translation>
+<translation>検索には正規表現を使用します。
+「.」は任意の1文字に一致します。例：「.ears」は「bears」と「years」に一致します。
+「?」は直前の文字が0回または1回出現する場合に一致します。例：「bears?」は「bear」と「bears」に一致します。
+「*」は直前の文字が0回以上出現する場合に一致します。
+「\.」はピリオド、「\?」は疑問符、「\n」は改行に一致します。
+正規表現の早見表：www.rexegg.com/regex-quickstart.html</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3185,8 +3185,8 @@ Regexチートシート:www.rexegg.com/regex-quickstart.html</translation>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Search for text.
 check All journals for searching all journals</source>
-<translation type="unfinished">テキスト検索
-すべての研究日誌を検索するためのすべての研究日誌をチェック</translation>
+<translation>テキストを検索します。
+すべての研究日誌を検索するには、「すべての研究日誌を検索」にチェックを入れてください。</translation>
 </message>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3232,17 +3232,17 @@ check All journals for searching all journals</source>
 <message>
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Insert current date and time at the cursor position</source>
-<translation type="unfinished">カーソル位置の現在の日付と時刻を入力</translation>
+<translation>カーソル位置に現在の日時を挿入</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Insert coded segments from any file, case or code in the project</source>
-<translation type="unfinished">任意のファイル、ケース、またはプロジェクト内のコードからコードされたセグメントをインサート</translation>
+<translation>プロジェクト内のファイル、ケース、またはコードからコーディング済みの箇所を挿入</translation>
 </message>
 <message type="unfinished">
 <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
 <source>Insert a bibliographic reference from the project</source>
-<translation type="unfinished">プロジェクトから書誌を参照する</translation>
+<translation>プロジェクトに登録されている参考文献を挿入</translation>
 </message>
 </context>
 <context>
