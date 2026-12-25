@@ -4,7 +4,7 @@
 
 Examples:
 - `QualCoder_4.1_WIN_INSTALLER.exe`
-- `QualCoder_4.1_MACOS_DMG.dmg`
+- `QualCoder_4.1_MACOS_arm64.dmg`
 - `QualCoder_4.1_LINUX_DEB_amd64.deb`
 
 Use consistent version numbers, OS labels, and artifact names. Add the architecture only when relevant.
@@ -22,7 +22,7 @@ Use consistent version numbers, OS labels, and artifact names. Add the architect
    Build a release candidate from one commit. Smoke-test startup, version display, project creation/opening, coding, and translations on each OS. Resolve blockers, then tag the exact validated commit.
 
 5. **Build and test artifacts**  
-   Colin builds Windows, Kai builds macOS, and Justin builds Linux. Use the naming convention, test the final artifacts, and generate SHA-256 checksums.
+   Kai builds Windows and macOS, and Justin builds Linux. Use the naming convention, test the final artifacts, and generate SHA-256 checksums.
 
 6. **Publish and close**  
    Create a draft GitHub release with the notes, artifacts, and checksums. Verify downloads and distribution mirrors, obtain final approval, publish, and announce the release. Then lift the freeze and monitor user feedback.
