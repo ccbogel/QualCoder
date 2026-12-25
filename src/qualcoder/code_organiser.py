@@ -33,8 +33,8 @@ import xml.etree.ElementTree as etree  # QDC codebook import
 from PyQt6 import QtCore, QtWidgets, QtGui
 from PyQt6.QtWidgets import QDialog
 
-from .add_item_name import DialogAddItemName
 from .code_in_all_files import DialogCodeInAllFiles
+from .code_new import DialogNewCategory, DialogNewCode
 from .codebook import parse_codebook_path, read_codebook_rows
 from .color_selector import TextColor, colors as valid_colors
 from .confirm_delete import DialogConfirmDelete
@@ -151,23 +151,20 @@ class CodeOrganiser(QDialog):
         """ Create a new category, via push button. """
 
         cat_ids_list = []
-        categories = []
         for item in model:
             if item['cid'] is None:
                 cat_ids_list.append(item['catid'])
-                categories.append(item)
-        ui = DialogAddItemName(self.app, categories, _("Category"), _("Category name"))
-        ui.exec()
-        new_category_name = ui.get_new_name()
-        if new_category_name is None:
+        result = self.ask_new_category()
+        if result is None:
             return
+        new_category_name = result['name']
 
         temp_cat_id = randint(-1000, -1)
         while temp_cat_id in cat_ids_list:
             temp_cat_id = randint(-1000, -1)
         now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
         new_category = {'name': new_category_name, 'catid': temp_cat_id, 'owner': self.settings['codername'],
-                        'date': now_date, 'memo': '', 'supercatid': None,
+                        'date': now_date, 'memo': result['memo'], 'supercatid': None,
                         'x': 10 + randint(0, 6), 'y': 10 + randint(0, 6), 'color': "#FFFFFF",
                         'cid': None, 'original_cid': None, 'original_catid': temp_cat_id,
                         'original_memo': '', 'child_names': []}
@@ -214,7 +211,7 @@ class CodeOrganiser(QDialog):
                 else ('cat', item['original_catid'])
             self._initial_model[key] = {
                 'name': item['name'], 'memo': item['memo'], 'catid': item['catid'],
-                'supercatid': item['supercatid'], 'supercid': item.get('supercid')}
+                'supercatid': item['supercatid'], 'supercid': item.get('supercid'), 'color': item.get('color')}
         # keep the button ENABLED so the user can switch to another branch
         self.ui.pushButton_selectbranch.setToolTip(_("Select a different code tree branch"))
         self.ui.pushButton_apply.setEnabled(True)
@@ -707,15 +704,13 @@ class CodeOrganiser(QDialog):
         if action == action_add_category:
             global model  # noqa: F824
             cat_ids_list = []
-            categories_ = []
             for item in model:
                 if item['cid'] is None:
                     cat_ids_list.append(item['catid'])
-            ui = DialogAddItemName(self.app, categories_, _("Category"), _("Category name"))
-            ui.exec()
-            new_category_name = ui.get_new_name()
-            if new_category_name is None:
+            result = self.ask_new_category()
+            if result is None:
                 return
+            new_category_name = result['name']
 
             temp_cat_id = randint(-1000, -1)
             while temp_cat_id in cat_ids_list:
@@ -723,7 +718,8 @@ class CodeOrganiser(QDialog):
             now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
             # No original_name, original_catid, original_supercatid, orignal-memo
             new_category = {'name': new_category_name, 'original_name': '', 'catid': temp_cat_id,
-                            'owner': self.settings['codername'], 'date': now_date, 'memo': '', 'original_memo': '',
+                            'owner': self.settings['codername'], 'date': now_date, 'memo': result['memo'],
+                            'original_memo': '',
                             'supercatid': None, 'original_supercatid': None, 'x': 10 + randint(0, 6),
                             'y': 10 + randint(0, 6), 'color': "#FFFFFF", 'cid': None, 'child_names': [],
                             'original_cid': None,  'original_catid': temp_cat_id}
@@ -948,19 +944,49 @@ class CodeOrganiser(QDialog):
             'x': x, 'y': y, 'color': '#FFFFFF',
             'delete': False, 'child_names': []}
 
+    def taken_item_names(self, exclude: str = "") -> list:
+        """ Names of all codes and categories, in the canvas and the database, except exclude. """
+
+        return [n['name'] for n in self._collect_existing_item_names() if n['name'].strip() != exclude.strip()]
+
+    def ask_new_code(self, destination: str = "") -> dict | None:
+        """ New code dialog refusing any existing code or category name. Returns name, color and memo, or None. """
+
+        codes, _categories = self.app.get_codes_categories()
+        ui = DialogNewCode(self.app, codes, destination=destination, block_existing=True,
+                           taken_names=self.taken_item_names(), parent=self)
+        if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+            return None
+        return ui.get_result()
+
+    def taken_category_names(self) -> list:
+        """ Names of all categories, in the canvas and the database. """
+
+        names = {it['name'].strip() for it in model if it.get('cid') is None and it.get('name')}
+        cur = self.app.conn.cursor()
+        cur.execute("select name from code_cat")
+        names.update(row[0] for row in cur.fetchall())
+        return sorted(names)
+
+    def ask_new_category(self, destination: str = "") -> dict | None:
+        """ New category dialog refusing existing category names; a category may share its name with a code.
+        Returns name and memo, or None. """
+
+        _codes, categories = self.app.get_codes_categories()
+        ui = DialogNewCategory(self.app, categories, destination, block_existing=True,
+                               taken_names=self.taken_category_names(), parent=self)
+        if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+            return None
+        return ui.get_result()
+
     def create_code(self):
         """ Create a new unlinked (free) code via push button. Model only. """
 
         global model  # noqa: F824
-        ui = DialogAddItemName(self.app, self._collect_existing_item_names(),
-                               _("Code"), _("Code name"))
-        ui.exec()
-        new_code_name = ui.get_new_name()
-        if new_code_name is None:
+        result = self.ask_new_code()
+        if result is None:
             return
-        # no memo editor on creation; memos are added later via the
-        # node's context menu
-        new_code = self._new_code_entry(new_code_name, "",
+        new_code = self._new_code_entry(result['name'], result['memo'], color=result['color'],
                                         x=10 + randint(0, 60), y=10 + randint(0, 60))
         model.append(new_code)
         self.scene.addItem(TextGraphicsItem(self.app, new_code))
@@ -1475,6 +1501,8 @@ class CodeOrganiser(QDialog):
             # Memo edits
             if item['memo'] != snap['memo']:
                 changes.append(_("Memo updated: ") + f"'{item['name'].strip()}'")
+            if is_code and snap.get('color') and item.get('color') != snap['color']:
+                changes.append(_("Color changed: ") + f"'{item['name'].strip()}'")
             # Re-parenting. report ONE line describing the move, using the
             # correct wording for each parent type (a category's parent is "top level",
             # not "(no category)"), and folding a code's catid + supercid change (e.g.
@@ -1675,6 +1703,9 @@ class CodeOrganiser(QDialog):
                     new_supercid = None if item['catid'] is not None else item.get('original_supercid')
                     cur.execute("update code_name set name=?, memo=?, catid=?, supercid=? where cid=?",
                                 [code_name, item['memo'], item['catid'], new_supercid, item['cid']])
+                    initial = getattr(self, '_initial_model', {}).get(('code', item['cid']))
+                    if initial is not None and item['color'] != initial['color']:  # Changed in the canvas
+                        cur.execute("update code_name set color=? where cid=?", [item['color'], item['cid']])
 
             # Update merged codes: coded text, images and A/V. Using new cid and original_cid
             for item in model:
@@ -2547,29 +2578,30 @@ class TextGraphicsItem(QtWidgets.QGraphicsTextItem):
         self.refresh_after_multi()
 
     def update_name(self):
-        """ Update name of code or category.
-        Do not use allow use of any existing names, as these are also used for determining
-         sub_categories, sub_codes of a node. """
+        """ Edit name and memo of a code or category, and the color of a code, in the new code dialog.
+        Existing names are refused, as names also determine sub-categories and sub-codes of a node. """
 
-        existing_names = []
         global model  # noqa: F824
-        for item in model:
-            existing_names.append({'name': item['name']})
-
-        ui = DialogAddItemName(self.app, existing_names, _("Update name"), _("Name"))
-        ui.ui.lineEdit.setText(self.code_or_cat['name'])
-        ok = ui.exec()
-        if not ok:
+        dialog = self.scene().parent if self.scene() is not None else None
+        if dialog is None:
             return
-        name = ui.get_new_name()
-        if name is None:
-            return False
-        self.code_or_cat['name'] = name
-        self.text = name
+        taken = dialog.taken_item_names(exclude=self.code_or_cat['name'])
+        if self.code_or_cat['cid'] is None:
+            ui = DialogNewCategory(self.app, [], edit_category=self.code_or_cat, taken_names=taken, parent=dialog)
+        else:
+            ui = DialogNewCode(self.app, [], edit_code=self.code_or_cat, taken_names=taken, parent=dialog)
+        if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+            return
+        changes = ui.get_result()['changes']
+        self.code_or_cat.update(changes)
+        self.text = self.code_or_cat['name']
         self.set_text()
+        self.setToolTip(self.code_or_cat['memo'])
+        self.setDefaultTextColor(QtGui.QColor(TextColor(self.code_or_cat['color']).recommendation))
+        self.update()
         for item in model:
             if item['cid'] == self.code_or_cat['cid'] and item['catid'] == self.code_or_cat['catid']:
-                item['name'] = name
+                item.update(changes)
                 break
         global update_graphics_item_models  # noqa: F824
         update_graphics_item_models = True
@@ -2738,14 +2770,11 @@ class TextGraphicsItem(QtWidgets.QGraphicsTextItem):
         if dialog is None:
             return
         global model  # noqa: F824
-        ui = DialogAddItemName(dialog.app, dialog._collect_existing_item_names(),
-                               _("Code"), _("Code name"))
-        ui.exec()
-        new_code_name = ui.get_new_name()
-        if new_code_name is None:
+        result = dialog.ask_new_code(self.code_or_cat['name'].strip())
+        if result is None:
             return
         new_code = dialog._new_code_entry(
-            new_code_name, "", catid=self.code_or_cat['catid'],
+            result['name'], result['memo'], catid=self.code_or_cat['catid'], color=result['color'],
             x=self.pos().x() + 150, y=self.pos().y() + 40)
         model.append(new_code)
         self.scene().addItem(TextGraphicsItem(self.app, new_code))
@@ -2763,14 +2792,11 @@ class TextGraphicsItem(QtWidgets.QGraphicsTextItem):
         if dialog is None:
             return
         global model  # noqa: F824
-        ui = DialogAddItemName(dialog.app, dialog._collect_existing_item_names(),
-                               _("Sub-code"), _("Sub-code name"))
-        ui.exec()
-        new_code_name = ui.get_new_name()
-        if new_code_name is None:
+        result = dialog.ask_new_code(self.code_or_cat['name'].strip())
+        if result is None:
             return
         new_code = dialog._new_code_entry(
-            new_code_name, "", supercid=self.code_or_cat['cid'],
+            result['name'], result['memo'], supercid=self.code_or_cat['cid'], color=result['color'],
             x=self.pos().x() + 150, y=self.pos().y() + 40)
         model.append(new_code)
         self.scene().addItem(TextGraphicsItem(self.app, new_code))

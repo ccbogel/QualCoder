@@ -3231,7 +3231,10 @@ class DialogCodePdf(QtWidgets.QWidget):
                 return
             new_cid = self.code_tree.add_code(catid=None, code_name=name)
         else:
-            new_cid = self.code_tree.add_code()
+            segment_text = ""
+            if self.selection is not None and self.extracted_ok:
+                segment_text = self.text[self.selection[0]:self.selection[1]]
+            new_cid = self.code_tree.add_code(allow_existing=segment_text != "", segment_text=segment_text)
         new_code = None
         for code_ in self.codes:
             if code_['cid'] == new_cid:
@@ -3243,7 +3246,9 @@ class DialogCodePdf(QtWidgets.QWidget):
                     new_code = code_
         if new_code is None:
             return
+        newest_ctid = self.code_tree.newest_coding_id()
         self._mark_with_code_id(new_code['cid'])
+        self.code_tree.save_segment_memo_on_new_codings(newest_ctid, new_code['cid'])
 
     def _mark_with_code_id(self, cid):
         """ Select the code with this id in the tree, then mark the selection with it.

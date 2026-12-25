@@ -2512,9 +2512,9 @@ class DialogCodeAV(QtWidgets.QDialog):
         catid = None
         if tree_item is not None and tree_item.text(1)[0:3] == 'cat':
             catid = int(tree_item.text(1)[6:])
-        new_cid = self.code_tree.add_code(catid)
+        new_cid = self.code_tree.add_code(catid, allow_existing=True)
         if new_cid is None:
-            return  # not a new code
+            return  # cancelled
         self._assign_selection_to_cid(new_cid)
         self.ui.widget_seekbar.clear_selection()
 
@@ -4559,7 +4559,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         if tree_item is not None and tree_item.text(1)[0:3] == 'cat':
             catid = int(tree_item.text(1)[6:])
         if not in_vivo:
-            new_cid = self.code_tree.add_code(catid)
+            selected_text = self.ui.plainTextEdit.textCursor().selectedText()
+            new_cid = self.code_tree.add_code(catid, allow_existing=selected_text != "", segment_text=selected_text)
         else:
             new_cid = self.code_tree.add_code(catid, code_name=self.ui.plainTextEdit.textCursor().selectedText())
         new_code = None
@@ -4574,7 +4575,9 @@ class DialogCodeAV(QtWidgets.QDialog):
                     new_code = c
         if new_code is None:
             return
+        newest_ctid = self.code_tree.newest_coding_id()
         self._mark_with_code_id(new_code['cid'])
+        self.code_tree.save_segment_memo_on_new_codings(newest_ctid, new_code['cid'])
 
     def _mark_with_code_id(self, cid):
         """ Select the code with this id in the tree, then mark the selected text with it.
