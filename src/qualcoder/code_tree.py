@@ -33,7 +33,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QBrush, QColor
 
 #from .__main__ import App
-from .add_item_name import DialogAddItemName
+from .code_new import DialogNewCategory, DialogNewCode
 from .color_selector import colour_ranges, DialogColorSelect, colors, show_codes_of_colour_range, TextColor
 from .confirm_delete import DialogConfirmDelete
 from .helpers import Message, restore_persistent_tree_widths
@@ -80,6 +80,7 @@ class CodeTreeController(QtCore.QObject):
         self.tree = tree_widget
         self.host = host
         self.tree_sort_option = "all asc"  # all asc, all desc, cat and code asc
+        self.segment_memo = ""  # Written in the new code dialog for the segment to be coded
         self.column_width_factors = column_width_factors if column_width_factors is not None \
             else {0: 0.70, 2: 0.15, 3: 0.15}
         # Optional host callbacks, see class docstring
@@ -796,36 +797,54 @@ class CodeTreeController(QtCore.QObject):
 
     # add
 
-    def add_code(self, catid:int|None=None, code_name:str="", supercid:int|None=None) -> int|None:
+    def add_code(self, catid:int|None=None, code_name:str="", supercid:int|None=None,
+                 allow_existing:bool=False, segment_text:str="") -> int|None:
         """
-        Use add_item dialog to get new code text. Add_code_name dialog checks for
-        duplicate code name. A random color is selected for the code, or a color has been pre-set by the user.
+        Use the new code dialog to get name, color and memo. The dialog checks for duplicate code names.
+        A random color is preselected, or a color pre-set by the user.
         New code is added to data and database.
         Args:
             catid : None to add code without category, catid Integer to add to category.
             code_name : String : Used for 'in vivo' coding where name is preset by in vivo text selection.
             supercid : None, or Integer to add the code as a sub-code of another code.
+            allow_existing : True to return an existing code chosen in the dialog, e.g. when coding a selection.
+                Edited color and memo of an existing code are saved either way.
+            segment_text : selected text that will be coded; the dialog then offers a memo for that segment,
+                kept in self.segment_memo for save_segment_memo_on_new_codings.
         Returns:
-            Integer cid of the new code, or None if cancelled, blank, or the code exists
+            Integer cid of the new code, or of the chosen existing code with allow_existing,
+            or None if cancelled, blank, or the code exists
         """
 
         # Mutual exclusivity: a sub-code never belongs to a category as well.
         if supercid is not None:
             catid = None
-        if code_name == "":
-            ui = DialogAddItemName(self.app, self.codes, _("Add new code"), _("Code name"))
-            ui.exec()
-            code_name = ui.get_new_name()
-            if code_name is None:
-                return None
-        # Never create a nameless code, e.g. in vivo on a whitespace-only selection
-        if code_name.strip() == "":
-            return None
+        self.segment_memo = ""
         code_color = colors[randint(0, len(colors) - 1)]
         default_color = getattr(self.host, 'default_new_code_color', None)
         if default_color:
             code_color = default_color
-        item = {'name': code_name, 'memo': "", 'owner': self.app.settings['codername'],
+        memo = ""
+        if code_name == "":
+            codes, _categories = self.app.get_codes_categories()
+            ui = DialogNewCode(self.app, codes, code_color, self._new_code_destination(catid, supercid),
+                               allow_existing, segment_text=segment_text)
+            if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+                return None
+            result = ui.get_result()
+            self.segment_memo = result['segment_memo']
+            existing_cid = result['existing_id']
+            if existing_cid is not None:
+                if self._save_dialog_changes("code_name", "cid", existing_cid, result['changes']):
+                    self.codes_changed.emit(["code_name"])
+                elif all(c['cid'] != existing_cid for c in self.codes):
+                    self.codes_changed.emit([])  # Added elsewhere, the tree does not have it yet
+                return existing_cid if allow_existing else None
+            code_name, code_color, memo = result['name'], result['color'], result['memo']
+        # Never create a nameless code, e.g. in vivo on a whitespace-only selection
+        if code_name.strip() == "":
+            return None
+        item = {'name': code_name, 'memo': memo, 'owner': self.app.settings['codername'],
                 'date': datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), 'catid': catid,
                 'color': code_color, 'supercid': supercid}
         cur = self.app.conn.cursor()
@@ -847,20 +866,111 @@ class CodeTreeController(QtCore.QObject):
         self.codes_changed.emit(["code_name"])
         return cid
 
+    def _save_dialog_changes(self, table:str, id_column:str, id_:int, changes:dict) -> bool:
+        """ Store only the values changed in the new code dialog. The others stay as they are in the database,
+        where the memo manager can have newer text than this tree.
+        Args:
+            table : code_name or code_cat
+            id_column : cid or catid
+            id_ : Integer
+            changes : dictionary of column name and value
+        Returns:
+            True if changes were stored
+        """
+
+        if not changes:
+            return False
+        columns = ", ".join(f"{column}=?" for column in changes)
+        cur = self.app.conn.cursor()
+        try:
+            cur.execute(f"update {table} set {columns} where {id_column}=?", (*changes.values(), id_))
+            self.app.conn.commit()
+        except sqlite3.IntegrityError:  # unique(name)
+            self.app.conn.rollback()
+            Message(self.app, _("Name in use"), changes.get('name', "") + " " + _("is already in use")).exec()
+            return False
+        self.app.delete_backup = False
+        return True
+
+    def newest_coding_id(self) -> int:
+        """ Highest ctid in code_text. Read before marking to find the codings that marking adds. """
+
+        cur = self.app.conn.cursor()
+        cur.execute("select ifnull(max(ctid), 0) from code_text")
+        return cur.fetchone()[0]
+
+    def save_segment_memo_on_new_codings(self, after_ctid:int, cid:int):
+        """ Put the segment memo written in the new code dialog on the codings that marking added.
+        Args:
+            after_ctid : value of newest_coding_id() before marking
+            cid : Integer code id used to mark
+        """
+
+        segment_memo = self.segment_memo
+        self.segment_memo = ""
+        if segment_memo.strip() == "":
+            return
+        cur = self.app.conn.cursor()
+        cur.execute("select ctid, memo from code_text where ctid>? and cid=? and owner=?",
+                    (after_ctid, cid, self.app.settings['codername']))
+        rows = cur.fetchall()
+        if not rows:  # E.g. the selection already had this code
+            self._keep_unsaved_segment_memo(
+                segment_memo, _("No new coding was added, so the coded segment memo was not saved."))
+            return
+        try:
+            # Keep a memo that marking already stored, such as an AI interpretation
+            cur.executemany("update code_text set memo=? where ctid=?",
+                            [(segment_memo + (f"\n\n{memo}" if memo else ""), ctid) for ctid, memo in rows])
+            self.app.conn.commit()
+        except sqlite3.Error as err:
+            self.app.conn.rollback()
+            self._keep_unsaved_segment_memo(segment_memo, str(err))
+            return
+        self.app.delete_backup = False
+        # Same refresh the hosts run after editing a segment memo
+        refresh_coded_text = getattr(self.host, 'get_coded_text_update_eventfilter_tooltips', None)
+        if refresh_coded_text is not None:
+            refresh_coded_text()
+        if getattr(self.app, "project_events", None) is not None:
+            self.app.project_events.emit_table_changes(["code_text"], source=self.host)
+
+    def _keep_unsaved_segment_memo(self, segment_memo:str, reason:str):
+        """ Copy a segment memo that could not be stored to the clipboard, and tell the user. """
+
+        QtWidgets.QApplication.clipboard().setText(segment_memo)
+        Message(self.app, _("Coded segment memo"),
+                reason + "\n" + _("The text of the memo was copied to the clipboard."), "warning").exec()
+
+    def _new_code_destination(self, catid:int|None, supercid:int|None) -> str:
+        """ Category or parent code name where a new code will be placed, for the dialog title. """
+
+        if supercid is not None:
+            return next((c['name'] for c in self.codes if c['cid'] == supercid), "")
+        if catid is not None:
+            return next((c['name'] for c in self.categories if c['catid'] == catid), "")
+        return ""
+
     def add_category(self, supercatid:int|None=None):
         """
-        Add a new category.
-        Note: the addItem dialog does the checking for duplicate category names
+        Add a new category with the new category dialog, which checks for duplicate names.
+        Choosing an existing category in the dialog only saves its edited memo.
         Args:
             supercatid : None to add without category, supercatid to add to category.
         """
 
-        ui = DialogAddItemName(self.app, self.categories, _("Category"), _("Category name"))
-        ui.exec()
-        new_category_name = ui.get_new_name()
-        if new_category_name is None:
+        _codes, categories = self.app.get_codes_categories()
+        destination = next((c['name'] for c in categories if c['catid'] == supercatid), "")
+        ui = DialogNewCategory(self.app, categories, destination)
+        if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
             return
-        item = {'name': new_category_name, 'cid': None, 'memo': "",
+        result = ui.get_result()
+        if result['existing_id'] is not None:
+            if self._save_dialog_changes("code_cat", "catid", result['existing_id'], result['changes']):
+                self.codes_changed.emit(["code_cat"])
+            return
+        new_category_name = result['name']
+        item = {'name': new_category_name, 'cid': None, 'memo': result['memo'],
                 'owner': self.app.settings['codername'],
                 'date': datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")}
         cur = self.app.conn.cursor()
@@ -1168,70 +1278,45 @@ class CodeTreeController(QtCore.QObject):
 
     def rename_category_or_code(self, selected: QtWidgets.QTreeWidgetItem):
         """
-        Rename a code or category.
+        Edit name and memo of a code or category, and the color of a code, in the new code dialog.
         Check that the code or category name is not currently in use.
         Args:
             selected : QTreeWidgetItem
         """
 
+        codes, categories = self.app.get_codes_categories()
         if selected.text(1)[0:3] == 'cid':
-            found_code = None
-            check_codes = []
-            for code_ in self.codes:
-                if code_['cid'] == int(selected.text(1)[4:]):
-                    found_code = code_
-                else:
-                    check_codes.append(code_)
+            found_code = next((c for c in codes if c['cid'] == int(selected.text(1)[4:])), None)
             if found_code is None:
                 return
-            ui = DialogAddItemName(self.app, check_codes, _("Rename code"), _("Code name"))
-            ui.ui.lineEdit.setText(found_code['name'])
-            ui.exec()
-            new_name = ui.get_new_name()
-            if new_name is None or new_name == found_code['name']:
+            ui = DialogNewCode(self.app, codes, edit_code=found_code)
+            if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
                 return
-            old_name = found_code['name']
-            # Update codes list and database. code_name has unique(name), so a stale
-            # dialog list can still collide: fail cleanly instead of crashing.
-            cur = self.app.conn.cursor()
-            try:
-                cur.execute("update code_name set name=? where cid=?", (new_name, found_code['cid']))
-                self.app.conn.commit()
-            except sqlite3.IntegrityError:
-                self.app.conn.rollback()
-                Message(self.app, _("Name in use"), new_name + " " + _("is already in use")).exec()
+            changes = ui.get_result()['changes']
+            if not self._save_dialog_changes("code_name", "cid", found_code['cid'], changes):
                 return
-            # Let the host update its own caches, such as the recent codes list.
-            if self.on_code_renamed is not None:
-                self.on_code_renamed(old_name, new_name)
-            self.app.delete_backup = False
-            self.parent_textEdit.append(_("Code renamed from: ") + f"{old_name} --> {new_name}")
+            if 'name' in changes:
+                old_name, new_name = found_code['name'], changes['name']
+                # Let the host update its own caches, such as the recent codes list.
+                if self.on_code_renamed is not None:
+                    self.on_code_renamed(old_name, new_name)
+                self.parent_textEdit.append(_("Code renamed from: ") + f"{old_name} --> {new_name}")
             self.codes_changed.emit(["code_name"])
             return
 
         if selected.text(1)[0:3] == 'cat':
-            found_cat = None
-            check_categories = []
-            for category in self.categories:
-                if category['catid'] == int(selected.text(1)[6:]):
-                    found_cat = category
-                else:
-                    check_categories.append(category)
+            found_cat = next((c for c in categories if c['catid'] == int(selected.text(1)[6:])), None)
             if found_cat is None:
                 return
-            ui = DialogAddItemName(self.app, check_categories, _("Rename category"), _("Category name"))
-            ui.ui.lineEdit.setText(found_cat['name'])
-            ui.exec()
-            new_name = ui.get_new_name()
-            if new_name is None or new_name == found_cat['name']:
+            ui = DialogNewCategory(self.app, categories, edit_category=found_cat)
+            if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
                 return
-            old_name = found_cat['name']
-            # Update category list and database
-            cur = self.app.conn.cursor()
-            cur.execute("update code_cat set name=? where catid=?", (new_name, found_cat['catid']))
-            self.app.conn.commit()
-            self.app.delete_backup = False
-            self.parent_textEdit.append(_("Category renamed from: ") + f"{old_name} --> {new_name}")
+            changes = ui.get_result()['changes']
+            if not self._save_dialog_changes("code_cat", "catid", found_cat['catid'], changes):
+                return
+            if 'name' in changes:
+                self.parent_textEdit.append(
+                    _("Category renamed from: ") + f"{found_cat['name']} --> {changes['name']}")
             self.codes_changed.emit(["code_cat"])
 
     def change_code_color(self, selected:QtWidgets.QTreeWidgetItem):

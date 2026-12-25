@@ -31,6 +31,7 @@ from PyQt6 import QtCore, QtWidgets, QtGui
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 from sqlite3 import IntegrityError
 
+from .code_new import DialogNewCode
 from .GUI.ui_comparison_table import Ui_Dialog_Comparisons
 from .helpers import ExportDirectoryPathDialog, Message, DialogCodeInText, DialogCodeInImage, DialogCodeInAV, msecs_to_hours_mins_secs
 from .select_items import DialogSelectItems
@@ -739,22 +740,18 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
             new_code_name = self.ui.tableWidget.horizontalHeaderItem(col).text() + " | "
             new_code_name += self.ui.tableWidget.verticalHeaderItem(row).text()
             new_code_name = new_code_name.replace("\n", "")
-            new_code_name, ok = QtWidgets.QInputDialog.getText(self, _("New code"),
-                                                               " " * 30 + _("Edit name:") + " " * 30,
-                                                               QtWidgets.QLineEdit.EchoMode.Normal, new_code_name)
-            memo = _("Merged: ") + new_code_name
-            if not ok or new_code_name == '':
+            codes, _categories = self.app.get_codes_categories()
+            ui = DialogNewCode(self.app, codes, "#DDE600", block_existing=True, initial_name=new_code_name,
+                               initial_memo=_("Merged: ") + new_code_name, parent=self)
+            if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
                 return
+            result = ui.get_result()
+            new_code_name, memo = result['name'], result['memo']
             # Insert new code name
-            codes = self.app.get_code_names()
-            if any(code['name'] == new_code_name for code in codes):
-                Message(self.app, _("Code name exists"), _("Choose another code name")).exec()
-                return
             cur = self.app.conn.cursor()
             now_date = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
             cur.execute("insert into code_name (name,memo,owner,date,catid,color) values(?,?,?,?,?,?)",
-                        (new_code_name, memo, self.app.settings['codername'], now_date,
-                         None, "#DDE600"))  # Vibrant yellow colour
+                        (new_code_name, memo, self.app.settings['codername'], now_date, None, result['color']))
             self.app.conn.commit()
             self.app.delete_backup = False
             cur.execute("select last_insert_rowid()")
