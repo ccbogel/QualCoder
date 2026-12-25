@@ -23,20 +23,18 @@ class TestAiAgentCallLimits(TestCase):
         self.chat._mcp_planner_system_prompt.return_value = 'Plan'
         self.chat._mcp_reflection_system_prompt.return_value = 'Reflect'
         self.chat._compact_mcp_result_content.return_value = '{}'
-        self.chat._extract_methodology_gate.return_value = {}
-        self.chat._empty_methodology_gate.return_value = {}
-        self.chat._merge_methodology_gate.return_value = {}
-        self.chat._snapshot_methodology_gate.return_value = {}
-        self.chat._is_methodology_gate_blocking.return_value = False
         self.chat._normalize_progress_note.side_effect = lambda text, **kwargs: text
         self.chat._short_reflection_next_step_note.return_value = ''
-        self.chat._mcp_final_answer_phase_prompts.return_value = ('Final', 'Answer now')
+        self.chat._mcp_final_answer_system_prompt.return_value = 'Final'
         for method_name in (
             '_parse_mcp_planner_response', '_parse_mcp_reflection_response',
             '_planner_output_missing_calls', '_normalize_mcp_calls',
             '_merge_mcp_call_lists', '_split_mcp_call_queue', '_mcp_call_key',
             '_json_bool', '_execute_validated_mcp_call', '_validate_mcp_call_params',
             '_summarize_mcp_failure',
+            '_empty_methodology_gate', '_normalize_methodology_decision', '_extract_methodology_gate',
+            '_merge_methodology_gate', '_is_methodology_gate_blocking', '_snapshot_methodology_gate',
+            '_methodology_gate_prompt_block', '_mcp_final_answer_phase_prompts',
         ):
             setattr(self.chat, method_name, MethodType(getattr(DialogAIChat, method_name), self.chat))
         self.executed_file_ids = []
@@ -118,3 +116,44 @@ class TestAiAgentCallLimits(TestCase):
         self.assertTrue(result['canceled'])
         self.assertEqual(list(range(1, 46)), self.executed_file_ids)
         self.assertEqual([], result['stream_messages'])
+
+    def test_blocking_plan_reaches_the_final_answer_prompt(self) -> None:
+        note = 'Clarify the scope before proceeding.'
+        self.chat._invoke_json_llm_with_step_timeout.return_value = {
+            'action': 'final_answer',
+            'methodology_decision': 'reframe_and_ask',
+            'methodology_note': note,
+        }
+
+        result = DialogAIChat._mcp_general_chat_worker(self.chat, [], 0)
+
+        self.assertNotIn('error', result)
+        self.assertEqual(3, self.chat._run_mcp_request.call_count)
+        state = self._agent_state(result)
+        self.assertEqual('methodology_reframe_and_ask', state['stop_reason'])
+        self.assertEqual({'decision': 'reframe_and_ask', 'note': note}, state['methodology_gate'])
+        final_prompt = result['stream_messages'][-1].content
+        self.assertIn('Methodology gate result: reframe_and_ask.', final_prompt)
+        self.assertIn(note, final_prompt)
+
+    def test_caveat_survives_a_later_allow_decision(self) -> None:
+        note = 'The material covers only one case.'
+        self.chat._invoke_json_llm_with_step_timeout.side_effect = [
+            {
+                'action': 'call_mcp',
+                'calls': [{'method': 'resources/read', 'params': {'uri': 'qualcoder://documents'}}],
+                'methodology_decision': 'allow_with_caveat',
+                'methodology_note': note,
+            },
+            {'action': 'final_answer', 'methodology_decision': 'allow'},
+        ]
+
+        result = DialogAIChat._mcp_general_chat_worker(self.chat, [], 0)
+
+        self.assertNotIn('error', result)
+        self.assertEqual(4, self.chat._run_mcp_request.call_count)
+        state = self._agent_state(result)
+        self.assertEqual({'decision': 'allow_with_caveat', 'note': note}, state['methodology_gate'])
+        final_prompt = result['stream_messages'][-1].content
+        self.assertIn('Methodology gate result: allow_with_caveat.', final_prompt)
+        self.assertIn(note, final_prompt)

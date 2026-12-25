@@ -6864,13 +6864,15 @@ data collected. This information will accompany every prompt sent to the AI, res
         return "allow"
 
     def _extract_methodology_gate(self, payload: Any) -> Dict[str, Any]:
-        """Extract a normalized methodological gate payload from planner/reflection JSON."""
+        """Normalize a methodology decision from model output or controller state."""
 
         if not isinstance(payload, dict):
             return self._empty_methodology_gate()
+        decision = payload.get("methodology_decision", payload.get("decision", "allow"))
+        note = payload.get("methodology_note", payload.get("note", ""))
         return {
-            "decision": self._normalize_methodology_decision(payload.get("methodology_decision", "allow")),
-            "note": self._normalize_progress_note(payload.get("methodology_note", ""), max_length=1000),
+            "decision": self._normalize_methodology_decision(decision),
+            "note": self._normalize_progress_note(note, max_length=1000),
         }
 
     def _merge_methodology_gate(self, current: Any, new_gate: Any) -> Dict[str, Any]:
