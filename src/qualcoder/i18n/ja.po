@@ -1994,9 +1994,8 @@ msgid "Select Taguette file"
 msgstr "Taguetteファイルの選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:52
-#, fuzzy
 msgid "Beginning import from Taguette.sqlite3"
-msgstr "Taguette.sqlite3 からインポートを開始"
+msgstr "Taguette.sqlite3からのインポートを開始しました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/taguette_import.py:62
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/special_functions.py:115
@@ -4353,7 +4352,6 @@ msgid "Could not save the prompt files: "
 msgstr "プロンプトファイルを保存できませんでした: "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:185
-#, fuzzy
 msgid "Search values"
 msgstr "値を検索"
 
@@ -4390,7 +4388,6 @@ msgstr "ヘッダー行を右クリックして列を非表示にする"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5154
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1693
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:902
-#, fuzzy
 msgid "Text"
 msgstr "テキスト"
 
@@ -5860,17 +5857,16 @@ msgid "Sync coding"
 msgstr "文字起こしと音声・動画のコーディングを連動"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:1956
-#, fuzzy
 msgid ""
 "Sync coding is enabled, but the transcript has no timestamps.\n"
 "Without timestamps the coding cannot be mirrored between the text and the wave (there is no way to map text positions to media time).\n"
 "The coding was saved normally, without its mirror.\n"
 "Add timestamps to the transcript, or untick Sync coding."
 msgstr ""
-"同期コーディングが有効になっていますが、トランスクリプトはタイムスタンプがありません。\n"
-"タイムスタンプなしのコーディングはテキストと波の間をミラーリングできません(テキストの位置をメディアタイムにマップする方法はありません)。\n"
-"コーディングは、鏡なしで普通に保存されました。\n"
-"トランスクリプトにタイムスタンプを追加するか、エンティック同期コーディング。"
+"コーディングの同期が有効になっていますが、文字起こしにタイムスタンプがありません。\n"
+"タイムスタンプがないと、テキスト上の位置と音声・動画の再生時間を対応付けられないため、テキストと波形の間でコーディングを同期できません。\n"
+"コーディングは同期されずに、正常に保存されました。\n"
+"文字起こしにタイムスタンプを追加するか、「コーディングを同期」のチェックを外してください。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:2270
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_av.py:1015
@@ -6408,15 +6404,13 @@ msgid " loaded."
 msgstr " を読み込みました。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:447
-#, fuzzy
 msgid "REFI-QDA PROJECT IMPORT EXPERIMENTAL FUNCTION - NOT FULLY TESTED\n"
-msgstr "REFI-QDAプロジェクトは、既存の関数をインポート - 完全テストされていない"
+msgstr "REFI-QDAプロジェクトのインポートは実験的な機能であり、十分なテストが行われていません。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:448
-#, fuzzy
 msgid ""
 "Audio/video transcripts: transcript codings and synchpoints not tested.\n"
-msgstr "音声/ビデオのトランスクリプト:トランスクリプトのコーディングとテストされていない同期。"
+msgstr "音声・動画の文字起こしについては、文字起こしのコーディングと同期ポイントのテストが行われていません。\n"
 
 #: src/qualcoder/refi.py:434
 msgid "REFI-QDA PROJECT IMPORT - NOT GUARANTEED TO IMPORT CORRECTLY\n"
@@ -6855,13 +6849,12 @@ msgid "Choose another code name"
 msgstr "別のコード名を指定してください"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_comparison_table.py:794
-#, fuzzy
 msgid ""
 "Left-click for details.\n"
 "Right-click to crate merged code"
 msgstr ""
-"左クリック:コードされたテキストを表示する。\n"
-"右クリック:コードをマージします。"
+"左クリックで詳細を表示します。\n"
+"右クリックで統合コードを作成します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_comparison_table.py:855
 msgid "Click item for context"
@@ -11750,9 +11743,8 @@ msgid "Error loading stopwords or generating wordcloud: "
 msgstr "ストップワードの読み込みまたはワードクラウドの作成中にエラーが発生しました： "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:623
-#, fuzzy
 msgid "Select folder to save Wordcloud"
-msgstr "Wordcloudを保存するフォルダを選択"
+msgstr "ワードクラウドを保存するフォルダを選択"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:637
 msgid "Wordcloud saved successfully to:\n"
@@ -13611,9 +13603,8 @@ msgid "Speaker name format"
 msgstr "スピーカー名フォーマット"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2002
-#, fuzzy
 msgid "Report text context characters: "
-msgstr "テキストコンテキスト文字を報告する:"
+msgstr "レポートに表示する前後の文字数： "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2003
 msgid "Style"
@@ -13636,14 +13627,12 @@ msgid "AI integration is disabled"
 msgstr "人工知能の統合は無効"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2016
-#, fuzzy
 msgid "AI permissions"
-msgstr "AIの許可"
+msgstr "AIのアクセス権"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2019
-#, fuzzy
 msgid "Folder paths / represents \\"
-msgstr "フォルダーパス / は \\"
+msgstr "フォルダのパスでは、/ は \\ を表します。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2285
 msgid "This project contains no text files."
@@ -14075,9 +14064,8 @@ msgid "AI Search"
 msgstr "AI検索"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:4155
-#, fuzzy
 msgid "This version: "
-msgstr "このバージョン:"
+msgstr "現在のバージョン： "
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:4171
 msgid "Newer release available: "
@@ -15889,17 +15877,14 @@ msgstr "ファイル属性"
 msgid "The AI not yet fully loaded. Please wait and retry."
 msgstr "人工知能が完全にロードされていません。しばらく待ってから再試行してください。"
 
-#, fuzzy
 msgid " of these codings are not owned by 'AI Agent'."
-msgstr "これらのコーディングは「AIエージェント」によって所有されていません。"
+msgstr "件のコーディングは「AI Agent」以外の所有者によるものです。"
 
-#, fuzzy
 msgid " standalone coding(s) are not owned by 'AI Agent'."
-msgstr "スタンドアローンのコーディング(s)は「AIエージェント」によって所有されていません。"
+msgstr "件の個別のコーディングは「AI Agent」以外の所有者によるものです。"
 
-#, fuzzy
 msgid "Warning: removed codings not owned by 'AI Agent': "
-msgstr "警告: 'AI エージェント' によって所有されていないコードを削除:"
+msgstr "警告：「AI Agent」以外の所有者によるコーディングの削除件数： "
 
 msgid "Codebook for"
 msgstr "コードブック"
@@ -15907,9 +15892,8 @@ msgstr "コードブック"
 msgid "The AI is busy, please wait a moment and retry."
 msgstr "人工知能がビジー状態です。しばらく待ってから再試行してください。"
 
-#, fuzzy
 msgid "Save graph analytical summary"
-msgstr "グラフ分析の要約を保存"
+msgstr "グラフの分析概要を保存"
 
 msgid "Cannot open file"
 msgstr "ファイルを開けません"
@@ -15920,17 +15904,15 @@ msgstr "まず人工知能を有効にして、「設定」で設定してくだ
 msgid "The AI is busy or not set up correctly."
 msgstr "人工知能が忙しいか、正しく設定されていない。"
 
-#, fuzzy
 msgid "Delete folder"
-msgstr "フォルダを削除します。"
+msgstr "フォルダを削除"
 
 #, python-brace-format
 msgid "You must select a {self.prompt_type} prompt."
 msgstr "{self.prompt_type} プロンプトを選択する必要があります。"
 
-#, fuzzy
 msgid "Coding highlighted segments"
-msgstr "コーディングのハイライトされたセグメント"
+msgstr "ハイライトされた箇所をコーディング中"
 
 msgid "QualCoder will crash"
 msgstr "QualCoderがクラッシュする"
@@ -15953,17 +15935,14 @@ msgstr "VLCがインストールされていません。オーディオ/ビデ�
 msgid "Install VLC"
 msgstr "VLCをインストールする"
 
-#, fuzzy
 msgid "Ticked segments will be coded. Untick the ones to skip."
-msgstr "クリックされたセグメントはコードされます。 スキップを解除します。"
+msgstr "チェックした箇所をコーディングします。対象から除外する箇所はチェックを外してください。"
 
-#, fuzzy
 msgid " next  characters"
-msgstr "次の文字"
+msgstr "文字先に移動"
 
-#, fuzzy
 msgid " previous  characters"
-msgstr "前の文字"
+msgstr "文字前に移動"
 
 msgid "QualCoder roughly displays PDFs."
 msgstr "QualCoderは大まかにPDFを表示します。"
@@ -16014,9 +15993,8 @@ msgstr "キーを押す"
 msgid "PDF Image exported"
 msgstr "書き出されたPDF画像"
 
-#, fuzzy
 msgid "Pages: "
-msgstr "ページ:"
+msgstr "総ページ数： "
 
 msgid "Parsing the PDF text."
 msgstr "PDFテキストを解析する。"
@@ -16026,26 +16004,23 @@ msgid ""
 " has been edited."
 msgstr "テキストが一致しません。QualCodrバージョン3.4より前に取り込まれたPDF、またはPDFテキストが編集されています。"
 
-#, fuzzy
 msgid ""
 "\n"
 "View PDF but cannot code. Code positions will appear wrongly.\n"
 "Character difference: "
 msgstr ""
-"PDFを閲覧するが、コード化できません。 コード位置が誤って表示されます。\n"
-"特性の相違:"
+"\n"
+"PDFは閲覧できますが、コーディングはできません。コーディング位置が正しく表示されません。\n"
+"文字数の差： "
 
-#, fuzzy
 msgid "TEXT START CHARACTER POSITION: "
-msgstr "TEXT START CHARACTER ポジション:"
+msgstr "テキストの開始文字位置： "
 
-#, fuzzy
 msgid "TEXT END CHARACTER POSITION: "
-msgstr "TEXT END CHARACTER ポジション:"
+msgstr "テキストの終了文字位置： "
 
-#, fuzzy
 msgid "NUMBER OF CHARACTERS: "
-msgstr "キャラクターの数:"
+msgstr "文字数： "
 
 msgid "Important"
 msgstr "重要"
@@ -16074,36 +16049,29 @@ msgstr "新しいコードを追加する"
 msgid "Add a new category"
 msgstr "新しいカテゴリーを追加する"
 
-#, fuzzy
 msgid "Delete F4"
-msgstr "F4を削除"
+msgstr "削除（F4）"
 
-#, fuzzy
 msgid "Report text context style: "
-msgstr "テキストコンテキストスタイルをレポート:"
+msgstr "レポートで前後の文脈を表示する際のコーディング箇所の書式： "
 
 msgid "QualCoder project missing folders. Created empty folders"
 msgstr "QualCoderプロジェクトにフォルダがない。空のフォルダを作成"
 
-#, fuzzy
 msgid "New Entries: "
-msgstr "新しいエントリ:"
+msgstr "新規登録した文献数： "
 
-#, fuzzy
 msgid "Duplicates not inserted: "
-msgstr "重複しないインサート:"
+msgstr "重複のため登録しなかった文献数： "
 
-#, fuzzy
 msgid "References already exist"
-msgstr "既に存在する参照"
+msgstr "文献はすでに登録されています。"
 
-#, fuzzy
 msgid " renamed category(ies) would be restored to their old names."
-msgstr "renamed カテゴリ(ies) は旧名に復元されます。"
+msgstr "件のカテゴリー名が変更前の名前に戻ります。"
 
-#, fuzzy
 msgid " renamed code(s) would be restored to their old names."
-msgstr "code(s) は旧名に復元されます。"
+msgstr "件のコード名が変更前の名前に戻ります。"
 
 msgid "original"
 msgstr "オリジナル"
@@ -16117,9 +16085,8 @@ msgstr "紫"
 msgid "rainbow"
 msgstr "虹"
 
-#, fuzzy
 msgid "Code renamed: "
-msgstr "コードの名前を変更しました:"
+msgstr "コード名を変更しました： "
 
 msgid "Notice"
 msgstr "お知らせ"
@@ -16130,13 +16097,11 @@ msgstr "分析対象として、定性テキストの列を少なくとも1つ�
 msgid "New code name"
 msgstr "新しいコードネーム"
 
-#, fuzzy
 msgid "Code added: "
-msgstr "コード追加:"
+msgstr "コードを追加しました： "
 
-#, fuzzy
 msgid "Category renamed: "
-msgstr "名称変更:"
+msgstr "カテゴリー名を変更しました： "
 
 msgid "Insert coded text items"
 msgstr "コード化されたテキスト項目の挿入"
@@ -16147,25 +16112,22 @@ msgstr "コード化された画像アイテムの挿入"
 msgid "Insert coded A/V items"
 msgstr "コード化されたオーディオ/ビデオ項目の挿入"
 
-#, fuzzy
 msgid "Expand category"
-msgstr "カテゴリを拡大"
+msgstr "カテゴリーを展開"
 
-#, fuzzy
 msgid "Import and link segments"
-msgstr "インポートとリンクセグメント"
+msgstr "コーディング箇所をインポートしてリンク"
 
-#, fuzzy
 msgid "Import Co-occurrences"
-msgstr "輸入のCo-occurrences"
+msgstr "共起するコードをインポート"
 
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Renaming category \"{name}\"..."
-msgstr "「{name}」のリネーム"
+msgstr "カテゴリー「{name}」の名前を変更しています…"
 
-#, fuzzy, python-brace-format
+#, python-brace-format
 msgid "Renaming code \"{name}\"..."
-msgstr "コードの名前変更 \"{name}\"..."
+msgstr "コード「{name}」の名前を変更しています…"
 
 msgid "Cases have already been created."
 msgstr "ケースはすでに作成されている。"
@@ -16219,9 +16181,8 @@ msgstr "人工知能"
 msgid "EXAMPLES:"
 msgstr "例："
 
-#, fuzzy
 msgid "Folder paths / represents backslash"
-msgstr "フォルダパス/バックスラッシュを表します"
+msgstr "フォルダのパスでは、/ は \\ を表します。"
 
 msgid "Date time now:"
 msgstr "デートの時間だ："
@@ -16405,9 +16366,8 @@ msgstr "正規表現を使う"
 msgid "Current coder:"
 msgstr "現在のコーダー"
 
-#, fuzzy
 msgid "Are you sure?"
-msgstr "お問い合わせ"
+msgstr "よろしいですか？"
 
 msgid "Csv file Export"
 msgstr "Csvファイルエクスポート"
