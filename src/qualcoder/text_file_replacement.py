@@ -40,6 +40,7 @@ from .helpers import Message
 from .html_parser import *
 from .latex_import import LatexImportError, tex_file_to_plain_text
 from .pseudonyms import get_pseudonym_replacer
+from .select_linked_coded import delete_segment_links
 from .text_decoding import decode_text_with_best_encoding as decode_text_with_best_encoding_helper
 
 
@@ -98,7 +99,7 @@ class ReplaceTextFile:
         errs = self.update_annotation_positions()
         errs += self.update_code_positions()
         errs += self.update_case_positions()
-        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'])
+        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text', 'coded_links'])
         msg = _("Reload the other tabs.\nCheck accuracy of codings and annotations.\n")
         msg += _("Function works by identifying the first matching text segment for each coding and annotation.")
         msg += f"\n{errs}"
@@ -162,6 +163,7 @@ class ReplaceTextFile:
             if pos > -1:
                 cur.execute("update code_text set pos0=?, pos1=? where ctid=?", [pos, pos + c_len, c['ctid']])
                 self.app.conn.commit()
+        delete_segment_links(self.app, 'ctid', to_delete)
         for ctid in to_delete:
             cur.execute("delete from code_text where ctid=?", [ctid])
             self.app.conn.commit()

@@ -29,6 +29,7 @@ import sqlite3
 from .GUI.ui_dialog_coder_names import Ui_Dialog_coders
 from .helpers import Message
 from .select_items import DialogSelectItems
+from .select_linked_coded import delete_orphan_segment_links
 
 logger = logging.getLogger(__name__)
 max_name_len: int = 63
@@ -299,6 +300,7 @@ class DialogCoderNames(QtWidgets.QDialog):
                         self.cursor.execute("update code_text set owner=? where ctid=?", [new_name, row[0]])
                     except sqlite3.IntegrityError:
                         self.cursor.execute("delete from code_text where ctid=?", [row[0]])
+                delete_orphan_segment_links(self.cursor)
 
                 # Annotation has an extensive unique constraint across: fid, pos0, pos1, owner
                 self.cursor.execute("select anid from annotation where owner=?", [old_name])
@@ -415,7 +417,7 @@ class DialogCoderNames(QtWidgets.QDialog):
             if self.coder_names_changed:
                 # Renaming or merging a coder rewrites owner across the coded tables
                 self._emit_project_table_changes(
-                    ['coder_names', 'code_text', 'code_image', 'code_av', 'annotation'])
+                    ['coder_names', 'code_text', 'code_image', 'code_av', 'annotation', 'coded_links'])
 
     def cancel(self):
         if self.app.conn is not None:

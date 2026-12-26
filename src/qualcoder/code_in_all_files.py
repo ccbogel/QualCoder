@@ -35,6 +35,7 @@ from .helpers import msecs_to_mins_and_secs, DialogCodeInAV, DialogCodeInImage, 
     ExportDirectoryPathDialog, Message
 from .memo import DialogMemo
 from .select_items import DialogSelectItems
+from .select_linked_coded import delete_segment_links
 
 logger = logging.getLogger(__name__)
 
@@ -420,6 +421,8 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
             return
         if action == action_unmark:
             cur = self.app.conn.cursor()
+            id_key = {'text': 'ctid', 'image': 'imid', 'av': 'avid'}[item['type']]
+            deleted_links = delete_segment_links(self.app, id_key, [item['res'][id_key]])
             if item['type'] == "text":
                 cur.execute("delete from code_text where ctid=?", [item['res']['ctid']])
                 self.app.conn.commit()
@@ -431,7 +434,8 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
                 self.app.conn.commit()
             self.get_coded_segments_all_files()
             self.app.delete_backup = False
-            self._emit_project_table_changes(self.CODED_TABLES.get(item['type'], []))
+            self._emit_project_table_changes(self.CODED_TABLES.get(item['type'], []) +
+                                             (['coded_links'] if deleted_links else []))
             return
         if action == action_memo:
             self.edit_memo(item)

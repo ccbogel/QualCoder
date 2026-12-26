@@ -33,6 +33,7 @@ import unicodedata
 
 from .GUI.ui_edit_text import Ui_Dialog_edit_text
 from .helpers import MarkdownHighlighter
+from .select_linked_coded import delete_orphan_segment_links
 
 logger = logging.getLogger(__name__)
 
@@ -600,12 +601,14 @@ class DialogEditTextFile(QtWidgets.QDialog):
             self.update_codings()
             self.update_annotations()
             self.update_casetext()
+            deleted_links = delete_orphan_segment_links(cur)
             self.app.conn.commit()  # Commit all changes in one go to prevent database inconsistencies
         except Exception as e_:
             print(e_)
             self.app.conn.rollback()
             raise
-        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'])
+        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'] +
+                                         (['coded_links'] if deleted_links else []))
         # update doc in vectorstore
         if self.has_changed:
             self.app.vectorstore_import_document(self.fid, self.name, self.text)

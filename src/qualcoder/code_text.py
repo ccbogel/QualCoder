@@ -5784,7 +5784,7 @@ class DialogCodeText(QtWidgets.QWidget):
         try:
             for i in undo['sql_list']:
                 cur.execute(i['sql'], [i['cid'], i['fid'], i['pos0'], i['pos1'], i['owner']])
-            delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
+            deleted_links = delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
             self.app.conn.commit()
         except Exception as e_:
             print(e_)
@@ -5796,6 +5796,7 @@ class DialogCodeText(QtWidgets.QWidget):
         # Update filter for tooltip and update code colours
         self.get_coded_text_update_eventfilter_tooltips()
         self.fill_code_counts_in_tree()
+        self._emit_project_table_changes(['code_text'] + (['coded_links'] if deleted_links else []))
 
     def auto_code_sentences(self):
         """ Code full sentence based on text fragment.
@@ -6308,8 +6309,10 @@ class DialogCodeText(QtWidgets.QWidget):
             links_without_segment = linked_ids_without_segment(self.app, 'ctid')
             for item in self.code_deletions:
                 cur.execute(item)
-            delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
+            deleted_links = delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
             self.app.conn.commit()
+            if deleted_links:
+                self._emit_project_table_changes(['coded_links'])
             self.code_deletions = []
             self.ed_update_codings()
             self.ed_update_annotations()

@@ -69,6 +69,7 @@ from .pseudonyms import get_pseudonym_replacer, load_pseudonyms, PseudonymReplac
 from .report_codes import DialogReportCodes  # for isInstance()
 from .ris import Ris
 from .select_items import DialogSelectItems
+from .select_linked_coded import delete_orphan_segment_links
 from .view_av import DialogViewAV
 from .view_av_waveform import waveform_backend_available, generate_waveform_png_async, waveform_colour
 from .code_av import DialogCodeAV  # for isinstance update files
@@ -3923,6 +3924,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         # Release PDFs open in coding tabs before deleting on disk.
         self.release_files_in_coding_dialogs()
         msg = ""
+        deleted_links = []
         cur = self.app.conn.cursor()
         for s in selection:
             msg += _("Deleted file: ") + s['name'] + "\n"
@@ -3959,6 +3961,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 # Clear stale transcript links: SQLite reuses row ids and a later
                 # import could inherit this id, becoming a ghost transcript
                 cur.execute("update source set av_text_id=null where av_text_id=?", [s['id']])
+                deleted_links += delete_orphan_segment_links(cur)
                 self.app.conn.commit()
                 # Delete from vectorstore
                 self.vectorstore_delete_document_safe(s['id'])
@@ -3992,6 +3995,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 # Just in case, added this line
                 cur.execute("delete from case_text where fid = ?", [s['id']])
                 cur.execute("update source set av_text_id=null where av_text_id=?", [s['id']])
+                deleted_links += delete_orphan_segment_links(cur)
                 self.app.conn.commit()
 
                 # Delete linked transcription text file
@@ -4001,6 +4005,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     cur.execute("delete from annotation where fid = ?", [res[0]])
                     cur.execute("delete from case_text where fid = ?", [res[0]])
                     cur.execute("delete from attribute where attr_type ='file' and id=?", [res[0]])
+                    deleted_links += delete_orphan_segment_links(cur)
                     self.app.conn.commit()
                     # Delete from vectorstore; the safe helper survives index locks
                     self.vectorstore_delete_document_safe(res[0])
@@ -4011,7 +4016,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.load_file_data()
         self.fill_table()
         self.app.delete_backup = False
-        self._emit_project_table_changes(['source', 'code_text', 'code_image', 'code_av', 'annotation', 'case_text', 'attribute'])
+        self._emit_project_table_changes(['source', 'code_text', 'code_image', 'code_av', 'annotation', 'case_text',
+                                          'attribute'] + (['coded_links'] if deleted_links else []))
 
     @staticmethod
     def set_cancel_as_default(dialog):
@@ -4055,6 +4061,7 @@ class DialogManageFiles(QtWidgets.QDialog):
 
         # Release PDFs open in coding tabs before deleting on disk.
         self.release_files_in_coding_dialogs()
+        deleted_links = []
         cur = self.app.conn.cursor()
         for row in rows:
             file_id = self.source[row]['id']
@@ -4088,6 +4095,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 cur.execute("delete from case_text where fid = ?", [file_id])
                 cur.execute("delete from attribute where attr_type ='file' and id=?", [file_id])
                 cur.execute("update source set av_text_id=null where av_text_id=?", [file_id])
+                deleted_links += delete_orphan_segment_links(cur)
                 self.app.conn.commit()
                 # Delete from vectorstore
                 self.vectorstore_delete_document_safe(file_id)
@@ -4119,6 +4127,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 cur.execute("delete from attribute where attr_type='file' and id=?", [file_id])
                 # Reused source ids would hand these case links to the next imported file
                 cur.execute("delete from case_text where fid = ?", [file_id])
+                deleted_links += delete_orphan_segment_links(cur)
                 self.app.conn.commit()
                 # Not expected for non-text files; the safe helper survives index locks
                 self.vectorstore_delete_document_safe(file_id)
@@ -4130,6 +4139,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     cur.execute("delete from annotation where fid = ?", [res[0]])
                     cur.execute("delete from case_text where fid = ?", [res[0]])
                     cur.execute("delete from attribute where attr_type ='file' and id=?", [res[0]])
+                    deleted_links += delete_orphan_segment_links(cur)
                     self.app.conn.commit()
                     # Delete from vectorstore; the safe helper survives index locks
                     self.vectorstore_delete_document_safe(res[0])
@@ -4140,7 +4150,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.parent_text_edit.append(_("Deleted: ") + filenames)
         self.load_file_data()
         self.app.delete_backup = False
-        self._emit_project_table_changes(['source', 'code_text', 'code_image', 'code_av', 'annotation', 'case_text', 'attribute'])
+        self._emit_project_table_changes(['source', 'code_text', 'code_image', 'code_av', 'annotation', 'case_text',
+                                          'attribute'] + (['coded_links'] if deleted_links else []))
 
     def get_tooltip_values(self, attribute_name:str):
         """ Get values to display in tooltips for the value list column.

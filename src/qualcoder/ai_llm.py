@@ -57,6 +57,7 @@ from .error_dlg import qt_exception_hook
 from .helpers import Message
 from .html_parser import html_to_text
 from .select_items import DialogSelectItems
+from .select_linked_coded import SEGMENT_TABLES, delete_orphan_segment_links, restore_segment_links
 
 # Expensive third-party packages are loaded automatically by the background
 # AI loader after the main window is usable.  Keeping these names at module
@@ -3552,6 +3553,11 @@ class AiLLM():
                 sql = f"INSERT INTO {table_name} ({','.join(columns)}) VALUES ({placeholders})"
                 values = [row.get(column, None) for column in columns]
                 cur.execute(sql, values)
+        # Links of the restored codings, which keep their ids
+        restored_ids = {(segment_type, row[id_column]): row[id_column]
+                        for segment_type, (table_name, id_column) in SEGMENT_TABLES.items()
+                        for row in tables.get(table_name, [])}
+        restore_segment_links(self.app, tables.get("coded_links", []), restored_ids)
 
     def _snapshot_counts(self, op):
         tables = self._snapshot_tables(op)
@@ -4034,6 +4040,8 @@ class AiLLM():
                     if cur.rowcount > 0:
                         stats["undone"] += 1
                         self._add_project_table_changes(project_table_changes, "code_text")
+                    if delete_orphan_segment_links(cur):
+                        self._add_project_table_changes(project_table_changes, "coded_links")
                     continue
 
                 if op_type == "create_annotation":
@@ -4116,6 +4124,8 @@ class AiLLM():
                         cur.execute("DELETE FROM code_image WHERE cid=?", (cid,))
                         if cur.rowcount > 0:
                             changed_tables.append("code_image")
+                    if delete_orphan_segment_links(cur):
+                        changed_tables.append("coded_links")
                     cur.execute("DELETE FROM code_name WHERE cid=?", (cid,))
                     if cur.rowcount > 0:
                         stats["undone"] += 1

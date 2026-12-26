@@ -46,7 +46,8 @@ from .color_selector import TextColor, colour_ranges, show_codes_of_colour_range
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_code_av import Ui_Dialog_code_av
 from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
-from .select_linked_coded import prepare_link_dialog
+from .select_linked_coded import delete_orphan_segment_links, delete_segment_links, prepare_link_dialog, \
+    restore_segment_links
 from .context_help import open_module_help
 from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ToolTipEventFilter, CodeResizeHandle, \
     init_persistent_tree_header, ExportDirectoryPathDialog, select_file_to_save
@@ -120,6 +121,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.undo_deleted_codes = []  # Undo last deleted segment code, or text code(s).
         self.undo_deleted_av_mirrors = []  # Wave segments removed as text-coding mirrors, for symmetric undo.
         self.undo_deleted_text_mirrors = []  # Text codings removed when deleting a segment in mirror mode.
+        self.undo_deleted_links = []  # Links of those codings, restored with them.
         self.codes = []
         self.categories = []
         self.recent_codes = []  # list of recent codes (up to 5) for textedit context menu
@@ -613,6 +615,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         try:
             for i in undo['sql_list']:
                 cur.execute(i['sql'], [i['cid'], i['fid'], i['pos0'], i['pos1'], i['owner']])
+            deleted_links = delete_orphan_segment_links(cur)
             self.app.conn.commit()
         except Exception:
             self.app.conn.rollback()
@@ -624,6 +627,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Refresh the wave: undo may have deleted mirrored speaker segments.
         if self.file_ is not None and self.media is not None:
             self.load_segments()
+        self._emit_project_table_changes(['code_av', 'code_text'] + (['coded_links'] if deleted_links else []))
 
     def reset_search_state(self):
         """ Clear search matches when the transcript changes; stale indices would
@@ -2102,9 +2106,10 @@ class DialogCodeAV(QtWidgets.QDialog):
                         "from code_av where avid=?", [avid])
             row = cur.fetchone()
             if row is not None:
-                self.undo_deleted_av_mirrors.append({'text_key': text_key, 'row': row})
+                self.undo_deleted_av_mirrors.append({'text_key': text_key, 'avid': avid, 'row': row})
             cur.execute("delete from code_av where avid=?", [avid])
             deleted = cur.rowcount
+            self.undo_deleted_links += delete_orphan_segment_links(cur)
             self.app.conn.commit()
             if deleted:
                 self.app.delete_backup = False
@@ -2136,10 +2141,10 @@ class DialogCodeAV(QtWidgets.QDialog):
             """ Stash the rows about to be deleted, for symmetric Ctrl+Z restore. """
             if text_key is None:
                 return
-            cur.execute("select id, pos0, pos1, cid, memo, date, owner, important "
+            cur.execute("select avid, id, pos0, pos1, cid, memo, date, owner, important "
                         "from code_av where " + where_sql, params)
             for row_ in cur.fetchall():
-                self.undo_deleted_av_mirrors.append({'text_key': text_key, 'row': row_})
+                self.undo_deleted_av_mirrors.append({'text_key': text_key, 'avid': row_[0], 'row': row_[1:]})
 
         # First try exact range match (un-resized mirror segment)
         exact_where = "id=? and cid=? and pos0=? and pos1=? and owner=?"
@@ -2155,6 +2160,7 @@ class DialogCodeAV(QtWidgets.QDialog):
             _capture(overlap_where, overlap_params)
             cur.execute("delete from code_av where " + overlap_where, overlap_params)
             deleted = cur.rowcount
+        self.undo_deleted_links += delete_orphan_segment_links(cur)
         self.app.conn.commit()
         if deleted:
             self.app.delete_backup = False
@@ -4681,6 +4687,7 @@ class DialogCodeAV(QtWidgets.QDialog):
 
         item = self.undo_deleted_codes[0]
         cur = self.app.conn.cursor()
+        restored_links = 0
         try:
             # Skip if an identical segment already exists (repeated Ctrl+Z or re-marked
             # segment). Prevents silent duplicates in code_av.
@@ -4694,16 +4701,19 @@ class DialogCodeAV(QtWidgets.QDialog):
                 cur.execute(sql, values)
                 cur.execute("select last_insert_rowid()")
                 new_avid = cur.fetchone()[0]
+                new_ids = {('avid', item['avid']): new_avid}
                 # Restore the text codings that delete_segment removed in mirror mode,
                 # re-linked to the new avid.
                 for tr in getattr(self, 'undo_deleted_text_mirrors', []):
-                    # tr: cid, fid, seltext, pos0, pos1, owner, memo, date, important
+                    # tr: cid, fid, seltext, pos0, pos1, owner, memo, date, important, ctid
                     cur.execute("select 1 from code_text where cid=? and fid=? and pos0=? and pos1=? and owner=?",
                                 (tr[0], tr[1], tr[3], tr[4], tr[5]))
                     if cur.fetchone() is not None:
                         continue
                     cur.execute("insert into code_text (cid,fid,seltext,pos0,pos1,owner,memo,date,important,avid) "
-                                "values(?,?,?,?,?,?,?,?,?,?)", list(tr) + [new_avid])
+                                "values(?,?,?,?,?,?,?,?,?,?)", list(tr[:9]) + [new_avid])
+                    new_ids[('ctid', tr[9])] = cur.lastrowid
+                restored_links = restore_segment_links(self.app, self.undo_deleted_links, new_ids)
             self.app.conn.commit()
         except Exception as e_:
             self.app.conn.rollback()
@@ -4711,12 +4721,13 @@ class DialogCodeAV(QtWidgets.QDialog):
         finally:
             self.undo_deleted_codes = []
             self.undo_deleted_text_mirrors = []
+            self.undo_deleted_links = []
         self.load_segments()
         self.clear_segment()
         self.get_coded_text_update_eventfilter_tooltips()
         self.app.delete_backup = False
         self.fill_code_counts_in_tree()
-        self._emit_project_table_changes(['code_av', 'code_text'])
+        self._emit_project_table_changes(['code_av', 'code_text'] + (['coded_links'] if restored_links else []))
 
     def restore_unmarked_text_codes(self):
         """ Restore the last deleted code(s).
@@ -4730,8 +4741,10 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Mirror wave segments captured by the unmark helpers, grouped per text coding
         mirrors_by_key = {}
         for m in getattr(self, 'undo_deleted_av_mirrors', []):
-            mirrors_by_key.setdefault(m['text_key'], []).append(m['row'])
+            mirrors_by_key.setdefault(m['text_key'], []).append(m)
         av_restored = False
+        restored_links = 0
+        new_ids = {}
         try:
             for item in self.undo_deleted_codes:
                 # Skip if an identical coding exists (re-mark, stale undo buffer, repeated Ctrl+Z).
@@ -4742,8 +4755,8 @@ class DialogCodeAV(QtWidgets.QDialog):
                     continue
                 key = (item['cid'], item['fid'], item['pos0'], item['pos1'])
                 new_avid = None
-                for row in mirrors_by_key.pop(key, []):
-                    # row: id, pos0, pos1, cid, memo, date, owner, important
+                for m in mirrors_by_key.pop(key, []):
+                    row = m['row']  # id, pos0, pos1, cid, memo, date, owner, important
                     cur.execute("select 1 from code_av where id=? and pos0=? and pos1=? and cid=? and owner=?",
                                 (row[0], row[1], row[2], row[3], row[6]))
                     if cur.fetchone() is not None:
@@ -4752,6 +4765,7 @@ class DialogCodeAV(QtWidgets.QDialog):
                                 "values(?,?,?,?,?,?,?,?)", list(row))
                     cur.execute("select last_insert_rowid()")
                     new_avid = cur.fetchone()[0]
+                    new_ids[('avid', m['avid'])] = new_avid
                     av_restored = True
                 cur.execute("insert into code_text (cid,fid,seltext,pos0,pos1,owner,\
                     memo,date, important, avid) values(?,?,?,?,?,?,?,?,?,?)", (item['cid'], item['fid'],
@@ -4759,6 +4773,8 @@ class DialogCodeAV(QtWidgets.QDialog):
                                                                        item['owner'],
                                                                        item['memo'], item['date'], item['important'],
                                                                        new_avid))
+                new_ids[('ctid', item['ctid'])] = cur.lastrowid
+            restored_links = restore_segment_links(self.app, self.undo_deleted_links, new_ids)
             self.app.conn.commit()
         except Exception as e_:
             self.app.conn.rollback()
@@ -4768,11 +4784,13 @@ class DialogCodeAV(QtWidgets.QDialog):
             # against a partially applied transaction.
             self.undo_deleted_codes = []
             self.undo_deleted_av_mirrors = []
+            self.undo_deleted_links = []
         if av_restored:
             self.load_segments()
         self.get_coded_text_update_eventfilter_tooltips()
         self.fill_code_counts_in_tree()
-        self._emit_project_table_changes(['code_av', 'code_text'] if av_restored else ['code_text'])
+        self._emit_project_table_changes((['code_av', 'code_text'] if av_restored else ['code_text']) +
+                                         (['coded_links'] if restored_links else []))
 
     def unmark(self, location):
         """ Remove code marking by this coder from selected text in current file.
@@ -4803,6 +4821,7 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         self.undo_deleted_codes = deepcopy(to_unmark)
         self.undo_deleted_av_mirrors = []  # will be filled by the mirror-delete helpers
+        self.undo_deleted_links = delete_segment_links(self.app, 'ctid', [item['ctid'] for item in to_unmark])
 
         # Delete from db, remove from coding and update highlights
         cur = self.app.conn.cursor()
@@ -4822,7 +4841,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.get_coded_text_update_eventfilter_tooltips()
         self.fill_code_counts_in_tree()
         self.app.delete_backup = False
-        self._emit_project_table_changes(['code_av', 'code_text'] if av_removed else ['code_text'])
+        self._emit_project_table_changes((['code_av', 'code_text'] if av_removed else ['code_text']) +
+                                         (['coded_links'] if self.undo_deleted_links else []))
 
     def annotate(self, cursor_pos):
         """ Add view, or remove an annotation for selected text.
@@ -5093,17 +5113,19 @@ class DialogCodeAV(QtWidgets.QDialog):
         # coding; otherwise keep QualCoder's native behaviour of just unlinking it.
         if getattr(self, 'text_to_av_coding', True):
             # Capture the linked text codings first so Ctrl+Z restores them too.
-            cur.execute("select cid, fid, seltext, pos0, pos1, owner, ifnull(memo,''), date, important "
+            cur.execute("select cid, fid, seltext, pos0, pos1, owner, ifnull(memo,''), date, important, ctid "
                         "from code_text where avid=?", values)
             self.undo_deleted_text_mirrors = cur.fetchall()
             cur.execute("delete from code_text where avid=?", values)
         else:
             cur.execute("update code_text set avid=null where avid=?", values)
+        self.undo_deleted_links = delete_orphan_segment_links(cur)
         self.app.conn.commit()
         self.get_coded_text_update_eventfilter_tooltips()
         self.app.delete_backup = False
         self.load_segments()
-        self._emit_project_table_changes(['code_av', 'code_text'])
+        self._emit_project_table_changes(['code_av', 'code_text'] +
+                                         (['coded_links'] if self.undo_deleted_links else []))
 
     def edit_segment_start(self, segment):
         """ Edit segment start time. """
@@ -5728,10 +5750,12 @@ class SegmentGraphicsItem(QtWidgets.QGraphicsLineItem):
         cur.execute(sql, values)
         sql = "update code_text set avid=null where avid=?"
         cur.execute(sql, values)
+        self.code_av_dialog.undo_deleted_links = delete_orphan_segment_links(cur)
         self.code_av_dialog.app.conn.commit()
         self.code_av_dialog.get_coded_text_update_eventfilter_tooltips()
         self.app.delete_backup = False
-        self.code_av_dialog._emit_project_table_changes(['code_av', 'code_text'])
+        self.code_av_dialog._emit_project_table_changes(
+            ['code_av', 'code_text'] + (['coded_links'] if self.code_av_dialog.undo_deleted_links else []))
 
     def edit_memo(self):
         """ View, edit or delete memo for this segment.
