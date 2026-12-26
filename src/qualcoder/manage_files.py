@@ -23,7 +23,6 @@ https://qualcoder.org/
 from collections import defaultdict
 import datetime
 import pymupdf
-import json
 import openpyxl
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 import pandas as pd
@@ -64,7 +63,7 @@ from .irastats.corpus import iramuteq_to_rows, parse_iramuteq
 from .latex_import import LatexImportError, tex_file_to_plain_text
 from .memo import DialogMemo
 from .pdf_preview import DialogPdfPagesToImages, DialogPdfPreview
-from .pseudonyms import Pseudonyms
+from .pseudonyms import get_pseudonym_replacer, load_pseudonyms, PseudonymReplacer, Pseudonyms
 from .report_codes import DialogReportCodes  # for isInstance()
 from .ris import Ris
 from .select_items import DialogSelectItems
@@ -764,6 +763,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         This file can be removed and stored securely after the data is imported.
         Pseudonyms does not apply to PDF imports. Instead import plain text of the PDF. """
 
+        if load_pseudonyms(self.app) is None:
+            return
         ui_pseudomyms = Pseudonyms(self.app)
         ui_pseudomyms.exec()
 
@@ -1369,6 +1370,22 @@ class DialogManageFiles(QtWidgets.QDialog):
             Message(self.app, _("Extract pdf text"),
                     _("This PDF has no stored text (scanned PDF?)."), "warning").exec()
             return
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
+        pseudonymised_text, names_replaced = replacer.replace_names(fulltext)
+        if names_replaced > 0:
+            msg = _("Names from the pseudonyms list found in this text: ") + str(names_replaced) + "\n"
+            msg += _("Replace them with their pseudonyms?")
+            reply = QtWidgets.QMessageBox.question(
+                self, _("Extract pdf text"), msg,
+                QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No
+                | QtWidgets.QMessageBox.StandardButton.Cancel,
+                QtWidgets.QMessageBox.StandardButton.Yes)
+            if reply == QtWidgets.QMessageBox.StandardButton.Cancel:
+                return
+            if reply == QtWidgets.QMessageBox.StandardButton.Yes:
+                fulltext = pseudonymised_text
         # Unique name: name.pdf.txt, with _n suffix if it already exists.
         base_name = res[0] + ".txt"
         new_name = base_name
@@ -2469,20 +2486,22 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.parent_text_edit.append(tr_name + _(" created."))
         return tr_id, tr_name
 
-    def read_transcription(self, filepath, pseudonyms):
-        """Read transcript text using the same conversions for single and batch imports."""
+    def read_transcription(self, filepath, replacer):
+        """Read transcript text using the same conversions for single and batch imports.
+        Returns the text with the pseudonyms, and the number of names replaced."""
         if Path(filepath).suffix.lower() in (".html", ".htm"):
             text = html_to_text(Path(filepath).read_text(encoding="utf-8", errors="surrogateescape"))
         else:
             text, detected_encoding = self.decode_text_with_best_encoding(filepath)
             logger.debug(f"Import transcription from {filepath} decoded as {detected_encoding}")
         text = (text or "").replace("\r\n", "\n").replace("\r", "\n").removeprefix("\ufeff")
-        for pseudonym in pseudonyms:
-            text = re.sub(rf"(?<!\w){re.escape(pseudonym['original'])}(?!\w)", pseudonym['pseudonym'], text)
-        return text
+        return replacer.replace_names(text)
 
     def import_matching_transcriptions(self, media):
         """Fill empty linked transcripts from same-basename files in a chosen folder."""
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
         directory = select_folder(self.app, _("Select folder containing transcriptions"), self, for_import=True)
         if not directory:
             return
@@ -2500,7 +2519,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             stems[Path(source['name']).stem].append(source)
         imported = []
         skipped = []
-        pseudonyms = self.load_pseudonyms()
+        names_replaced = 0
         with self.app.conn:
             for stem, sources in stems.items():
                 if not sidecars[stem]:
@@ -2511,7 +2530,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     continue
                 source = sources[0]
                 try:
-                    text = self.read_transcription(sidecars[stem][0], pseudonyms)
+                    text, replaced_in_text = self.read_transcription(sidecars[stem][0], replacer)
                     text.encode("utf-8")  # SQLite cannot store surrogate bytes from a malformed HTML export.
                 except Exception as err:
                     skipped.append(source['name'] + " — " + str(err))
@@ -2531,6 +2550,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     skipped.append(source['name'] + " — " + _("No empty, uncoded linked transcription"))
                 else:
                     imported.append((*target, text))
+                    names_replaced += replaced_in_text
         if imported:
             self.app.delete_backup = False
             for target_id, name, text in imported:
@@ -2538,6 +2558,8 @@ class DialogManageFiles(QtWidgets.QDialog):
             self.load_file_data()
             self._emit_project_table_changes(["source"])
         summary = _("Imported: ") + str(len(imported)) + "\n" + _("Skipped: ") + str(len(skipped))
+        if replacer.pseudonyms:
+            summary += "\n" + _("Names replaced: ") + str(names_replaced)
         message = Message(self.app, _("Import transcriptions"), summary)
         if skipped:
             message.setDetailedText("\n".join(skipped))
@@ -2557,6 +2579,10 @@ class DialogManageFiles(QtWidgets.QDialog):
         param:
             id_: source id of the selected audio/video file, Integer
         """
+
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
 
         # Release the media file if an AV dialog is open
         if self.av_dialog_open is not None:
@@ -2607,7 +2633,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             return
 
         try:
-            text_ = self.read_transcription(filepath, self.load_pseudonyms())
+            text_, names_replaced = self.read_transcription(filepath, replacer)
         except Exception as err:
             logger.warning(str(err))
             Message(self.app, _("Warning"), _("Cannot read file") + f"\n{filepath}\n{err}", "warning").exec()
@@ -2646,7 +2672,10 @@ class DialogManageFiles(QtWidgets.QDialog):
         # Update the shared vectorstore if enabled
         self.app.vectorstore_import_document(tr_id, tr_name, text_)
 
-        self.parent_text_edit.append(_("Transcription imported into ") + tr_name)
+        msg = _("Transcription imported into ") + tr_name
+        if replacer.pseudonyms:
+            msg += ". " + _("Names replaced: ") + str(names_replaced)
+        self.parent_text_edit.append(msg)
         self.load_file_data()
         self._emit_project_table_changes(["source"])  # notify other open dialogs
         Message(self.app, _("Transcription imported"),
@@ -2762,6 +2791,9 @@ class DialogManageFiles(QtWidgets.QDialog):
         its starred variables (*variable_modality) become attributes.
         """
 
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
         filepath = select_file_to_open(
             self.app, _("Select Survey"),
             _("Data files") + " (*.csv *.CSV *.tsv *.TSV *.ods *.ODS *.xlsx *.XLSX *.xls *.XLS)"
@@ -2861,6 +2893,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         survey_cat_name = _("Survey")
         survey_catid = None
         count = 0
+        names_replaced = 0
         for index, row in df.iterrows():
             fulltext = ""
             code_positions = []
@@ -2870,8 +2903,12 @@ class DialogManageFiles(QtWidgets.QDialog):
                 if val.strip():
                     if fulltext:
                         fulltext += "\n\n"
-                    header = f"[{t_col}]:\n"
-                    val_clean = val.strip()
+                    # Normalise line endings: Qt converts \r\n to \n, so stored positions would drift
+                    header = f"[{t_col}]:\n".replace("\r\n", "\n")
+                    val_clean = val.strip().replace("\r\n", "\n").replace("\r", "\n")
+                    header, replaced_in_header = replacer.replace_names(header)
+                    val_clean, replaced_in_text = replacer.replace_names(val_clean)
+                    names_replaced += replaced_in_header + replaced_in_text
                     current_len = len(fulltext)
                     fulltext += header + val_clean
                     start_pos = current_len + len(header)
@@ -2931,7 +2968,6 @@ class DialogManageFiles(QtWidgets.QDialog):
                     if text_cols:
                         cur.execute("insert into code_text (cid, fid, seltext, pos0, pos1, owner, date, memo) values(?,?,?,?,?,?,?,?)",
                                 (cid, file_id, text_chunk, start_pos, end_pos, self.app.settings['codername'], now, ""))
-            #  Correct auto-code positions, posiciones de autocodificación (aun sin resolver)
             case_id = -1
             if case_name:
                 cur.execute("select caseid from cases where name=?", [case_name])
@@ -3003,6 +3039,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         if updated_data:
             msg += "\n" + _("Some existing data updated.")
         msg += f"\n{count} " + _("rows imported.")
+        if replacer.pseudonyms:
+            msg += "\n" + _("Names replaced: ") + str(names_replaced)
         msg += "\n" + "▔" * 20  # U2594
         self.app.delete_backup = False
         self.update_files_in_dialogs()
@@ -3045,6 +3083,9 @@ class DialogManageFiles(QtWidgets.QDialog):
             if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
                 self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
         imports = select_files_to_open(self.app, _('Open file'))
         if not imports:
             return
@@ -3092,7 +3133,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if suffix in ('.docx', '.odt', '.rtf', '.tex', '.txt', '.htm', '.html', '.epub', '.md'):
                 if suffix == '.tex':
                     try:
-                        imported_ok = self.load_file_text(import_path, f"docs:{import_path}", notify=False)
+                        imported_ok = self.load_file_text(import_path, replacer, f"docs:{import_path}", notify=False)
                     except LatexImportError as err:
                         logger.warning(f"LaTeX import error: {filename} {err}")
                         Message(self.app, _("Cannot import LaTeX file"),
@@ -3108,7 +3149,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 if link_path == "":
                     try:
                         copyfile(import_path, destination)
-                        imported_ok = self.load_file_text(import_path, notify=False)
+                        imported_ok = self.load_file_text(import_path, replacer, notify=False)
                     except PermissionError as e_:
                         msg = _("Cannot copy file: ") + f"{filename}\n" + _(
                             "Is the file open?\nIs there a permission restriction?") + f"\n{e_}"
@@ -3123,14 +3164,14 @@ class DialogManageFiles(QtWidgets.QDialog):
                             logger.warning(_("Removing failed import copy: ") + str(err))
                         continue
                 else:
-                    self.load_file_text(import_path, f"docs:{link_path}", notify=False)
+                    self.load_file_text(import_path, replacer, f"docs:{link_path}", notify=False)
                 known_file_type = True
             if suffix == '.pdf':
                 destination += f"/documents/{filename}"
                 if link_path == "":
                     try:
                         copyfile(import_path, destination)
-                        imported_ok = self.load_file_text(import_path, "", progress, notify=False)
+                        imported_ok = self.load_file_text(import_path, replacer, "", progress, notify=False)
                     except PermissionError as e_:
                         msg = _("Cannot copy file: ") + f"{filename}\n" + _(
                             "Is the file open?\nIs there a permission restriction?") + f"\n{e_}"
@@ -3146,7 +3187,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                         continue
                 else:
                     # Progress also applies to linked PDFs (extraction takes just as long).
-                    self.load_file_text(import_path, f"docs:{link_path}", progress, notify=False)
+                    self.load_file_text(import_path, replacer, f"docs:{link_path}", progress, notify=False)
                 known_file_type = True
             # Media files
             if Path(import_path).suffix.lower() in ('.jpg', '.jpeg', '.png'):
@@ -3344,27 +3385,13 @@ class DialogManageFiles(QtWidgets.QDialog):
         if notify:
             self._emit_project_table_changes(['source', 'attribute'])
 
-    def load_pseudonyms(self):
-        """ Pseudonyms stored in pseudonyms.json in qda data folder.
-        Loads into list of dictionaries of 'original', ;pseudonym' keys.
-        """
-
-        pseudonyms = []
-        pseudonyms_filepath = Path(self.app.project_path) / "pseudonyms.json"
-        try:
-            with open(pseudonyms_filepath, "r") as f:
-                pseudonyms = json.load(f)
-        except FileNotFoundError:
-            pass
-        return pseudonyms
-
     def decode_text_with_best_encoding(self, import_file:str):
         """ Decode text file bytes using robust encoding detection and fallbacks. """
 
         return decode_text_with_best_encoding_helper(import_file)
 
-    def load_file_text(self, import_file:str, link_path:str="", progress_:QProgressDialog|None=None,
-                       notify:bool=True):
+    def load_file_text(self, import_file:str, replacer:PseudonymReplacer, link_path:str="",
+                       progress_:QProgressDialog|None=None, notify:bool=True):
         """ Import from file types of odt, docx, rtf, pdf, epub, txt, html, htm.
         Implement character detection for txt imports.
         Loading pdf text. I have removed additional line breaks. See commented sections below.
@@ -3372,6 +3399,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         If pseudonyms.json is present in the qda folder, apply the pseudonyms to the words / phrases on import.
         Args:
             import_file: filepath of file to be imported, String
+            replacer: PseudonymReplacer
             link_path:  filepath of file to be linked, String
             progress_: None or QProgressDialog
         """
@@ -3495,11 +3523,9 @@ class DialogManageFiles(QtWidgets.QDialog):
         # Name and duplicate were already checked at the start, before extracting.
 
         # Apply pseudonym text replacement
-        pseudonyms = self.load_pseudonyms()
+        names_replaced = 0
         if suffix != '.pdf':
-            for pseudonym in pseudonyms:
-                pseudonymised = re.sub(rf"(?<!\w){re.escape(pseudonym['original'])}(?!\w)", pseudonym['pseudonym'], text_)
-                text_ = pseudonymised
+            text_, names_replaced = replacer.replace_names(text_)
 
         # Internal storage
         mediapath = "/docs/" + filename
@@ -3538,6 +3564,11 @@ class DialogManageFiles(QtWidgets.QDialog):
             msg += _(" imported")
         else:
             msg += _(" linked")
+        if replacer.pseudonyms:
+            if suffix == '.pdf':
+                msg += ". " + _("Pseudonyms do not apply to PDF files")
+            else:
+                msg += ". " + _("Names replaced: ") + str(names_replaced)
         self.parent_text_edit.append(msg)
         self.source.append(entry)
         if notify:
