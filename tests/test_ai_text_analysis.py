@@ -199,3 +199,24 @@ class TestAiTextAnalysis(TestCase):
         self.server._fetchone.assert_called_once()
         self.chat._invoke_json_llm_with_step_timeout.assert_not_called()
         self.assertEqual([], result['stream_messages'])
+
+    def test_reflection_timeout_keeps_agent_state_english(self) -> None:
+        self.server._fetchone.return_value = (7, 'Interview', '', 'coder', 'Selected text')
+        self.chat._invoke_json_llm_with_step_timeout.side_effect = TimeoutError()
+        with patch('qualcoder.ai_chat._', lambda text: '[translated]' + text, create=True):
+            result = DialogAIChat._mcp_text_analysis_worker(self.chat, [], 0, {
+                'doc_id': 7, 'doc_name': 'Interview', 'start_pos': 0,
+                'text_length': 13, 'prompt_name': self.prompt.name,
+                'prompt_scope': self.prompt.scope,
+            })
+
+        self.assertNotIn('error', result)
+        state = next(json.loads(message['msg_content']) for message in result['tool_messages']
+                     if message['msg_type'] == 'agent_state')
+        timeout_note = 'Internal reflection timed out; proceeding with the collected evidence.'
+        self.assertEqual('Prepared the selected text passage for analysis.', state['latest_plan_summary'])
+        self.assertEqual(timeout_note, state['latest_reflection_summary'])
+        self.assertEqual('reflection_timeout', state['stop_reason'])
+        self.chat._emit_mcp_status_text.assert_any_call(
+            None, 0, '[translated]' + timeout_note, status_kind='reflection'
+        )

@@ -77,7 +77,7 @@
     <rect>
      <x>10</x>
      <y>208</y>
-     <width>321</width>
+     <width>271</width>
      <height>25</height>
     </rect>
    </property>
@@ -233,7 +233,6 @@ Codings from the entire text file are used for the calculations.</string>
    </property>
    <property name="font">
     <font>
-     <weight>75</weight>
      <bold>true</bold>
     </font>
    </property>
@@ -252,7 +251,6 @@ Codings from the entire text file are used for the calculations.</string>
    </property>
    <property name="font">
     <font>
-     <weight>75</weight>
      <bold>true</bold>
     </font>
    </property>
@@ -301,7 +299,7 @@ Codings from the entire text file are used for the calculations.</string>
     </rect>
    </property>
    <property name="orientation">
-    <enum>Qt::Vertical</enum>
+    <enum>Qt::Orientation::Vertical</enum>
    </property>
   </widget>
   <widget class="QLabel" name="label_chart_attributes">
@@ -315,7 +313,6 @@ Codings from the entire text file are used for the calculations.</string>
    </property>
    <property name="font">
     <font>
-     <weight>75</weight>
      <bold>true</bold>
     </font>
    </property>
@@ -420,14 +417,17 @@ Codings from the entire text file are used for the calculations.</string>
   <widget class="QCheckBox" name="checkBox_export_html">
    <property name="geometry">
     <rect>
-     <x>430</x>
+     <x>450</x>
      <y>10</y>
-     <width>301</width>
+     <width>81</width>
      <height>23</height>
     </rect>
    </property>
+   <property name="toolTip">
+    <string>Export to HTML</string>
+   </property>
    <property name="text">
-    <string>Export HTML file</string>
+    <string>HTML</string>
    </property>
   </widget>
   <widget class="QLabel" name="label_chart_options_2">
@@ -441,7 +441,6 @@ Codings from the entire text file are used for the calculations.</string>
    </property>
    <property name="font">
     <font>
-     <weight>75</weight>
      <bold>true</bold>
     </font>
    </property>
@@ -459,7 +458,7 @@ Codings from the entire text file are used for the calculations.</string>
     </rect>
    </property>
    <property name="orientation">
-    <enum>Qt::Horizontal</enum>
+    <enum>Qt::Orientation::Horizontal</enum>
    </property>
   </widget>
   <widget class="QComboBox" name="comboBox_heatmap">
@@ -482,7 +481,7 @@ Codings from the entire text file are used for the calculations.</string>
     </rect>
    </property>
    <property name="orientation">
-    <enum>Qt::Horizontal</enum>
+    <enum>Qt::Orientation::Horizontal</enum>
    </property>
   </widget>
   <widget class="QLabel" name="label_word_clouds">
@@ -496,7 +495,6 @@ Codings from the entire text file are used for the calculations.</string>
    </property>
    <property name="font">
     <font>
-     <weight>75</weight>
      <bold>true</bold>
     </font>
    </property>
@@ -660,13 +658,13 @@ Codings from the entire text file are used for the calculations.</string>
 0 represents no limit.</string>
    </property>
    <property name="layoutDirection">
-    <enum>Qt::LeftToRight</enum>
+    <enum>Qt::LayoutDirection::LeftToRight</enum>
    </property>
    <property name="text">
     <string>Upper count limiter</string>
    </property>
    <property name="alignment">
-    <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+    <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
    </property>
   </widget>
   <widget class="QLineEdit" name="lineEdit_width">
@@ -729,7 +727,6 @@ Codings from the entire text file are used for the calculations.</string>
    </property>
    <property name="font">
     <font>
-     <weight>75</weight>
      <bold>true</bold>
     </font>
    </property>
@@ -778,6 +775,54 @@ Each word is excluded in the n-grams=1 Word cloud.</string>
    </property>
    <property name="toolTip">
     <string>Select stopwords list by language</string>
+   </property>
+  </widget>
+  <widget class="QCheckBox" name="checkBox_wrap">
+   <property name="geometry">
+    <rect>
+     <x>282</x>
+     <y>209</y>
+     <width>44</width>
+     <height>26</height>
+    </rect>
+   </property>
+   <property name="toolTip">
+    <string>Word wrap</string>
+   </property>
+   <property name="text">
+    <string/>
+   </property>
+  </widget>
+  <widget class="QCheckBox" name="checkBox_export_png">
+   <property name="geometry">
+    <rect>
+     <x>540</x>
+     <y>10</y>
+     <width>71</width>
+     <height>23</height>
+    </rect>
+   </property>
+   <property name="toolTip">
+    <string>Export to high-resolution PNG</string>
+   </property>
+   <property name="text">
+    <string>PNG</string>
+   </property>
+  </widget>
+  <widget class="QLabel" name="label_export">
+   <property name="geometry">
+    <rect>
+     <x>403</x>
+     <y>7</y>
+     <width>28</width>
+     <height>26</height>
+    </rect>
+   </property>
+   <property name="toolTip">
+    <string>Export</string>
+   </property>
+   <property name="text">
+    <string/>
    </property>
   </widget>
   <zorder>groupBox</zorder>
@@ -832,6 +877,9 @@ Each word is excluded in the n-grams=1 Word cloud.</string>
   <zorder>comboBox_cumulative_bar</zorder>
   <zorder>pushButton_stopwords</zorder>
   <zorder>comboBox_stopwords</zorder>
+  <zorder>checkBox_wrap</zorder>
+  <zorder>checkBox_export_png</zorder>
+  <zorder>label_export</zorder>
  </widget>
  <tabstops>
   <tabstop>checkBox_export_html</tabstop>

@@ -328,6 +328,39 @@ def delete_links_of_removed_segments(app, segment_type, already_without_segment)
     return delete_segment_links(app, segment_type, removed_ids)
 
 
+def delete_orphan_segment_links(cur):
+    """ Delete the links that have lost a coded segment, so a later coding that gets the same id does not
+    inherit them. Call it after deleting codings, in the same transaction. Does not commit.
+    Args:
+        cur : cursor of the connection that deleted the codings
+    Returns:
+        The deleted links, as delete_segment_links.
+    """
+
+    without_segment = " or ".join(
+        f"({side}type='{segment_type}' and not exists (select 1 from {table} where {id_column}={side}id))"
+        for segment_type, (table, id_column) in SEGMENT_TABLES.items() for side in ("from", "to"))
+    try:
+        cur.execute(f"select {LINK_COLUMNS} from coded_links where {without_segment}")
+    except sqlite3.OperationalError:  # No coded_links table yet
+        return []
+    links = [tuple(row) + (_segment_creation_stamp(cur, row[0], row[1]), _segment_creation_stamp(cur, row[2], row[3]))
+             for row in cur.fetchall()]
+    if links:
+        cur.execute(f"delete from coded_links where {without_segment}")
+    return links
+
+
+def cancel_link_started_on_deleted_segment(app):
+    """ Forget a started link whose coded segment was deleted, so it does not end on a later coding
+    that gets the same id. """
+
+    start = app.link_coded
+    if start['fromtype'] is not None and \
+            _segment_creation_stamp(app.conn.cursor(), start['fromtype'], start['fromid']) is None:
+        start['fromtype'] = start['fromid'] = None
+
+
 def restore_segment_links(app, links, new_ids):
     """ Put back links deleted by delete_segment_links, after their segments were restored. Does not commit.
     Args:

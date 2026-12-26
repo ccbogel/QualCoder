@@ -42,8 +42,10 @@ from .GUI.ui_dialog_view_av import Ui_Dialog_view_av
 from .context_help import open_module_help
 from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ExportDirectoryPathDialog, select_file_to_open
 from .html_parser import html_to_text  # Homologate transcript formats with Manage files
+from .pseudonyms import get_pseudonym_replacer
 from .select_items import DialogSelectItems
 from .text_positions import EditorPositionMap
+from .select_linked_coded import delete_orphan_segment_links
 from .view_av_waveform import waveform_backend_available, waveform_png_is_current, generate_waveform_png_async, \
     waveform_colour, keyframe_interval_seconds  # noqa: F401  (WaveformSeekBar used via the promoted .ui widget)
 
@@ -688,6 +690,9 @@ class DialogViewAV(QtWidgets.QDialog):
 
         if self.transcription is None:
             return
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
         filename = select_file_to_open(
             self.app, _("Load transcription"),
             _("Transcript files") + " (*.txt *.srt *.vtt *.md *.html *.htm);;" + _("All files") + " (*)", self)
@@ -715,8 +720,7 @@ class DialogViewAV(QtWidgets.QDialog):
                     _("The selected file has no readable text."), "warning").exec()
             return
         # Apply pseudonyms, consistent with the Manage files transcript import.
-        for pseudonym in self._load_pseudonyms():
-            text = re.sub(rf"(?<!\w){re.escape(pseudonym['original'])}(?!\w)", pseudonym['pseudonym'], text)
+        text = replacer.replace_names(text)[0]
         cur = self.app.conn.cursor()
         if self.ui.textEdit.toPlainText().strip():
             # Warn with concrete counts, same as the Manage files import
@@ -753,25 +757,6 @@ class DialogViewAV(QtWidgets.QDialog):
         # Refresh coded text, annotations, cases and repaint over the new text
         self.get_cases_codings_annotations()
         self.highlight()
-
-    def _load_pseudonyms(self):
-        """ Pseudonyms stored in pseudonyms.json in the project folder.
-        Same source as ManageFiles.load_pseudonyms, duplicated here to avoid a
-        circular import (manage_files already imports view_av).
-        Returns a list of dicts with 'original' and 'pseudonym' keys. """
-
-        pseudonyms_filepath = os.path.join(self.app.project_path, "pseudonyms.json")
-        try:
-            with open(pseudonyms_filepath, "r") as f:
-                pseudonyms = json.load(f)
-        except FileNotFoundError:
-            return []
-        except Exception as e_:
-            logger.warning(f"Cannot read pseudonyms.json: {e_}")
-            return []
-        # Defensive: keep only well-formed entries
-        return [p for p in pseudonyms
-                if isinstance(p, dict) and p.get('original') and p.get('pseudonym')]
 
     def get_cases_codings_annotations(self):
         """ Get all linked cases, coded text and annotations for this file """
@@ -1998,6 +1983,7 @@ class DialogViewAV(QtWidgets.QDialog):
             self.annotations = []
             self.update_casetext()
             self.casetext = []
+            deleted_links = delete_orphan_segment_links(cur)
             self.app.conn.commit()  # Commit all changes in one go to prevent database inconsistencies
             # Update transcript in vectorstore
             name = self.transcription[2]
@@ -2011,7 +1997,8 @@ class DialogViewAV(QtWidgets.QDialog):
         self.text = current_text
         self.prev_text = copy(self.text)
         self.app.delete_backup = False
-        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'])
+        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'] +
+                                         (['coded_links'] if deleted_links else []))
 
     def _emit_project_table_changes(self, tables):
         """Notify other open dialogs about changed project tables."""

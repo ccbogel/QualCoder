@@ -103,7 +103,10 @@ class DialogCodeText(QtWidgets.QWidget):
         self.undo_deleted_codes = []  # To restore recently deleted codes
         self.undo_deleted_links = []  # Links of those codes, restored with them
         self.attributes = []  # Show selected files using these attributes in list widget
+        self.filter_file_ids = []  # Files shown by the active file filter, empty for all files
+        self.filter_case_id = None  # Case of the active file filter, if any
         self.show_codes_like_filter = ""  # gets filled when text strings are used to show specific code names
+        self.show_codes_like_case_sensitive = False
         self.show_codes_colour_filter = ""  # gets filled when a code colour is selected
         self.show_codes_branch_filter = ""  # gets filled when a category or code branch is selected
 
@@ -174,6 +177,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.edit_pos = 0
         self.no_codes_annotes_cases = None
         self.edit_mode_has_changed = False
+        self.tables_changed_while_editing = set()
         self.ui.groupBox_edit_mode.hide()
         lbl_font = f'font: {self.app.settings["fontsize"] - 2}pt "{self.app.settings["font"]}";'
         self.ui.label_editing.setStyleSheet(lbl_font)
@@ -1484,18 +1488,25 @@ class DialogCodeText(QtWidgets.QWidget):
             except ValueError:
                 pass
 
-    def get_files(self, ids=None, sort="name asc", preserve_current_file: bool = False):
+    def get_files(self, ids=None, sort="name asc", preserve_current_file: bool = False,
+                  reload_current_file: bool = True):
         """ Get files with additional details and fill list widget.
          Called by: init, get_files_from_attributes, show_files_like
          Args:
-            ids : list, fill with ids to limit file selection.
+            ids : list of ids to limit the files. Empty for all files, None to keep the active file filter.
             sort : String Sort options, name asc, name, desc, case asc, case desc
             preserve_current_file: Reload the currently displayed file after rebuilding
                 the list when it is still present in the filtered result set.
+            reload_current_file: False to leave the preserved file as it is, its text did not change.
          """
 
+        if self._refresh_waits_for_edit(["source"]):
+            return
         if ids is None:
-            ids = []
+            ids = self.filter_file_ids
+        else:
+            self.filter_case_id = None
+        self.filter_file_ids = ids
         preserved_file = deepcopy(self.file_) if preserve_current_file and self.file_ is not None else None
         selection_model = self.ui.listWidget.selectionModel()
         selection_blocker = QtCore.QSignalBlocker(selection_model) if selection_model is not None else None
@@ -1561,13 +1572,17 @@ class DialogCodeText(QtWidgets.QWidget):
             self.ui.listWidget.addItem(item)
         restored = False
         if preserved_file is not None:
-            for file_ in self.files:
+            for row, file_ in enumerate(self.files):
                 if file_['id'] != preserved_file['id']:
                     continue
                 for key in ("start", "end", "start_line"):
                     if key in preserved_file:
                         file_[key] = preserved_file[key]
-                self.load_file(file_)
+                if reload_current_file:
+                    self.load_file(file_)
+                else:
+                    self.file_ = file_
+                    self.ui.listWidget.setCurrentRow(row)
                 restored = True
                 break
         if not restored:
@@ -1618,8 +1633,6 @@ class DialogCodeText(QtWidgets.QWidget):
         if refresh_only and len(self.attributes) <= 1:
             return
 
-        # Clear ui
-        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
         ui = DialogSelectAttributeParameters(self.app)
         previous_attributes = deepcopy(self.attributes)
         ui.fill_parameters(deepcopy(self.attributes))
@@ -1634,26 +1647,24 @@ class DialogCodeText(QtWidgets.QWidget):
             ok = ui.exec()
             if not ok:
                 self.attributes = temp_attributes
-                self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-                self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-                if self.attributes:
-                    self.ui.pushButton_file_attributes.setIcon(
-                        qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
                 return
         self.attributes = ui.parameters
         if len(self.attributes) == 1:  # Boolean parameter, no attributes
             if refresh_only and len(previous_attributes) > 1:
                 self.clear_file_filter()
                 return
+            self.attributes = []
             self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
             self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            self.get_files(preserve_current_file=True)
+            self.get_files([], preserve_current_file=True)
+            self.ui.pushButton_clear_filter_file.setVisible(False)
+            self.ui.pushButton_clear_filter_file.setStyleSheet("")
             return
         if not ui.result_file_ids:
             if not refresh_only:
                 Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
-                self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-                self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+                # The file list did not change, keep the previous attributes
+                self.attributes = temp_attributes
                 return
             selection_model = self.ui.listWidget.selectionModel()
             selection_blocker = QtCore.QSignalBlocker(selection_model) if selection_model is not None else None
@@ -1661,6 +1672,7 @@ class DialogCodeText(QtWidgets.QWidget):
             self.ui.pushButton_file_attributes.setToolTip(ui.tooltip_msg)
             self.ui.listWidget.clear()
             self.files = []
+            self.filter_file_ids = [-1]  # The filter is active and no file matches
             self.file_ = None
             self.code_text = []
             self.ui.plainTextEdit.setPlainText("")
@@ -1670,7 +1682,7 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.setToolTip(ui.tooltip_msg)
-        self.get_files(ui.result_file_ids, preserve_current_file=True)
+        self.get_files(ui.result_file_ids, preserve_current_file=True, reload_current_file=not refresh_only)
         self.ui.pushButton_clear_filter_file.setVisible(True)
         self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")  # blue
 
@@ -2430,7 +2442,8 @@ class DialogCodeText(QtWidgets.QWidget):
         if tree_item is not None and tree_item.text(1)[0:3] == 'cat':
             catid = int(tree_item.text(1)[6:])
         if not in_vivo:
-            new_cid = self.code_tree.add_code(catid)
+            selected_text = self.ui.plainTextEdit.textCursor().selectedText()
+            new_cid = self.code_tree.add_code(catid, allow_existing=selected_text != "", segment_text=selected_text)
         else:
             new_cid = self.code_tree.add_code(catid, code_name=self.ui.plainTextEdit.textCursor().selectedText())
         new_code = None
@@ -2448,7 +2461,9 @@ class DialogCodeText(QtWidgets.QWidget):
                     new_code = c
         if new_code is None:  # in vivo add cancelled or selection not found as a code
             return
+        newest_ctid = self.code_tree.newest_coding_id()
         self._mark_with_code_id(new_code['cid'])
+        self.code_tree.save_segment_memo_on_new_codings(newest_ctid, new_code['cid'])
 
     def _mark_with_code_id(self, cid):
         """ Select the code with this id in the tree, then mark the selected text with it.
@@ -2941,15 +2956,15 @@ class DialogCodeText(QtWidgets.QWidget):
             self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline'))
         set_linked_filter_button_state(self.ui.pushButton_linked, self.linked_only)
 
-    def show_codes_branch(self):
+    def show_codes_branch(self, target_item=None):
         """  Show categoreis and codes of selected branch. """
 
-        target_item = self.ui.treeWidget.currentItem()
+        if target_item is None:
+            target_item = self.ui.treeWidget.currentItem()
         if target_item is None:
             return
         codename = target_item.text(0)
-        self.show_codes_like_filter = ""
-        self.show_codes_colour_filter = ""
+        self.clear_code_filter()
         self.show_codes_branch_filter = target_item.text(1)
 
         # Hide all items initially
@@ -3001,7 +3016,7 @@ class DialogCodeText(QtWidgets.QWidget):
              preset: None if called from tree_menu, or a string value if called from filer_code_text line edit
         """
 
-        case_sensitive = True
+        case_sensitive = False
         if preset is None:
             dialog = QtWidgets.QDialog(None)
             dialog.setStyleSheet(f"* {{font-size:{self.app.settings['fontsize']}pt}} ")
@@ -3027,12 +3042,16 @@ class DialogCodeText(QtWidgets.QWidget):
             ok = dialog.exec()
             if not ok:
                 return
-            self.show_codes_colour_filter = ""
-            self.show_codes_branch_filter = ""
             case_sensitive = chkbox.isChecked()
             self.show_codes_like_filter = line.text()
+            self.ui.lineEdit_code_filter.blockSignals(True)
+            self.ui.lineEdit_code_filter.setText(line.text())
+            self.ui.lineEdit_code_filter.blockSignals(False)
         else:
             self.show_codes_like_filter = preset
+        self.show_codes_like_case_sensitive = case_sensitive
+        self.show_codes_colour_filter = ""
+        self.show_codes_branch_filter = ""
 
         root = self.ui.treeWidget.invisibleRootItem()
         self.recursive_traverse(root, "")  # Show all codes in tree
@@ -3060,22 +3079,17 @@ class DialogCodeText(QtWidgets.QWidget):
         if not ok:
             return
         selected = ui.get_selected()
+        if not selected:
+            return
+        self.clear_code_filter()
+        if selected['name'] == "all":
+            return
         self.show_codes_colour_filter = selected['name']  # colour range name
-        if self.show_codes_colour_filter == "all":
-            self.show_codes_colour_filter = ""
         show_codes_of_colour_range(self.app, self.ui.treeWidget, self.codes, selected)
-        self.show_codes_like_filter = ""
-        self.show_codes_branch_filter = ""
-        if self.show_codes_colour_filter == "":
-            self.ui.label_code.setPixmap(QtGui.QPixmap())
-            self.ui.label_code.setToolTip("")
-            self.ui.pushButton_clear_filter_code.setVisible(False)  # for clear filter code<- L
-            self.ui.pushButton_clear_filter_code.setStyleSheet("")
-        else:
-            self.ui.label_code.setPixmap(qta.icon('mdi6.filter-outline').pixmap(22, 22))
-            self.ui.label_code.setToolTip(_("Filtered: ") + self.show_codes_colour_filter)
-            self.ui.pushButton_clear_filter_code.setVisible(True)
-            self.ui.pushButton_clear_filter_code.setStyleSheet("background-color: #1e90ff; color: white;")  # blue
+        self.ui.label_code.setPixmap(qta.icon('mdi6.filter-outline').pixmap(22, 22))
+        self.ui.label_code.setToolTip(_("Filtered: ") + self.show_codes_colour_filter)
+        self.ui.pushButton_clear_filter_code.setVisible(True)
+        self.ui.pushButton_clear_filter_code.setStyleSheet("background-color: #1e90ff; color: white;")
 
     def clear_code_filter(self):
         """ Clear any active code filter (show codes like or show codes of colour)
@@ -3101,7 +3115,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.attributes = []
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-        self.get_files()  # reload all files without filter
+        self.get_files([])  # reload all files without filter
         self.ui.pushButton_clear_filter_file.setVisible(False)
         self.ui.pushButton_clear_filter_file.setStyleSheet("")  # reset blue style
 
@@ -4566,6 +4580,24 @@ class DialogCodeText(QtWidgets.QWidget):
         if tables:  # empty list or None = local-only refresh, per docstring
             self._emit_project_table_changes(tables)
 
+    def _refresh_waits_for_edit(self, tables):
+        """ A refresh would discard the text being edited, it is done when the edit mode ends.
+        Args:
+            tables: Changed database table names.
+        Returns:
+            True if the refresh has to wait
+        """
+
+        if not self.edit_mode:
+            return False
+        cur = self.app.conn.cursor()
+        cur.execute("select fulltext from source where id=?", [self.edit_original_source_id])
+        res = cur.fetchone()
+        if res is None or res[0] != self.edit_original_source:  # Deleted or changed in another dialog
+            return False
+        self.tables_changed_while_editing.update(tables)
+        return True
+
     def _on_project_data_changed(self, tables, source):
         """Handle project change events from other dialogs.
 
@@ -4584,9 +4616,13 @@ class DialogCodeText(QtWidgets.QWidget):
                 return
         if source is self or not isinstance(tables, list):
             return
+        if getattr(self, 'edit_mode', False) and self._refresh_waits_for_edit(tables):
+            return
         tables = set(tables)
-        if ("attribute" in tables or "attribute_type" in tables) and len(self.attributes) > 1:
+        if tables.intersection({"attribute", "attribute_type", "case_text"}) and len(self.attributes) > 1:
             self.get_files_from_attributes(refresh_only=True)
+        if "case_text" in tables and self.filter_case_id is not None:
+            self._update_case_files()
         # Fulltext edited in another dialog (manage_files or code_pdf via restructuring):
         # reloading the current file avoids coding over stale in-memory positions,
         # which would corrupt pos0/pos1 of new codings.
@@ -4710,6 +4746,22 @@ class DialogCodeText(QtWidgets.QWidget):
         logger.error(_("Cannot open text file in browser ") + self.file_['mediapath'])
         print(f"code_text.view_original_text_file. Cannot open text file in browser {self.file_['mediapath']}")
 
+    def _show_only_files(self, file_ids, case_id=None):
+        """ Limit the file list to these files, in place of any other file filter.
+        Called by: show_case_files, show_files_like """
+
+        module_file_ids = {f['id'] for f in self.app.get_text_filenames()}
+        if module_file_ids.isdisjoint(file_ids):
+            Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
+            return
+        self.attributes = []
+        self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+        self.get_files(file_ids)
+        self.filter_case_id = case_id
+        self.ui.pushButton_clear_filter_file.setVisible(True)
+        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
+
     def show_case_files(self):
         """ Show files of specified case.
         Or show all files. """
@@ -4724,17 +4776,24 @@ class DialogCodeText(QtWidgets.QWidget):
         if not selection:
             return
         if selection['id'] == -1:
-            self.get_files()
-            self.ui.pushButton_clear_filter_file.setVisible(False)  # reset filter button when showing all <- L
-            self.ui.pushButton_clear_filter_file.setStyleSheet("")
+            self.clear_file_filter()
             return
         cur = self.app.conn.cursor()
         cur.execute('select fid from case_text where caseid=?', [selection['id']])
         res = cur.fetchall()
         file_ids = [r[0] for r in res]
-        self.get_files(file_ids)
-        self.ui.pushButton_clear_filter_file.setVisible(True)  # <- L
-        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")  # blue
+        self._show_only_files(file_ids, selection['id'])
+
+    def _update_case_files(self):
+        """ The files linked to the case of the active file filter changed. """
+
+        case_id = self.filter_case_id
+        cur = self.app.conn.cursor()
+        cur.execute('select fid from case_text where caseid=?', [case_id])
+        file_ids = [r[0] for r in cur.fetchall()] or [-1]
+        if set(file_ids) != set(self.filter_file_ids):
+            self.get_files(file_ids, preserve_current_file=True, reload_current_file=False)
+            self.filter_case_id = case_id
 
     def show_files_like(self):
         """ Show files that contain specified filename text.
@@ -4752,9 +4811,7 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         text_ = str(dialog.textValue())
         if text_ == "":
-            self.get_files()
-            self.ui.pushButton_clear_filter_file.setVisible(False)  # hide filter button when showing all <- L
-            self.ui.pushButton_clear_filter_file.setStyleSheet("")
+            self.clear_file_filter()
             return
         cur = self.app.conn.cursor()
         cur.execute("select id from source where name like ? and "  # restrict to text files only <- L
@@ -4762,13 +4819,13 @@ class DialogCodeText(QtWidgets.QWidget):
                     ['%' + text_ + '%'])
         res = cur.fetchall()
         file_ids = [r[0] for r in res]
-        self.get_files(file_ids)
-        self.ui.pushButton_clear_filter_file.setVisible(True)  # clear filter file <- L
-        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")  # blue
+        self._show_only_files(file_ids)
 
     def go_to_next_file(self):
         """ Go to next file in list. Button. """
 
+        if not self.files:  # The file filter matches no file
+            return
         if self.file_ is None:
             self.load_file(self.files[0])
             self.ui.listWidget.setCurrentRow(0)
@@ -5720,7 +5777,7 @@ class DialogCodeText(QtWidgets.QWidget):
         try:
             for i in undo['sql_list']:
                 cur.execute(i['sql'], [i['cid'], i['fid'], i['pos0'], i['pos1'], i['owner']])
-            delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
+            deleted_links = delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
             self.app.conn.commit()
         except Exception as e_:
             print(e_)
@@ -5732,6 +5789,7 @@ class DialogCodeText(QtWidgets.QWidget):
         # Update filter for tooltip and update code colours
         self.get_coded_text_update_eventfilter_tooltips()
         self.fill_code_counts_in_tree()
+        self._emit_project_table_changes(['code_text'] + (['coded_links'] if deleted_links else []))
 
     def auto_code_sentences(self):
         """ Code full sentence based on text fragment.
@@ -6076,9 +6134,10 @@ class DialogCodeText(QtWidgets.QWidget):
         self.clear_edit_variables()
         self.ui.plainTextEdit.installEventFilter(self.eventFilterTT)
         self.annotations = self.app.get_annotations()
-        self.load_file(self.file_)
-        self.update_file_tooltip()
-        self.highlight()
+        if self.file_ is not None:  # No open file when the file filter matches none
+            self.load_file(self.file_)
+            self.update_file_tooltip()
+            self.highlight()
         text_cursor = self.ui.plainTextEdit.textCursor()
         if self.edit_pos > len(self.ui.plainTextEdit.toPlainText()):
             self.edit_pos = max(0, len(self.ui.plainTextEdit.toPlainText()) - 1)
@@ -6226,8 +6285,10 @@ class DialogCodeText(QtWidgets.QWidget):
             links_without_segment = linked_ids_without_segment(self.app, 'ctid')
             for item in self.code_deletions:
                 cur.execute(item)
-            delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
+            deleted_links = delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
             self.app.conn.commit()
+            if deleted_links:
+                self._emit_project_table_changes(['coded_links'])
             self.code_deletions = []
             self.ed_update_codings()
             self.ed_update_annotations()
@@ -6262,6 +6323,11 @@ class DialogCodeText(QtWidgets.QWidget):
         # text and positions in memory. Only when something was actually edited.
         if text_edited:
             self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'])
+        if self.tables_changed_while_editing:
+            tables = list(self.tables_changed_while_editing)
+            self.tables_changed_while_editing = set()
+            self.get_files(preserve_current_file=True)
+            self._on_project_data_changed(tables, None)
 
     def edit_mode_find(self, direction:str="next"):
         """  Move forward or backward through the edit document.

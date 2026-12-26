@@ -110,3 +110,100 @@ class TestQtTranslationUpdate(TestCase):
                 ]
             )
 
+
+class TestPlaceholderCheck(TestCase):
+    """Tests for detecting translations that lost or damaged their placeholders."""
+
+    def test_equivalent_placeholders_are_accepted(self):
+        for msgid, msgstr, flags in (
+            ("Undo {count} changes", "Annuler {count} modifications", ()),
+            ("{} of {} files", "{0} di {1} file", ()),
+            ("Code {code} in {doc}", "{doc} : code {code}", ()),
+            ("Average: {value:.1f}", "Moyenne : {value:.1f}", ()),
+            ("Value {value!r}", "Valeur {value!r}", ()),
+            ("About %s seconds", "Environ %s secondes", ("python-format",)),
+            ("About %s seconds", "Environ % s secondes", ("python-format",)),
+            ("About %d seconds", "Environ %i secondes", ("python-format",)),
+            ("About %f seconds", "Environ %#f secondes", ("python-format",)),
+            ("Value {value:{width}}", "Valeur {value:{width}}", ()),
+            ("Hello {user[name]}", "Bonjour {user[name]}", ()),
+            ("Hello {self.prompt_type}", "Bonjour {self.prompt_type}", ()),
+            ('Return {"name": "x"} as JSON', "Retourner du JSON", ()),
+            ("100% done", "Fini", ()),
+        ):
+            with self.subTest(msgid=msgid):
+                self.assertEqual("", rebuild_lang.find_placeholder_problem(msgid, msgstr, flags))
+
+    def test_damaged_placeholders_are_reported(self):
+        for msgid, msgstr, flags in (
+            ("Undo {count} changes", "Annuler les modifications", ()),
+            ("First {limit} characters", "{limo} karakteroj", ()),
+            ("Creating {name}", "Kreante {", ()),
+            ("{} of {} files", "{} file", ()),
+            ("About %s seconds", "Environ secondes", ("python-format",)),
+            ("About %s seconds", "Environ %10s secondes", ("python-format",)),
+            ("About %s seconds", "Environ %", ("python-format",)),
+            ("About %s seconds", "Environ %s %s secondes", ("python-format",)),
+            ("About %.0f seconds", "Environ %#.0f secondes", ("python-format",)),
+            ("Average: {value:.1f}", "Moyenne : {value:.2f}", ()),
+            ("Value {value}", "Valeur {value!r}", ()),
+            ("{0} {1}", "{1} {0}", ()),
+            ("{name} {name}", "{name}", ()),
+            ("Value {value:{width}}", "Valeur {value}", ()),
+            ("Value {value:{width}}", "Valeur {value:{largeur}}", ()),
+            ("Hello {user[name]}", "Bonjour", ()),
+            ("Hello {user[name]}", "Bonjour {user[other]}", ()),
+            ("Hello {self.prompt_type}", "Bonjour", ()),
+        ):
+            with self.subTest(msgid=msgid):
+                self.assertNotEqual("", rebuild_lang.find_placeholder_problem(msgid, msgstr, flags))
+
+    def test_check_translations_reports_placeholder_mismatch(self):
+        with TemporaryDirectory() as temp_dir:
+            po_path = Path(temp_dir) / "xx.po"
+            po_path.write_text(
+                'msgid ""\nmsgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+                'msgid "Good {name}"\nmsgstr "Bon {name}"\n\n'
+                'msgid "Bad {name}"\nmsgstr "Mauvais {nom}"\n',
+                encoding="utf-8",
+            )
+            with (
+                patch.object(rebuild_lang, "I18N_DIR", temp_dir),
+                patch.object(rebuild_lang, "OTHER_LANGS_DIR", str(Path(temp_dir) / "none")),
+                patch.object(rebuild_lang, "PROJECT_ROOT", temp_dir),
+            ):
+                report = Path(rebuild_lang.check_translations()).read_text(encoding="utf-8")
+        self.assertIn("Placeholder mismatch", report)
+        self.assertIn("Bad {name}", report)
+        self.assertNotIn("Good {name}", report)
+
+    def test_check_translations_reports_qt_placeholder_mismatch(self):
+        with TemporaryDirectory() as temp_dir:
+            ts_path = Path(temp_dir) / "xx.ts"
+            ts_path.write_text(
+                '<TS version="2.1"><context><name>Test</name>'
+                '<message><source>Good %1</source><translation>Bon %1</translation></message>'
+                '<message><source>Bad %1</source><translation>Mauvais</translation></message>'
+                '<message><source>%n file</source><translation numerus="yes">'
+                '<numerusform>%n fichier</numerusform><numerusform>%n fichiers</numerusform>'
+                '</translation></message>'
+                '<message><source>Bad %n file</source><translation numerus="yes">'
+                '<numerusform>fichier</numerusform><numerusform>%n fichiers</numerusform>'
+                '</translation></message>'
+                '<message><source>100%</source><translation>%100</translation></message>'
+                '</context></TS>',
+                encoding="utf-8",
+            )
+            with (
+                patch.object(rebuild_lang, "I18N_DIR", temp_dir),
+                patch.object(rebuild_lang, "OTHER_LANGS_DIR", str(Path(temp_dir) / "none")),
+                patch.object(rebuild_lang, "PROJECT_ROOT", temp_dir),
+            ):
+                report = Path(rebuild_lang.check_translations()).read_text(encoding="utf-8")
+        self.assertIn("[TS] xx: Placeholder mismatch", report)
+        self.assertIn("Bad %1", report)
+        self.assertNotIn("Good %1", report)
+        self.assertNotIn("-> '%n file'", report)
+        self.assertIn("Bad %n file", report)
+        self.assertNotIn("100%", report)
+

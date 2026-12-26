@@ -113,6 +113,7 @@ from qualcoder.report_relations import DialogReportRelations
 from qualcoder.report_sql import DialogSQL
 from qualcoder.dialog_text_stats import DialogTextStats
 from qualcoder.rqda import RqdaImport
+from qualcoder.select_linked_coded import cancel_link_started_on_deleted_segment, delete_orphan_segment_links
 from qualcoder.settings import DialogSettings
 from qualcoder.special_functions import DialogSpecialFunctions
 from qualcoder.text_positions import (apply_legacy_position_changes, coded_text_not_at_its_range,
@@ -1277,10 +1278,12 @@ Click "Yes" to start now.')
 
     def update_memo_links_after_change(self, tables=None, source=None):
         """ After items are deleted, before a new item can reuse the id: drop the links between memos that
-        pointed to them, and mark the coded segment links written in memos and journals as deleted. """
+        pointed to them, mark the coded segment links written in memos and journals as deleted, and cancel
+        a link started on a deleted coding. """
 
         if self.app.conn is None or not isinstance(tables, list) or source is self:
             return
+        cancel_link_started_on_deleted_segment(self.app)
         if not MEMO_OWNER_TABLES.isdisjoint(tables):
             delete_orphan_memo_links(self.app, tables)
         marked_tables = mark_links_to_deleted_segments(self.app, tables)
@@ -3179,7 +3182,7 @@ Click "Yes" to start now.')
 
         if not self.force_quit:
             reply = QtWidgets.QMessageBox.question(
-                self, 'Message', _("Are you sure you want to quit?"),
+                self, _('Exit'), _("Are you sure you want to quit?"),
                 QtWidgets.QMessageBox.StandardButton.Yes,
                 QtWidgets.QMessageBox.StandardButton.No
             )
@@ -4120,6 +4123,9 @@ Click "Yes" to start now.')
             self.ui.textEdit.append(_("Deleting attributes of deleted files: ") + str(res))
         for r in res:
             cur.execute("delete from attribute where attr_type='file' and id=?", [r[0]])
+        deleted_segment_links = delete_orphan_segment_links(cur)
+        if deleted_segment_links:
+            self.ui.textEdit.append(_("Deleting segment links to deleted codings: ") + str(len(deleted_segment_links)))
         self.app.conn.commit()
         deleted_memo_links = delete_orphan_memo_links(self.app)
         if deleted_memo_links:

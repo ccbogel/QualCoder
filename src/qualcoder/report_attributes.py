@@ -21,6 +21,7 @@ https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
+import ast
 from PyQt6 import QtCore, QtWidgets
 import logging
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
@@ -36,7 +37,7 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
     """ Select parameters for attributes to limit coding report results.
     Parameters are from either case-based or file-based, or both.
     The English SQL operators: not, between, etc. cannot be exchanged for another language.
-    sqls are NOT parameterised.
+    Attribute names and values are bound as sql parameters.
 
     Select files based on attribute selections.
     Attribute results are a dictionary of:
@@ -128,8 +129,10 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
         ok = ui.exec()
         if not ok:
             return
-        self.clear_parameters()
         selection = ui.get_selected()
+        if not selection:
+            return
+        self.clear_parameters()
         cur.execute("delete from files_filter where name=?", [selection['name']])
         self.app.conn.commit()
         self._emit_project_table_changes(['files_filter'])
@@ -140,7 +143,7 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
 
         self.make_parameter_list()
         parameters_str = self.parameters.__str__()
-        if parameters_str in("[['BOOLEAN_OR']]", "[['BOOLEAN_OR']]"):
+        if len(self.parameters) == 1:  # Boolean parameter, no attributes selected
             Message(self.app, _("Save Filter"), _("No attribute filers selected")).exec()
             return
 
@@ -178,47 +181,18 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
         ok = ui.exec()
         if not ok:
             return
-        self.clear_parameters()
         selection = ui.get_selected()
+        if not selection:
+            return
+        self.clear_parameters()
         # {'name': 'age over 30', 'filter': "[['BOOLEAN_OR'], ['Age', 'case', 'numeric', '>', ['30']]]"}
-        filter_str = selection['filter'][1:-1]  # Remove outer braces
-        # print(1, filter_str)
-
-        # Unpack string and fill GUI
-        if filter_str[:16] == "['BOOLEAN_OR'], ":
-            self.ui.radioButton_or.setChecked(True)
-            filter_str = filter_str[16:]
-        else:  # AND
-            self.ui.radioButton_and.setChecked(True)
-            filter_str = filter_str[17:]
-
-        # Unpack string into a list of attributes with operator and value
-        # print(2, filter_str)
-        filter_str = filter_str.replace("'", "")
-        # print(3, filter_str)
-        filter_str_list = filter_str.split("], [")
-        # print(4, filter_str_list)
-        # Remove containing '[' on first item, and remove ']' from last item
-        filter_str_list[0] = filter_str_list[0][1:]
-        filter_str_list[-1] = filter_str_list[-1][:-1]
-        # print(5, filter_str_list)
+        parameters = ast.literal_eval(selection['filter'])
+        self.fill_parameters(parameters)
+        self.ui.tableWidget.resizeColumnsToContents()
+        names = [a['name'] for a in self.attribute_type]
         warnings = ""
-        for attributes in filter_str_list:
-            # attribute name, case/file, character/numeric, operator, [value(s)]
-            attribute = attributes.split(", ", 4)
-            attribute[4] = attribute[4][1:-1]  # Remove the [ and ]
-            attribute[4] = attribute[4].replace(", ", ";")  # For in and between operators
-            if attribute[2] == 'character':
-                attribute[4] = attribute[4].replace('"', '')
-            found = False
-            for row in range(0, self.ui.tableWidget.rowCount()):
-                if self.ui.tableWidget.item(row, self.NAME_COLUMN).text() == attribute[0]:
-                    self.ui.tableWidget.cellWidget(row, self.OPERATOR_COLUMN).setCurrentText(attribute[3])
-                    value = attribute[4]
-                    self.ui.tableWidget.item(row, self.VALUE_LIST_COLUMN).setText(value)
-                    found = True
-                    break
-            if not found:
+        for attribute in parameters[1:]:
+            if attribute[0] not in names:
                 warnings += _("Not found") + f": {attribute[0]}\n"
         if warnings:
             Message(self.app, _("Attribute not found"), warnings).exec()
@@ -226,10 +200,12 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
     def clear_parameters(self):
         """ Clear attribute_list and empty table cells. """
 
+        self.ui.tableWidget.blockSignals(True)  # The cell checks are for values typed by the user
         for x in range(0, self.ui.tableWidget.rowCount()):
             val_text = ""
             self.ui.tableWidget.item(x, self.VALUE_LIST_COLUMN).setText(val_text)
             self.ui.tableWidget.cellWidget(x, self.OPERATOR_COLUMN).setCurrentText("")
+        self.ui.tableWidget.blockSignals(False)
 
     def fill_parameters(self, attribute_list):
         """ Pre-fill attributes in Dialog from a previous selection.
@@ -241,22 +217,15 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
         if not attribute_list:
             return
         self.ui.tableWidget.blockSignals(True)
-        first_attr = attribute_list.pop(0)
-        radio_bool = first_attr[0]
+        radio_bool = attribute_list[0][0]
         if radio_bool == "BOOLEAN_OR":
             self.ui.radioButton_or.setChecked(True)
         else:
             self.ui.radioButton_and.setChecked(True)
-        for a in attribute_list:
+        for a in attribute_list[1:]:
             for x in range(0, self.ui.tableWidget.rowCount()):
                 if self.ui.tableWidget.item(x, self.NAME_COLUMN).text() == a[0]:
-                    val_text = ""
-                    if len(a[4]) == 1:
-                        val_text = str(a[4][0])
-                    if len(a[4]) > 1:
-                        val_text = ";".join(a[4])
-                    # Character values are apostrophe quoted, so remove those '
-                    val_text = val_text.replace("'", "")
+                    val_text = ";".join(self._get_unquoted_values(a))
                     self.ui.tableWidget.item(x, self.VALUE_LIST_COLUMN).setText(val_text)
                     self.ui.tableWidget.cellWidget(x, self.OPERATOR_COLUMN).setCurrentText(a[3])
         self.ui.tableWidget.blockSignals(False)
@@ -272,13 +241,11 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
             self.parameters.append(["BOOLEAN_AND"])
         for x in range(0, self.ui.tableWidget.rowCount()):
             values = self.ui.tableWidget.item(x, self.VALUE_LIST_COLUMN).text()
-            values = values.split(';')
-            tmp = [i for i in values if i != '']
-            values = tmp
             operator = self.ui.tableWidget.cellWidget(x, self.OPERATOR_COLUMN).currentText()
+            values = self._split_values(values, operator)
             if operator == '':
                 values = []
-            if operator in ('<', '<=', '>', '>=', '=', 'like') and len(values) > 1:
+            if operator in ('<', '<=', '>', '>=', '=', '!=', 'like') and len(values) > 1:
                 values = [values[0]]
             if operator == 'between' and len(values) > 2:
                 values = values[:2]
@@ -306,6 +273,56 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
                                         self.ui.tableWidget.item(x, self.TYPE_COLUMN).text(),
                                         operator, values])
 
+    @staticmethod
+    def _split_values(text, operator):
+        """ Get the list of values separated by ; Spaces around the separator are not part of the values. """
+
+        values = [value for value in text.split(';') if value != '']
+        if operator in ('in', 'not in', 'between'):
+            values = [value.strip(' ') for value in values if value.strip(' ') != '']
+        return values
+
+    @staticmethod
+    def _get_unquoted_values(parameter):
+        """ Get the values of a parameter. Character values are stored between apostrophes, remove those. """
+
+        if parameter[2] == 'character':
+            return [value[1:-1] for value in parameter[4]]
+        return parameter[4]
+
+    def _get_sql_condition(self, parameter, column):
+        """ Get the sql condition of a parameter and the list of values to bind.
+        A numeric value without digits, blank or N/A, is not zero. It only matches != and not in. """
+
+        type_, operator = parameter[2:4]
+        values = self._get_unquoted_values(parameter)
+        if type_ == 'numeric':
+            values = [float(value) for value in values]
+            column = f"case when {column} glob '*[0-9]*' then cast({column} as real) end"
+        elif operator in ('in', 'not in'):
+            column = f"trim({column})"
+        if operator == 'between':
+            condition = f"{column} between ? and ?"
+        elif operator in ('in', 'not in'):
+            condition = f"{column} {operator} ({','.join('?' * len(values))})"
+        else:
+            condition = f"{column} {operator} ?"
+        if type_ == 'numeric' and operator in ('!=', 'not in'):
+            condition = f"ifnull({condition}, 1)"
+        return condition, values
+
+    def match_parameters(self, parameters):
+        """ Match a previous attribute selection again, without showing the dialog.
+        Args:
+            parameters : List, the parameters of the previous selection
+        """
+
+        self.fill_parameters(parameters)
+        self.make_parameter_list()
+        self.get_results_case_ids()
+        self.get_results_file_ids()
+        self.get_results_message()
+
     def accept(self):
         """ Make a parameter list and get file and case ids. """
 
@@ -326,40 +343,21 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
             for a in self.parameters:
                 # case name attribute
                 if len(a) > 1 and a[0] == 'case name' and a[1] == 'case':
-                    case_sql = "select distinct cases.caseid from cases where "
-                    case_sql += f"cases.name {a[3]} "
-                    if a[3] == 'between':
-                        case_sql += f"{a[4][0]} and {a[4][1]} "
-                    if a[3] in ('in', 'not in'):
-                        case_sql += "(" + ','.join(a[4]) + ") "  # One item the comma is skipped
-                    if a[3] not in ('between', 'in', 'not in'):
-                        case_sql += a[4][0]
-                    cur.execute(case_sql)
+                    condition, values = self._get_sql_condition(a, "cases.name")
+                    case_sql = f"select distinct cases.caseid from cases where {condition}"
+                    cur.execute(case_sql, values)
                     result = cur.fetchall()
-                    #print("case name Res", result)
                     for i in result:
                         self.result_case_ids.append(i[0])
                 # Most case attributes
                 if len(a) > 1 and a[0] != 'case name' and a[1] == 'case':
                     # Case text table also links av and images
                     case_sql = "select distinct cases.caseid from cases "
-                    case_sql += "join attribute on cases.caseid=attribute.id "
-                    case_sql += " where "
-                    case_sql += f"attribute.name = '{a[0]}' "
-                    case_sql += f" and attribute.value {a[3]} "
-                    if a[3] == 'between':
-                        case_sql += f"{a[4][0]} and {a[4][1]} "
-                    if a[3] in ('in', 'not in'):
-                        case_sql += "(" + ','.join(a[4]) + ") "  # One item the comma is skipped
-                    if a[3] not in ('between', 'in', 'not in'):
-                        case_sql += a[4][0]
-                    if a[2] == 'numeric':
-                        case_sql = case_sql.replace(' attribute.value ', ' cast(attribute.value as real) ')
-                    case_sql += " and attribute.attr_type='case'"
-                    #print("Attribute selected: ", a)
-                    cur.execute(case_sql)
+                    case_sql += "left join attribute on cases.caseid=attribute.id and attribute.attr_type='case' and attribute.name=? "
+                    condition, values = self._get_sql_condition(a, "ifnull(attribute.value, '')")
+                    case_sql += f" where {condition}"
+                    cur.execute(case_sql, [a[0]] + values)
                     result = cur.fetchall()
-                    #print("Res", result)
                     for i in result:
                         self.result_case_ids.append(i[0])
             #print("Case ids", self.result_case_ids)
@@ -369,40 +367,19 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
         for a in self.parameters:
             # case name attribute
             if len(a) > 1 and a[0] == 'case name' and a[1] == 'case':
-                case_sql = "select distinct cases.caseid from cases where "
-                case_sql += f"cases.name {a[3]} "
-                if a[3] == 'between':
-                    case_sql += f"{a[4][0]} and {a[4][1]} "
-                if a[3] in ('in', 'not in'):
-                    case_sql += "(" + ','.join(a[4]) + ") "  # One item the comma is skipped
-                if a[3] not in ('between', 'in', 'not in'):
-                    case_sql += a[4][0]
-                cur.execute(case_sql)
-                result = cur.fetchall()
-                #print("case name Res", result)
-                for i in result:
-                    self.result_case_ids.append(i[0])
+                condition, values = self._get_sql_condition(a, "cases.name")
+                case_sql = f"select distinct cases.caseid from cases where {condition}"
+                cur.execute(case_sql, values)
+                list_of_sets.append({i[0] for i in cur.fetchall()})
             # All other case attributes
-            if len(a) > 1 and a[1] == 'case':
+            if len(a) > 1 and a[0] != 'case name' and a[1] == 'case':
                 attribute_set = set()
                 # Case text table also links av and images
                 case_sql = "select distinct cases.caseid from cases "
-                case_sql += "join attribute on cases.caseid=attribute.id "
-                case_sql += " where "
-                case_sql += f"attribute.name = '{a[0]}' "
-                case_sql += f" and attribute.value {a[3]} "
-                if a[3] == 'between':
-                    case_sql += f"{a[4][0]} and {a[4][1]} "
-                if a[3] in ('in', 'not in'):
-                    case_sql += "(" + ','.join(a[4]) + ") "  # One item the comma is skipped
-                if a[3] not in ('between', 'in', 'not in'):
-                    case_sql += a[4][0]
-                if a[2] == 'numeric':
-                    case_sql = case_sql.replace(' attribute.value ', ' cast(attribute.value as real) ')
-                case_sql += " and attribute.attr_type='case'"
-                # print("Attribute selected: ", a)
-                # print(case_sql)
-                cur.execute(case_sql)
+                case_sql += "left join attribute on cases.caseid=attribute.id and attribute.attr_type='case' and attribute.name=? "
+                condition, values = self._get_sql_condition(a, "ifnull(attribute.value, '')")
+                case_sql += f" where {condition}"
+                cur.execute(case_sql, [a[0]] + values)
                 result = cur.fetchall()
                 for res in result:
                     attribute_set.add(res[0])
@@ -424,24 +401,14 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
         #print("file ids", file_ids)
         #print("case ids", case_file_ids)
         # Consolidate case and file ids, using 'and' or 'or'
-        if file_ids == [] and case_file_ids == []:
-            return
-        set_ids = {}
-        set_file_ids = set(file_ids)
-        set_case_file_ids = set(case_file_ids)
-        # 'and' attribute radio button selected
-        #print("get results file ids Files: ", set_file_ids)
-        #print("get results file ids Cases: ", set_case_file_ids)
-        if file_ids != [] and case_file_ids != [] and self.parameters[0][0] == "BOOLEAN_AND":
-            set_ids = set_file_ids.intersection(set_case_file_ids)
-        # 'or' attribute radio button selected
-        if file_ids != [] and case_file_ids != [] and self.parameters[0][0] == "BOOLEAN_OR":
-            set_ids = set_file_ids.union(set_case_file_ids)
-        if file_ids != [] and case_file_ids == []:
-            set_ids = set_file_ids
-        if file_ids == [] and case_file_ids != []:
-            set_ids = set_case_file_ids
-        #print("set ids: ", set_ids)
+        has_file_parameters = any(len(a) > 1 and a[1] == 'file' for a in self.parameters)
+        has_case_parameters = any(len(a) > 1 and a[1] == 'case' for a in self.parameters)
+        if self.parameters[0][0] == "BOOLEAN_AND" and has_file_parameters and has_case_parameters:
+            set_ids = set(file_ids).intersection(case_file_ids)
+            if not set_ids:
+                self.result_case_ids = []
+        else:
+            set_ids = set(file_ids).union(case_file_ids)
         self.result_file_ids = list(set_ids)
 
     def get_results_message(self):
@@ -464,7 +431,7 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
         if len(case_msg) > len(bool_msg):
             case_msg = "(" + _("Case: ") + case_msg[len(bool_msg):] + ")"
         if file_msg != "" and case_msg != "":
-            self.tooltip_msg += file_msg + " and " + case_msg
+            self.tooltip_msg += file_msg + bool_msg + case_msg
         else:
             self.tooltip_msg += file_msg + case_msg
 
@@ -477,20 +444,11 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
         if boolean_and_or == "BOOLEAN_OR":
             for a in self.parameters:
                 # File attributes
-                file_sql = "select id from attribute where "
+                file_sql = "select source.id from source left join attribute on source.id=attribute.id "
                 if len(a) > 1 and a[1] == 'file':
-                    file_sql += "attribute.name = '" + a[0] + "' "
-                    file_sql += " and attribute.value " + a[3] + " "
-                    if a[3] == 'between':
-                        file_sql += a[4][0] + " and " + a[4][1] + " "
-                    if a[3] in ('in', 'not in'):
-                        file_sql += "(" + ','.join(a[4]) + ") "  # One item the comma is skipped
-                    if a[3] not in ('between', 'in', 'not in'):
-                        file_sql += a[4][0]
-                    if a[2] == 'numeric':
-                        file_sql = file_sql.replace(' attribute.value ', ' cast(attribute.value as real) ')
-                    file_sql += " and attribute.attr_type='file'"
-                    cur.execute(file_sql)
+                    condition, values = self._get_sql_condition(a, "ifnull(attribute.value, '')")
+                    file_sql += f"and attribute.attr_type='file' and attribute.name=? where {condition}"
+                    cur.execute(file_sql, [a[0]] + values)
                     result = cur.fetchall()
                     for i in result:
                         file_ids.append(i[0])
@@ -499,20 +457,12 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
         list_of_sets = []
         for a in self.parameters:
             # File attributes
-            file_sql = "select id from attribute where "
+            file_sql = "select source.id from source left join attribute on source.id=attribute.id "
             if len(a) > 1 and a[1] == 'file':
                 attribute_set = set()
-                file_sql += f'attribute.name="{a[0]}" and attribute.value {a[3]} '
-                if a[3] == 'between':
-                    file_sql += f'{a[4][0]}  and {a[4][1]} '
-                if a[3] in ('in', 'not in'):
-                    file_sql += "(" + ','.join(a[4]) + ") "  # One item the comma is skipped
-                if a[3] not in ('between', 'in', 'not in'):
-                    file_sql += a[4][0]
-                if a[2] == 'numeric':
-                    file_sql = file_sql.replace(' attribute.value ', ' cast(attribute.value as real) ')
-                file_sql += " and attribute.attr_type='file'"
-                cur.execute(file_sql)
+                condition, values = self._get_sql_condition(a, "ifnull(attribute.value, '')")
+                file_sql += f"and attribute.attr_type='file' and attribute.name=? where {condition}"
+                cur.execute(file_sql, [a[0]] + values)
                 result = cur.fetchall()
                 for i in result:
                     attribute_set.add(i[0])
@@ -536,17 +486,10 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
                 # case name attribute
                 if len(a) > 1 and a[0] == 'case name' and a[1] == 'case':
                     case_sql = "select distinct case_text.fid from cases "
-                    case_sql += "join case_text on case_text.caseid=cases.caseid where "
-                    case_sql += f"cases.name {a[3]} "
-                    if a[3] == 'between':
-                        case_sql += f"{a[4][0]} and {a[4][1]} "
-                    if a[3] in ('in', 'not in'):
-                        case_sql += "(" + ','.join(a[4]) + ") "  # One item the comma is skipped
-                    if a[3] not in ('between', 'in', 'not in'):
-                        case_sql += a[4][0]
-                    cur.execute(case_sql)
+                    condition, values = self._get_sql_condition(a, "cases.name")
+                    case_sql += f"join case_text on case_text.caseid=cases.caseid where {condition}"
+                    cur.execute(case_sql, values)
                     result = cur.fetchall()
-                    #print("select case file ids OR: case name Res", result)
                     for i in result:
                         case_file_ids.append(i[0])
                 # Other case attributes
@@ -554,22 +497,10 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
                     # Case text table also links av and images
                     case_sql = "select distinct case_text.fid from cases "
                     case_sql += "join case_text on case_text.caseid=cases.caseid "
-                    case_sql += "join attribute on cases.caseid=attribute.id "
-                    case_sql += " where "
-                    case_sql += f"attribute.name = '{a[0]}' "
-                    case_sql += f" and attribute.value {a[3]} "
-                    if a[3] == 'between':
-                        case_sql += f"{a[4][0]} and {a[4][1]} "
-                    if a[3] in ('in', 'not in'):
-                        case_sql += "(" + ','.join(a[4]) + ") "  # One item the comma is skipped
-                    if a[3] not in ('between', 'in', 'not in'):
-                        case_sql += a[4][0]
-                    if a[2] == 'numeric':
-                        case_sql = case_sql.replace(' attribute.value ', ' cast(attribute.value as real) ')
-                    case_sql += " and attribute.attr_type='case'"
-                    # print("Attribute selected: ", a)
-                    # print(case_sql)
-                    cur.execute(case_sql)
+                    case_sql += "left join attribute on cases.caseid=attribute.id and attribute.attr_type='case' and attribute.name=? "
+                    condition, values = self._get_sql_condition(a, "ifnull(attribute.value, '')")
+                    case_sql += f" where {condition}"
+                    cur.execute(case_sql, [a[0]] + values)
                     case_results = cur.fetchall()
                     for res in case_results:
                         case_file_ids.append(res[0])
@@ -581,17 +512,10 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
             if len(a) > 1 and a[0] == 'case name' and a[1] == 'case':
                 attribute_set = set()
                 case_sql = "select distinct case_text.fid from cases "
-                case_sql += "join case_text on case_text.caseid=cases.caseid where "
-                case_sql += f"cases.name {a[3]} "
-                if a[3] == 'between':
-                    case_sql += f"{a[4][0]} and {a[4][1]} "
-                if a[3] in ('in', 'not in'):
-                    case_sql += "(" + ','.join(a[4]) + ") "  # One item the comma is skipped
-                if a[3] not in ('between', 'in', 'not in'):
-                    case_sql += a[4][0]
-                cur.execute(case_sql)
+                condition, values = self._get_sql_condition(a, "cases.name")
+                case_sql += f"join case_text on case_text.caseid=cases.caseid where {condition}"
+                cur.execute(case_sql, values)
                 results = cur.fetchall()
-                #print("select case file ids AND: case name Res", results)
                 for res in results:
                     attribute_set.add(res[0])
                 if attribute_set != {}:
@@ -602,22 +526,10 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
                 # Case text table also links av and images
                 case_sql = "select distinct case_text.fid from cases "
                 case_sql += "join case_text on case_text.caseid=cases.caseid "
-                case_sql += "join attribute on cases.caseid=attribute.id "
-                case_sql += " where "
-                case_sql += f"attribute.name = '{a[0]}' "
-                case_sql += f" and attribute.value {a[3]} "
-                if a[3] == 'between':
-                    case_sql += f"{a[4][0]} and {a[4][1]} "
-                if a[3] in ('in', 'not in'):
-                    case_sql += "(" + ','.join(a[4]) + ") "  # One item the comma is skipped
-                if a[3] not in ('between', 'in', 'not in'):
-                    case_sql += a[4][0]
-                if a[2] == 'numeric':
-                    case_sql = case_sql.replace(' attribute.value ', ' cast(attribute.value as real) ')
-                case_sql += " and attribute.attr_type='case'"
-                # print("Attribute selected: ", a)
-                # print(case_sql)
-                cur.execute(case_sql)
+                case_sql += "left join attribute on cases.caseid=attribute.id and attribute.attr_type='case' and attribute.name=? "
+                condition, values = self._get_sql_condition(a, "ifnull(attribute.value, '')")
+                case_sql += f" where {condition}"
+                cur.execute(case_sql, [a[0]] + values)
                 results = cur.fetchall()
                 for res in results:
                     attribute_set.add(res[0])
@@ -645,15 +557,13 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
             return
         self.ui.tableWidget.blockSignals(True)  # Prevent double opening of Messages on widget changes
         values = self.ui.tableWidget.item(x, y).text()
-        values = values.split(';')
-        tmp = [i for i in values if i != '']
-        values = tmp
         operator = self.ui.tableWidget.cellWidget(x, self.OPERATOR_COLUMN).currentText()
+        values = self._split_values(values, operator)
         if operator == '':
             Message(self.app, _('Warning'), _("No operator was selected"), "warning").exec()
             self.ui.tableWidget.item(x, y).setText('')
         # Enforce that value list is only one item for selected operators
-        if operator in ('<', '<=', '>', '>=', '=', 'like') and len(values) > 1:
+        if operator in ('<', '<=', '>', '>=', '=', '!=', 'like') and len(values) > 1:
             Message(self.app, _('Warning'), _("Too many values given for this operator"), "warning").exec()
             self.ui.tableWidget.item(x, y).setText(values[0])
         if operator == 'between' and len(values) != 2:
@@ -675,9 +585,12 @@ class DialogSelectAttributeParameters(QtWidgets.QDialog):
         tt = ""
         cur = self.app.conn.cursor()
         if valuetype == "numeric":
-            sql = "select min(cast(value as real)), max(cast(value as real)) from attribute where name=? and attr_type=?"
+            sql = "select min(cast(value as real)), max(cast(value as real)) from attribute where name=? and attr_type=? " \
+                  "and value glob '*[0-9]*'"
             cur.execute(sql, [name, case_or_file])
             res = cur.fetchone()
+            if res[0] is None:
+                return tt
             tt = f'{_("Minimum:")} {res[0]}\n{_("Maximum:")} {res[1]}'
         if valuetype == "character":
             sql = "select distinct value from attribute where name=? and attr_type=? and length(value)>0 limit 20"

@@ -58,7 +58,7 @@ Maintainers are affiliated with universities and research institutes, listed in 
 The repository lives under the project lead's GitHub account. To reduce the risk of the project depending on a single person:
 
 - All maintainers have write access to the repository and to the Codeberg mirror.
-- At least two maintainers hold the credentials for the project website and the CI secrets. [TO CONFIRM]
+- At least two maintainers hold the credentials for the project website and the CI secrets.
 - If the project lead takes an extended break, the other maintainers can keep handling issues, reviewing contributions and publishing releases in the meantime.
 
 ## Changing this document

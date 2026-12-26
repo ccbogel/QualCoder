@@ -59,6 +59,7 @@ from .ai_runtime import (
     VECTORSTORE_UNLOADED,
 )
 from .color_selector import color_matcher, colors
+from .select_linked_coded import delete_orphan_segment_links
 
 
 @dataclass(frozen=True)
@@ -2397,12 +2398,12 @@ class AiMcpServer:
             signature = {"tool": "codes_delete_category", "catid": catid}
             preview_token = self._issue_preview_token("codes_delete_category", signature)
             warnings = [
-                _("Deleting this category removes the full subtree, including descendant categories, codes, and codings.")
+                "Deleting this category removes the full subtree, including descendant categories, codes, and codings."
             ]
             non_ai = int(impact["counts"].get("non_ai_codings", 0))
             if non_ai > 0:
                 warnings.append(
-                    _("Warning: {count} affected coding(s) are not owned by 'AI Agent'.").format(count=non_ai)
+                    "Warning: {count} affected coding(s) are not owned by 'AI Agent'.".format(count=non_ai)
                 )
             return {
                 "tool": "codes_preview_delete_category",
@@ -2429,12 +2430,12 @@ class AiMcpServer:
             signature = {"tool": "codes_delete_code", "cid": cid}
             preview_token = self._issue_preview_token("codes_delete_code", signature)
             warnings = [
-                _("Deleting this code removes the full subcode tree, including descendant subcodes and all codings that use any code in the subtree.")
+                "Deleting this code removes the full subcode tree, including descendant subcodes and all codings that use any code in the subtree."
             ]
             non_ai = int(impact["counts"].get("non_ai_codings", 0))
             if non_ai > 0:
                 warnings.append(
-                    _("Warning: {count} affected coding(s) are not owned by 'AI Agent'.").format(count=non_ai)
+                    "Warning: {count} affected coding(s) are not owned by 'AI Agent'.".format(count=non_ai)
                 )
             return {
                 "tool": "codes_preview_delete_code",
@@ -2822,6 +2823,7 @@ class AiMcpServer:
             code_ids = [int(item["cid"]) for item in subtree["codes"]]
             category_ids = [int(item["catid"]) for item in subtree["categories"]]
             self._delete_codings_for_code_ids(cur, code_ids)
+            snapshot["tables"]["coded_links"] = delete_orphan_segment_links(cur)
             if len(code_ids) > 0:
                 cur.execute(
                     "DELETE FROM code_name WHERE cid IN (" + ",".join(["?"] * len(code_ids)) + ")",
@@ -2877,6 +2879,7 @@ class AiMcpServer:
                 if isinstance(item, dict) and self._to_int(item.get("cid"), -1) > 0
             ]
             self._delete_codings_for_code_ids(cur, code_ids)
+            snapshot["tables"]["coded_links"] = delete_orphan_segment_links(cur)
             if len(code_ids) > 0:
                 cur.execute(
                     "DELETE FROM code_name WHERE cid IN (" + ",".join(["?"] * len(code_ids)) + ")",
@@ -2971,6 +2974,7 @@ class AiMcpServer:
                 raise ValueError(f"Text coding id {ctid} not found.")
             snapshot = {"tables": {"code_text": [dict(coding)]}}
             cur.execute("DELETE FROM code_text WHERE ctid=?", (ctid,))
+            snapshot["tables"]["coded_links"] = delete_orphan_segment_links(cur)
             conn.commit()
             if hasattr(self.app, "delete_backup"):
                 self.app.delete_backup = False
@@ -2982,7 +2986,7 @@ class AiMcpServer:
                     "snapshot": snapshot,
                 },
             )
-            self._emit_project_table_changes(["code_text"])
+            self._emit_project_table_changes(self._snapshot_changed_table_names(snapshot))
             return {
                 "tool": "codes_delete_text_coding",
                 "deleted": True,
