@@ -1062,7 +1062,7 @@ class DialogSettings(QtWidgets.QDialog):
                 # notification both belong to this dialog. Renaming or merging a coder
                 # rewrites owner across the coded tables.
                 self._emit_project_table_changes(
-                    ['coder_names', 'code_text', 'code_image', 'code_av', 'annotation'])
+                    ['coder_names', 'code_text', 'code_image', 'code_av', 'annotation', 'coded_links'])
         self.save_settings()
         if restart_qualcoder:
             Message(self.app, _("Restart QualCoder"), _("Restart QualCoder to enact some changes")).exec()

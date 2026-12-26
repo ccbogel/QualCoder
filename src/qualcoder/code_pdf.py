@@ -3990,7 +3990,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         try:
             for i in undo['sql_list']:
                 cur.execute(i['sql'], [i['cid'], i['fid'], i['pos0'], i['pos1'], i['owner']])
-            delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
+            deleted_links = delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
             self.app.conn.commit()
         except Exception as e_:
             print(e_)
@@ -3999,6 +3999,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.autocode_history.remove(undo)
         self.parent_textEdit.append(_("Undo autocoding: ") + f"{undo['name']}\n")
         self._after_autocode_refresh()
+        if deleted_links:
+            self._emit_project_table_changes(['coded_links'])
 
     def show_important_coded(self):
         """ Toggles the filter to show only important codings. """

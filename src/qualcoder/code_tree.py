@@ -40,6 +40,7 @@ from .helpers import Message, restore_persistent_tree_widths
 from .manage_memos import rename_memo_links
 from .memo import DialogMemo
 from .select_items import DialogSelectItems
+from .select_linked_coded import delete_orphan_segment_links
 
 logger = logging.getLogger(__name__)
 
@@ -1046,6 +1047,7 @@ class CodeTreeController(QtCore.QObject):
                 cur.execute("delete from gr_cdct_text_item where cid=?", [cid, ])
                 cur.execute("delete from gr_cdct_line_item where fromcid=? or tocid=?", [cid, cid])
                 cur.execute("delete from gr_free_line_item where fromcid=? or tocid=?", [cid, cid])
+            deleted_links = delete_orphan_segment_links(cur)
             # Drop the deleted codes from the stored recently used codes
             cur.execute("select recently_used_codes from project")
             recent_res = cur.fetchone()
@@ -1070,7 +1072,8 @@ class CodeTreeController(QtCore.QObject):
         # Let the host clean its own caches, such as the recent codes list.
         if self.on_codes_deleted is not None:
             self.on_codes_deleted(cids)
-        self.codes_changed.emit(["code_name", "code_text", "code_av", "code_image"])
+        self.codes_changed.emit(["code_name", "code_text", "code_av", "code_image"] +
+                                (["coded_links"] if deleted_links else []))
 
     def get_branch_catids_and_cids(self, catid:int) -> tuple:
         """
@@ -1177,6 +1180,7 @@ class CodeTreeController(QtCore.QObject):
                 cur.execute("delete from gr_cdct_text_item where catid=?", [cat_id, ])
                 cur.execute("delete from gr_cdct_line_item where fromcatid=? or tocatid=?", [cat_id, cat_id])
                 cur.execute("delete from gr_free_line_item where fromcatid=? or tocatid=?", [cat_id, cat_id])
+            deleted_links = delete_orphan_segment_links(cur)
             # Drop the deleted codes from the stored recently used codes.
             cur.execute("select recently_used_codes from project")
             recent_res = cur.fetchone()
@@ -1211,7 +1215,8 @@ class CodeTreeController(QtCore.QObject):
         msg += _("Categories") + f": {len(catids)}, " + _("Codes") + f": {len(cids)}, "
         msg += _("Codings") + f": {codings}"
         self.parent_textEdit.append(msg)
-        self.codes_changed.emit(["code_cat", "code_name", "code_text", "code_av", "code_image"])
+        self.codes_changed.emit(["code_cat", "code_name", "code_text", "code_av", "code_image"] +
+                                (["coded_links"] if deleted_links else []))
 
     # memo, rename, colour
 
@@ -1728,6 +1733,7 @@ class CodeTreeController(QtCore.QObject):
                     cur.execute("update code_image set cid=? where imid=?", [new_cid, img[0]])
                 except sqlite3.IntegrityError:
                     cur.execute("delete from code_image where imid=?", [img[0]])
+            deleted_links = delete_orphan_segment_links(cur)
             # Re-parent the merged code's sub-codes onto the target code (no orphans).
             cur.execute("update code_name set supercid=?, catid=null where supercid=?", [new_cid, old_cid])
             cur.execute("delete from code_name where cid=?", [old_cid, ])
@@ -1753,4 +1759,5 @@ class CodeTreeController(QtCore.QObject):
             self.on_codes_deleted([old_cid])
         msg = msg.replace("\n", " ")
         self.parent_textEdit.append(msg)
-        self.codes_changed.emit(["code_name", "code_text", "code_av", "code_image"])
+        self.codes_changed.emit(["code_name", "code_text", "code_av", "code_image"] +
+                                (["coded_links"] if deleted_links else []))

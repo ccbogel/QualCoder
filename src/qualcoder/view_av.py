@@ -44,6 +44,7 @@ from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ExportDirecto
 from .html_parser import html_to_text  # Homologate transcript formats with Manage files
 from .pseudonyms import get_pseudonym_replacer
 from .select_items import DialogSelectItems
+from .select_linked_coded import delete_orphan_segment_links
 from .view_av_waveform import waveform_backend_available, waveform_png_is_current, generate_waveform_png_async, \
     waveform_colour, keyframe_interval_seconds  # noqa: F401  (WaveformSeekBar used via the promoted .ui widget)
 
@@ -1978,6 +1979,7 @@ class DialogViewAV(QtWidgets.QDialog):
             self.annotations = []
             self.update_casetext()
             self.casetext = []
+            deleted_links = delete_orphan_segment_links(cur)
             self.app.conn.commit()  # Commit all changes in one go to prevent database inconsistencies
             # Update transcript in vectorstore
             name = self.transcription[2]
@@ -1991,7 +1993,8 @@ class DialogViewAV(QtWidgets.QDialog):
         self.text = current_text
         self.prev_text = copy(self.text)
         self.app.delete_backup = False
-        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'])
+        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'] +
+                                         (['coded_links'] if deleted_links else []))
 
     def _emit_project_table_changes(self, tables):
         """Notify other open dialogs about changed project tables."""

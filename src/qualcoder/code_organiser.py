@@ -43,6 +43,7 @@ from .helpers import ExportDirectoryPathDialog, Message, select_file_to_open
 from .manage_memos import rename_memo_links
 from .memo import DialogMemo
 from .select_items import DialogSelectItems
+from .select_linked_coded import delete_orphan_segment_links
 
 path = os.path.abspath(os.path.dirname(__file__))
 logger = logging.getLogger(__name__)  # was commented out
@@ -1712,6 +1713,7 @@ class CodeOrganiser(QDialog):
                 if item['cid'] is not None and item['name'] == "":
                     logger.debug(f"Merging code: {item['original_name']} into {item['cid']}")
                     self.update_merged_coded_segments(item['original_cid'], item['cid'])
+            deleted_links = delete_orphan_segment_links(cur)
 
             # An extra check. Fix 'lost' categories if present.
             sql = "update code_cat set supercatid=null where supercatid is not null and supercatid not in " \
@@ -1758,6 +1760,8 @@ class CodeOrganiser(QDialog):
             tables = ['code_cat', 'code_name']
             if code_merges_present or code_deletes_present:
                 tables += ['code_text', 'code_image', 'code_av']
+            if deleted_links:
+                tables.append('coded_links')
             self._emit_project_table_changes(tables)
 
         # Wrap up
