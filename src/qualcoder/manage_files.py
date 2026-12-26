@@ -3452,10 +3452,11 @@ class DialogManageFiles(QtWidgets.QDialog):
         if suffix == ".odt":
             text_ = self.convert_odt_to_text(import_file)
             text_ = text_.replace("\n", "\n\n")  # add line to paragraph spacing for visual format
-        if text_ == "":
-            Message(self.app, _("Cannot import"),
-                f"{import_file}\n" + _("Please check if the file is empty."),
-                "warning").exec()
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                    f"{import_file}\n" + _("Please check if the file is empty."),
+                    "warning").exec()
+                return False
         # Import from docx
         if suffix == ".docx":
             try:
@@ -3486,10 +3487,20 @@ class DialogManageFiles(QtWidgets.QDialog):
                     logger.debug(f"rtf_to_text error Not Latin-1: {err}")
                     Message(self.app, "rtf to text error", msg).exec()
                     return False
+                if text_ == "":
+                    Message(self.app, _("Cannot import"),
+                            f"{import_file}\n" + _("Please check if the file is empty."),
+                            "warning").exec()
+                    return False
         # Import from epub
         if import_file[-5:].lower() == ".epub":
             # Extraction shared with the reference attachment import.
             text_ = extract_epub_fulltext(import_file)
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                        f"{import_file}\n" + _("Please check if the file is empty."),
+                        "warning").exec()
+                return False
         # Import from html
         if suffix in (".html", ".htm"):
             import_errors = 0
