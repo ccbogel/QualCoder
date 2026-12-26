@@ -147,6 +147,69 @@ class TestProjectOpening(TestCase):
         self.assertEqual("Cannot open project", message_class.call_args.args[1])
         self.assertIn("name must end with .qda", message_class.call_args.args[2])
 
+    @staticmethod
+    def _window_for_text_positions_update() -> SimpleNamespace:
+        app = SimpleNamespace(conn=MagicMock(), settings={"codername": "default"}, version="QualCoder test")
+        return SimpleNamespace(app=app, ui=SimpleNamespace(textEdit=MagicMock()))
+
+    def test_failed_text_positions_update_rolls_back_and_reports_failure(self):
+        window = self._window_for_text_positions_update()
+        with patch("qualcoder.__main__.legacy_position_changes", side_effect=OSError("no space")), \
+                patch("qualcoder.__main__.Message") as message:
+            updated = MainWindow._update_text_positions_to_v21(window, MagicMock())
+
+        self.assertFalse(updated)
+        window.app.conn.rollback.assert_called_once()
+        window.app.conn.commit.assert_not_called()
+        self.assertIn("no space", message.call_args.args[2])
+        self.assertIn("disk has free space", message.call_args.args[2])
+        self.assertEqual("critical", message.call_args.args[3])
+
+    def test_text_positions_update_failed_by_a_code_error_asks_to_report_it(self):
+        window = self._window_for_text_positions_update()
+        with patch("qualcoder.__main__.legacy_position_changes", side_effect=KeyError("pos0")), \
+                patch("qualcoder.__main__.Message") as message:
+            updated = MainWindow._update_text_positions_to_v21(window, MagicMock())
+
+        self.assertFalse(updated)
+        window.app.conn.rollback.assert_called_once()
+        window.app.conn.commit.assert_not_called()
+        self.assertIn("KeyError: 'pos0'", message.call_args.args[2])
+        self.assertIn("please report it", message.call_args.args[2])
+        self.assertNotIn("disk has free space", message.call_args.args[2])
+
+    def test_text_positions_update_failures_of_the_database_file_are_not_told_as_code_errors(self):
+        failures = (sqlite3.OperationalError("database is locked"), MemoryError(),
+                    sqlite3.DatabaseError("database disk image is malformed"))
+        for failure in failures:
+            window = self._window_for_text_positions_update()
+            with patch("qualcoder.__main__.legacy_position_changes", side_effect=failure), \
+                    patch("qualcoder.__main__.Message") as message:
+                self.assertFalse(MainWindow._update_text_positions_to_v21(window, MagicMock()))
+            self.assertIn("disk has free space", message.call_args.args[2])
+            self.assertNotIn("please report it", message.call_args.args[2])
+        window = self._window_for_text_positions_update()
+        with patch("qualcoder.__main__.legacy_position_changes", side_effect=sqlite3.IntegrityError("UNIQUE")), \
+                patch("qualcoder.__main__.Message") as message:
+            self.assertFalse(MainWindow._update_text_positions_to_v21(window, MagicMock()))
+        self.assertIn("please report it", message.call_args.args[2])
+
+    def test_text_positions_update_without_changes_reports_success(self):
+        window = self._window_for_text_positions_update()
+        no_changes = {"code_text": [], "seltext": [], "annotation": [], "case_text": [], "bookmark": None,
+                      "av_bookmark": None, "details": [], "files": 0, "emojis_counted_without_library": False}
+        cur = MagicMock()
+        with patch("qualcoder.__main__.legacy_position_changes", return_value=no_changes), \
+                patch("qualcoder.__main__.legacy_position_changes_report", return_value=""), \
+                patch("qualcoder.__main__.Message") as message:
+            updated = MainWindow._update_text_positions_to_v21(window, cur)
+
+        self.assertTrue(updated)
+        cur.execute.assert_called_once_with('update project set databaseversion="v21", about=?', ["QualCoder test"])
+        window.app.conn.commit.assert_called_once()
+        window.app.conn.rollback.assert_not_called()
+        message.assert_not_called()
+
     def test_backup_cleanup_is_separator_independent(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             parent_directory = Path(temporary_directory)

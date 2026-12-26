@@ -44,6 +44,7 @@ from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ExportDirecto
 from .html_parser import html_to_text  # Homologate transcript formats with Manage files
 from .pseudonyms import get_pseudonym_replacer
 from .select_items import DialogSelectItems
+from .text_positions import EditorPositionMap
 from .select_linked_coded import delete_orphan_segment_links
 from .view_av_waveform import waveform_backend_available, waveform_png_is_current, generate_waveform_png_async, \
     waveform_colour, keyframe_interval_seconds  # noqa: F401  (WaveformSeekBar used via the promoted .ui widget)
@@ -108,6 +109,7 @@ class DialogViewAV(QtWidgets.QDialog):
         QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_view_av()
         self.ui.setupUi(self)
+        self.text_positions = EditorPositionMap(self.ui.textEdit)
         # Main splitter is horizontal: video/speakers/snippets left, writing + waveform right.
         self.ui.splitter_v.setStretchFactor(0, 0)
         self.ui.splitter_v.setStretchFactor(1, 1)
@@ -237,6 +239,7 @@ class DialogViewAV(QtWidgets.QDialog):
         self.get_cases_codings_annotations()
         self.text = self.transcription[1]
         self.ui.textEdit.setPlainText(self.text)
+        self.text_positions.refresh()
         self.prev_text = copy(self.text)
         self.text_has_changed = False
         self.highlight()
@@ -736,6 +739,7 @@ class DialogViewAV(QtWidgets.QDialog):
         self.ui.textEdit.blockSignals(True)
         self.ui.textEdit.setPlainText(text)
         self.ui.textEdit.blockSignals(False)
+        self.text_positions.refresh()
         self.text = text
         self.prev_text = copy(text)
         self.text_has_changed = False  # already persisted below, nothing pending for autosave
@@ -896,8 +900,8 @@ class DialogViewAV(QtWidgets.QDialog):
         cursor = self.ui.textEdit.textCursor()
         if not cursor.hasSelection() or not self.time_positions:
             return None, None
-        sel0 = cursor.selectionStart()
-        sel1 = cursor.selectionEnd()
+        sel0 = self.text_positions.from_qt(cursor.selectionStart())
+        sel1 = self.text_positions.from_qt(cursor.selectionEnd())
         stamps = sorted(self.time_positions, key=lambda x: x[0])
         ms0 = None
         for c0, c1, ms in stamps:
@@ -964,7 +968,7 @@ class DialogViewAV(QtWidgets.QDialog):
         if self.mediaplayer is None or not self.time_positions:
             return
         cursor = self.ui.textEdit.cursorForPosition(event.position().toPoint())
-        char = cursor.position()
+        char = self.text_positions.from_qt(cursor.position())
         for c0, c1, ms in self.time_positions:
             if c0 <= char <= c1:
                 self._seek_to_ms(ms)
@@ -1192,18 +1196,18 @@ class DialogViewAV(QtWidgets.QDialog):
             self.sync_position_slider(result[1], self.media.get_duration())
         self.mediaplayer.pause()
         cursor = self.ui.textEdit.textCursor()
-        cursor.setPosition(result[2])
+        cursor.setPosition(self.text_positions.to_qt(result[2]))
         endpos = result[2] - 1
         if endpos < 0:
             endpos = 0
-        cursor.setPosition(endpos, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(endpos), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.textEdit.setTextCursor(cursor)
 
     def set_bookmark(self):
         """ Ctrl B or button. """
 
         cur = self.app.conn.cursor()
-        cursor_pos = self.ui.textEdit.textCursor().position()
+        cursor_pos = self.text_positions.from_qt(self.ui.textEdit.textCursor().position())
         cur.execute("update project set avbookmarkfile=?, avbookmarkmsec=?, avbookmarktextpos=?",
                     [self.file_['id'], self.mediaplayer.get_time(), cursor_pos])
         self.app.conn.commit()
@@ -1829,7 +1833,7 @@ class DialogViewAV(QtWidgets.QDialog):
                 if self.time_positions[i - 1][2] < msecs < self.time_positions[i][2]:
                     text_pos = self.time_positions[i][0]
                     text_cursor = self.ui.textEdit.textCursor()
-                    text_cursor.setPosition(text_pos)
+                    text_cursor.setPosition(self.text_positions.to_qt(text_pos))
                     self.ui.textEdit.setTextCursor(text_cursor)
         # No need to call this function if nothing is played
         if not self.mediaplayer.is_playing():
@@ -1919,8 +1923,8 @@ class DialogViewAV(QtWidgets.QDialog):
         cursor = self.ui.textEdit.textCursor()
         prev_result = self.search_indices[self.search_index]
         # prev_result is a tuple containing: char position and search string length
-        cursor.setPosition(prev_result[0])
-        cursor.setPosition(cursor.position() + prev_result[1], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(prev_result[0]))
+        cursor.setPosition(self.text_positions.to_qt(prev_result[0] + prev_result[1]), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.textEdit.setTextCursor(cursor)
         self.ui.label_search_totals.setText(str(self.search_index + 1) + " / " + str(len(self.search_indices)))
 
@@ -1935,8 +1939,8 @@ class DialogViewAV(QtWidgets.QDialog):
         cursor = self.ui.textEdit.textCursor()
         next_result = self.search_indices[self.search_index]
         # next_result is a tuple containing: char position and search string length
-        cursor.setPosition(next_result[0])
-        cursor.setPosition(cursor.position() + next_result[1], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(next_result[0]))
+        cursor.setPosition(self.text_positions.to_qt(next_result[0] + next_result[1]), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.textEdit.setTextCursor(cursor)
         self.ui.label_search_totals.setText(str(self.search_index + 1) + " / " + str(len(self.search_indices)))
 
@@ -2023,6 +2027,7 @@ class DialogViewAV(QtWidgets.QDialog):
 
         """
         self.text_has_changed = True
+        self.text_positions.refresh()
 
         if self.no_codes_annotes_cases:
             return
@@ -2216,22 +2221,22 @@ class DialogViewAV(QtWidgets.QDialog):
         cursor = self.ui.textEdit.textCursor()
         for item in self.casetext:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.green)
                 cursor.setCharFormat(format_)
         for item in self.annotations:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.red)
                 cursor.setCharFormat(format_)
         for item in self.codetext:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.red)
                 cursor.setCharFormat(format_)
@@ -2247,6 +2252,7 @@ class DialogViewAV(QtWidgets.QDialog):
         format_.setFontPointSize(self.app.settings['docfontsize'])
         cursor = self.ui.textEdit.textCursor()
         cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(len(self.ui.textEdit.toPlainText()), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(len(self.ui.textEdit.toPlainText())),
+                           QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(format_)
         self.ui.textEdit.blockSignals(False)
