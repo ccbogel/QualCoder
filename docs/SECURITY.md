@@ -59,6 +59,16 @@ The following are out of scope:
 - Issues that require physical access to the user's computer or an already compromised machine.
 - Executables downloaded from sites other than GitHub or Codeberg. We do not endorse or verify them.
 
+## What is NOT a vulnerability
+
+Do not report the following; they are intended, documented behaviour:
+
+1. **Local file read/write.** QualCoder is a desktop application whose purpose is to read and write files in the project folder chosen by the user. Access control is the operating system's job.
+2. **API keys stored in the local configuration file.** This is documented behaviour (see "Data handling notes" above). An attacker who can read this file already has full access to the user's machine.
+3. **Unsigned binaries showing an "unknown publisher" warning.** Documented; verify downloads against the SHA-256 checksums on the release page.
+4. **Data sent to an LLM provider when the user enables the AI features.** This is opt-in, disabled by default, and documented in the privacy notes.
+5. **Anything already listed as out of scope above.**
+6. 
 ## Data handling notes relevant to security review
 
 - All project data stays on the user's machine unless the user enables the AI features.
