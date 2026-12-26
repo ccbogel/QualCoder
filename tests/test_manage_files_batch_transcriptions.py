@@ -17,6 +17,7 @@ class TestBatchTranscriptions(TestCase):
         self.temp = TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.directory = Path(self.temp.name)
+        (self.directory / 'pseudonyms.json').write_text('[{"original": "Mary", "pseudonym": "Jane"}]')
         self.conn = sqlite3.connect(':memory:')
         self.addCleanup(self.conn.close)
         self.conn.executescript('''
@@ -27,11 +28,10 @@ class TestBatchTranscriptions(TestCase):
         self.media = []
         self.dialog = SimpleNamespace(
             app=SimpleNamespace(conn=self.conn, project_path=self.directory, vectorstore_import_document=Mock()),
-            load_pseudonyms=lambda: [{'original': 'Mary', 'pseudonym': 'Jane'}],
             decode_text_with_best_encoding=decode_text_with_best_encoding,
             load_file_data=Mock(), _emit_project_table_changes=Mock())
-        self.dialog.read_transcription = lambda path, pseudonyms: DialogManageFiles.read_transcription(
-            self.dialog, path, pseudonyms)
+        self.dialog.read_transcription = lambda path, replacer: DialogManageFiles.read_transcription(
+            self.dialog, path, replacer)
 
     def media_file(self, name, content=''):
         target = self.conn.execute('insert into source(name,fulltext) values(?,?)', (name + '.txt', content)).lastrowid
