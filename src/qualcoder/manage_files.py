@@ -3424,6 +3424,10 @@ class DialogManageFiles(QtWidgets.QDialog):
         if suffix == ".odt":
             text_ = self.convert_odt_to_text(import_file)
             text_ = text_.replace("\n", "\n\n")  # add line to paragraph spacing for visual format
+        if text_ == "":
+            Message(self.app, _("Cannot import"),
+                f"{import_file}\n" + _("Please check if the file is empty."),
+                "warning").exec()
         # Import from docx
         if suffix == ".docx":
             try:
@@ -3434,6 +3438,11 @@ class DialogManageFiles(QtWidgets.QDialog):
                 logger.warning(f"DOCX import error: {import_file} {err}")
                 Message(self.app, _("Cannot import DOCX"),
                         _("unreadable DOCX not imported") + f":\n{Path(import_file).name}\n{err}",
+                        "warning").exec()
+                return False
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                        f"{import_file}\n" + _("Please check if the file is empty."),
                         "warning").exec()
                 return False
         # Import from rtf
@@ -3448,6 +3457,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     msg = "Importing rtf. Expecting characters encoded as latin-1. Import failed."
                     logger.debug(f"rtf_to_text error Not Latin-1: {err}")
                     Message(self.app, "rtf to text error", msg).exec()
+                    return False
         # Import from epub
         if import_file[-5:].lower() == ".epub":
             # Extraction shared with the reference attachment import.
@@ -3465,6 +3475,11 @@ class DialogManageFiles(QtWidgets.QDialog):
                 text_ = html_to_text(html_text)
                 if import_errors > 0:
                     Message(self.app, _("Warning"), str(import_errors) + _(" lines not imported"), "warning").exec()
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                        f"{import_file}\n" + _("Please check if the file is empty."),
+                        "warning").exec()
+                return False
         # Import PDF
         if suffix == '.pdf':
             # Extraction with the SAME extractor as the viewer (code_pdf.extract_pdf_fulltext),
@@ -3505,9 +3520,8 @@ class DialogManageFiles(QtWidgets.QDialog):
                         _("Could not convert LaTeX to readable text") + f":\n{Path(import_file).name}",
                         "warning").exec()
                 return False
-        # Try importing as a plain text file.
-        # Never decode a PDF as plain text (it would produce unreadable binary).
-        if text_ == "" and suffix not in ('.pdf', '.tex'):
+        # Try importing as a plain text file, if in these formats:
+        if text_ == "" and suffix in ('.txt', '.md', '.log', '.text', '.asc', '.rst', '.err', '.lst'):
             try:
                 text_, detected_encoding = decode_text_with_best_encoding_helper(import_file)
                 logger.debug(f"Importing plain text file: {import_file} decoded as {detected_encoding}")
@@ -3520,8 +3534,9 @@ class DialogManageFiles(QtWidgets.QDialog):
                 return False
         # Import of text file did not work
         if text_ == "":
-            Message(self.app, _("Warning"),
-                    _("Cannot import ") + str(import_file) + "\nPlease check if the file is empty.", "warning").exec()
+            Message(self.app, _("Cannot import"),
+                    f"{import_file}\n" + _("Please check if the file is empty."),
+                    "warning").exec()
             return False
         # Normalise line endings and strip BOM: Qt converts \r\n/\r to \n on
         # setPlainText, so mismatches make stored positions drift.
