@@ -64,7 +64,7 @@ The following are out of scope:
 Do not report the following; they are intended, documented behaviour:
 
 1. **Local file read/write.** QualCoder is a desktop application whose purpose is to read and write files in the project folder chosen by the user. Access control is the operating system's job.
-2. **API keys stored in the local configuration file.** This is documented behaviour (see "Data handling notes" above). An attacker who can read this file already has full access to the user's machine.
+2. **API keys stored in the local configuration file.** This is documented behaviour (see "Data handling notes" below). An attacker who can read this file already has full access to the user's machine.
 3. **Data sent to an LLM provider when the user enables the AI features.** This is opt-in, disabled by default, and documented in the privacy notes.
 4. **Anything already listed as out of scope above.**
 
