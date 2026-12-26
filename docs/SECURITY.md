@@ -26,6 +26,16 @@ Include, where possible:
 - Steps to reproduce
 - What the impact is (for example, data exposure, code execution, denial of service)
 
+### Write the report yourself
+
+Write your report yourself. Do not use an LLM to write it. You may use AI tools to help you understand an issue, but you must understand it yourself before reporting, and the report must be in your own words. LLM-drafted security reports tend to be verbose, padded and vague, and processing them delays the fix for everyone. Reports that are clearly machine-generated with no sign of human verification may be closed without a response.
+
+### Keep it concise and on point
+
+Security reports should be scarce and precise, not bountiful and vague. Only report issues where a reasonably cautious user is at likely risk. Keep in mind what the application is intended to do, and who uses it: QualCoder handles sensitive research data (interview transcripts, video, personal data), so we take every credible report seriously — which is exactly why noise in the channel is harmful.
+
+If we have strong reason to believe a report was made in bad faith or mass-produced (for example, to collect vulnerability credits), we reserve the right to ignore it.
+
 ## What to expect
 
 - Acknowledgement within 7 days.
