@@ -46,8 +46,9 @@ class TestReportHtml(unittest.TestCase):
         html = statistics_html(stats, results, variable="code", p_threshold=0.05)
         # one single page containing both sections
         self.assertEqual(html.count("<html>"), 1)
+        self.assertEqual(html.count("<h1>"), 1)
         self.assertIn("Text statistics", html)
-        self.assertIn("Specificities", html)
+        self.assertIn("Specificities (chi-square)", html)
 
     def test_statistics_html_without_variable(self):
         _, stats, _ = make_stats()
@@ -55,6 +56,36 @@ class TestReportHtml(unittest.TestCase):
         self.assertIn("Text statistics", html)
         self.assertIn("Select a partition variable", html)
         self.assertNotIn("Specificities (chi-square)", html)
+
+
+class TestScreenReport(unittest.TestCase):
+
+    def test_variable_without_significant_forms(self):
+        # regression: the report asked for a variable that was already selected
+        _, stats, _ = make_stats()
+        html = statistics_html(stats, [], variable="code")
+        self.assertIn("No form reaches the probability threshold", html)
+        self.assertNotIn("Select a partition variable", html)
+
+    def test_method_in_the_report(self):
+        table, stats, _ = make_stats()
+        results = specificities(table, "code", p_threshold=None, method="hypergeometric")
+        html = statistics_html(stats, results, variable="code", p_threshold=1.0, method="hypergeometric")
+        self.assertIn("hypergeometric (Lafon)", html)
+        self.assertNotIn("Specificities (chi-square)", html)
+
+    def test_rows_shown_on_the_screen(self):
+        segments = [{"text": " ".join(f"w{i}" for i in range(50)), "variables": {}}]
+        stats = descendant_statistics(build_lexical_table(segments, language="xx"))
+        html = statistics_html(stats, max_rows=10)
+        self.assertEqual(html.count("<td>1</td>"), 20)  # 10 frequencies and 10 hapax
+        self.assertIn("First 10 of 50 rows", html)
+        self.assertNotIn("First 10", statistics_html(stats))
+
+    def test_headers_are_readable_on_a_dark_background(self):
+        _, stats, results = make_stats()
+        self.assertIn("th{background:#ddd;color:#000;}", statistics_html(stats, results, variable="code"))
+        self.assertNotEqual(statistics_html(stats, dark=True), statistics_html(stats))
 
 
 if __name__ == "__main__":

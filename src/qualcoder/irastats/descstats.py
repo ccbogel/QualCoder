@@ -14,7 +14,7 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU Lesser General Public License along with QualCoder.
 If not, see <https://www.gnu.org/licenses/>.
 
-Authors: Colin Curtain C, Kai Droege, Justin Missaghieh--Poncet, Lorenzo Salomao
+Authors: Colin Curtain C, Kai Droege, Justin Missaghieh--Poncet, Lorenzo Salomón
 https://github.com/ccbogel/QualCoder
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
@@ -88,14 +88,19 @@ def variable_values_from_segments(table: LexicalTable, variable: str) -> list:
     return [str(variables.get(variable, "")) for variables in table.segment_variables]
 
 
-def frequency_rows(stats: dict, active_only: bool = False) -> list:
-    """CSV rows of the frequency table: [form, frequency, percent]. """
+def frequency_rows(stats: dict, active_only: bool = False, with_type: bool = False) -> list:
+    """CSV rows of the frequency table: [form, frequency, percent], plus the form
+    type (active or supplementary) when with_type is True. """
 
     rows = []
     frequencies = stats["active_frequencies"] if active_only else stats["frequencies"]
+    active = {form for form, _count in stats["active_frequencies"]}
     total = stats["total_occurrences"] or 1
     for form, count in frequencies:
-        rows.append([form, count, round(100.0 * count / total, 4)])
+        row = [form, count, round(100.0 * count / total, 4)]
+        if with_type:
+            row.append(_("active") if form in active else _("supplementary"))
+        rows.append(row)
     return rows
 
 
@@ -110,5 +115,5 @@ def variable_rows(stats: dict) -> list:
 
     rows = []
     for modality, values in (stats["by_variable"] or {}).items():
-        rows.append([modality, values["segments"], values["occurrences"], values["distinct_forms"]])
+        rows.append([modality or _("(no value)"), values["segments"], values["occurrences"], values["distinct_forms"]])
     return rows
