@@ -40,6 +40,20 @@ class TestFindMatches(unittest.TestCase):
         with self.assertRaises(ValueError):
             find_matches("texte", "([", regex=True)
 
+    def test_numbers(self):
+        # regression: the number was dropped from the query, so any article matched
+        text = "El artículo 27 y el artículo 123, desde 2020."
+        self.assertEqual([m[2] for m in find_matches(text, "artículo 27")], ["artículo 27"])
+        self.assertEqual([m[2] for m in find_matches(text, "2020")], ["2020"])
+
+    def test_apostrophes(self):
+        text = "Je vois l\u2019homme. I don't know. Aujourd\u2019hui."
+        for query in ("homme", "l'homme", "don\u2019t", "aujourd'hui"):
+            self.assertEqual(len(find_matches(text, query)), 1, query)
+
+    def test_chinese_without_spaces(self):
+        self.assertEqual([m[2] for m in find_matches("我们的社区养老服务", "社区")], ["社区"])
+
     def test_empty_query(self):
         self.assertEqual(find_matches("texte", ""), [])
 
@@ -59,7 +73,7 @@ class TestConcordance(unittest.TestCase):
         self.assertEqual(hit["document"], "doc1")
         self.assertEqual(hit["codes"], ["a"])
         hit2 = hits[1]
-        self.assertEqual(hit2["left"], "canape Le")
+        self.assertEqual(hit2["left"], "canape. Le")  # as written in the text
         self.assertEqual(hit2["right"], "mange")
 
     def test_context_zero(self):
@@ -78,6 +92,22 @@ class TestConcordance(unittest.TestCase):
         hits = concordance(self.segments, r"chats?", regex=True)
         self.assertEqual(len(hits), 3)
 
+    def test_regex_inside_a_word(self):
+        # regression: the word was repeated in the left context and the next one was missing on the right
+        text = "Sigue trabajando mucho y buscando"
+        hits = concordance([{"text": text, "document": "d", "variables": {}}], r"ando\b", context=1, regex=True)
+        self.assertEqual([(h["left"], h["match"], h["right"]) for h in hits],
+                         [("Sigue", "trabajando", "mucho"), ("y", "buscando", "")])
+
+    def test_regex_without_words(self):
+        hits = concordance([{"text": "Pues... no sé", "document": "d", "variables": {}}], r"\.\.\.", regex=True)
+        self.assertEqual([(h["left"], h["match"], h["right"]) for h in hits], [("Pues", "...", "no sé")])
+
+    def test_sort_left_from_the_word_next_to_the_match(self):
+        segments = [{"text": "a casa. b mi casa. c la casa", "document": "d", "variables": {}}]
+        hits = concordance(segments, "casa", context=2, sort="left")
+        self.assertEqual([h["left"] for h in hits], ["a", "c la", "b mi"])
+
     def test_zero_width_regex_matches_skipped(self):
         # "x*" matches the empty string at every position: those hits carry no
         # token and must be skipped instead of producing bogus contexts
@@ -94,6 +124,12 @@ class TestConcordance(unittest.TestCase):
         segments = [{"text": "bbb aaa bbb", "document": "d", "variables": {}}]
         hits = concordance(segments, r"a+", regex=True, sort="match")
         self.assertEqual([h["match"] for h in hits], ["aaa"])
+
+    def test_decomposed_accents_in_the_query(self):
+        segments = [{"text": "la migración forzada"}]
+        for regex in (False, True):
+            hits = concordance(segments, "migracio\u0301n", regex=regex)
+            self.assertEqual([hit["match"] for hit in hits], ["migración"])
 
     def test_max_results(self):
         hits = concordance(self.segments, r"chats?", regex=True, max_results=2)

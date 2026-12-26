@@ -108,6 +108,19 @@ class TestKeyness(unittest.TestCase):
         for group in result_no_neg["groups"]:
             self.assertTrue(all(r["signe"] >= 0 for r in group["rows"]))
 
+    def test_strongest_negative_forms_first(self):
+        # regression: the least under-represented forms were shown first
+        rng_counts = {"uno": (30, 1), "dos": (20, 5), "tres": (12, 9), "cuatro": (2, 40), "cinco": (1, 9)}
+        segments = [{"text": " ".join(f"{word} " * count for word, count in zip(rng_counts, counts)),
+                     "variables": {"code": code}} for code, counts in zip("ab", zip(*rng_counts.values()))]
+        table = build_lexical_table(segments, language="xx")
+        for measure in ("chi2", "lr"):
+            group = keyness(table, "code", measure=measure, max_p=None)["groups"][1]
+            negative = [r["valeur"] for r in group["rows"] if r["signe"] < 0]
+            self.assertGreaterEqual(len(negative), 2)
+            self.assertEqual(negative, sorted(negative, reverse=True))
+            self.assertEqual(next(r["forme"] for r in group["rows"] if r["signe"] < 0), "uno")
+
     def test_rows_layout(self):
         result = keyness(self.table, "code", measure="chi2", max_p=None)
         rows = keyness_rows(result)
@@ -132,7 +145,7 @@ class TestReinertKeyness(unittest.TestCase):
         self.assertGreaterEqual(result["n_classes"], 2)
         key = reinert_keyness(table, result, measure="chi2", max_p=None)
         self.assertEqual(key["variable"], "classe")
-        self.assertEqual(len(key["groups"]), result["n_classes"])
+        self.assertEqual([g["modalite"] for g in key["groups"]], ["Class 1", "Class 2"])
         all_rows = [r for g in key["groups"] for r in g["rows"] if r["signe"] > 0]
         forms = {r["forme"] for r in all_rows}
         self.assertTrue({"chat", "voiture"} & forms)
@@ -147,6 +160,17 @@ class TestReinertKeyness(unittest.TestCase):
         table = make_table()
         with self.assertRaises(ValueError):
             reinert_keyness(table, {"class_of_uci": [1, 2, 3]})
+
+
+class TestReinertKeynessUnclassified(unittest.TestCase):
+
+    def test_unclassified_units_are_left_out(self):
+        segments = [{"text": text, "variables": {}} for text in ("chat chien", "chat chien", "voiture route",
+                                                                 "voiture route", "chat voiture")]
+        table = build_lexical_table(segments, language="xx")
+        key = reinert_keyness(table, {"class_of_uci": [1, 1, 2, 2, 0]}, max_p=None)
+        self.assertEqual([(g["modalite"], g["n_segments"]) for g in key["groups"]], [("Class 1", 2), ("Class 2", 2)])
+        self.assertEqual({r["forme"]: r["frequence"] for r in key["groups"][0]["rows"]}["chat"], 2)
 
 
 if __name__ == "__main__":

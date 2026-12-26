@@ -13,6 +13,7 @@ from qualcoder.irastats.similarity import (
     cooccurrence,
     detect_communities,
     draw_similarity_graph,
+    graph_positions,
     halo_neighbors,
     similarity_matrix,
 )
@@ -60,11 +61,17 @@ class TestSimilarity(unittest.TestCase):
     def test_chi2_phi(self):
         sim = similarity_matrix(self.labels, self.cooc, self.doc_freq, 3, method="chi2")
         idx = {label: i for i, label in enumerate(self.labels)}
-        # pair (chien,poisson): table [[0,2],[1,0]] -> chi2 = 3*(0-2)^2/(2*1*1*2) = 3; phi2 = chi2/3 = 1
-        self.assertAlmostEqual(sim[idx["chien"], idx["poisson"]], 1.0)
+        # chien and poisson never appear together: chi2 is at its highest, but they repel each other
+        self.assertEqual(sim[idx["chien"], idx["poisson"]], 0.0)
         # pair (chat,chien): table [[2,1],[0,0]] -> zero margin -> chi2 = 0
         self.assertEqual(sim[idx["chat"], idx["chien"]], 0.0)
-        self.assertGreater(sim[idx["chien"], idx["poisson"]], sim[idx["chat"], idx["poisson"]])
+
+    def test_chi2_links_only_the_words_that_go_together(self):
+        segments = [{"text": "casa madre", "variables": {}}] * 6 + [{"text": "tren camino", "variables": {}}] * 6
+        labels, cooc, doc_freq, freq = cooccurrence(build_lexical_table(segments, language="xx"))
+        graph = build_graph(labels, similarity_matrix(labels, cooc, doc_freq, 12, method="chi2"), freq)
+        self.assertEqual({frozenset(edge) for edge in graph.edges},
+                         {frozenset(("casa", "madre")), frozenset(("tren", "camino"))})
 
 
 class TestGraph(unittest.TestCase):
@@ -80,6 +87,35 @@ class TestGraph(unittest.TestCase):
         self.assertTrue(graph.has_edge("chat", "chien"))
         self.assertAlmostEqual(graph["chat"]["chien"]["weight"], 2 / 3)
         self.assertEqual(graph.nodes["chat"]["freq"], 3)
+
+    def test_maximum_tree(self):
+        labels = ["a", "b", "c", "d"]
+        sim = np.array([[0, .9, .8, .1], [.9, 0, .7, .2], [.8, .7, 0, .3], [.1, .2, .3, 0]])
+        graph = build_graph(labels, sim, [4, 3, 2, 1], threshold=0, maximum_tree=True)
+        self.assertEqual({frozenset(edge) for edge in graph.edges},
+                         {frozenset("ab"), frozenset("ac"), frozenset("cd")})
+        self.assertEqual(graph.nodes["a"]["freq"], 4)
+
+    def test_maximum_tree_with_equal_links(self):
+        # equal links are taken in the order of the forms, as networkx does
+        labels = ["a", "b", "c", "d"]
+        sim = np.array([[0, .5, .5, .2], [.5, 0, .5, .5], [.5, .5, 0, .5], [.2, .5, .5, 0]])
+        tree = build_graph(labels, sim, np.ones(4), threshold=0, maximum_tree=True)
+        self.assertEqual(sorted(tree.edges), [("a", "b"), ("a", "c"), ("b", "d")])
+        full = build_graph(labels, sim, np.ones(4), threshold=0)
+        self.assertEqual(sorted(nx.maximum_spanning_tree(full).edges), sorted(tree.edges))
+
+    def test_most_frequent_forms(self):
+        labels, cooc, _doc_freq, _freq = cooccurrence(make_table(), max_forms=2)
+        self.assertEqual(labels, ["chat", "chien"])
+        self.assertEqual(cooc.shape, (2, 2))
+
+    def test_positions_of_a_tree_with_separate_parts(self):
+        graph = nx.Graph([("a", "b"), ("b", "c"), ("d", "e")])
+        graph.add_node("alone")
+        positions = graph_positions(graph)
+        self.assertEqual(set(positions), set(graph.nodes))
+        self.assertLess(max(positions[n][0] for n in "abc"), min(positions[n][0] for n in "de"))
 
     def test_empty_graph(self):
         sim = similarity_matrix(self.labels, self.cooc, self.doc_freq, 3, method="jaccard")
@@ -148,7 +184,6 @@ class TestCommunitiesAndHalos(unittest.TestCase):
         self.assertEqual(len(scatters), 1)
         colors = {tuple(c) for c in scatters[0].get_facecolor()}
         self.assertGreaterEqual(len(colors), 2)
-
 
     def test_build_graph_cancel_check(self):
         from qualcoder.irastats import AnalysisCancelled
