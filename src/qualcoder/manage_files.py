@@ -22,6 +22,8 @@ https://qualcoder.org/
 """
 from collections import defaultdict
 import datetime
+from zipfile import BadZipFile
+
 import pymupdf
 import openpyxl
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
@@ -3424,9 +3426,16 @@ class DialogManageFiles(QtWidgets.QDialog):
             text_ = text_.replace("\n", "\n\n")  # add line to paragraph spacing for visual format
         # Import from docx
         if suffix == ".docx":
-            document = opendocx(import_file)
-            list_ = getdocumenttext(document)
-            text_ = "\n\n".join(list_)  # add line to paragraph spacing for visual format
+            try:
+                document = opendocx(import_file)
+                list_ = getdocumenttext(document)
+                text_ = "\n\n".join(list_)  # add line to paragraph spacing for visual format
+            except BadZipFile as err:
+                logger.warning(f"DOCX import error: {import_file} {err}")
+                Message(self.app, _("Cannot import DOCX"),
+                        _("unreadable DOCX not imported") + f":\n{Path(import_file).name}\n{err}",
+                        "warning").exec()
+                return False
         # Import from rtf
         if suffix == ".rtf":
             # text_ = rtf_to_text(import_file, encoding="latin-1", errors="replace")
