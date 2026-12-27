@@ -26,7 +26,6 @@ from copy import copy
 # import difflib  # Use diff_match_patch as it is 20x faster. Keep this in case its needed later.
 import diff_match_patch
 import logging
-from pathlib import Path
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 import re
 import unicodedata
@@ -228,7 +227,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
             [(0, 'I '), (-1, 'really'), (0, " like ...")]
 
         """
-        self.has_changed = True # mark contents as beeing changed
+        self.has_changed = True  # mark contents as being changed
         self.text_positions.refresh()
 
         if self.no_codes_annotes_cases:
@@ -597,6 +596,9 @@ class DialogEditTextFile(QtWidgets.QDialog):
         """ Accepted button overridden method. """
 
         self.text = self.ui.plainTextEdit.toPlainText()
+        if not self.has_changed:
+            super(DialogEditTextFile, self).accept()
+            return
         try:
             cur = self.app.conn.cursor()
             cur.execute("update source set fulltext=? where id=?", (self.text, self.fid))
@@ -615,8 +617,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
         self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'] +
                                          (['coded_links'] if deleted_links else []))
         # update doc in vectorstore
-        if self.has_changed:
-            self.app.vectorstore_import_document(self.fid, self.name, self.text)
+        self.app.vectorstore_import_document(self.fid, self.name, self.text)
         super(DialogEditTextFile, self).accept()
 
     def _emit_project_table_changes(self, tables):
@@ -633,7 +634,8 @@ class DialogEditTextFile(QtWidgets.QDialog):
         for c in self.casetext:
             if c['newpos0'] is not None:
                 cur.execute(sql, [c['newpos0'], c['newpos1'], c['id'], c['newpos0'], c['newpos1']])
-            if c['newpos1'] >= len(self.text):
+
+            if c['newpos1'] > len(self.text):
                 cur.execute("delete from case_text where id=?", [c['id']])
 
     def update_annotations(self):
@@ -644,7 +646,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
         for a in self.annotations:
             if a['newpos0'] is not None:
                 cur.execute(sql, [a['newpos0'], a['newpos1'], a['anid'], a['newpos0'], a['newpos1']])
-            if a['newpos1'] >= len(self.text):
+            if a['newpos1'] > len(self.text):
                 cur.execute("delete from annotation where anid=?", [a['anid']])
 
     def update_codings(self):
@@ -656,7 +658,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
             if c['newpos0'] is not None:
                 seltext = self.text[c['newpos0']:c['newpos1']]
                 cur.execute(sql, [c['newpos0'], c['newpos1'], seltext, c['ctid']])
-            if c['newpos1'] >= len(self.text):
+            if c['newpos1'] > len(self.text):
                 cur.execute("delete from code_text where ctid=?", [c['ctid']])
 
     def textedit_menu(self, position):
