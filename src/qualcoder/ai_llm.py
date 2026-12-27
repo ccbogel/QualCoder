@@ -273,6 +273,30 @@ def get_chatgpt_oauth_status(timeout: float = 5.0) -> tuple[bool, str]:
         return False, _('Authentication error') + ': ' + str(err)
 
 
+def is_ai_profile_configured(profile: dict[str, str]) -> bool:
+    """Check that the profile has the models and credentials required by the runtime."""
+
+    required_fields = ('name', 'large_model', 'fast_model')
+    if not all(str(profile.get(field_name) or '').strip() for field_name in required_fields):
+        return False
+    try:
+        if any(int(profile[field_name]) <= 0 for field_name in (
+                'large_model_context_window', 'fast_model_context_window')):
+            return False
+    except (KeyError, TypeError, ValueError):
+        return False
+
+    if is_chatgpt_oauth_profile(profile):
+        # Inspect the local store without refreshing the token from the menu.
+        try:
+            return _chatgpt_oauth_provider()._read_from_disk() is not None
+        except Exception:
+            return False
+
+    # The existing no-key marker is also a valid credential for local providers.
+    return bool(str(profile.get('api_key') or '').strip())
+
+
 def renew_chatgpt_oauth(timeout: float = 300.0) -> tuple[bool, str]:
     """Start or renew ChatGPT OAuth authentication."""
 
@@ -4768,9 +4792,9 @@ class AiLLM():
             self.main_window = main_window      
             self._migrate_legacy_prompts_for_current_scope()
             if enable_ai or self.app.settings['ai_enable'] == 'True':
+                self._status = 'starting'
                 self.parent_text_edit.append(_('AI: Starting up...'))
                 QtWidgets.QApplication.processEvents()  # update ui
-                self._status = 'starting'
 
                 # init LLMs
                 # set_llm_cache(InMemoryCache())

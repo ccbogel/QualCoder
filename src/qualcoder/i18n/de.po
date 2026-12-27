@@ -17460,5 +17460,21 @@ msgstr "Unbehandelter Fehler"
 #~ "Bitte wählen Sie einen KI-Anbieter oder deaktivieren Sie das KI "
 #~ "vollständig."
 
+#: src/qualcoder/ai_chat.py
+msgid "Add to question"
+msgstr "Zur Frage hinzufügen"
+
+#: src/qualcoder/ai_chat.py
+msgid "Prompts"
+msgstr "Prompts"
+
+#: src/qualcoder/ai_chat.py
+msgid "No prompts available"
+msgstr "Keine Prompts verfügbar"
+
+#: src/qualcoder/ai_chat.py
+msgid "No configured AI profiles"
+msgstr "Keine eingerichteten KI-Profile"
+
 #~ msgid "AI provider"
 #~ msgstr "KI-Anbieter"

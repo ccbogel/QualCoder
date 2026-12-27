@@ -126,37 +126,6 @@
            </property>
           </widget>
          </item>
-         <item row="1" column="0" colspan="3">
-          <widget class="QComboBox" name="comboBox_ai_permissions">
-           <property name="toolTip">
-            <string>Define what the AI agent is allowed to do in your project:
-- Read-only: The AI agent cannot make any changes.
-- Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
-- Full access: The AI agent can change everything, but will usually ask for confirmation first.</string>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">background-color: palette(window);</string>
-           </property>
-           <property name="currentIndex">
-            <number>1</number>
-           </property>
-           <item>
-            <property name="text">
-             <string>Read-only</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>Sandboxed</string>
-            </property>
-           </item>
-           <item>
-            <property name="text">
-             <string>Full access</string>
-            </property>
-           </item>
-          </widget>
-         </item>
         </layout>
        </widget>
       </item>
@@ -307,9 +276,9 @@
            </property>
            <item>
             <widget class="QFrame" name="widget_question">
-             <layout class="QHBoxLayout" name="horizontalLayout_2">
+             <layout class="QVBoxLayout" name="question_layout">
               <property name="spacing">
-               <number>8</number>
+               <number>3</number>
               </property>
               <property name="leftMargin">
                <number>14</number>
@@ -342,27 +311,101 @@
                 </property>
                </widget>
               </item>
-              <item alignment="Qt::AlignmentFlag::AlignBottom">
-               <widget class="QPushButton" name="pushButton_question">
-                <property name="minimumSize">
-                 <size>
-                  <width>36</width>
-                  <height>36</height>
-                 </size>
+              <item>
+               <layout class="QHBoxLayout" name="question_controls_layout">
+                <property name="spacing">
+                 <number>6</number>
                 </property>
-                <property name="maximumSize">
-                 <size>
-                  <width>36</width>
-                  <height>36</height>
-                 </size>
-                </property>
-                <property name="iconSize">
-                 <size>
-                  <width>24</width>
-                  <height>24</height>
-                 </size>
-                </property>
-               </widget>
+                <item>
+                 <widget class="QToolButton" name="toolButton_add_to_question">
+                  <property name="text">
+                   <string notr="true">+</string>
+                  </property>
+                  <property name="popupMode">
+                   <enum>QToolButton::ToolButtonPopupMode::InstantPopup</enum>
+                  </property>
+                  <property name="autoRaise">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QComboBox" name="comboBox_ai_permissions">
+                  <property name="toolTip">
+                   <string>Define what the AI agent is allowed to do in your project:
+- Read-only: The AI agent cannot make any changes.
+- Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
+- Full access: The AI agent can change everything, but will usually ask for confirmation first.</string>
+                  </property>
+                  <property name="frame">
+                   <bool>false</bool>
+                  </property>
+                  <property name="currentIndex">
+                   <number>1</number>
+                  </property>
+                  <item>
+                   <property name="text">
+                    <string>Read-only</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
+                    <string>Sandboxed</string>
+                   </property>
+                  </item>
+                  <item>
+                   <property name="text">
+                    <string>Full access</string>
+                   </property>
+                  </item>
+                 </widget>
+                </item>
+                <item>
+                 <spacer name="question_controls_spacer">
+                  <property name="orientation">
+                   <enum>Qt::Orientation::Horizontal</enum>
+                  </property>
+                  <property name="sizeHint" stdset="0">
+                   <size>
+                    <width>0</width>
+                    <height>0</height>
+                   </size>
+                  </property>
+                 </spacer>
+                </item>
+                <item>
+                 <widget class="QToolButton" name="toolButton_ai_profile">
+                  <property name="popupMode">
+                   <enum>QToolButton::ToolButtonPopupMode::InstantPopup</enum>
+                  </property>
+                  <property name="autoRaise">
+                   <bool>true</bool>
+                  </property>
+                 </widget>
+                </item>
+                <item>
+                 <widget class="QPushButton" name="pushButton_question">
+                  <property name="minimumSize">
+                   <size>
+                    <width>36</width>
+                    <height>36</height>
+                   </size>
+                  </property>
+                  <property name="maximumSize">
+                   <size>
+                    <width>36</width>
+                    <height>36</height>
+                   </size>
+                  </property>
+                  <property name="iconSize">
+                   <size>
+                    <width>24</width>
+                    <height>24</height>
+                   </size>
+                  </property>
+                 </widget>
+                </item>
+               </layout>
               </item>
              </layout>
             </widget>
