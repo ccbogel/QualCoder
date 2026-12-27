@@ -72,6 +72,7 @@ class _DownloadRelay(QtCore.QObject):
 class DialogEmbeddingModels(QtWidgets.QDialog):
     """Lists the embedding models of the Topics tab, shows whether each one is on
     this computer and what it is for, and downloads or deletes them on request.
+    The model of the AI features cannot be deleted here.
     Topics never downloads a model on its own. """
 
     def __init__(self, app, current_model: str = "", parent=None):
@@ -81,6 +82,7 @@ class DialogEmbeddingModels(QtWidgets.QDialog):
         self._download_thread = None
         self.ui = Ui_DialogEmbeddingModels()
         self.ui.setupUi(self)
+        self._delete_tooltip = self.ui.pushButton_delete.toolTip()
         self.setWindowTitle(_("Embedding models"))
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
@@ -134,13 +136,26 @@ class DialogEmbeddingModels(QtWidgets.QDialog):
         rows = self.ui.tableWidget_models.selectionModel().selectedRows()
         return self.models[rows[0].row()] if rows else None
 
+    @staticmethod
+    def _is_ai_model(model) -> bool:
+        return model is not None and model["repo_id"] == AI_MODEL
+
+    def _can_delete_model(self, model) -> bool:
+        """The AI model is protected: the AI features would have to download it again. """
+
+        return model is not None and not self._is_ai_model(model) \
+            and model.get("status") in (STATUS_DOWNLOADED, STATUS_INCOMPLETE)
+
     def _update_selection_details(self):
         """Location of the selected model, and which buttons apply to it. """
 
         model = self._selected_model()
         status = model.get("status") if model else None
         self.ui.pushButton_download.setEnabled(model is not None and status != STATUS_DOWNLOADED)
-        self.ui.pushButton_delete.setEnabled(status in (STATUS_DOWNLOADED, STATUS_INCOMPLETE))
+        self.ui.pushButton_delete.setEnabled(self._can_delete_model(model))
+        self.ui.pushButton_delete.setToolTip(
+            _("QualCoder's AI features use this model, so it cannot be deleted") if self._is_ai_model(model)
+            else self._delete_tooltip)
         self.ui.pushButton_open_folder.setEnabled(model is not None)
         folder = model_storage_folder(model["name"]) if model else ""
         self.ui.label_folder.setText(_("Location: ") + folder if folder else "")
@@ -158,19 +173,11 @@ class DialogEmbeddingModels(QtWidgets.QDialog):
 
     def _delete_selected_model(self):
         model = self._selected_model()
-        if model is None or model.get("status") not in (STATUS_DOWNLOADED, STATUS_INCOMPLETE):
-            return
-        is_ai_model = model["repo_id"] == AI_MODEL
-        if is_ai_model and self.app.settings.get("ai_enable", "False") == "True":
-            Message(self.app, _("Model in use"),
-                    _("QualCoder's AI features are using this model. Turn off the AI features in Settings "
-                      "before deleting it."), "warning").exec()
+        if not self._can_delete_model(model):
             return
         folder = model_storage_folder(model["name"])
         question = _("Delete the model {name} from this computer? This frees {size}. "
                      "You can download it again later.").format(name=model["name"], size=folder_size_text(folder))
-        if is_ai_model:
-            question += "\n" + _("QualCoder's AI features also use this model and will need to download it again.")
         answer = QtWidgets.QMessageBox.question(self, _("Delete model"), question,
                                                 defaultButton=QtWidgets.QMessageBox.StandardButton.No)
         if answer != QtWidgets.QMessageBox.StandardButton.Yes:
