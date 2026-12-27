@@ -7,9 +7,10 @@ import qtawesome as qta
 
 
 class AIChatSignalEmitter(QtCore.QObject):
-    """Relay requests from coding views to the AI chat."""
+    """Relay events from AI views to the chat."""
 
     newTextChatSignal = QtCore.pyqtSignal(int, str, str, int, object)
+    promptLibraryChanged = QtCore.pyqtSignal()
 
 
 # Construct the QObject on the GUI thread during normal application imports.

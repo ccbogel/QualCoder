@@ -5117,7 +5117,7 @@ class AiLLM():
                         chunk_text = llm_content_to_text(getattr(chunk, 'content', ''))
                         run_context.streaming_output += chunk_text
                         if signals is not None:
-                            if signals.streaming is not None:
+                            if signals.streaming is not None and chunk_text:
                                 signals.streaming.emit(chunk_text)
                             if signals.progress is not None:
                                 self.run_progress_count += len(chunk_text)
