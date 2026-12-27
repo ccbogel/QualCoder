@@ -45,6 +45,18 @@ class ChatMessageLabel(QtWidgets.QLabel):
     def text_origin(self) -> QtCore.QPoint:
         return self.contentsRect().topLeft() + QtCore.QPoint(self.margin(), self.margin())
 
+    def selected_fragment(self) -> QtGui.QTextDocumentFragment:
+        """Return the rich text covered by the label's current selection."""
+
+        cursor = QtGui.QTextCursor(self.text_document())
+        if self.hasSelectedText():
+            start = self.selectionStart()
+            # Qt cursor offsets count UTF-16 code units, including surrogate pairs.
+            length = len(self.selectedText().encode("utf-16-le", errors="surrogatepass")) // 2
+            cursor.setPosition(start)
+            cursor.setPosition(start + length, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        return QtGui.QTextDocumentFragment(cursor)
+
     def minimumSizeHint(self) -> QtCore.QSize:
         hint = super().minimumSizeHint()
         hint.setWidth(0)
@@ -252,8 +264,19 @@ class ChatTranscript(QtWidgets.QWidget):
         menu.deleteLater()
 
     def _copy_selection(self, label: ChatMessageLabel) -> None:
-        text = self.selected_text() if self._selection is not None else label.selectedText()
-        QtWidgets.QApplication.clipboard().setText(text.replace("\u2029", "\n").replace("\u2028", "\n"))
+        labels = self._selected_labels() or [label]
+        document = QtGui.QTextDocument()
+        cursor = QtGui.QTextCursor(document)
+        for index, selected_label in enumerate(labels):
+            if index:
+                # The next contribution starts a new paragraph, even after a list.
+                cursor.insertBlock(QtGui.QTextBlockFormat(), QtGui.QTextCharFormat())
+            cursor.insertFragment(selected_label.selected_fragment())
+
+        mime_data = QtCore.QMimeData()
+        mime_data.setText(self._plain_selection(labels))
+        mime_data.setHtml(document.toHtml())
+        QtWidgets.QApplication.clipboard().setMimeData(mime_data)
 
     def _select_all(self) -> None:
         self._anchor = (0, 0)
@@ -267,7 +290,7 @@ class ChatTranscript(QtWidgets.QWidget):
             if pressed:
                 self._select_all()
             return True
-        if self._selection is not None and event.matches(Key.Copy):
+        if event.matches(Key.Copy) and (self._selection is not None or label.hasSelectedText()):
             if pressed:
                 self._copy_selection(label)
             return True
@@ -366,12 +389,18 @@ class ChatTranscript(QtWidgets.QWidget):
     def selected_text(self) -> str:
         """Return the selected excerpts in transcript order as plain text."""
 
+        return self._plain_selection(self._selected_labels())
+
+    def _selected_labels(self) -> list[ChatMessageLabel]:
         if self._selection is None:
-            return ""
+            return []
         first, last = self._selection
-        excerpts = [label.selectedText().replace("\u2029", "\n").replace("\u2028", "\n")
-                    for label in self.labels[first[0]:last[0] + 1]]
-        return "\n\n".join(excerpts)
+        return self.labels[first[0]:last[0] + 1]
+
+    @staticmethod
+    def _plain_selection(labels: list[ChatMessageLabel]) -> str:
+        text = "\n\n".join(label.selectedText() for label in labels)
+        return text.replace("\u2029", "\n").replace("\u2028", "\n")
 
     @property
     def selecting(self) -> bool:
