@@ -14,6 +14,7 @@ from qualcoder.irastats.crosstabs import (
     crosstab_rows,
     frequency_table,
     frequency_table_rows,
+    is_paired_2x2,
     mcnemar_test,
 )
 
@@ -147,6 +148,15 @@ class TestCrosstab(unittest.TestCase):
         self.assertEqual(rows[3], ["total", 3, 3, 6])
         self.assertEqual(rows[4][0], "chi2")
         self.assertEqual(rows[6][0], "p")
+
+
+class TestPairedTable(unittest.TestCase):
+
+    def test_same_two_categories(self):
+        segments = [{"text": "t", "variables": {"before": b, "after": a, "sexe": s}}
+                    for b, a, s in (("no", "yes", "F"), ("yes", "yes", "M"), ("no", "no", "F"))]
+        self.assertTrue(is_paired_2x2(crosstab(segments, "before", "after")))
+        self.assertFalse(is_paired_2x2(crosstab(segments, "before", "sexe")))
 
 
 if __name__ == "__main__":

@@ -490,24 +490,37 @@ coding_shortcuts_display += database_queries_shortcuts
 lexicometry_information = f'<h2>{_("Lexicometry. Text analysis.")}</h2>\
 {_("Apply statistical methods to the lexicon.")}<br />\
 <h3>{_("Definitions")}:</h3>\
-{_("Active forms: Nouns, main verbs, adjectives, adverbs. Occuring two ro more times in the corpus. Active forms contain meaning.")}<br />\
-{_("Corpus: Structures machine-readable collection of texts.")}<br />\
-{_("Forms: Nouns, main verbs, adjectives, adverbs.")}<br />\
+{_("Active forms: Content words (nouns, verbs, adjectives, adverbs) that reach the minimum frequency. Active forms contain meaning and are the ones used in the classifications and factor analyses.")}<br />\
+{_("Corpus: The texts to analyse. Whole documents, the texts of the selected cases, or the coded texts of the selected codes.")}<br />\
+{_("Forms: The distinct words of the corpus.")}<br />\
 {_("Hapax: A form occuring only once.")}<br />\
-{_("Partition variable: Scores the tokens (words). Makes the tokens compete against each other numerically for statistical comparisons.")}<br />\
-{_("Stemming: Removes word endings to group word variants. e.g. runs, running = run")}<br />\
-{_("Supplementary forms: Functional or grammatical words such as pronouns, prepositions, conjunctions articles and auxillary words. Excluded from clustering math.")}<br />\
+{_("Light stemming: Removes word endings to join the singular and plural of a word, and its most regular verb forms. e.g. runs, running = run")}<br />\
+{_("Partition variable: Divides the corpus to compare its parts. It can be the document, the case, the code or an attribute. When codes or cases are compared, a text with several codes or cases counts in each of them.")}<br />\
+{_("Supplementary forms: Functional or grammatical words such as pronouns, prepositions, conjunctions, articles and auxiliary verbs, and numbers. Counted in the totals, but left out of the analyses.")}<br />\
+{_("Text segments: Pieces of about 40 words, cut at the end of a sentence when possible. Used in the similarity graph, the Reinert classification and the topics.")}<br />\
 {_("Tokenization: Breaks text into units (words) called tokens.")}<br />\
-<h3>{_("Graphs tab")}</h3>\
-{_("TODO: ")}<br />\
+<h3>{_("Statistics tab")}</h3>\
+{_("Specificities: The forms used more, or less, than expected in each category of the partition variable. With the hypergeometric method, a value of 2 means p = 0.01 and a value of 3 means p = 0.001. Negative values are for forms used less than expected.")}<br />\
+<h3>{_("Concordance tab")}</h3>\
+{_("Every appearance of a word or phrase, with the words around it. Whole words are searched, unless a regular expression is used.")}<br />\
+<h3>{_("Crosstabs tab")}</h3>\
+{_("Number of corpus segments in each combination of two variables. The McNemar test compares the same question at two times, so both variables must have the same two categories.")}<br />\
+<h3>{_("Similarity tab")}</h3>\
+{_("Graph of the forms that appear together in the same segments. The maximum tree only keeps the strongest links that connect them.")}<br />\
+<h3>{_("Correspondence and MCA tabs")}</h3>\
+{_("Correspondence: Factor map of the forms against the segments or the categories of a partition variable. Forms and categories in the same direction from the centre go together.")}<br />\
+{_("MCA: Multiple correspondence analysis. Factor map of the categories of several variables.")}<br />\
 <h3>{_("Reinert classification tab")}</h3>\
 {_("An unsupervised clustering technique used to group text segments into distinct classes based on word co-occurrence.")}<br />\
-{_("Reinert CHD: Descending Hierarchical Classification. Based on word co-occurence.")}<br />\
+{_("Reinert CHD: Descending Hierarchical Classification. The largest class is divided in two at each step, up to the maximum number of classes. The text segments without any active form, and those of classes below the minimum size, stay unclassified.")}<br />\
+{_("Keyness: The most characteristic forms of each class.")}<br />\
 <h3>{_("Topics tab")}</h3>\
 {_("BERT: Bidirectional Encoder Representations from Transformers. Reads text before and after a word to get context.")}<br />\
 {_("c-TF-IDF: Modified TF-IDF formula. TF = term frequency. IDF - Inverse document frequency.")}<br />\
-{_("infloat/mulitlingual-e5 large : Open source text embedding model from Microsoft.")}<br />\
-{_("paraphrase-multilingual-MiniLM-L12-v2 : Lightweight rembedding model.")}<br />'
+{_("Noise documents: Texts in groups below the minimum number of documents per topic.")}<br />\
+{_("The embedding models are downloaded from the button next to the list of models, never on their own.")}<br />\
+intfloat/multilingual-e5-large: {_("Open source text embedding model from Microsoft.")}<br />\
+paraphrase-multilingual-MiniLM-L12-v2: {_("Lightweight embedding model.")}<br />'
 
 def project_tab_info():
     """Return translated Markdown for the Project tab placeholder."""

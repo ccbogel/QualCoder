@@ -14,7 +14,7 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU Lesser General Public License along with QualCoder.
 If not, see <https://www.gnu.org/licenses/>.
 
-Authors: Colin Curtain C, Kai Droege, Justin Missaghieh--Poncet, Lorenzo Salomao
+Authors: Colin Curtain C, Kai Droege, Justin Missaghieh--Poncet, Lorenzo Salomón
 https://github.com/ccbogel/QualCoder
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
@@ -36,43 +36,54 @@ def escape(text) -> str:
     return html.escape(str(text), quote=True)
 
 
-def html_page(title: str, body: str) -> str:
-    """Wrap a body fragment in a minimal HTML page. """
+def html_page(title: str, body: str, dark: bool = False) -> str:
+    """Wrap a body fragment in a minimal HTML page. dark: brighter colours for the
+    signs, to show the page on a dark background. """
 
+    positive, negative = ("#5fd35f", "#ff8a8a") if dark else ("#0a7d00", "#b00000")
     return ("<!DOCTYPE html>\n<html><head><meta charset=\"utf-8\">"
             f"<title>{escape(title)}</title>"
             "<style>body{font-family:sans-serif;margin:1em;}"
             "table{border-collapse:collapse;margin:1em 0;}"
             "th,td{border:1px solid #999;padding:2px 8px;text-align:right;}"
-            "th{background:#ddd;}td:first-child,th:first-child{text-align:left;}"
-            ".pos{color:#0a7d00;font-weight:bold;}.neg{color:#b00000;font-weight:bold;}"
+            "th{background:#ddd;color:#000;}.name{text-align:left;}"
+            f".pos{{color:{positive};font-weight:bold;}}.neg{{color:{negative};font-weight:bold;}}"
             "h1{font-size:1.4em;}h2{font-size:1.15em;}</style>"
             "</head><body>\n" + body + "\n</body></html>\n")
 
 
-def table_html(headers: list, rows: list, row_classes: list = None) -> str:
+def table_html(headers: list, rows: list, row_classes: list = None, max_rows: int = None) -> str:
     """Render a list of rows as an HTML table.
 
     Args:
         headers: column headers
         rows: list of row values (lists/tuples)
         row_classes: optional list of CSS classes, one per row
+        max_rows: render only the first rows and say how many there are (None = all)
     """
 
+    # a class for the first column: the Qt text browser does not support :first-child
+    def cells(tag, values):
+        return [f"<{tag}{' class="name"' if i == 0 else ''}>{escape(value)}</{tag}>" for i, value in enumerate(values)]
+
     out = ["<table><thead><tr>"]
-    out.extend(f"<th>{escape(h)}</th>" for h in headers)
+    out.extend(cells("th", headers))
     out.append("</tr></thead><tbody>")
-    for i, row in enumerate(rows):
+    for i, row in enumerate(rows[:max_rows]):
         cls = f' class="{escape(row_classes[i])}"' if row_classes and i < len(row_classes) else ""
         out.append(f"<tr{cls}>")
-        out.extend(f"<td>{escape(cell)}</td>" for cell in row)
+        out.extend(cells("td", row))
         out.append("</tr>")
     out.append("</tbody></table>")
+    if max_rows is not None and len(rows) > max_rows:
+        out.append("<p><i>" + escape(_("First {shown} of {total} rows. The exported files have all of them.").format(
+            shown=max_rows, total=len(rows))) + "</i></p>")
     return "\n".join(out)
 
 
-def descstats_body(stats: dict, variable: str = None) -> str:
-    """Body fragment of the Totals report (IRaMuTeQ "rapport descendant"). """
+def descstats_body(stats: dict, variable: str = None, max_rows: int = None) -> str:
+    """Body fragment of the Totals report (IRaMuTeQ "rapport descendant").
+    max_rows limits the length of each table (None = all the rows). """
 
     from .descstats import frequency_rows, hapax_rows, variable_rows
 
@@ -86,16 +97,17 @@ def descstats_body(stats: dict, variable: str = None) -> str:
     ]
     parts.append(table_html([_("Measure"), _("Value")], summary))
     parts.append("<p><i>" + escape(_("Definitions")) + ": "
-                 + escape(_("Segments = the analysed text units (coded texts of the selected codes, or whole documents); "
+                 + escape(_("Segments = the analysed text units (coded texts of the selected codes, texts of the selected cases, or whole documents); "
                             "Occurrences = total number of words; Forms = distinct word forms after normalisation; "
-                            "Active forms = forms occurring at least the minimum frequency (rarer forms are supplementary); "
+                            "Active forms = forms used in the analyses: they reach the minimum frequency and are not function words "
+                            "(articles, pronouns, prepositions...), which are supplementary forms; "
                             "Hapax = forms occurring only once.")) + "</i></p>")
     parts.append(f"<h2>{escape(_('Frequencies (decreasing)'))}</h2>")
-    parts.append(table_html([_("Form"), _("Frequency"), _("%")],
-                            frequency_rows(stats)))
+    parts.append(table_html([_("Form"), _("Frequency"), _("%"), _("Type")],
+                            frequency_rows(stats, with_type=True), max_rows=max_rows))
     if stats["hapax"]:
         parts.append(f"<h2>{escape(_('Hapax'))} ({len(stats['hapax'])})</h2>")
-        parts.append(table_html([_("Form"), _("Frequency")], hapax_rows(stats)))
+        parts.append(table_html([_("Form"), _("Frequency")], hapax_rows(stats), max_rows=max_rows))
     if variable and stats["by_variable"]:
         parts.append(f"<h2>{escape(_('Breakdown by variable'))}: {escape(variable)}</h2>")
         parts.append(table_html([_("Category"), _("Segments"), _("Occurrences"), _("Distinct forms")],
@@ -109,39 +121,49 @@ def descstats_html(stats: dict, variable: str = None) -> str:
     return html_page(_("Text statistics"), descstats_body(stats, variable))
 
 
-def specificites_body(results: list, variable: str = None, p_threshold: float = 0.05) -> str:
-    """Body fragment of the chi-square specificities report, highlighting over-represented
+def specificites_body(results: list, variable: str = None, p_threshold: float = 0.05,
+                      with_title: bool = True, method: str = "chi2", max_rows: int = None) -> str:
+    """Body fragment of the specificities report, highlighting over-represented
     (positive, .pos) and under-represented (negative, .neg) forms. """
 
-    from .specificites import specificity_rows
+    from .specificites import method_label, specificity_rows
 
-    parts = [f"<h1>{escape(_('Text statistics'))}</h1>",
-             f"<h2>{escape(_('Specificities (chi-square)'))}</h2>"]
+    parts = [f"<h1>{escape(_('Text statistics'))}</h1>"] if with_title else []
+    title = _("Specificities (chi-square)") if method == "chi2" else _("Specificities")
+    parts.append(f"<h2>{escape(title)}</h2>")
     if variable:
-        parts.append(f"<p>{escape(_('Partition variable'))}: {escape(variable)} - "
-                     f"{escape(_('probability threshold'))}: {p_threshold}</p>")
+        parts.append("<p>" + escape(_("Partition variable")) + f": {escape(variable)} - "
+                     + escape(_("probability threshold")) + f": {p_threshold} - "
+                     + escape(_("Method")) + f": {escape(method_label(method))}</p>")
+    if not results:
+        parts.append("<p><i>" + escape(_("No form reaches the probability threshold.")) + "</i></p>")
+        return "\n".join(parts)
     rows = specificity_rows(results)
     classes = ["pos" if r["signe"] > 0 else ("neg" if r["signe"] < 0 else "") for r in results]
     parts.append(table_html([_("Form"), _("Category"), _("Count"), _("Expected count"),
-                             "chi2", _("Signed value"), "p"], rows, row_classes=classes))
+                             "chi2", _("Signed value"), "p"], rows, row_classes=classes, max_rows=max_rows))
     return "\n".join(parts)
 
 
-def specificites_html(results: list, variable: str = None, p_threshold: float = 0.05) -> str:
-    """HTML report of the chi-square specificities. """
+def specificites_html(results: list, variable: str = None, p_threshold: float = 0.05,
+                      method: str = "chi2") -> str:
+    """HTML report of the specificities. """
 
-    return html_page(_("Specificities"), specificites_body(results, variable, p_threshold))
+    return html_page(_("Specificities"), specificites_body(results, variable, p_threshold, method=method))
 
 
 def statistics_html(stats: dict, results: list = None, variable: str = None,
-                    p_threshold: float = 0.05) -> str:
+                    p_threshold: float = 0.05, method: str = "chi2", max_rows: int = None,
+                    dark: bool = False) -> str:
     """Single-page report with all the statistics: descending statistics plus the
-    chi-square specificities (when a partition variable is selected). """
+    specificities (when a partition variable is selected). max_rows and dark are
+    for the report shown on the screen. """
 
-    body = descstats_body(stats, variable)
-    if results:
-        body += "\n" + specificites_body(results, variable, p_threshold)
+    body = descstats_body(stats, variable, max_rows=max_rows)
+    if variable and results is not None:
+        body += "\n" + specificites_body(results, variable, p_threshold, with_title=False, method=method,
+                                         max_rows=max_rows)
     else:
-        body += ("\n<p><i>" + escape(_("Select a partition variable to also compute "
-                                      "the chi-square specificities.")) + "</i></p>")
-    return html_page(_("Text statistics"), body)
+        body += ("\n<p><i>" + escape(_("Select a partition variable to also calculate its specificities."))
+                 + "</i></p>")
+    return html_page(_("Text statistics"), body, dark=dark)

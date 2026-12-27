@@ -25,6 +25,7 @@ WORKSPACE_DIALOGS = (
     ("report_file_summary", "DialogReportFileSummary", "Ui_Dialog_file_summary"),
     ("report_relations", "DialogReportRelations", "Ui_Dialog_CodeRelations"),
     ("view_charts", "ViewCharts", "Ui_DialogCharts"),
+    ("dialog_text_stats", "DialogTextStats", "Ui_DialogTextStats"),
 )
 
 
