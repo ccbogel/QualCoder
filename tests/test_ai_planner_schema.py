@@ -25,7 +25,10 @@ class TestAiPlannerSchema(TestCase):
             {'method': 'resources/templates/list', 'params': {'cursor': None}},
             {
                 'method': 'resources/read',
-                'params': {'uri': 'qualcoder://documents', 'start': None, 'length': None},
+                'params': {
+                    'uri': 'qualcoder://documents/text/1',
+                    'start': None, 'length': None, 'line_start': 3, 'line_end': 4,
+                },
             },
             {'method': 'tools/list', 'params': {'cursor': None}},
             {
@@ -202,6 +205,18 @@ class TestMcpControlValidation(TestCase):
         self.assertEqual({}, decoded['calls'][1]['params'])
         self.assertEqual({'cursor': 'next'}, decoded['calls'][2]['params'])
 
+    def test_resource_reads_accept_line_windows_in_params_or_uri(self):
+        uri = 'qualcoder://documents/text/1'
+        parameter_sets = (
+            {'uri': uri, 'line_start': 3, 'line_end': 4},
+            {'uri': f'{uri}?line_start=3&line_end=4'},
+        )
+        for params in parameter_sets:
+            with self.subTest(params=params):
+                call = {'method': 'resources/read', 'params': params}
+                payload = controller_payload(action='call_mcp', calls=[call])
+                self.assertEqual([call], parse_mcp_control_response(payload)['calls'])
+
     def test_invalid_calls_in_executable_and_proposed_lists_are_rejected(self):
         bad_calls = [
             {'method': 'unknown', 'params': {}},
@@ -209,6 +224,12 @@ class TestMcpControlValidation(TestCase):
             {'method': 'resources/read', 'params': {}},
             {'method': 'resources/read', 'params': {'uri': '   '}},
             {'method': 'resources/read', 'params': {'uri': 'qualcoder://documents', 'start': False}},
+            {'method': 'resources/read', 'params': {
+                'uri': 'qualcoder://documents/text/1', 'start': 0, 'line_end': 4,
+            }},
+            {'method': 'resources/read', 'params': {
+                'uri': 'qualcoder://documents/text/1', 'line_start': 1.5,
+            }},
             {'method': 'tools/call', 'params': {'name': 'tool'}},
             {'method': 'tools/call', 'params': {'name': ' ', 'arguments': '{}'}},
         ]
