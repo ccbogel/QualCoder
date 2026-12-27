@@ -640,7 +640,9 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ai_mcp_server = self.app.ai_mcp_server
         self.ai_prompt = None
         self._multi_chat_selection_active = False
+        self._rendered_stream_preview = ''
         self._setup_prompt_completion()
+        ai_chat_signal_emitter.promptLibraryChanged.connect(self._on_prompt_library_changed)
         self.init_styles()
         self.ai_busy_timer = QtCore.QTimer(self)
         self.ai_busy_timer.timeout.connect(self.update_ai_busy)
@@ -756,6 +758,13 @@ class DialogAIChat(QtWidgets.QDialog):
         ]
         if hasattr(self, "_prompt_reference_highlighter"):
             self._prompt_reference_highlighter.rehighlight()
+
+    def _on_prompt_library_changed(self) -> None:
+        """Refresh prompt references after the library has been saved."""
+
+        self._refresh_prompt_completion_records()
+        if self.current_chat_idx >= 0:
+            self.update_chat_window(scroll_to_bottom=False, focus_input=False)
 
     def _prompt_completion_enabled(self) -> bool:
         """Return whether `/prompt` completion should be active in the current chat."""
@@ -1409,8 +1418,6 @@ class DialogAIChat(QtWidgets.QDialog):
     def _render_plain_text_with_prompt_refs(self, text: str, include_prompt_labels: bool = False, style_role: str = "user") -> str:
         """Render plain text as raw Qt rich text while preserving line breaks."""
 
-        if self._prompt_completion_enabled():
-            self._refresh_prompt_completion_records()
         marked_text, replacements = self._prompt_reference_placeholders_for_text(
             text,
             include_prompt_labels=include_prompt_labels,
@@ -1636,6 +1643,8 @@ class DialogAIChat(QtWidgets.QDialog):
         
     def init_ai_chat(self, app=None):
         if app is not None:
+            if app is not self.app:
+                self.agent_prompts_catalog = AiAgentPromptsCatalog(app)
             self.app = app
             self.ai_mcp_server = self.app.ai_mcp_server
             self.load_ai_permissions()
@@ -1682,6 +1691,7 @@ class DialogAIChat(QtWidgets.QDialog):
             cursor.execute("ALTER TABLE chat_messages ADD COLUMN date TEXT")
         self.chat_history_conn.commit()
         self.current_chat_idx = -1
+        self._refresh_prompt_completion_records()
         self.fill_chat_list()
         self._update_undo_button_state()
 
@@ -1712,6 +1722,7 @@ class DialogAIChat(QtWidgets.QDialog):
         self.current_chat_idx = -1
         self.current_streaming_chat_idx = -1
         self.current_streaming_run_id = ''
+        self._prompt_completion_records = []
         self.chat_list = []
         self.chat_msg_list = []
         self.ai_semantic_search_chunks = []
@@ -2291,6 +2302,7 @@ class DialogAIChat(QtWidgets.QDialog):
         """Cancel any deferred streaming UI refresh."""
 
         self.ai_stream_render_pending = False
+        self._rendered_stream_preview = ''
         if self.ai_stream_render_timer.isActive():
             self.ai_stream_render_timer.stop()
 
@@ -2303,7 +2315,23 @@ class DialogAIChat(QtWidgets.QDialog):
             self.ai_stream_render_timer.start(300)
             return
         self.ai_stream_render_pending = False
-        self.update_chat_window(focus_input=False)
+        preview = self._stream_preview_text()
+        if preview != self._rendered_stream_preview:
+            self.update_chat_window(focus_input=False, stream_preview=preview)
+
+    def _stream_preview_text(self) -> str:
+        """Return the visible preview for the active chat."""
+
+        run_id = getattr(self, 'current_streaming_run_id', '')
+        if not run_id or self.current_chat_idx != self.current_streaming_chat_idx:
+            return ''
+        output = self.app.ai.get_streaming_output(run_id)
+        if not output:
+            return ''
+        text = strip_think_blocks(output)
+        if text != output and not text.strip():
+            return _('Thinking...')
+        return self.replace_references(text, streaming=True)
 
     def _schedule_chat_window_refresh(self):
         """Coalesce chat-window refreshes for MCP progress updates."""
@@ -5554,7 +5582,8 @@ data collected. This information will accompany every prompt sent to the AI, res
         if mode == 'value':
             bar.setValue(anchor['value'])
 
-    def update_chat_window(self, scroll_to_bottom: bool = True, *, focus_input: bool = True) -> None:
+    def update_chat_window(self, scroll_to_bottom: bool = True, *, focus_input: bool = True,
+                           stream_preview: Optional[str] = None) -> None:
         """Render the current conversation and refresh the chat controls."""
         multi_selection = getattr(self, '_multi_chat_selection_active', False)
         self._follow_ai_output_layout = scroll_to_bottom and self.current_chat_idx >= 0 and not multi_selection
@@ -5576,8 +5605,6 @@ data collected. This information will accompany every prompt sent to the AI, res
                 id_, name, analysis_type, summary, date, analysis_prompt = chat
                 if hasattr(self, "_prompt_reference_highlighter"):
                     self._prompt_reference_highlighter.rehighlight()
-                if self._is_agent_chat_type(analysis_type):
-                    self._refresh_prompt_completion_records()
                 if analysis_type == 'text chat':
                     # Extract doc info from the summary field:
                     doc_info_pattern = r'<a href="quote:(\d+)_(\d+)_(\d+)">(.+?)</a>'
@@ -5689,17 +5716,10 @@ data collected. This information will accompany every prompt sent to the AI, res
                         messages.append(("info", f'<div style={self.ai_info_style}>{txt}</div>'))
                 flush_agent_status_block()
                 # add partially streamed ai response if needed
-                streaming_run_id = str(getattr(self, 'current_streaming_run_id', '')).strip()
-                streaming_output = ''
-                if streaming_run_id != '':
-                    streaming_output = self.app.ai.get_streaming_output(streaming_run_id)
-                if self.current_chat_idx == self.current_streaming_chat_idx and len(streaming_output) > 0:
-                    txt = streaming_output
-                    txt = strip_think_blocks(txt)
-                    if len(streaming_output) != len(txt) and len(txt) == 0:
-                        txt = _('Thinking...')
-                    txt = self.replace_references(txt, streaming=True)
-                    txt = self._render_markdown_with_prompt_refs(txt, style_role="ai")
+                if stream_preview is None:
+                    stream_preview = self._stream_preview_text()
+                if stream_preview:
+                    txt = self._render_markdown_with_prompt_refs(stream_preview, style_role="ai")
                     txt = f'{self._ai_agent_heading_html(chat_idx=self.current_chat_idx, fallback_to_current=True)}{txt}'
                     messages.append(("ai", f'<div style={self.ai_message_style}>{txt}</div>'))
                 elif not self._chat_scope_active(self.current_chat_idx): # streaming finished, add actions
@@ -5714,6 +5734,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                         actions_html += '</tr></table>' 
                         messages.append(("actions", f'<div style={self.ai_actions_style}>{actions_html}</div>'))
                 self.transcript.set_messages(id_, messages)
+                self._rendered_stream_preview = stream_preview
             finally:
                 if scroll_to_bottom:
                     self._follow_ai_output_bottom()
@@ -5803,7 +5824,7 @@ data collected. This information will accompany every prompt sent to the AI, res
         analysis_type = str(self._chat_analysis_type(chat_idx)).strip().lower()
         if analysis_type == 'text chat' and self.ai_text_doc_id is not None:
             return self._replace_text_references(res, streaming=streaming)
-        candidates = self._collect_ref_candidates(chat_idx)
+        candidates = [] if streaming else self._collect_ref_candidates(chat_idx)
         return self._replace_references_from_candidates(
             res,
             candidates,
@@ -8948,8 +8969,9 @@ data collected. This information will accompany every prompt sent to the AI, res
         self.process_message('agent_status', status, chat_idx)
         self._update_undo_button_state()
     
-    def ai_streaming_callback(self, streamed_text):  # TODO streamed_text unused
-        self._schedule_stream_render()
+    def ai_streaming_callback(self, streamed_text: str) -> None:
+        if streamed_text:
+            self._schedule_stream_render()
 
     def ai_stream_process_reference(self, reference):
         '''Replace a reference to the empirical data with a clickable link'''

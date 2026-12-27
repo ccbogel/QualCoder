@@ -29,6 +29,7 @@ def make_chat_history(project_path: str) -> SimpleNamespace:
         chat_list=[],
         chat_msg_list=[],
         fill_chat_list=MagicMock(),
+        _refresh_prompt_completion_records=MagicMock(),
         _update_undo_button_state=MagicMock(),
         _normalize_ai_profile_author=MagicMock(return_value="test-model"),
         replace_references=MagicMock(side_effect=lambda content, chat_idx: content),

@@ -7,6 +7,7 @@ from PyQt6.QtTest import QSignalSpy
 
 from qualcoder.ai_chat import DialogAIChat
 from qualcoder.ai_chat_transcript import ChatTranscript
+from qualcoder.ai_ui import ai_chat_signal_emitter
 
 
 class TestAiChatTranscript(TestCase):
@@ -138,3 +139,46 @@ class TestAiChatTranscript(TestCase):
         append_streamed_text()
         self.assertTrue(range_updates)
         self.assertTrue(all(value == maximum for value, maximum in range_updates))
+
+    def test_streaming_refreshes_only_when_the_preview_changes(self):
+        stream = SimpleNamespace(text='', get_streaming_output=lambda run_id: stream.text)
+        app = SimpleNamespace(
+            ai=stream,
+            ai_mcp_server=None,
+            settings={"font": "Sans Serif", "fontsize": 10, "docfontsize": 11, "treefontsize": 10},
+            highlight_color=lambda: "#365eab",
+        )
+        self.enterContext(patch("builtins._", lambda text: text, create=True))
+        main_window = QtWidgets.QMainWindow()
+        chat = DialogAIChat(app, QtWidgets.QTextEdit(main_window), main_window)
+        self.addCleanup(chat.deleteLater)
+        chat.ai_busy_timer.stop()
+        chat.current_chat_idx = 0
+        chat.current_streaming_chat_idx = 0
+        chat.current_streaming_run_id = 'run'
+        chat.chat_list = [(1, 'Interview themes', 'agent chat', '', '', '')]
+        chat.chat_msg_list = [(1, 1, 'agent_status', 'agent', 'Collecting evidence')]
+
+        with (
+            patch.object(chat, 'update_chat_window', wraps=chat.update_chat_window) as render,
+            patch.object(chat.agent_prompts_catalog, 'list_prompts', return_value=[]) as catalog,
+            patch.object(chat, '_collect_ref_candidates', return_value=[]) as candidates,
+            patch.object(chat, '_resolve_ref_quote_to_anchor', return_value='<a href="quote:1_0_4">Source</a>'),
+        ):
+            for chunk in ('', '<think>first', ' more hidden text', '</think>Answer {REF: a quote}'):
+                stream.text += chunk
+                chat.ai_streaming_callback(chunk)
+                self.assertEqual(bool(chunk), chat.ai_stream_render_pending)
+                chat.ai_stream_render_timer.stop()
+                chat._flush_stream_render()
+
+            self.assertEqual(2, render.call_count)
+            self.assertIn('Thinking...', render.call_args_list[0].kwargs['stream_preview'])
+            self.assertIn('Answer (source reference)', chat.transcript.html_content())
+            catalog.assert_not_called()
+            candidates.assert_not_called()
+
+            self.assertIn('href="quote:1_0_4"', chat.replace_references('Answer {REF: a quote}'))
+            candidates.assert_called_once()
+            ai_chat_signal_emitter.promptLibraryChanged.emit()
+            catalog.assert_called_once()
