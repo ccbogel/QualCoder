@@ -37,6 +37,7 @@ from .GUI.ui_dialog_code_relations import Ui_Dialog_CodeRelations
 from .helpers import DialogCodeInText, ExportDirectoryPathDialog, Message, init_persistent_tree_header, \
     restore_persistent_tree_widths, select_file_to_save
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
 
 logger = logging.getLogger(__name__)
@@ -48,6 +49,29 @@ def _xlsx_safe(value):
     if isinstance(value, str):
         return ILLEGAL_CHARACTERS_RE.sub("", value)
     return value
+
+
+def code_relation_type(pos0_a, pos1_a, pos0_b, pos1_b):
+    """ Relation between two coded text segments of the same file, with the rules of
+    DialogReportRelations.relation.
+    Args:
+        pos0_a, pos1_a : Integer start and end character positions of the first segment
+        pos0_b, pos1_b : Integer start and end character positions of the second segment
+    Returns:
+        (relation, distance) : relation is 'E' Exact, 'I' Inclusion, 'O' Overlap or 'P' Proximity.
+        distance is the gap in characters for Proximity, 0 otherwise """
+
+    if pos0_a == pos0_b and pos1_a == pos1_b:
+        return "E", 0
+    if pos1_a <= pos0_b:
+        return "P", pos0_b - pos1_a
+    if pos0_a >= pos1_b:
+        return "P", pos0_a - pos1_b
+    if pos0_a >= pos0_b and pos1_a <= pos1_b:
+        return "I", 0
+    if pos0_b >= pos0_a and pos1_b <= pos1_a:
+        return "I", 0
+    return "O", 0
 
 
 class CodeRelationsTableModel(QtCore.QAbstractTableModel):
@@ -344,10 +368,11 @@ class DialogReportRelations(QtWidgets.QDialog):
         self.ui.pushButton_select_files.pressed.connect(self.select_files)
         self.ui.pushButton_boxplots.setIcon(qta.icon('mdi6.chart-bar', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_boxplots.pressed.connect(self.create_boxplots)
-        self.ui.pushButton_search_next.setIcon(qta.icon('mdi6.play'))
+        self.ui.pushButton_search_next.setIcon(qta.icon('mdi6.arrow-right'))
         self.ui.pushButton_search_next.clicked.connect(self.search_text)
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.pressed.connect(self.get_files_from_attributes)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.relations_model = CodeRelationsTableModel(self)
         self.ui.tableWidget.setModel(self.relations_model)
         self.ui.tableWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)

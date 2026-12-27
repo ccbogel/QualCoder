@@ -33,7 +33,9 @@ from sqlite3 import IntegrityError
 
 from .code_new import DialogNewCode
 from .GUI.ui_comparison_table import Ui_Dialog_Comparisons
-from .helpers import ExportDirectoryPathDialog, Message, DialogCodeInText, DialogCodeInImage, DialogCodeInAV, msecs_to_hours_mins_secs
+from .helpers import ExportDirectoryPathDialog, Message, DialogCodeInText, DialogCodeInImage, DialogCodeInAV, msecs_to_hours_mins_secs, \
+    hide_collapsed_end_panes, set_splitter_sizes
+from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
 
 
@@ -62,7 +64,7 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
         self.setStyleSheet(font)
         self.ui.pushButton_export.setIcon(qta.icon('mdi6.export', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_export.pressed.connect(self.export_to_excel)
-        self.ui.pushButton_select_files.setIcon(qta.icon('mdi6.file-multiple', options=[{'scale_factor': 1.2}]))
+        self.ui.pushButton_select_files.setIcon(qta.icon('mdi6.file-outline', options=[{'scale_factor': 1.2}]))
         self.ui.pushButton_select_files.pressed.connect(self.select_files)
         self.ui.pushButton_select_cases.setIcon(qta.icon('mdi6.briefcase-outline', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_select_cases.pressed.connect(self.select_cases)
@@ -81,13 +83,15 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
         self.ui.checkBox_group_selection.setEnabled(False)
         self.ui.checkBox_group_selection.stateChanged.connect(self.group_selection_changed)
         self.ui.checkBox_subcodes.stateChanged.connect(self.group_selection_changed)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.ui.listWidget.itemPressed.connect(self.show_list_item)
         self.ui.tableWidget.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget.customContextMenuRequested.connect(self.table_menu)
         tablefont = f'font: 10pt "{self.app.settings["font"]}";'
         self.ui.tableWidget.setStyleSheet(tablefont)  # should be smaller
         self.ui.tableWidget.cellClicked.connect(self.cell_selected)
-        self.ui.splitter.setSizes([500, 0])
+        set_splitter_sizes(self.ui.splitter, [500, 0])
+        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_end_panes(self.ui.splitter))
 
         self.codes, self.categories = self.app.get_codes_categories()
         self.code_selection_mode = "all"
@@ -352,7 +356,7 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
         """
 
         self.ui.checkBox_hide_blanks.setChecked(False)
-        self.ui.splitter.setSizes([500, 0])
+        set_splitter_sizes(self.ui.splitter, [500, 0])
         self.transposed = False
         self.build_columns()
 
@@ -900,7 +904,7 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
             list_item.setText(display)
             self.ui.listWidget.insertItem(row, display)
             self.ui.listWidget.setToolTip(_("Click item for context"))
-        self.ui.splitter.setSizes([300, 200])
+        set_splitter_sizes(self.ui.splitter, [300, 200])
 
     def show_list_item(self):
         """  """

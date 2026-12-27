@@ -37,6 +37,7 @@ from .helpers import Message, msecs_to_hours_mins_secs, ExportDirectoryPathDialo
     restore_persistent_tree_widths
 from .information import DialogInformation
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
 from .text_positions import TextPositionMap
 
@@ -91,6 +92,7 @@ class DialogCompareCoderByFile(QtWidgets.QDialog):
         self.ui.label_coders.setPixmap(qta.icon('mdi6.account-multiple').pixmap(26, 28))
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(font)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         font = f'font: {self.app.settings["treefontsize"]}pt "{self.app.settings["font"]}";'
         self.ui.treeWidget.setStyleSheet(font)
         self.ui.listWidget_files.setStyleSheet(font)

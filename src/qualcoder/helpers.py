@@ -425,6 +425,28 @@ def extract_epub_fulltext(filepath):
     return text_
 
 
+def set_splitter_sizes(splitter, sizes):
+    """ Set the sizes of a splitter. A pane at either end given no size is hidden, so its divider does not
+    stay at the edge of the window. A size shows the pane again.
+    Args:
+        splitter : QSplitter
+        sizes : List of Integer sizes, one for each pane """
+
+    for index in {0, splitter.count() - 1}:
+        if index < len(sizes):
+            splitter.widget(index).setVisible(sizes[index] > 0)
+    splitter.setSizes(sizes)
+
+
+def hide_collapsed_end_panes(splitter):
+    """ Hide a pane at either end of a splitter once it is dragged to no size. Connected to splitterMoved. """
+
+    sizes = splitter.sizes()
+    for index in {0, splitter.count() - 1}:
+        if sizes[index] == 0 and splitter.widget(index).isVisible():
+            splitter.widget(index).hide()
+
+
 class ComboWheelGuard(QtCore.QObject):
     """App-wide filter: the wheel never changes a closed combobox; it scrolls the parent instead."""
 

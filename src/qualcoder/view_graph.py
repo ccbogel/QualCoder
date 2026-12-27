@@ -40,6 +40,7 @@ from .GUI.ui_dialog_graph import Ui_DialogGraph
 from .helpers import DialogCodeInAV, DialogCodeInImage, DialogCodeInText, \
     ExportDirectoryPathDialog, Message
 from .memo import DialogMemo
+from .ribbon_bar import RibbonBar
 from .save_sql_query import DialogSaveSql
 from .select_items import DialogSelectItems
 # new modules 
@@ -1659,6 +1660,7 @@ class ViewGraph(QDialog):
         self.ui.pushButton_undo_changes.setIcon(qta.icon('mdi6.undo', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_undo_changes.pressed.connect(self.undo_last_change)
         self.ui.pushButton_undo_changes.setToolTip(_("Undo last change"))
+        self.ribbon = RibbonBar(self.ui.groupBox_header, (self.ui.groupBox,))
 
         # Set the scene
         # pass self as parent so GraphicsScene.parent points to this dialog,

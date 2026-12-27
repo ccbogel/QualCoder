@@ -25,100 +25,444 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>38</height>
+       <height>102</height>
       </size>
      </property>
      <property name="maximumSize">
       <size>
        <width>16777215</width>
-       <height>38</height>
+       <height>102</height>
       </size>
      </property>
      <property name="title">
       <string/>
      </property>
-     <widget class="QLabel" name="label_exports">
+     <widget class="QToolButton" name="pushButton_refresh">
       <property name="geometry">
        <rect>
-        <x>10</x>
-        <y>7</y>
-        <width>24</width>
+        <x>441</x>
+        <y>4</y>
+        <width>66</width>
+        <height>76</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Reload memos</string>
+      </property>
+      <property name="accessibleName">
+       <string>Reload memos</string>
+      </property>
+      <property name="text">
+       <string>Reload</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_memos">
+      <property name="geometry">
+       <rect>
+        <x>441</x>
+        <y>82</y>
+        <width>66</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Memos</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_3">
+      <property name="geometry">
+       <rect>
+        <x>510</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="lineEdit_search">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>4</y>
+        <width>170</width>
         <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
-       <string>Export</string>
+       <string>Filter memos by name or memo text</string>
       </property>
-      <property name="text">
-       <string/>
+      <property name="accessibleName">
+       <string>Search memos</string>
       </property>
      </widget>
-     <widget class="QComboBox" name="comboBox_export">
+     <widget class="QToolButton" name="pushButton_clear_filter">
       <property name="geometry">
        <rect>
-        <x>40</x>
-        <y>4</y>
-        <width>170</width>
-        <height>30</height>
+        <x>8</x>
+        <y>30</y>
+        <width>114</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
-       <string>Export</string>
+       <string>Clear filter</string>
       </property>
       <property name="accessibleName">
-       <string>Export</string>
+       <string>Clear filter</string>
       </property>
-      <item>
-       <property name="text">
-        <string/>
-       </property>
-      </item>
-      <item>
-       <property name="text">
-        <string>This memo</string>
-       </property>
-      </item>
-      <item>
-       <property name="text">
-        <string>Memo trail</string>
-       </property>
-      </item>
-      <item>
-       <property name="text">
-        <string>Listed memos</string>
-       </property>
-      </item>
+      <property name="text">
+       <string>Clear filter</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_refresh">
+     <widget class="QComboBox" name="comboBox_type">
       <property name="geometry">
        <rect>
-        <x>220</x>
-        <y>5</y>
+        <x>196</x>
+        <y>4</y>
+        <width>190</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Show the memos of this type</string>
+      </property>
+      <property name="accessibleName">
+       <string>Memo type</string>
+      </property>
+     </widget>
+     <widget class="QCheckBox" name="checkBox_show_empty">
+      <property name="geometry">
+       <rect>
+        <x>196</x>
+        <y>30</y>
+        <width>227</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Also list items without a memo, to write a new one</string>
+      </property>
+      <property name="text">
+       <string>Show items without memo</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_show">
+      <property name="geometry">
+       <rect>
+        <x>196</x>
+        <y>82</y>
+        <width>227</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Show</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_2">
+      <property name="geometry">
+       <rect>
+        <x>426</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_add_link">
+      <property name="geometry">
+       <rect>
+        <x>525</x>
+        <y>4</y>
+        <width>70</width>
+        <height>76</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Link this memo to other memos</string>
+      </property>
+      <property name="accessibleName">
+       <string>Link memos</string>
+      </property>
+      <property name="text">
+       <string>Link
+memos</string>
+      </property>
+      <property name="iconSize">
+       <size>
         <width>28</width>
         <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_remove_link">
+      <property name="geometry">
+       <rect>
+        <x>599</x>
+        <y>4</y>
+        <width>75</width>
+        <height>76</height>
        </rect>
       </property>
       <property name="toolTip">
-       <string>Reload memos</string>
+       <string>Remove the selected links</string>
       </property>
       <property name="accessibleName">
-       <string>Reload memos</string>
+       <string>Remove links</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Remove
+link</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_linked">
+      <property name="geometry">
+       <rect>
+        <x>525</x>
+        <y>82</y>
+        <width>149</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Linked memos</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_4">
+      <property name="geometry">
+       <rect>
+        <x>677</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_export_memo">
+      <property name="geometry">
+       <rect>
+        <x>692</x>
+        <y>4</y>
+        <width>119</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Export this memo</string>
+      </property>
+      <property name="text">
+       <string>This memo</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_export_trail">
+      <property name="geometry">
+       <rect>
+        <x>692</x>
+        <y>30</y>
+        <width>118</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Export this memo and the memos linked to it</string>
+      </property>
+      <property name="text">
+       <string>Memo trail</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_export_listed">
+      <property name="geometry">
+       <rect>
+        <x>692</x>
+        <y>56</y>
+        <width>141</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Export the memos shown in the list</string>
+      </property>
+      <property name="text">
+       <string>Listed memos</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_export">
+      <property name="geometry">
+       <rect>
+        <x>692</x>
+        <y>82</y>
+        <width>141</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Export</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
       </property>
      </widget>
      <widget class="QLabel" name="label_count">
       <property name="geometry">
        <rect>
-        <x>260</x>
-        <y>5</y>
-        <width>600</width>
-        <height>28</height>
+        <x>8</x>
+        <y>56</y>
+        <width>170</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="text">
        <string>Memos: </string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_filter">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>82</y>
+        <width>170</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Filter</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_1">
+      <property name="geometry">
+       <rect>
+        <x>181</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
       </property>
      </widget>
     </widget>
@@ -146,77 +490,6 @@
         <number>0</number>
        </property>
        <item row="0" column="0">
-        <widget class="QComboBox" name="comboBox_type">
-         <property name="minimumSize">
-          <size>
-           <width>0</width>
-           <height>28</height>
-          </size>
-         </property>
-         <property name="toolTip">
-          <string>Show the memos of this type</string>
-         </property>
-         <property name="accessibleName">
-          <string>Memo type</string>
-         </property>
-        </widget>
-       </item>
-       <item row="0" column="1">
-        <widget class="QCheckBox" name="checkBox_show_empty">
-         <property name="toolTip">
-          <string>Also list items without a memo, to write a new one</string>
-         </property>
-         <property name="text">
-          <string>Show items without memo</string>
-         </property>
-        </widget>
-       </item>
-       <item row="1" column="0" colspan="2">
-        <layout class="QHBoxLayout" name="horizontalLayout_search">
-         <item>
-          <widget class="QLineEdit" name="lineEdit_search">
-           <property name="minimumSize">
-            <size>
-             <width>0</width>
-             <height>28</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Filter memos by name or memo text</string>
-           </property>
-           <property name="accessibleName">
-            <string>Search memos</string>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="pushButton_clear_filter">
-           <property name="minimumSize">
-            <size>
-             <width>28</width>
-             <height>28</height>
-            </size>
-           </property>
-           <property name="maximumSize">
-            <size>
-             <width>28</width>
-             <height>28</height>
-            </size>
-           </property>
-           <property name="toolTip">
-            <string>Clear filter</string>
-           </property>
-           <property name="accessibleName">
-            <string>Clear filter</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </item>
-       <item row="2" column="0" colspan="2">
         <widget class="QTableWidget" name="tableWidget_memos">
          <property name="editTriggers">
           <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
@@ -665,57 +938,7 @@ QTextEdit {border: none; background-color: transparent;}</string>
              </property>
             </widget>
            </item>
-           <item row="0" column="1">
-            <widget class="QPushButton" name="pushButton_add_link">
-             <property name="minimumSize">
-              <size>
-               <width>28</width>
-               <height>28</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>28</width>
-               <height>28</height>
-              </size>
-             </property>
-             <property name="toolTip">
-              <string>Link this memo to other memos</string>
-             </property>
-             <property name="accessibleName">
-              <string>Link memos</string>
-             </property>
-             <property name="text">
-              <string/>
-             </property>
-            </widget>
-           </item>
-           <item row="0" column="2">
-            <widget class="QPushButton" name="pushButton_remove_link">
-             <property name="minimumSize">
-              <size>
-               <width>28</width>
-               <height>28</height>
-              </size>
-             </property>
-             <property name="maximumSize">
-              <size>
-               <width>28</width>
-               <height>28</height>
-              </size>
-             </property>
-             <property name="toolTip">
-              <string>Remove the selected links</string>
-             </property>
-             <property name="accessibleName">
-              <string>Remove links</string>
-             </property>
-             <property name="text">
-              <string/>
-             </property>
-            </widget>
-           </item>
-           <item row="1" column="0" colspan="3">
+           <item row="1" column="0">
             <widget class="QTableWidget" name="tableWidget_linked">
              <property name="toolTip">
               <string>Double click to show the linked memo</string>
@@ -751,10 +974,16 @@ QTextEdit {border: none; background-color: transparent;}</string>
   </layout>
  </widget>
  <tabstops>
-  <tabstop>comboBox_type</tabstop>
-  <tabstop>checkBox_show_empty</tabstop>
   <tabstop>lineEdit_search</tabstop>
   <tabstop>pushButton_clear_filter</tabstop>
+  <tabstop>comboBox_type</tabstop>
+  <tabstop>checkBox_show_empty</tabstop>
+  <tabstop>pushButton_refresh</tabstop>
+  <tabstop>pushButton_add_link</tabstop>
+  <tabstop>pushButton_remove_link</tabstop>
+  <tabstop>pushButton_export_memo</tabstop>
+  <tabstop>pushButton_export_trail</tabstop>
+  <tabstop>pushButton_export_listed</tabstop>
   <tabstop>tableWidget_memos</tabstop>
   <tabstop>pushButton_heading1</tabstop>
   <tabstop>pushButton_heading2</tabstop>
@@ -770,11 +999,7 @@ QTextEdit {border: none; background-color: transparent;}</string>
   <tabstop>pushButton_go_to_segment</tabstop>
   <tabstop>textEdit_memo</tabstop>
   <tabstop>textBrowser_formatted</tabstop>
-  <tabstop>pushButton_add_link</tabstop>
-  <tabstop>pushButton_remove_link</tabstop>
   <tabstop>tableWidget_linked</tabstop>
-  <tabstop>comboBox_export</tabstop>
-  <tabstop>pushButton_refresh</tabstop>
  </tabstops>
  <resources/>
  <connections/>

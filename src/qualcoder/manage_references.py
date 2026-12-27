@@ -40,6 +40,7 @@ from .confirm_delete import DialogConfirmDelete
 from .information import DialogInformation
 from .helpers import Message, extract_epub_fulltext, ExportDirectoryPathDialog, TableRowFilter
 from .pdf_preview import DialogPdfPreview
+from .ribbon_bar import RibbonBar
 from .manage_references_import import ATTACHMENT_EXTENSIONS, IMAGE_EXTENSIONS, existing_reference_signatures, \
     file_names_for_log, is_web_address
 from .ris import create_reference_file_attributes, reference_authors, reference_editors, reference_year, Ris, \
@@ -145,6 +146,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
         self.ui.tableWidget_files.installEventFilter(self)
         self.ui.checkBox_hide_files.toggled.connect(self.fill_table_files)
         self.ui.checkBox_hide_refs.toggled.connect(self.fill_table_refs)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.ui.splitter.setSizes([500, 200])
 
     def _emit_project_table_changes(self, tables):

@@ -55,6 +55,7 @@ from .helpers import ExportDirectoryPathDialog, Message, coding_is_shown, init_p
     segment_symbols_html, set_linked_filter_button_state
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 from .ris import Ris
 from .select_items import DialogSelectItems
 from .select_linked_coded import (SelectLinkedCodedSegment, delete_segment_links, get_linked_segment_keys,
@@ -200,7 +201,7 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.ui.pushButton_latest.pressed.connect(self.go_to_latest_coded_file)
         self.ui.pushButton_next_file.setIcon(qta.icon('mdi6.arrow-right', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_next_file.pressed.connect(self.go_to_next_file)
-        self.ui.pushButton_document_memo.setIcon(qta.icon('mdi6.text-box-outline', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_document_memo.setIcon(qta.icon('mdi6.text-long', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_document_memo.pressed.connect(self.active_file_memo)
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.pressed.connect(self.get_files_from_attributes)
@@ -227,6 +228,7 @@ class DialogCodeImage(QtWidgets.QDialog):
         self.ui.pushButton_goto_page.setIcon(qta.icon('mdi6.book-search-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_goto_page.pressed.connect(self.goto_page)
         self.ui.label_pdf.setPixmap(qta.icon('mdi6.file-pdf-box').pixmap(26, 26))
+        self.ribbon = RibbonBar(self.ui.groupBox_2, (self.ui.groupBox_file_buttons, self.ui.groupBox_code_buttons))
 
         try:
             s0 = int(self.app.settings['dialogcodeimage_splitter0'])
@@ -468,7 +470,7 @@ class DialogCodeImage(QtWidgets.QDialog):
             return
         color = ui.get_color()
         if color is not None:
-            self.ui.pushButton_default_new_code_color.setStyleSheet(f'background-color: {color}')
+            self.ui.pushButton_default_new_code_color.setIcon(qta.icon('mdi6.square-rounded', color=color))
         self.default_new_code_color = color
 
     def find_code_in_tree(self):

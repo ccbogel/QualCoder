@@ -67,6 +67,7 @@ from .memo import DialogMemo
 from .pdf_preview import DialogPdfPagesToImages, DialogPdfPreview
 from .pseudonyms import get_pseudonym_replacer, load_pseudonyms, PseudonymReplacer, Pseudonyms
 from .report_codes import DialogReportCodes  # for isInstance()
+from .ribbon_bar import RibbonBar
 from .ris import Ris
 from .select_items import DialogSelectItems
 from .text_positions_check import DialogTextPositionsCheck
@@ -333,6 +334,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.ui.lineEdit_search_files.setToolTip(_("File name filter"))
         self.ui.lineEdit_search_files.setPlaceholderText(_("Search files"))
         self.ui.lineEdit_search_files.textChanged.connect(self.apply_file_filter)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.setup_header_filters()
         self.ui.tableWidget.setTabKeyNavigation(False)
         self.ui.tableWidget.itemChanged.connect(self.cell_modified)

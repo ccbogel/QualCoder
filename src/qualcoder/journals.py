@@ -38,6 +38,7 @@ from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_journals import Ui_Dialog_journals
 from .context_help import open_module_help
 from .helpers import Message, ExportDirectoryPathDialog, MarkdownHighlighter, TableRowFilter
+from .ribbon_bar import RibbonBar
 from .memo import DialogMemo, DialogSelectQuote, DialogSelectReference, SegmentLinksInEditor, go_to_segment_link, \
     setup_markdown_format_buttons, text_without_broken_characters
 
@@ -129,6 +130,7 @@ class DialogJournals(QtWidgets.QDialog):
         self.ui.pushButton_next.pressed.connect(self.move_to_next_search_text)
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
         self.ui.checkBox_search_all_journals.stateChanged.connect(self.search_for_text)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.ui.textEdit.textChanged.connect(self.text_changed)
         #self.ui.textEdit.installEventFilter(self)
         self.ui.textEdit.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
