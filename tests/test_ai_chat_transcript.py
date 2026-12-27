@@ -193,6 +193,55 @@ class TestAiChatTranscript(TestCase):
         QTest.keySequence(question, QtGui.QKeySequence(key.Copy))
         self.assertEqual("Chat title\n\nQuestion\n\nAnswer", self.qt_app.clipboard().text())
 
+    def test_copy_preserves_basic_formatting_across_selected_messages(self):
+        host = QtWidgets.QWidget()
+        layout = QtWidgets.QVBoxLayout(host)
+        transcript = ChatTranscript(host)
+        layout.addWidget(transcript)
+        transcript.set_messages(1, [
+            ("user", "<p>Ignore <strong>Bold 😀</strong> <em>Italic</em></p>"),
+            ("ai", "<ul><li>Bullet</li></ul><ol start='3'><li>First</li><li>Second</li></ol>"),
+            ("ai", "<p>Ending ignored</p>"),
+        ])
+        first, middle, last = transcript.labels
+        host.resize(640, 350)
+        host.show()
+        self.addCleanup(host.close)
+        self.qt_app.processEvents()
+        copy_key = QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Copy)
+
+        first.setSelection(7, 7)
+        QTest.keySequence(first, copy_key)
+        clipboard = self.qt_app.clipboard()
+        self.assertEqual("Bold 😀", clipboard.text())
+        self.assertTrue(clipboard.mimeData().hasHtml())
+
+        QTest.mouseClick(first, QtCore.Qt.MouseButton.LeftButton, pos=self.text_point(first, 7))
+        QTest.mouseClick(last, QtCore.Qt.MouseButton.LeftButton, QtCore.Qt.KeyboardModifier.ShiftModifier,
+                         self.text_point(last, 6))
+
+        def trigger_copy(menu, _position):
+            next(action for action in menu.actions() if action.shortcut() == copy_key).trigger()
+
+        point = self.text_point(middle, 0)
+        event = QtGui.QContextMenuEvent(QtGui.QContextMenuEvent.Reason.Mouse, point, middle.mapToGlobal(point))
+        with patch.object(QtWidgets.QMenu, "exec", new=trigger_copy):
+            QtWidgets.QApplication.sendEvent(middle, event)
+
+        self.assertEqual("Bold 😀 Italic\n\nBullet\nFirst\nSecond\n\nEnding", clipboard.text())
+        copied = QtGui.QTextDocument()
+        copied.setHtml(clipboard.mimeData().html())
+        self.assertNotIn("Ignore", copied.toPlainText())
+        self.assertNotIn("ignored", copied.toPlainText())
+        self.assertEqual(QtGui.QFont.Weight.Bold, copied.find("Bold").charFormat().fontWeight())
+        self.assertTrue(copied.find("Italic").charFormat().fontItalic())
+        bullet_list = copied.find("Bullet").block().textList()
+        numbered_list = copied.find("First").block().textList()
+        self.assertEqual(QtGui.QTextListFormat.Style.ListDisc, bullet_list.format().style())
+        self.assertEqual(QtGui.QTextListFormat.Style.ListDecimal, numbered_list.format().style())
+        self.assertEqual(2, numbered_list.count())
+        self.assertIsNone(copied.find("Ending").block().textList())
+
     def test_streaming_reuses_labels_without_changing_earlier_messages(self):
         host = QtWidgets.QWidget()
         transcript = ChatTranscript(host)
