@@ -2062,7 +2062,6 @@ class SearchShortcutsEventFilter(QtCore.QObject):
 
     - Enter / Return: triggers next_callback
     - Shift + Enter / Shift + Return: triggers prev_callback (or safe no-op if None)
-    - Ctrl + F: selects all text in the search line edit
     """
 
     def __init__(self, line_edit, next_callback=None, prev_callback=None, parent=None):
@@ -2075,11 +2074,6 @@ class SearchShortcutsEventFilter(QtCore.QObject):
         if watched == self.line_edit and event.type() == QtCore.QEvent.Type.KeyPress:
             key = event.key()
             modifiers = event.modifiers()
-
-            # Ctrl + F while focused in the search box selects all text
-            if key == QtCore.Qt.Key.Key_F and (modifiers & QtCore.Qt.KeyboardModifier.ControlModifier):
-                self.line_edit.selectAll()
-                return True
 
             # Enter / Return handling
             if key in (QtCore.Qt.Key.Key_Return, QtCore.Qt.Key.Key_Enter):
@@ -2095,33 +2089,38 @@ class SearchShortcutsEventFilter(QtCore.QObject):
         return super().eventFilter(watched, event)
 
 
-def setup_search_shortcuts(line_edit, next_callback=None, prev_callback=None, parent_widget=None):
-    """Configure search box shortcuts for next/previous navigation and Ctrl+F selection.
+def setup_search_shortcuts(line_edit, next_callback=None, prev_callback=None, *, parent_widget,
+                           before_find_callback=None):
+    """Configure search box shortcuts for next/previous navigation and Ctrl+F.
+
+    Ctrl+F is handled solely by a QShortcut on parent_widget with WidgetWithChildrenShortcut
+    context, so it only fires while the focus is inside parent_widget (e.g. the dialog or
+    an embedded tab). This replaces the former per-module keyPressEvent handlers.
 
     Args:
         line_edit: QtWidgets.QLineEdit search box.
         next_callback: Callable triggered on Enter / Return.
         prev_callback: Callable triggered on Shift+Enter / Shift+Return (if available).
-        parent_widget: Optional parent QWidget (e.g. QDialog) to install window-wide Ctrl+F.
+        parent_widget: QWidget (e.g. QDialog) that owns the Ctrl+F shortcut. Required.
+        before_find_callback: Optional callable run before the search box receives focus,
+            e.g. to unhide a container that was deliberately hidden (as report_codes does
+            with its groupBox). Modules whose search box can be deliberately hidden and
+            whose former Ctrl+F handler did not unhide it must not use this.
     """
     event_filter = SearchShortcutsEventFilter(line_edit, next_callback, prev_callback, parent=line_edit)
     line_edit.installEventFilter(event_filter)
     line_edit._search_event_filter = event_filter
 
-    if parent_widget is not None:
-        def _on_find_shortcut():
-            # If search box is in a hidden parent container, ensure it is shown
-            p = line_edit.parentWidget()
-            while p and p != parent_widget:
-                if p.isHidden():
-                    p.setHidden(False)
-                p = p.parentWidget()
-            line_edit.setFocus()
-            line_edit.selectAll()
+    def _on_find_shortcut():
+        if callable(before_find_callback):
+            before_find_callback()
+        line_edit.setFocus()
+        line_edit.selectAll()
 
-        shortcut = QtGui.QShortcut(QtGui.QKeySequence.StandardKey.Find, parent_widget)
-        shortcut.activated.connect(_on_find_shortcut)
-        line_edit._find_shortcut = shortcut
+    shortcut = QtGui.QShortcut(QtGui.QKeySequence.StandardKey.Find, parent_widget)
+    shortcut.setContext(QtCore.Qt.ShortcutContext.WidgetWithChildrenShortcut)
+    shortcut.activated.connect(_on_find_shortcut)
+    line_edit._find_shortcut = shortcut
 
     return event_filter
 

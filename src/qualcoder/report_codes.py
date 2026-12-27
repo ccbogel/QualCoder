@@ -177,7 +177,8 @@ class DialogReportCodes(QtWidgets.QDialog):
             self.ui.lineEdit_search_results,
             next_callback=self.search_results_next,
             prev_callback=None,
-            parent_widget=self
+            parent_widget=self,
+            before_find_callback=lambda: self.ui.groupBox.setHidden(False)
         )
         self.ui.checkBox_show_refs.toggled.connect(self.select_reference_style)
         self.ui.label_coders.setPixmap(qta.icon('mdi6.account-multiple').pixmap(26, 26))
@@ -1442,12 +1443,6 @@ class DialogReportCodes(QtWidgets.QDialog):
                                                self.ui.listWidget_files.hasFocus() or
                                                self.ui.listWidget_cases.hasFocus()):
                 self.ui.groupBox.setHidden(not (self.ui.groupBox.isHidden()))
-                return True
-            # Ctrl + F jump to search box
-            if key == QtCore.Qt.Key.Key_F and mod == QtCore.Qt.KeyboardModifier.ControlModifier:
-                self.ui.lineEdit_search_results.setFocus()
-                self.ui.lineEdit_search_results.selectAll()
-                self.ui.groupBox.setHidden(False)
                 return True
         return False
 

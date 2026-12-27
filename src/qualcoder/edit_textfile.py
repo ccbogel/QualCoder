@@ -126,21 +126,6 @@ class DialogEditTextFile(QtWidgets.QDialog):
                 self.ui.plainTextEdit.document().setDefaultTextOption(option)
                 return
 
-    def keyPressEvent(self, event) -> None:
-        key = event.key()
-        mods = event.modifiers()
-        if key == QtCore.Qt.Key.Key_F and mods == QtCore.Qt.KeyboardModifier.ControlModifier:
-            self.ui.lineEdit_search.setFocus()
-            self.ui.lineEdit_search.selectAll()
-            return
-        if self.ui.lineEdit_search.hasFocus():
-            if key == QtCore.Qt.Key.Key_Return and mods == QtCore.Qt.KeyboardModifier.ShiftModifier:
-                self.find("previous")
-                return
-            if key == QtCore.Qt.Key.Key_Return:
-                self.find("next")
-                return
-
     def get_cases_codings_annotations(self):
         """ Get all linked cases, coded text and annotations for this file """
 

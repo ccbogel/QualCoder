@@ -3197,11 +3197,6 @@ class DialogCodeText(QtWidgets.QWidget):
         key = event.key()
         mods = event.modifiers()
 
-        # Ctrl + F jump to search box
-        if key == QtCore.Qt.Key.Key_F and mods == QtCore.Qt.KeyboardModifier.ControlModifier:
-            self.ui.lineEdit_search.setFocus()
-            self.ui.lineEdit_search.selectAll()
-            return
         # Ctrl Z undo last unmarked coding # TODO expand function
         if key == QtCore.Qt.Key.Key_Z and mods == QtCore.Qt.KeyboardModifier.ControlModifier:
             self.undo_last_unmarked_code()

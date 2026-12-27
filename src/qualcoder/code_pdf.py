@@ -4365,10 +4365,6 @@ class DialogCodePdf(QtWidgets.QWidget):
         if key == Qt.Key.Key_PageUp:
             self.previous_page()
             return True
-        if key == Qt.Key.Key_F and mods == Qt.KeyboardModifier.ControlModifier:
-            self.ui.lineEdit_search.setFocus()
-            self.ui.lineEdit_search.selectAll()
-            return True
         # Tree widget menu item keys F2 - F6, handled by the shared controller.
         if self.ui.treeWidget.hasFocus():
             if self.code_tree.handle_key_press(event):

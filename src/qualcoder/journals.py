@@ -369,11 +369,6 @@ class DialogJournals(QtWidgets.QDialog):
         key = event.key()
         mods = QtWidgets.QApplication.keyboardModifiers()
 
-        # Ctrl + F jump to search box
-        if key == QtCore.Qt.Key.Key_F and mods == QtCore.Qt.KeyboardModifier.ControlModifier:
-            self.ui.lineEdit_search.setFocus()
-            self.ui.lineEdit_search.selectAll()
-            return
         # Ctrl 0 to 4
         if mods & QtCore.Qt.KeyboardModifier.ControlModifier:
             if key == QtCore.Qt.Key.Key_1:
