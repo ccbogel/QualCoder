@@ -1,12 +1,13 @@
+from collections import Counter
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
 
-from PyQt6 import QtCore, QtWidgets
-from PyQt6.QtTest import QSignalSpy
+from PyQt6 import QtCore, QtGui, QtWidgets
+from PyQt6.QtTest import QSignalSpy, QTest
 
 from qualcoder.ai_chat import DialogAIChat
-from qualcoder.ai_chat_transcript import ChatTranscript
+from qualcoder.ai_chat_transcript import ChatMessageLabel, ChatTranscript
 from qualcoder.ai_ui import ai_chat_signal_emitter
 
 
@@ -14,6 +15,183 @@ class TestAiChatTranscript(TestCase):
     @classmethod
     def setUpClass(cls):
         cls.qt_app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
+
+    @staticmethod
+    def text_point(label: ChatMessageLabel, offset: int) -> QtCore.QPoint:
+        """Find a position on the first line of a test message."""
+
+        doc = label.text_document()
+        block = doc.firstBlock()
+        top = doc.documentLayout().blockBoundingRect(block).top()
+        line = block.layout().lineAt(0)
+        x, _ = line.cursorToX(offset)
+        return label.contentsRect().topLeft() + QtCore.QPoint(round(x), round(top + line.y() + line.height() / 2))
+
+    @staticmethod
+    def send_drag_event(label: ChatMessageLabel, event_type: QtCore.QEvent.Type,
+                        target: QtCore.QPoint) -> None:
+        """Deliver a move or release to the label holding the mouse grab."""
+
+        left = QtCore.Qt.MouseButton.LeftButton
+        no_button = QtCore.Qt.MouseButton.NoButton
+        button, buttons = (left, no_button) if event_type == QtCore.QEvent.Type.MouseButtonRelease else (no_button, left)
+        event = QtGui.QMouseEvent(
+            event_type, QtCore.QPointF(label.mapFromGlobal(target)), QtCore.QPointF(target),
+            button, buttons, QtCore.Qt.KeyboardModifier.NoModifier,
+        )
+        QtWidgets.QApplication.sendEvent(label, event)
+
+    def test_dragging_across_messages_selects_and_copies_in_both_directions(self):
+        host = QtWidgets.QWidget()
+        layout = QtWidgets.QVBoxLayout(host)
+        transcript = ChatTranscript(host)
+        layout.addWidget(transcript)
+        messages = [
+            ("user", "Alpha question"),
+            ("ai", '<a href="quote:3_8_10">Source link</a>'),
+            ("ai", "Closing answer"),
+        ]
+        transcript.set_messages(1, messages)
+        host.resize(640, 350)
+        host.show()
+        self.addCleanup(host.close)
+        self.qt_app.processEvents()
+        first, middle, last = transcript.labels
+        links = QSignalSpy(transcript.link_activated)
+        first_point = self.text_point(first, 6)
+        last_point = self.text_point(last, 7)
+        unselected = middle.grab().toImage()
+
+        for start, start_point, end, end_point in (
+            (first, first_point, last, last_point),
+            (last, last_point, first, first_point),
+        ):
+            with self.subTest(role=start.property("chatRole")):
+                QTest.mousePress(start, QtCore.Qt.MouseButton.LeftButton, pos=start_point)
+                target = end.mapToGlobal(end_point)
+                self.send_drag_event(start, QtCore.QEvent.Type.MouseMove, target)
+                self.send_drag_event(start, QtCore.QEvent.Type.MouseButtonRelease, target)
+
+                self.assertEqual(["question", "Source link", "Closing"],
+                                 [label.selectedText() for label in transcript.labels])
+                self.assertNotEqual(unselected, middle.grab().toImage())
+                QTest.keySequence(start, QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Copy))
+                self.assertEqual("question\n\nSource link\n\nClosing", self.qt_app.clipboard().text())
+
+        transcript.set_messages(1, [*messages[:2], ("ai", "Closing answer with more text")])
+        self.assertEqual("question\n\nSource link\n\nClosing", transcript.selected_text())
+        link_point = self.text_point(middle, 3)
+        QTest.mousePress(middle, QtCore.Qt.MouseButton.LeftButton, pos=link_point)
+        target = last.mapToGlobal(last_point)
+        self.send_drag_event(middle, QtCore.QEvent.Type.MouseMove, target)
+        self.send_drag_event(middle, QtCore.QEvent.Type.MouseButtonRelease, target)
+        self.assertEqual([], list(links))
+        QTest.mouseClick(middle, QtCore.Qt.MouseButton.LeftButton, pos=link_point)
+        self.assertEqual([["quote:3_8_10"]], list(links))
+        self.assertEqual("", transcript.selected_text())
+
+    def test_dragging_near_the_viewport_edge_scrolls_and_extends_the_selection(self):
+        scroll = QtWidgets.QScrollArea()
+        scroll.setWidgetResizable(True)
+        transcript = ChatTranscript(scroll.viewport(), scroll_area=scroll)
+        scroll.setWidget(transcript)
+        transcript.set_messages(1, [("ai", f"Message {idx}") for idx in range(30)])
+        scroll.resize(400, 180)
+        scroll.show()
+        self.addCleanup(scroll.close)
+        self.qt_app.processEvents()
+        first = transcript.labels[0]
+        QTest.mousePress(first, QtCore.Qt.MouseButton.LeftButton, pos=self.text_point(first, 0))
+        edge = scroll.viewport().mapToGlobal(QtCore.QPoint(100, scroll.viewport().height() + 10))
+        scrolled = QSignalSpy(scroll.verticalScrollBar().valueChanged)
+        self.send_drag_event(first, QtCore.QEvent.Type.MouseMove, edge)
+        self.assertTrue(scrolled.wait(1000))
+        self.send_drag_event(first, QtCore.QEvent.Type.MouseButtonRelease, edge)
+        self.assertGreater(scroll.verticalScrollBar().value(), 0)
+        self.assertIn("Message 1", transcript.selected_text())
+        self.assertFalse(transcript._scroll_timer.isActive())
+
+    def test_keyboard_and_shift_click_extend_selection_across_messages(self):
+        host = QtWidgets.QWidget()
+        layout = QtWidgets.QVBoxLayout(host)
+        transcript = ChatTranscript(host)
+        layout.addWidget(transcript)
+        transcript.set_messages(1, [("ai", "Alpha"), ("ai", "Bravo"), ("ai", "Charlie")])
+        first, second, third = transcript.labels
+        for label in transcript.labels:
+            label.setFont(QtGui.QFont("Courier New", 12))
+        host.resize(400, 250)
+        host.show()
+        self.addCleanup(host.close)
+        self.qt_app.processEvents()
+        key = QtGui.QKeySequence.StandardKey
+
+        QTest.mouseClick(first, QtCore.Qt.MouseButton.LeftButton, pos=self.text_point(first, 4))
+        for _ in range(3):
+            QTest.keySequence(first, QtGui.QKeySequence(key.SelectNextChar))
+        self.assertEqual("a\n\nB", transcript.selected_text())
+        QTest.keySequence(first, QtGui.QKeySequence(key.SelectPreviousChar))
+        self.assertEqual("a\n\n", transcript.selected_text())
+
+        QTest.mouseClick(first, QtCore.Qt.MouseButton.LeftButton, pos=self.text_point(first, 2))
+        QTest.keySequence(first, QtGui.QKeySequence(key.SelectNextLine))
+        self.assertEqual("pha\n\nBr", transcript.selected_text())
+        QTest.keySequence(first, QtGui.QKeySequence(key.SelectNextLine))
+        self.assertEqual("pha\n\nBravo\n\nCh", transcript.selected_text())
+
+        QTest.mouseClick(third, QtCore.Qt.MouseButton.LeftButton, pos=self.text_point(third, 3))
+        QTest.mouseClick(second, QtCore.Qt.MouseButton.LeftButton, QtCore.Qt.KeyboardModifier.ShiftModifier,
+                         self.text_point(second, 2))
+        self.assertEqual("avo\n\nCha", transcript.selected_text())
+        QTest.keySequence(second, QtGui.QKeySequence(key.SelectAll))
+        self.assertEqual("Alpha\n\nBravo\n\nCharlie", transcript.selected_text())
+
+    def test_context_menu_select_all_highlights_every_message_in_the_same_color(self):
+        app = SimpleNamespace(
+            ai=None, ai_mcp_server=None,
+            settings={"font": "Sans Serif", "fontsize": 10, "docfontsize": 11, "treefontsize": 10},
+            highlight_color=lambda: "#365eab",
+        )
+        self.enterContext(patch("builtins._", lambda text: text, create=True))
+        main_window = QtWidgets.QMainWindow()
+        chat = DialogAIChat(app, QtWidgets.QTextEdit(main_window), main_window)
+        self.addCleanup(chat.deleteLater)
+        chat.ai_busy_timer.stop()
+        palette = chat.palette()
+        selection_color = QtGui.QColor("#b31585")
+        role = QtGui.QPalette.ColorRole.Highlight
+        palette.setColor(QtGui.QPalette.ColorGroup.Active, role, selection_color)
+        palette.setColor(QtGui.QPalette.ColorGroup.Inactive, role, QtGui.QColor("#73f288"))
+        chat.setPalette(palette)
+        chat.init_styles()
+        chat.transcript.set_messages(1, [("header", "Chat title"), ("user", "Question"), ("ai", "Answer")])
+        chat.resize(640, 420)
+        chat.show()
+        self.addCleanup(chat.hide)
+        self.qt_app.processEvents()
+
+        _, question, answer = chat.transcript.labels
+        question.setFocus()
+        key = QtGui.QKeySequence.StandardKey
+
+        def trigger_select_all(menu, _position):
+            action = next(item for item in menu.actions() if item.shortcut() == QtGui.QKeySequence(key.SelectAll))
+            action.trigger()
+
+        point = self.text_point(question, 0)
+        event = QtGui.QContextMenuEvent(QtGui.QContextMenuEvent.Reason.Mouse, point, question.mapToGlobal(point))
+        with patch.object(QtWidgets.QMenu, "exec", new=trigger_select_all):
+            QtWidgets.QApplication.sendEvent(question, event)
+
+        self.assertEqual("Chat title\n\nQuestion\n\nAnswer", chat.transcript.selected_text())
+        for label in (question, answer):
+            pixels = label.grab().toImage()
+            colors = Counter(
+                pixels.pixelColor(x, y).name() for y in range(pixels.height()) for x in range(pixels.width())
+            )
+            self.assertTrue(colors[selection_color.name()], (label.property("chatRole"), colors.most_common(5)))
+        QTest.keySequence(question, QtGui.QKeySequence(key.Copy))
+        self.assertEqual("Chat title\n\nQuestion\n\nAnswer", self.qt_app.clipboard().text())
 
     def test_streaming_reuses_labels_without_changing_earlier_messages(self):
         host = QtWidgets.QWidget()
