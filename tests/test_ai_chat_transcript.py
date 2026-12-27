@@ -57,7 +57,7 @@ class TestAiChatTranscript(TestCase):
         self.assertTrue(prompt.textInteractionFlags() & QtCore.Qt.TextInteractionFlag.TextSelectableByMouse)
         host.close()
 
-    def test_header_divider_spans_the_transcript_at_wide_and_narrow_widths(self):
+    def test_header_divider_matches_the_text_column_at_wide_and_narrow_widths(self):
         host = QtWidgets.QWidget()
         layout = QtWidgets.QVBoxLayout(host)
         transcript = ChatTranscript(host)
@@ -72,8 +72,10 @@ class TestAiChatTranscript(TestCase):
             with self.subTest(width=width):
                 host.resize(width, 420)
                 self.qt_app.processEvents()
-                self.assertEqual(divider.width(), transcript.width())
-                self.assertGreater(divider.width(), header.width())
+                self.assertEqual(divider.width(), header.width())
+                self.assertLess(divider.width(), transcript.width())
+                self.assertEqual(divider.mapTo(transcript, QtCore.QPoint()).x(),
+                                 header.mapTo(transcript, QtCore.QPoint()).x())
                 self.assertEqual(header.width(), answer.width())
                 self.assertLessEqual(answer.width(), transcript.column_maximum_width)
                 self.assertLess(
