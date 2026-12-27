@@ -1,12 +1,14 @@
 from types import SimpleNamespace
 from typing import Callable
 from unittest import TestCase
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from PyQt6 import QtCore, QtWidgets
 from PyQt6.QtTest import QTest
 
+from qualcoder.ai_agent_prompts import AgentPromptRecord
 from qualcoder.ai_chat import DialogAIChat
+from qualcoder.ai_llm import CHATGPT_OAUTH_API_BASE, NO_API_KEY_NEEDED
 from qualcoder.GUI.ui_main import Ui_MainWindow
 
 
@@ -143,3 +145,87 @@ class TestAiChatInput(TestCase):
         self.assertTrue(popup.isVisible())
         self.assertGreaterEqual(popup.y(), 0)
         self.assertLess(popup.geometry().right(), self.chat.width())
+
+    def test_prompt_menu_inserts_a_reference_at_the_caret(self):
+        prompts = [
+            AgentPromptRecord("user", "", "Review", "", "", "", False),
+            AgentPromptRecord("system", "", "text-analysis/Summarize", "", "", "", False),
+            AgentPromptRecord("project", "", "text-analysis/Methods/Compare", "", "", "Compare the evidence", False),
+        ]
+        self.editor.setPlainText("Compare evidence")
+        cursor = self.editor.textCursor()
+        cursor.setPosition(7)
+        self.editor.setTextCursor(cursor)
+
+        with patch.object(self.chat.agent_prompts_catalog, "list_prompts", return_value=prompts):
+            menu = self.chat.ui.toolButton_add_to_question.menu()
+            for _opening in range(2):
+                menu.aboutToShow.emit()
+                prompt_actions = menu.actions()[0].menu().actions()
+                self.assertEqual(["Review", "text-analysis"], [action.text() for action in prompt_actions])
+                text_actions = prompt_actions[1].menu().actions()
+                self.assertEqual(["Summarize", "Methods"], [action.text() for action in text_actions])
+                compare_action, = text_actions[1].menu().actions()
+                self.assertEqual("Compare", compare_action.text())
+                compare_action.trigger()
+                self.assertEqual("Compare /text-analysis/Methods/Compare evidence", self.editor.toPlainText())
+                self.editor.undo()
+                self.assertEqual("Compare evidence", self.editor.toPlainText())
+
+    def test_profile_menu_filters_profiles_and_reconfigures_ai(self):
+        app = self.chat.app
+        profile = {
+            "name": "API profile",
+            "api_key": "test-key",
+            "large_model": "large",
+            "fast_model": "fast",
+            "large_model_context_window": "32768",
+            "fast_model_context_window": "32768",
+        }
+        app.ai_models = [
+            profile,
+            dict(profile, name="Missing key", api_key=" "),
+            dict(profile, name="Missing model", fast_model=""),
+            dict(profile, name="Local profile", api_base="http://localhost:11434/v1", api_key=NO_API_KEY_NEEDED),
+            dict(profile, name="ChatGPT profile", api_base=CHATGPT_OAUTH_API_BASE, api_key=NO_API_KEY_NEEDED),
+        ]
+        app.ai = Mock()
+        app.ai.has_active_runs.return_value = False
+        app.ai.get_status.return_value = "ready"
+        app.write_config_ini = Mock()
+        app.settings.update(ai_enable="True", ai_model_index=0)
+        button = self.chat.ui.toolButton_ai_profile
+        menu = button.menu()
+        with patch("qualcoder.ai_llm._chatgpt_oauth_provider") as oauth_provider:
+            oauth_provider.return_value._read_from_disk.return_value = None
+            menu.aboutToShow.emit()
+            self.assertEqual(["API profile", "Local profile"], [action.text() for action in menu.actions()])
+            self.assertTrue(menu.actions()[0].isChecked())
+            menu.actions()[1].trigger()
+            oauth_provider.return_value._read_from_disk.return_value = object()
+            menu.aboutToShow.emit()
+            self.assertEqual("ChatGPT profile", menu.actions()[-1].text())
+            self.assertTrue(menu.actions()[1].isChecked())
+
+        self.assertEqual(3, app.settings["ai_model_index"])
+        self.assertEqual("Local profile", button.text())
+        app.ai.init_llm.assert_called_once_with(self.main_window)
+        app.write_config_ini.assert_called_once_with(app.settings, app.ai_models)
+
+    def test_composer_permissions_use_the_existing_setting(self):
+        app = self.chat.app
+        app.ai_models = []
+        app.write_config_ini = Mock()
+        permissions = self.chat.ui.comboBox_ai_permissions
+        self.assertIs(permissions.parentWidget(), self.composer)
+        self.assertEqual(1, permissions.currentIndex())
+
+        with patch.object(self.chat, "_log_ai_permissions_env_update") as log_change:
+            QTest.mouseClick(permissions, QtCore.Qt.MouseButton.LeftButton)
+            self.assertTrue(permissions.view().isVisible())
+            permissions.hidePopup()
+            permissions.setCurrentIndex(0)
+
+        self.assertEqual(0, app.settings["ai_permissions"])
+        app.write_config_ini.assert_called_once_with(app.settings, app.ai_models)
+        log_change.assert_called_once_with(1, 0)

@@ -55,7 +55,14 @@ from .ai_agent_prompts import (
     prompt_name_key,
 )
 from .ai_chat_transcript import ChatTranscript
-from .ai_llm import extract_ai_memo, ai_quote_search, llm_content_to_text, strip_think_blocks, AICancelled
+from .ai_llm import (
+    AICancelled,
+    ai_quote_search,
+    extract_ai_memo,
+    is_ai_profile_configured,
+    llm_content_to_text,
+    strip_think_blocks,
+)
 from .ai_mcp_schema import (
     MCP_CONTROL_FORMAT_INSTRUCTIONS,
     MCP_CONTROL_SCHEMA_NAMES,
@@ -153,27 +160,6 @@ def render_markdown_to_html(text: str) -> str:
         rendered_html = rendered_html.replace(old, new)
 
     return f'<div style="margin-top: 4px;">{rendered_html}</div>'
-
-class PrefixedComboBox(QtWidgets.QComboBox):
-    """Draw a prefix in the closed combobox without changing the popup item texts."""
-
-    def __init__(self, prefix: str = "", parent: Optional[QtWidgets.QWidget] = None):
-        super().__init__(parent)
-        self._display_prefix = prefix
-
-    def set_display_prefix(self, prefix: str):
-        self._display_prefix = prefix
-        self.update()
-
-    def paintEvent(self, event):
-        painter = QtWidgets.QStylePainter(self)
-        option = QtWidgets.QStyleOptionComboBox()
-        self.initStyleOption(option)
-        if self._display_prefix:
-            option.currentText = self._display_prefix if not option.currentText else f"{self._display_prefix} {option.currentText}"
-        painter.drawComplexControl(QtWidgets.QStyle.ComplexControl.CC_ComboBox, option)
-        painter.drawControl(QtWidgets.QStyle.ControlElement.CE_ComboBoxLabel, option)
-
 
 class TreePopupComboBox(QtWidgets.QWidget):
     """Combo-like selector that uses a dedicated popup QTreeView instead of QComboBox internals."""
@@ -594,9 +580,8 @@ class DialogAIChat(QtWidgets.QDialog):
         self._ai_link_tooltip = None
         self._new_chat_popup_menu = None
         self.setup_chat_selector_widget()
-        self.setup_ai_permissions_combobox()
+        self._setup_question_menus()
         self.ui.comboBox_ai_permissions.currentIndexChanged.connect(self.ai_permissions_changed)
-        self.load_ai_permissions()
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
         self.ui.plainTextEdit_question.installEventFilter(self)
         self.ui.plainTextEdit_question.viewport().installEventFilter(self)
@@ -1475,6 +1460,7 @@ class DialogAIChat(QtWidgets.QDialog):
     def init_styles(self):
         """Style the chat controls and transcript for the selected theme."""
         self.load_ai_permissions()
+        self._update_ai_profile_button()
         self.font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(self.font)
         highlight_color = self.app.highlight_color()
@@ -1518,6 +1504,30 @@ class DialogAIChat(QtWidgets.QDialog):
                 {doc_font}
                 background: transparent;
                 border: none;
+            }}
+            QToolButton#toolButton_add_to_question {{
+                font-size: 16pt;
+            }}
+            QToolButton#toolButton_add_to_question::menu-indicator,
+            QToolButton#toolButton_ai_profile::menu-indicator {{
+                image: none;
+                width: 0px;
+            }}
+            QComboBox#comboBox_ai_permissions {{
+                background: transparent;
+                border: 1px solid transparent;
+                padding: 2px 4px;
+            }}
+            QComboBox#comboBox_ai_permissions:hover, QComboBox#comboBox_ai_permissions:focus {{
+                border-color: palette(mid);
+                border-radius: 4px;
+            }}
+            QComboBox#comboBox_ai_permissions::drop-down {{
+                border: none;
+                width: 0px;
+            }}
+            QComboBox#comboBox_ai_permissions::down-arrow {{
+                image: none;
             }}
             QPushButton#pushButton_question {{
                 background-color: palette(button);
@@ -1587,31 +1597,139 @@ class DialogAIChat(QtWidgets.QDialog):
             return
         self.update_chat_window(scroll_to_bottom=False)
 
-    def setup_ai_permissions_combobox(self):
-        """Replace the Designer combobox with a prefixed, non-editable combobox."""
+    def _setup_question_menus(self) -> None:
+        """Create the prompt and profile menus in the question field."""
 
-        old_combo = self.ui.comboBox_ai_permissions
-        new_combo = PrefixedComboBox(_("AI Permissions:"), old_combo.parentWidget())
-        new_combo.setObjectName(old_combo.objectName())
-        new_combo.setEnabled(old_combo.isEnabled())
-        new_combo.setToolTip(old_combo.toolTip())
-        new_combo.setStatusTip(old_combo.statusTip())
-        new_combo.setWhatsThis(old_combo.whatsThis())
-        new_combo.setAccessibleName(old_combo.accessibleName())
-        new_combo.setAccessibleDescription(old_combo.accessibleDescription())
-        new_combo.setSizePolicy(old_combo.sizePolicy())
-        new_combo.setMinimumSize(old_combo.minimumSize())
-        new_combo.setMaximumSize(old_combo.maximumSize())
-        new_combo.setMinimumContentsLength(old_combo.minimumContentsLength())
-        new_combo.setSizeAdjustPolicy(old_combo.sizeAdjustPolicy())
-        new_combo.setFont(old_combo.font())
-        for i in range(old_combo.count()):
-            new_combo.addItem(old_combo.itemIcon(i), old_combo.itemText(i), old_combo.itemData(i))
-        new_combo.setCurrentIndex(old_combo.currentIndex())
-        layout = old_combo.parentWidget().layout()
-        layout.replaceWidget(old_combo, new_combo)
-        old_combo.deleteLater()
-        self.ui.comboBox_ai_permissions = new_combo
+        add_button = self.ui.toolButton_add_to_question
+        add_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        add_button.setFixedWidth(30)
+        add_button.setAccessibleName(_('Add to question'))
+        add_button.setToolTip(add_button.accessibleName())
+        add_menu = QtWidgets.QMenu(add_button)
+        self._question_prompts_menu = add_menu.addMenu(_('Prompts'))
+        self._question_prompts_menu.setToolTipsVisible(True)
+        self._question_prompts_menu.triggered.connect(self._insert_question_prompt)
+        add_menu.aboutToShow.connect(self._populate_question_prompts_menu)
+        add_button.setMenu(add_menu)
+
+        self.ui.comboBox_ai_permissions.setAccessibleName(_('AI permissions'))
+        profile_button = self.ui.toolButton_ai_profile
+        profile_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        profile_button.setAccessibleName(_('AI profile'))
+        profile_button.setMinimumWidth(36)
+        profile_menu = QtWidgets.QMenu(profile_button)
+        profile_menu.aboutToShow.connect(self._populate_ai_profile_menu)
+        profile_menu.triggered.connect(self._select_ai_profile)
+        profile_button.setMenu(profile_menu)
+
+    def _populate_question_prompts_menu(self) -> None:
+        """List the available chat prompts in their folder hierarchy."""
+
+        self._dismiss_prompt_completion()
+        self._refresh_prompt_completion_records()
+        menu = self._question_prompts_menu
+        for action in menu.actions():
+            submenu = action.menu()
+            if submenu is not None:
+                submenu.deleteLater()
+        menu.clear()
+        folder_menus: dict[tuple[str, ...], QtWidgets.QMenu] = {(): menu}
+        for prompt in self._prompt_completion_records:
+            *folders, name = prompt.name.split('/')
+            folder_path: tuple[str, ...] = ()
+            parent_menu = menu
+            for folder in folders:
+                folder_path += (prompt_name_key(folder),)
+                if folder_path not in folder_menus:
+                    submenu = parent_menu.addMenu(folder)
+                    submenu.setToolTipsVisible(True)
+                    folder_menus[folder_path] = submenu
+                parent_menu = folder_menus[folder_path]
+            reference = '/' + prompt.name
+            action = parent_menu.addAction(name)
+            action.setData(reference)
+            action.setToolTip(prompt.description or reference)
+        if not menu.actions():
+            menu.addAction(_('No prompts available')).setEnabled(False)
+
+    def _insert_question_prompt(self, action: QAction) -> None:
+        """Insert a prompt reference at the caret and preserve the draft."""
+
+        self._suspend_prompt_completion_temporarily()
+        question = self.ui.plainTextEdit_question
+        cursor = question.textCursor()
+        cursor.clearSelection()
+        before = QtGui.QTextCursor(cursor)
+        after = QtGui.QTextCursor(cursor)
+        move = QtGui.QTextCursor.MoveOperation
+        keep_anchor = QtGui.QTextCursor.MoveMode.KeepAnchor
+        before.movePosition(move.PreviousCharacter, keep_anchor)
+        after.movePosition(move.NextCharacter, keep_anchor)
+        prefix = ' ' if before.hasSelection() and not before.selectedText().isspace() else ''
+        suffix = '' if after.selectedText().isspace() else ' '
+        cursor.insertText(prefix + action.data() + suffix)
+        question.setTextCursor(cursor)
+        question.setFocus(Qt.FocusReason.OtherFocusReason)
+
+    def _selected_ai_profile_index(self) -> int:
+        """Return the index selected in the application settings."""
+
+        try:
+            return int(self.app.settings.get('ai_model_index', -1))
+        except (TypeError, ValueError):
+            return -1
+
+    def _update_ai_profile_button(self) -> None:
+        """Display the selected profile and expose its full name as a tooltip."""
+
+        index = self._selected_ai_profile_index()
+        profiles = getattr(self.app, 'ai_models', [])
+        label = profiles[index]['name'] if 0 <= index < len(profiles) else _('AI profile')
+        button = self.ui.toolButton_ai_profile
+        button.setText(label)
+        button.setToolTip(label)
+
+    def _populate_ai_profile_menu(self) -> None:
+        """List only profiles that have the required settings and credentials."""
+
+        menu = self.ui.toolButton_ai_profile.menu()
+        menu.clear()
+        selected_index = self._selected_ai_profile_index()
+        ai = self.app.ai
+        can_switch = ai is None or (not ai.has_active_runs() and ai.get_status() not in ('starting', 'closing'))
+        for index, profile in enumerate(self.app.ai_models):
+            if is_ai_profile_configured(profile):
+                action = menu.addAction(profile['name'].replace('&', '&&'))
+                action.setData(index)
+                action.setCheckable(True)
+                action.setChecked(index == selected_index)
+                action.setEnabled(can_switch)
+        if not menu.actions():
+            menu.addAction(_('No configured AI profiles')).setEnabled(False)
+
+    def _select_ai_profile(self, action: QAction) -> None:
+        """Apply the selected profile to subsequent requests and save it."""
+
+        index = action.data()
+        previous_index = self._selected_ai_profile_index()
+        if not isinstance(index, int) or index == previous_index or not 0 <= index < len(self.app.ai_models):
+            return
+        ai = self.app.ai
+        if ai is not None and (ai.has_active_runs() or ai.get_status() in ('starting', 'closing')):
+            return
+        self.app.settings['ai_model_index'] = index
+        if ai is not None and self.app.settings['ai_enable'] == 'True':
+            ai.init_llm(self.main_window)
+            if self.app.settings['ai_enable'] != 'True':
+                self.app.settings['ai_model_index'] = previous_index
+                self.app.settings['ai_enable'] = 'True'
+                ai.init_llm(self.main_window)
+                return
+        self._update_ai_profile_button()
+        try:
+            self.app.write_config_ini(self.app.settings, self.app.ai_models)
+        except Exception:
+            logger.exception("Could not save the selected AI profile")
 
     def setup_chat_selector_widget(self):
         """Replace the Designer combobox with a combo-like widget backed by a tree popup."""
@@ -1667,6 +1785,7 @@ class DialogAIChat(QtWidgets.QDialog):
             self.agent_prompts_catalog = AiAgentPromptsCatalog(self.app)
             self.ai_mcp_server = self.app.ai_mcp_server
             self.load_ai_permissions()
+            self._update_ai_profile_button()
         self._close_chat_history_connection()
         # init chat history
         self.chat_history_folder = self.app.project_path + '/ai_data'
@@ -1814,8 +1933,11 @@ class DialogAIChat(QtWidgets.QDialog):
         available_height = ui.widget_chat.height() - reserved_height
         screen_limit = self.screen().availableGeometry().height() // 3
         composer_height = min(screen_limit, available_height // 2)
-        padding = ui.horizontalLayout_2.contentsMargins()
-        self.ui.plainTextEdit_question.set_height_limit(composer_height - padding.top() - padding.bottom())
+        padding = ui.question_layout.contentsMargins()
+        controls_height = ui.question_controls_layout.sizeHint().height() + ui.question_layout.spacing()
+        self.ui.plainTextEdit_question.set_height_limit(
+            composer_height - padding.top() - padding.bottom() - controls_height
+        )
 
     def _move_left_controls_to_chat(self):
         """Place the left controls widget at the bottom of the chat area."""
@@ -5606,6 +5728,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                            stream_preview: Optional[str] = None) -> None:
         """Render the current conversation and refresh the chat controls."""
         multi_selection = getattr(self, '_multi_chat_selection_active', False)
+        self.ui.toolButton_add_to_question.setEnabled(not multi_selection and self._prompt_completion_enabled())
         self._follow_ai_output_layout = scroll_to_bottom and self.current_chat_idx >= 0 and not multi_selection
         if multi_selection:
             self.transcript.set_messages(None, [])
