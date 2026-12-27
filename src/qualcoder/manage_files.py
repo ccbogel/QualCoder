@@ -3221,6 +3221,11 @@ class DialogManageFiles(QtWidgets.QDialog):
                 known_file_type = True
             # Media files
             if Path(import_path).suffix.lower() in ('.jpg', '.jpeg', '.png'):
+                image_readable = QtGui.QImageReader(import_path).canRead()
+                if not image_readable:
+                    Message(self.app, _('Image file unreadable'),
+                            _("Cannot import image file") + f":\n{import_path}", "warning").exec()
+                    continue
                 if link_path == "":
                     destination += f"/images/{filename}"
                     try:
