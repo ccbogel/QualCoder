@@ -14,7 +14,7 @@ builtins._ = getattr(builtins, '_', lambda value: value)
 
 from PyQt6 import QtWidgets
 
-from qualcoder import code_av, helpers, import_survey, manage_files, view_charts
+from qualcoder import code_av, helpers, import_survey, manage_files
 from qualcoder.code_av import SegmentGraphicsItem
 from qualcoder.codebook import Codebook
 from qualcoder.import_survey import DialogImportSurvey
@@ -149,14 +149,15 @@ class TestExportImportFileNames(TestCase):
         self.assertRegex(names["talk.mp3"], r"^project_talk_\w+_to_\w+\.mp3$")
 
     def test_chart_export_name_includes_the_chart_type(self):
-        export_html_checkbox = SimpleNamespace(isChecked=lambda: True)
-        charts = SimpleNamespace(app=self.app, ui=SimpleNamespace(checkBox_export_html=export_html_checkbox))
+        charts = SimpleNamespace(app=self.app, current_wordcloud_png=None, current_fig=MagicMock(),
+                                 current_chart_name=ViewCharts._chart_export_name("pie", "freq"))
         with patch.object(QtWidgets.QFileDialog, "getSaveFileName", return_value=("", "")) as dialog:
-            ViewCharts.helper_export_html(charts, MagicMock(), "Pie_chart_code_count")
+            ViewCharts.export_html_file(charts)
         self.assertEqual("project_Pie_chart_code_count.html", Path(dialog.call_args.args[2]).name)
-        source = Path(view_charts.__file__).read_text(encoding="utf-8")
-        self.assertEqual(0, source.count("self.helper_export_html(fig)"))
-        self.assertEqual(23, source.count("self.helper_export_html(fig, "))
+        charts.current_fig.write_html.assert_not_called()
+        with patch.object(QtWidgets.QFileDialog, "getSaveFileName", return_value=("", "")) as dialog:
+            ViewCharts.export_png(charts)
+        self.assertEqual("project_Pie_chart_code_count.png", Path(dialog.call_args.args[2]).name)
 
     def test_codebook_export_names_include_the_project_and_with_memos(self):
         for memos, expected in ((False, "project_Codebook.odt"), (True, "project_Codebook_with_memos.odt")):
