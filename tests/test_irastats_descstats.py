@@ -72,6 +72,13 @@ class TestRows(unittest.TestCase):
         self.assertEqual(rows[0], ["chat", 2, round(100.0 * 2 / 7, 4)])
         self.assertEqual(len(rows), 5)
 
+    def test_segments_without_value_have_their_own_row(self):
+        # regression: the breakdown did not add up to the totals
+        segments = [{"text": "chat chien", "variables": {"v": "a"}}, {"text": "chat", "variables": {"v": ""}},
+                    {"text": "chat", "variables": {}}]
+        stats = descendant_statistics(build_lexical_table(segments), variable="v")
+        self.assertEqual([row[:3] for row in variable_rows(stats)], [["(no value)", 2, 2], ["a", 1, 2]])
+
     def test_hapax_rows(self):
         self.assertEqual(len(hapax_rows(self.stats)), 3)
 
@@ -89,7 +96,8 @@ class TestHtml(unittest.TestCase):
     def test_table_html(self):
         out = table_html(["a", "b"], [["<x>", 1]], row_classes=["pos"])
         self.assertIn('<tr class="pos">', out)
-        self.assertIn("<td>&lt;x&gt;</td>", out)
+        self.assertIn('<td class="name">&lt;x&gt;</td>', out)
+        self.assertIn("<td>1</td>", out)
 
     def test_descstats_html(self):
         html = descstats_html(self.stats if hasattr(self, "stats") else descendant_statistics(make_table(), variable="code"),

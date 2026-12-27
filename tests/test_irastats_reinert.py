@@ -28,7 +28,16 @@ class TestSplitUci(unittest.TestCase):
         text = "alpha beta. gamma delta. epsilon zeta. eta theta."
         ucis = split_uci(text, size=4)
         # sentences of 2 tokens packed by 2 -> UCI of 4 tokens, never crossing a sentence
-        self.assertEqual(ucis, ["alpha beta gamma delta", "epsilon zeta eta theta"])
+        self.assertEqual(ucis, ["alpha beta. gamma delta.", "epsilon zeta. eta theta."])
+
+    def test_uci_keeps_source_text(self):
+        text = "¿Dónde estás?  No sé, quizá en casa.\nAdiós."
+        self.assertEqual(split_uci(text, size=40), ["¿Dónde estás?  No sé, quizá en casa.\nAdiós."])
+        self.assertEqual(split_uci(text, size=5), ["¿Dónde estás?", "No sé, quizá en casa.", "Adiós."])
+        self.assertEqual(split_uci(text, size=3), ["¿Dónde estás?", "No sé, quizá", "en casa.", "Adiós."])
+
+    def test_windows_line_endings(self):
+        self.assertEqual(split_uci("uno dos.\r\ntres cuatro.\r\n", size=2), ["uno dos.", "tres cuatro."])
 
     def test_long_sentence_hard_cut(self):
         text = " ".join(f"w{i}" for i in range(10)) + "."
@@ -75,6 +84,17 @@ class TestBestBinarySplit(unittest.TestCase):
         self.assertEqual(labels[2], labels[3])
         self.assertNotEqual(labels[0], labels[2])
         self.assertGreater(chi2, 0)
+
+    def test_segments_of_one_word(self):
+        # regression: free associations and one-word answers ended in "ARPACK error 3"
+        from scipy import sparse
+        rng = np.random.default_rng(1233)
+        n_forms, n_uci = int(rng.integers(52, 90)), int(rng.integers(60, 400))
+        matrix = np.zeros((n_forms, n_uci), dtype=np.int64)
+        matrix[rng.integers(0, n_forms, n_uci), np.arange(n_uci)] = 1
+        labels, chi2 = best_binary_split(sparse.csr_matrix(matrix))
+        self.assertAlmostEqual(chi2, n_uci)  # no form on both sides
+        self.assertEqual(set(labels), {0, 1})
 
     def test_too_few_columns(self):
         from scipy import sparse
@@ -139,7 +159,7 @@ class TestReinertClassification(unittest.TestCase):
 
     def test_ca_forms_x_classes(self):
         ca = self.result["ca"]
-        self.assertEqual(ca["col_labels"], [f"class {c['id']}" for c in self.result["classes"]])
+        self.assertEqual(ca["col_labels"], [f"Class {c['id']}" for c in self.result["classes"]])
         self.assertGreater(ca["inertia"], 0)
 
     def test_deterministic(self):
@@ -235,21 +255,106 @@ class TestReinertClassification(unittest.TestCase):
         # binary tree with k leaves: k-1 internal nodes, 2 segments per edge
         self.assertEqual(len(ax.lines), 4 * (k - 1))
         texts = [t.get_text() for t in ax.texts]
-        self.assertTrue(any(t.startswith("class 1") for t in texts))
-        self.assertTrue(any(t.startswith("class 2") for t in texts))
+        self.assertTrue(any(t.startswith("Class 1") for t in texts))
+        self.assertTrue(any(t.startswith("Class 2") for t in texts))
+        self.assertGreaterEqual(min(ax.get_yticks()), 0)  # chi2 is never negative
         self.assertIn("chi2", ax.get_ylabel())
         # each class is labelled horizontally, in a block, with its most
         # representative forms (one per line under the class label)
         self.assertTrue(any("chat" in t for t in texts))
         self.assertTrue(any("voiture" in t for t in texts))
-        class_texts = [t for t in ax.texts if t.get_text().startswith("class")]
+        class_texts = [t for t in ax.texts if t.get_text().startswith("Class")]
         self.assertTrue(all(t.get_rotation() == 0 for t in class_texts))
         self.assertTrue(any("\nchat" in t.get_text() for t in class_texts))
         # leaf branches are colored per class (not gray), labels too
         leaf_colors = {ln.get_color() for ln in ax.lines if ln.get_color() != "#555555"}
         self.assertGreaterEqual(len(leaf_colors), 2)
-        text_colors = {t.get_color() for t in ax.texts if t.get_text().startswith("class")}
+        text_colors = {t.get_color() for t in ax.texts if t.get_text().startswith("Class")}
         self.assertGreaterEqual(len(text_colors), 2)
+
+
+def make_topic_segments(sizes, seed=0, words_per_segment=12):
+    """Segments that mix the vocabulary of their topic with shared words, and their topic. """
+
+    rng = np.random.default_rng(seed)
+    shared = [f"comun{i}" for i in range(60)]
+    segments = []
+    for topic, size in enumerate(sizes):
+        own = [f"tema{topic}x{i}" for i in range(25)]
+        for _ in range(size):
+            words = [rng.choice(own) if rng.random() < 0.5 else rng.choice(shared) for _ in range(words_per_segment)]
+            segments.append({"text": " ".join(words), "variables": {"topic": topic}, "document": f"doc{topic}"})
+    return segments
+
+
+class TestReinertMethod(unittest.TestCase):
+
+    def test_classes_do_not_depend_on_the_order_of_the_documents(self):
+        # regression: renaming a file moved a third of the segments to another class
+        segments = make_topic_segments([40, 40, 40, 40], seed=1)
+        order = np.random.default_rng(7).permutation(len(segments))
+        first = reinert_from_segments(segments, language="xx", max_classes=8, min_class_size=1)
+        second = reinert_from_segments([segments[i] for i in order], language="xx", max_classes=8, min_class_size=1)
+        groups = [{}, {}]
+        for group, result in zip(groups, (first, second)):
+            for text, class_id in zip(result["uci_texts"], result["class_of_uci"]):
+                group.setdefault(class_id, set()).add(text)
+        self.assertGreater(first["n_classes"], 4)
+        self.assertEqual({frozenset(texts) for texts in groups[0].values()},
+                         {frozenset(texts) for texts in groups[1].values()})
+
+    def test_automatic_minimum_size(self):
+        # regression: asking for 30 classes gave 30 classes, however small
+        result = reinert_from_segments(make_topic_segments([60, 60, 60]), language="xx", max_classes=10)
+        self.assertEqual(result["params"]["min_class_size"], 18)
+        self.assertGreaterEqual(min(cls["size"] for cls in result["classes"]), 18)
+        self.assertEqual(sum(cls["size"] for cls in result["classes"]), result["n_classified"])
+        for cls in result["classes"]:  # each class gathers the segments of one topic
+            topics = [index // 60 for index in cls["uci_indices"]]
+            self.assertGreater(max(topics.count(topic) for topic in range(3)) / len(topics), 0.9)
+
+    def test_minimum_size_larger_than_the_corpus(self):
+        result = reinert_from_segments(make_topic_segments([20, 20]), language="xx", min_class_size=1000)
+        self.assertEqual([cls["size"] for cls in result["classes"]], [40])
+
+    def test_class_chi2_is_the_one_of_class_against_the_rest(self):
+        # regression: it was calculated on a forms x forms table and exceeded the total
+        result = reinert_from_segments(make_topic_segments([30, 30, 30]), language="xx", max_classes=3,
+                                       min_class_size=1)
+        presence = (result["table"].active_matrix > 0).toarray().astype(int)
+        class_of_uci = np.array(result["class_of_uci"])
+        for cls in result["classes"]:
+            inside = presence[:, class_of_uci == cls["id"]].sum(axis=1)
+            outside = presence[:, (class_of_uci > 0) & (class_of_uci != cls["id"])].sum(axis=1)
+            self.assertAlmostEqual(cls["chi2"], chi2_contingency(np.vstack([inside, outside])))
+            self.assertLessEqual(cls["chi2"], result["chi2"] + 1e-6)
+
+    def test_profile_counts_segments_and_not_repetitions(self):
+        # regression: a word said 10 times in one segment looked characteristic of the class
+        segments = [{"text": "casa madre hijo comida" + (" bendito" * 10 if i == 0 else ""), "variables": {}}
+                    for i in range(30)]
+        segments += [{"text": "tren camino frontera viaje", "variables": {}} for _ in range(30)]
+        result = reinert_from_segments(segments, language="xx", max_classes=2, min_class_size=1)
+        profile = {p["forme"]: p["valeur"] for cls in result["classes"] for p in cls["profile"] if p["valeur"] > 0}
+        self.assertAlmostEqual(profile["bendito"], 60 / 59)  # 1 of 30 segments against 0 of 30
+        self.assertAlmostEqual(profile["casa"], 60.0)
+
+    def test_units_without_active_forms_stay_unclassified(self):
+        texts = ["chat chien os patte", "chat chien os", "voiture route moteur roue", "voiture route moteur",
+                 "chat chien patte", "voiture moteur roue", "le la les", "de du des"]
+        table = build_lexical_table([{"text": text, "variables": {}} for text in texts], language="fr", min_freq=2,
+                                    function_words="supplementary")
+        result = reinert_classification(table, max_classes=2, min_class_size=2)
+        self.assertEqual(result["class_of_uci"][6:], [0, 0])
+        self.assertEqual(result["n_classified"], 6)
+        self.assertAlmostEqual(result["classified_percent"], 75.0)
+        self.assertEqual(len(result["ca"]["col_labels"]), result["n_classes"])
+
+    def test_representative_segments_name_their_document(self):
+        result = reinert_from_segments(make_topic_segments([20, 20]), language="xx", max_classes=2)
+        for cls in result["classes"]:
+            for representative in cls["representative_ucis"]:
+                self.assertIn(representative["document"], ("doc0", "doc1"))
 
 
 if __name__ == "__main__":

@@ -16,7 +16,10 @@ from qualcoder.irastats.corpus import (
     parse_iramuteq,
     segment_to_iramuteq,
 )
-from tests.test_irastats_corpus import make_conn
+try:
+    from test_irastats_corpus import make_conn  # unittest discover, pytest
+except ImportError:
+    from tests.test_irastats_corpus import make_conn  # python -m unittest tests.<module>
 
 
 class TestToken(unittest.TestCase):
@@ -45,8 +48,9 @@ class TestSegmentFormat(unittest.TestCase):
         self.assertIn("*code_beta", lines[0])
         self.assertIn("*cas_caseA", lines[0])
         self.assertIn("*doc_doc1_txt", lines[0])
-        self.assertIn("*file_lang_fr", lines[0])
-        self.assertIn("*case_sexe_F", lines[0])
+        # IRaMuTeQ takes the name of the variable up to the first "_"
+        self.assertIn("*lang_fr", lines[0])
+        self.assertIn("*sexe_F", lines[0])
         self.assertNotIn("=", lines[0])
         self.assertEqual(lines[1], "le chat mange")
 
@@ -67,6 +71,28 @@ class TestSegmentFormat(unittest.TestCase):
             count = export_iramuteq(segments, str(path))
             self.assertEqual(count, 4)
             self.assertEqual(path.read_text(encoding="utf-8"), text)
+
+    def test_accents_names_and_empty_values(self):
+        segment = {"text": "Hola", "document": "Entrevista 1", "case": "Ana López", "codes": ["Violencia doméstica"],
+                   "variables": {"case:Región de origen": "Michoacán", "case:Edad": "", "file:Año": "30 a 40 años"}}
+        header = segment_to_iramuteq(segment).split("\n")[0]
+        self.assertEqual(header, "**** *code_Violencia_domestica *cas_Ana_Lopez *doc_Entrevista_1 "
+                                 "*regionDeOrigen_Michoacan *anio_30_a_40_anios")
+
+    def test_same_name_in_files_and_cases_or_reserved(self):
+        segment = {"text": "x", "variables": {"case:Sexo": "a", "file:Sexo": "b", "file:doc": "c"}}
+        parsed = parse_iramuteq(format_iramuteq([segment]))[0]
+        self.assertEqual(parsed["variables"], {"caseSexo": "a", "fileSexo": "b", "fileDoc": "c"})
+        self.assertEqual(parsed["document"], "")
+
+    def test_other_writing_systems_are_kept(self):
+        header = segment_to_iramuteq({"text": "x", "codes": ["社区 が"], "variables": {}}).split("\n")[0]
+        self.assertEqual(header, "**** *code_社区_が")
+
+    def test_marks_inside_the_text_do_not_start_another_text(self):
+        segments = [{"text": "Uno\n**** dos\n-*tres\nx ****", "variables": {}}]
+        self.assertEqual(len(parse_iramuteq(format_iramuteq(segments))), 1)
+        self.assertNotIn("-*", format_iramuteq(segments))
 
 
 class TestParseIramuteq(unittest.TestCase):
@@ -117,7 +143,8 @@ class TestParseIramuteq(unittest.TestCase):
         self.assertEqual(parsed[0]["case"], "caseA")
         self.assertEqual(parsed[0]["text"], segments[0]["text"])
         self.assertIn("alpha + beta", parsed[0]["variables"].get("code", ""))
-        self.assertEqual(parsed[0]["variables"].get("file"), "lang_fr")
+        self.assertEqual(parsed[0]["variables"].get("lang"), "fr")
+        self.assertEqual(parsed[0]["variables"].get("sexe"), "F")
 
     def test_iramuteq_to_rows(self):
         columns, rows = iramuteq_to_rows(parse_iramuteq(self.SAMPLE))

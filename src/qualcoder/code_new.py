@@ -44,6 +44,7 @@ DEFAULT_QUICK_COLORS = ["#F5A9A9", "#F7BE81", "#F4FA58", "#81F781", "#81F7F3",
 MAX_QUICK_COLORS = 10
 MAX_VISIBLE_NAMES = 12
 EXCERPT_CHARS = 1000  # Enough for one line and its tooltip, longer text is slow to measure
+MEMO_EXTRA_HEIGHT = 130  # Room to write when a memo opens, less on small screens
 
 
 def load_quick_colors(app) -> list[str]:
@@ -153,7 +154,7 @@ class DialogNewCode(QtWidgets.QDialog):
     With block_existing, existing names are refused instead, as in Code organiser and the merge of reports.
     With edit_code the same dialog edits name, color and memo of that code, without the list of codes.
     With segment_text a second memo is offered for the selected text that will be coded.
-    Memos open folded, each with a + button that unfolds it.
+    Memos open folded, each with a + button that unfolds it and folds the other one.
     DialogNewCategory uses the same dialog for categories, without colors. """
 
     kind = "code"
@@ -210,7 +211,9 @@ class DialogNewCode(QtWidgets.QDialog):
         name_field = self.ui.comboBox_name.lineEdit() if edit_code is None else self.ui.lineEdit_name
         if edit_code is None:
             title = _("New category") if self.is_category else _("New code")
-            self.setWindowTitle(title + (f": {destination}" if destination else ""))
+            if destination:
+                title = (_("New category in: ") if self.is_category else _("New code in: ")) + destination
+            self.setWindowTitle(title)
             self.ui.lineEdit_name.hide()
             self._prepare_name_list()
             self.ui.textEdit_memo.setPlainText(initial_memo)
@@ -385,7 +388,7 @@ class DialogNewCode(QtWidgets.QDialog):
         existing = self._existing_code()
         name_in_use = self._name_in_use(name)
         if name_in_use:
-            self._set_name_label(_("this name is already in use"), warning=True)
+            self._set_name_label(_("already used by another code or category"), warning=True)
         elif existing is not None and self.allow_existing:
             self._set_name_label(_("existing code, it will be applied"))
         elif existing is not None and self.is_category:
@@ -418,7 +421,7 @@ class DialogNewCode(QtWidgets.QDialog):
         self.memo_boxes = {
             self.ui.pushButton_show_memo: (self.ui.frame_memo, self.ui.textEdit_memo),
             self.ui.pushButton_show_segment_memo: (self.ui.frame_segment_memo, self.ui.textEdit_segment_memo)}
-        self.extra_height = 0
+        self.extra_height = MEMO_EXTRA_HEIGHT
         for button, (frame, text_edit) in self.memo_boxes.items():
             frame.hide()
             button.setIcon(qta.icon('mdi6.plus', options=[{'scale_factor': 1.3}]))
@@ -427,27 +430,33 @@ class DialogNewCode(QtWidgets.QDialog):
             text_edit.textChanged.connect(self._show_memo_excerpts)
 
     def _unfold_or_fold_memo(self, unfolded: bool):
-        """ Show or hide the memo of the pressed button, and fit the window to it.
-        Height added by the user to write goes away when no memo is open, and returns with the next one. """
+        """ Show or hide the memo of the pressed button, and fit the window to it. Only one memo is open at a time.
+        The extra height to write goes away when no memo is open, and returns with the next one. """
 
-        button = self.sender()
-        frame, text_edit = self.memo_boxes[button]
-        other_open = any(b.isChecked() for b in self.memo_boxes if b is not button)
+        pressed_button = self.sender()
         extra_height = self.height() - self.minimumSizeHint().height()
-        if extra_height > 0 or other_open or not unfolded:
-            self.extra_height = extra_height
-        frame.setVisible(unfolded)
-        button.setIcon(qta.icon('mdi6.minus' if unfolded else 'mdi6.plus', options=[{'scale_factor': 1.3}]))
+        any_open = any(not frame.isHidden() for frame, _text_edit in self.memo_boxes.values())
+        self.extra_height = extra_height if any_open else max(extra_height, self.extra_height)
+        for button, (frame, _text_edit) in self.memo_boxes.items():
+            is_open = unfolded and button is pressed_button
+            button.blockSignals(True)
+            button.setChecked(is_open)
+            button.blockSignals(False)
+            button.setIcon(qta.icon('mdi6.minus' if is_open else 'mdi6.plus', options=[{'scale_factor': 1.3}]))
+            frame.setVisible(is_open)
         self.layout().activate()
-        extra_height = self.extra_height if unfolded or other_open else 0
-        self.resize(self.width(), self.minimumSizeHint().height() + extra_height)
         screen = self.screen().availableGeometry()
+        height = self.minimumSizeHint().height()
+        if unfolded:
+            title_bar_height = self.frameGeometry().height() - self.height()
+            height += max(0, min(self.extra_height, screen.height() - title_bar_height - height))
+        self.resize(self.width(), height)
         hidden_height = self.frameGeometry().bottom() - screen.bottom()
         if hidden_height > 0:  # Move up so the OK button stays on the screen
             self.move(self.x(), max(screen.top(), self.y() - hidden_height))
         self._show_memo_excerpts()
         if unfolded:
-            text_edit.setFocus()
+            self.memo_boxes[pressed_button][1].setFocus()
 
     def _show_memo_excerpts(self):
         """ First words of each folded memo beside its button, or the selected text for the coded segment memo. """
