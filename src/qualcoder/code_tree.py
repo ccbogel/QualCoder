@@ -1716,6 +1716,17 @@ class CodeTreeController(QtCore.QObject):
                 try:
                     cur.execute("update code_text set cid=? where ctid=?", [new_cid, ct[0]])
                 except sqlite3.IntegrityError:
+                    # Need to collate memo and apply any important mark
+                    cur.execute("select cid,fid,pos0,pos1, owner, memo, important from code_text where ctid=?", [ct[0]])
+                    dup_res = cur.fetchone()
+                    if dup_res:
+                        if dup_res[6] == 1:
+                            cur.execute("update code_text set important=1 where cid=? and fid=? and pos0=? and pos1=? and owner=?",
+                                        [new_cid, dup_res[1],dup_res[2], dup_res[3], dup_res[4]])
+                        if dup_res[5] != "":
+                            memo_extra = f"\n{dup_res[5]}"
+                            cur.execute("update code_text set memo = memo || ? where cid=? and fid=? and pos0=? and pos1=? and owner=?",
+                                        [memo_extra, new_cid, dup_res[1],dup_res[2], dup_res[3], dup_res[4]])
                     cur.execute("delete from code_text where ctid=?", [ct[0]])
             av_sql = "select avid from code_av where cid=?"
             cur.execute(av_sql, [old_cid])
@@ -1723,7 +1734,7 @@ class CodeTreeController(QtCore.QObject):
             for av in av_res:
                 try:
                     cur.execute("update code_av set cid=? where avid=?", [new_cid, av[0]])
-                except sqlite3.IntegrityError:
+                except sqlite3.IntegrityError:  # Will not happen, as no unique constraint applied
                     cur.execute("delete from code_av where avid=?", [av[0]])
             img_sql = "select imid from code_image where cid=?"
             cur.execute(img_sql, [old_cid])
@@ -1731,7 +1742,7 @@ class CodeTreeController(QtCore.QObject):
             for img in img_res:
                 try:
                     cur.execute("update code_image set cid=? where imid=?", [new_cid, img[0]])
-                except sqlite3.IntegrityError:
+                except sqlite3.IntegrityError:  # Will not happen, as no unique constraint applied
                     cur.execute("delete from code_image where imid=?", [img[0]])
             deleted_links = delete_orphan_segment_links(cur)
             # Re-parent the merged code's sub-codes onto the target code (no orphans).
