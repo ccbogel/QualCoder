@@ -24,7 +24,7 @@ class TestAiAgentCallLimits(TestCase):
         self.chat._mcp_reflection_system_prompt.return_value = 'Reflect'
         self.chat._compact_mcp_result_content.return_value = '{}'
         self.chat._normalize_progress_note.side_effect = lambda text, **kwargs: text
-        self.chat._short_reflection_next_step_note.return_value = ''
+        self.chat._short_reflection_note.return_value = ''
         self.chat._mcp_final_answer_system_prompt.return_value = 'Final'
         for method_name in (
             '_parse_mcp_planner_response', '_parse_mcp_reflection_response',

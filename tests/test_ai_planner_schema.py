@@ -90,7 +90,7 @@ def controller_payload(reflection: bool = False, **changes) -> dict:
         'answer_brief': '',
     }
     if reflection:
-        payload.update(reflection_summary='', next_step_note='', continue_deferred_calls=False, revised_calls=[])
+        payload.update(reflection_summary='', continue_deferred_calls=False, revised_calls=[])
     else:
         payload.update(plan_summary='', calls=[])
     payload.update(changes)

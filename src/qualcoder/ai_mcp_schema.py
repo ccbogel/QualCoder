@@ -83,10 +83,7 @@ def mcp_control_json_schema(reflection: bool = False) -> dict[str, Any]:
         'action': {'type': 'string', 'enum': ['call_mcp', 'final_answer', 'ask_user']},
     }
     if reflection:
-        properties.update({
-            'reflection_summary': {'type': 'string'},
-            'next_step_note': {'type': 'string'},
-        })
+        properties['reflection_summary'] = {'type': 'string'}
     else:
         properties['plan_summary'] = {'type': 'string'}
     properties.update({
