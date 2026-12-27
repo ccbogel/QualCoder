@@ -182,6 +182,18 @@ class TestChartPreview(TestCase):
                     self.assertTrue(fonts)
                     self.assertTrue(all("DejaVu Serif" in families for families in fonts), fonts)
 
+    def test_dollar_signs_in_names_are_drawn_as_written(self):
+        # between two dollar signs matplotlib reads a formula, and this one cannot be read
+        figures = sample_figures("Cost $5 \\frac{ and $10")
+        del figures["histogram"]  # It has values, not names
+        for name, plotly_figure in figures.items():
+            with self.subTest(chart=name):
+                figure = matplotlib_figure(plotly_figure, 6.0, 4.0)
+                FigureCanvasAgg(figure).draw()
+                texts = [text for text in figure.findobj(Text) if "$" in text.get_text()]
+                self.assertTrue(texts)
+                self.assertFalse(any(text.get_parse_math() for text in texts))
+
 
 class TestChartDataTables(TestCase):
 

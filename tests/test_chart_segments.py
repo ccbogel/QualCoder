@@ -3,7 +3,7 @@
 import ast
 import base64
 import builtins
-from itertools import product
+from itertools import chain, product
 import json
 import math
 import os
@@ -297,16 +297,17 @@ class TestChartSegments(TestCase):
                     for index, names in enumerate(figure.spokes)}
         points = {}
         rng = random.Random(1)
+        # Away from the edges when there is room, as a click lands on a whole pixel
+        edge_x, edge_y = np.ptp(figure.chart_axes.transData.inverted().transform([(0, 0), (2, 2)]), axis=0)
         for x0, x1, y0, y1, path, names in figure.marks:
-            inside = [((x0 + x1) / 2, (y0 + y1) / 2)]
-            inside += [(rng.uniform(x0, x1), rng.uniform(y0, y1)) for _try in range(800)]
-            inside = [point for point in inside if figure._mark_names_at(*point) == names]
-            # Away from the edges when there is room, as a click lands on a whole pixel
-            edge_x, edge_y = np.ptp(figure.chart_axes.transData.inverted().transform([(0, 0), (2, 2)]), axis=0)
-            roomy = (point for point in inside if all(
+            candidates = chain([((x0 + x1) / 2, (y0 + y1) / 2)],
+                               ((rng.uniform(x0, x1), rng.uniform(y0, y1)) for _try in range(800)))
+            inside = (point for point in candidates if figure._mark_names_at(*point) == names)
+            first = next(inside)
+            roomy = (point for point in chain([first], inside) if all(
                 figure._mark_names_at(point[0] + side_x * edge_x, point[1] + side_y * edge_y) == names
                 for side_x, side_y in product((-1, 1), repeat=2)))
-            points[names] = to_pixels(next(roomy, inside[0]))
+            points[names] = to_pixels(next(roomy, first))
         return points
 
     def _value_shown(self, data):
@@ -333,15 +334,21 @@ class TestChartSegments(TestCase):
                     if self.charts.current_fig is None:
                         continue
                     values = chart_values(self.charts.current_fig, data in MEASURES)
-                    self.assertEqual(set(values), set(self._mark_points()))
-                    for names, value in values.items():
-                        self.charts.set_side_pane_visible(False)
-                        self.qt_app.processEvents()
-                        self.charts.preview_canvas.draw()
-                        self._click(self._mark_points()[names])
+                    self.charts.set_side_pane_visible(False)
+                    self.qt_app.processEvents()
+                    self.charts.preview_canvas.draw()
+                    points = self._mark_points()
+                    self.assertEqual(set(values), set(points))
+                    for index, (names, value) in enumerate(values.items()):
+                        self._click(points[names])
                         self.assertEqual(names, self.charts.segments_panel.names)
                         self.assertEqual(value, self._value_shown(data))
                         self.assertFalse(ui.widget_chart_segments.isHidden())
+                        if index == 0:
+                            # The first click opened the pane, the chart is narrower for the next ones
+                            self.qt_app.processEvents()
+                            self.charts.preview_canvas.draw()
+                            points = self._mark_points()
                         checked += 1
         self.assertGreater(checked, 600)
 

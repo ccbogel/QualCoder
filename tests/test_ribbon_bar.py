@@ -1,9 +1,14 @@
+import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 from unittest import TestCase
+from unittest.mock import patch
 
 from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtTest import QTest
 
+from qualcoder import ribbon_bar
 from qualcoder.ribbon_bar import COLLAPSED, COMPACT, FULL, RIGHT_MARGIN, RibbonBar
 
 
@@ -12,6 +17,7 @@ class TestRibbonBar(TestCase):
 
     @classmethod
     def setUpClass(cls):
+        os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
         cls.qt_app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
 
     def setUp(self):
@@ -260,7 +266,7 @@ class TestRibbonBar(TestCase):
         self.assertIn("QGroupBox#groupBox QComboBox QLineEdit {border: none;", style)
         self.assertIn("QGroupBox#groupBox QCheckBox::indicator {width:", style)
         self.assertIn("border-radius: 4px", style.split("QCheckBox::indicator {", 1)[1].split("}", 1)[0])
-        check_mark = style.split("QCheckBox::indicator:checked {", 1)[1].split("url('", 1)[1].split("')", 1)[0]
+        check_mark = style.split("QCheckBox::indicator:checked {", 1)[1].split('url("', 1)[1].split('")', 1)[0]
         self.assertTrue(Path(check_mark).is_file())
         self.assertFalse(QtGui.QImage(check_mark).isNull())
 
@@ -360,3 +366,17 @@ class TestRibbonBar(TestCase):
         self._show(1200)
         self.assertGreater(self.bar.height(), 102)
         self.assertGreater(self.large.height(), 76)
+
+    def test_bar_keeps_its_style_when_the_temporary_folder_has_an_apostrophe(self):
+        messages = []
+        previous = QtCore.qInstallMessageHandler(lambda mode, context, message: messages.append(message))
+        self.addCleanup(QtCore.qInstallMessageHandler, previous)
+        ribbon_bar._check_mark_file.cache_clear()
+        self.addCleanup(ribbon_bar._check_mark_file.cache_clear)
+        with TemporaryDirectory() as parent:
+            folder = Path(parent) / "O'Brien"
+            folder.mkdir()
+            with patch('qualcoder.ribbon_bar._check_mark_folder', return_value=SimpleNamespace(name=str(folder))):
+                RibbonBar(self.bar)
+                self._show(1200)
+        self.assertEqual([], [message for message in messages if 'stylesheet' in message])

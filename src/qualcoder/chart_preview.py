@@ -28,7 +28,7 @@ import html
 import math
 import re
 
-from matplotlib import colors as mcolors
+from matplotlib import colors as mcolors, rc_context
 from matplotlib.figure import Figure
 from matplotlib.patches import PathPatch, Rectangle, Wedge
 from matplotlib.path import Path as DrawingPath
@@ -72,22 +72,28 @@ class ChartFigure(Figure):
     def draw(self, renderer):
         """Long names are written in the lines that fit at the size being drawn."""
 
-        self.use_cjk_fonts()
-        size = tuple(self.get_size_inches())
-        if self.name_writers and size != self.size_of_names:
-            self.size_of_names = size
-            self.axes_to_place, self.renderer_of_names = True, renderer
-            try:
-                self.write_names()
-            finally:
-                self.axes_to_place, self.renderer_of_names = False, None
-            self.use_cjk_fonts()  # Texts made while the names were written
-        super().draw(renderer)
+        # Texts made while drawing keep their dollar signs too
+        with rc_context({"text.parse_math": False}):
+            self.prepare_texts()
+            size = tuple(self.get_size_inches())
+            if self.name_writers and size != self.size_of_names:
+                self.size_of_names = size
+                self.axes_to_place, self.renderer_of_names = True, renderer
+                try:
+                    self.write_names()
+                finally:
+                    self.axes_to_place, self.renderer_of_names = False, None
+                self.prepare_texts()  # Texts made while the names were written
+            super().draw(renderer)
 
-    def use_cjk_fonts(self):
-        """Chinese, Japanese and Korean names are drawn with a font of the system that has them."""
+    def prepare_texts(self):
+        """Dollar signs are text, not the marks of a formula. Chinese, Japanese and Korean names are drawn
+        with a font of the system that has them."""
 
-        apply_cjk_font_fallback_to_texts(self.findobj(Text))
+        texts = self.findobj(Text)
+        for text in texts:
+            text.set_parse_math(False)
+        apply_cjk_font_fallback_to_texts(texts)
 
     def write_names(self):
         for write in self.name_writers:

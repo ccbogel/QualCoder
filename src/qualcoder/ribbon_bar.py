@@ -99,7 +99,7 @@ def _button_rules(parent_selector, text, background):
 def _check_mark_folder():
     """Folder for the check mark images of this run, removed when QualCoder closes."""
 
-    return tempfile.TemporaryDirectory(prefix="qualcoder_")
+    return tempfile.TemporaryDirectory(prefix="qualcoder_", ignore_cleanup_errors=True)
 
 
 @functools.lru_cache(maxsize=None)
@@ -143,11 +143,12 @@ def _field_rules(parent_selector, text, background, point_size):
             f"{box} {{width: {size}px; height: {size}px; border: 1px solid {_blend(text, background, 0.4)};"
             f" border-radius: 4px; background: {base};}}"
             f"{box}:hover {{border-color: {_blend(text, background, 0.7)};}}"
-            f"{box}:checked {{background: {highlight}; border-color: {highlight}; image: url('{check_mark}');}}"
+            # Double quotes, as the path can have an apostrophe
+            f'{box}:checked {{background: {highlight}; border-color: {highlight}; image: url("{check_mark}");}}'
             f"{box}:disabled {{background: {_blend(text, background, 0.06)};"
             f" border-color: {_blend(text, background, 0.2)};}}"
             f"{box}:checked:disabled {{background: {_blend(text, background, 0.3)}; border-color: transparent;"
-            f" image: url('{disabled_mark}');}}")
+            f' image: url("{disabled_mark}");}}')
 
 
 def _frame_and_button_rules(frame_selector, text, background, point_size):

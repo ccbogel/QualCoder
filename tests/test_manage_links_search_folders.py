@@ -1,6 +1,7 @@
 """Test for the folder search of Manage links."""
 
 import builtins
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
@@ -18,6 +19,7 @@ class TestManageLinksSearchFolders(TestCase):
 
     @classmethod
     def setUpClass(cls):
+        os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
         cls.qt_app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
 
     def test_search_finds_the_file_in_a_sub_folder_of_home(self):

@@ -29,6 +29,10 @@ class TestSettingsSections(TestCase):
         icons = patch('qualcoder.settings.qta.icon', return_value=QtGui.QIcon())
         icons.start()
         self.addCleanup(icons.stop)
+        # The delayed calls of the dialog would run after the test deletes it
+        delayed_calls = patch.object(QtCore.QTimer, 'singleShot')
+        delayed_calls.start()
+        self.addCleanup(delayed_calls.stop)
         self.application = App.__new__(App)
         self.application.confighome = temporary_directory.name
         self.application.configpath = str(Path(temporary_directory.name) / 'config.ini')
