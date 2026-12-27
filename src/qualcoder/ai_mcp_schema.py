@@ -10,10 +10,12 @@ from jsonschema import Draft202012Validator
 MCP_CONTROL_SCHEMA_NAMES = frozenset({
     'mcp_planner_control', 'mcp_replanner_control', 'mcp_reflection_control',
 })
+_READ_WINDOW_FIELDS = ('start', 'length', 'line_start', 'line_end')
 MCP_CONTROL_FORMAT_INSTRUCTIONS = (
     'For MCP calls in this response, encode tools/call params.arguments as a JSON '
     'string containing an object, for example "{\\"name\\": \\"value\\"}". '
-    'Use null for unused cursor, start, or length fields required by the response schema. '
+    'Use null for unused cursor, start, length, line_start, or line_end fields required by the response schema. '
+    'For resources/read, use either start/length or line_start/line_end in params. '
     'Keep params itself an object. Include every controller field shown in the phase instructions. '
     'Use an empty string ("") for unused text fields. '
     'For call_mcp and final_answer, set user_decision_required to false and use empty strings '
@@ -36,8 +38,10 @@ def mcp_call_json_schema() -> dict[str, Any]:
             'uri': {'type': 'string'},
             'start': {'type': ['number', 'string', 'null']},
             'length': {'type': ['number', 'string', 'null']},
+            'line_start': {'type': ['integer', 'null']},
+            'line_end': {'type': ['integer', 'null']},
         },
-        'required': ['uri', 'start', 'length'],
+        'required': ['uri', *_READ_WINDOW_FIELDS],
         'additionalProperties': False,
     }
     tool_params = {
@@ -144,8 +148,8 @@ def parse_mcp_control_response(payload: Any, reflection: bool = False) -> dict[s
             if method_name in ('resources/list', 'resources/templates/list', 'tools/list'):
                 params.setdefault('cursor', None)
             elif method_name == 'resources/read':
-                params.setdefault('start', None)
-                params.setdefault('length', None)
+                for optional_name in _READ_WINDOW_FIELDS:
+                    params.setdefault(optional_name, None)
             elif method_name == 'tools/call' and isinstance(params.get('arguments'), dict):
                 params['arguments'] = json.dumps(params['arguments'], ensure_ascii=False, allow_nan=False)
 
@@ -169,10 +173,15 @@ def parse_mcp_control_response(payload: Any, reflection: bool = False) -> dict[s
                 params['arguments'] = arguments
                 if not params['name'].strip():
                     raise ValueError('tools/call requires a nonempty tool name.')
-            elif method_name == 'resources/read' and not params['uri'].strip():
-                raise ValueError('resources/read requires a nonempty URI.')
+            elif method_name == 'resources/read':
+                if not params['uri'].strip():
+                    raise ValueError('resources/read requires a nonempty URI.')
+                has_character_window = params['start'] is not None or params['length'] is not None
+                has_line_window = params['line_start'] is not None or params['line_end'] is not None
+                if has_character_window and has_line_window:
+                    raise ValueError('resources/read accepts either start/length or line_start/line_end in params.')
             # Remove only optional transport fields, preserving nulls inside tool arguments.
-            for optional_name in ('cursor', 'start', 'length'):
+            for optional_name in ('cursor', *_READ_WINDOW_FIELDS):
                 if optional_name in params and params[optional_name] is None:
                     del params[optional_name]
 

@@ -70,7 +70,7 @@ The built-in MCP server gives you several options to retrieve empirical data:
 - Regex search supports the same filters: `file_ids` for selected documents, `case_ids` for selected cases, and `exclude_cids` for only new, not-yet-coded passages (with respect to those codes).
 - Semantic, BM25, and Regex searches can return a lot of noise. Reviews the results carfully and use only those that really fit to your search intend. 
 - Snippets of empirical data are characterized by document id, start character position, and length for exact anchoring. Search hits and document excerpts may additionally include `line_start` and `line_end`, which match QualCoder's displayed line numbers.
-- If the user refers to a document passage by visible line numbers, you can read a document by using `line_start` and `line_end`. 
+- If the user refers to a passage by visible line numbers, you can pass `line_start` and `line_end` in `resources/read` params. Use one-based integers and an inclusive end line. Leave the character window fields `start` and `length` set to null when using line numbers.
 - Search hits and coded segments may include `context_before` and `context_after`. In such payloads, `text` or `quote` is the primary matched or coded passage; the context fields are surrounding text for interpretation only.
 - If you need even more context around a snippet, you can also retrieve a larger document section by using `start` and `length` accordingly.
 - When working with interview data, distinguish clearly between interviewer and respondent contributions, and base your analysis primarily on what the respondent says. Retrieve additional context when needed to identify speaker roles accurately.
