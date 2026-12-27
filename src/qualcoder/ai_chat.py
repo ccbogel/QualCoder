@@ -3676,19 +3676,32 @@ class DialogAIChat(QtWidgets.QDialog):
                             planned_calls = []
                             stop_reason = "replanner_timeout"
                             break
-                        replan_summary = str(replan_data.get("plan_summary", "")).strip()
+                        replan_state = self._parse_mcp_planner_response(
+                            replan_data, allowed_methods, max_queued_calls, max_calls_per_round
+                        )
+                        replan_summary = replan_state["plan_summary"]
                         if replan_summary != "":
                             latest_plan_summary = replan_summary
                             self._emit_mcp_status_text(signals, chat_idx, replan_summary, status_kind="planning")
-                        replan_methodology_gate = self._extract_methodology_gate(replan_data)
+                        replan_methodology_gate = replan_state["methodology_gate"]
                         methodology_gate = self._merge_methodology_gate(methodology_gate, replan_methodology_gate)
                         if self._is_methodology_gate_blocking(replan_methodology_gate):
                             planned_calls = []
                             stop_reason = "methodology_" + replan_methodology_gate["decision"]
                             break
-                        revised_calls = self._normalize_mcp_calls(
-                            replan_data.get("calls", []), allowed_methods, max_queued_calls
-                        )
+                        replan_question = replan_state["decision_question"]
+                        if replan_state["action"] == "ask_user" and replan_question != "":
+                            planned_calls = []
+                            pending_user_decision = {
+                                "phase": "planning",
+                                "question": replan_question,
+                                "context": replan_state["decision_context"],
+                                "proposed_next_calls": replan_state["proposed_next_calls"],
+                            }
+                            result["direct_ai_message"] = replan_question
+                            stop_reason = "awaiting_user_decision"
+                            break
+                        revised_calls = replan_state["planned_calls"]
                     if len(revised_calls) == 0:
                         stop_reason = "no_more_valid_calls"
                         break
@@ -8691,20 +8704,32 @@ data collected. This information will accompany every prompt sent to the AI, res
                             planned_calls = []
                             stop_reason = "replanner_timeout"
                             break
-                        replan_summary = str(replan_data.get("plan_summary", "")).strip()
+                        replan_state = self._parse_mcp_planner_response(
+                            replan_data, allowed_methods, max_queued_calls, max_calls_per_round
+                        )
+                        replan_summary = replan_state["plan_summary"]
                         if replan_summary != "":
                             latest_plan_summary = replan_summary
-                        if replan_summary != "":
                             self._emit_mcp_status_text(signals, chat_idx, replan_summary, status_kind="planning")
-                        replan_methodology_gate = self._extract_methodology_gate(replan_data)
+                        replan_methodology_gate = replan_state["methodology_gate"]
                         methodology_gate = self._merge_methodology_gate(methodology_gate, replan_methodology_gate)
                         if self._is_methodology_gate_blocking(replan_methodology_gate):
                             planned_calls = []
                             stop_reason = "methodology_" + replan_methodology_gate["decision"]
                             break
-                        revised_calls = self._normalize_mcp_calls(
-                            replan_data.get("calls", []), allowed_methods, max_queued_calls
-                        )
+                        replan_question = replan_state["decision_question"]
+                        if replan_state["action"] == "ask_user" and replan_question != "":
+                            planned_calls = []
+                            pending_user_decision = {
+                                "phase": "planning",
+                                "question": replan_question,
+                                "context": replan_state["decision_context"],
+                                "proposed_next_calls": replan_state["proposed_next_calls"],
+                            }
+                            result["direct_ai_message"] = replan_question
+                            stop_reason = "awaiting_user_decision"
+                            break
+                        revised_calls = replan_state["planned_calls"]
                     if len(revised_calls) == 0:
                         stop_reason = "no_more_valid_calls"
                         break

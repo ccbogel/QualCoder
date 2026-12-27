@@ -157,3 +157,49 @@ class TestAiAgentCallLimits(TestCase):
         final_prompt = result['stream_messages'][-1].content
         self.assertIn('Methodology gate result: allow_with_caveat.', final_prompt)
         self.assertIn(note, final_prompt)
+
+    def test_replanner_question_pauses_both_workers(self) -> None:
+        question = 'Should I include the remaining interviews?'
+        context = 'The current evidence covers only the first interview.'
+        read_call = {'method': 'resources/read', 'params': {'uri': 'qualcoder://search/bm25?query=topic'}}
+        follow_up = {'method': 'resources/read', 'params': {'uri': 'qualcoder://search/bm25?query=scope'}}
+        self.chat._topic_exploration_bootstrap_contract.return_value = 'Explore the topic'
+        self.chat._mcp_topic_exploration_planner_system_prompt.return_value = 'Plan a search'
+        self.chat._constrain_search_uri_to_material_scope.side_effect = lambda uri, *_: uri
+
+        for worker, extra_args in (
+            (DialogAIChat._mcp_general_chat_worker, ()),
+            (DialogAIChat._mcp_topic_exploration_worker, ({'topic_name': 'Topic'},)),
+        ):
+            with self.subTest(worker=worker.__name__):
+                self.chat._run_mcp_request.reset_mock()
+                invoke = self.chat._invoke_json_llm_with_step_timeout
+                invoke.reset_mock()
+                invoke.side_effect = [
+                    {'action': 'call_mcp', 'calls': [read_call]},
+                    {'action': 'call_mcp', 'continue_deferred_calls': True},
+                    {
+                        'action': 'ask_user',
+                        'user_decision_required': True,
+                        'decision_question': question,
+                        'decision_context': context,
+                        'proposed_next_calls': [follow_up],
+                    },
+                ]
+
+                result = worker(self.chat, [], 0, *extra_args)
+
+                self.assertNotIn('error', result)
+                self.assertEqual('mcp_replanner_control', invoke.call_args.kwargs['schema_name'])
+                self.assertEqual(question, result['direct_ai_message'])
+                self.assertEqual([], result['stream_messages'])
+                self.assertEqual(4, self.chat._run_mcp_request.call_count)
+                state = self._agent_state(result)
+                self.assertEqual('awaiting_user_decision', state['stop_reason'])
+                self.assertEqual([], state['pending_calls'])
+                self.assertEqual({
+                    'phase': 'planning',
+                    'question': question,
+                    'context': context,
+                    'proposed_next_calls': [follow_up],
+                }, state['pending_user_decision'])
