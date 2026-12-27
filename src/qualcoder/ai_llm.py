@@ -57,6 +57,7 @@ from .error_dlg import qt_exception_hook
 from .helpers import Message
 from .html_parser import html_to_text
 from .select_items import DialogSelectItems
+from .select_linked_coded import SEGMENT_TABLES, delete_orphan_segment_links, restore_segment_links
 
 # Expensive third-party packages are loaded automatically by the background
 # AI loader after the main window is usable.  Keeping these names at module
@@ -1581,7 +1582,7 @@ class AiLLM():
         self.ai_log_handler = None
         self.ai_log_path = ''
 
-    def _ensure_ai_log_logger(self):
+    def _ensure_ai_log_logger(self) -> bool:
         """Set up or refresh the dedicated rotating AI logger."""
 
         if not self._is_ai_extended_logging_enabled():
@@ -1606,7 +1607,7 @@ class AiLLM():
 
         desired_path = self._ai_log_target_path()
         if self.ai_log_handler is not None and self.ai_log_path == desired_path:
-            return
+            return True
 
         if self.ai_log_handler is not None:
             try:
@@ -1735,14 +1736,14 @@ class AiLLM():
 
     def _unsupported_param_from_error(self, err: BaseException) -> str:
         for item in self._exception_chain(err):
-            param_name = str(getattr(item, 'param', '')).strip()
+            param_name = str(getattr(item, 'param', None) or '').strip()
             if param_name != '':
                 return param_name
             body = getattr(item, 'body', None)
             if isinstance(body, dict):
                 error_payload = body.get('error', body)
                 if isinstance(error_payload, dict):
-                    param_name = str(error_payload.get('param', '')).strip()
+                    param_name = str(error_payload.get('param') or '').strip()
                     if param_name != '':
                         return param_name
                     for key in ('message', 'detail'):
@@ -3552,6 +3553,11 @@ class AiLLM():
                 sql = f"INSERT INTO {table_name} ({','.join(columns)}) VALUES ({placeholders})"
                 values = [row.get(column, None) for column in columns]
                 cur.execute(sql, values)
+        # Links of the restored codings, which keep their ids
+        restored_ids = {(segment_type, row[id_column]): row[id_column]
+                        for segment_type, (table_name, id_column) in SEGMENT_TABLES.items()
+                        for row in tables.get(table_name, [])}
+        restore_segment_links(self.app, tables.get("coded_links", []), restored_ids)
 
     def _snapshot_counts(self, op):
         tables = self._snapshot_tables(op)
@@ -4034,6 +4040,8 @@ class AiLLM():
                     if cur.rowcount > 0:
                         stats["undone"] += 1
                         self._add_project_table_changes(project_table_changes, "code_text")
+                    if delete_orphan_segment_links(cur):
+                        self._add_project_table_changes(project_table_changes, "coded_links")
                     continue
 
                 if op_type == "create_annotation":
@@ -4116,6 +4124,8 @@ class AiLLM():
                         cur.execute("DELETE FROM code_image WHERE cid=?", (cid,))
                         if cur.rowcount > 0:
                             changed_tables.append("code_image")
+                    if delete_orphan_segment_links(cur):
+                        changed_tables.append("coded_links")
                     cur.execute("DELETE FROM code_name WHERE cid=?", (cid,))
                     if cur.rowcount > 0:
                         stats["undone"] += 1
@@ -4841,8 +4851,11 @@ class AiLLM():
                         # Success, models were selected. But since the "change_settings" function will start 
                         # a new "init_llm" anyways, we are going to quit here
                         return
-                temp = float(self.app.settings.get('ai_temperature', '1.0'))
-                top_p = float(self.app.settings.get('ai_top_p', '1.0'))
+                sampling_params = {}
+                for setting_name, param_name in (('ai_temperature', 'temperature'), ('ai_top_p', 'top_p')):
+                    setting_value = str(self.app.settings.get(setting_name, '1.0')).strip()
+                    if setting_value != '' and (param_name != 'top_p' or not is_chatgpt_oauth):
+                        sampling_params[param_name] = float(setting_value)
                 timeout = float(self.app.settings.get('ai_timeout', '30.0'))
                 self.app.settings['ai_timeout'] = str(timeout)
                 if api_base.find('azure.com') != -1:  # using Microsoft Azure
@@ -4852,8 +4865,7 @@ class AiLLM():
                         'azure_deployment': large_model,    
                         'api_version': '2024-12-01-preview',
                         'api_key': api_key,
-                        'temperature': temp,
-                        'top_p': top_p,
+                        **sampling_params,
                         'max_tokens': None,
                         'timeout': timeout,
                         'max_retries': 2,
@@ -4867,7 +4879,7 @@ class AiLLM():
                     large_llm_params = {
                         'model': large_model,
                         'cache': False,
-                        'temperature': temp,
+                        **sampling_params,
                         'timeout': timeout,
                     }
                     fast_llm_params = large_llm_params.copy()
@@ -4880,16 +4892,16 @@ class AiLLM():
                         # None preserves the client's default URL for blank profiles.
                         'openai_api_base': api_base or None,
                         'cache': False,
-                        'temperature': temp,
-                        'top_p': top_p,
+                        **sampling_params,
                         'streaming': True,
                         'timeout': timeout,
                     }   
                     fast_llm_params = large_llm_params.copy()
                     fast_llm_params['model'] = fast_model
                     
-                if 'reasoning_effort' in curr_model and curr_model['reasoning_effort'] in ['low', 'medium', 'high']:
-                    large_llm_params['reasoning_effort'] = curr_model['reasoning_effort']
+                reasoning_effort = str(curr_model.get('reasoning_effort') or '').strip()
+                if reasoning_effort not in ('', 'default'):
+                    large_llm_params['reasoning_effort'] = reasoning_effort
                 
                 if large_model.lower().find('claude') != -1:  # Anthropic
                     # omitting top_p, since Antrhopic does not accept temperature and top_p at the same time

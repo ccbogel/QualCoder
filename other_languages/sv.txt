@@ -1,0 +1,89 @@
+Glossary: English -> Swedish
+Author: Vibe (caqdas-l-10-n skill)
+Context: QualCoder CAQDAS software localization (Qt .ts + gettext .po), social science methodology vocabulary.
+Conventions: lowercase initial for UI strings where the English is lowercase; "memo" and "annotation" both render as "anteckning" (established convention in the existing sv translation); "stemming" kept as a loanword; "journal" kept as "journal".
+
+--- Core CAQDAS terminology ---
+annotation            | anteckning
+attribute             | attribut
+auto-code / autocoding | autokoda / autokodning
+axial coding          | axillär kodning
+bookmark              | bokmärke
+case                  | fall
+case file manager     | fallfilhanterare
+chart                 | diagram
+code                  | kod
+code by (image area)  | koda (bildområde)
+code co-occurrence    | kodsamförekomst
+code frequency        | kodfrekvens
+code within code      | kod inom kod
+codebook              | kodbok
+coder                 | kodare
+coding                | kodning
+coding rule           | kodningsregel
+co-occurrence         | samförekomst
+co-occurring codes    | samförekommande koder
+corpus                | korpus
+document              | dokument
+grounded theory       | grundad teori
+highlight (noun)      | markering
+highlight style       | markeringsstil
+in vivo code          | in vivo-kod
+journal               | journal
+link                  | länk
+memo                  | anteckning
+memo for coded segment | anteckning för kodat segment
+merge (codes/categories) | slå ihop
+nest / nesting        | nestla / nestling
+open coding           | öppen kodning
+parent node           | överordnad nod
+quote / quotation     | citat
+relation / relationship | relation
+relation type         | relationstyp
+selective coding      | selektiv kodning
+speaker               | talare (person speaking; NOT högtalare)
+sub-code              | underkod
+theme                 | tema
+topic                 | tema
+turn (dialogue)       | tur
+undo                  | ångra
+variable              | variabel
+
+--- Text statistics / IRaMuTeQ / BERTopic ---
+active forms          | aktiva former
+axis (factor)         | axel
+class                 | klass
+cluster               | kluster
+co-occurrence network | samförekomstnätverk
+community (graph)     | gemenskap
+correspondence analysis | korrespondensanalys
+dendrogram            | dendrogram
+edge (graph)           | kant
+embedding             | embedding
+eigenvalue            | egenvärde
+expected count        | förväntat antal
+form (word form)      | form
+frequency              | frekvens
+hapax                  | hapax
+inertia                | tröghet
+lemma / lemmatization  | lemma / lemmatisering
+partition variable     | partitionsvariabel
+segment                | segment
+similarity graph       | likhetsgraf
+specificities          | specificiteter
+stemming               | stemming (loanword)
+supplementary forms    | supplementära former
+text statistics        | textstatistik
+tokenization          | tokenisering
+word cloud             | ordmoln
+
+--- UI / software ---
+action log            | åtgärdslogg
+case sensitive        | skiftlägeskänslig
+clipboard             | urklipp
+filter                | filter
+prompt (AI)           | prompt
+regular expression    | reguljärt uttryck / regex
+tooltip               | verktygstips
+transcript / transcription | transkription
+waveform              | vågform

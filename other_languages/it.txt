@@ -1,0 +1,100 @@
+# Glossario EN -> IT per QualCoder e software CAQDAS (analisi qualitativa)
+# Lingua: italiano | Autore: Vibe (sessione 2026-12-07) | Contesto: QualCoder (.ts Qt e .po gettext)
+# Convenzioni: forma di cortesia coerente ("Selezionare", "Fare clic con il tasto destro"),
+# imperativo per i pulsanti ("Esporta", "Annulla"). Tutte le novità restano marcate fuzzy/unfinished.
+
+## Termini CAQDAS generali
+attribute                  | attributo
+axial coding               | codifica assiale
+case                       | caso
+category                   | categoria
+code                       | codice
+codebook                  | codebook
+coded area                 | area codificata
+coded segment              | segmento codificato
+code within code           | codice dentro il codice
+coding                     | codifica
+co-occurrence              | co-occorrenza
+coder                      | codificatore
+coder visibility           | visibilità dei codificatori
+descriptive coding         | codifica descrittiva
+grounded theory            | grounded theory (teoria fondata sui dati)
+important mark             | contrassegno di importanza
+in-vivo coding             | codifica in vivo
+journal                    | diario
+memo                       | memo
+open coding                | codifica aperta
+quotation                  | citazione
+selective coding           | codifica selettiva
+saturation                 | saturazione
+variable                   | variabile
+
+## Interfaccia / azioni
+bookmark                   | segnalibro
+case sensitive             | con distinzione maiuscole/minuscole
+chart                      | grafico
+clear filter               | cancella il filtro
+deselect all               | deseleziona tutto
+graph (nodi, archi)       | grafo
+highlight colour           | colore di evidenziazione
+linked codings             | codifiche collegate
+play rate                  | velocità di riproduzione
+reference (bibliografica)  | riferimento
+report                     | report
+select all                 | seleziona tutto
+word cloud                 | nuvola di parole
+
+## Media / trascrizione
+A/V                        | A/V
+play / pause               | riproduci / pausa
+rewind / forward           | riavvolgi / avanti
+speaker                    | parlante
+timestamp                  | marcatura temporale
+transcript                 | trascrizione
+waveform                   | onda (audio)
+
+## Analisi lessicometrica / statistica
+active forms               | forme attive
+axis                       | asse
+class                      | classe
+corpus                     | corpus
+correspondence analysis    | analisi delle corrispondenze
+dendrogram                 | dendrogramma
+edge                       | arco
+factor map                 | mappa fattoriale
+form                       | forma
+frequency                  | frequenza
+hapax                      | hapax
+inertia                    | inerzia
+node                       | nodo
+occurrence                 | occorrenza
+over-represented           | sovrarappresentata
+partition variable         | variabile di partizione
+similarity graph           | grafo di similarità
+specificities (chi-square) | specificità (chi-quadrato)
+stemming                   | stemming
+stopwords                  | parole vuote
+supplementary forms        | forme supplementari
+token / tokenization       | token / tokenizzazione
+topic                      | topic (topic modeling)
+under-represented         | sottorappresentata
+
+## IA
+AI                         | IA
+AI agent                   | agente IA
+embedding                  | embedding
+prompt                     | prompt
+topic modeling             | topic modeling
+
+## Scelte particolari / punti da vigilare
+- "coder" NON si traduce "autore" (contresens già corretto nel file)
+- "operator" (query di ricerca) = "operatore", non "autore"
+- "memo" NON si traduce "promemoria" né "memoria"
+- "bookmark" NON resta in inglese: "segnalibro"
+- "heatmap" = "mappa di calore"; "minimap" = "minimappa"
+- "source / target" (collegamenti tra segmenti) = "origine / destinazione"
+- "strength" (relazione) = "intensità"
+- "Counts" (tabelle dei grafici) = "Conteggi"
+- "action log" = "registro delle azioni"
+- Setup wizard = "procedura guidata di configurazione"
+- "Sonal import" = "importazione Sonal" (nome software, non tradurre "son")

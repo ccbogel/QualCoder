@@ -32,6 +32,7 @@ from PyQt6 import QtCore, QtWidgets, QtGui
 import sqlite3
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 
+from .code_new import DialogNewCode
 from .GUI.ui_dialog_cooccurrence import Ui_Dialog_Coocurrence
 from .helpers import ExportDirectoryPathDialog, Message
 from .report_attributes import DialogSelectAttributeParameters
@@ -143,8 +144,17 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
         self.data_colors = []
         self.data_details = []
         self.file_ids_names = self.app.get_text_filenames()
+        self.selected_file_ids = None  # None is all files, else ids that also limit image codings
         self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
         self.process_data()
+
+    def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+        """Keep unhandled Escape presses from closing the workspace."""
+
+        if event.key() == QtCore.Qt.Key.Key_Escape:
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def _rebuild_selected_code_strings(self):
         self.code_names_list = []
@@ -208,10 +218,15 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
         if source is self or not isinstance(tables, list):
             return
         tables = set(tables)
-        watched_tables = {"code_cat", "code_name", "code_text", "code_image"}
-        if watched_tables.isdisjoint(tables):
+        files_changed = False
+        if self.attributes and not tables.isdisjoint({"attribute", "attribute_type", "case_text"}):
+            files_changed = self._update_files_from_attributes()
+        watched_tables = {"code_cat", "code_name", "code_text", "code_image", "source"}
+        if watched_tables.isdisjoint(tables) and not files_changed:
             return
 
+        if self.selected_file_ids is None:  # All files, include newly imported files
+            self.file_ids_names = self.app.get_text_filenames()
         self._refresh_selected_codes_from_project()
         if not self.selected_codes or not self.code_ids_str:
             self._clear_results()
@@ -222,8 +237,9 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
         """ Select files, stored in self.file_ids_names, then re-load data. """
 
         selection_list = [{'id': -1, 'name': ''}]
-        for file_name in self.app.get_text_filenames():
-            selection_list.append(file_name)
+        # Text files, and image files for their coded areas
+        files = self.app.get_text_filenames() + self.app.get_image_filenames()
+        selection_list += sorted(files, key=lambda file_: file_['name'].lower())
         ui = DialogSelectItems(self.app, selection_list, _("Select files"), "multi")
         ok = ui.exec()
         if not ok:
@@ -231,7 +247,9 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
         selected = ui.get_selected()
         if not selected or selected[0]['name'] == '':
             self.subtitle_files_selected = ""
+            self.subtitle_attributes_selected = ""
             self.file_ids_names = self.app.get_text_filenames()
+            self.selected_file_ids = None
             Message(self.app, _("Files selected"), _("All files selected")).exec()
             self.ui.pushButton_select_files.setToolTip(_("All files selected"))
             self.ui.pushButton_file_attributes.setToolTip(_("Select files by attributes"))
@@ -240,6 +258,8 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             self.attributes = []
         else:
             self.file_ids_names = selected
+            self.selected_file_ids = [item['id'] for item in selected]
+            self.subtitle_attributes_selected = ""
             msg = ""
             for item in self.file_ids_names:
                 msg += f"{item['name']}\n"
@@ -263,58 +283,74 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             self.file_ids_names
         """
 
-        # Clear ui
-        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
         ui = DialogSelectAttributeParameters(self.app)
         ui.fill_parameters(self.attributes)
-        temp_attributes = deepcopy(self.attributes)
-        self.attributes = []
-
         ok = ui.exec()
         if not ok:
-            self.attributes = temp_attributes
-            self.ui.pushButton_file_attributes.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            if self.attributes:
-                self.ui.pushButton_file_attributes.setIcon(
-                    qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
-                self.ui.pushButton_select_files.setIcon(qta.icon('mdi6.file-outline', options=[{'scale_factor': 1.4}]))
             return
-        self.attributes = ui.parameters
-        if len(self.attributes) == 1:  # Boolean parameter, no attributes selected
-            self.ui.pushButton_file_attributes.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            self.attributes = []
-            self.subtitle_attributes_selected = ""
+        if len(ui.parameters) == 1:  # Boolean parameter, no attributes selected
+            if self.attributes:
+                self._use_all_files()
+                self.process_data()
             return
         if not ui.result_file_ids:
             Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
-            self.ui.pushButton_file_attributes.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            self.subtitle_attributes_selected = ""
             return
+        self._set_files_from_attributes(ui)
+        Message(self.app, _("Files selected by attributes"), self.ui.pushButton_file_attributes.toolTip()).exec()
+        self.process_data()
 
-        # Limit to text files
-        text_files = self.app.get_text_filenames()
-        self.file_ids_names = []
+    def _set_files_from_attributes(self, ui):
+        """ Limit the report to the files that match the attributes.
+        Args:
+            ui : DialogSelectAttributeParameters
+        """
+
+        self.attributes = ui.parameters
+        self.selected_file_ids = ui.result_file_ids or [-1]  # No file has id -1
+        result_file_ids = set(ui.result_file_ids)
+        self.file_ids_names = [f for f in self.app.get_text_filenames() if f['id'] in result_file_ids]
+        # Image files are only used for their coded areas
+        file_names = [f['name'] for f in self.file_ids_names + self.app.get_image_filenames()
+                      if f['id'] in result_file_ids]
         msg = ui.tooltip_msg
-        for i, file_ in enumerate(text_files):
-            if file_['id'] in ui.result_file_ids:
-                self.file_ids_names.append(file_)
-                if i < 20:
-                    msg += f"\n{file_['name']}"
-        if len(ui.result_file_ids) > 20:
-            msg += f"\nand more. Total files: {len(ui.result_file_ids)}"
-        Message(self.app, _("Files selected by attributes"), msg).exec()
+        for file_name in file_names[:20]:
+            msg += f"\n{file_name}"
+        if len(file_names) > 20:
+            msg += "\n" + _("and more. Total files:") + f" {len(file_names)}"
+        self.subtitle_files_selected = ""
+        self.subtitle_attributes_selected = _("Attributes selected")
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.setToolTip(msg)
         self.ui.pushButton_select_files.setToolTip(_("Select files"))
         self.ui.pushButton_select_files.setIcon(qta.icon('mdi6.file-outline', options=[{'scale_factor': 1.4}]))
-        self.process_data()
-        self.subtitle_attributes_selected = _("Attributes selected")
+
+    def _use_all_files(self):
+        """ Without attributes, the report goes back to all files. """
+
+        self.attributes = []
+        self.file_ids_names = self.app.get_text_filenames()
+        self.selected_file_ids = None
+        self.subtitle_attributes_selected = ""
+        self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+        self.ui.pushButton_select_files.setToolTip(_("All files selected"))
+
+    def _update_files_from_attributes(self):
+        """ Match the attributes again, as their values changed.
+        Called by: _on_project_data_changed
+        Returns:
+            True if the files of the report changed
+        """
+
+        previous_file_ids = set(self.selected_file_ids)
+        ui = DialogSelectAttributeParameters(self.app)
+        ui.match_parameters(self.attributes)
+        if len(ui.parameters) == 1:  # Boolean parameter, the attributes no longer exist
+            self._use_all_files()
+            return True
+        self._set_files_from_attributes(ui)
+        return set(self.selected_file_ids) != previous_file_ids
 
     def select_codes(self):
         """ Select codes. """
@@ -327,6 +363,7 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
         if not ok:
             return
         self.selected_codes = ui.get_selected()
+        self.transposed = False  # New selection is in the normal order
         if not self.selected_codes or self.selected_codes[0]['name'] == '':
             self.selected_codes = deepcopy(self.codes)
             self.code_selection_mode = "all"
@@ -385,6 +422,7 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
                 self.subtitle_categories_selected = f"{len(selected_categories)} " + _("Categories selected ")
             self.subtitle_codes_selected = ""
         self.code_selection_mode = "categories"
+        self.transposed = False  # New selection is in the normal order
         self.selected_codes = []
         for category in selected_categories:
             codes = self.codes_of_category(category)
@@ -632,31 +670,34 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             Message(self.app, _("No data"), _("There are no co-occurrences to plot.")).exec()
             return
 
-        fig, ax = plt.subplots(figsize=(12, 10))
-        title = _("Code Co-occurrence Graph") + "\n"
-        title += self.subtitle_attributes_selected + " " + self.subtitle_files_selected + " "
-        title += self.subtitle_codes_selected + " " + self.subtitle_categories_selected
-        ax.set_title(title, fontsize=16, fontweight='bold')
-        pos = nx.spring_layout(graph, k=0.8, iterations=50)
-        weights = [graph[u][v]['weight'] for u, v in graph.edges()]
-        max_weight = max(weights) if weights else 1
-        normalized_weights = [(w / max_weight) * 4 + 1 for w in weights]
-        edge_labels = {(u, v): d['weight'] for u, v, d in graph.edges(data=True)}
+        from .cjk_fonts import apply_cjk_font_fallback_to_texts, matplotlib_cjk_font_context
+        with matplotlib_cjk_font_context():
+            fig, ax = plt.subplots(figsize=(12, 10))
+            title = _("Code Co-occurrence Graph") + "\n"
+            title += self.subtitle_attributes_selected + " " + self.subtitle_files_selected + " "
+            title += self.subtitle_codes_selected + " " + self.subtitle_categories_selected
+            ax.set_title(title, fontsize=16, fontweight='bold')
+            pos = nx.spring_layout(graph, k=0.8, iterations=50)
+            weights = [graph[u][v]['weight'] for u, v in graph.edges()]
+            max_weight = max(weights) if weights else 1
+            normalized_weights = [(w / max_weight) * 4 + 1 for w in weights]
+            edge_labels = {(u, v): d['weight'] for u, v, d in graph.edges(data=True)}
 
-        nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color='#81BEF7', alpha=0.9, edgecolors='gray')
-        nx.draw_networkx_edges(graph, pos, ax=ax, width=normalized_weights, edge_color='#A4A4A4', alpha=0.7)
-        nx.draw_networkx_labels(graph, pos, ax=ax, font_size=self.coocurence_graph_format['size'], font_family="sans-serif", font_weight='bold')
-        nx.draw_networkx_edge_labels(graph, pos, ax=ax, edge_labels=edge_labels, font_size=9, font_color='darkred')
+            nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color='#81BEF7', alpha=0.9, edgecolors='gray')
+            nx.draw_networkx_edges(graph, pos, ax=ax, width=normalized_weights, edge_color='#A4A4A4', alpha=0.7)
+            texts = nx.draw_networkx_labels(graph, pos, ax=ax, font_size=self.coocurence_graph_format['size'], font_family="sans-serif", font_weight='bold')
+            apply_cjk_font_fallback_to_texts(texts)
+            nx.draw_networkx_edge_labels(graph, pos, ax=ax, edge_labels=edge_labels, font_size=9, font_color='darkred')
 
-        ax.margins(0.15)
-        ax.axis('off')
-        plt.tight_layout()
+            ax.margins(0.15)
+            ax.axis('off')
+            plt.tight_layout()
         
         try:
             plt.savefig(filepath, dpi=300, bbox_inches='tight')
             plt.close(fig)
-            msg = f"Image successfully exported to:\n{filepath}"
-            Message(self.app, "Export Successful", msg, "information").exec()
+            msg = _("Image successfully exported to:") + f"\n{filepath}"
+            Message(self.app, _("Export Successful"), msg, "information").exec()
             self.parent_textEdit.append(msg)
         except Exception as e:
             logger.error(f"Error exporting graph: {e}")
@@ -725,7 +766,9 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
 
         visible_indices = [i for i in range(len(self.selected_codes)) if not self.ui.tableWidget.isRowHidden(i) or
                            not self.ui.tableWidget.isColumnHidden(i)]
-        if not visible_indices: return
+        if not visible_indices:
+            Message(self.app, _("No data"), _("There are no visible codes to plot.")).exec()
+            return
 
         graph = nx.Graph()
         for i in visible_indices: graph.add_node(self.selected_codes[i]['name'])
@@ -739,7 +782,9 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
                     graph.add_edge(source, target, weight=count)
                     graph[source][target]['distance'] = 1.0 / count
                     
-        if graph.number_of_nodes() == 0 or graph.number_of_edges() == 0: return
+        if graph.number_of_nodes() == 0 or graph.number_of_edges() == 0:
+            Message(self.app, _("No data"), _("There are no co-occurrences to plot.")).exec()
+            return
 
         weights_list = [d['weight'] for u, v, d in graph.edges(data=True)]
         mean_w = sum(weights_list) / len(weights_list) if weights_list else 0
@@ -764,50 +809,54 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             for node in comm: node_community[node] = comm_id
         cmap = plt.get_cmap('tab20')
         node_colors = [cmap(node_community.get(node, 0) % 20) for node in graph.nodes()]
-        fig, ax = plt.subplots(figsize=(12, 10))
-        title = _("Community Clusters Graph") + "\n"
-        title += self.subtitle_attributes_selected + " " + self.subtitle_files_selected + " "
-        title += self.subtitle_codes_selected + " " + self.subtitle_categories_selected
-        ax.set_title(title, fontsize=16, fontweight='bold')
-        try:
-            if nx.is_connected(graph): pos = nx.kamada_kawai_layout(graph, weight='distance')
-            else: pos = nx.spring_layout(graph, k=1.2, weight='weight', iterations=80)
-        except Exception as err:
-            print(err)
-            pos = nx.spring_layout(graph, k=1.2, weight='weight', iterations=80)
-        weights = [graph[u][v]['weight'] for u, v in graph.edges()]
-        max_weight = max(weights) if weights else 1
-        normalized_weights = [(w / max_weight) * 4 + 1 for w in weights]
-        edge_labels = {(u, v): d['weight'] for u, v, d in graph.edges(data=True)}
-        if self.cluster_graph_format['color'] == "nodes":
-            nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color=node_colors, alpha=0.9, edgecolors='gray')
-        if self.cluster_graph_format['color'] == "labels":
-            nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color='#FFFFFFFF', alpha=0.9,
-                               edgecolors=node_colors)
-        nx.draw_networkx_edges(graph, pos, ax=ax, width=normalized_weights, edge_color='#A4A4A4', alpha=0.5)
-        if self.cluster_graph_format['color'] == "nodes":
-            nx.draw_networkx_edge_labels(graph, pos, ax=ax, edge_labels=edge_labels, font_size=9, font_color='darkred')
-        # Labels same colour, nodes filled with colour
-        nx.draw_networkx_labels(graph, pos, ax=ax, font_size=self.cluster_graph_format['size'],
-                                font_family="sans-serif", font_weight='bold')
-        # Coloured labels matching their community
-        if self.cluster_graph_format['color'] == "labels":
-            for i, node in enumerate(graph.nodes()):
-                color = node_colors[i]
-                label = {node: node}
-                nx.draw_networkx_labels(graph, pos, labels=label, ax=ax, font_color=color,
-                                        font_size=self.cluster_graph_format['size'],
-                                        font_family="sans-serif", font_weight='bold')
+        from .cjk_fonts import apply_cjk_font_fallback_to_texts, matplotlib_cjk_font_context
+        with matplotlib_cjk_font_context():
+            fig, ax = plt.subplots(figsize=(12, 10))
+            title = _("Community Clusters Graph") + "\n"
+            title += self.subtitle_attributes_selected + " " + self.subtitle_files_selected + " "
+            title += self.subtitle_codes_selected + " " + self.subtitle_categories_selected
+            ax.set_title(title, fontsize=16, fontweight='bold')
+            try:
+                if nx.is_connected(graph): pos = nx.kamada_kawai_layout(graph, weight='distance')
+                else: pos = nx.spring_layout(graph, k=1.2, weight='weight', iterations=80)
+            except Exception as err:
+                print(err)
+                pos = nx.spring_layout(graph, k=1.2, weight='weight', iterations=80)
+            weights = [graph[u][v]['weight'] for u, v in graph.edges()]
+            max_weight = max(weights) if weights else 1
+            normalized_weights = [(w / max_weight) * 4 + 1 for w in weights]
+            edge_labels = {(u, v): d['weight'] for u, v, d in graph.edges(data=True)}
+            if self.cluster_graph_format['color'] == "nodes":
+                nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color=node_colors, alpha=0.9, edgecolors='gray')
+            if self.cluster_graph_format['color'] == "labels":
+                nx.draw_networkx_nodes(graph, pos, ax=ax, node_size=800, node_color='#FFFFFFFF', alpha=0.9,
+                                       edgecolors=node_colors)
+            nx.draw_networkx_edges(graph, pos, ax=ax, width=normalized_weights, edge_color='#A4A4A4', alpha=0.5)
+            if self.cluster_graph_format['color'] == "nodes":
+                nx.draw_networkx_edge_labels(graph, pos, ax=ax, edge_labels=edge_labels, font_size=9, font_color='darkred')
+            # Labels same colour, nodes filled with colour
+            texts = nx.draw_networkx_labels(graph, pos, ax=ax, font_size=self.cluster_graph_format['size'],
+                                            font_family="sans-serif", font_weight='bold')
+            apply_cjk_font_fallback_to_texts(texts)
+            # Coloured labels matching their community
+            if self.cluster_graph_format['color'] == "labels":
+                for i, node in enumerate(graph.nodes()):
+                    color = node_colors[i]
+                    label = {node: node}
+                    node_texts = nx.draw_networkx_labels(graph, pos, labels=label, ax=ax, font_color=color,
+                                                         font_size=self.cluster_graph_format['size'],
+                                                         font_family="sans-serif", font_weight='bold')
+                    apply_cjk_font_fallback_to_texts(node_texts)
 
-        ax.margins(0.15)
-        ax.axis('off')
-        plt.tight_layout()
+            ax.margins(0.15)
+            ax.axis('off')
+            plt.tight_layout()
         
         try:
             plt.savefig(filepath, dpi=300, bbox_inches='tight')
             plt.close(fig)
-            msg = f"Cluster image successfully exported to:\n{filepath}"
-            Message(self.app, "Export Successful", msg, "information").exec()
+            msg = _("Cluster image successfully exported to:") + f"\n{filepath}"
+            Message(self.app, _("Export Successful"), msg, "information").exec()
             self.parent_textEdit.append(msg)
         except Exception as e:
             logger.error(f"Error exporting clusters: {e}")
@@ -849,8 +898,8 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
 
         try:
             nx.write_graphml(graph, filepath)
-            msg = f"File successfully exported as GrapgML format for Gephi:\n{filepath}"
-            Message(self.app, "Successful Export", msg, "information").exec()
+            msg = _("File successfully exported as GraphML format for Gephi:") + f"\n{filepath}"
+            Message(self.app, _("Export Successful"), msg, "information").exec()
             self.parent_textEdit.append(msg)
         except Exception as err:
             logger.error(f"Error exportando a Gephi: {err}")
@@ -911,9 +960,9 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
                     9 - 12 r['c0_pos0'], r['c0_pos1'], r['c1_pos0'], r['c1_pos1'],
                     13 - 16 r['text_before'], r['text_overlap'], r['text_after'], r['relation']]
                     '''
-                    details += f"Codes: {data[1]} ({data[9]} - {data[10]})| {data[4]} ({data[11]} - {data[12]})\n"
-                    details += f"Coders: {data[8]}. (ctid0: {data[2]} | ctid1: {data[5]})\n"
-                    details += f"File (fid {data[6]}): {data[7]}\n"
+                    details += _("Codes") + f": {data[1]} ({data[9]} - {data[10]})| {data[4]} ({data[11]} - {data[12]})\n"
+                    details += _("Coders") + f": {data[8]}. (ctid0: {data[2]} | ctid1: {data[5]})\n"
+                    details += _("File") + f": (fid {data[6]}): {data[7]}\n"
                     details += f"{data[13]}[[{data[14]}]]{data[15]}\n========\n"
                 ws2.cell(row=y + 2, column=x + 2).value = details
 
@@ -980,12 +1029,13 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             # Coded text highlights - yellow code 0, green overlap, blue code 1
             # +1 skips the newline that append() inserts, so each span is exact
             # and an empty text_before no longer paints the previous line end
-            start_pos_yellow = len(self.ui.textEdit.toPlainText()) + 1
-            end_pos_yellow = start_pos_yellow + len(data[13])
+            # Qt positions count UTF-16 units, emojis take two
+            start_pos_yellow = self.ui.textEdit.document().characterCount()
+            end_pos_yellow = start_pos_yellow + self._qt_text_length(data[13])
             start_pos_green = end_pos_yellow
-            end_pos_green = start_pos_green + len(data[14])
+            end_pos_green = start_pos_green + self._qt_text_length(data[14])
             start_pos_blue = end_pos_green
-            end_pos_blue = start_pos_blue + len(data[15])
+            end_pos_blue = start_pos_blue + self._qt_text_length(data[15])
 
             msg = f"{data[13]}{data[14]}{data[15]}"
             self.ui.textEdit.append(msg)
@@ -1016,6 +1066,12 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
 
         self.ui.splitter.setSizes([300, 200])
 
+    @staticmethod
+    def _qt_text_length(text):
+        """ Length of text as counted by Qt text cursors (UTF-16 units). """
+
+        return len(text.encode('utf-16-le')) // 2
+
     def table_menu(self, position):
         """ Context menu for creating a new code by merging existing codes,
         exporting to Gephi, viewing graph, and cluster analysis.
@@ -1043,21 +1099,20 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             new_code_name = self.ui.tableWidget.horizontalHeaderItem(col).text() + " | "
             new_code_name += self.ui.tableWidget.verticalHeaderItem(row).text()
             new_code_name = new_code_name.replace("\n", "")
-            new_code_name, ok = QtWidgets.QInputDialog.getText(self, _("New code"), " " * 30 + _("Edit name:") + " " * 30,
-                                                               QtWidgets.QLineEdit.EchoMode.Normal, new_code_name)
-            memo = _("Merged: ") + new_code_name
-            if not ok or new_code_name == '':
+            codes, _categories = self.app.get_codes_categories()
+            ui = DialogNewCode(self.app, codes, "#DDE600", block_existing=True, initial_name=new_code_name,
+                               initial_memo=_("Merged: ") + new_code_name, parent=self)
+            if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
                 return
+            result = ui.get_result()
+            new_code_name = result['name']
+            memo = _("Merged: ") + new_code_name  # Memo of each merged coding
             # Insert new code name
-            codes = self.app.get_code_names()
-            if any(code['name'] == new_code_name for code in codes):
-                Message(self.app, _("Code name exists"), _("Choose another code name")).exec()
-                return
             cur = self.app.conn.cursor()
             now_date = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
             cur.execute("insert into code_name (name,memo,owner,date,catid,color) values(?,?,?,?,?,?)",
-                        (new_code_name, memo, self.app.settings['codername'], now_date,
-                         None, "#DDE600"))  # Vibrant yellow colour
+                        (new_code_name, result['memo'], self.app.settings['codername'], now_date, None,
+                         result['color']))
             self.app.conn.commit()
             self.app.delete_backup = False
             cur.execute("select last_insert_rowid()")
@@ -1242,13 +1297,17 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
         """
 
         selected_relations = ['E', 'I', 'O']
+        # Apply the file selection to image codings too
+        files_sql = ""
+        if self.selected_file_ids is not None:
+            files_sql = "and code_image.id in (" + ",".join(str(id_) for id_ in self.selected_file_ids) + ") "
         cur = self.app.conn.cursor()
         sql = "select code_image.id, code_image.cid, x1, y1, width, height, imid, " \
               "ifnull(code_image.memo,''), code_image.owner, ifnull(pdf_page,0), " \
               "code_name.name, source.name from code_image " \
               "join code_name on code_name.cid=code_image.cid " \
               "join source on source.id=code_image.id " \
-              "where code_image.cid in (" + code_ids_str + ") " \
+              "where code_image.cid in (" + code_ids_str + ") " + files_sql + \
               "order by code_image.id, pdf_page, code_image.cid"
         cur.execute(sql)
         groups = {}

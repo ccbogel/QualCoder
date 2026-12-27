@@ -6,13 +6,13 @@ sys.setrecursionlimit(sys.getrecursionlimit() * 5)
 block_cipher = None
 
 datas = collect_data_files('langchain')
-datas += collect_data_files('langchain_community')
 datas += collect_data_files('langchain_core')
 datas += collect_data_files('langchain_openai')
 datas += collect_data_files('langchain_text_splitters')
 datas += [('src/qualcoder/ai_prompts', 'qualcoder/ai_prompts')]
 datas += collect_data_files('transformers', include_py_files=True)
 datas += collect_data_files('plotly')
+datas += collect_data_files('jieba3')
 # datas += collect_data_files('sentence_transformers')
 datas += copy_metadata('tqdm')
 datas += copy_metadata('regex')
@@ -30,7 +30,9 @@ datas += [('LICENSE.txt', '.')]
 
 hiddenimports = collect_submodules('transformers')
 hiddenimports += collect_submodules('pydantic')
-hiddenimports += collect_submodules('mcp')
+hiddenimports += collect_submodules('mcp.server')
+hiddenimports += collect_submodules('mcp.client')
+hiddenimports += collect_submodules('mcp.types')
 hiddenimports += collect_submodules('uvicorn')
 hiddenimports += ['scipy._external.array_api_compat.numpy.fft']
 
@@ -69,7 +71,8 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
-    console=False,
+    console=sys.platform == 'win32',
+    hide_console='hide-early' if sys.platform == 'win32' else None,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,

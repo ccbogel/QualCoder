@@ -1,0 +1,109 @@
+Glossaire QualCoder : anglais -> basque (euskara)
+Contexte : fichiers de localisation QualCoder (CAQDAS, sciences sociales) - .po et .ts
+Conventions : la traduction « memo » est « ohar » (pas « zirkularra » ni « memoria ») ;
+« AI memory » reste « AA memoria ». Le vocabulaire est standardisé sur la
+traduction QualCoder existante quand elle est correcte.
+
+## Concepts CAQDAS fondamentaux
+
+attribute              | atributu
+case                   | kasu
+category               | kategoria
+character (type)       | karaktere
+code                   | kode
+codebook               | kode-liburu
+coding                 | kodeketa
+coding (verb)          | kodetu
+coder                  | kodetzaile
+co-occurrence          | elkarkidetza
+corpus                 | corpus
+in vivo code           | in vivo kode
+journal                | egunkari
+memo                   | ohar
+numeric (type)         | zenbakizko
+open coding            | kodeketa irekia
+axial coding           | kodeketa axiala
+selective coding       | kodeketa selektiboa
+segment                | segmentu
+sub-code               | azpikode
+subcategory            | azpikategoria
+grounded theory        | oinarri-teoria
+annotation             | oharpen
+verbatim (quote)       | aipu
+
+## Fichiers, données et interface
+
+bookmark               | laster-marka
+clipboard              | arbelea
+file                   | fitxategi
+folder                 | karpeta
+image                  | irudi
+audio/video (media)    | audioa/bideoa
+screenshot             | pantaila-argazkia
+transcript             | transkripzioa
+speaker                | hizlari
+survey                 | inkesta
+project                | proiektu
+backup                 | babeskopia
+database               | datu-base
+import                 | inportatu
+export                 | esportatu
+query                  | kontsulta
+report                 | txosten
+filter                 | iragazki
+sort                   | ordenatu
+link                   | esteka
+relation               | harreman
+variable               | aldagai
+partition variable     | banaketa-aldagai
+
+## Analyse et statistiques
+
+word cloud             | hitz-lainoa
+heatmap                | bero-mapa
+sunburst               | sunburst (garde en anglais)
+treemap                | zuhaitz-mapa
+bar chart              | barra-diagrama
+pie chart              | torta-diagrama
+graph                  | grafiko
+similarity graph       | antzekotasun-grafikoa
+node                   | nodo
+edge                   | ertz
+community              | komunitate
+frequency              | maiztasuna
+occurrence             | agerpen
+form (lexicometry)     | forma
+active form            | forma aktibo
+supplementary form     | forma osagarri
+hapax                  | hapax
+token                  | token
+stemming               | stemming / erroa kentzea
+stopwords              | stop hitzak
+correspondence analysis | korrespondentzia-analisia
+specificities          | espezifikotasun
+Reinert classification | Reinert sailkapena
+topic (BERTopic)       | gai
+dendrogram             | dendrograma
+Jaccard index          | Jaccard indizea
+
+## Intelligence artificielle
+
+AI (artificial intelligence) | AA
+AI agent               | AA agente
+prompt                 | instrukzio
+prompt library         | instrukzio-liburutegi
+AI memory              | AA memoria
+embedding model        | kapsulatze-modelo
+topic modeling         | gai-modelatze
+
+## Logiciels et standards externes
+
+REFI-QDA               | REFI-QDA
+RQDA                   | RQDA
+Taguette               | Taguette
+Sonal                  | Sonal
+IRaMuTeQ               | IRaMuTeQ
+BERTopic               | BERTopic
+Gephi                  | Gephi
+Zotero                 | Zotero
+VLC                    | VLC

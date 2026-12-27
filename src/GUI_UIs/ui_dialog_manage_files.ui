@@ -154,7 +154,7 @@
       <property name="toolTip">
        <string>Export selected file.
 Text files (from any source) are exported from the text stored in the database as .txt files.
-(You can open the project folder and copy/paste the orignal text file if preferred.)</string>
+(You can open the project folder and copy/paste the original text file if preferred.)</string>
       </property>
       <property name="text">
        <string/>
@@ -268,22 +268,6 @@ Cannot export text transcription file associated with an audio or video as a lin
       </property>
       <property name="toolTip">
        <string>Export attributes to file</string>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
-     </widget>
-     <widget class="QPushButton" name="pushButton_help">
-      <property name="geometry">
-       <rect>
-        <x>640</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
-       </rect>
-      </property>
-      <property name="toolTip">
-       <string>Help</string>
       </property>
       <property name="text">
        <string/>
@@ -466,7 +450,6 @@ Surveys with many entries (e.g. more than 1,000) please wait, as importation wil
   <tabstop>pushButton_bulk_rename</tabstop>
   <tabstop>pushButton_undo</tabstop>
   <tabstop>pushButton_delete</tabstop>
-  <tabstop>pushButton_help</tabstop>
   <tabstop>lineEdit_search_files</tabstop>
   <tabstop>pushButton_clear_filter</tabstop>
   <tabstop>tableWidget</tabstop>

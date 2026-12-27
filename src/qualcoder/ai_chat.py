@@ -55,6 +55,13 @@ from .ai_agent_prompts import (
     prompt_name_key,
 )
 from .ai_llm import extract_ai_memo, ai_quote_search, llm_content_to_text, strip_think_blocks, AICancelled
+from .ai_mcp_schema import (
+    MCP_CONTROL_FORMAT_INSTRUCTIONS,
+    MCP_CONTROL_SCHEMA_NAMES,
+    mcp_call_json_schema,
+    mcp_control_json_schema,
+    parse_mcp_control_response,
+)
 from .ai_runtime import (
     ensure_ai_ready,
     runtime_status_bar_text,
@@ -70,12 +77,23 @@ from .ai_ui import (
 from .confirm_delete import DialogConfirmDelete
 from .error_dlg import qt_exception_hook
 from .GUI.ui_ai_chat import Ui_Dialog_ai_chat
-from .helpers import Message
+from .helpers import Message, select_file_to_save
 from .html_parser import html_to_text
 from .information import ai_agent_tab_info, render_tab_info_markdown
+from .themes import AI_RESPONSE_COLORS, palette_is_dark
 
 path = os.path.abspath(os.path.dirname(__file__))
 logger = logging.getLogger(__name__)
+
+
+def N_(message: str) -> str:
+    """Mark a string for gettext extraction, deferring translation until display."""
+    return message
+
+
+UNKNOWN_REFERENCE_LABEL = N_("(unknown reference)")
+# Mark generated references so display translation cannot alter quoted text.
+UNKNOWN_REFERENCE = f'<span class="qc-unknown-reference">{UNKNOWN_REFERENCE_LABEL}</span>'
 
 topic_analysis_max_chunks = 30
 code_analysis_max_segments_total = 200
@@ -88,7 +106,6 @@ AI_CONTEXT_ESTIMATE_MESSAGE_OVERHEAD_TOKENS = 10
 AI_CONTEXT_ESTIMATE_SAFETY_RATIO = 1.12
 AI_AGENT_MAX_CALLS_PER_ROUND = 12
 AI_AGENT_MAX_REFLECTION_ROUNDS = 8
-AI_AGENT_MAX_TOTAL_TOOL_CALLS_BASE = 40
 AI_AGENT_MAX_QUEUED_CALLS = 100
 
 MARKDOWN_RENDERER = MarkdownIt(
@@ -572,7 +589,6 @@ class DialogAIChat(QtWidgets.QDialog):
     chat_msg_list = [] 
     is_updating_chat_window = False
     ai_semantic_search_chunks = []
-    last_export_dir = ''
     # filenames = []
 
     def _analysis_prompt_display_name_and_scope(self, prompt: AgentPromptRecord, analysis_type: str) -> str:
@@ -654,7 +670,6 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.splitter_ai_output.splitterMoved.connect(self.on_ai_output_splitter_moved)
         self.ui.ai_output.linkHovered.connect(self.on_linkHovered)
         self.ui.ai_output.linkActivated.connect(self.on_linkActivated)
-        self.ui.pushButton_help.pressed.connect(self.help)
         self.ui.pushButton_undo.pressed.connect(self._undo_ai_changes_shortcut)
         self.shortcut_undo_ai_changes = QShortcut(QKeySequence("Ctrl+Shift+U"), self)
         self.shortcut_undo_ai_changes.activated.connect(self._undo_ai_changes_shortcut)
@@ -1437,6 +1452,8 @@ class DialogAIChat(QtWidgets.QDialog):
     def _render_markdown_with_prompt_refs(self, text: str, hr_color: str = "#e6e6e6", hr_width_px: int = 600, style_role: str = "user") -> str:
         """Render Markdown and highlight known prompt references without altering stored text."""
 
+        if style_role == "ai":
+            text = str(text if text is not None else "").replace(UNKNOWN_REFERENCE, _(UNKNOWN_REFERENCE_LABEL))
         marked_text, replacements = self._prompt_reference_placeholders_for_text(
             text,
             require_enabled=False,
@@ -1513,9 +1530,6 @@ class DialogAIChat(QtWidgets.QDialog):
             }}
         """)
         self._prompt_completion_popup.setFont(self.ui.plainTextEdit_question.font())
-        self.ui.pushButton_help.setIcon(qta.icon('mdi6.help'))
-        self.ui.pushButton_help.setFixedHeight(self.ui.pushButton_delete.height())
-        self.ui.pushButton_help.setFixedWidth(self.ui.pushButton_help.height())
         self.ui.pushButton_undo.setIcon(qta.icon('mdi6.undo'))
         self.ui.pushButton_undo.setFixedHeight(self.ui.pushButton_delete.height())
         self.ui.pushButton_undo.setFixedWidth(self.ui.pushButton_undo.height())
@@ -1524,22 +1538,10 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.toolButton_edit_title.setIcon(qta.icon('mdi6.pencil-outline'))
         self.ui.toolButton_edit_title.setIconSize(QtCore.QSize(16, 16))
         doc_font = f'font: {self.app.settings["docfontsize"]}pt \'{self.app.settings["font"]}\';'
-        light_colors = ("#356399", "#287368", "#808080")
-        dark_colors = ("#A5D6FF", "#4EC9B0", "#B5B5B5")
+        light_colors = (AI_RESPONSE_COLORS[0], "#287368", "#666666")
+        dark_colors = (AI_RESPONSE_COLORS[1], "#4EC9B0", "#B5B5B5")
 
-        stylesheet = self.app.settings["stylesheet"]
-        use_dark_colors = stylesheet in ("dark", "rainbow")
-        if stylesheet == "native":
-            try:
-                use_dark_colors = (
-                    QGuiApplication.styleHints().colorScheme()
-                    == QtCore.Qt.ColorScheme.Dark
-                )
-            except AttributeError as exception:
-                print(f"Using an older PyQt6 version? {exception}")
-                logger.debug(
-                    "Could not determine the native color scheme: %s", exception
-                )
+        use_dark_colors = palette_is_dark(self.ui.plainTextEdit_question.palette())
 
         (
             self.ai_response_color,
@@ -1582,26 +1584,8 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.scrollArea_ai_output.setStyleSheet(f"QScrollArea#scrollArea_ai_output {{ {output_background_style} }}")
         self.ui.scrollArea_ai_output.viewport().setStyleSheet(output_background_style)
         self.ui.scrollArea_ai_output_contents.setStyleSheet(output_background_style)
-        default_panel_color = self.ui.widget_chat.palette().color(self.ui.widget_chat.backgroundRole())
-        combo_background_color = default_panel_color.name()
-        combo_text_color = self.ui.widget_chat.palette().color(QPalette.ColorRole.WindowText).name()
-        if self.app.settings['stylesheet'] not in ('dark', 'rainbow', 'native'):
-            combo_background_color = "#fafafa"
-            combo_text_color = "#000000"
-        combo_style = f"""
-            QComboBox {{
-                background-color: {combo_background_color};
-                color: {combo_text_color};
-            }}
-            QComboBox QAbstractItemView {{
-                background-color: {combo_background_color};
-                color: {combo_text_color};
-            }}
-        """
-        self.ui.comboBox_ai_chats.setStyleSheet(combo_style)
         tree_font = QtGui.QFont(self.app.settings["font"], self.app.settings["treefontsize"], QtGui.QFont.Weight.Normal)
         self.ui.comboBox_ai_chats.view().setFont(tree_font)
-        self.ui.comboBox_ai_permissions.setStyleSheet(combo_style)
         self.update_chat_window()
 
     def refresh_placeholder_if_visible(self) -> None:
@@ -1686,6 +1670,7 @@ class DialogAIChat(QtWidgets.QDialog):
     def init_ai_chat(self, app=None):
         if app is not None:
             self.app = app
+            self.agent_prompts_catalog = AiAgentPromptsCatalog(self.app)
             self.ai_mcp_server = self.app.ai_mcp_server
             self.load_ai_permissions()
         self._close_chat_history_connection()
@@ -1711,6 +1696,7 @@ class DialogAIChat(QtWidgets.QDialog):
                                 msg_type TEXT,
                                 msg_author TEXT,
                                 msg_content TEXT,
+                                date TEXT,
                                 FOREIGN KEY (chat_id) REFERENCES chats(id))''')
         
         cursor.execute('''CREATE TABLE IF NOT EXISTS topic_chat_embeddings (
@@ -1724,6 +1710,10 @@ class DialogAIChat(QtWidgets.QDialog):
         chat_columns = {str(row[1]).strip() for row in cursor.fetchall() if isinstance(row, tuple) and len(row) > 1}
         if 'compaction_frontier_msg_id' not in chat_columns:
             cursor.execute("ALTER TABLE chats ADD COLUMN compaction_frontier_msg_id INTEGER DEFAULT 0")
+        cursor.execute("PRAGMA table_info(chat_messages)")
+        message_columns = {row[1] for row in cursor.fetchall()}
+        if 'date' not in message_columns:
+            cursor.execute("ALTER TABLE chat_messages ADD COLUMN date TEXT")
         self.chat_history_conn.commit()
         self.current_chat_idx = -1
         self.fill_chat_list()
@@ -1795,10 +1785,6 @@ class DialogAIChat(QtWidgets.QDialog):
         self.persist_ai_output_splitter_setting()
         self.reset_for_project_close()
             
-    def help(self):
-        """ Open help in browser. """
-        self.app.help_wiki("5.1.-AI-chat-based-analysis")
-
     def _undo_ai_changes_shortcut(self):
         ai = getattr(self.app, "ai", None)
         if ai is None:
@@ -2376,6 +2362,7 @@ class DialogAIChat(QtWidgets.QDialog):
         cursor = self.chat_history_conn.cursor()
         cursor.execute('UPDATE chats SET name = ? WHERE id = ?', (clean_name, chat_id))
         self.chat_history_conn.commit()
+        self._emit_project_table_changes(["chats"])
         updated_chat = (chat[0], clean_name, chat[2], chat[3], chat[4], chat[5])
         self.chat_list[row] = updated_chat
         self._refresh_chat_list_item(row)
@@ -2519,6 +2506,7 @@ class DialogAIChat(QtWidgets.QDialog):
         cursor.execute('''INSERT INTO chats (name, analysis_type, summary, date, analysis_prompt)
                             VALUES (?, ?, ?, ?, ?)''', (name, analysis_type, summary, date_text, analysis_prompt))
         self.chat_history_conn.commit()
+        self._emit_project_table_changes(["chats"])
         self.current_chat_idx = -1
         self.fill_chat_list()
         # select new chat
@@ -2840,7 +2828,7 @@ class DialogAIChat(QtWidgets.QDialog):
         if prompt.is_internal:
             content = self._render_agent_prompt_content(content)
         if content == "":
-            content = _("(empty prompt)")
+            content = "(empty prompt)"
         return header + "\n\n" + content
 
     def _build_turn_prompt_message(self, prompt: AgentPromptRecord) -> str:
@@ -3069,8 +3057,10 @@ class DialogAIChat(QtWidgets.QDialog):
         return "\n".join(lines)
 
     def _topic_exploration_filter_summary(self, file_ids: List[int],
-                                          filter_info: Optional[Dict[str, Any]] = None) -> str:
-        """Build a compact material/filter summary for the chat header."""
+                                          filter_info: Optional[Dict[str, Any]] = None,
+                                          *, localize: bool = True) -> str:
+        """Build a material/filter summary for display or model context."""
+        translate = _ if localize else N_
 
         normalized_file_ids: List[int] = []
         for raw in list(file_ids or []):
@@ -3089,29 +3079,29 @@ class DialogAIChat(QtWidgets.QDialog):
         case_names = [str(name).strip() for name in list(filter_info.get("selected_case_names", []) or []) if str(name).strip() != ""]
 
         if no_file_filter and no_case_filter and not has_attribute_filter:
-            return _('Whole project corpus (no file, case, or attribute filters).')
+            return translate(N_('Whole project corpus (no file, case, or attribute filters).'))
 
         parts: List[str] = []
         if not no_file_filter:
-            parts.append(_('explicit file filter'))
+            parts.append(translate(N_('explicit file filter')))
         if len(case_names) > 0:
-            parts.append(_('case(s): {}').format(", ".join(case_names)))
+            parts.append(translate(N_('case(s): {}')).format(", ".join(case_names)))
         elif not no_case_filter:
-            parts.append(_('case filter'))
+            parts.append(translate(N_('case filter')))
         if has_attribute_filter:
-            parts.append(_('attribute filter'))
+            parts.append(translate(N_('attribute filter')))
 
         details = ", ".join(parts)
         if details == "":
-            details = _('restricted material selection')
+            details = translate(N_('restricted material selection'))
 
         if len(source_names) == 0:
-            return _('{}; resulting document subset.').format(details[:1].upper() + details[1:])
+            return translate(N_('{}; resulting document subset.')).format(details[:1].upper() + details[1:])
 
         preview = ", ".join(source_names[:8])
         if len(source_names) > 8:
             preview += ', ...'
-        return _('{}; documents ({}): {}').format(
+        return translate(N_('{}; documents ({}): {}')).format(
             details[:1].upper() + details[1:],
             source_count,
             preview,
@@ -3125,7 +3115,7 @@ class DialogAIChat(QtWidgets.QDialog):
         description_text = str(topic_description if topic_description is not None else '').strip()
         prompt_name = str(prompt.name if prompt is not None and prompt.name is not None else '').strip()
         if description_text == '':
-            description_text = _('(no description provided)')
+            description_text = '(no description provided)'
         return self._load_internal_prompt_text(
             "topic-exploration/_bootstrap",
             {
@@ -3336,11 +3326,9 @@ class DialogAIChat(QtWidgets.QDialog):
         reflection_json_schema = self._mcp_reflection_json_schema()
         max_calls_per_round = AI_AGENT_MAX_CALLS_PER_ROUND
         max_reflection_rounds = AI_AGENT_MAX_REFLECTION_ROUNDS
-        max_total_tool_calls = AI_AGENT_MAX_TOTAL_TOOL_CALLS_BASE + len(bootstrap_calls)
         max_queued_calls = AI_AGENT_MAX_QUEUED_CALLS
-        total_tool_calls = 0
         stop_reason = ""
-        latest_plan_summary = _("Prepared the initial topic exploration evidence.")
+        latest_plan_summary = "Prepared the initial topic exploration evidence."
         latest_reflection_summary = ""
         methodology_gate = self._empty_methodology_gate()
         pending_user_decision = None
@@ -3435,7 +3423,6 @@ class DialogAIChat(QtWidgets.QDialog):
                 status_text = self.ai_mcp_server.describe_status_event(method, request_params)
                 self._emit_mcp_status(signals, chat_idx, status_text)
                 _request, response = self._run_mcp_request(method, request_params)
-                total_tool_calls += 1
                 append_tool_exchange(method, display_params, response)
 
             planner_system_prompt = self._build_mcp_combined_system_prompt(
@@ -3511,9 +3498,9 @@ class DialogAIChat(QtWidgets.QDialog):
                 planned_calls,
                 stop_reason,
             ):
-                repair_note = _('The AI skipped the retrieval steps; retrying planning.')
+                repair_note = N_('The AI skipped the retrieval steps; retrying planning.')
                 latest_plan_summary = repair_note
-                self._emit_mcp_status_text(signals, chat_idx, repair_note, status_kind="planning")
+                self._emit_mcp_status_text(signals, chat_idx, _(repair_note), status_kind="planning")
                 repair_user_prompt = (
                     "Your previous planner output was inconsistent: it used action=call_mcp but returned no executable calls. "
                     "Return corrected planner JSON now. If more project evidence is needed, set action=call_mcp and include at least one concrete MCP call. "
@@ -3651,9 +3638,6 @@ class DialogAIChat(QtWidgets.QDialog):
                     if self.app.ai.is_current_run_canceled():
                         result["canceled"] = True
                         return result
-                    if total_tool_calls >= max_total_tool_calls:
-                        stop_reason = "max_total_tool_calls_reached"
-                        break
                     method = str(call.get("method", "")).strip()
                     params = call.get("params", {})
                     if not isinstance(params, dict):
@@ -3667,14 +3651,11 @@ class DialogAIChat(QtWidgets.QDialog):
                         chat_idx,
                     )
                     if executed_remotely:
-                        total_tool_calls += 1
                         executed_any_call = True
                     append_tool_exchange(method, display_params, response)
                     failure_summary = self._summarize_mcp_failure(method, display_params, response)
                     if failure_summary is not None:
                         round_failures.append(failure_summary)
-                if stop_reason == "max_total_tool_calls_reached":
-                    break
 
                 current_reflection_prompt = reflection_prompt
                 if len(deferred_calls) > 0:
@@ -3703,11 +3684,11 @@ class DialogAIChat(QtWidgets.QDialog):
                         chat_idx=chat_idx,
                     )
                 except TimeoutError:
-                    latest_reflection_summary = _('Internal reflection timed out; proceeding with the collected evidence.')
+                    latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')
                     self._emit_mcp_status_text(
                         signals,
                         chat_idx,
-                        latest_reflection_summary,
+                        _(latest_reflection_summary),
                         status_kind="reflection",
                     )
                     stop_reason = "reflection_timeout"
@@ -3791,11 +3772,11 @@ class DialogAIChat(QtWidgets.QDialog):
                                 chat_idx=chat_idx,
                             )
                         except TimeoutError:
-                            latest_plan_summary = _('Internal replanning timed out; proceeding with the current results.')
+                            latest_plan_summary = N_('Internal replanning timed out; proceeding with the current results.')
                             self._emit_mcp_status_text(
                                 signals,
                                 chat_idx,
-                                latest_plan_summary,
+                                _(latest_plan_summary),
                                 status_kind="planning",
                             )
                             planned_calls = []
@@ -4047,10 +4028,12 @@ class DialogAIChat(QtWidgets.QDialog):
         return f"qualcoder://codes/segments/{int(cid)}?" + urlencode(params, doseq=True)
 
     def _code_analysis_filter_summary(self, file_ids: List[int], coder_names: List[str],
-                                      filter_info: Optional[Dict[str, Any]] = None) -> str:
-        """Build a compact coder/material summary for the code analysis chat header."""
+                                      filter_info: Optional[Dict[str, Any]] = None,
+                                      *, localize: bool = True) -> str:
+        """Build a coder/material summary for display or model context."""
+        translate = _ if localize else N_
 
-        material_summary = self._topic_exploration_filter_summary(file_ids, filter_info)
+        material_summary = self._topic_exploration_filter_summary(file_ids, filter_info, localize=localize)
         custom_coder_filter = (
             isinstance(filter_info, dict)
             and bool(filter_info.get("custom_coder_filter", False))
@@ -4067,8 +4050,8 @@ class DialogAIChat(QtWidgets.QDialog):
             seen_coders.add(key)
             normalized_coders.append(coder)
         if len(normalized_coders) == 0 or not custom_coder_filter:
-            return _('Visible coders; ') + material_summary
-        return _('Coders: {}; ').format(", ".join(normalized_coders)) + material_summary
+            return translate(N_('Visible coders; ')) + material_summary
+        return translate(N_('Coders: {}; ')).format(", ".join(normalized_coders)) + material_summary
 
     def _code_analysis_scope_env_update(self, code_name: str, code_memo: str, code_ids: List[int],
                                         coder_names: List[str], file_ids: List[int],
@@ -4079,7 +4062,7 @@ class DialogAIChat(QtWidgets.QDialog):
         focus_name = str(code_name if code_name is not None else '').strip()
         memo_text = str(code_memo if code_memo is not None else '').strip()
         selected_codes = self._selected_code_names(code_ids)
-        coder_summary = self._code_analysis_filter_summary(file_ids, coder_names, filter_info)
+        coder_summary = self._code_analysis_filter_summary(file_ids, coder_names, filter_info, localize=False)
         structured_scope = self._format_code_analysis_selection_scope(code_scope)
         selected_sources = self._selected_sources(file_ids)
         selected_cases = self._selected_cases(list((filter_info or {}).get("selected_case_ids", []) or []))
@@ -4177,10 +4160,10 @@ class DialogAIChat(QtWidgets.QDialog):
         selected_codes = self._selected_code_names(code_ids)
         structured_scope = self._format_code_analysis_selection_scope(code_scope)
         if memo_text == '':
-            memo_text = _('(no memo provided)')
-        code_scope_text = _('one selected code')
+            memo_text = '(no memo provided)'
+        code_scope_text = 'one selected code'
         if len(selected_codes) > 1:
-            code_scope_text = _('{} selected codes').format(len(selected_codes))
+            code_scope_text = '{} selected codes'.format(len(selected_codes))
         scope_instruction = ''
         if structured_scope != '':
             scope_instruction = (
@@ -4287,11 +4270,9 @@ class DialogAIChat(QtWidgets.QDialog):
         reflection_json_schema = self._mcp_reflection_json_schema()
         max_calls_per_round = AI_AGENT_MAX_CALLS_PER_ROUND
         max_reflection_rounds = AI_AGENT_MAX_REFLECTION_ROUNDS
-        max_total_tool_calls = AI_AGENT_MAX_TOTAL_TOOL_CALLS_BASE + len(bootstrap_calls)
         max_queued_calls = AI_AGENT_MAX_QUEUED_CALLS
-        total_tool_calls = 0
         stop_reason = ""
-        latest_plan_summary = _("Prepared the selected coded segments for analysis.")
+        latest_plan_summary = "Prepared the selected coded segments for analysis."
         latest_reflection_summary = ""
         methodology_gate = self._empty_methodology_gate()
         pending_user_decision = None
@@ -4411,7 +4392,6 @@ class DialogAIChat(QtWidgets.QDialog):
                 status_text = self.ai_mcp_server.describe_status_event(method, request_params)
                 self._emit_mcp_status(signals, chat_idx, status_text)
                 _request, response = self._run_mcp_request(method, request_params)
-                total_tool_calls += 1
                 append_tool_exchange(method, display_params, response)
                 if method == "resources/read":
                     accumulate_code_segment_coverage(response)
@@ -4499,11 +4479,11 @@ class DialogAIChat(QtWidgets.QDialog):
                         chat_idx=chat_idx,
                     )
                 except TimeoutError:
-                    latest_reflection_summary = _('Internal reflection timed out; proceeding with the collected evidence.')
+                    latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')
                     self._emit_mcp_status_text(
                         signals,
                         chat_idx,
-                        latest_reflection_summary,
+                        _(latest_reflection_summary),
                         status_kind="reflection",
                     )
                     stop_reason = "reflection_timeout"
@@ -4577,9 +4557,6 @@ class DialogAIChat(QtWidgets.QDialog):
                     if self.app.ai.is_current_run_canceled():
                         result["canceled"] = True
                         return result
-                    if total_tool_calls >= max_total_tool_calls:
-                        stop_reason = "max_total_tool_calls_reached"
-                        break
                     method = str(call.get("method", "")).strip()
                     params = call.get("params", {})
                     if not isinstance(params, dict):
@@ -4592,15 +4569,11 @@ class DialogAIChat(QtWidgets.QDialog):
                         signals,
                         chat_idx,
                     )
-                    if executed_remotely:
-                        total_tool_calls += 1
                     append_tool_exchange(method, display_params, response)
                     failure_summary = self._summarize_mcp_failure(method, display_params, response)
                     if failure_summary is not None:
                         current_round_failures.append(failure_summary)
                 previous_round_failures = current_round_failures
-                if stop_reason == "max_total_tool_calls_reached":
-                    break
             else:
                 if stop_reason == "":
                     stop_reason = "max_reflection_rounds_reached"
@@ -5169,16 +5142,23 @@ data collected. This information will accompany every prompt sent to the AI, res
             ("initialize", {}),
             ("resources/list", {}),
             ("resources/templates/list", {}),
-            ("resources/read", {"uri": self._text_analysis_document_uri(doc_id, start_pos, text_length)}),
         ]
+        read_length = int(getattr(self.ai_mcp_server, 'max_read_length', 12000))
+        bootstrap_calls.extend(
+            (
+                "resources/read",
+                {"uri": self._text_analysis_document_uri(
+                    doc_id, start_pos + offset, min(read_length, text_length - offset)
+                )},
+            )
+            for offset in range(0, text_length, read_length)
+        )
         reflection_json_schema = self._mcp_reflection_json_schema()
         max_calls_per_round = AI_AGENT_MAX_CALLS_PER_ROUND
         max_reflection_rounds = AI_AGENT_MAX_REFLECTION_ROUNDS
-        max_total_tool_calls = AI_AGENT_MAX_TOTAL_TOOL_CALLS_BASE + len(bootstrap_calls)
         max_queued_calls = AI_AGENT_MAX_QUEUED_CALLS
-        total_tool_calls = 0
         stop_reason = ""
-        latest_plan_summary = _("Prepared the selected text passage for analysis.")
+        latest_plan_summary = "Prepared the selected text passage for analysis."
         latest_reflection_summary = ""
         methodology_gate = self._empty_methodology_gate()
         pending_user_decision = None
@@ -5246,7 +5226,6 @@ data collected. This information will accompany every prompt sent to the AI, res
                 status_text = self.ai_mcp_server.describe_status_event(method, request_params)
                 self._emit_mcp_status(signals, chat_idx, status_text)
                 _request, response = self._run_mcp_request(method, request_params)
-                total_tool_calls += 1
                 append_tool_exchange(method, display_params, response)
 
             reflection_system_prompt = self._build_mcp_combined_system_prompt(
@@ -5309,11 +5288,11 @@ data collected. This information will accompany every prompt sent to the AI, res
                         chat_idx=chat_idx,
                     )
                 except TimeoutError:
-                    latest_reflection_summary = _('Internal reflection timed out; proceeding with the collected evidence.')
+                    latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')
                     self._emit_mcp_status_text(
                         signals,
                         chat_idx,
-                        latest_reflection_summary,
+                        _(latest_reflection_summary),
                         status_kind="reflection",
                     )
                     stop_reason = "reflection_timeout"
@@ -5387,9 +5366,6 @@ data collected. This information will accompany every prompt sent to the AI, res
                     if self.app.ai.is_current_run_canceled():
                         result["canceled"] = True
                         return result
-                    if total_tool_calls >= max_total_tool_calls:
-                        stop_reason = "max_total_tool_calls_reached"
-                        break
                     method = str(call.get("method", "")).strip()
                     params = call.get("params", {})
                     if not isinstance(params, dict):
@@ -5402,15 +5378,11 @@ data collected. This information will accompany every prompt sent to the AI, res
                         signals,
                         chat_idx,
                     )
-                    if executed_remotely:
-                        total_tool_calls += 1
                     append_tool_exchange(method, display_params, response)
                     failure_summary = self._summarize_mcp_failure(method, display_params, response)
                     if failure_summary is not None:
                         current_round_failures.append(failure_summary)
                 previous_round_failures = current_round_failures
-                if stop_reason == "max_total_tool_calls_reached":
-                    break
             else:
                 if stop_reason == "":
                     stop_reason = "max_reflection_rounds_reached"
@@ -5493,7 +5465,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             if ai_change_set_id != "":
                 self._discard_empty_ai_change_set(ai_change_set_id)
 
-    def new_text_chat(self, doc_id, doc_name, text, start_pos, prompt):
+    def new_text_chat(self, doc_id: int, doc_name: str, text: str, start_pos: int, prompt: Any) -> None:
         """Start one text analysis chat for the selected text passage."""
 
         if not ensure_ai_ready(self.app, _("AI Text Analysis")):
@@ -5512,10 +5484,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             Message(self.app, _('AI prompts'), msg, "warning").exec()
             return
 
-        max_ai_data_length = min(
-            max(4000, round(0.5 * (self.app.ai.large_llm_context_window * 4))),
-            int(getattr(self.ai_mcp_server, 'max_read_length', 12000)),
-        )
+        max_ai_data_length = max(4000, round(0.5 * (self.app.ai.large_llm_context_window * 4)))
         if len(text) > max_ai_data_length:
             msg = _('The text is too long to be analyzed in one go. Please select a shorter passage.')
             Message(self.app, _('AI text analysis'), msg, "warning").exec()
@@ -5589,6 +5558,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             print(e_)
             self.chat_history_conn.rollback()
             raise
+        self._emit_project_table_changes(["chats", "chat_messages"])
         self.current_chat_idx = selected_rows[0]
         self._multi_chat_selection_active = False
         self.fill_chat_list()
@@ -6171,34 +6141,12 @@ data collected. This information will accompany every prompt sent to the AI, res
             self.chat_list[self.current_chat_idx][2],
         )
         default_file_name = default_file_name.replace('"', '')
-        if self.last_export_dir != '':
-            default_file_name = os.path.join(self.last_export_dir, default_file_name)
-        else:
-            default_file_name = os.path.join(os.path.dirname(self.app.project_path), default_file_name)
-        options = QtWidgets.QFileDialog.Options()
-        options |= QtWidgets.QFileDialog.Option.DontUseNativeDialog
-        file_name, selected_filter = QtWidgets.QFileDialog.getSaveFileName(
-            self, 
-            _("Export Chat"), 
-            default_file_name, 
-            "HTML (*.html);;Text only (*.txt)", 
-            options=options            
-        )                
+        file_name = select_file_to_save(self.app, default_file_name, _("Export Chat"),
+                                        "HTML (*.html);;Text only (*.txt)", self)
         if file_name:
-            self.last_export_dir = os.path.dirname(file_name)
-            if not any(file_name.endswith(ext) for ext in [".html", ".txt"]):
-                if "HTML" in selected_filter:
-                    file_name += ".html"
-                elif "Text" in selected_filter:
-                    file_name += ".txt"
-            if os.path.exists(file_name):
-                msg = _('The file already exists. Do you want to override it?')
-                msg_box = Message(self.app, _('Export Chat'), msg, "critical")
-                if msg_box.question(self, _('Export Chat'), msg) == QtWidgets.QMessageBox.StandardButton.No:
-                    return
-            if file_name.endswith(".html"):
+            if file_name.lower().endswith(".html"):
                 self._export_to_html(file_name, chat_content)
-            elif file_name.endswith(".txt"):
+            elif file_name.lower().endswith(".txt"):
                 self._export_to_txt(file_name, chat_content)
 
     def _export_to_html(self, file_name, content):
@@ -6240,18 +6188,19 @@ data collected. This information will accompany every prompt sent to the AI, res
             self.ui.scrollArea_ai_output.verticalScrollBar().setValue(self.ui.scrollArea_ai_output.verticalScrollBar().maximum())
             self.ai_output_autoscroll = True
                                 
-    def history_update_message_list(self, db_conn=None):
-        """Update sel.chat_msg_list from the database
+    def history_update_message_list(self, db_conn: Optional[sqlite3.Connection] = None) -> None:
+        """Update self.chat_msg_list from the database.
 
         Args:
-            db_conn: database conncetion, if None, use defaults to self.chat:history_conn
+            db_conn: Database connection; defaults to self.chat_history_conn.
         """
         if self.current_chat_idx > -1:
             curr_chat_id = self.chat_list[self.current_chat_idx][0]
             if db_conn is None:
                 db_conn = self.chat_history_conn 
             cursor = db_conn.cursor()
-            cursor.execute('SELECT * FROM chat_messages WHERE chat_id=? ORDER BY id', (curr_chat_id,))
+            cursor.execute('SELECT id, chat_id, msg_type, msg_author, msg_content '
+                           'FROM chat_messages WHERE chat_id=? ORDER BY id', (curr_chat_id,))
             self.chat_msg_list = cursor.fetchall()
         else:
             self.chat_msg_list.clear()
@@ -6470,7 +6419,8 @@ data collected. This information will accompany every prompt sent to the AI, res
             elif msg[2] == 'env_update':
                 messages.append(HumanMessage(content=msg[4]))
             elif msg[2] == 'ai':
-                messages.append(AIMessage(content=msg[4]))
+                content = msg[4].replace(UNKNOWN_REFERENCE, UNKNOWN_REFERENCE_LABEL)
+                messages.append(AIMessage(content=content))
             elif msg[2] == 'tool_call':
                 messages.append(AIMessage(content=msg[4]))
             elif msg[2] == 'tool_result':
@@ -6661,7 +6611,24 @@ data collected. This information will accompany every prompt sent to the AI, res
             compact_frontier_msg_id=new_frontier,
         )
 
-    def history_add_message(self, msg_type, msg_author, msg_content, chat_idx=None, db_conn=None, refresh=True, commit=True):
+    def _emit_project_table_changes(self, tables: list[str]) -> None:
+        """Notify other views after committed chat history changes."""
+
+        if getattr(self.app, "project_events", None) is not None:
+            self.app.project_events.emit_table_changes(tables, source=self)
+
+    def history_add_message(self, msg_type: str, msg_author: str, msg_content: str,
+                            chat_idx: Optional[int] = None, db_conn: Optional[sqlite3.Connection] = None,
+                            refresh: bool = True, commit: bool = True) -> None:
+        """Save a timestamped message and optionally commit and refresh the history.
+
+        Args:
+            chat_idx: Chat list index; defaults to the current chat.
+            db_conn: Database connection; defaults to self.chat_history_conn.
+            refresh: Reload the current chat's message list after inserting.
+            commit: Commit now; callers batching writes must notify views after committing.
+        """
+
         if chat_idx is None:
             chat_idx = self.current_chat_idx
         if chat_idx > -1:
@@ -6672,15 +6639,23 @@ data collected. This information will accompany every prompt sent to the AI, res
                 db_conn = self.chat_history_conn
             cursor = db_conn.cursor()
             # Insert new message
-            cursor.execute('INSERT INTO chat_messages (chat_id, msg_type, msg_author, msg_content)'
-                           ' VALUES (?, ?, ?, ?)', (curr_chat_id, msg_type, msg_author, msg_content))
+            date_text = datetime.now().astimezone().strftime('%Y-%m-%d %H:%M:%S')
+            cursor.execute('INSERT INTO chat_messages (chat_id, msg_type, msg_author, msg_content, date)'
+                           ' VALUES (?, ?, ?, ?, ?)', (curr_chat_id, msg_type, msg_author, msg_content, date_text))
             if commit:
                 db_conn.commit()
+                self._emit_project_table_changes(["chat_messages"])
             if refresh:
                 self.history_update_message_list(db_conn)
 
-    def history_add_or_append_agent_status(self, status_text: str, chat_idx=None, msg_author='ai_agent'):
-        """Persist one agent status line as its own DB row (not merged)."""
+    def history_add_or_append_agent_status(self, status_text: str, chat_idx: Optional[int] = None,
+                                          msg_author: str = 'ai_agent') -> None:
+        """Save a timestamped agent status, skipping immediate duplicates.
+
+        Args:
+            chat_idx: Chat list index; defaults to the current chat.
+            msg_author: AI profile identifier used to attribute the status.
+        """
         if chat_idx is None:
             chat_idx = self.current_chat_idx
         if chat_idx <= -1:
@@ -6705,9 +6680,11 @@ data collected. This information will accompany every prompt sent to the AI, res
             if prev_author == str(msg_author) and prev_content == status_line:
                 return
 
-        cursor.execute('INSERT INTO chat_messages (chat_id, msg_type, msg_author, msg_content)'
-                       ' VALUES (?, ?, ?, ?)', (curr_chat_id, 'agent_status', msg_author, status_line))
+        date_text = datetime.now().astimezone().strftime('%Y-%m-%d %H:%M:%S')
+        cursor.execute('INSERT INTO chat_messages (chat_id, msg_type, msg_author, msg_content, date)'
+                       ' VALUES (?, ?, ?, ?, ?)', (curr_chat_id, 'agent_status', msg_author, status_line, date_text))
         self.chat_history_conn.commit()
+        self._emit_project_table_changes(["chat_messages"])
 
     def _chat_user_message_count(self, chat_id: int, db_conn=None) -> int:
         """Count persisted user messages for one chat."""
@@ -6833,6 +6810,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             self.chat_history_conn.rollback()
             return
         self.chat_history_conn.commit()
+        self._emit_project_table_changes(["chats"])
 
         row_idx = self.find_chat_idx(chat_id)
         if row_idx is None:
@@ -7190,7 +7168,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             return {
                 "method": str(method_name).strip(),
                 "error_class": "invalid_response",
-                "message": _("Invalid MCP response."),
+                "message": "Invalid MCP response.",
                 "retry_advice": "revise_or_explain",
             }
 
@@ -7203,7 +7181,7 @@ data collected. This information will accompany every prompt sent to the AI, res
         error_payload = rpc_response.get("error", None)
         if isinstance(error_payload, dict):
             code = error_payload.get("code", "")
-            message = str(error_payload.get("message", "")).strip() or _("Unknown MCP error.")
+            message = str(error_payload.get("message", "")).strip() or "Unknown MCP error."
             data = error_payload.get("data", None)
             error_class = "rpc_error"
             retry_advice = "revise_or_explain"
@@ -7237,7 +7215,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             if not isinstance(tool_error, dict):
                 tool_error = {}
             tool_code = str(tool_error.get("code", "")).strip()
-            message = str(tool_error.get("message", "")).strip() or _("Tool execution failed.")
+            message = str(tool_error.get("message", "")).strip() or "Tool execution failed."
             error_class = "tool_error"
             retry_advice = "revise_or_explain"
             if tool_code == "ai_permissions_denied":
@@ -7311,7 +7289,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             "method": str(method_name).strip(),
         }
         if not isinstance(rpc_response, dict):
-            compact["error"] = {"message": _("Invalid MCP response.")}
+            compact["error"] = {"message": "Invalid MCP response."}
             return "MCP result:\n" + json.dumps(compact, ensure_ascii=False)
 
         error_payload = rpc_response.get("error", None)
@@ -7381,287 +7359,32 @@ data collected. This information will accompany every prompt sent to the AI, res
         ai.discard_empty_ai_change_set(set_id)
 
     def _mcp_allowed_call_json_schema(self) -> Dict[str, Any]:
-        """JSON schema for allowed MCP calls in planner/reflection outputs."""
-
-        list_params = {
-            "type": "object",
-            "properties": {
-                "cursor": {"type": "string"},
-            },
-            "additionalProperties": False,
-        }
-        empty_params = {
-            "type": "object",
-            "properties": {},
-            "additionalProperties": False,
-        }
-        read_params = {
-            "type": "object",
-            "properties": {
-                "uri": {"type": "string"},
-                "start": {"type": ["integer", "number", "string"]},
-                "length": {"type": ["integer", "number", "string"]},
-            },
-            "required": ["uri"],
-            "additionalProperties": False,
-        }
-        tool_list_params = {
-            "type": "object",
-            "properties": {
-                "cursor": {"type": "string"},
-            },
-            "additionalProperties": False,
-        }
-        tool_call_params = {
-            "type": "object",
-            "properties": {
-                "name": {"type": "string"},
-                "arguments": {
-                    "type": "object",
-                    "properties": {},
-                    "additionalProperties": True,
-                },
-                "_ai_change_set_id": {"type": "string"},
-            },
-            "required": ["name", "arguments"],
-            "additionalProperties": False,
-        }
-        return {
-            "type": "object",
-            "oneOf": [
-                {
-                    "type": "object",
-                    "properties": {
-                        "method": {"const": "initialize"},
-                        "params": empty_params,
-                    },
-                    "required": ["method", "params"],
-                    "additionalProperties": False,
-                },
-                {
-                    "type": "object",
-                    "properties": {
-                        "method": {"const": "resources/list"},
-                        "params": list_params,
-                    },
-                    "required": ["method", "params"],
-                    "additionalProperties": False,
-                },
-                {
-                    "type": "object",
-                    "properties": {
-                        "method": {"const": "resources/templates/list"},
-                        "params": list_params,
-                    },
-                    "required": ["method", "params"],
-                    "additionalProperties": False,
-                },
-                {
-                    "type": "object",
-                    "properties": {
-                        "method": {"const": "resources/read"},
-                        "params": read_params,
-                    },
-                    "required": ["method", "params"],
-                    "additionalProperties": False,
-                },
-                {
-                    "type": "object",
-                    "properties": {
-                        "method": {"const": "tools/list"},
-                        "params": tool_list_params,
-                    },
-                    "required": ["method", "params"],
-                    "additionalProperties": False,
-                },
-                {
-                    "type": "object",
-                    "properties": {
-                        "method": {"const": "tools/call"},
-                        "params": tool_call_params,
-                    },
-                    "required": ["method", "params"],
-                    "additionalProperties": False,
-                },
-            ],
-            "additionalProperties": False,
-        }
+        """Return the strict API schema for allowed MCP calls."""
+        return mcp_call_json_schema()
 
     def _mcp_planner_json_schema(self) -> Dict[str, Any]:
-        """JSON schema for the MCP planner control response."""
-
-        call_schema = self._mcp_allowed_call_json_schema()
-        return {
-            "type": "object",
-            "properties": {
-                "action": {
-                    "type": "string",
-                    "enum": ["call_mcp", "final_answer", "ask_user"],
-                },
-                "plan_summary": {"type": "string"},
-                "methodology_decision": {
-                    "type": "string",
-                    "enum": ["allow", "allow_with_caveat", "reframe_and_ask", "refuse"],
-                },
-                "methodology_note": {"type": "string"},
-                "user_decision_required": {"type": "boolean"},
-                "decision_question": {"type": "string"},
-                "decision_context": {"type": "string"},
-                "proposed_next_calls": {"type": "array", "items": call_schema},
-                "calls": {"type": "array", "items": call_schema},
-                "answer_brief": {"type": "string"},
-            },
-            "required": [
-                "action",
-                "plan_summary",
-                "methodology_decision",
-                "methodology_note",
-                "user_decision_required",
-                "decision_question",
-                "decision_context",
-                "proposed_next_calls",
-                "calls",
-                "answer_brief",
-            ],
-            "allOf": [
-                {
-                    "if": {"properties": {"action": {"const": "call_mcp"}}},
-                    "then": {
-                        "properties": {
-                            "methodology_decision": {
-                                "enum": ["allow", "allow_with_caveat"],
-                            },
-                            "user_decision_required": {"const": False},
-                            "decision_question": {"const": ""},
-                            "decision_context": {"const": ""},
-                            "calls": {"type": "array", "items": call_schema, "minItems": 1},
-                        },
-                    },
-                },
-                {
-                    "if": {"properties": {"action": {"const": "final_answer"}}},
-                    "then": {
-                        "properties": {
-                            "user_decision_required": {"const": False},
-                            "decision_question": {"const": ""},
-                            "decision_context": {"const": ""},
-                            "proposed_next_calls": {"type": "array", "items": call_schema, "maxItems": 0},
-                            "calls": {"type": "array", "items": call_schema, "maxItems": 0},
-                        },
-                    },
-                },
-                {
-                    "if": {"properties": {"action": {"const": "ask_user"}}},
-                    "then": {
-                        "properties": {
-                            "methodology_decision": {
-                                "enum": ["allow", "allow_with_caveat"],
-                            },
-                            "user_decision_required": {"const": True},
-                            "decision_question": {"type": "string", "minLength": 1},
-                            "calls": {"type": "array", "items": call_schema, "maxItems": 0},
-                        },
-                    },
-                },
-            ],
-            "additionalProperties": False,
-        }
+        """Return the strict API schema for MCP planning and replanning."""
+        return mcp_control_json_schema()
 
     def _mcp_reflection_json_schema(self) -> Dict[str, Any]:
-        """JSON schema for the MCP reflection control response."""
-
-        call_schema = self._mcp_allowed_call_json_schema()
-        return {
-            "type": "object",
-            "properties": {
-                "action": {
-                    "type": "string",
-                    "enum": ["call_mcp", "final_answer", "ask_user"],
-                },
-                "reflection_summary": {"type": "string"},
-                "next_step_note": {"type": "string"},
-                "methodology_decision": {
-                    "type": "string",
-                    "enum": ["allow", "allow_with_caveat", "reframe_and_ask", "refuse"],
-                },
-                "methodology_note": {"type": "string"},
-                "continue_deferred_calls": {"type": "boolean"},
-                "user_decision_required": {"type": "boolean"},
-                "decision_question": {"type": "string"},
-                "decision_context": {"type": "string"},
-                "proposed_next_calls": {"type": "array", "items": call_schema},
-                "revised_calls": {"type": "array", "items": call_schema},
-                "answer_brief": {"type": "string"},
-            },
-            "required": [
-                "action",
-                "reflection_summary",
-                "next_step_note",
-                "methodology_decision",
-                "methodology_note",
-                "continue_deferred_calls",
-                "user_decision_required",
-                "decision_question",
-                "decision_context",
-                "proposed_next_calls",
-                "revised_calls",
-                "answer_brief",
-            ],
-            "allOf": [
-                {
-                    "if": {"properties": {"action": {"const": "call_mcp"}}},
-                    "then": {
-                        "anyOf": [
-                            {"properties": {"revised_calls": {"type": "array", "items": call_schema, "minItems": 1}}},
-                            {"properties": {"continue_deferred_calls": {"const": True}}},
-                        ],
-                        "properties": {
-                            "methodology_decision": {
-                                "enum": ["allow", "allow_with_caveat"],
-                            },
-                            "user_decision_required": {"const": False},
-                            "decision_question": {"const": ""},
-                            "decision_context": {"const": ""},
-                        },
-                    },
-                },
-                {
-                    "if": {"properties": {"action": {"const": "final_answer"}}},
-                    "then": {
-                        "properties": {
-                            "user_decision_required": {"const": False},
-                            "decision_question": {"const": ""},
-                            "decision_context": {"const": ""},
-                            "continue_deferred_calls": {"const": False},
-                            "proposed_next_calls": {"type": "array", "items": call_schema, "maxItems": 0},
-                            "revised_calls": {"type": "array", "items": call_schema, "maxItems": 0},
-                        },
-                    },
-                },
-                {
-                    "if": {"properties": {"action": {"const": "ask_user"}}},
-                    "then": {
-                        "properties": {
-                            "methodology_decision": {
-                                "enum": ["allow", "allow_with_caveat"],
-                            },
-                            "continue_deferred_calls": {"const": False},
-                            "user_decision_required": {"const": True},
-                            "decision_question": {"type": "string", "minLength": 1},
-                            "revised_calls": {"type": "array", "items": call_schema, "maxItems": 0},
-                        },
-                    },
-                },
-            ],
-            "additionalProperties": False,
-        }
+        """Return the strict API schema for MCP reflection."""
+        return mcp_control_json_schema(reflection=True)
 
     def _invoke_json_llm(self, messages: List[Any], schema_name: str = '',
                          response_schema: Optional[Dict[str, Any]] = None,
                          context: str = 'mcp_json_control',
                          model_kind: str = 'large',
                          run_context=None) -> Dict[str, Any]:
-        """Invoke model and parse one JSON object response."""
+        """Invoke a JSON response and validate MCP decisions before returning.
+
+        Args:
+            messages: Conversation and phase instructions to send to the model.
+            schema_name: Response format name; MCP controller names enable local validation.
+            response_schema: Optional strict API response schema.
+            context: Label for request logging.
+            model_kind: Configured model profile to invoke.
+            run_context: Existing run context for cancellation and request tracking.
+        """
 
         response_format = None
         if response_schema is not None:
@@ -7669,25 +7392,46 @@ data collected. This information will accompany every prompt sent to the AI, res
             if name != "":
                 response_format = self.app.ai.get_response_format_json_schema(name, response_schema)
 
-        llm_response = self.app.ai.invoke_with_logging(
-            messages,
-            response_format=response_format,
-            context=context,
-            fallback_without_response_format=True,
-            model_kind=model_kind,
-            run_context=run_context,
-        )
-        raw = strip_think_blocks(llm_content_to_text(getattr(llm_response, 'content', ''))).strip()
-        raw = self._extract_first_json_object(raw)
-        if raw == "":
-            return {}
-        try:
-            data = json.loads(raw)
-        except Exception:
-            return {}
-        if not isinstance(data, dict):
-            return {}
-        return data
+        control_response = schema_name in MCP_CONTROL_SCHEMA_NAMES
+        request_messages = list(messages)
+        if control_response:
+            request_messages.append(HumanMessage(content=MCP_CONTROL_FORMAT_INSTRUCTIONS))
+        for attempt in range(2 if control_response else 1):
+            llm_response = self.app.ai.invoke_with_logging(
+                request_messages,
+                response_format=response_format,
+                context=context,
+                fallback_without_response_format=True,
+                model_kind=model_kind,
+                run_context=run_context,
+            )
+            raw = strip_think_blocks(llm_content_to_text(getattr(llm_response, 'content', ''))).strip()
+            raw = self._extract_first_json_object(raw)
+            try:
+                data = json.loads(raw)
+                if control_response:
+                    return parse_mcp_control_response(
+                        data, reflection=schema_name == 'mcp_reflection_control',
+                    )
+                return data if isinstance(data, dict) else {}
+            except ValueError as err:
+                if not control_response:
+                    return {}
+                if attempt == 1:
+                    raise ValueError(f'Invalid MCP controller response after correction: {err}') from err
+                request_messages.extend([
+                    AIMessage(content=raw),
+                    HumanMessage(content=(
+                        'Your controller response is invalid: ' + str(err)[:2000]
+                        + '\nReturn one corrected JSON object using the response schema and phase rules. '
+                        'Use nonempty executable calls for call_mcp; for ask_user provide a question, '
+                        'set user_decision_required=true and leave executable calls empty; '
+                        'for final_answer clear all calls and decision fields. '
+                        'A blocking methodology decision requires final_answer. '
+                        + MCP_CONTROL_FORMAT_INSTRUCTIONS
+                    )),
+                ])
+        return {}
 
     def _internal_json_step_timeouts(self) -> Tuple[float, float]:
         """Return soft/hard wall-clock timeouts for planner-like JSON steps."""
@@ -8577,7 +8321,7 @@ data collected. This information will accompany every prompt sent to the AI, res
 
         quote_text = str(quoted_text if quoted_text is not None else "").strip()
         if quote_text == "":
-            return _('(unknown reference)')
+            return UNKNOWN_REFERENCE
 
         best_candidate: Optional[Dict[str, Any]] = None
         best_local_start = -1
@@ -8604,7 +8348,7 @@ data collected. This information will accompany every prompt sent to the AI, res
 
         if best_candidate is None:
             print(quote_text)
-            return _('(unknown reference)')
+            return UNKNOWN_REFERENCE
 
         source_id = self._safe_int(best_candidate.get("source_id", None), -1)
         span_start = self._safe_int(best_candidate.get("start", None), -1)
@@ -8612,19 +8356,19 @@ data collected. This information will accompany every prompt sent to the AI, res
         if source_name == "":
             source_name = self.get_filename(source_id)
         if source_id <= 0 or span_start < 0:
-            return _('(unknown reference)')
+            return UNKNOWN_REFERENCE
 
         abs_start = span_start + best_local_start
         fulltext = self.app.get_text_fulltext(source_id)
         if fulltext is None:
-            return _('(unknown reference)')
+            return UNKNOWN_REFERENCE
         full_len = len(fulltext)
         if full_len <= 0:
-            return _('(unknown reference)')
+            return UNKNOWN_REFERENCE
         if abs_start < 0:
             abs_start = 0
         if abs_start >= full_len:
-            return _('(unknown reference)')
+            return UNKNOWN_REFERENCE
 
         abs_end = abs_start + max(1, best_local_end - best_local_start)
         if abs_end > full_len:
@@ -8632,7 +8376,7 @@ data collected. This information will accompany every prompt sent to the AI, res
         if abs_end <= abs_start:
             abs_end = min(full_len, abs_start + 1)
             if abs_end <= abs_start:
-                return _('(unknown reference)')
+                return UNKNOWN_REFERENCE
         abs_len = abs_end - abs_start
 
         line_start, line_end = self.app.get_line_numbers(fulltext, abs_start, abs_end)
@@ -8689,9 +8433,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             reflection_json_schema = self._mcp_reflection_json_schema()
             max_calls_per_round = AI_AGENT_MAX_CALLS_PER_ROUND
             max_reflection_rounds = AI_AGENT_MAX_REFLECTION_ROUNDS
-            max_total_tool_calls = AI_AGENT_MAX_TOTAL_TOOL_CALLS_BASE + len(bootstrap_calls)
             max_queued_calls = AI_AGENT_MAX_QUEUED_CALLS
-            total_tool_calls = 0
             stop_reason = ""
             methodology_gate = self._empty_methodology_gate()
             def _prepare_mcp_request(method_name: str, raw_params: Dict[str, Any]) -> Tuple[Dict[str, Any], Dict[str, Any]]:
@@ -8771,7 +8513,6 @@ data collected. This information will accompany every prompt sent to the AI, res
                 status_text = self.ai_mcp_server.describe_status_event(method, request_params)
                 self._emit_mcp_status(signals, chat_idx, status_text)
                 _request, response = self._run_mcp_request(method, request_params)
-                total_tool_calls += 1
                 append_tool_exchange(method, display_params, response)
 
             planner_system_prompt = self._build_mcp_combined_system_prompt(self._mcp_planner_system_prompt())
@@ -8844,9 +8585,9 @@ data collected. This information will accompany every prompt sent to the AI, res
                 planned_calls,
                 stop_reason,
             ):
-                repair_note = _('The AI skipped the retrieval steps; retrying planning.')
+                repair_note = N_('The AI skipped the retrieval steps; retrying planning.')
                 latest_plan_summary = repair_note
-                self._emit_mcp_status_text(signals, chat_idx, repair_note, status_kind="planning")
+                self._emit_mcp_status_text(signals, chat_idx, _(repair_note), status_kind="planning")
                 repair_user_prompt = (
                     "Your previous planner output was inconsistent: it used action=call_mcp but returned no executable calls. "
                     "Return corrected planner JSON now. If more project evidence is needed, set action=call_mcp and include at least one concrete MCP call. "
@@ -8976,9 +8717,6 @@ data collected. This information will accompany every prompt sent to the AI, res
                     if self.app.ai.is_current_run_canceled():
                         result["canceled"] = True
                         return result
-                    if total_tool_calls >= max_total_tool_calls:
-                        stop_reason = "max_total_tool_calls_reached"
-                        break
                     method = str(call.get("method", "")).strip()
                     params = call.get("params", {})
                     if not isinstance(params, dict):
@@ -8992,7 +8730,6 @@ data collected. This information will accompany every prompt sent to the AI, res
                         chat_idx,
                     )
                     if executed_remotely:
-                        total_tool_calls += 1
                         executed_any_call = True
                     append_tool_exchange(method, display_params if method in allowed_methods else params, response)
                     failure_summary = self._summarize_mcp_failure(
@@ -9033,11 +8770,11 @@ data collected. This information will accompany every prompt sent to the AI, res
                         chat_idx=chat_idx,
                     )
                 except TimeoutError:
-                    latest_reflection_summary = _('Internal reflection timed out; proceeding with the collected evidence.')
+                    latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')
                     self._emit_mcp_status_text(
                         signals,
                         chat_idx,
-                        latest_reflection_summary,
+                        _(latest_reflection_summary),
                         status_kind="reflection",
                     )
                     planned_calls = []
@@ -9122,11 +8859,11 @@ data collected. This information will accompany every prompt sent to the AI, res
                                 chat_idx=chat_idx,
                             )
                         except TimeoutError:
-                            latest_plan_summary = _('Internal replanning timed out; proceeding with the current results.')
+                            latest_plan_summary = N_('Internal replanning timed out; proceeding with the current results.')
                             self._emit_mcp_status_text(
                                 signals,
                                 chat_idx,
-                                latest_plan_summary,
+                                _(latest_plan_summary),
                                 status_kind="planning",
                             )
                             planned_calls = []
@@ -9277,6 +9014,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                             commit_history=False,
                         )
                 db_conn.commit()
+                self._emit_project_table_changes(["chat_messages"])
                 self.history_update_message_list(db_conn)
             finally:
                 db_conn.close()
@@ -9485,7 +9223,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                 chat_idx=self.current_streaming_chat_idx,
                 fallback_to_current=True,
             )
-            msg = _('Error communicating with ' + ai_model_name + '\n')
+            msg = _('Error communicating with ') + ai_model_name + '\n'
             if isinstance(value, BaseException):
                 msg += html_to_text(self.app.ai._exception_summary(value))
             else:
@@ -9518,6 +9256,14 @@ data collected. This information will accompany every prompt sent to the AI, res
         finally:
             self._clear_chat_ai_profile_snapshot(self.current_streaming_chat_idx)
     
+    def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+        """Keep unhandled Escape presses from closing the chat workspace."""
+
+        if event.key() == Qt.Key.Key_Escape:
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
     def eventFilter(self, source, event):
         editor = self.ui.plainTextEdit_question
         editor_viewport = editor.viewport()

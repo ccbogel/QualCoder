@@ -39,9 +39,13 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor
 
 from .GUI.ui_dialog_view_av import Ui_Dialog_view_av
-from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ExportDirectoryPathDialog, setup_search_shortcuts
+from .context_help import open_module_help
+from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ExportDirectoryPathDialog, select_file_to_open, setup_search_shortcuts
 from .html_parser import html_to_text  # Homologate transcript formats with Manage files
+from .pseudonyms import get_pseudonym_replacer
 from .select_items import DialogSelectItems
+from .text_positions import EditorPositionMap
+from .select_linked_coded import delete_orphan_segment_links
 from .view_av_waveform import waveform_backend_available, waveform_png_is_current, generate_waveform_png_async, \
     waveform_colour, keyframe_interval_seconds  # noqa: F401  (WaveformSeekBar used via the promoted .ui widget)
 
@@ -105,6 +109,7 @@ class DialogViewAV(QtWidgets.QDialog):
         QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_view_av()
         self.ui.setupUi(self)
+        self.text_positions = EditorPositionMap(self.ui.textEdit)
         # Main splitter is horizontal: video/speakers/snippets left, writing + waveform right.
         self.ui.splitter_v.setStretchFactor(0, 0)
         self.ui.splitter_v.setStretchFactor(1, 1)
@@ -234,6 +239,7 @@ class DialogViewAV(QtWidgets.QDialog):
         self.get_cases_codings_annotations()
         self.text = self.transcription[1]
         self.ui.textEdit.setPlainText(self.text)
+        self.text_positions.refresh()
         self.prev_text = copy(self.text)
         self.text_has_changed = False
         self.highlight()
@@ -659,7 +665,7 @@ class DialogViewAV(QtWidgets.QDialog):
         sb.set_waveform_pixmap(None)
         sb.set_no_waveform_message(_("Generating waveform..."))
         thread = generate_waveform_png_async(self.abs_path, waveform_path,
-                                             waveform_colour(self.app.settings['stylesheet']))
+                                             waveform_colour())
         timer = QtCore.QTimer(self)
         timer.setInterval(300)
 
@@ -690,9 +696,12 @@ class DialogViewAV(QtWidgets.QDialog):
 
         if self.transcription is None:
             return
-        filename, _ok = QtWidgets.QFileDialog.getOpenFileName(
-            self, _("Load transcription"), self.app.project_path,
-            _("Transcript files") + " (*.txt *.srt *.vtt *.md *.html *.htm);;" + _("All files") + " (*)")
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
+        filename = select_file_to_open(
+            self.app, _("Load transcription"),
+            _("Transcript files") + " (*.txt *.srt *.vtt *.md *.html *.htm);;" + _("All files") + " (*)", self)
         if not filename:
             return
         try:
@@ -717,8 +726,7 @@ class DialogViewAV(QtWidgets.QDialog):
                     _("The selected file has no readable text."), "warning").exec()
             return
         # Apply pseudonyms, consistent with the Manage files transcript import.
-        for pseudonym in self._load_pseudonyms():
-            text = re.sub(rf"(?<!\w){re.escape(pseudonym['original'])}(?!\w)", pseudonym['pseudonym'], text)
+        text = replacer.replace_names(text)[0]
         cur = self.app.conn.cursor()
         if self.ui.textEdit.toPlainText().strip():
             # Warn with concrete counts, same as the Manage files import
@@ -737,6 +745,7 @@ class DialogViewAV(QtWidgets.QDialog):
         self.ui.textEdit.blockSignals(True)
         self.ui.textEdit.setPlainText(text)
         self.ui.textEdit.blockSignals(False)
+        self.text_positions.refresh()
         self.text = text
         self.prev_text = copy(text)
         self.text_has_changed = False  # already persisted below, nothing pending for autosave
@@ -754,25 +763,6 @@ class DialogViewAV(QtWidgets.QDialog):
         # Refresh coded text, annotations, cases and repaint over the new text
         self.get_cases_codings_annotations()
         self.highlight()
-
-    def _load_pseudonyms(self):
-        """ Pseudonyms stored in pseudonyms.json in the project folder.
-        Same source as ManageFiles.load_pseudonyms, duplicated here to avoid a
-        circular import (manage_files already imports view_av).
-        Returns a list of dicts with 'original' and 'pseudonym' keys. """
-
-        pseudonyms_filepath = os.path.join(self.app.project_path, "pseudonyms.json")
-        try:
-            with open(pseudonyms_filepath, "r") as f:
-                pseudonyms = json.load(f)
-        except FileNotFoundError:
-            return []
-        except Exception as e_:
-            logger.warning(f"Cannot read pseudonyms.json: {e_}")
-            return []
-        # Defensive: keep only well-formed entries
-        return [p for p in pseudonyms
-                if isinstance(p, dict) and p.get('original') and p.get('pseudonym')]
 
     def get_cases_codings_annotations(self):
         """ Get all linked cases, coded text and annotations for this file """
@@ -806,7 +796,7 @@ class DialogViewAV(QtWidgets.QDialog):
     def help(self):
         """ Open help for transcribe section in browser. """
 
-        self.app.help_wiki("3.2.-Files")
+        open_module_help(self.app, self)
 
     def ddialog_menu(self, position):
         """ Context menu to export a screenshot, to resize dialog """
@@ -916,8 +906,8 @@ class DialogViewAV(QtWidgets.QDialog):
         cursor = self.ui.textEdit.textCursor()
         if not cursor.hasSelection() or not self.time_positions:
             return None, None
-        sel0 = cursor.selectionStart()
-        sel1 = cursor.selectionEnd()
+        sel0 = self.text_positions.from_qt(cursor.selectionStart())
+        sel1 = self.text_positions.from_qt(cursor.selectionEnd())
         stamps = sorted(self.time_positions, key=lambda x: x[0])
         ms0 = None
         for c0, c1, ms in stamps:
@@ -984,7 +974,7 @@ class DialogViewAV(QtWidgets.QDialog):
         if self.mediaplayer is None or not self.time_positions:
             return
         cursor = self.ui.textEdit.cursorForPosition(event.position().toPoint())
-        char = cursor.position()
+        char = self.text_positions.from_qt(cursor.position())
         for c0, c1, ms in self.time_positions:
             if c0 <= char <= c1:
                 self._seek_to_ms(ms)
@@ -1212,18 +1202,18 @@ class DialogViewAV(QtWidgets.QDialog):
             self.sync_position_slider(result[1], self.media.get_duration())
         self.mediaplayer.pause()
         cursor = self.ui.textEdit.textCursor()
-        cursor.setPosition(result[2])
+        cursor.setPosition(self.text_positions.to_qt(result[2]))
         endpos = result[2] - 1
         if endpos < 0:
             endpos = 0
-        cursor.setPosition(endpos, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(endpos), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.textEdit.setTextCursor(cursor)
 
     def set_bookmark(self):
         """ Ctrl B or button. """
 
         cur = self.app.conn.cursor()
-        cursor_pos = self.ui.textEdit.textCursor().position()
+        cursor_pos = self.text_positions.from_qt(self.ui.textEdit.textCursor().position())
         cur.execute("update project set avbookmarkfile=?, avbookmarkmsec=?, avbookmarktextpos=?",
                     [self.file_['id'], self.mediaplayer.get_time(), cursor_pos])
         self.app.conn.commit()
@@ -1849,7 +1839,7 @@ class DialogViewAV(QtWidgets.QDialog):
                 if self.time_positions[i - 1][2] < msecs < self.time_positions[i][2]:
                     text_pos = self.time_positions[i][0]
                     text_cursor = self.ui.textEdit.textCursor()
-                    text_cursor.setPosition(text_pos)
+                    text_cursor.setPosition(self.text_positions.to_qt(text_pos))
                     self.ui.textEdit.setTextCursor(text_cursor)
         # No need to call this function if nothing is played
         if not self.mediaplayer.is_playing():
@@ -1939,8 +1929,8 @@ class DialogViewAV(QtWidgets.QDialog):
         cursor = self.ui.textEdit.textCursor()
         prev_result = self.search_indices[self.search_index]
         # prev_result is a tuple containing: char position and search string length
-        cursor.setPosition(prev_result[0])
-        cursor.setPosition(cursor.position() + prev_result[1], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(prev_result[0]))
+        cursor.setPosition(self.text_positions.to_qt(prev_result[0] + prev_result[1]), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.textEdit.setTextCursor(cursor)
         self.ui.label_search_totals.setText(str(self.search_index + 1) + " / " + str(len(self.search_indices)))
 
@@ -1955,22 +1945,26 @@ class DialogViewAV(QtWidgets.QDialog):
         cursor = self.ui.textEdit.textCursor()
         next_result = self.search_indices[self.search_index]
         # next_result is a tuple containing: char position and search string length
-        cursor.setPosition(next_result[0])
-        cursor.setPosition(cursor.position() + next_result[1], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(next_result[0]))
+        cursor.setPosition(self.text_positions.to_qt(next_result[0] + next_result[1]), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.textEdit.setTextCursor(cursor)
         self.ui.label_search_totals.setText(str(self.search_index + 1) + " / " + str(len(self.search_indices)))
 
     def closeEvent(self, event):
-        """ Stop the vlc player and timers on close.
-        Record the dialog and video dialog0 size and positions. """
+        """Stop timers and playback, save edits, and record window geometry."""
 
+        # Qt player release processes events: no playback or save timer may run
+        # while the player and its video surface are being torn down.
+        for timer in self.findChildren(QtCore.QTimer):
+            timer.stop()
+        # Initialization may have failed before the player and UI were ready.
+        if getattr(self, 'mediaplayer', None) is None:
+            return
         self.update_sizes()
         self.ddialog.close()
         self.stop()
         if type(self.mediaplayer).__module__.endswith('media_player_qt'):
             self.mediaplayer.release()  # free the file handle (WinError 32 on delete)
-        self.textchanged_timer.stop()
-        self.timer.stop()
         self.app.write_config_ini(self.app.settings, self.app.ai_models)  # persist volume/sizes
         self.update_database_text()
         
@@ -1995,6 +1989,7 @@ class DialogViewAV(QtWidgets.QDialog):
             self.annotations = []
             self.update_casetext()
             self.casetext = []
+            deleted_links = delete_orphan_segment_links(cur)
             self.app.conn.commit()  # Commit all changes in one go to prevent database inconsistencies
             # Update transcript in vectorstore
             name = self.transcription[2]
@@ -2008,7 +2003,8 @@ class DialogViewAV(QtWidgets.QDialog):
         self.text = current_text
         self.prev_text = copy(self.text)
         self.app.delete_backup = False
-        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'])
+        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'] +
+                                         (['coded_links'] if deleted_links else []))
 
     def _emit_project_table_changes(self, tables):
         """Notify other open dialogs about changed project tables."""
@@ -2037,6 +2033,7 @@ class DialogViewAV(QtWidgets.QDialog):
 
         """
         self.text_has_changed = True
+        self.text_positions.refresh()
 
         if self.no_codes_annotes_cases:
             return
@@ -2230,22 +2227,22 @@ class DialogViewAV(QtWidgets.QDialog):
         cursor = self.ui.textEdit.textCursor()
         for item in self.casetext:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.green)
                 cursor.setCharFormat(format_)
         for item in self.annotations:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.red)
                 cursor.setCharFormat(format_)
         for item in self.codetext:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.red)
                 cursor.setCharFormat(format_)
@@ -2261,6 +2258,7 @@ class DialogViewAV(QtWidgets.QDialog):
         format_.setFontPointSize(self.app.settings['docfontsize'])
         cursor = self.ui.textEdit.textCursor()
         cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(len(self.ui.textEdit.toPlainText()), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(len(self.ui.textEdit.toPlainText())),
+                           QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(format_)
         self.ui.textEdit.blockSignals(False)

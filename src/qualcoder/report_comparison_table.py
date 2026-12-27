@@ -31,6 +31,7 @@ from PyQt6 import QtCore, QtWidgets, QtGui
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 from sqlite3 import IntegrityError
 
+from .code_new import DialogNewCode
 from .GUI.ui_comparison_table import Ui_Dialog_Comparisons
 from .helpers import ExportDirectoryPathDialog, Message, DialogCodeInText, DialogCodeInImage, DialogCodeInAV, msecs_to_hours_mins_secs
 from .select_items import DialogSelectItems
@@ -79,6 +80,7 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
         self.ui.checkBox_hide_blanks.stateChanged.connect(self.show_or_hide_empty_rows_and_cols)
         self.ui.checkBox_group_selection.setEnabled(False)
         self.ui.checkBox_group_selection.stateChanged.connect(self.group_selection_changed)
+        self.ui.checkBox_subcodes.stateChanged.connect(self.group_selection_changed)
         self.ui.listWidget.itemPressed.connect(self.show_list_item)
         self.ui.tableWidget.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget.customContextMenuRequested.connect(self.table_menu)
@@ -98,9 +100,18 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
         self.data = []
         self.max_count = 0
         self.data_counts = []
+        self.sub_code_counts = []
         self.data_colors = []
         self.data_list_widget = []   # Used to transfer data from list widget item to DialogCodeIn...
         self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
+
+    def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+        """Keep unhandled Escape presses from closing the workspace."""
+
+        if event.key() == QtCore.Qt.Key.Key_Escape:
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def clear_table_and_data(self):
         self.data = []
@@ -152,7 +163,7 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
         for attribute in attributes:
             attribute['name'] = f"{attribute['true_name']} [{attribute['caseOrFile']}]"
             if attribute['valuetype'] == 'numeric':
-                sql = "select cast(value as real) from attribute where name=? and attr_type=? and value is not null order by cast(value as real) asc"
+                sql = "select cast(value as real) from attribute where name=? and attr_type=? and value glob '*[0-9]*' order by cast(value as real) asc"
                 cur.execute(sql, [attribute['true_name'], attribute['caseOrFile']])
                 result = cur.fetchall()
                 value_range = [r[0] for r in result]
@@ -202,12 +213,14 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
         if not ok:
             return
         attribute = ui.get_selected()
+        if not attribute:
+            return
         split_value = None
         if attribute['valuetype'] == 'numeric':
             title = f"{attribute['name']}[{attribute['caseOrFile']}]"
             msg = f"Enter split number (Min: {attribute['min']} - Max: {attribute['max']}):"
             split_value, ok = QtWidgets.QInputDialog.getDouble(self, title, msg)
-            if not ok or not split_value:
+            if not ok:
                 self.clear_table_and_data()
                 return
 
@@ -226,17 +239,20 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
                 self.files.append({'id': r[0], 'name': f"{group}\nCase: {r[2]}\n{r[1]}", 'memo': "", 'group': group})
 
         if attribute['caseOrFile'] == 'case' and attribute['valuetype'] == 'numeric':
-            sql = "select distinct fid, source.name, cases.name, cast(value as real) from attribute " \
+            sql = "select distinct fid, source.name, cases.name, " \
+                  "case when value glob '*[0-9]*' then cast(value as real) end as number from attribute " \
                   "join cases on cases.caseid=attribute.id " \
                   "join case_text on cases.caseid=case_text.caseid " \
                   "join source on source.id=case_text.fid " \
                   "where attr_type='case' and attribute.name=? " \
-                  "order by cast(value as real), cases.name, source.name asc"
+                  "order by number, cases.name, source.name asc"
             cur.execute(sql, [attribute['true_name']])
             res = cur.fetchall()
             for r in res:
                 attr_split_msg = attribute['true_name'] + " "
-                if r[3] is None or r[3] < split_value:
+                if r[3] is None:  # Blank or not a number, own group as in character attributes
+                    attr_split_msg = f"{attribute['true_name']}: "
+                elif r[3] < split_value:
                     attr_split_msg += f"< {split_value}"
                 elif isclose(r[3], split_value):
                     attr_split_msg += f"= {split_value}"
@@ -257,15 +273,18 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
                 self.files.append({'id': r[0], 'name': f"{group}\n{r[1]}", 'memo': "", 'group': group})
 
         if attribute['caseOrFile'] == 'file' and attribute['valuetype'] == 'numeric':
-            sql = "select source.id, source.name, cast(value as real) from attribute " \
+            sql = "select source.id, source.name, " \
+                  "case when value glob '*[0-9]*' then cast(value as real) end as number from attribute " \
                   "join source on source.id=attribute.id " \
                   "where attr_type='file' and attribute.name=? " \
-                  "order by cast(value as real), source.name asc"
+                  "order by number, source.name asc"
             cur.execute(sql, [attribute['true_name']])
             res = cur.fetchall()
             for r in res:
                 attr_split_msg = attribute['true_name'] + " "
-                if r[2] is None or r[2] < split_value:
+                if r[2] is None:  # Blank or not a number, own group as in character attributes
+                    attr_split_msg = f"{attribute['true_name']}: "
+                elif r[2] < split_value:
                     attr_split_msg += f"< {split_value}"
                 elif isclose(r[2], split_value):
                     attr_split_msg += f"= {split_value}"
@@ -314,6 +333,7 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
             return
         self.transposed = not(self.transposed)
         self.data_counts = [[row[i] for row in self.data_counts] for i in range(len(self.data_counts[0]))]
+        self.sub_code_counts = [[row[i] for row in self.sub_code_counts] for i in range(len(self.sub_code_counts[0]))]
         self.data_colors = [[row[i] for row in self.data_colors] for i in range(len(self.data_colors[0]))]
         self.data = [[row[i] for row in self.data] for i in range(len(self.data[0]))]
         self.fill_table()
@@ -357,6 +377,8 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
                 self.data_counts[row][col] = result_length
                 self.data[row][col] = cell_data
 
+        self.calculate_sub_code_counts()
+
         # Color heat map for spread across 5 colours
         colors = self.colours[self.color_choice]
         for row, row_data in enumerate(self.data_counts):
@@ -367,6 +389,30 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
                         color_range_index = 0
                     self.data_colors[row][col] = colors[color_range_index]
         self.fill_table()
+
+    def calculate_sub_code_counts(self):
+
+        self.sub_code_counts = []
+        for row in self.codes:
+            self.sub_code_counts.append([0] * len(self.columns))
+        codes, categories = self.app.get_codes_categories()
+        for row, row_data in enumerate(self.data_counts):
+            # Include descendant sub-codes of this code.
+            selected_cids = [self.codes[row]['cid']]
+            selected_codes = [self.codes[row]['name']]
+            changed = True
+            sub_code_counter = 0
+            while changed:
+                changed = False
+                for code in codes:
+                    if code['cid'] not in selected_cids and code.get('supercid') in selected_cids:
+                        selected_codes.append(code['name'])
+            selected_codes.remove(self.codes[row]['name'])
+            for subcode_name in selected_codes:
+                for inner_row, inner_row_data in enumerate(self.data_counts):
+                    if self.codes[inner_row]['name'] == subcode_name:
+                        for col, i in enumerate(self.sub_code_counts[row]):
+                            self.sub_code_counts[row][col] += inner_row_data[col]
 
     def build_columns(self):
         """ Set self.columns from self.files.
@@ -392,7 +438,8 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
             self.columns.append({'name': f"{group_name}\n{_('Files')}: {len(ids)}", 'ids': ids})
 
     def group_selection_changed(self):
-        """ Checkbox toggled: recalculate the table if there is something to show. """
+        """ Checkbox toggled: recalculate the table if there is something to show.
+        Also activated by sub-codes count toggle. """
 
         if not self.files or not self.codes:
             return
@@ -693,22 +740,18 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
             new_code_name = self.ui.tableWidget.horizontalHeaderItem(col).text() + " | "
             new_code_name += self.ui.tableWidget.verticalHeaderItem(row).text()
             new_code_name = new_code_name.replace("\n", "")
-            new_code_name, ok = QtWidgets.QInputDialog.getText(self, _("New code"),
-                                                               " " * 30 + _("Edit name:") + " " * 30,
-                                                               QtWidgets.QLineEdit.EchoMode.Normal, new_code_name)
-            memo = _("Merged: ") + new_code_name
-            if not ok or new_code_name == '':
+            codes, _categories = self.app.get_codes_categories()
+            ui = DialogNewCode(self.app, codes, "#DDE600", block_existing=True, initial_name=new_code_name,
+                               initial_memo=_("Merged: ") + new_code_name, parent=self)
+            if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
                 return
+            result = ui.get_result()
+            new_code_name, memo = result['name'], result['memo']
             # Insert new code name
-            codes = self.app.get_code_names()
-            if any(code['name'] == new_code_name for code in codes):
-                Message(self.app, _("Code name exists"), _("Choose another code name")).exec()
-                return
             cur = self.app.conn.cursor()
             now_date = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
             cur.execute("insert into code_name (name,memo,owner,date,catid,color) values(?,?,?,?,?,?)",
-                        (new_code_name, memo, self.app.settings['codername'], now_date,
-                         None, "#DDE600"))  # Vibrant yellow colour
+                        (new_code_name, memo, self.app.settings['codername'], now_date, None, result['color']))
             self.app.conn.commit()
             self.app.delete_backup = False
             cur.execute("select last_insert_rowid()")
@@ -791,7 +834,11 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
                     item.setForeground(QtGui.QBrush(QtGui.QColor("#000000")))
                 if cell_data > 0:
                     item.setData(QtCore.Qt.ItemDataRole.DisplayRole, cell_data)
-                    item.setToolTip(_("Left-click for details.\nRight-click to crate merged code"))
+                    item.setToolTip(_("Left-click for details.\nRight-click to create merged code"))
+                if self.ui.checkBox_subcodes.isChecked() and self.sub_code_counts[row][col] > 0:
+                    text = f"{cell_data} ({self.sub_code_counts[row][col]})"
+                    item.setData(QtCore.Qt.ItemDataRole.DisplayRole, text)
+
                 item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
                 self.ui.tableWidget.setItem(row, col, item)
         self.ui.tableWidget.resizeColumnsToContents()  # Doesnt look great
@@ -831,8 +878,8 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
 
         row = self.ui.tableWidget.currentRow()
         col = self.ui.tableWidget.currentColumn()
-        text = self.ui.tableWidget.item(row, col).text()
-        if text == "":
+        item = self.ui.tableWidget.item(row, col)
+        if item is None or item.text() == "":
             self.ui.listWidget.clear()
             self.data_list_widget = []
             return
@@ -871,17 +918,5 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
             ui.exec()
 
 
-    ''' TODO for future expansion maybe.
-    def table_menu(self, position):
-        """ Context menu for displaying table cell coding details.
-        """
 
-        row = self.ui.tableWidget.currentRow()
-        col = self.ui.tableWidget.currentColumn()
-        text = self.ui.tableWidget.item(row, col).text()
-        print(row, col, text)
-
-        menu = QtWidgets.QMenu()
-        menu.setStyleSheet("QMenu {font-size:" + str(self.app.settings['fontsize']) + "pt} ")
-        action_view = menu.addAction(_("View"))'''
 

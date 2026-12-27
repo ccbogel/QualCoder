@@ -30,7 +30,7 @@ import os
 import sqlite3
 
 import pymupdf
-from PyQt6 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets
 
 from .color_selector import color_matcher, colors, colour_ranges
 
@@ -151,6 +151,33 @@ def _extract_page(page, offset, join_lines=False):
     return _build_page_text(raw, rot, offset, join_lines)
 
 
+def render_pdf_area_image(filepath, page_idx, x1, y1, width, height):
+    """ Renders a rectangle of a PDF page to a QImage, without PDF annotations.
+    Args:
+        filepath: path of the PDF. page_idx: 0-based page. x1, y1, width, height: page points.
+    Returns:
+        QImage at 216 dpi (capped at 4000 px per side), or None if the rectangle is off the page.
+    """
+
+    doc = pymupdf.open(filepath)
+    try:
+        page = doc.load_page(int(page_idx))
+        clip = pymupdf.Rect(x1, y1, x1 + width, y1 + height) & page.rect
+        if clip.is_empty:
+            return None
+        scale = min(3.0, 4000 / max(clip.width, clip.height))
+        pix = page.get_pixmap(matrix=pymupdf.Matrix(scale, scale), clip=clip, alpha=False, annots=False)
+        image = QtGui.QImage(pix.samples, pix.width, pix.height, pix.stride,
+                             QtGui.QImage.Format.Format_RGB888).copy()
+    finally:
+        doc.close()
+    # Physical size metadata, so the image pastes at its real size
+    dots_per_meter = int(round(72 * scale / 0.0254))
+    image.setDotsPerMeterX(dots_per_meter)
+    image.setDotsPerMeterY(dots_per_meter)
+    return image
+
+
 def extract_pdf_fulltext(filepath, progress_callback=None, join_lines=False):
     """
     Extracts ONLY the fulltext of a PDF, for importing in manage_files.
@@ -234,6 +261,47 @@ def extract_pdf_highlights(filepath):
     except Exception as err:
         # Encrypted or damaged: page iteration fails after open.
         logger.warning(f"extract_pdf_highlights: {filepath} {err}")
+    finally:
+        doc.close()
+    return out
+
+
+def pdf_coordinate_markups_to_highlights(filepath, markups):
+    """
+    Markups kept outside the PDF (Zotero keeps its own in its database) in the form
+    extract_pdf_highlights returns.
+    Args:
+        filepath: PDF path
+        markups: List of {'page', 'rects' ([x0, y0, x1, y1] in PDF coordinates), 'color',
+            'kind', 'memo'}
+    """
+
+    out = []
+    if not markups:
+        return out
+    try:
+        doc = pymupdf.open(filepath)
+    except Exception as err:
+        logger.warning(f"pdf_coordinate_markups_to_highlights: {filepath} {err}")
+        return out
+    try:
+        for markup in markups:
+            if markup.get('kind') not in MARKUP_KINDS or not 0 <= markup['page'] < len(doc):
+                continue
+            page = doc[markup['page']]
+            # PDF coordinates start at the bottom left of the media box, before the page rotation.
+            left, top = page.cropbox.x0, page.mediabox.y1 - page.cropbox.y0
+            quads = []
+            for x0, y0, x1, y1 in markup['rects']:
+                rect = pymupdf.Rect(x0 - left, top - y1, x1 - left, top - y0) * page.rotation_matrix
+                rect.normalize()
+                quads.append(rect)
+            if quads:
+                out.append({'page': markup['page'], 'quads': quads, 'color': markup['color'],
+                            'kind': markup['kind'], 'memo': markup.get('memo', '')})
+    except Exception as err:
+        # Encrypted or damaged: page access fails after open.
+        logger.warning(f"pdf_coordinate_markups_to_highlights: {filepath} {err}")
     finally:
         doc.close()
     return out
@@ -386,7 +454,7 @@ def closest_qualcoder_color(hex_color):
     return colors[best_idx], family
 
 
-def pdf_annotations_to_file_memo(app, parent_text_edit, fid, filepath, existing_memo=""):
+def pdf_annotations_to_file_memo(app, parent_text_edit, fid, filepath, existing_memo="", outside_notes=None):
     """
     Appends the PDF's non-markup text annotations to the file memo.
     Shared by manage_files and the reference attachment import.
@@ -394,6 +462,8 @@ def pdf_annotations_to_file_memo(app, parent_text_edit, fid, filepath, existing_
         fid: source id, Integer
         filepath: PDF path
         existing_memo: current memo of the source row, String
+        outside_notes: notes kept outside the PDF (Zotero keeps its own in its database), as
+            extract_pdf_annotations returns them, or None
     Returns:
         String, the memo of the source row after the call (unchanged if no annotations)
     """
@@ -403,6 +473,10 @@ def pdf_annotations_to_file_memo(app, parent_text_edit, fid, filepath, existing_
     except Exception as err:
         logger.warning(f"Annotation detection: {filepath} {err}")
         return existing_memo
+    if outside_notes:
+        in_file = {(n['page'], n['content']) for n in notes}
+        notes += [n for n in outside_notes if (n['page'], n['content']) not in in_file]
+        notes.sort(key=lambda n: n['page'])
     if not notes:
         return existing_memo
     memo_lines = [_("PDF annotations:")]

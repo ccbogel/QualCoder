@@ -26,9 +26,8 @@ import logging
 from random import randint
 import sqlite3
 
-from PyQt6 import QtWidgets
-
 from .color_selector import colors
+from .helpers import select_file_to_open
 
 logger = logging.getLogger(__name__)
 
@@ -41,12 +40,9 @@ class RqdaImport:
 
         self.app = app
         self.parent_textEdit = parent_textedit
-        response = QtWidgets.QFileDialog.getOpenFileName(None, _('Select RQDA file'),
-                                                         self.app.settings['directory'], "*.rqda")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if response[0] == "":
+        self.file_path = select_file_to_open(self.app, _('Select RQDA file'), "*.rqda")
+        if self.file_path == "":
             return
-        self.file_path = response[0]
         self.conn = sqlite3.connect(self.file_path)
         self.parent_textEdit.append(_("Beginning import from RQDA"))
         try:

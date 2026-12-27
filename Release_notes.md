@@ -1,6 +1,7 @@
-# QualCoder 4.0
+# QualCoder 4.1
 
-We have jumped to version 4.0 as there are quite a few changes in this release.
+**This is an _in development_ release note so executables are not made until 4.1 is actually released.
+Notes below will be updated as functions are added and identified errors fixed.**
 
 # Installation
 
@@ -12,12 +13,12 @@ Attached to the end of the release page, you will find two options:
 
 Executables will be available when a release is made.
 
-QualCoder_4_0_Win_setup.exe: a Windows installer will set up QualCoder like any normal app, with entries in the start menu, etc.
-QualCoder_4_0_Win_Portable.exe: A portable binary. Double-click to run and wait for 15 seconds.
+QualCoder_4_1_Win_setup.exe: a Windows installer will set up QualCoder like any normal app, with entries in the start menu, etc.
+QualCoder_4_1_Win_Portable.exe: A portable binary. Double-click to run and wait for 15 seconds.
 
 On first use of the exe, Windows will ask you to allow to run QualCoder. This is because it is from an unknown publisher. It costs a lot of money to get a trusted publisher certificate - so that will not be possible for the foreseeable future.
 
-The executable files are large downloads. Occasionally you might get a CRDOWNLOAD issue. First, check the file is fully downloaded. If not, then Resume downloads in your browser. If it seems to be fully downloaded, then rename it to the name that was expected and double-click to run. (e.g. From CRDOWNLOAD to QualCoder_4_0_Win_Setup.exe)
+The executable files are large downloads. Occasionally you might get a Unconfirmed12345.CRDOWNLOAD file issue. First, check the file is fully downloaded. If not, then Resume downloads in your browser. If it seems to be fully downloaded, then rename Unconfirmed12345.CRDOWNLOAD to the name that was expected and double-click to run. (e.g. to QualCoder_4_1_Win_Setup.exe)
 
 ## MacOS
 
@@ -25,7 +26,7 @@ Attached to the end of the release page, you will find two options:
 
 Executables will be available when a release is made.
 
-QualCoder_4_0_arm64.dmg: App bundle for newer Macs with Apple Silicon (M1 ... M4 processors)
+QualCoder_4_1_arm64.dmg: App bundle for newer Macs with Apple Silicon (M1 ... M4 processors)
 We are not able to compile a binary for Intel-based Macs right now due to incompatibilities in the libraries we use.
 The app bundles are compiled on macOS Sequoia. They might also work on Sonoma and Ventura.
 
@@ -52,10 +53,10 @@ Use a virtual environment (commands in point 6 below). Not using a virtual envir
 
 4. Use the Terminal app (`Applications -> Utilities -> Terminal`).
 
-5. In the terminal, move (using the `cd` command) into the QualCoder folder. You should be inside the QualCoder-4.0 folder, e.g. 
+5. In the terminal, move (using the `cd` command) into the QualCoder folder. You should be inside the QualCoder-4.1 folder, e.g. 
 
 ```bash
-cd Downloads/QualCoder-4.0
+cd Downloads/QualCoder-4.1
 ```
 
 6. Install the virtual environment and required python modules. 
@@ -91,7 +92,7 @@ The command prompt will then remove the *(env)* wording.
 If you are not using a virtual environment:
 
 ```bash
-cd Downloads/QualCoder-4.0
+cd Downloads/QualCoder-4.1
 cd src 
 python3 -m qualcoder
 ```
@@ -99,7 +100,7 @@ python3 -m qualcoder
 If you are using a virtual environment:
 
 ```bash
-cd Downloads/QualCoder-4.0
+cd Downloads/QualCoder-4.1
 source env/bin/activate
 cd src 
 python3 -m qualcoder
@@ -120,7 +121,7 @@ python3 -m qualcoder
 
 For example, you may now be in this folder, where you unzipped QualCoder: 
 
-yourcomputer:~Downloads/QualCoder-4.0
+yourcomputer:~Downloads/QualCoder-4.1
 
 3a. Instead of the commands from 3b. onwards, run the shell file which will run all these below commands. Make this file executable (Right-click and go to Properties), then type the below command and press Enter: 
 
@@ -165,122 +166,122 @@ Create a .Desktop file for launch, enter this command (adapt it according to the
 
 # Changes in this release
 
-Core languages will be English, German, French, Spanish. this is due to having regular human review and updates. Additional languages are located in the Other Languages folder. These may not be human reviewed, and may not be updated recently.
+Overall, improved the user interface styling to give a modern look. Reduced the number of style options to three only, to make maintenance easier: native, original, dark.
 
-## Data structure change
+Used AI to identify hard to see bugs, with fixes.
 
-One major change is to allow codes to have sub-codes. This makes it possible to build hierarchies of codes and not only of categories.
+## Interface languages
 
-## Backups
+Updated the French, Chinese, Japanese and Portuguese (Brazil) translations and added missing translation markers throughout the interface.
 
-Project backups are now located in the same folder as the project path.
+Thanks to fangconquerord on GitHub for updating the Chinese language translations and adding word segmentation for Chinese text in lexicometry. Chinese stopwords and CJK font fallback are also included for word clouds, image exports and charts.
 
-## Artificial Intelligence changes
+Thanks to takahiroNS on GitHub for updating the Japanese language translations.
 
-Agentic restructure of AI features. Turns the AI chat into an agent that can not only talk, but also do things in QualCoder.
-* Read-only gives the AI agent read access to the complete code tree, all the memos and codings, as well as the empirical data through a diverse set of search tools (text only).
-*  Sandboxed allows for limited write-access: The agent can create new codes and codings, but it cannot change or delete existing ones. 
-* Full access gives additional write access to existing codes, codings, attributes, and cases - with precautions: Destructive operation must be confirmed by the user.
+Thanks to BetoNetu for the Portuguese (Brazil) translations.
 
-## Menus and tabs
+## User interface
 
-A new menu option Analysis has been added. Menu items have been re-organised between Analysis and Reports. The manage, Coding and Reports tabs have placeholder information that explains in more detail what each of these tabs is used for.
+Tables now use alternating row colours without gridlines or numbered vertical headers. Code colours are displayed as swatch boxes. Project contents now includes recent activity and AI agent chats, with timestamped AI chat messages.
 
-## Journals
+## AI
 
-Export are now to ODT format. Right-click on a journal name to have an option to convert a journal to a file for coding within the QualCoder project.
-Right-click on a URL to open a URL from the journal text. URLs must start with: http, https or www.
-Once a journal is opened, there are additional buttons that allow insert of a timestamp, a bibliographic reference, and coded text.
+Improved AI model access and settings, including custom reasoning effort values, blank temperature and top-p settings, more reliable parameter retries and background model loading.
 
-## Manage files
+Improved MCP tool schemas and call limits, long text analysis through multiple reads, and AI logging. AI communication is now independent of the interface language translations.
 
-There is an 'Import survey' button for importing surveys from Excel and csv files. Multiple rows selection. For context menu Delete and Export. When in the file name column, pressing delete will delete the file(s).
+Updated embeddings to use SentenceTransformer directly for E5 models and removed the legacy embeddings importer.
 
-PDFs with highlights can be imported and their highlighted segments coded automatically, one code per highlight colour under a 'PDF Highlights' category, using the closest QualCoder palette colours.
+## Code Text, Code A/V, Code PDF and Code Images
 
-LaTeX import, converts LaTeX content to readable plain text. Complex presentations may not import perfectly, |input and |include files are not resolved.
+Added option to select multiple coded text and A/V segments and resize them, providing they all have exactly the same positions. Marker options now are: underline, marker (a strong coloured highlight of the coded text), marker light (a light coloured highlight of the coded text). Marker light is also supported in PDF coding.
 
-## The Codes Tree in all coding screens
+Added Code Branch Filter to reduce tree clutter by showing only the selected branch.
 
-Added sub-menus for Modify (Code or categories selected), Filter, Sort. Added a Filter icon when the Codes tree is filtered to specific codes (via Show codes like, or Show codes by colour). Added a code names text filter underneath the codes tree. Add a move category underneath category function. Can move a dragged item to the top and bottom of the visible tree, and the tree will scroll. Menu for the header section of the codes-tree to have automatic column resizing or manual resizing. Also for code trees in other coding areas.
+Added image sizing options and PDF page numbers in headers for image-coded PDFs.
 
-## Code text
+Ctrl+C now copies selected text.
 
-Can set font and size for the document. Can resize codes with movable handles. Can change text highlighting from marker style to underline style and or vertical code stripes. Can export the coded document (to ODF format) via: coding with coloured highlights, commments, or as an analytic report. Key presse for Shift B to go to bookmark, andC to add a new category. Edit text mode - now has a search bar.
+## Link coded segments of text, images or audio/video
 
-## Code PDF
+These links allow relation types, directionality, strength and additional memo notes. Links can be created from the coding windows, edited, deleted and exported to Excel. Coded segment links are also included when merging projects.
 
-Vastly improved PDF presentation and manipulation (Thanks to Lorenzo for this). Text coding and image area coding can be performed on the PDF page. AI-assisted text analysis can be applied directly from the Code PDF window.
+## Memo Manager
 
-A refactoring method was added for older QualCoder projects. the text is re-extracted and existing codings are matched against the new text extraction method. Any codings that cannot be remapped are recorded in Journals as lost codes, so the user can review them.
+Redesigned the Memo Manager with search and filters, a formatted Markdown view, links between memos and navigation to coded segments. Dates, quotes and references can be inserted into memos. Memos can be exported to ODT individually, with their linked memos, or as a filtered list.
 
-PDF highlight export: generates a copy of the original PDF with the coded segments embedded as native highlight annotations (in each code's color, with the code name as annotation comment), so the coded document can be opened and reviewed in any standard PDF reader.
+## Graph (Mind map)
 
-ODT report: exports a coding report in OpenDocument Text format (.odt), listing the coded segments with their codes (text and images).
+The radial option now displays multiple radial graphs where there are multiple root nodes (root categories or codes). Layout organisers also handle branches without a hierarchy.
 
-## Code images
+## Report Codes
 
-Can resize coded areas using rightclick menu option and resize using handles.
+More sort options: images by filename, PDF page and y value; audio/video timeline by case or filename, then start time value. Added descending code frequency sorting and fixed overlapping image detection to account for PDF page numbers.
 
-## Code Audio / Video
+Added an Overlapping Text Codes query to the default SQL queries.
 
-VLC is now optional. There is an option to open audio/video using the Qt Player which is a part of the Qt interface that QualCoder uses. 
+## Coder comparisons
 
-A bookmark option has been added. So after it is applied, in code A/V and view A/V (from manage files) the ime position in the A/V will be restored and the text position will be restored. Key presses are B (make bookmark) and Shift B (go to bookmark).
-
-## Co-occurrence report
-
-Proximity graphs. Export format for Gephi import.
-
-## Graph (mind map)
-
-Improved manipulation of objects. Export format for draw.io import. Ability to expand and collapse graph portions (categories). Another way via a dialog window to add coded segments. Options to organise the graph layout - radion, vertical, horizontal. Improved selection of font sizes and colours in menus. A mini map for scrolling. Different node styles are available - box, oval, more. Multiple selection options are available.
-
-## Report codes
-
-**Bug fixes**
-
--A/V search by cases:
---fixed an issue where the "important" filter and the ORDER BY clause were being applied to the wrong SQL query, causing incorrect filtering in audio/video results.
-
--Excel (XLSX) export: Fixed a duplicated column that incorrectly shifted the "a/v" value in case reports.
-
--"Only memos" filter in translated languages: The strings "Only memos" and "Only coded memos" were not marked for translation, causing the filter to fail in the Spanish version. It now works correctly in any language.
-
--Matrix headers: Fixed four issues that prevented code, file, and case memos from displaying correctly in the matrix view (including an "alll" typo, a comparison with an extra colon 'Case:', an incorrect tuple validation, and a misplaced "All memo" literal).
-
--"Also all memos" option: Now correctly displays the coded segment memo, a behaviour that was previously missing despite being implied by the label.
-
--Fix merge projects error. Occurred sometimes when projects with audio, video or image files are merged.
-
-**New functions**
-
--Category hierarchy in headers: Full hierarchical path is now displayed before the code name (Root Category > Subcategory > … > Code), making the contextual reading of each segment easier.
-
--Co-occurring codes: Below each coded segment memo, the set of overlapping codes within the same file is listed in brackets, allowing quick identification of coding overlaps. Works for text, audio/video, and image data. View and export the overlapping codes.
-
--New category sorting option: Added a "Category A - z" "Category Z - a"  option to the sorting menu, which organizes results alphabetically according to the category hierarchy (with code name as a secondary criterion).
-
-## Database queries
-
-Run the sql using key press: Control + Enter Keys
-Menu option - comment out selected text.
-
-When running the sql statement, if a section of sql text is selected, only that selected text sql will be run.
+File selection is now available for Kappa on a subcorpus.
 
 ## Charts
 
-Can select stopwords from a list of several languages for the word cloud.
+Sunburst and treemap charts now have optional word wrapping and high-resolution PNG export. Improved label wrapping and length limits for bar, pie, heatmap, hierarchy and cumulative charts.
 
-Added text filters to the combo-boxes for files, cases and categories. Right-click menu option.
+Improved case selection for bar, pie, sunburst and treemap charts when one text file has multiple case portions assigned.
 
-## Report codes summary
+## File import
 
-Added context menu to Show coded files
+Improved transcript name imports and matching of transcript files for selected audio and video sources.
 
-## Report codes frequency
+Added IRaMuTeQ format import through Manage Files > Import survey.
 
-Added context menu to Show coded files, toggle automatic column width resize, show expanded code names.
+## REFI export / import
+
+Improvements to REFI QDPX Project export and import. Several issues identified. Thanks to cybernative.ai for the improvement feedback.
+
+Duplicate code or category names were previously not well handled. Now duplicate names have a suffix added on import.
+
+Fixed coding positions when importing text with CRLF line endings and a BOM, improved newline handling on export, and removed the BOM from REFI text exports.
+
+## References
+
+Option to manually add a new reference. Improved reference editing and RIS export for authors and keywords.
+
+## Text statistics (IRaMuTeQ methods)
+
+The lexicometry dialog has five tabs: Corpus, Statistics, Graphs, Reinert classification and Topics. The corpus can be built from whole documents or from the coded texts of selected codes.
+
+Text statistics: builds a corpus with total occurrences, active/supplementary forms, frequency table, hapax and breakdown by partition variable. Chi-square specificities are calculated per form and per modality of a partition variable (signed value, two-sided p-value, configurable probability threshold, default 0.05), sorted from most to least specific, with over/under-representation highlighting. CSV, HTML and ODT export are available.
+
+Export to IRaMuTeQ: in the IRaMuTeQ text format.
+
+Similarity graph: co-occurrence graph of forms within segments, association measure configurable (Jaccard, or chi2/phi-squared), adjustable edge threshold, Louvain community detection, halo of a selected form, with PNG export.
+
+Correspondence analysis: CA of the lexical table (forms x modalities of a partition variable, or forms x segments) by SVD of the standardized residuals, eigenvalues/inertia table, factor map on axes 1x2. CSV, PNG export.
+
+Topics tab (BERTopic): BERT-based topic modeling of the corpus - sentence-transformers embeddings, clustering (HDBSCAN when available, else KMeans), c-TF-IDF topic words; unit of analysis selectable (coded segments / whole documents / initial context units of about 40 occurrences); topic table with representative segments, topic-size chart, distribution of topics by variable. CSV export.
+
+Reinert classification tab: descending hierarchical classification (CHD, Reinert 1983/1990) of the corpus - initial context unit segmentation (about 40 occurrences), forms x initial context unit matrix of active forms, top-down binary splits maximizing the chi-square between classes (initialised from the first CA axis, refined by iterative reassignment, up to about 10 classes), with class profiles (signed chi-square specificities), most representative initial context units per class, chi2/df summary, dendrogram of the classification tree and CA of forms x classes. CSV export.
+
+KWIC concordance: search the corpus segments by whole words, phrases or regex, with case-sensitivity option, left/right word context, corpus-order or KWIC sorting, and CSV export.
+
+Crosstabs and tests: frequency tables and contingency tables of the partition variables (code, case, document, file/case attributes), with row/column/total percentages, Pearson chi-square test of independence without continuity correction (as in IRaMuTeQ), Cramer's V, and the McNemar test for paired 2x2 tables.
+
+MCA / AFCM: multiple correspondence analysis of selected categorical variables as the CA of the indicator matrix, factor map, and CSV/PNG export of modality coordinates.
+
+Keyness of Reinert classes: characteristic forms of each CHD class (or of any variable modality) with four measures - chi-square and log-likelihood ratio G² (two-sided p-values), raw frequency, and document-proportion difference - sign, top n terms per side, optional p-value threshold, CSV export.
+
+## Bug fixes
+
+- macOS merge projects failed in 4.0. Fixed.
+
+- emojis in text documents caused report and coding issues: (1) Code retrieval with surrounding text returned incorrect context; (2) resizing coded segments stored incorrect text because positions were incorrectly identified. Text handling has been improved, and a Special Function can update incorrectly stored coded text in older projects.
+
+- Fixed a rare crash when an audio file is deleted.
+
+- Fixed startup exception reporting before QApplication exists and a NoneType error in table context menus.
+
 
 # Known issues
 

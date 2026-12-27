@@ -27,7 +27,8 @@ msecs to mins and secs, or to hours mins and secs
 Message
 
 Dialogs for:
-Export Directory Path - export directory path, but also to check for existing file and add suffix
+File dialogs - shared open file, select folder and save file dialogs, using the operating system dialog
+Export Directory Path - save dialog with a suggested file name, kept for existing callers
 Get start and end marks - used to automatically assign to selected case or a code
 Code in text - View the coded text in context of the original file
 Code in A/V - View the coded A/V and text in context of the original file
@@ -37,19 +38,25 @@ Number bar - display line numbers alongside text content
 Code resize handles for text coding
 """
 
+import bisect
 import datetime
+import html
 import pymupdf
 from io import BytesIO
 import logging
+import os
 from pathlib import Path
 from PIL import Image, ImageOps, ImageFilter
 import platform
+import qtawesome as qta
+import re
 
 from PyQt6 import QtCore, QtGui, QtWidgets, sip  # sip: detect deleted C++ objects in deferred callbacks
 
 from .color_selector import TextColor
 from .GUI.ui_dialog_code_context_image import Ui_Dialog_code_context_image
 from .GUI.ui_dialog_start_and_end_marks import Ui_Dialog_StartAndEndMarks
+from .text_positions import TextPositionMap
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -418,6 +425,76 @@ def extract_epub_fulltext(filepath):
     return text_
 
 
+class ComboWheelGuard(QtCore.QObject):
+    """App-wide filter: the wheel never changes a closed combobox; it scrolls the parent instead."""
+
+    def eventFilter(self, obj, event):
+        if event.type() != QtCore.QEvent.Type.Wheel or not isinstance(obj, QtWidgets.QComboBox):
+            return False
+        if obj.view().isVisible():
+            return False  # Popup open: the list handles the wheel
+        # Forward to the nearest scroll area so page scrolling continues over the combo
+        parent = obj.parentWidget()
+        while parent is not None and not isinstance(parent, QtWidgets.QAbstractScrollArea):
+            parent = parent.parentWidget()
+        if parent is not None:
+            viewport = parent.viewport()
+            global_pos = event.globalPosition()
+            local = QtCore.QPointF(viewport.mapFromGlobal(global_pos.toPoint()))
+            forwarded = QtGui.QWheelEvent(local, global_pos, event.pixelDelta(), event.angleDelta(),
+                                          event.buttons(), event.modifiers(), event.phase(),
+                                          event.inverted())
+            QtWidgets.QApplication.sendEvent(viewport, forwarded)
+        return True
+
+
+class ActionLog(QtWidgets.QTextBrowser):
+    """Keep ordinary log entries from inheriting a selected link's formatting."""
+
+    @QtCore.pyqtSlot(str)
+    def append(self, text: str) -> None:
+        """Append plain text or HTML without carrying over cursor formatting.
+
+        Args:
+            text: Log entry to append.
+        """
+
+        cursor = self.textCursor()
+        original_position = cursor.position()
+        original_anchor = cursor.anchor()
+        restore_cursor = cursor.hasSelection() or not cursor.atEnd()
+        self.moveCursor(QtGui.QTextCursor.MoveOperation.End)
+        self.setCurrentCharFormat(QtGui.QTextCharFormat())
+        super().append(text)
+        if restore_cursor:
+            cursor.setPosition(original_anchor)
+            cursor.setPosition(original_position, QtGui.QTextCursor.MoveMode.KeepAnchor)
+            self.setTextCursor(cursor)
+
+
+class ElidedLabel(QtWidgets.QLabel):
+    """Keep the full text accessible while painting an ellipsis when necessary."""
+
+    def __init__(self, parent: QtWidgets.QWidget = None):
+        super().__init__(parent)
+        self.setTextFormat(QtCore.Qt.TextFormat.PlainText)
+        self.setSizePolicy(QtWidgets.QSizePolicy.Policy.Ignored, QtWidgets.QSizePolicy.Policy.Preferred)
+
+    def setText(self, text: str) -> None:
+        super().setText(text)
+        self.setToolTip(text)
+
+    def paintEvent(self, event):
+        painter = QtWidgets.QStylePainter(self)
+        style_option = QtWidgets.QStyleOption()
+        style_option.initFrom(self)
+        painter.drawPrimitive(QtWidgets.QStyle.PrimitiveElement.PE_Widget, style_option)
+        visible_text = self.fontMetrics().elidedText(
+            self.text(), QtCore.Qt.TextElideMode.ElideRight, self.contentsRect().width())
+        painter.drawItemText(self.contentsRect(), self.alignment() | QtCore.Qt.TextFlag.TextSingleLine,
+                             self.palette(), self.isEnabled(), visible_text, QtGui.QPalette.ColorRole.WindowText)
+
+
 class Message(QtWidgets.QMessageBox):
     """ This is called a lot , but is styled to font size """
 
@@ -435,32 +512,203 @@ class Message(QtWidgets.QMessageBox):
             self.setIcon(QtWidgets.QMessageBox.Icon.Critical)
 
 
+# --- Shared file dialogs ---
+def _dialog_start_directory(directory):
+    """ Return the directory if it exists, otherwise the default user directory. """
+
+    if directory and Path(directory).is_dir():
+        return str(directory)
+    return str(get_default_user_directory())
+
+
+def select_file_to_open(app, title, file_filter="", parent=None, directory=None):
+    """ Operating system dialog to select one existing file.
+    Opens in the last folder used to import and remembers it, unless a directory is given.
+    Args:
+        app : App class
+        title : String
+        file_filter : String, Qt filter e.g. "Text (*.txt *.csv)"
+        parent : QWidget or None
+        directory : String or None
+    Returns:
+        String of file path, empty if cancelled """
+
+    start_directory = getattr(app, "last_import_directory", "") if directory is None else directory
+    filepath, _selected_filter = QtWidgets.QFileDialog.getOpenFileName(
+        parent, title, _dialog_start_directory(start_directory), file_filter)
+    if filepath and directory is None:
+        app.last_import_directory = os.path.dirname(filepath)
+    return filepath
+
+
+def select_files_to_open(app, title, file_filter="", parent=None, directory=None):
+    """ Operating system dialog to select one or more existing files.
+    Opens in the last folder used to import and remembers it, unless a directory is given.
+    Returns:
+        List of file path Strings, empty if cancelled """
+
+    start_directory = getattr(app, "last_import_directory", "") if directory is None else directory
+    filepaths, _selected_filter = QtWidgets.QFileDialog.getOpenFileNames(
+        parent, title, _dialog_start_directory(start_directory), file_filter)
+    if filepaths and directory is None:
+        app.last_import_directory = os.path.dirname(filepaths[0])
+    return filepaths
+
+
+def select_folder(app, title, parent=None, directory=None, for_import=False):
+    """ Operating system dialog to select a folder.
+    Opens in the last folder used to export, or to import if for_import, and remembers it,
+    unless a directory is given.
+    Returns:
+        String of folder path, empty if cancelled """
+
+    last_directory_name = "last_import_directory" if for_import else "last_export_directory"
+    start_directory = getattr(app, last_directory_name, "") if directory is None else directory
+    options = QtWidgets.QFileDialog.Option.DontResolveSymlinks | QtWidgets.QFileDialog.Option.ShowDirsOnly
+    folder = QtWidgets.QFileDialog.getExistingDirectory(
+        parent, title, _dialog_start_directory(start_directory), options)
+    if folder and directory is None:
+        setattr(app, last_directory_name, folder)
+    return folder
+
+
+def confirm_replace_existing_files(app, filepaths):
+    """ Ask before replacing files that already exist.
+    Args:
+        filepaths : List of file paths about to be written
+    Returns:
+        True if no file exists or the user accepts replacing them """
+
+    existing = [str(filepath) for filepath in filepaths if Path(filepath).exists()]
+    if not existing:
+        return True
+    msg = _("This file already exists. Do you want to replace it?")
+    if len(existing) > 1:
+        msg = _("These files already exist. Do you want to replace them?")
+    msg += "\n" + "\n".join(existing[:10])
+    if len(existing) > 10:
+        msg += f"\n... ({len(existing)})"
+    msg_box = Message(app, _("File exists"), msg, "warning")
+    msg_box.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No)
+    msg_box.setDefaultButton(QtWidgets.QMessageBox.StandardButton.No)
+    return msg_box.exec() == QtWidgets.QMessageBox.StandardButton.Yes
+
+
+def _filepath_with_extension(filepath, file_filter, selected_filter, default_extension):
+    """ Add the extension when the file name does not end with one of the filter extensions. """
+
+    extensions = re.findall(r'\*(\.\w+)', file_filter)
+    if not extensions or filepath.lower().endswith(tuple(ext.lower() for ext in extensions)):
+        return filepath
+    selected_extensions = re.findall(r'\*(\.\w+)', selected_filter or "")
+    if selected_extensions:
+        return filepath + selected_extensions[0]
+    if default_extension.lower() in [ext.lower() for ext in extensions]:
+        return filepath + default_extension
+    return filepath + extensions[0]
+
+
+def _unused_filename(directory, filename, file_filter):
+    """ Add _1, _2 ... before the extension when the directory already has a file with this name. """
+
+    stem, extension = filename, ""
+    filter_extensions = re.findall(r'\*(\.\w+)', file_filter)
+    for filter_extension in filter_extensions:
+        if filename.lower().endswith(filter_extension.lower()):
+            stem, extension = filename[:-len(filter_extension)], filename[-len(filter_extension):]
+            break
+    # A name without extension gets one of the filter extensions when it is saved
+    saved_extensions = [extension] if extension else [""] + filter_extensions
+    unused_stem, counter = stem, 0
+    while any(os.path.exists(os.path.join(directory, unused_stem + ext)) for ext in saved_extensions):
+        counter += 1
+        unused_stem = f"{stem}_{counter}"
+    return unused_stem + extension
+
+
+def _existing_file_can_be_replaced(filepath):
+    """ False when an existing file cannot be written, e.g. it is read only or open in another program. """
+
+    if not os.path.isfile(filepath):
+        return True
+    try:
+        with open(filepath, "ab"):
+            return True
+    except OSError:
+        return False
+
+
+def project_name_for_filenames(app, max_words=4):
+    """ Project name without .qda, at most the first four words, to start suggested file names. """
+
+    project_name = (getattr(app, "project_name", "") or "").strip()
+    if project_name.lower().endswith(".qda"):
+        project_name = project_name[:-4].strip()
+    words_and_separators = re.split(r'([\s_-]+)', project_name)
+    return "".join(words_and_separators[:max_words * 2 - 1])
+
+
+def select_file_to_save(app, suggested_filename, title="", file_filter="", parent=None, add_project_name=True):
+    """ Operating system Save dialog with an editable suggested file name.
+    The suggested name starts with the project name. Opens in the last folder used to export.
+    A number is added to the suggested name when that folder already has a file with the name.
+    Adds the extension when it is missing.
+    The system dialog asks before replacing an existing file. Declining returns to the dialog to edit the name.
+    Args:
+        app : App class
+        suggested_filename : String of file name with extension, no path
+        title : String
+        file_filter : String, Qt filter. Default is built from the suggested file name extension.
+        parent : QWidget or None
+        add_project_name : Boolean, False to keep the suggested name as given
+    Returns:
+        String of file path, empty if cancelled """
+
+    suggested_filename = str(suggested_filename)
+    project_name = project_name_for_filenames(app)
+    # No project name twice, e.g. for the project export itself
+    has_project_name = suggested_filename.lower().startswith(project_name.lower()) and \
+        not suggested_filename[len(project_name):len(project_name) + 1].isalnum()
+    if add_project_name and project_name and not has_project_name:
+        suggested_filename = f"{project_name}_{suggested_filename}"
+    suggested_filename = re.sub(r'[\\/:*?"<>|\x00-\x1f]', "_", suggested_filename).strip()
+    default_extension = Path(suggested_filename).suffix
+    if not re.fullmatch(r'\.\w+', default_extension):
+        default_extension = ""  # A dot inside a name without extension, e.g. a chat title
+    if not file_filter and default_extension:
+        file_filter = f"{default_extension[1:].upper()} (*{default_extension})"
+    if not title:
+        title = _("Save file")
+    directory = _dialog_start_directory(app.last_export_directory)
+    while True:
+        suggested_filename = _unused_filename(directory, suggested_filename, file_filter)
+        filepath, selected_filter = QtWidgets.QFileDialog.getSaveFileName(
+            parent, title, os.path.join(directory, suggested_filename), file_filter)
+        if not filepath:
+            return ""
+        directory = os.path.dirname(filepath)
+        app.last_export_directory = directory
+        completed_filepath = _filepath_with_extension(filepath, file_filter, selected_filter, default_extension)
+        suggested_filename = os.path.basename(completed_filepath)
+        if not _existing_file_can_be_replaced(completed_filepath):
+            msg = _("This file cannot be replaced. It may be open in another program.")
+            Message(app, _("File exists"), f"{msg}\n{completed_filepath}", "warning").exec()
+            continue
+        # The system dialog only checked the name as typed, before the extension was added
+        if completed_filepath == filepath or confirm_replace_existing_files(app, [completed_filepath]):
+            return completed_filepath
+
+
 class ExportDirectoryPathDialog:
-    """ Dialog to get export directory path, but also to check for existing file.
-    If an existing file found, add a counter to the file name until a new file name is made.
-     Counter in format _1, _2, etc. """
+    """ Save dialog with a suggested file name. Kept for existing callers, see select_file_to_save.
+    The name is historic, it used to select a folder only and add a counter to the fixed file name. """
 
     def __init__(self, app, filename):
         """ Args:
                 app : App class
-                 filename: String of filename with extension only"""
+                 filename: String of suggested filename with extension only"""
 
-        self.filepath = None
-        extension = filename.split('.')[-1]
-        filename_only = filename[0:-len(extension) - 1]
-        options = QtWidgets.QFileDialog.Option.DontResolveSymlinks | QtWidgets.QFileDialog.Option.ShowDirsOnly
-        directory = QtWidgets.QFileDialog.getExistingDirectory(None,
-                                                               _("Select directory to save file"),
-                                                               str(app.last_export_directory or ""), options)
-        if directory:
-            app.last_export_directory = directory
-            self.filepath = directory + "/" + filename_only + "." + extension
-            counter = 0
-            while Path(self.filepath).exists():
-                self.filepath = directory + f"/{filename_only}_{counter}.{extension}"
-                counter += 1
-        else:
-            self.filepath = None
+        self.filepath = select_file_to_save(app, filename) or None
 
 
 class DialogGetStartAndEndMarks(QtWidgets.QDialog):
@@ -526,6 +774,7 @@ class DialogCodeInText(QtWidgets.QDialog):
         self.te = QtWidgets.QTextEdit()
         self.te.setStyleSheet(font)
         self.te.setPlainText(file_text['fulltext'])
+        self.text_positions = TextPositionMap(file_text['fulltext'])
         self.te.ensureCursorVisible()
         self.te.installEventFilter(self)
         self.te.setReadOnly(True)
@@ -536,7 +785,7 @@ class DialogCodeInText(QtWidgets.QDialog):
         # Make marked text visible in view.
         text_cursor = self.te.textCursor()
         cur_pos = self.data['pos1']
-        text_cursor.setPosition(cur_pos)
+        text_cursor.setPosition(self.text_positions.to_qt(cur_pos))
         self.te.setTextCursor(text_cursor)
         self.event_filter_on = True
         if self.event_filter_on:
@@ -554,11 +803,12 @@ class DialogCodeInText(QtWidgets.QDialog):
 
         cursor = self.te.textCursor()
         cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(len(self.te.toPlainText()) - 1, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(len(self.te.toPlainText()) - 1),
+                           QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(QtGui.QTextCharFormat())
 
-        cursor.setPosition(self.data['pos0'], QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(self.data['pos1'], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(self.data['pos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(self.text_positions.to_qt(self.data['pos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
         fmt = QtGui.QTextCharFormat()
         brush = QtGui.QBrush(QtGui.QColor(self.data['color']))
         fmt.setBackground(brush)
@@ -575,8 +825,8 @@ class DialogCodeInText(QtWidgets.QDialog):
 
         self.event_filter_on = False
         cursor = self.te.textCursor()
-        cursor.setPosition(data['pos0'], QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(data['pos1'], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(data['pos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(self.text_positions.to_qt(data['pos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
         fmt = QtGui.QTextCharFormat()
         brush = QtGui.QBrush(QtGui.QColor(data['color']))
         fmt.setBackground(brush)
@@ -586,7 +836,7 @@ class DialogCodeInText(QtWidgets.QDialog):
         # Make marked text visible, in view.
         text_cursor = self.te.textCursor()
         cur_pos = data['pos1']
-        text_cursor.setPosition(cur_pos)
+        text_cursor.setPosition(self.text_positions.to_qt(cur_pos))
 
     def eventFilter(self, object_, event):
         """ To detect key events in the textedit.
@@ -854,7 +1104,7 @@ class DialogCodeInImage(QtWidgets.QDialog):
         self.setStyleSheet(font)
         abs_path = ""
         if "images:" in self.data['mediapath']:
-            abs_path = self.data['mediapath'].split(':')[1]
+            abs_path = self.data['mediapath'].split(':', 1)[1]  # Keeps a Windows drive letter
         else:
             abs_path = self.app.project_path + self.data['mediapath']
         self.setWindowTitle(abs_path)
@@ -893,7 +1143,7 @@ class DialogCodeInImage(QtWidgets.QDialog):
         self.ui.graphicsView.setScene(self.scene)
         self.ui.graphicsView.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.graphicsView.customContextMenuRequested.connect(self.scene_context_menu)
-        tt = _("L rotate clockwise\nR rotate anti-clockwise\n+ - zoom in and out\nE Export Image")
+        tt = _("R rotate clockwise\nL rotate anti-clockwise\n+ - zoom in and out\nE Export Image")
         self.ui.graphicsView.setToolTip(tt)
         self.degrees = 0
         self.ui.graphicsView.setAlignment(QtCore.Qt.AlignmentFlag.AlignLeft | QtCore.Qt.AlignmentFlag.AlignTop)
@@ -1143,7 +1393,7 @@ class MarkdownHighlighter(QtGui.QSyntaxHighlighter):
         """
         param:
             parent : QTextEdit
-            app : App object
+            app : App object, or None to size the headings from the editor font
         """
         QtGui.QSyntaxHighlighter.__init__(self, parent)
         self.parent = parent
@@ -1156,48 +1406,93 @@ class MarkdownHighlighter(QtGui.QSyntaxHighlighter):
         H1 H2 H3 bold and italic
         """
 
+        if self.app is not None:
+            base_size = self.app.settings['docfontsize']
+        else:
+            base_size = self.document().defaultFont().pointSize()
+        if base_size <= 0:  # A font sized in pixels
+            base_size = 10
         # Heading 1
         h1_format = QtGui.QTextCharFormat()
-        h1_format.setFontPointSize(self.app.settings['docfontsize'] + 6)
+        h1_format.setFontPointSize(base_size + 6)
         h1_format.setFontWeight(QtGui.QFont.Weight.Bold)
         self.highlighting_rules += [(QtCore.QRegularExpression("^# [^\n]*"), h1_format)]
         # Heading 2
         h2_format = QtGui.QTextCharFormat()
-        h2_format.setFontPointSize(self.app.settings['docfontsize'] + 4)
+        h2_format.setFontPointSize(base_size + 4)
         h2_format.setFontWeight(QtGui.QFont.Weight.Bold)
         self.highlighting_rules += [(QtCore.QRegularExpression("^## [^\n]*"), h2_format)]
         # Heading 3
         h3_format = QtGui.QTextCharFormat()
-        h3_format.setFontPointSize(self.app.settings['docfontsize'] + 2)
+        h3_format.setFontPointSize(base_size + 2)
         h3_format.setFontWeight(QtGui.QFont.Weight.Bold)
         self.highlighting_rules += [(QtCore.QRegularExpression("^### [^\n]*"), h3_format)]
-        # Italic
+        # Italic, bold and both: each marked part on its own, so the text between two of them stays plain
         italic_format = QtGui.QTextCharFormat()
         italic_format.setFontItalic(True)
-        self.highlighting_rules += [(QtCore.QRegularExpression(r"\*.*\*"), italic_format)]
-        # Bold
+        self.highlighting_rules += [(QtCore.QRegularExpression(
+            r"(?<!\*)\*(?![\s*])[^*\n]+?(?<![\s*])\*(?!\*)"), italic_format)]
         bold_format = QtGui.QTextCharFormat()
         bold_format.setFontWeight(QtGui.QFont.Weight.Bold)
-        self.highlighting_rules += [(QtCore.QRegularExpression(r"\*\*.*\*\*"), bold_format)]
+        self.highlighting_rules += [(QtCore.QRegularExpression(
+            r"(?<!\*)\*\*(?![\s*])(?:[^*\n]|\*(?!\*))+?(?<![\s*])\*\*(?!\*)"), bold_format)]
+        bold_italic_format = QtGui.QTextCharFormat(bold_format)
+        bold_italic_format.setFontItalic(True)
+        self.highlighting_rules += [(QtCore.QRegularExpression(
+            r"(?<!\*)\*\*\*(?![\s*])[^*\n]+?(?<![\s*])\*\*\*(?!\*)"), bold_italic_format)]
+        # Underline, added to bold or italic: _text_ but not snake_case names
+        self.underline_rule = QtCore.QRegularExpression(r"(?<![\w_])_[^_\n]+_(?![\w_])")
+        self.underline_format = QtGui.QTextCharFormat()
+        self.underline_format.setFontUnderline(True)
         # URLs
         ul_format = QtGui.QTextCharFormat()
         ul_format.setUnderlineStyle(QtGui.QTextCharFormat.SingleUnderline)
-        brush = QtGui.QBrush(QtCore.Qt.GlobalColor.darkBlue, QtCore.Qt.BrushStyle.SolidPattern)
-        if self.app.settings['stylesheet'] in ('dark', 'rainbow'):  
-            brush = QtGui.QBrush(QtGui.QColor("#00BFFF"), QtCore.Qt.BrushStyle.SolidPattern)
+        brush = QtWidgets.QApplication.instance().palette().brush(QtGui.QPalette.ColorRole.Link)
         ul_format.setForeground(brush)
         # HTTP HTTPS protocol
         self.highlighting_rules += [(QtCore.QRegularExpression(r"https?:\/\/(?:www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,63}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&\/=]*)"), ul_format)]
         # Protocol optional
         self.highlighting_rules += [(QtCore.QRegularExpression(r"www\.[a-zA-Z0-9()]{1,63}\b(?:[-a-zA-Z0-9()@:%_\+.~#?&\/=]*)"), ul_format)]
+        # Links to coded segments in memos and journals: text quote, image area, A/V segment
+        self.highlighting_rules += [(QtCore.QRegularExpression(r"\{quote:[0-9]{1,18}_[0-9]{1,18}_[0-9]{1,18}\}"),
+                                     ul_format)]
+        for pattern, color in ((r"\{imquote:[0-9]{1,18}\}", "#9B59B6"), (r"\{avquote:[0-9]{1,18}\}", "#B8860B")):
+            link_format = QtGui.QTextCharFormat(ul_format)
+            link_format.setForeground(QtGui.QBrush(QtGui.QColor(color)))
+            self.highlighting_rules += [(QtCore.QRegularExpression(pattern), link_format)]
+        # Links to deleted segments or files
+        deleted_format = QtGui.QTextCharFormat()
+        deleted_format.setForeground(QtGui.QBrush(QtGui.QColor("#808080")))
+        deleted_format.setFontStrikeOut(True)
+        self.highlighting_rules += [(QtCore.QRegularExpression(r"\{(?:quote|imquote|avquote)(?::[\d_]+)? deleted\}"),
+                                     deleted_format)]
 
     def highlightBlock(self, text):
+        formatted = []  # (start, end) of the text formatted by the rules
         for pattern, format_ in self.highlighting_rules:
             reg_exp = QtCore.QRegularExpression(pattern)
             i = reg_exp.globalMatch(text)
             while i.hasNext():
                 match = i.next()
                 self.setFormat(match.capturedStart(), match.capturedLength(), format_)
+                formatted.append((match.capturedStart(), match.capturedEnd()))
+        formatted.sort()
+        starts = [start for start, _end in formatted]
+        furthest_ends = []  # Furthest end of the formatted ranges starting up to each one
+        for _start, end in formatted:
+            furthest_ends.append(max(end, furthest_ends[-1]) if furthest_ends else end)
+        i = self.underline_rule.globalMatch(text)
+        while i.hasNext():
+            match = i.next()
+            start, end = match.capturedStart(), match.capturedEnd()
+            before = bisect.bisect_left(starts, end)
+            if before == 0 or furthest_ends[before - 1] <= start:  # Plain text: one call
+                self.setFormat(start, end - start, self.underline_format)
+                continue
+            for position in range(start, end):  # Add the underline to bold or italic
+                format_ = self.format(position)
+                format_.setFontUnderline(True)
+                self.setFormat(position, 1, format_)
 
 
 class NumberBar(QtWidgets.QFrame):
@@ -1380,30 +1675,31 @@ class NumberBar(QtWidgets.QFrame):
 
 class CodeResizeHandle(QtWidgets.QWidget):
     """ Overlay widget used as visual drag handles for text code resizing.
-    Used in code_text, code_av, code_pdf. """
+    Used in code_text, code_av, code_pdf. 
+    code_items is a list of coded segments to resize. All codes must be same pos0 and pos1. """
 
-    def __init__(self, parent_editor, is_start, code_item, main_dialog):
+    def __init__(self, parent_editor, is_start, code_items, main_dialog):
         super().__init__(parent_editor.viewport())
         self.editor = parent_editor
         self.is_start = is_start
-        self.code_item = code_item
+        self.code_items = code_items
+        #self.code_item = code_item
         self.main_dialog = main_dialog
-
         # Store original positions in case of cancel or error
-        self.orig_pos0 = code_item['pos0']
-        self.orig_pos1 = code_item['pos1']
+        self.orig_pos0 = code_items[0]['pos0']
+        self.orig_pos1 = code_items[0]['pos1']
         self.setCursor(QtCore.Qt.CursorShape.SizeHorCursor)
-        self.setFixedSize(20, 26)  # larger to fit the Android-style teardrop <- L
-        # transparent background so only the painted teardrop shape is visible <- L
+        self.setFixedSize(20, 26)  # larger to fit the Android-style teardrop
+        # transparent background so only the painted teardrop shape is visible
         self.setAttribute(QtCore.Qt.WidgetAttribute.WA_TranslucentBackground, True)
 
-        self._color = self.code_item.get('color', '#0078d7')  # store color for paintEvent <- L
+        self._color = self.code_items[0].get('color', '#0078d7')  # store color for paintEvent
         self.dragging = False
         self.show()
         self.raise_()  # Ensure it stays on top of the text
 
     # Draw an Android-style text-selection teardrop handle.
-    # Start handle points to the bottom-right, end handle points to the bottom-left <- L
+    # Start handle points to the bottom-right, end handle points to the bottom-left
     def paintEvent(self, event):
         painter = QtGui.QPainter(self)
         painter.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing, True)
@@ -1437,7 +1733,7 @@ class CodeResizeHandle(QtWidgets.QWidget):
             # Move the handle visually
             cursor = self.editor.cursorForPosition(viewport_pos)
             cursor_rect = self.editor.cursorRect(cursor)
-            # keep teardrop tip aligned during drag (start->top-right, end->top-left) <- L
+            # keep teardrop tip aligned during drag (start->top-right, end->top-left)
             if self.is_start:
                 self.move(cursor_rect.x() - self.width(), cursor_rect.y())
             else:
@@ -1445,18 +1741,22 @@ class CodeResizeHandle(QtWidgets.QWidget):
             self.raise_()
 
             # Clamp new position to text boundaries
-            new_pos = cursor.position() + self.main_dialog.file_['start']
+            new_pos = self.main_dialog.text_positions.from_qt(cursor.position()) + self.main_dialog.file_['start']
             max_pos = len(self.main_dialog.text) + self.main_dialog.file_['start']
             min_pos = self.main_dialog.file_['start']
             new_pos = max(min_pos, min(new_pos, max_pos))
 
             # Update position in memory for live highlight feedback
             if self.is_start:
-                if new_pos < self.code_item['pos1']:
-                    self.code_item['pos0'] = new_pos
+                if new_pos < self.code_items[0]['pos1']:
+                    for c in self.code_items:
+                        c['pos0'] = new_pos
+                    #self.code_item['pos0'] = new_pos
             else:
-                if new_pos > self.code_item['pos0']:
-                    self.code_item['pos1'] = new_pos
+                if new_pos > self.code_items[0]['pos0']:
+                    for c in self.code_items:
+                        c['pos1'] = new_pos
+                    #self.code_item['pos1'] = new_pos
 
             # Refresh the text highlighting
             self.main_dialog.unlight()
@@ -1467,10 +1767,186 @@ class CodeResizeHandle(QtWidgets.QWidget):
             self.dragging = False
             viewport_pos = self.editor.viewport().mapFromGlobal(event.globalPosition().toPoint())
             cursor = self.editor.cursorForPosition(viewport_pos)
-            new_pos = cursor.position() + self.main_dialog.file_['start']
+            new_pos = self.main_dialog.text_positions.from_qt(cursor.position()) + self.main_dialog.file_['start']
             # Pass original positions for potential revert
-            self.main_dialog.update_code_position_from_handle(self.code_item, new_pos, self.is_start, self.orig_pos0,
+            self.main_dialog.update_code_position_from_handle(self.code_items, new_pos, self.is_start, self.orig_pos0,
                                                               self.orig_pos1)
+            '''self.main_dialog.update_code_position_from_handle(self.code_item, new_pos, self.is_start, self.orig_pos0,
+                                                                          self.orig_pos1)'''
+
+
+LINK_ICON = 'mdi6.link-variant'
+MEMO_ICON = 'mdi6.email-outline'
+SYMBOLS_GAP = 3  # Pixels between the symbols and the code name
+
+
+def segment_symbols(segment, linked_segment_keys, with_memo=True):
+    """ Link and memo icon characters of a coded text segment or image area, to draw with the icon font.
+    Args:
+        segment : Dictionary with ctid or imid, and memo
+        linked_segment_keys : Set of (type, id) from get_linked_segment_keys
+    """
+
+    key = ('ctid', segment['ctid']) if segment.get('ctid') is not None else ('imid', segment.get('imid'))
+    symbols = qta.charmap(LINK_ICON) if key in linked_segment_keys else ""
+    if with_memo and segment.get('memo'):
+        symbols += qta.charmap(MEMO_ICON)
+    return symbols
+
+
+def segment_symbols_html(segment, linked_segment_keys, with_memo=True):
+    """ Link and memo icons shown before the code name in html text, such as tooltips. """
+
+    symbols = segment_symbols(segment, linked_segment_keys, with_memo)
+    if not symbols:
+        return ""
+    family = qta.font('mdi6', 10).family()
+    return f'<span style="font-family:\'{family}\'; font-style:normal">{symbols}</span> '
+
+
+def symbol_icon_size(font_metrics):
+    """ Pixel size of the symbols drawn next to code names in the font of font_metrics. """
+
+    return font_metrics.height() - 1
+
+
+def margin_label_width(font_metrics, symbols, name=""):
+    """ Width of a coding margin label: the symbols, the gap and the code name. """
+
+    width = font_metrics.horizontalAdvance(name)
+    if symbols:
+        width += len(symbols) * symbol_icon_size(font_metrics) + SYMBOLS_GAP
+    return width
+
+
+def symbols_that_fit(font_metrics, symbols, width):
+    """ The link and memo symbols that fit in width; the memo symbol is dropped first. """
+
+    while symbols and margin_label_width(font_metrics, symbols) > width:
+        symbols = symbols[:-1]
+    return symbols
+
+
+def draw_margin_label(painter, x, top, symbols, name):
+    """ Draws the symbols and the code name of a coding margin label, with the pen and font of the painter. """
+
+    font_metrics = painter.fontMetrics()
+    if symbols:
+        name_font = painter.font()
+        icon_size = symbol_icon_size(font_metrics)
+        painter.setFont(qta.font('mdi6', icon_size))
+        for symbol in symbols:
+            painter.drawText(QtCore.QRect(x, top, icon_size, font_metrics.height()),
+                             QtCore.Qt.AlignmentFlag.AlignCenter, symbol)
+            x += icon_size
+        painter.setFont(name_font)
+        x += SYMBOLS_GAP
+    painter.drawText(x, top + font_metrics.ascent(), name)
+
+
+def coding_is_shown(dialog, segment):
+    """ False when the important or the linked filter of a coding dialog hides the coded segment. """
+
+    if getattr(dialog, 'important', False) and segment.get('important') != 1:
+        return False
+    if getattr(dialog, 'linked_only', False):
+        key = ('ctid', segment['ctid']) if segment.get('ctid') is not None else ('imid', segment.get('imid'))
+        return key in getattr(dialog, 'linked_segment_keys', ())
+    return True
+
+
+def set_linked_filter_button_state(button, active):
+    """ Icon and tooltip of the button that shows only the linked codings. """
+
+    if active:
+        button.setToolTip(_("Showing linked codings"))
+        button.setIcon(qta.icon('mdi6.link-box-variant', options=[{'scale_factor': 1.3}]))
+    else:
+        button.setToolTip(_("Show linked codings"))
+        button.setIcon(qta.icon('mdi6.link-box-variant-outline', options=[{'scale_factor': 1.3}]))
+
+
+def single_line_text(text):
+    """ Text without line breaks or tabs, for names drawn on one line. """
+
+    return " ".join(str(text or "").split())
+
+
+def xlsx_cell_to_text(value):
+    """ Text of an Excel cell value. Zero is kept, a date without time is yyyy-mm-dd. """
+
+    if value is None:
+        return ""
+    if isinstance(value, datetime.datetime) and value.time() == datetime.time():
+        value = value.date()
+    return str(value)
+
+
+def attribute_name_for_import(app, name, case_or_file):
+    """ An attribute name can only be used once in a project.
+    A name already used by the other type of attribute gets a prefix, e.g. case_Name or file_Name. """
+
+    cur = app.conn.cursor()
+    cur.execute("select caseOrFile from attribute_type where name=?", [name])
+    res = cur.fetchone()
+    if res is None or res[0] == case_or_file:
+        return name
+    return attribute_name_for_import(app, f"{case_or_file}_{name}", case_or_file)
+
+
+class TableRowFilter:
+    """ Rows hidden by the context menu filters of a table.
+    The criteria are kept, to hide the rows again when the table is refilled. """
+
+    def __init__(self, table):
+        self.table = table
+        self.criteria = []  # Tuples of column header, its occurrence, operator (= or like), text
+
+    def add(self, column, operator, text_):
+        """ Hide the rows that do not match this column text. """
+
+        headers = self._headers()
+        # An attribute may be named as another column, e.g. Name
+        self.criteria.append((headers[column], headers[:column].count(headers[column]), operator, text_))
+        self.hide_rows()
+
+    def _headers(self):
+        return [self.table.horizontalHeaderItem(column).text() for column in range(self.table.columnCount())]
+
+    def clear(self):
+        """ Show all rows. """
+
+        self.criteria = []
+        for row in range(self.table.rowCount()):
+            self.table.setRowHidden(row, False)
+
+    def hide_rows(self):
+        """ Hide the rows that do not match every criterion. """
+
+        headers = self._headers()
+        for header, occurrence, operator, text_ in self.criteria:
+            columns = [column for column, name in enumerate(headers) if name == header]
+            if occurrence >= len(columns):  # Attribute renamed or deleted
+                continue
+            column = columns[occurrence]
+            for row in range(self.table.rowCount()):
+                item = self.table.item(row, column)
+                cell_text = item.text() if item is not None else ""
+                if (operator == "=" and cell_text != text_) or (operator == "like" and text_ not in cell_text):
+                    self.table.setRowHidden(row, True)
+
+
+def annotations_tooltip_html(annotations):
+    """ Tooltip of the annotation icon in a coding margin. """
+
+    text_ = ""
+    for note in annotations:
+        memo = str(note.get('memo', '') or '')
+        if len(memo) > 300:
+            memo = memo[:300] + "..."
+        text_ += "<p>" + _("ANNOTATED") + " (" + html.escape(str(note.get('owner', ''))) + "): "
+        text_ += html.escape(memo).replace("\n", "<br />") + "</p>"
+    return text_
 
 
 class ToolTipEventFilter(QtCore.QObject):
@@ -1486,6 +1962,8 @@ class ToolTipEventFilter(QtCore.QObject):
     file_id = None
     offset = 0
     app = None
+    linked_segment_keys = frozenset()  # Coded segments with links, set by the coding dialog
+    text_positions = None  # Position map of the text edit, set by the coding dialog
 
     def set_codes_and_annotations(self, app, code_text, codes, annotations, file_):
         """ Code_text contains the coded text to be displayed in a tooltip.
@@ -1516,6 +1994,8 @@ class ToolTipEventFilter(QtCore.QObject):
         if event.type() == QtCore.QEvent.Type.ToolTip:
             cursor = receiver.cursorForPosition(event.pos())
             pos = cursor.position()
+            if self.text_positions is not None:
+                pos = self.text_positions.from_qt(pos)
             receiver.setToolTip("")
             text_ = ""
             multiple_msg = '<p style="color:#f89407">' + _("Press O to cycle overlapping codes") + "</p>"
@@ -1546,6 +2026,7 @@ class ToolTipEventFilter(QtCore.QObject):
                     try:
                         color = TextColor(item['color']).recommendation
                         text_ += '<p style="background-color:' + item['color'] + "; color:" + color + '"><em>'
+                        text_ += segment_symbols_html(item, self.linked_segment_keys, with_memo=False)
                         text_ += item['name'] + "</em>"
                         if self.app.settings['showids']:
                             text_ += " [ctid:" + str(item['ctid']) + "]"

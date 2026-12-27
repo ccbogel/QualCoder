@@ -20,10 +20,13 @@ https://qualcoder.wordpress.com/
 https://qualcoder-org.github.io
 https://qualcoder.org/
 """
+from collections import defaultdict
 import datetime
+from zipfile import BadZipFile
+
 import pymupdf
-import json
 import openpyxl
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 import pandas as pd
 import platform
 from pathlib import Path
@@ -45,6 +48,7 @@ import zipfile
 from .add_attribute import DialogAddAttribute
 from .add_item_name import DialogAddItemName
 from .code_pdf import DialogCodePdf
+from .context_help import open_module_help
 from .pdf_utils import extract_pdf_fulltext, extract_pdf_highlights, \
     pdf_annotations_to_file_memo, code_pdf_highlights, \
     pdf_markups_question_text  # Same extractor and word map as the PDF viewer
@@ -54,16 +58,19 @@ from .confirm_delete import DialogConfirmDelete
 from .docx import opendocx, getdocumenttext
 from .edit_textfile import DialogEditTextFile
 from .GUI.ui_dialog_manage_files import Ui_Dialog_manage_files
-from .helpers import ExportDirectoryPathDialog, Message, msecs_to_hours_mins_secs, \
-    extract_epub_fulltext
+from .helpers import attribute_name_for_import, ExportDirectoryPathDialog, Message, msecs_to_hours_mins_secs, \
+    extract_epub_fulltext, confirm_replace_existing_files, select_file_to_open, select_files_to_open, select_folder
 from .html_parser import *
+from .irastats.corpus import iramuteq_to_rows, parse_iramuteq
 from .latex_import import LatexImportError, tex_file_to_plain_text
 from .memo import DialogMemo
 from .pdf_preview import DialogPdfPagesToImages, DialogPdfPreview
-from .pseudonyms import Pseudonyms
+from .pseudonyms import get_pseudonym_replacer, load_pseudonyms, PseudonymReplacer, Pseudonyms
 from .report_codes import DialogReportCodes  # for isInstance()
 from .ris import Ris
 from .select_items import DialogSelectItems
+from .text_positions_check import DialogTextPositionsCheck
+from .select_linked_coded import delete_orphan_segment_links
 from .view_av import DialogViewAV
 from .view_av_waveform import waveform_backend_available, generate_waveform_png_async, waveform_colour
 from .code_av import DialogCodeAV  # for isinstance update files
@@ -266,7 +273,6 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.rows_hidden = []  # For save display profile, as column_name \t operator \t value
         self.source = []  # Dictionaries of source files
         self.header_labels = []
-        self.default_import_directory = str(Path.home())
         self.attribute_names = []  # list of dictionary name:value for AddAttribute dialog
         self.attribute_labels_ordered = []  # helps with filling table data
         self.files_renamed = []  # list of dictionaries of old and new names and fid
@@ -276,7 +282,6 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.ui = Ui_Dialog_manage_files()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
-        self.default_import_directory = self.app.settings['directory']
         self.attribute_labels_ordered = []
         self.av_dialog_open = None  # Used for opened AV dialog
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
@@ -321,8 +326,6 @@ class DialogManageFiles(QtWidgets.QDialog):
 
         self.ui.pushButton_bulk_rename.setIcon(qta.icon('mdi6.file-multiple-outline', options=[{'scale_factor': 1.2}]))
         self.ui.pushButton_bulk_rename.clicked.connect(self.bulk_rename_database_entry)
-        self.ui.pushButton_help.setIcon(qta.icon('mdi6.help'))
-        self.ui.pushButton_help.pressed.connect(self.help)
         self.ui.pushButton_clear_filter.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_clear_filter.pressed.connect(self.clear_file_filter)
         self.ui.pushButton_clear_filter.setToolTip(_("Clear filter"))
@@ -342,7 +345,14 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.ui.tableWidget.horizontalHeader().setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget.horizontalHeader().customContextMenuRequested.connect(self.table_header_menu)
         self.ui.tableWidget.horizontalHeader().setToolTip(_("Right click header row to hide columns"))
+        self.ui.tableWidget.setShowGrid(False)
+        self.ui.tableWidget.setAlternatingRowColors(True)
+        self.ui.tableWidget.verticalHeader().hide()
         self.load_file_data()
+        self.reload_timer = QtCore.QTimer(self)
+        self.reload_timer.setSingleShot(True)
+        self.reload_timer.setInterval(300)
+        self.reload_timer.timeout.connect(self._reload_when_no_window_is_open)
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
 
@@ -384,18 +394,27 @@ class DialogManageFiles(QtWidgets.QDialog):
         self._restore_current_source(current_source_id)
 
     def _on_project_data_changed(self, tables, source):
-        """Refresh the file table when attributes change elsewhere."""
+        """Refresh the file table when attributes or cases change elsewhere."""
 
         if source is self or not isinstance(tables, list):
             return
         changed_tables = set(tables)
-        if not changed_tables.intersection({"attribute", "attribute_type"}):
+        if not changed_tables.intersection({"attribute", "attribute_type", "case_text", "cases"}):
+            return
+        self._reload_when_no_window_is_open()
+
+    def _reload_when_no_window_is_open(self):
+        """ An open menu or modal window works with the current rows, reload after it closes. """
+
+        if QtWidgets.QApplication.activeModalWidget() is not None or \
+                QtWidgets.QApplication.activePopupWidget() is not None:
+            self.reload_timer.start()
             return
         self._reload_after_attribute_change()
 
     def help(self):
-        """ Open help for transcribe section in browser. """
-        self.app.help_wiki("3.2.-Files")
+        """ Open help in browser. """
+        open_module_help(self.app, self)
 
     FILE_TYPE_KEYS = ("text", "pdf", "image", "audio", "video")
     PLAIN_TEXT_KEY = "__plain__"
@@ -656,6 +675,19 @@ class DialogManageFiles(QtWidgets.QDialog):
             return True
         return any(self.header_filters.values())
 
+    def _criterion_name(self, col):
+        """ Column name for the rows_hidden criteria. An attribute named as a base column gets the prefix attr: """
+
+        name = self.header_labels[col]
+        return f"attr:{name}" if col >= self.ATTRIBUTE_START_COLUMN and self.header_labels.index(name) != col else name
+
+    def _criterion_column(self, name):
+        """ Column index of a rows_hidden criterion, or None when the column is gone. """
+
+        if name in self.header_labels:
+            return self.header_labels.index(name)
+        return self.column_of_filter_key(name) if name.startswith("attr:") else None
+
     def row_hidden_by_criteria(self, row):
         """
         True when a rows_hidden criterion (context menu or loaded display) hides this row.
@@ -667,11 +699,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 colname, operator, value = criterion.split("\t")
             except ValueError:
                 continue
-            col_idx = None
-            for c in range(self.ui.tableWidget.columnCount()):
-                if self.ui.tableWidget.horizontalHeaderItem(c).text() == colname:
-                    col_idx = c
-                    break
+            col_idx = self._criterion_column(colname)
             if col_idx is None:
                 continue
             item = self.ui.tableWidget.item(row, col_idx)
@@ -739,6 +767,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         This file can be removed and stored securely after the data is imported.
         Pseudonyms does not apply to PDF imports. Instead import plain text of the PDF. """
 
+        if load_pseudonyms(self.app) is None:
+            return
         ui_pseudomyms = Pseudonyms(self.app)
         ui_pseudomyms.exec()
 
@@ -800,6 +830,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         if not ok:
             return
         selection = ui.get_selected()
+        if not selection:
+            return
         column_name_width_list = selection['tblcolumns'].split("\t\t")  # Will contain a '' at the end
         column_name_width_list.pop()
         msg = _("Load table display settings") + f"\nProfile: {selection['name']}\n"
@@ -818,9 +850,9 @@ class DialogManageFiles(QtWidgets.QDialog):
                     self.ui.tableWidget.setColumnHidden(col, True)  # Sets different Qt flags
                     msg += _("Hidden column: ") + colname + "\n"
                     break
-        if selection['tblrows'] == "":
-            return
-        row_parameters_list = selection['tblrows'].split("\t\t")
+        # Three fields and a separator per criterion, the value may be blank
+        fields = selection['tblrows'].split("\t")
+        row_parameters_list = ["\t".join(fields[i:i + 3]) for i in range(0, len(fields) - 2, 4)]
         # Need to re-create self.rows_hidden variable , for menu options and for any further display saving.
         self.rows_hidden = []
         for rpl in row_parameters_list:
@@ -832,12 +864,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         for rpl in row_parameters_list:
             colname, operator, value = rpl.split("\t")
             msg += f"{colname} {operator} {value}\n"
-            found = False
-            for c in range(0, self.ui.tableWidget.columnCount()):
-                if self.ui.tableWidget.horizontalHeaderItem(c).text() == colname:
-                    found = True
-                    break
-            if not found:
+            if self._criterion_column(colname) is None:
                 warning += f"Column name not found: {colname}\n"
         if warning:
             Message(self.app, _("Table column not present"), warning).exec()
@@ -864,6 +891,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         if not ok:
             return
         selection = ui.get_selected()
+        if not selection:
+            return
         cur.execute("delete from manage_files_display where name=?", [selection['name']])
         self.app.conn.commit()
         Message(self.app, _("Deleted display"), selection['name']).exec()
@@ -910,12 +939,16 @@ class DialogManageFiles(QtWidgets.QDialog):
             if key == QtCore.Qt.Key.Key_C:
                 x = self.ui.tableWidget.currentRow()
                 y = self.ui.tableWidget.currentColumn()
-                self.clipboard_text = self.ui.tableWidget.item(x, y).text()
+                item = self.ui.tableWidget.item(x, y)
+                if item is not None:
+                    self.clipboard_text = item.text()
                 return
             if key == QtCore.Qt.Key.Key_V:
                 x = self.ui.tableWidget.currentRow()
                 y = self.ui.tableWidget.currentColumn()
-                self.ui.tableWidget.item(x, y).setText(self.clipboard_text)
+                item = self.ui.tableWidget.item(x, y)
+                if item is not None:
+                    item.setText(self.clipboard_text)
                 return
 
     def eventFilter(self, object_, event):
@@ -1006,6 +1039,13 @@ class DialogManageFiles(QtWidgets.QDialog):
             id_ = int(self.ui.tableWidget.item(row, self.ID_COLUMN).text())
         except AttributeError:
             # Occurs if a table cell is not clicked, but click occurs elsewhere in container
+            if self.rows_hidden:  # All the rows may be hidden
+                menu = QtWidgets.QMenu()
+                menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
+                menu.addAction(_("Show all rows Ctrl A"))
+                if menu.exec(self.ui.tableWidget.mapToGlobal(position)) is not None:
+                    self.rows_hidden = []
+                    self.apply_file_filter()
             return
         for s in self.source:
             if s['id'] == id_:
@@ -1020,9 +1060,16 @@ class DialogManageFiles(QtWidgets.QDialog):
         # Import a transcription from an external file (e.g. a noScribe .txt or .html export)
         # into the empty .txt transcription auto-created for an audio/video file.
         action_import_transcription = None
+        action_batch_transcriptions = None
         if mediapath is not None and len(mediapath) > 5 and \
                 mediapath[:6] in ("/audio", "audio:", "/video", "video:"):
             action_import_transcription = menu.addAction(_("Import transcription from file"))
+            selected_ids = {int(self.ui.tableWidget.item(r, self.ID_COLUMN).text())
+                            for r in self.visible_selected_rows()}
+            selected_media = [s for s in self.source if s['id'] in selected_ids and
+                              (s['mediapath'] or '').startswith(("/audio/", "audio:", "/video/", "video:"))]
+            if len(selected_media) > 1:
+                action_batch_transcriptions = menu.addAction(_("Import matching transcriptions from folder"))
         action_view_original_text = None
         action_pdf_to_images = None
         action_extract_pdf_text = None
@@ -1087,6 +1134,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         action_export_to_linked = None
         action_import_linked = None
         action_mark_speakers = None
+        action_check_text_positions = None
         if col == self.NAME_COLUMN:
             action_rename = menu.addAction(_("Rename database entry"))
             action_export = menu.addAction(_("Export"))
@@ -1099,6 +1147,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     (mediapath is not None and len(mediapath) > 6 and (mediapath[:6] == '/docs/' or
                                                                        mediapath[:5] == 'docs:')):
                 action_mark_speakers = menu.addAction(_('Mark speakers'))
+                action_check_text_positions = menu.addAction(_("Check coded text positions"))
         action_show_all = None
         if self.rows_hidden:
             action_show_all = menu.addAction(_("Show all rows Ctrl A"))
@@ -1116,6 +1165,9 @@ class DialogManageFiles(QtWidgets.QDialog):
             return
         if action == action_view:
             self.view()
+            return
+        if action == action_batch_transcriptions:
+            self.import_matching_transcriptions(selected_media)
             return
         if action == action_import_transcription:
             self.import_transcription_from_file(id_)
@@ -1176,21 +1228,21 @@ class DialogManageFiles(QtWidgets.QDialog):
             # Hide rows that do not match this value
             item_to_compare = self.ui.tableWidget.item(row, col)
             compare_text = item_to_compare.text()
-            self.rows_hidden.append(f'{self.ui.tableWidget.horizontalHeaderItem(col).text()}\t=\t{compare_text}')
+            self.rows_hidden.append(f'{self._criterion_name(col)}\t=\t{compare_text}')
             self.apply_file_filter()
             return
         if action == action_show_values_like:
             text_value, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Show values like:"),
                                                             QtWidgets.QLineEdit.EchoMode.Normal)
             if ok and text_value != '':
-                self.rows_hidden.append(f'{self.ui.tableWidget.horizontalHeaderItem(col).text()}\tlike\t{text_value}')
+                self.rows_hidden.append(f'{self._criterion_name(col)}\tlike\t{text_value}')
                 self.apply_file_filter()
             return
         if action == action_hide_values_like:
             text_value, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Hide values like:"),
                                                             QtWidgets.QLineEdit.EchoMode.Normal)
             if ok and text_value != '':
-                self.rows_hidden.append(f'{self.ui.tableWidget.horizontalHeaderItem(col).text()}\thide\t{text_value}')
+                self.rows_hidden.append(f'{self._criterion_name(col)}\thide\t{text_value}')
                 self.apply_file_filter()
             return
         if action == action_show_all:
@@ -1229,6 +1281,8 @@ class DialogManageFiles(QtWidgets.QDialog):
             cb.setText(vancouver[0]['vancouver'].replace("\n", " "))
         if action == action_mark_speakers:
             self.mark_speakers()
+        if action == action_check_text_positions:
+            self.check_coded_text_positions()
         if action == action_multiple_cells_value:
             self.multiple_cells_value()
 
@@ -1248,10 +1302,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 continue
             # Check if cell it an editable attribute
             if col > self.CASE_COLUMN and self.header_labels[col] not in ("Ref_Authors", "Ref_Journal","Ref_Title","Ref_Type","Ref_Year"):
-                try:
-                    prev_value = str(self.ui.tableWidget.item(row, col).text()).strip()
-                except AttributeError:
-                    prev_value = ""
+                cell_value = value
                 attribute_name = self.header_labels[col]
                 cur = self.app.conn.cursor()
                 # Check numeric for numeric attributes, clear "" if it cannot be cast
@@ -1259,24 +1310,24 @@ class DialogManageFiles(QtWidgets.QDialog):
                             (attribute_name,))
                 result = cur.fetchone()
                 if result is None:
-                    return
+                    continue
+                att_pos = col - self.ATTRIBUTE_START_COLUMN
                 if result[0] == "numeric" and value != "":
                     try:
                         float(value)
-                    except ValueError:
-                        value = prev_value
+                    except ValueError:  # Keep the previous value
+                        cell_value = self.source[row]['attributes'][att_pos]
                         msg = _("Value must be numeric")
                 cur.execute("update attribute set value=? where id=? and name=? and attr_type='file'",
-                            (value, self.source[row]['id'], attribute_name))
-                item = QtWidgets.QTableWidgetItem(value)
+                            (cell_value, self.source[row]['id'], attribute_name))
+                item = QtWidgets.QTableWidgetItem(cell_value)
                 self.ui.tableWidget.blockSignals(True)  # Otherwise, cell_modified() is called
                 self.ui.tableWidget.setItem(row,col, item)
                 self.ui.tableWidget.blockSignals(False)
                 # Keep the loaded sources in sync for the header filters
-                att_pos = col - self.ATTRIBUTE_START_COLUMN
-                if 0 <= att_pos < len(self.source[row]['attributes']):
-                    self.source[row]['attributes'][att_pos] = value
+                self.source[row]['attributes'][att_pos] = cell_value
             self.app.conn.commit()
+        self.app.delete_backup = False
         self._emit_project_table_changes(["attribute"])
         if self.file_filter_active():
             # An edited value may now be excluded by a header filter
@@ -1294,9 +1345,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         extended_mediapath = bad_link['mediapath']
         file_typer, mediapath = extended_mediapath.split(':', 1)
         file_extension = Path(mediapath).suffix
-        folder = self.app.settings['directory']
-        new_file_path, filter_ = QtWidgets.QFileDialog.getOpenFileName(self, _("Update file path"), folder,
-                                                              f"*{file_extension}")
+        new_file_path = select_file_to_open(self.app, _("Update file path"), f"*{file_extension}", self)
         if new_file_path:
             new_file_path_extended = f"{file_typer}:{new_file_path}"
             cur = self.app.conn.cursor()
@@ -1329,6 +1378,22 @@ class DialogManageFiles(QtWidgets.QDialog):
             Message(self.app, _("Extract pdf text"),
                     _("This PDF has no stored text (scanned PDF?)."), "warning").exec()
             return
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
+        pseudonymised_text, names_replaced = replacer.replace_names(fulltext)
+        if names_replaced > 0:
+            msg = _("Names from the pseudonyms list found in this text: ") + str(names_replaced) + "\n"
+            msg += _("Replace them with their pseudonyms?")
+            reply = QtWidgets.QMessageBox.question(
+                self, _("Extract pdf text"), msg,
+                QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No
+                | QtWidgets.QMessageBox.StandardButton.Cancel,
+                QtWidgets.QMessageBox.StandardButton.Yes)
+            if reply == QtWidgets.QMessageBox.StandardButton.Cancel:
+                return
+            if reply == QtWidgets.QMessageBox.StandardButton.Yes:
+                fulltext = pseudonymised_text
         # Unique name: name.pdf.txt, with _n suffix if it already exists.
         base_name = res[0] + ".txt"
         new_name = base_name
@@ -1385,7 +1450,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             return
         ui = DialogPdfPagesToImages(self.app, filepath, filename, self)
         if ui.total_pages == 0:
-            Message(self.app, _("Image Error"), _("Cannot open: ") + filepath, "warning").exec()
+            Message(self.app, _("Image Error"), _("Cannot open: ") + str(filepath), "warning").exec()
             return
         if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
             return
@@ -1519,12 +1584,12 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.app.delete_backup = False
         self.update_files_in_dialogs()
         self._emit_project_table_changes(['source'])
-        # update doc in vectorstore
-        id_ = int(self.ui.tableWidget.item(row, self.ID_COLUMN).text())
-        docs = self.app.get_file_texts(file_ids=[id_])
-        self.app.vectorstore_import_document(
-            docs[0]['id'], docs[0]['name'], docs[0]['fulltext']
-        )
+        # Update doc in vectorstore. The reload can move the row, files without text are not indexed
+        docs = self.app.get_file_texts(file_ids=[entry['fid']])
+        if docs:
+            self.app.vectorstore_import_document(
+                docs[0]['id'], docs[0]['name'], docs[0]['fulltext']
+            )
 
     def undo_file_rename(self):
         """ Undo file name rename. """
@@ -1651,15 +1716,10 @@ class DialogManageFiles(QtWidgets.QDialog):
             if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
                 self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
-        options = QtWidgets.QFileDialog.Option.DontResolveSymlinks | QtWidgets.QFileDialog.Option.ShowDirsOnly
-        directory = QtWidgets.QFileDialog.getExistingDirectory(None,
-                                                               _("Select directory to save file"),
-                                                               self.app.last_export_directory, options)
-        if directory == "":
+        directory = select_folder(self.app, _("Select directory to save file"))
+        if directory == "" or self._folder_is_inside_project(directory):
             return
-        if directory != self.app.last_export_directory:
-            self.app.last_export_directory = directory
-        destination = self.app.last_export_directory
+        destination = directory
         file_directory = ""
         if mediapath is not None and mediapath[:6] == "/docs/":
             mediapath = "/documents/" + mediapath[6:]
@@ -1673,7 +1733,9 @@ class DialogManageFiles(QtWidgets.QDialog):
             name = cur.fetchone()[0]
             file_directory = "documents"
             mediapath = "/documents/" + name
-            destination = Path(directory) / name
+            destination = directory + "/" + name
+        if not confirm_replace_existing_files(self.app, [destination]):
+            return
         msg = f'{_("Export to")} {destination}\n'
         try:
             move(self.app.project_path + mediapath, destination)
@@ -1755,6 +1817,28 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.load_file_data()
         self.app.delete_backup = False
         self._emit_project_table_changes(['source'])
+
+    def check_coded_text_positions(self):
+        """ Check that the coded text of the selected and visible text files is at its saved coded
+        text, and show the segments that are not so they can be moved there. """
+
+        text_ids = {item['id'] for item in self.source if item['fulltext']}
+        ids = []
+        for row in self.visible_selected_rows() or [self.ui.tableWidget.currentRow()]:
+            id_item = self.ui.tableWidget.item(row, self.ID_COLUMN)
+            if id_item is not None and id_item.text().isdigit() and int(id_item.text()) in text_ids:
+                ids.append(int(id_item.text()))
+        if not ids:
+            return
+        ui = DialogTextPositionsCheck(self.app, ids, self)
+        if not ui.items:
+            Message(self.app, _("Coded text positions"),
+                    _("All the coded text of the selected files is at its saved coded text.")).exec()
+            return
+        ui.exec()
+        if ui.moved_count > 0:
+            self.parent_text_edit.append(_("Coded text segments moved to their saved coded text: ")
+                                         + str(ui.moved_count))
 
     def mark_speakers(self):
         """ Mark the speakers in text files.
@@ -1842,8 +1926,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
                 self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
-        shortname = self.app.project_name.split(".qda")[0]
-        filename = f"{shortname}_file_attributes.xlsx"
+        filename = "file_attributes.xlsx"
         exp_dlg = ExportDirectoryPathDialog(self.app, filename)
         filepath = exp_dlg.filepath
         if filepath is None:
@@ -1868,7 +1951,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     data = self.ui.tableWidget.item(row, col).text()
                 except AttributeError:
                     pass
-                cell.value = data
+                cell.value = ILLEGAL_CHARACTERS_RE.sub("", data)
             out_row += 1
         wb.save(filepath)
         msg = _("File attributes exported to: ") + filepath
@@ -1937,7 +2020,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if attr_type == "character":
                 sql += "order by lower(attribute.value) asc "
             else:
-                sql += "order by cast(attribute.value as numeric) asc"
+                sql += "order by attribute.value glob '*[0-9]*' desc, cast(attribute.value as numeric) asc"  # Blanks last
             placeholders = [attribute_name]
 
         if order_by[:15] == "attribute desc:":
@@ -1951,7 +2034,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if attr_type == "character":
                 sql += "order by lower(attribute.value) desc "
             else:
-                sql += "order by cast(attribute.value as numeric) desc"
+                sql += "order by attribute.value glob '*[0-9]*' desc, cast(attribute.value as numeric) desc"  # Blanks last
             placeholders = [attribute_name]
 
         if placeholders is not None:
@@ -2433,6 +2516,85 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.parent_text_edit.append(tr_name + _(" created."))
         return tr_id, tr_name
 
+    def read_transcription(self, filepath, replacer):
+        """Read transcript text using the same conversions for single and batch imports.
+        Returns the text with the pseudonyms, and the number of names replaced."""
+        if Path(filepath).suffix.lower() in (".html", ".htm"):
+            text = html_to_text(Path(filepath).read_text(encoding="utf-8", errors="surrogateescape"))
+        else:
+            text, detected_encoding = self.decode_text_with_best_encoding(filepath)
+            logger.debug(f"Import transcription from {filepath} decoded as {detected_encoding}")
+        text = (text or "").replace("\r\n", "\n").replace("\r", "\n").removeprefix("\ufeff")
+        return replacer.replace_names(text)
+
+    def import_matching_transcriptions(self, media):
+        """Fill empty linked transcripts from same-basename files in a chosen folder."""
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
+        directory = select_folder(self.app, _("Select folder containing transcriptions"), self, for_import=True)
+        if not directory:
+            return
+        sidecars = defaultdict(list)
+        try:
+            for path in Path(directory).iterdir():
+                if path.suffix.lower() in (".txt", ".srt", ".vtt", ".md", ".html", ".htm") and path.is_file():
+                    sidecars[path.stem].append(path)
+        except OSError as err:
+            Message(self.app, _("Warning"), str(err), "warning").exec()
+            return
+        # Distinct source IDs (e.g. an .mp3 and .mp4) can share the same basename.
+        stems = defaultdict(list)
+        for source in media:
+            stems[Path(source['name']).stem].append(source)
+        imported = []
+        skipped = []
+        names_replaced = 0
+        with self.app.conn:
+            for stem, sources in stems.items():
+                if not sidecars[stem]:
+                    skipped.extend(s['name'] + " — " + _("No matching file") for s in sources)
+                    continue
+                if len(sources) != 1 or len(sidecars[stem]) != 1:
+                    skipped.extend(s['name'] + " — " + _("Ambiguous match") for s in sources)
+                    continue
+                source = sources[0]
+                try:
+                    text, replaced_in_text = self.read_transcription(sidecars[stem][0], replacer)
+                    text.encode("utf-8")  # SQLite cannot store surrogate bytes from a malformed HTML export.
+                except Exception as err:
+                    skipped.append(source['name'] + " — " + str(err))
+                    continue
+                if not text.strip():
+                    skipped.append(source['name'] + " — " + _("No readable text"))
+                    continue
+                cur = self.app.conn.execute(
+                    "update source set fulltext=? where id=(select av_text_id from source where id=?) "
+                    "and mediapath is null and ifnull(fulltext, '')='' "
+                    "and not exists (select 1 from source other where other.av_text_id=source.id and other.id<>?) "
+                    "and not exists (select 1 from code_text where fid=source.id) "
+                    "and not exists (select 1 from annotation where fid=source.id) returning id, name",
+                    (text, source['id'], source['id']))
+                target = cur.fetchone()
+                if target is None:
+                    skipped.append(source['name'] + " — " + _("No empty, uncoded linked transcription"))
+                else:
+                    imported.append((*target, text))
+                    names_replaced += replaced_in_text
+        if imported:
+            self.app.delete_backup = False
+            for target_id, name, text in imported:
+                self.app.vectorstore_import_document(target_id, name, text)
+            self.load_file_data()
+            self._emit_project_table_changes(["source"])
+        summary = _("Imported: ") + str(len(imported)) + "\n" + _("Skipped: ") + str(len(skipped))
+        if replacer.pseudonyms:
+            summary += "\n" + _("Names replaced: ") + str(names_replaced)
+        message = Message(self.app, _("Import transcriptions"), summary)
+        if skipped:
+            message.setDetailedText("\n".join(skipped))
+        message.exec()
+
     def import_transcription_from_file(self, id_):
         """ Load transcript text from an external file (e.g. a noScribe .txt or .html export)
         into the .txt transcription that QualCoder auto-creates for an audio or video file.
@@ -2447,6 +2609,10 @@ class DialogManageFiles(QtWidgets.QDialog):
         param:
             id_: source id of the selected audio/video file, Integer
         """
+
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
 
         # Release the media file if an AV dialog is open
         if self.av_dialog_open is not None:
@@ -2490,41 +2656,22 @@ class DialogManageFiles(QtWidgets.QDialog):
                 return
 
         # --- Choose the transcription file
-        start_dir = str(Path(self.app.project_path).parent)
-        filepath, _filter = QtWidgets.QFileDialog.getOpenFileName(
-            self, _("Select transcription file"), start_dir,
-            _("Transcript files") + " (*.txt *.srt *.vtt *.md *.html *.htm);;" + _("All files") + " (*.*)")
+        filepath = select_file_to_open(
+            self.app, _("Select transcription file"),
+            _("Transcript files") + " (*.txt *.srt *.vtt *.md *.html *.htm);;" + _("All files") + " (*.*)", self)
         if not filepath:
             return
 
-        # --- Read the file (same logic as load_file_text for txt and html)
-        text_ = ""
         try:
-            if filepath[-5:].lower() == ".html" or filepath[-4:].lower() == ".htm":
-                with open(filepath, "r", encoding="utf-8", errors="surrogateescape") as sourcefile:
-                    html_text = sourcefile.read()
-                text_ = html_to_text(html_text)
-            else:
-                text_, detected_encoding = self.decode_text_with_best_encoding(filepath)
-                logger.debug(f"Import transcription from {filepath} decoded as {detected_encoding}")
+            text_, names_replaced = self.read_transcription(filepath, replacer)
         except Exception as err:
             logger.warning(str(err))
             Message(self.app, _("Warning"), _("Cannot read file") + f"\n{filepath}\n{err}", "warning").exec()
             return
-        if text_ is None:
-            text_ = ""
-        # Normalise line endings and strip BOM so stored positions match the editor (see load_file_text)
-        text_ = text_.replace("\r\n", "\n").replace("\r", "\n")
-        if text_ and text_[0] == "\ufeff":
-            text_ = text_[1:]
-        if text_.strip() == "":
+        if not text_.strip():
             Message(self.app, _("Warning"),
                     _("The selected file has no readable text.") + f"\n{filepath}", "warning").exec()
             return
-
-        # --- Apply pseudonyms, consistent with text import
-        for pseudonym in self.load_pseudonyms():
-            text_ = re.sub(rf"(?<!\w){re.escape(pseudonym['original'])}(?!\w)", pseudonym['pseudonym'], text_)
 
         # --- Warn before overwriting existing transcription, codings or annotations
         cur.execute("select length(ifnull(fulltext,'')) from source where id=?", [tr_id])
@@ -2555,7 +2702,10 @@ class DialogManageFiles(QtWidgets.QDialog):
         # Update the shared vectorstore if enabled
         self.app.vectorstore_import_document(tr_id, tr_name, text_)
 
-        self.parent_text_edit.append(_("Transcription imported into ") + tr_name)
+        msg = _("Transcription imported into ") + tr_name
+        if replacer.pseudonyms:
+            msg += ". " + _("Names replaced: ") + str(names_replaced)
+        self.parent_text_edit.append(msg)
         self.load_file_data()
         self._emit_project_table_changes(["source"])  # notify other open dialogs
         Message(self.app, _("Transcription imported"),
@@ -2635,7 +2785,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         att_sql = 'select name from attribute_type where caseOrFile ="file"'
         cur.execute(att_sql)
         attr_types = cur.fetchall()
-        insert_sql = "insert into attribute (name, attr_type, value, id, date, owner) values(?,'file','',?,?,?)"
+        insert_sql = "insert or ignore into attribute (name, attr_type, value, id, date, owner) values(?,'file','',?,?,?)"
         for a in attr_types:
             placeholders = [a[0], id_, datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                             self.app.settings['codername']]
@@ -2644,7 +2794,8 @@ class DialogManageFiles(QtWidgets.QDialog):
             item['attributes'].append('')
         self.update_files_in_dialogs()
         self.parent_text_edit.append(_("File created: ") + item['name'])
-        self.source.append(item)
+        if all(s['id'] != id_ for s in self.source):  # Not loaded by a refresh in the meantime
+            self.source.append(item)
         self.fill_table()
         self.app.delete_backup = False
         self._emit_project_table_changes(['source', 'attribute'])
@@ -2666,13 +2817,21 @@ class DialogManageFiles(QtWidgets.QDialog):
         The Case name can be absent. Or can be from one primary column, or can also collate values from additional columns.
         Qualitative texts from multiple columns are collated into one file.
         The header for each block of text is the column name from the survey.
+        Also imports IRaMuTeQ native text files (*.txt): each "****" text becomes a file,
+        its starred variables (*variable_modality) become attributes.
         """
 
-        filepath, filter_type = QtWidgets.QFileDialog.getOpenFileName(None, _("Select Survey"), "",
-                                                                      _("Data files") + " (*.csv *.CSV *.tsv *.TSV *.ods *.ODS *.xlsx *.XLSX *.xls *.XLS)")
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
+        filepath = select_file_to_open(
+            self.app, _("Select Survey"),
+            _("Data files") + " (*.csv *.CSV *.tsv *.TSV *.ods *.ODS *.xlsx *.XLSX *.xls *.XLS)"
+            + ";;" + _("IRaMuTeQ corpus") + " (*.txt *.TXT)")
         if not filepath: return
 
         msg = _("Import from survey: ") + f"{filepath}"
+        preselect_text, preselect_case, preselect_attr = None, None, None
         if filepath.lower().endswith('.csv') or filepath.lower().endswith('.tsv'):
             delimiter = ','
             try:
@@ -2695,6 +2854,31 @@ class DialogManageFiles(QtWidgets.QDialog):
             except UnicodeDecodeError:
                 df = pd.read_csv(filepath, sep=delimiter, encoding='latin1', dtype=str)
 
+        elif filepath.lower().endswith('.txt'):
+            # IRaMuTeQ native corpus: each text starts with a "**** *variable_modality ..." line
+            try:
+                with open(filepath, 'r', encoding='utf-8-sig') as f:
+                    content = f.read()
+            except UnicodeDecodeError:
+                with open(filepath, 'r', encoding='latin1') as f:
+                    content = f.read()
+            segments = parse_iramuteq(content)
+            if not segments:
+                msg += "\n" + _("Not an IRaMuTeQ file: no **** text header found.")
+                self.parent_text_edit.append(msg)
+                Message(self.app, _("Import failed"),
+                        _("The selected text file is not in IRaMuTeQ format (no **** header lines)."),
+                        "warning").exec()
+                return
+            iramuteq_cols, iramuteq_rows = iramuteq_to_rows(segments)
+            df = pd.DataFrame(iramuteq_rows, columns=iramuteq_cols)
+            # The text body is the qualitative column, the document name the case,
+            # and every IRaMuTeQ variable an attribute
+            preselect_text = ["text"]
+            preselect_case = ["doc"]
+            preselect_attr = [c for c in iramuteq_cols if c not in ("doc", "text", "cas")]
+            msg += "\n" + _("IRaMuTeQ format: ") + f"{len(segments)} " + _("texts, ") \
+                   + f"{len(preselect_attr)} " + _("variables as attributes")
         elif filepath.lower().endswith('.ods'):
             df = pd.read_excel(filepath, engine='odf', dtype=str)
         else:
@@ -2702,7 +2886,8 @@ class DialogManageFiles(QtWidgets.QDialog):
 
         # User determines: Case, Attributes, Qual text, code texts, attributes as case or file.
         columns = [str(c) for c in df.columns]
-        dialog = DialogSurveyImport(columns, self)
+        dialog = DialogSurveyImport(columns, self, text_cols=preselect_text,
+                                    case_cols=preselect_case, attr_cols=preselect_attr)
         if not dialog.exec(): return
         text_cols, case_cols, attr_cols = dialog.get_selections()
         #filename_col = dialog.get_filename_column()
@@ -2718,12 +2903,14 @@ class DialogManageFiles(QtWidgets.QDialog):
         cur = self.app.conn.cursor()
         now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         new_attributes = {}  # Change from character to numeric attribute_type after checking when loading data
+        attribute_names = {}  # Attribute name of each survey column
         for col in attr_cols:
-            cur.execute("select name from attribute_type where name=?", [col])
+            attribute_names[col] = attribute_name_for_import(self.app, col, attr_file_or_case)
+            cur.execute("select name from attribute_type where name=?", [attribute_names[col]])
             if not cur.fetchone():
                 cur.execute("insert into attribute_type (name, date, owner, memo, caseOrFile, valuetype) values(?,?,?,?,?,?)",
-                            (col, now, self.app.settings['codername'], "", attr_file_or_case, "character"))
-                new_attributes[col] = 'numeric'
+                            (attribute_names[col], now, self.app.settings['codername'], "", attr_file_or_case, "character"))
+                new_attributes[attribute_names[col]] = 'numeric'
 
         def sanitize_name(name_str:str):
             return re.sub(r'[\\/:*?"<>|]', '-', str(name_str)).strip()
@@ -2736,6 +2923,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         survey_cat_name = _("Survey")
         survey_catid = None
         count = 0
+        names_replaced = 0
         for index, row in df.iterrows():
             fulltext = ""
             code_positions = []
@@ -2745,8 +2933,12 @@ class DialogManageFiles(QtWidgets.QDialog):
                 if val.strip():
                     if fulltext:
                         fulltext += "\n\n"
-                    header = f"[{t_col}]:\n"
-                    val_clean = val.strip()
+                    # Normalise line endings: Qt converts \r\n to \n, so stored positions would drift
+                    header = f"[{t_col}]:\n".replace("\r\n", "\n")
+                    val_clean = val.strip().replace("\r\n", "\n").replace("\r", "\n")
+                    header, replaced_in_header = replacer.replace_names(header)
+                    val_clean, replaced_in_text = replacer.replace_names(val_clean)
+                    names_replaced += replaced_in_header + replaced_in_text
                     current_len = len(fulltext)
                     fulltext += header + val_clean
                     start_pos = current_len + len(header)
@@ -2806,7 +2998,6 @@ class DialogManageFiles(QtWidgets.QDialog):
                     if text_cols:
                         cur.execute("insert into code_text (cid, fid, seltext, pos0, pos1, owner, date, memo) values(?,?,?,?,?,?,?,?)",
                                 (cid, file_id, text_chunk, start_pos, end_pos, self.app.settings['codername'], now, ""))
-            #  Correct auto-code positions, posiciones de autocodificación (aun sin resolver)
             case_id = -1
             if case_name:
                 cur.execute("select caseid from cases where name=?", [case_name])
@@ -2825,24 +3016,23 @@ class DialogManageFiles(QtWidgets.QDialog):
             updated_data = False
             for i, col in enumerate(attr_cols):
                 val = str(row[col]) if pd.notna(row[col]) else ""
-                if val != "":
+                col = attribute_names[col]
+                if val != "" and col in new_attributes:  # The type of an existing attribute is not changed
                     try:
                         float(val)
                     except ValueError:
-                        try:
-                            new_attributes[col] = "character"
-                        except KeyError:
-                            pass
+                        new_attributes[col] = "character"
                 file_or_case_id = file_id
                 if attr_file_or_case == "case":
                     file_or_case_id = case_id
                 # Check if fid is None, try getting from a file name match
-                if attr_file_or_case == "file":
+                if attr_file_or_case == "file" and file_id is None:
                     for item in existing_files:
                         if item['name'] in (base_filename + ".txt", base_filename):
                             file_or_case_id = item['id']
                             break
-
+                if file_or_case_id in (None, -1):  # No file or case for this row
+                    continue
                 try:
                     # print(f"Insert name:{col}, value:{val}, Fid/Cid:{file_or_case_id}, F/C:{attr_file_or_case}")
                     cur.execute("insert into attribute (name, value, id, attr_type, date, owner) values(?,?,?,?,?,?)",
@@ -2879,6 +3069,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         if updated_data:
             msg += "\n" + _("Some existing data updated.")
         msg += f"\n{count} " + _("rows imported.")
+        if replacer.pseudonyms:
+            msg += "\n" + _("Names replaced: ") + str(names_replaced)
         msg += "\n" + "▔" * 20  # U2594
         self.app.delete_backup = False
         self.update_files_in_dialogs()
@@ -2921,12 +3113,10 @@ class DialogManageFiles(QtWidgets.QDialog):
             if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
                 self.av_dialog_open.mediaplayer.stop()
             self.av_dialog_open = None
-        response = QtWidgets.QFileDialog.getOpenFileNames(
-            None, 
-            _('Open file'),
-            self.default_import_directory
-        )
-        imports = response[0]
+        replacer = get_pseudonym_replacer(self.app)
+        if replacer is None:
+            return
+        imports = select_files_to_open(self.app, _('Open file'))
         if not imports:
             return
 
@@ -2942,7 +3132,6 @@ class DialogManageFiles(QtWidgets.QDialog):
         progress.setAutoReset(False)
         progress.setAutoClose(False)
         progress.show()
-        self.default_import_directory = str(Path(imports[0]).parent)
         pdf_msg = ""
         # Highlight coding option, asked ONCE per batch and only when the first PDF
         # with highlight annotations is detected (tri-state: None = not asked yet).
@@ -2974,7 +3163,7 @@ class DialogManageFiles(QtWidgets.QDialog):
             if suffix in ('.docx', '.odt', '.rtf', '.tex', '.txt', '.htm', '.html', '.epub', '.md'):
                 if suffix == '.tex':
                     try:
-                        imported_ok = self.load_file_text(import_path, f"docs:{import_path}", notify=False)
+                        imported_ok = self.load_file_text(import_path, replacer, f"docs:{import_path}", notify=False)
                     except LatexImportError as err:
                         logger.warning(f"LaTeX import error: {filename} {err}")
                         Message(self.app, _("Cannot import LaTeX file"),
@@ -2990,7 +3179,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 if link_path == "":
                     try:
                         copyfile(import_path, destination)
-                        imported_ok = self.load_file_text(import_path, notify=False)
+                        imported_ok = self.load_file_text(import_path, replacer, notify=False)
                     except PermissionError as e_:
                         msg = _("Cannot copy file: ") + f"{filename}\n" + _(
                             "Is the file open?\nIs there a permission restriction?") + f"\n{e_}"
@@ -3005,14 +3194,14 @@ class DialogManageFiles(QtWidgets.QDialog):
                             logger.warning(_("Removing failed import copy: ") + str(err))
                         continue
                 else:
-                    self.load_file_text(import_path, f"docs:{link_path}", notify=False)
+                    self.load_file_text(import_path, replacer, f"docs:{link_path}", notify=False)
                 known_file_type = True
             if suffix == '.pdf':
                 destination += f"/documents/{filename}"
                 if link_path == "":
                     try:
                         copyfile(import_path, destination)
-                        imported_ok = self.load_file_text(import_path, "", progress, notify=False)
+                        imported_ok = self.load_file_text(import_path, replacer, "", progress, notify=False)
                     except PermissionError as e_:
                         msg = _("Cannot copy file: ") + f"{filename}\n" + _(
                             "Is the file open?\nIs there a permission restriction?") + f"\n{e_}"
@@ -3028,10 +3217,15 @@ class DialogManageFiles(QtWidgets.QDialog):
                         continue
                 else:
                     # Progress also applies to linked PDFs (extraction takes just as long).
-                    self.load_file_text(import_path, f"docs:{link_path}", progress, notify=False)
+                    self.load_file_text(import_path, replacer, f"docs:{link_path}", progress, notify=False)
                 known_file_type = True
             # Media files
             if Path(import_path).suffix.lower() in ('.jpg', '.jpeg', '.png'):
+                image_readable = QtGui.QImageReader(import_path).canRead()
+                if not image_readable:
+                    Message(self.app, _('Image file unreadable'),
+                            _("Cannot import image file") + f":\n{import_path}", "warning").exec()
+                    continue
                 if link_path == "":
                     destination += f"/images/{filename}"
                     try:
@@ -3137,7 +3331,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         # Fire-and-forget worker thread so importing long media does not freeze the UI.
         # Runs are serialised in the helper; the coding dialog waits if still pending.
         generate_waveform_png_async(abs_path, waveform_path,
-                                    waveform_colour(self.app.settings['stylesheet']))
+                                    waveform_colour())
 
     def remove_waveform_png(self, file_id):
         """ Remove the cached waveform image for a deleted media file, to avoid residual files. """
@@ -3226,27 +3420,13 @@ class DialogManageFiles(QtWidgets.QDialog):
         if notify:
             self._emit_project_table_changes(['source', 'attribute'])
 
-    def load_pseudonyms(self):
-        """ Pseudonyms stored in pseudonyms.json in qda data folder.
-        Loads into list of dictionaries of 'original', ;pseudonym' keys.
-        """
-
-        pseudonyms = []
-        pseudonyms_filepath = Path(self.app.project_path) / "pseudonyms.json"
-        try:
-            with open(pseudonyms_filepath, "r") as f:
-                pseudonyms = json.load(f)
-        except FileNotFoundError:
-            pass
-        return pseudonyms
-
     def decode_text_with_best_encoding(self, import_file:str):
         """ Decode text file bytes using robust encoding detection and fallbacks. """
 
         return decode_text_with_best_encoding_helper(import_file)
 
-    def load_file_text(self, import_file:str, link_path:str="", progress_:QProgressDialog|None=None,
-                       notify:bool=True):
+    def load_file_text(self, import_file:str, replacer:PseudonymReplacer, link_path:str="",
+                       progress_:QProgressDialog|None=None, notify:bool=True):
         """ Import from file types of odt, docx, rtf, pdf, epub, txt, html, htm.
         Implement character detection for txt imports.
         Loading pdf text. I have removed additional line breaks. See commented sections below.
@@ -3254,6 +3434,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         If pseudonyms.json is present in the qda folder, apply the pseudonyms to the words / phrases on import.
         Args:
             import_file: filepath of file to be imported, String
+            replacer: PseudonymReplacer
             link_path:  filepath of file to be linked, String
             progress_: None or QProgressDialog
         """
@@ -3276,11 +3457,28 @@ class DialogManageFiles(QtWidgets.QDialog):
         if suffix == ".odt":
             text_ = self.convert_odt_to_text(import_file)
             text_ = text_.replace("\n", "\n\n")  # add line to paragraph spacing for visual format
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                    f"{import_file}\n" + _("Please check if the file is empty."),
+                    "warning").exec()
+                return False
         # Import from docx
         if suffix == ".docx":
-            document = opendocx(import_file)
-            list_ = getdocumenttext(document)
-            text_ = "\n\n".join(list_)  # add line to paragraph spacing for visual format
+            try:
+                document = opendocx(import_file)
+                list_ = getdocumenttext(document)
+                text_ = "\n\n".join(list_)  # add line to paragraph spacing for visual format
+            except BadZipFile as err:
+                logger.warning(f"DOCX import error: {import_file} {err}")
+                Message(self.app, _("Cannot import DOCX"),
+                        _("unreadable DOCX not imported") + f":\n{Path(import_file).name}\n{err}",
+                        "warning").exec()
+                return False
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                        f"{import_file}\n" + _("Please check if the file is empty."),
+                        "warning").exec()
+                return False
         # Import from rtf
         if suffix == ".rtf":
             # text_ = rtf_to_text(import_file, encoding="latin-1", errors="replace")
@@ -3293,10 +3491,21 @@ class DialogManageFiles(QtWidgets.QDialog):
                     msg = "Importing rtf. Expecting characters encoded as latin-1. Import failed."
                     logger.debug(f"rtf_to_text error Not Latin-1: {err}")
                     Message(self.app, "rtf to text error", msg).exec()
+                    return False
+                if text_ == "":
+                    Message(self.app, _("Cannot import"),
+                            f"{import_file}\n" + _("Please check if the file is empty."),
+                            "warning").exec()
+                    return False
         # Import from epub
         if import_file[-5:].lower() == ".epub":
             # Extraction shared with the reference attachment import.
             text_ = extract_epub_fulltext(import_file)
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                        f"{import_file}\n" + _("Please check if the file is empty."),
+                        "warning").exec()
+                return False
         # Import from html
         if suffix in (".html", ".htm"):
             import_errors = 0
@@ -3310,6 +3519,11 @@ class DialogManageFiles(QtWidgets.QDialog):
                 text_ = html_to_text(html_text)
                 if import_errors > 0:
                     Message(self.app, _("Warning"), str(import_errors) + _(" lines not imported"), "warning").exec()
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                        f"{import_file}\n" + _("Please check if the file is empty."),
+                        "warning").exec()
+                return False
         # Import PDF
         if suffix == '.pdf':
             # Extraction with the SAME extractor as the viewer (code_pdf.extract_pdf_fulltext),
@@ -3350,9 +3564,8 @@ class DialogManageFiles(QtWidgets.QDialog):
                         _("Could not convert LaTeX to readable text") + f":\n{Path(import_file).name}",
                         "warning").exec()
                 return False
-        # Try importing as a plain text file.
-        # Never decode a PDF as plain text (it would produce unreadable binary).
-        if text_ == "" and suffix not in ('.pdf', '.tex'):
+        # Try importing as a plain text file, if in these formats:
+        if text_ == "" and suffix in ('.txt', '.md', '.log', '.text', '.asc', '.rst', '.err', '.lst'):
             try:
                 text_, detected_encoding = decode_text_with_best_encoding_helper(import_file)
                 logger.debug(f"Importing plain text file: {import_file} decoded as {detected_encoding}")
@@ -3365,8 +3578,9 @@ class DialogManageFiles(QtWidgets.QDialog):
                 return False
         # Import of text file did not work
         if text_ == "":
-            Message(self.app, _("Warning"),
-                    _("Cannot import ") + str(import_file) + "\nPlease check if the file is empty.", "warning").exec()
+            Message(self.app, _("Cannot import"),
+                    f"{import_file}\n" + _("Please check if the file is empty."),
+                    "warning").exec()
             return False
         # Normalise line endings and strip BOM: Qt converts \r\n/\r to \n on
         # setPlainText, so mismatches make stored positions drift.
@@ -3377,11 +3591,9 @@ class DialogManageFiles(QtWidgets.QDialog):
         # Name and duplicate were already checked at the start, before extracting.
 
         # Apply pseudonym text replacement
-        pseudonyms = self.load_pseudonyms()
+        names_replaced = 0
         if suffix != '.pdf':
-            for pseudonym in pseudonyms:
-                pseudonymised = re.sub(rf"(?<!\w){re.escape(pseudonym['original'])}(?!\w)", pseudonym['pseudonym'], text_)
-                text_ = pseudonymised
+            text_, names_replaced = replacer.replace_names(text_)
 
         # Internal storage
         mediapath = "/docs/" + filename
@@ -3420,6 +3632,11 @@ class DialogManageFiles(QtWidgets.QDialog):
             msg += _(" imported")
         else:
             msg += _(" linked")
+        if replacer.pseudonyms:
+            if suffix == '.pdf':
+                msg += ". " + _("Pseudonyms do not apply to PDF files")
+            else:
+                msg += ". " + _("Names replaced: ") + str(names_replaced)
         self.parent_text_edit.append(msg)
         self.source.append(entry)
         if notify:
@@ -3502,6 +3719,26 @@ class DialogManageFiles(QtWidgets.QDialog):
         text_ = text_.replace("&amp;", '&')
         return text_
 
+    def _folder_is_inside_project(self, folder):
+        """ Exports must go outside the project folder, never over the project's own files. """
+
+        if not Path(folder).resolve().is_relative_to(Path(self.app.project_path).resolve()):
+            return False
+        Message(self.app, _("Export"), _("Select a folder outside the project folder."), "warning").exec()
+        return True
+
+    def _export_target_filenames(self, row):
+        """ File names that export writes for this row, used to ask before replacing existing files. """
+
+        filename = self.source[row]['name']
+        mediapath = self.source[row]['mediapath']
+        text_filename = filename if filename.endswith(".txt") else filename + ".txt"
+        if mediapath is None or (':' in mediapath and self.source[row]['fulltext']):
+            return [text_filename]
+        if mediapath[0:6] != "/docs/":
+            return [filename]
+        return [mediapath[6:], text_filename]
+
     def export(self):
         """ Export selected files to selected directory.
         If an imported file was from a docx, odt, pdf, html, epub then export the original file
@@ -3517,7 +3754,14 @@ class DialogManageFiles(QtWidgets.QDialog):
         if len(rows) == 0:
             return
 
-        destination = self.app.settings['directory']
+        destination = ""
+        while destination == "":
+            destination = select_folder(self.app, _("Select directory to save file"), self)
+            if destination == "":
+                return
+            targets = [Path(destination) / name for row in rows for name in self._export_target_filenames(row)]
+            if self._folder_is_inside_project(destination) or not confirm_replace_existing_files(self.app, targets):
+                destination = ""  # Select another folder
 
         export_msg = _("Export to") + f" {destination}\n"
         files_failed = 0
@@ -3531,7 +3775,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 Message(self.app, _("Warning"), msg, "warning").exec()
                 return
             # Export text representation of linked files (e.g. odt, docx, txt, md, pdf)
-            if mediapath is not None and ':' in mediapath and self.source[row]['fulltext'] != "":
+            if mediapath is not None and ':' in mediapath and self.source[row]['fulltext']:
                 export_msg += f"{filename} - " + _("Linked file. Exported text representation.") + "\n"
                 filedata = self.source[row]['fulltext']
                 if not filename.endswith(".txt"):
@@ -3544,6 +3788,8 @@ class DialogManageFiles(QtWidgets.QDialog):
             if mediapath is not None and mediapath[0:6] != "/docs/":
                 # Note: [1:] must remove leading slash
                 file_path = Path(self.app.project_path) / mediapath[1:]
+                if ':' in mediapath:  # Linked file without text, e.g. image, audio, video
+                    file_path = Path(mediapath.split(':', 1)[1])
                 try:
                     copyfile(file_path, Path(destination)/ filename)
                     if filename != mediapath[6:]:
@@ -3551,7 +3797,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     else:
                         export_msg += f"{filename} " + _("exported.") + "\n"
                 except FileNotFoundError:
-                    Message(self.app, _("Error"), _("File not found: ") + file_path).exec()
+                    Message(self.app, _("Error"), _("File not found: ") + str(file_path)).exec()
                     export_msg += f"{file_path} - " + _("Media file NOT exported.") + "\n"
                     files_failed += 1
                 continue
@@ -3585,7 +3831,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                         export_msg += f"{filename} " + _("exported.") + "\n"
                 except (FileNotFoundError, PermissionError) as err:
                     files_failed += 1
-                    msg = f"{err}\n{file_path} - " + _("File NOT exported.") + "\n"
+                    msg = f"{err}\n{source_path} - " + _("File NOT exported.") + "\n"
                     logger.warning(msg)
                     print(msg)
                     Message(self.app, _("Error"), msg).exec()
@@ -3593,7 +3839,7 @@ class DialogManageFiles(QtWidgets.QDialog):
 
         msg = f"{len(rows) - files_failed} " + _(" files exported. ") + _("Exported to: ") + destination
         if files_failed > 0:
-            msg += _("Files not exported: ") + len(files_failed)
+            msg += "\n" + _("Files not exported: ") + str(files_failed)
         Message(self.app, _("Files exported"), msg).exec()
         export_msg += "\n" + msg
         self.parent_text_edit.append(export_msg)
@@ -3709,11 +3955,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         """
 
         if self.av_dialog_open is not None:
-            # Guard: a dialog that failed mid-init can leave mediaplayer as None
-            if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
-                self.av_dialog_open.mediaplayer.stop()
-                if type(self.av_dialog_open.mediaplayer).__module__.endswith('media_player_qt'):
-                    self.av_dialog_open.mediaplayer.release()  # free handle before unlink
+            # Closing stops the timers before releasing the player and saves edits.
             self.av_dialog_open.close()
             self.av_dialog_open = None
         # Respect active filters: only visible files are offered for deletion
@@ -3740,6 +3982,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         # Release PDFs open in coding tabs before deleting on disk.
         self.release_files_in_coding_dialogs()
         msg = ""
+        deleted_links = []
         cur = self.app.conn.cursor()
         for s in selection:
             msg += _("Deleted file: ") + s['name'] + "\n"
@@ -3776,6 +4019,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 # Clear stale transcript links: SQLite reuses row ids and a later
                 # import could inherit this id, becoming a ghost transcript
                 cur.execute("update source set av_text_id=null where av_text_id=?", [s['id']])
+                deleted_links += delete_orphan_segment_links(cur)
                 self.app.conn.commit()
                 # Delete from vectorstore
                 self.vectorstore_delete_document_safe(s['id'])
@@ -3809,6 +4053,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 # Just in case, added this line
                 cur.execute("delete from case_text where fid = ?", [s['id']])
                 cur.execute("update source set av_text_id=null where av_text_id=?", [s['id']])
+                deleted_links += delete_orphan_segment_links(cur)
                 self.app.conn.commit()
 
                 # Delete linked transcription text file
@@ -3818,6 +4063,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     cur.execute("delete from annotation where fid = ?", [res[0]])
                     cur.execute("delete from case_text where fid = ?", [res[0]])
                     cur.execute("delete from attribute where attr_type ='file' and id=?", [res[0]])
+                    deleted_links += delete_orphan_segment_links(cur)
                     self.app.conn.commit()
                     # Delete from vectorstore; the safe helper survives index locks
                     self.vectorstore_delete_document_safe(res[0])
@@ -3828,7 +4074,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.load_file_data()
         self.fill_table()
         self.app.delete_backup = False
-        self._emit_project_table_changes(['source', 'code_text', 'code_image', 'code_av', 'annotation', 'case_text', 'attribute'])
+        self._emit_project_table_changes(['source', 'code_text', 'code_image', 'code_av', 'annotation', 'case_text',
+                                          'attribute'] + (['coded_links'] if deleted_links else []))
 
     @staticmethod
     def set_cancel_as_default(dialog):
@@ -3855,11 +4102,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         """
 
         if self.av_dialog_open is not None:
-            # Guard: a dialog that failed mid-init can leave mediaplayer as None
-            if getattr(self.av_dialog_open, 'mediaplayer', None) is not None:
-                self.av_dialog_open.mediaplayer.stop()
-                if type(self.av_dialog_open.mediaplayer).__module__.endswith('media_player_qt'):
-                    self.av_dialog_open.mediaplayer.release()  # free handle before unlink
+            # Closing stops the timers before releasing the player and saves edits.
             self.av_dialog_open.close()
             self.av_dialog_open = None
         rows = self.visible_selected_rows()
@@ -3876,6 +4119,7 @@ class DialogManageFiles(QtWidgets.QDialog):
 
         # Release PDFs open in coding tabs before deleting on disk.
         self.release_files_in_coding_dialogs()
+        deleted_links = []
         cur = self.app.conn.cursor()
         for row in rows:
             file_id = self.source[row]['id']
@@ -3909,6 +4153,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 cur.execute("delete from case_text where fid = ?", [file_id])
                 cur.execute("delete from attribute where attr_type ='file' and id=?", [file_id])
                 cur.execute("update source set av_text_id=null where av_text_id=?", [file_id])
+                deleted_links += delete_orphan_segment_links(cur)
                 self.app.conn.commit()
                 # Delete from vectorstore
                 self.vectorstore_delete_document_safe(file_id)
@@ -3938,6 +4183,9 @@ class DialogManageFiles(QtWidgets.QDialog):
                 cur.execute("delete from code_image where id = ?", [file_id])
                 cur.execute("delete from code_av where id = ?", [file_id])
                 cur.execute("delete from attribute where attr_type='file' and id=?", [file_id])
+                # Reused source ids would hand these case links to the next imported file
+                cur.execute("delete from case_text where fid = ?", [file_id])
+                deleted_links += delete_orphan_segment_links(cur)
                 self.app.conn.commit()
                 # Not expected for non-text files; the safe helper survives index locks
                 self.vectorstore_delete_document_safe(file_id)
@@ -3949,6 +4197,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                     cur.execute("delete from annotation where fid = ?", [res[0]])
                     cur.execute("delete from case_text where fid = ?", [res[0]])
                     cur.execute("delete from attribute where attr_type ='file' and id=?", [res[0]])
+                    deleted_links += delete_orphan_segment_links(cur)
                     self.app.conn.commit()
                     # Delete from vectorstore; the safe helper survives index locks
                     self.vectorstore_delete_document_safe(res[0])
@@ -3959,7 +4208,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.parent_text_edit.append(_("Deleted: ") + filenames)
         self.load_file_data()
         self.app.delete_backup = False
-        self._emit_project_table_changes(['source', 'code_text', 'code_image', 'code_av', 'annotation', 'case_text', 'attribute'])
+        self._emit_project_table_changes(['source', 'code_text', 'code_image', 'code_av', 'annotation', 'case_text',
+                                          'attribute'] + (['coded_links'] if deleted_links else []))
 
     def get_tooltip_values(self, attribute_name:str):
         """ Get values to display in tooltips for the value list column.
@@ -3976,9 +4226,11 @@ class DialogManageFiles(QtWidgets.QDialog):
             value_type = res_val_type[0]
         if value_type == "numeric":
             sql = 'select min(cast(value as real)), max(cast(value as real)) from attribute where name=? and ' \
-                  'attr_type="file"'
+                  'attr_type="file" and value glob "*[0-9]*"'
             cur.execute(sql, [attribute_name])
             res = cur.fetchone()
+            if res[0] is None:
+                return tt
             tt = _("Minimum: ") + f"{res[0]}\n"
             tt += _("Maximum: ") + str(res[1])
         if value_type == "character":
@@ -4090,7 +4342,7 @@ class DialogManageFiles(QtWidgets.QDialog):
 class DialogSurveyImport(QtWidgets.QDialog):
     """ Survey import dialog. To assign cases, attributes and qualitative text. """
 
-    def __init__(self, columns:list[str], parent=None):
+    def __init__(self, columns:list[str], parent=None, text_cols=None, case_cols=None, attr_cols=None):
         super().__init__(parent)
         self.setWindowTitle(_("Survey Import Assistant"))
         self.resize(780, 500)
@@ -4203,6 +4455,19 @@ class DialogSurveyImport(QtWidgets.QDialog):
 
         self.btn_text_add.clicked.connect(lambda: self.move_items(self.list_available, self.list_text))
         self.btn_text_rem.clicked.connect(lambda: self.move_items(self.list_text, self.list_available))
+
+        # Pre-selected columns, e.g. IRaMuTeQ import: text body, document name, variables as attributes
+        for name in case_cols or []:
+            self._move_named(self.list_available, self.list_case, name)
+        for name in attr_cols or []:
+            self._move_named(self.list_available, self.list_attr, name)
+        for name in text_cols or []:
+            self._move_named(self.list_available, self.list_text, name)
+        self.cb_case.setEnabled(self.list_case.count() > 0)
+
+    def _move_named(self, source, dest, name):
+        for item in source.findItems(name, QtCore.Qt.MatchFlag.MatchExactly):
+            dest.addItem(source.takeItem(source.row(item)))
 
     def move_items(self, source, dest):
         for item in source.selectedItems():

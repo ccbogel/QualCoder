@@ -24,7 +24,6 @@ https://qualcoder.org/
 import datetime
 import ebooklib
 from ebooklib import epub
-import json
 from pathlib import Path
 from pdfminer.pdfpage import PDFPage
 from pdfminer.pdfinterp import PDFResourceManager, PDFPageInterpreter
@@ -40,6 +39,8 @@ from .docx import opendocx, getdocumenttext
 from .helpers import Message
 from .html_parser import *
 from .latex_import import LatexImportError, tex_file_to_plain_text
+from .pseudonyms import get_pseudonym_replacer
+from .select_linked_coded import delete_segment_links
 from .text_decoding import decode_text_with_best_encoding as decode_text_with_best_encoding_helper
 
 
@@ -72,6 +73,9 @@ class ReplaceTextFile:
                       "'Extract pdf text to new file' to work with an editable copy."),
                     "warning").exec()
             return
+        self.pseudonym_replacer = get_pseudonym_replacer(self.app)
+        if self.pseudonym_replacer is None:
+            return
         # Check for matching file name
         name_split = self.new_file_path.split("/")
         new_filename = name_split[-1]
@@ -95,7 +99,7 @@ class ReplaceTextFile:
         errs = self.update_annotation_positions()
         errs += self.update_code_positions()
         errs += self.update_case_positions()
-        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'])
+        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text', 'coded_links'])
         msg = _("Reload the other tabs.\nCheck accuracy of codings and annotations.\n")
         msg += _("Function works by identifying the first matching text segment for each coding and annotation.")
         msg += f"\n{errs}"
@@ -159,6 +163,7 @@ class ReplaceTextFile:
             if pos > -1:
                 cur.execute("update code_text set pos0=?, pos1=? where ctid=?", [pos, pos + c_len, c['ctid']])
                 self.app.conn.commit()
+        delete_segment_links(self.app, 'ctid', to_delete)
         for ctid in to_delete:
             cur.execute("delete from code_text where ctid=?", [ctid])
             self.app.conn.commit()
@@ -350,11 +355,8 @@ class ReplaceTextFile:
         filename = name_split[-1]
 
         # Apply pseudonym text replacement
-        pseudonyms = self.load_pseudonyms()
         if suffix != '.pdf':
-            for pseudonym in pseudonyms:
-                pseudonymised = re.sub(rf"\b{pseudonym['original']}\b", pseudonym['pseudonym'], text)
-                text = pseudonymised
+            text = self.pseudonym_replacer.replace_names(text)[0]
 
         cur = self.app.conn.cursor()
         # Remove old file from project folder
@@ -397,20 +399,6 @@ class ReplaceTextFile:
         if isinstance(lobj, Iterable):
             for obj in lobj:
                 self.get_item_and_hierarchy(page, obj)
-
-    def load_pseudonyms(self):
-        """ Pseudonyms stored in pseudonyms.json in qda data folder.
-        Loads into list of dictionaries of 'original', ;pseudonym' keys.
-        """
-
-        pseudonyms = []
-        pseudonyms_filepath = Path(self.app.project_path) /  "pseudonyms.json"
-        try:
-            with open(pseudonyms_filepath, "r") as f:
-                pseudonyms = json.load(f)
-        except FileNotFoundError:
-            pass
-        return pseudonyms
 
     @staticmethod
     def decode_text_with_best_encoding(import_file:str):

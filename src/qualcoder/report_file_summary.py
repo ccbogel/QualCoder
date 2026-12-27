@@ -24,6 +24,7 @@ https://qualcoder.org/
 import pymupdf
 import logging
 from pathlib import Path
+import PIL
 from PIL import Image
 from PIL.ExifTags import TAGS
 import qtawesome as qta
@@ -31,10 +32,11 @@ from PyQt6 import QtCore, QtWidgets, QtGui
 import re
 
 from .GUI.ui_dialog_report_file_summary import Ui_Dialog_file_summary
-from .helpers import file_typer, msecs_to_hours_mins_secs, Message, setup_search_shortcuts
+from .helpers import doc_end_position, file_typer, msecs_to_hours_mins_secs, Message, setup_search_shortcuts
 from .report_attributes import DialogSelectAttributeParameters
 from .select_items import DialogSelectItems
 from .stopwords import *
+from .text_positions import TextPositionMap
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -91,10 +93,36 @@ class DialogReportFileSummary(QtWidgets.QDialog):
         self.ui.listWidget.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.listWidget.customContextMenuRequested.connect(self.file_menu)
         self.files = []
+        self.attributes = []  # Active attribute filter
+        self.filter_file_ids = []  # Active file filter, empty for all files
+        self.filter_case_id = None  # Case of the active file filter, if any
         self.get_files()
         self.ui.listWidget.itemClicked.connect(self.fill_text_edit)
         self.ui.comboBox_stopwords.currentTextChanged.connect(self.fill_text_edit)
         self.ui.textEdit.setTabChangesFocus(True)
+        self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
+
+    def _on_project_data_changed(self, tables, source):
+        """ Handle project change events from other dialogs.
+        Args:
+            tables: Changed database table names.
+            source: Event emitter, ignored when it is this dialog.
+        """
+
+        if source is self or not isinstance(tables, list):
+            return
+        if self.attributes and {"attribute", "attribute_type", "case_text"}.intersection(tables):
+            self._update_files_from_attributes()
+        if self.filter_case_id is not None and "case_text" in tables:
+            self._update_case_files()
+
+    def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+        """Keep unhandled Escape presses from closing the workspace."""
+
+        if event.key() == QtCore.Qt.Key.Key_Escape:
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def splitter_sizes(self):
         """ Detect size changes in splitter and store in app.settings variable. """
@@ -113,10 +141,6 @@ class DialogReportFileSummary(QtWidgets.QDialog):
             position :
         """
 
-        selected = self.ui.listWidget.currentItem()
-        if not selected:
-            return
-        file_ = next((f for f in self.files if f['name'] == selected.text()), None)
         menu = QtWidgets.QMenu()
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
         action_show_files_like = menu.addAction(_("Show files like"))
@@ -164,13 +188,41 @@ class DialogReportFileSummary(QtWidgets.QDialog):
         if not selection:
             return
         if selection['id'] == -1:
-            self.get_files()
+            self._show_all_files()
             return
         cur = self.app.conn.cursor()
         cur.execute('select fid from case_text where caseid=?', [selection['id']])
         res = cur.fetchall()
-        file_ids = [r[0] for r in res]
+        self._show_only_files([r[0] for r in res], selection['id'])
+
+    def _update_case_files(self):
+        """ The files linked to the case of the active file filter changed. """
+
+        case_id = self.filter_case_id
+        cur = self.app.conn.cursor()
+        cur.execute('select fid from case_text where caseid=?', [case_id])
+        file_ids = [r[0] for r in cur.fetchall()] or [-1]
+        if set(file_ids) != set(self.filter_file_ids):
+            self.get_files(file_ids)
+            self.filter_case_id = case_id
+
+    def _show_all_files(self):
+        """ Remove any file filter. """
+
+        self.attributes = []
+        self.get_files([])
+
+    def _show_only_files(self, file_ids, case_id=None):
+        """ Limit the file list to these files, in place of any other file filter.
+        Called by: show_case_files, show_files_like """
+
+        project_file_ids = {f['id'] for f in self.app.get_filenames()}
+        if project_file_ids.isdisjoint(file_ids):
+            Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
+            return
+        self.attributes = []
         self.get_files(file_ids)
+        self.filter_case_id = case_id
 
     def show_files_like(self):
         """ Show files that contain specified filename text.
@@ -188,13 +240,12 @@ class DialogReportFileSummary(QtWidgets.QDialog):
             return
         text_ = str(dialog.textValue())
         if text_ == "":
-            self.get_files()
+            self._show_all_files()
             return
         cur = self.app.conn.cursor()
         cur.execute('select id from source where name like ?', ['%' + text_ + '%'])
         res = cur.fetchall()
-        file_ids = [r[0] for r in res]
-        self.get_files(file_ids)
+        self._show_only_files([r[0] for r in res])
 
     def get_files_from_attributes(self):
         """ Select files based on attribute selections.
@@ -204,29 +255,45 @@ class DialogReportFileSummary(QtWidgets.QDialog):
         """
 
         ui = DialogSelectAttributeParameters(self.app)
-        attributes = []
+        ui.fill_parameters(self.attributes)
         ok = ui.exec()
         if not ok:
             return
-        attributes = ui.parameters
-        if len(attributes) == 1:  # Boolean parameter, no attributes
-            self.get_files()
+        if len(ui.parameters) == 1:  # Boolean parameter, no attributes
+            self._show_all_files()
             return
         if not ui.result_file_ids:
             Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
             return
+        self.attributes = ui.parameters
         self.get_files(ui.result_file_ids)
+
+    def _update_files_from_attributes(self):
+        """ Match the attributes again, as their values or the files of the cases changed.
+        Called by: _on_project_data_changed """
+
+        ui = DialogSelectAttributeParameters(self.app)
+        ui.match_parameters(self.attributes)
+        if len(ui.parameters) == 1:  # Boolean parameter, the attributes no longer exist
+            self._show_all_files()
+            return
+        file_ids = ui.result_file_ids if ui.result_file_ids else [-1]
+        if set(file_ids) != set(self.filter_file_ids):
+            self.get_files(file_ids)
 
     def get_files(self, ids:list[int]|None=None, sort:str="name asc"):
         """ Get source files with additional details and fill list widget.
         Args:
-            ids : list, fill with ids to limit file selection list.
+            ids : list of ids to limit the files. Empty for all files, None to keep the active file filter.
             sort : String Sort options, name asc, name, desc, case asc, case desc
         """
 
         self.ui.listWidget.clear()
         if ids is None:
-            ids = []
+            ids = self.filter_file_ids
+        else:
+            self.filter_case_id = None
+        self.filter_file_ids = ids
         self.files = self.app.get_filenames(ids)
         # Fill additional details about each file in the memo
         cur = self.app.conn.cursor()
@@ -460,16 +527,22 @@ class DialogReportFileSummary(QtWidgets.QDialog):
             abs_path = self.app.project_path + mediapath
         msecs = None
         if vlc:
-            instance = vlc.Instance()
-            mediaplayer = instance.media_player_new()
-            media = instance.media_new(abs_path)
-            media.parse()
-            msecs = media.get_duration()
-            text_ += _("Duration: ") + msecs_to_hours_mins_secs(msecs) + "\n"
-            for meta_key in meta_keys:
-                meta = media.get_meta(meta_key)
-                if meta is not None:
-                    text_ += f"{meta_key}:  {meta}\n"
+            try:
+                instance = vlc.Instance()
+            except NameError as name_err:
+                logger.error(f"vlc.Instance: {name_err}")
+                text_ += f"Duration cannot obtain. vlc.Instance: {name_err}\n"
+                instance = None
+            if instance:
+                mediaplayer = instance.media_player_new()
+                media = instance.media_new(abs_path)
+                media.parse()
+                msecs = media.get_duration()
+                text_ += _("Duration: ") + msecs_to_hours_mins_secs(msecs) + "\n"
+                for meta_key in meta_keys:
+                    meta = media.get_meta(meta_key)
+                    if meta is not None:
+                        text_ += f"{meta_key}:  {meta}\n"
         else:
             text_ = _("Duration: Cannot obtain. VLC not installed.")
 
@@ -483,7 +556,8 @@ class DialogReportFileSummary(QtWidgets.QDialog):
         text_ += "\n\n" + _("CODE COUNTS:") + "\n"
         for r in res:
             text_ += f"{r[0]}  " + _("Count: ") + f"{r[2]}  "
-            text_ += _("Percent: ") + f"{round(r[4] / msecs * 100, 2)}%  "
+            if msecs:
+                text_ += _("Percent: ") + f"{round(r[4] / msecs * 100, 2)}%  "
             text_ += _("Average segment: ") + f"{int(r[3]):,d}" + _(" msecs") + "\n"
         # Transcript
         cur.execute("select name from source where id=?", [id_])
@@ -565,6 +639,9 @@ class DialogReportFileSummary(QtWidgets.QDialog):
                     for tag, value in image.info.items():
                         key = TAGS.get(tag, tag)
                         text_ += f"{key} {value}\n"
+            except (FileNotFoundError, PIL.UnidentifiedImageError) as err:
+                logger.warning(str(err))
+                text_ += _("Cannot locate media. ") + abs_path + "\n"
             except Image.DecompressionBombError:
                 w = 1
                 h = 1
@@ -586,7 +663,8 @@ class DialogReportFileSummary(QtWidgets.QDialog):
         for r in res:
             area = int(r[3] * r[4])
             text_ += r[0] + "  " + _("Count: ") + f"{r[2]}  "
-            text_ += _("Percent: ") + f"{round(r[5] / (w * h) * 100, 2)}%  "
+            if w * h > 1:  # Image size is known
+                text_ += _("Percent: ") + f"{round(r[5] / (w * h) * 100, 2)}%  "
             text_ += _("Average area: ") + f"{area:,d}" + _(" pixels") + "\n"
         return text_
 
@@ -699,7 +777,7 @@ class DialogReportFileSummary(QtWidgets.QDialog):
             return
         if self.ui.textEdit.toPlainText() == "":
             return
-        if self.ui.textEdit.textCursor().position() >= len(self.ui.textEdit.toPlainText()):
+        if self.ui.textEdit.textCursor().position() >= doc_end_position(self.ui.textEdit):
             cursor = self.ui.textEdit.textCursor()
             cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
             self.ui.textEdit.setTextCursor(cursor)
@@ -712,10 +790,13 @@ class DialogReportFileSummary(QtWidgets.QDialog):
             logger.warning('re error Bad escape ' + str(e_))
         if pattern is None:
             return
+        text_positions = TextPositionMap(te_text)
         for match in pattern.finditer(te_text):
-            if match.start() > self.ui.textEdit.textCursor().position():
+            match_start = text_positions.to_qt(match.start())
+            if match_start > self.ui.textEdit.textCursor().position():
                 cursor = self.ui.textEdit.textCursor()
-                cursor.setPosition(match.start(), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(match.start() + len(search_text), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(match_start, QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(text_positions.to_qt(match.start() + len(search_text)),
+                                   QtGui.QTextCursor.MoveMode.KeepAnchor)
                 self.ui.textEdit.setTextCursor(cursor)
                 break

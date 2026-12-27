@@ -35,8 +35,9 @@ from PyQt6.QtCore import Qt
 from .code_in_all_files import DialogCodeInAllFiles
 from .color_selector import TextColor
 from .GUI.ui_dialog_report_code_summary import Ui_Dialog_code_summary
-from .helpers import init_persistent_tree_header, restore_persistent_tree_widths, setup_search_shortcuts
+from .helpers import doc_end_position, init_persistent_tree_header, restore_persistent_tree_widths, setup_search_shortcuts
 from .stopwords import *
+from .text_positions import TextPositionMap
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -102,6 +103,14 @@ class DialogReportCodeSummary(QtWidgets.QDialog):
         self.ui.textEdit.setTabChangesFocus(True)
         self.ui.comboBox_stopwords.currentTextChanged.connect(self.fill_text_edit)
         self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
+
+    def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+        """Keep unhandled Escape presses from closing the workspace."""
+
+        if event.key() == QtCore.Qt.Key.Key_Escape:
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def splitter_sizes(self):
         """ Detect size changes in splitter and store in app.settings variable. """
@@ -216,7 +225,7 @@ class DialogReportCodeSummary(QtWidgets.QDialog):
                 cat_name = c['name']
                 if self.truncated_code_names:
                     if len(c['name']) > 62:  # Keep category name short
-                        cat_name = c['name'][:30] + '..' + c['name'][-30:]
+                        cat_name = f"{c['name'][:30]}..{c['name'][-30:]}"
                         self.contains_long_names = True
                 top_item = QtWidgets.QTreeWidgetItem([cat_name, f'catid:{c["catid"]}', memo])
                 top_item.setToolTip(0, c['name'])
@@ -246,7 +255,7 @@ class DialogReportCodeSummary(QtWidgets.QDialog):
                         cat_name = c['name']
                         if self.truncated_code_names:
                             if len(c['name']) > 62:  # Keep category name short
-                                cat_name = c['name'][:30] + '..' + c['name'][-30:]
+                                cat_name = f"{c['name'][:30]}..{c['name'][-30:]}"
                                 self.contains_long_names = True
                         child = QtWidgets.QTreeWidgetItem([cat_name, f'catid:{c["catid"]}', memo])
                         child.setToolTip(0, c['name'])
@@ -274,14 +283,15 @@ class DialogReportCodeSummary(QtWidgets.QDialog):
                 code_name = c['name']
                 if self.truncated_code_names:
                     if len(c['name']) > 62:  # Keep category name short
-                        code_name = c['name'][:30] + '..' + c['name'][-30:]
+                        code_name = f"{c['name'][:30]}..{c['name'][-30:]}"
                         self.contains_long_names = True
                 top_item = QtWidgets.QTreeWidgetItem([code_name, f'cid:{c["cid"]}', memo])
                 top_item.setToolTip(0, c['name'])
                 top_item.setToolTip(2, c['memo'])
-                top_item.setBackground(0, QtGui.QBrush(QtGui.QColor(c['color']), Qt.BrushStyle.SolidPattern))
+                top_item.setIcon(0, qta.icon('mdi6.square-rounded', color=c['color']))
+                '''top_item.setBackground(0, QtGui.QBrush(QtGui.QColor(c['color']), Qt.BrushStyle.SolidPattern))
                 color = TextColor(c['color']).recommendation
-                top_item.setForeground(0, QtGui.QBrush(QtGui.QColor(color)))
+                top_item.setForeground(0, QtGui.QBrush(QtGui.QColor(color)))'''
                 top_item.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable |
                                   Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsDragEnabled)
                 self.ui.treeWidget.addTopLevelItem(top_item)
@@ -302,12 +312,13 @@ class DialogReportCodeSummary(QtWidgets.QDialog):
                     code_name = c['name']
                     if self.truncated_code_names:
                         if len(c['name']) > 62:  # Keep category name short
-                            code_name = c['name'][:30] + '..' + c['name'][-30:]
+                            code_name = f"{c['name'][:30]}..{c['name'][-30:]}"
                             self.contains_long_names = True
                     child = QtWidgets.QTreeWidgetItem([code_name, f'cid:{c["cid"]}', memo])
-                    child.setBackground(0, QtGui.QBrush(QtGui.QColor(c['color']), Qt.BrushStyle.SolidPattern))
+                    child.setIcon(0, qta.icon('mdi6.square-rounded', color=c['color']))
+                    '''child.setBackground(0, QtGui.QBrush(QtGui.QColor(c['color']), Qt.BrushStyle.SolidPattern))
                     color = TextColor(c['color']).recommendation
-                    child.setForeground(0, QtGui.QBrush(QtGui.QColor(color)))
+                    child.setForeground(0, QtGui.QBrush(QtGui.QColor(color)))'''
                     child.setToolTip(0, c['name'])
                     child.setToolTip(2, c['memo'])
                     child.setFlags(Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable |
@@ -717,7 +728,7 @@ class DialogReportCodeSummary(QtWidgets.QDialog):
             return
         if self.ui.textEdit.toPlainText() == "":
             return
-        if self.ui.textEdit.textCursor().position() >= len(self.ui.textEdit.toPlainText()):
+        if self.ui.textEdit.textCursor().position() >= doc_end_position(self.ui.textEdit):
             cursor = self.ui.textEdit.textCursor()
             cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
             self.ui.textEdit.setTextCursor(cursor)
@@ -730,10 +741,13 @@ class DialogReportCodeSummary(QtWidgets.QDialog):
             logger.warning(f"re error Bad escape {e_}")
         if pattern is None:
             return
+        text_positions = TextPositionMap(te_text)
         for match in pattern.finditer(te_text):
-            if match.start() > self.ui.textEdit.textCursor().position():
+            match_start = text_positions.to_qt(match.start())
+            if match_start > self.ui.textEdit.textCursor().position():
                 cursor = self.ui.textEdit.textCursor()
-                cursor.setPosition(match.start(), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(match.start() + len(search_text), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(match_start, QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(text_positions.to_qt(match.start() + len(search_text)),
+                                   QtGui.QTextCursor.MoveMode.KeepAnchor)
                 self.ui.textEdit.setTextCursor(cursor)
                 break

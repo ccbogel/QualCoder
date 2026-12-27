@@ -25,23 +25,24 @@ import sqlite3
 from copy import deepcopy
 import csv
 import datetime
-import pymupdf
 import logging
 import openpyxl
-from PyQt6.QtWidgets import QTextEdit
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Font, Alignment
 from openpyxl.utils import get_column_letter
 import os
 import PIL
 from PIL import Image
+import pymupdf
+from PyQt6.QtWidgets import QTextEdit
+from PyQt6 import QtGui, QtWidgets, QtCore
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QBrush
 import qtawesome as qta  # See https://pictogrammers.com/library/mdi/
 import re
 from shutil import copyfile
 from typing import Any
-
-from PyQt6 import QtGui, QtWidgets, QtCore
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QBrush
+from urllib.parse import quote
 
 from .code_in_all_files import DialogCodedIds
 from .color_selector import TextColor
@@ -49,11 +50,15 @@ from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_report_codings import Ui_Dialog_reportCodings
 from .helpers import Message, msecs_to_hours_mins_secs, DialogCodeInImage, DialogCodeInAV, DialogCodeInText, \
     ExportDirectoryPathDialog, init_persistent_tree_header, restore_persistent_tree_widths, \
-    doc_end_position, doc_position_from_index, setup_search_shortcuts
+    doc_end_position, doc_position_from_index, select_file_to_save, setup_search_shortcuts
+from .irastats.corpus import iramuteq_token as _iramuteq_token  # shared with the IRaMuTeQ export of irastats
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
 from .select_items import DialogSelectItems
+from .select_linked_coded import SelectLinkedCodedSegment, delete_segment_links, get_linked_segment_keys, \
+    get_links_of_segments, link_direction_symbol, save_segment_link, segment_context_data
+
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -64,6 +69,35 @@ except Exception as e:
 
 path = os.path.abspath(os.path.dirname(__file__))
 logger = logging.getLogger(__name__)
+LINKS_LEFT_MARGIN = 40  # Pixels, indent of the segment links listed below a result
+
+
+def _escape_like_qt_html(text: str) -> str:
+    """ Escape text as Qt writes it in exported HTML. """
+    return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+
+
+def _report_image_file_name(image_name: str) -> str:
+    """ File name for an exported report image, e.g. '3-/docs/book.pdf' becomes '3-book.png'. """
+    counter, _sep, media_path = image_name.partition("-")
+    stem, extension = os.path.splitext(re.split(r"[\\/:]", media_path)[-1])
+    writable = {bytes(fmt).decode().lower() for fmt in QtGui.QImageWriter.supportedImageFormats()}
+    # Formats browsers show, others such as tif or pdf become png
+    if extension[1:].lower() not in writable & {"png", "jpg", "jpeg", "bmp", "webp"}:
+        extension = ".png"
+    return f"{counter}-{stem}{extension}"
+
+
+def _html_src_value(relative_path: str) -> str:
+    """ Relative path as an html attribute value, so '#', '?', '%' or '&' in names keep the link working. """
+    return _escape_like_qt_html(quote(relative_path, safe="/"))
+
+
+def _xlsx_safe(value):
+    """ Remove control characters that openpyxl refuses in cells. """
+    if isinstance(value, str):
+        return ILLEGAL_CHARACTERS_RE.sub("", value)
+    return value
 
 
 class DialogReportCodes(QtWidgets.QDialog):
@@ -95,18 +129,20 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Text positions in the matrix textEdits for right-click context menu to View original file
         # list of dictionaries of row, col, textEdit, list of links
         self.matrix_links = []
+        # Text positions of the link lines below the results, for the right-click context menu
+        self.link_lines = []
         # Variables for search restrictions
         self.file_ids_string = ""
         self.case_ids_string = ""
         self.attributes = []
         self.attribute_file_ids = []
         self.attribute_case_ids = []
+        self.attribute_or_file_ids = []  # With 'or', files that meet a file attribute by themselves
         self.attributes_msg = ""
         # Citation style, asked when the references checkbox is ticked
         self.reference_style = 'apa'
 
         self.get_codes_categories_coders()
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_reportCodings()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
@@ -144,6 +180,21 @@ class DialogReportCodes(QtWidgets.QDialog):
             parent_widget=self
         )
         self.ui.checkBox_show_refs.toggled.connect(self.select_reference_style)
+        self.ui.label_coders.setPixmap(qta.icon('mdi6.account-multiple').pixmap(26, 26))
+        self.ui.label_text_limiter.setPixmap(qta.icon('mdi6.text-box-minus-outline').pixmap(26, 26))
+        self.ui.label_search.setPixmap(qta.icon('mdi6.text-search').pixmap(26, 26))
+        self.ui.label_variables.setPixmap(qta.icon('mdi6.variable').pixmap(26, 26))
+        self.ui.label_matrix.setPixmap(qta.icon('mdi6.table').pixmap(26, 26))
+        self.ui.label_export_matrix.setPixmap(qta.icon('mdi6.export').pixmap(22, 22))
+        self.ui.label_sort.setPixmap(qta.icon('mdi6.sort').pixmap(26, 26))
+        self.ui.label_text_context.setPixmap(qta.icon('mdi6.text-shadow').pixmap(26, 26))
+        self.ui.label_important.setPixmap(qta.icon('mdi6.star-outline').pixmap(26, 26))
+        self.ui.label_linked_only.setPixmap(qta.icon('mdi6.link-box-variant-outline').pixmap(26, 26))
+        self.ui.label_show_links.setPixmap(qta.icon('mdi6.link-variant').pixmap(26, 26))
+        self.ui.label_statistics.setPixmap(qta.icon('mdi6.chart-bar').pixmap(26, 26))
+        self.ui.label_references.setPixmap(qta.icon('mdi6.book-open-variant').pixmap(26, 26))
+        self.ui.label_image_size.setPixmap(qta.icon('mdi6.image-size-select-large').pixmap(26, 26))
+
         # Canonical keys in userData, labels translatable
         matrix_options = [("", ""), ("top_cat_case", _("Top categories by case")),
                           ("top_cat_file", _("Top categories by file")),
@@ -169,10 +220,20 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Canonical keys for .ui-defined items, labels may be translated
         for i_, key_ in enumerate(["", "html", "txt", "odt", "xlsx", "csv", "iramuteq"]):
             self.ui.comboBox_export.setItemData(i_, key_)
-        for i_, key_ in enumerate(["az", "za", "10-1", "1-10"]):
+        # Override and replace items in ui.combobox_sort
+        self.ui.comboBox_sort.clear()
+        sort_items = [_("A - z"), _("Z - a"), _("Category az"), _("Category za"), _("Frequency descending"), _("Frequency ascending"), _("Images vertically"), _("AV timeline")]
+        self.ui.comboBox_sort.addItems(sort_items)
+        for i_, key_ in enumerate(["az", "za","Category az", "Category za", "Frequency descending", "Frequency ascending", "Images vertically", "AV timeline"]):
             self.ui.comboBox_sort.setItemData(i_, key_)
         self.ui.comboBox_export.currentIndexChanged.connect(self.export_option_selected)
+        # Disable Export and results search, until results available
         self.ui.comboBox_export.setEnabled(False)
+        self.ui.checkBox_variables.setEnabled(False)
+        self.ui.pushButton_export_matrix.setEnabled(False)
+        self.ui.lineEdit_search_results.setEnabled(False)
+        self.ui.pushButton_search_next.setEnabled(False)
+
         self.ui.textEdit.installEventFilter(self)
         self.ui.textEdit.setReadOnly(True)
         self.ui.textEdit.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -208,6 +269,14 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.eventFilterTT = ToolTipEventFilter()
         self.ui.textEdit.installEventFilter(self.eventFilterTT)
         self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
+
+    def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+        """Keep unhandled Escape presses from closing the workspace."""
+
+        if event.key() == QtCore.Qt.Key.Key_Escape:
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def _emit_project_table_changes(self, tables):
         """Notify other open dialogs about changed project tables."""
@@ -248,9 +317,9 @@ class DialogReportCodes(QtWidgets.QDialog):
             cur.execute(sql, [file_['id'], ])
             res = cur.fetchone()
             if res is None:  # safety catch
-                res = [0]
+                res = [0, None]
             tt = f"{file_['date']}\n"
-            if res[1] is None or res[1][0:5] == "docs:":
+            if res[1] is None or res[1][0:5] == "docs:" or res[1][0:6] == "/docs/":
                 tt += _("Text file\n")
                 tt += _("Characters: ") + str(res[0])
             if res[1] is not None and (res[1][0:7] == "images:" or res[1][0:7] == "/images"):
@@ -265,13 +334,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             av_res = cur.fetchone()
             cur.execute(sql_image_codings, [file_['id']])
             img_res = cur.fetchone()
-            tt += _("\nCodings: ")
-            if txt_res[0] > 0:
-                tt += str(txt_res[0])
-            if av_res[0] > 0:
-                tt += str(av_res[0])
-            if img_res[0] > 0:
-                tt += str(img_res[0])
+            tt += _("\nCodings: ") + str(txt_res[0] + av_res[0] + img_res[0])
             if file_['memo'] != "":
                 tt += _("\nMEMO: ") + file_['memo']
             file_['tooltip'] = tt
@@ -314,11 +377,14 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.code_names, self.categories = self.app.get_codes_categories()
         cur = self.app.conn.cursor()
         self.coders = []
-        cur.execute("select distinct owner from code_text")
+        # Coders of images and A/V too, the coder filter also applies to them
+        cur.execute("select owner from code_text union select owner from code_image "
+                    "union select owner from code_av order by owner")
         result = cur.fetchall()
         self.coders = [""]
         for row in result:
-            self.coders.append(row[0])
+            if row[0]:
+                self.coders.append(row[0])
 
     def _on_project_data_changed(self, tables, source):
         """ Handle project change events from other dialogs.
@@ -417,18 +483,22 @@ class DialogReportCodes(QtWidgets.QDialog):
             dialog.setWindowTitle(_("Select some files"))
             dialog.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
             dialog.setInputMode(QtWidgets.QInputDialog.InputMode.TextInput)
-            dialog.setLabelText(_("Show files containing text"))
+            dialog.setLabelText(_("Filenames containing text.\n| pipe for multiple texts."))
             dialog.resize(200, 20)
             ok = dialog.exec()
             if not ok:
                 return
-            dlg_text = str(dialog.textValue())
             for i in range(self.ui.listWidget_files.count()):
-                item_name = self.ui.listWidget_files.item(i).text()
-                if dlg_text in item_name:
-                    self.ui.listWidget_files.item(i).setSelected(True)
-                else:
-                    self.ui.listWidget_files.item(i).setSelected(False)
+                self.ui.listWidget_files.item(i).setSelected(False)
+            dlg_filter_text = str(dialog.textValue())
+            # Use pipe for multiples e.g. png, jpg
+            filenames_filter = dlg_filter_text.split("|")
+            for i in range(self.ui.listWidget_files.count()):
+                file_name = self.ui.listWidget_files.item(i).text()
+                for file_filter in filenames_filter:
+                    if file_filter.lower() in file_name.lower():
+                        self.ui.listWidget_files.item(i).setSelected(True)
+
         if action == action_sort_name_asc:
             self.get_files_and_cases("name asc")
         if action == action_sort_name_desc:
@@ -615,9 +685,10 @@ class DialogReportCodes(QtWidgets.QDialog):
                 if c['memo'] != "":
                     memo = "Memo"
                 top_item = QtWidgets.QTreeWidgetItem([c['name'], f"cid:{c['cid']}", memo])
-                top_item.setBackground(0, QBrush(QtGui.QColor(c['color']), Qt.BrushStyle.SolidPattern))
+                top_item.setIcon(0, qta.icon('mdi6.square-rounded', color=c['color']))
+                '''top_item.setBackground(0, QBrush(QtGui.QColor(c['color']), Qt.BrushStyle.SolidPattern))
                 color = TextColor(c['color']).recommendation
-                top_item.setForeground(0, QBrush(QtGui.QColor(color)))
+                top_item.setForeground(0, QBrush(QtGui.QColor(color)))'''
                 top_item.setFlags(
                     Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled)
                 top_item.setToolTip(0, '')
@@ -641,9 +712,10 @@ class DialogReportCodes(QtWidgets.QDialog):
                     if c['memo'] != "":
                         memo = _("Memo")
                     child = QtWidgets.QTreeWidgetItem([c['name'], f"cid:{c['cid']}", memo])
-                    child.setBackground(0, QBrush(QtGui.QColor(c['color']), Qt.BrushStyle.SolidPattern))
+                    child.setIcon(0, qta.icon('mdi6.square-rounded', color=c['color']))
+                    '''child.setBackground(0, QBrush(QtGui.QColor(c['color']), Qt.BrushStyle.SolidPattern))
                     color = TextColor(c['color']).recommendation
-                    child.setForeground(0, QBrush(QtGui.QColor(color)))
+                    child.setForeground(0, QBrush(QtGui.QColor(color)))'''
                     child.setFlags(
                         Qt.ItemFlag.ItemIsSelectable | Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled)
                     child.setToolTip(0, '')
@@ -668,8 +740,9 @@ class DialogReportCodes(QtWidgets.QDialog):
         """ Count instances of each code from all coders and all files. """
 
         cur = self.app.conn.cursor()
-        sql = "select count(cid) from code_text where cid=? union "
-        sql += "select count(cid) from code_av where cid=? union "
+        # union all, plain union drops equal counts from different tables
+        sql = "select count(cid) from code_text where cid=? union all "
+        sql += "select count(cid) from code_av where cid=? union all "
         sql += "select count(cid) from code_image where cid=?"
         it = QtWidgets.QTreeWidgetItemIterator(self.ui.treeWidget)
         item = it.value()
@@ -712,7 +785,7 @@ class DialogReportCodes(QtWidgets.QDialog):
                 clicked_selected.setSelected(False)
             # Input dialog narrow, so code below
             dialog = QtWidgets.QInputDialog(None)
-            dialog.setStyleSheet("* {font-size:" + str(self.app.settings['fontsize']) + "pt} ")
+            dialog.setStyleSheet(f"* {{font-size:{self.app.settings['fontsize']}pt}} ")
             dialog.setWindowTitle(_("Select some codes"))
             dialog.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
             dialog.setInputMode(QtWidgets.QInputDialog.InputMode.TextInput)
@@ -768,13 +841,13 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Column header
         for col in range(0, col_count):
             cell = ws.cell(column=col + 2, row=1)
-            cell.value = self.ui.tableWidget.horizontalHeaderItem(col).text()
+            cell.value = _xlsx_safe(self.ui.tableWidget.horizontalHeaderItem(col).text())
             cell.font = Font(b=True)
-            ws.column_dimensions[get_column_letter(col + 1)].width = 30
+            ws.column_dimensions[get_column_letter(col + 2)].width = 30
         # Row header
         for row in range(0, row_count):
             cell = ws.cell(column=1, row=row + 2)
-            cell.value = self.ui.tableWidget.verticalHeaderItem(row).text()
+            cell.value = _xlsx_safe(self.ui.tableWidget.verticalHeaderItem(row).text())
             cell.font = Font(b=True)
 
         # Data
@@ -786,7 +859,7 @@ class DialogReportCodes(QtWidgets.QDialog):
                 except AttributeError:  # None type error
                     data_text = ""
                 cell = ws.cell(row=r + 2, column=c + 2)
-                cell.value = data_text
+                cell.value = _xlsx_safe(data_text)
                 cell.alignment = Alignment(wrap_text=True, vertical='top')
 
         wb.save(filepath)
@@ -802,14 +875,9 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         if len(self.ui.textEdit.document().toPlainText()) == 0:
             return
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save Text File"), self.app.settings['directory'],
-                                                             "Text Files(*.txt)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.txt", _("Save Text File"), "Text Files (*.txt)", self)
+        if not filepath:
             return
-        if filepath[-4:] != ".txt":
-            filepath += ".txt"
         ''' https://stackoverflow.com/questions/39422573/python-writing-weird-unicode-to-csv
         Using a byte order mark so that other software recognises UTF-8
         '''
@@ -827,28 +895,26 @@ class DialogReportCodes(QtWidgets.QDialog):
         if not self.results:
             return
         # Demander à l'utilisateur où sauvegarder le fichier
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(
-            self,
-            _("Save IRaMuTeQ File"),
-            self.app.settings['directory'],
-            "Text Files (*.txt)"
-        )
-        if not filepath or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes_IRaMuTeQ.txt", _("Save IRaMuTeQ File"),
+                                       "Text Files (*.txt)", self)
+        if not filepath:
             return
 
         with open(filepath, 'w', encoding='utf-8') as f:
             for data in self.results:
+                if data['result_type'] == "deleted":  # unmarked in this report
+                    continue
                 # Construire la ligne de métadonnées
                 metadata_parts = [
-                    f"*{data['file_or_case']}_{data['file_or_casename']}",
-                    f"*coder_{data['coder']}",
-                    f"*codename_{data['codename'].replace(' ', '_')}"
+                    f"*{data['file_or_case']}_{_iramuteq_token(data['file_or_casename'])}",
+                    f"*coder_{_iramuteq_token(data['coder'])}",
+                    f"*codename_{_iramuteq_token(data['codename'])}"
                 ]
 
                 # Ajouter les catégories. Add categories.
                 categories = self.categories_of_code(data['cid'])
                 for category in categories:
-                    metadata_parts.append(f"*category_{category.replace(' ', '_')}")
+                    metadata_parts.append(f"*category_{_iramuteq_token(category)}")
 
                 # Ajouter les variables de fichier et de cas si la case est cochée
                 if self.ui.checkBox_variables.isChecked():
@@ -857,14 +923,14 @@ class DialogReportCodes(QtWidgets.QDialog):
                     cur.execute("select name, value from attribute where attr_type='file' and id=?", [data['fid']])
                     file_vars = cur.fetchall()
                     for name, value in file_vars:
-                        metadata_parts.append(f"*filevar_{name}_{value}")
+                        metadata_parts.append(f"*filevar_{_iramuteq_token(name)}_{_iramuteq_token(value)}")
                     # Variables de cas (si c'est un cas)
                     if data['file_or_case'] == "Case":
                         cur.execute("select name, value from attribute where attr_type='case' and id=?",
                                     [data['caseid']])
                         case_vars = cur.fetchall()
                         for name, value in case_vars:
-                            metadata_parts.append(f"*casevar_{name}_{value}")
+                            metadata_parts.append(f"*casevar_{_iramuteq_token(name)}_{_iramuteq_token(value)}")
 
                 # Écrire la ligne de métadonnées
                 f.write("**** " + " ".join(metadata_parts) + "\n")
@@ -888,17 +954,9 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         if len(self.ui.textEdit.document().toPlainText()) == 0:
             return
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save Open Document Text File"),
-                                                             self.app.settings['directory'],
-                                                             "ODT Files(*.odt)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
-            return
-        if filepath[-4:] != ".odt":
-            filepath += ".odt"
-
-        if filepath is None:
+        filepath = select_file_to_save(self.app, "Report_codes.odt", _("Save Open Document Text File"),
+                                       "ODT Files (*.odt)", self)
+        if not filepath:
             return
         tw = QtGui.QTextDocumentWriter()
         tw.setFileName(filepath)
@@ -922,9 +980,11 @@ class DialogReportCodes(QtWidgets.QDialog):
             return
 
         # Column headings
-        col_headings = [self.results[0]['file_or_case'], "Coder", "Coded", "Id", "Codename", "Coded_Memo"]
+        # With 'or' attributes, there can be results by case and results by file
+        has_case_results = any(data['file_or_case'] == 'Case' for data in self.results)
+        col_headings = ["Case" if has_case_results else "File", "Coder", "Coded", "Id", "Codename", "Coded_Memo"]
         inserted_col = 0
-        if self.results[0]['file_or_case'] == 'Case':
+        if has_case_results:
             inserted_col = 1
             col_headings.insert(1, "Filename")
 
@@ -948,19 +1008,28 @@ class DialogReportCodes(QtWidgets.QDialog):
                 col_headings.append("FileVar_" + var_heading[0])
                 file_variables.append(var_heading[0])
             # Number of case variables, for variable column headings, only if Case results (not File results) provided
-            if self.results[0]['file_or_case'] == "Case":
+            if has_case_results:
                 cur.execute("select name from attribute_type where caseOrFile='case' order by name")
                 result = cur.fetchall()
                 for var_heading in result:
                     col_headings.append("CaseVar_" + var_heading[0])
                     case_variables.append(var_heading[0])
+        # Links column last, when the report lists the segment links
+        with_links = any('segment_links' in data for data in self.results)
+        if with_links:
+            col_headings.append("Links")
 
         # Create data rows
         csv_data = []
         for row, data in enumerate(self.results):
+            if data['result_type'] == "deleted":  # unmarked in this report
+                continue
             csv_data_row = [data['file_or_casename']]
             if inserted_col == 1:  # For Case results, insert the Filename data
-                csv_data_row.append(data['filename'])
+                if data['file_or_case'] == 'Case':
+                    csv_data_row.append(data['filename'])
+                else:  # A result by file has no case
+                    csv_data_row.insert(0, "")
             csv_data_row.append(data['coder'])
             coding_id = ""
             if data['result_type'] == 'text':
@@ -976,8 +1045,8 @@ class DialogReportCodes(QtWidgets.QDialog):
             csv_data_row.append(data['codename'])
             csv_data_row.append(data['coded_memo'])
             categories = self.categories_of_code(data['cid'])
-            for i, category in enumerate(categories):
-                csv_data_row.append(category)
+            # Pad to the category columns, so variables stay under their headings
+            csv_data_row += categories + [""] * (total_categories - len(categories))
 
             if self.ui.checkBox_variables.isChecked():
                 # File variables
@@ -998,16 +1067,13 @@ class DialogReportCodes(QtWidgets.QDialog):
                     if case_var_value:  # Could potentially be None
                         value = case_var_value[0]
                     csv_data_row.append(value)
+            if with_links:
+                csv_data_row.append(self._segment_links_text(data))
             csv_data.append(csv_data_row)
 
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save CSV File"), self.app.settings['directory'],
-                                                             "CSV Files(*.csv)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.csv", _("Save CSV File"), "CSV Files (*.csv)", self)
+        if not filepath:
             return
-        if filepath[-4:] != ".csv":
-            filepath += ".csv"
         with open(filepath, 'w', encoding='utf-8-sig', newline='') as csvfile:
             filewriter = csv.writer(csvfile, delimiter=',', quotechar='"', quoting=csv.QUOTE_ALL)
             filewriter.writerow(col_headings)
@@ -1037,9 +1103,11 @@ class DialogReportCodes(QtWidgets.QDialog):
         ws = wb.active
 
         # Column headings
-        col_headings = [self.results[0]['file_or_case'], "Coder", "Coded", "Id", "Codename", "Coded_Memo"]
+        # With 'or' attributes, there can be results by case and results by file
+        has_case_results = any(data['file_or_case'] == 'Case' for data in self.results)
+        col_headings = ["Case" if has_case_results else "File", "Coder", "Coded", "Id", "Codename", "Coded_Memo"]
         inserted_col = 0
-        if self.results[0]['file_or_case'] == 'Case':
+        if has_case_results:
             inserted_col = 1
             col_headings.insert(1, "Filename")
         # Number of categories, for category column headings
@@ -1062,23 +1130,32 @@ class DialogReportCodes(QtWidgets.QDialog):
                 col_headings.append("FileVar_" + var_heading[0])
                 file_variables.append(var_heading[0])
             # Number of case variables, for variable column headings, only if Case results (not File results) provided
-            if self.results[0]['file_or_case'] == "Case":
+            if has_case_results:
                 cur.execute("select name from attribute_type where caseOrFile='case' order by name")
                 result = cur.fetchall()
                 for var_heading in result:
                     col_headings.append("CaseVar_" + var_heading[0])
                     case_variables.append(var_heading[0])
+        # Links column last, when the report lists the segment links
+        with_links = any('segment_links' in data for data in self.results)
+        if with_links:
+            col_headings.append("Links")
 
-        row = 1
         for col, col_heading in enumerate(col_headings):
-            ws.cell(column=col + 1, row=row, value=col_heading)
+            ws.cell(column=col + 1, row=1, value=_xlsx_safe(col_heading))
 
         # Fill Excel Worksheet
-        for row, data in enumerate(self.results):  # restored original loop body, removed duplicated col_headings/inserted_col definitions and fixed indentation
-            ws.cell(column=1, row=row + 2, value=data['file_or_casename'])
-            if inserted_col == 1:  # For Case results, insert the Filename data
-                ws.cell(column=2, row=row + 2, value=data['filename'])
-            ws.cell(column=2 + inserted_col, row=row + 2, value=data['coder'])  # added missing 'coder' cell write that was lost during merge
+        row = -1
+        for data in self.results:
+            if data['result_type'] == "deleted":  # unmarked in this report
+                continue
+            row += 1
+            # A result by file has no case, its name goes under Filename
+            name_col = 2 if inserted_col == 1 and data['file_or_case'] == 'File' else 1
+            ws.cell(column=name_col, row=row + 2, value=_xlsx_safe(data['file_or_casename']))
+            if data['file_or_case'] == 'Case':  # For Case results, insert the Filename data
+                ws.cell(column=2, row=row + 2, value=_xlsx_safe(data['filename']))
+            ws.cell(column=2 + inserted_col, row=row + 2, value=_xlsx_safe(data['coder']))
             ''' TODO 
             align_cell = ws.cell(column=2 + inserted_col, row=row + 2)
             align_cell.value = data['coder']
@@ -1086,7 +1163,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             coding_id = ""
             if data['result_type'] == 'text':
                 coding_id = f"ctid:{data['ctid']}"
-                ws.cell(column=3 + inserted_col, row=row + 2, value=data['text'])
+                ws.cell(column=3 + inserted_col, row=row + 2, value=_xlsx_safe(data['text']))
             if data['result_type'] == 'image':
                 coding_id = f"imid:{data['imid']}"
                 ws.cell(column=3 + inserted_col, row=row + 2, value="image")
@@ -1094,11 +1171,11 @@ class DialogReportCodes(QtWidgets.QDialog):
                 coding_id = f"avid:{data['avid']}"
                 ws.cell(column=3 + inserted_col, row=row + 2, value="a/v")
             ws.cell(column=4 + inserted_col, row=row + 2, value=coding_id)
-            ws.cell(column=5 + inserted_col, row=row + 2, value=data['codename'])
-            ws.cell(column=6 + inserted_col, row=row + 2, value=data['coded_memo'])
+            ws.cell(column=5 + inserted_col, row=row + 2, value=_xlsx_safe(data['codename']))
+            ws.cell(column=6 + inserted_col, row=row + 2, value=_xlsx_safe(data['coded_memo']))
             categories = self.categories_of_code(data['cid'])
             for i, category in enumerate(categories):
-                ws.cell(column=7 + inserted_col + i, row=row + 2, value=category)
+                ws.cell(column=7 + inserted_col + i, row=row + 2, value=_xlsx_safe(category))
 
             if self.ui.checkBox_variables.isChecked():
                 # File variables
@@ -1110,7 +1187,7 @@ class DialogReportCodes(QtWidgets.QDialog):
                     file_var_value = cur.fetchone()
                     if file_var_value:  # Could potentially be None
                         value = file_var_value[0]
-                    ws.cell(column=file_vars_start_column + file_var_pos, row=row + 2, value=value)
+                    ws.cell(column=file_vars_start_column + file_var_pos, row=row + 2, value=_xlsx_safe(value))
                 # Case variables
                 case_vars_start_column = 7 + inserted_col + total_categories + len(file_variables)
                 for case_var_pos, case_var_name in enumerate(case_variables):
@@ -1120,13 +1197,12 @@ class DialogReportCodes(QtWidgets.QDialog):
                     case_var_value = cur.fetchone()
                     if case_var_value:  # Could potentially be None
                         value = case_var_value[0]
-                    ws.cell(column=case_vars_start_column + case_var_pos, row=row + 2, value=value)
+                    ws.cell(column=case_vars_start_column + case_var_pos, row=row + 2, value=_xlsx_safe(value))
+            if with_links:
+                ws.cell(column=len(col_headings), row=row + 2, value=_xlsx_safe(self._segment_links_text(data)))
 
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save Excel File"), self.app.settings['directory'],
-                                                             "XLSX Files(*.xlsx)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.xlsx", _("Save Excel File"), "XLSX Files (*.xlsx)", self)
+        if not filepath:
             return
         wb.save(filepath)
         msg = _("Each row contains filename, coder, coded, codename and categories.") + "\n"
@@ -1194,14 +1270,15 @@ class DialogReportCodes(QtWidgets.QDialog):
             List of co-occurring code names (strings), sorted alphabetically, no duplicates.
         """
 
+        # Visible coders only, as in the overlapping codes dialog that opens these ids
         cur = self.app.conn.cursor()
         cooccuring_code_names = []
         if item.get('result_type') == 'text':
             ctids = []
-            sql = ("select code_name.name, ctid  from code_text "
-                   "join code_name on code_name.cid = code_text.cid "
-                   "where code_text.fid=? and code_text.ctid<>? "
-                   "and code_text.pos0 < ? and code_text.pos1 > ?")
+            sql = ("select code_name.name, ctid  from code_text_visible "
+                   "join code_name on code_name.cid = code_text_visible.cid "
+                   "where code_text_visible.fid=? and code_text_visible.ctid<>? "
+                   "and code_text_visible.pos0 < ? and code_text_visible.pos1 > ?")
             cur.execute(sql, [item['fid'], item['ctid'], item['pos1'], item['pos0']])
             for row in cur.fetchall():
                 cooccuring_code_names.append(row[0])
@@ -1210,10 +1287,10 @@ class DialogReportCodes(QtWidgets.QDialog):
                 item['overlaps'] = ctids
         elif item.get('result_type') == 'av':
             avids = []
-            sql = ("select code_name.name, avid from code_av "
-                   "join code_name on code_name.cid = code_av.cid "
-                   "where code_av.id=? and code_av.avid<>? "
-                   "and code_av.pos0 < ? and code_av.pos1 > ?")
+            sql = ("select code_name.name, avid from code_av_visible "
+                   "join code_name on code_name.cid = code_av_visible.cid "
+                   "where code_av_visible.id=? and code_av_visible.avid<>? "
+                   "and code_av_visible.pos0 < ? and code_av_visible.pos1 > ?")
             cur.execute(sql, [item['fid'], item['avid'], item['pos1'], item['pos0']])
             for row in cur.fetchall():
                 cooccuring_code_names.append(row[0])
@@ -1223,21 +1300,22 @@ class DialogReportCodes(QtWidgets.QDialog):
         elif item.get('result_type') == 'image':
             imgids = []
             # Two rectangles overlap if they intersect on both axes.
-            sql = ("select code_name.name, x1, y1, width, height, imid from code_image "
-                   "join code_name on code_name.cid = code_image.cid "
-                   "where code_image.id=? and code_image.imid<>?")
+            sql = ("select code_name.name, x1, y1, width, height, pdf_page, imid from code_image_visible "
+                   "join code_name on code_name.cid = code_image_visible.cid "
+                   "where code_image_visible.id=? and code_image_visible.imid<>?")
             cur.execute(sql, [item['fid'], item['imid']])
             ax1 = item['x1']
             ay1 = item['y1']
             ax2 = ax1 + item['width']
             ay2 = ay1 + item['height']
+            item_page = item['pdf_page'] or 0  # NULL page is page 0
             for row in cur.fetchall():
-                name, bx1, by1, bw, bh, iid = row
+                name, bx1, by1, bw, bh, pdf_page, iid = row
                 bx2 = bx1 + bw
                 by2 = by1 + bh
-                if ax1 < bx2 and ax2 > bx1 and ay1 < by2 and ay2 > by1:
+                if item_page == (pdf_page or 0) and ax1 < bx2 and ax2 > bx1 and ay1 < by2 and ay2 > by1:
                     cooccuring_code_names.append(name)
-                    imgids.append(row[5])
+                    imgids.append(iid)
             if imgids:
                 item['overlaps'] = imgids
         cooccuring_code_names = sorted(list(set(cooccuring_code_names)))
@@ -1251,20 +1329,10 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         if len(self.ui.textEdit.document().toPlainText()) == 0:
             return
-        filepath, ok = QtWidgets.QFileDialog.getSaveFileName(self,
-                                                             _("Save HTML File"), self.app.settings['directory'],
-                                                             "HTML Files(*.html)")
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if filepath is None or not ok:
+        filepath = select_file_to_save(self.app, "Report_codes.html", _("Save HTML File"), "HTML Files (*.html)", self)
+        if not filepath:
             return
-        if filepath[-5:] != ".html":
-            filepath += ".html"
 
-        tw = QtGui.QTextDocumentWriter()
-        tw.setFileName(filepath)
-        tw.setFormat(b'HTML')  # byte array needed for Windows 10
-        # tw.setCodec(QTextCodec.codecForName('UTF-8'))  # for Windows 10
-        tw.write(self.ui.textEdit.document())
         need_media_folders = False
         for item in self.html_links:
             if item['image'] is not None or item['avname'] is not None:
@@ -1272,82 +1340,44 @@ class DialogReportCodes(QtWidgets.QDialog):
         html_folder_path = ""
         html_relative_path = ""
         if need_media_folders:
-            # Create folder with sub-folders for images, audio and video
+            # Create folder with sub-folders for images, audio and video, before writing the html
             html_folder_path = filepath[:-5]
             html_relative_path = html_folder_path.split("/")[-1]
             try:
-                os.mkdir(html_folder_path)
-                os.mkdir(html_folder_path + "/images")
-                os.mkdir(html_folder_path + "/audio")
-                os.mkdir(html_folder_path + "/video")
+                for sub_folder in ("images", "audio", "video"):
+                    os.makedirs(f"{html_folder_path}/{sub_folder}", exist_ok=True)
             except Exception as err:
                 logger.warning(_("html folder creation error ") + str(err))
                 Message(self.app, _("Folder creation"), f"{html_folder_path} {_('error ')} {err}", "critical").exec()
                 return
+
+        tw = QtGui.QTextDocumentWriter()
+        tw.setFileName(filepath)
+        tw.setFormat(b'HTML')  # byte array needed for Windows 10
+        # tw.setCodec(QTextCodec.codecForName('UTF-8'))  # for Windows 10
+        tw.write(self.ui.textEdit.document())
         try:
-            with open(filepath, 'r') as f:
+            with open(filepath, 'r', encoding='utf-8') as f:  # QTextDocumentWriter writes UTF-8
                 html = f.read()
         except Exception as err:
             logger.warning(_('html file reading error:') + str(err))
+            Message(self.app, _("Report"), f"{filepath} {_('error ')} {err}", "critical").exec()
             return
 
         # Change html links to reference the html folder
         start_pos = 0
         for item in self.html_links:
             if item['imagename'] is not None:
-                # What if linked?
-                filename = item['imagename'].replace('/images/', '')
-                img_path = f"{html_folder_path}/images/{filename}"
+                filename = _report_image_file_name(item['imagename'])
                 img_relative_link = f"{html_relative_path}/images/{filename}"
-                item['image'].save(img_path)
-                html = html.replace(item['imagename'], img_relative_link)
+                if not item['image'].save(f"{html_folder_path}/images/{filename}"):
+                    logger.warning(f"html report image not saved: {filename}")
+                # Whole src attribute, so 1-/images/a.png does not also match 11-/images/a.png
+                html = html.replace(f'src="{_escape_like_qt_html(item["imagename"])}"',
+                                    f'src="{_html_src_value(img_relative_link)}"')
             if item['avname'] is not None:
-                # Add audio/video to html folder
-                mediatype = "video"
-                if item['avname'][0:6] in ("/audio", "audio:"):
-                    mediatype = "audio"
-                # Remove link prefix and note if link or not
-                linked = False
-                av_path = item['avname']
-                if av_path[0:6] == "video:":
-                    av_path = av_path[6:]
-                    linked = True
-                if av_path[0:6] == "audio:":
-                    linked = True
-                    av_path = av_path[6:]
-                relative_link = ""
-                filename = av_path.split('/')[-1]
-                # Copy non-linked a/v file to html folder
-                if not (linked and os.path.isfile(html_folder_path + av_path)):
-                    copyfile(self.app.project_path + item['avname'], html_folder_path + av_path)
-                    relative_link = f"{html_relative_path}/video/{filename}"
-                # Copy Linked video file to html folder
-                if mediatype == "video" and linked:
-                    av_destination = f"{html_folder_path}/video/{filename}"
-                    relative_link = f"{html_relative_path}/video/{filename}"
-                    if not os.path.isfile(av_destination):
-                        copyfile(av_path, av_destination)
-                # Copy Linked audio file to html folder
-                if mediatype == "audio" and linked:
-                    audio_destination = f"{html_folder_path}/audio/{filename}"
-                    relative_link = f"{html_relative_path}/audio/{filename}"
-                    if not os.path.isfile(audio_destination):
-                        copyfile(av_path, audio_destination)
-
-                # Create html to display media time positions
-                extension = item['avname'][item['avname'].rfind('.') + 1:]
-                html_controls = f"</p>\n<{mediatype} controls>"
-                html_controls += f'<source src="{relative_link}'
-                html_controls += f'#t={item["av0"]},{item["av1"]}"'
-                html_controls += f' type="{mediatype}/{extension}">'
-                html_controls += f'</{mediatype}><p>\n'
-                search_string = f"File: {filename},  Coder: "
-                coded_pos = html.find(search_string, start_pos)
-                next_p_pos = html.find("<p ", coded_pos)
-                html_tmp = html[:next_p_pos] + html_controls
-                start_pos = len(html_tmp)
-                html_tmp += html[next_p_pos:]
-                html = html_tmp
+                html, start_pos = self._insert_av_player_into_html(html, item, html_folder_path,
+                                                                   html_relative_path, start_pos)
 
         with open(filepath, 'w', encoding='utf-8-sig') as f:
             f.write(html)
@@ -1356,6 +1386,47 @@ class DialogReportCodes(QtWidgets.QDialog):
             msg += f"\n{_('Media folder:')} {html_folder_path}"
         self.parent_textEdit.append(msg)
         Message(self.app, _('Report exported'), msg, "information").exec()
+
+    def _insert_av_player_into_html(self, html:str, item:dict[str, Any], html_folder_path:str,
+                                    html_relative_path:str, start_pos:int) -> tuple[str, int]:
+        """ Copy the audio/video file to the html folder and insert a player below its heading.
+        Args:
+            html: exported html text
+            item: html_links entry with avname, av0, av1, av_marker
+            html_folder_path: media folder path
+            html_relative_path: media folder name, relative to the html file
+            start_pos: html position to search from, as players follow the display order
+        Returns:
+            html with the player, position after the player
+        """
+
+        mediatype = "video"
+        if item['avname'][0:6] in ("/audio", "audio:"):
+            mediatype = "audio"
+        linked = item['avname'][0:6] in ("video:", "audio:")
+        source_path = item['avname'][6:] if linked else self.app.project_path + item['avname']
+        filename = re.split(r"[\\/]", source_path)[-1]
+        destination = f"{html_folder_path}/{mediatype}/{filename}"
+        relative_link = f"{html_relative_path}/{mediatype}/{filename}"
+        if not os.path.isfile(destination):
+            try:
+                copyfile(source_path, destination)
+            except OSError as err:
+                logger.warning(f"html report media not copied: {source_path} {err}")
+
+        extension = filename[filename.rfind('.') + 1:]
+        html_controls = f'<{mediatype} controls><source src="{_html_src_value(relative_link)}'
+        html_controls += f'#t={item["av0"]},{item["av1"]}" type="{mediatype}/{extension}"></{mediatype}>\n'
+        coded_pos = html.find(item['av_marker'], start_pos)
+        if coded_pos > -1:
+            insert_pos = html.find("<p ", coded_pos)
+            if insert_pos > -1:
+                return html[:insert_pos] + html_controls + html[insert_pos:], insert_pos + len(html_controls)
+        # Heading not found or in the last paragraph, keep the player inside the body
+        body_end = html.rfind("</body>")
+        if body_end == -1:
+            return html + html_controls, start_pos
+        return html[:body_end] + html_controls + html[body_end:], start_pos
 
     def eventFilter(self, object_, event):
         """ Used to detect key events in the textedit.
@@ -1392,9 +1463,27 @@ class DialogReportCodes(QtWidgets.QDialog):
                 item.child(i).setSelected(True)
             self.recursive_set_selected(item.child(i))
 
+    def enable_export_and_search_widgets(self):
+        self.ui.checkBox_variables.setEnabled(True)
+        self.ui.pushButton_export_matrix.setEnabled(True)
+        self.ui.comboBox_export.setEnabled(True)
+        self.ui.lineEdit_search_results.setEnabled(True)
+        self.ui.pushButton_search_next.setEnabled(True)
+
+    def _clear_coding_results(self):
+        """ Forget the previous coding report, so exports and the context menu do not use it. """
+
+        self.results = []
+        self.html_links = []
+        self.text_links = []
+        self.matrix_links = []
+        self.link_lines = []
+        self.eventFilterTT.set_positions([])
+
     def search_codebook(self):
         """ Codebook display with memos. """
 
+        self._clear_coding_results()
         self.te = []
         self.ui.tableWidget.setColumnCount(0)
         self.ui.tableWidget.setRowCount(0)
@@ -1422,7 +1511,7 @@ class DialogReportCodes(QtWidgets.QDialog):
                 if res is not None:
                     results.append([_("Code: "), res[0], res[1], res[2]])
         for r in results:
-            if r[0] != "Code: ":
+            if len(r) == 3:  # categories have no color
                 self.ui.textEdit.append(f"{r[0]}{r[1]}\n{r[2]}\n")
             else:
                 cursor = self.ui.textEdit.textCursor()
@@ -1438,11 +1527,12 @@ class DialogReportCodes(QtWidgets.QDialog):
                 fmt.setForeground(text_brush)
                 cursor.setCharFormat(fmt)
                 self.ui.textEdit.append(f"{r[2]}\n")
-        self.ui.comboBox_export.setEnabled(True)
+        self.enable_export_and_search_widgets()
 
     def search_annotations(self):
         """ Find and display annotations from selected text files. """
 
+        self._clear_coding_results()
         self.te = []
         self.ui.tableWidget.setColumnCount(0)
         self.ui.tableWidget.setRowCount(0)
@@ -1472,7 +1562,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             sql += " and annotation.owner=? "
             values.append(coder)
         if search_text != "":
-            sql += " and instr(subtext, ?) is not null "
+            sql += " and instr(subtext, ?) > 0 "  # instr returns 0 when not found
             values.append(search_text)
         sql += " order by source.name, anid asc"
         if not values:
@@ -1510,7 +1600,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             txt += f"{_('TEXT')}: {a['text']}\n"
             txt += f"{_('ANNOTATION')}: {a['annotation']}"
             self.ui.textEdit.append(txt)
-        self.ui.comboBox_export.setEnabled(True)
+        self.enable_export_and_search_widgets()
 
     def select_attributes(self):
         """ Select files based on attribute selections.
@@ -1519,9 +1609,13 @@ class DialogReportCodes(QtWidgets.QDialog):
         Followed by each attribute list item
         """
 
-        # Clear ui
+        # Clear ui, keeping the previous selection in case of Cancel
+        previous_selection = (self.attribute_file_ids, self.attribute_case_ids, self.attribute_or_file_ids,
+                              self.attributes_msg, self.ui.pushButton_attributeselect.toolTip())
         self.attribute_file_ids = []
         self.attribute_case_ids = []
+        self.attribute_or_file_ids = []
+        self.attributes_msg = ""
         self.ui.pushButton_attributeselect.setToolTip(_("Attributes"))
         self.ui.splitter.setSizes([300, 300, 0])
         # Remove any selected case or file ids
@@ -1544,10 +1638,26 @@ class DialogReportCodes(QtWidgets.QDialog):
             if self.attributes:
                 self.ui.pushButton_attributeselect.setIcon(
                     qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
+                (self.attribute_file_ids, self.attribute_case_ids, self.attribute_or_file_ids,
+                 self.attributes_msg, tooltip) = previous_selection
+                self.ui.pushButton_attributeselect.setToolTip(tooltip)
             return
+        self._set_attribute_results(attr_ui)
+
+    def _set_attribute_results(self, attr_ui):
+        """ Keep the attributes, and the matching file and case ids, of the attribute selection dialog.
+        Args:
+            attr_ui : DialogSelectAttributeParameters
+        """
+
+        self.attribute_file_ids = []
+        self.attribute_case_ids = []
+        self.attribute_or_file_ids = []
+        self.attributes_msg = ""
         # As List containing (1) list of attributes, within (2) [List of attributes, boolean type]
         self.attributes = attr_ui.parameters
         if len(self.attributes) == 1:  # The and /or boolean operator only
+            self.attributes = []
             self.ui.pushButton_attributeselect.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
             self.ui.pushButton_attributeselect.setToolTip(_("Attributes"))
             return
@@ -1557,6 +1667,21 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Used ..?
         self.attribute_file_ids = attr_ui.result_file_ids
         self.attribute_case_ids = attr_ui.result_case_ids
+        if self.attributes[0][0] == "BOOLEAN_OR":
+            self.attribute_or_file_ids = attr_ui.select_attributes_file_ids()
+
+    def _update_attribute_results(self):
+        """ Match the selected attributes again, their values may have changed since the selection.
+        Called by: search """
+
+        names = [a[0] for a in self.attributes[1:]]
+        attr_ui = DialogSelectAttributeParameters(self.app)
+        attr_ui.match_parameters(self.attributes)
+        self._set_attribute_results(attr_ui)
+        current_names = [a[0] for a in self.attributes[1:]]
+        missing = [name for name in names if name not in current_names]
+        if missing:
+            Message(self.app, _("Attribute not found"), _("Not found") + f": {', '.join(missing)}\n", "warning").exec()
 
     def search(self):
         """ Search for selected codings.
@@ -1577,6 +1702,8 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         # Get variables for search: codes, files,cases, attribute file ids
         self.get_selected_files_and_cases()
+        if self.attributes:
+            self._update_attribute_results()
 
         # Select all code items under selected categories
         self.recursive_set_selected(self.ui.treeWidget.invisibleRootItem())
@@ -1590,7 +1717,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             Message(self.app, _('Nothing selected'), msg, "warning").exec()
             return
 
-        prog_dialog = QtWidgets.QProgressDialog("Running", "", 1, 5, None)
+        prog_dialog = QtWidgets.QProgressDialog(_("Running"), "", 1, 5, None)
         prog_dialog.setWindowTitle(_("Searching"))
         prog_dialog.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowCloseButtonHint)
         prog_dialog.setAutoClose(True)
@@ -1602,10 +1729,11 @@ class DialogReportCodes(QtWidgets.QDialog):
         rows = self.ui.tableWidget.rowCount()
         for r in range(0, rows):
             self.ui.tableWidget.removeRow(0)
-        self.ui.comboBox_export.setEnabled(True)
         self.ui.textEdit.clear()
         self.te = []
         self.html_links = []  # For html file output with media
+
+        self.enable_export_and_search_widgets()
 
         # Add search terms to textEdit
         if memo_choice == "only_memos":
@@ -1631,8 +1759,8 @@ class DialogReportCodes(QtWidgets.QDialog):
         parameters_display = ""
         if self.attributes:
             parameters_display += f"\n{_('Attributes:')}\n {self.attributes_msg}\n"
-            if not (self.attribute_file_ids and self.attribute_case_ids):
-                parameters_display += "No cases or files match attribute selection\n"
+            if not (self.attribute_file_ids or self.attribute_case_ids):
+                parameters_display += _("No cases or files match attribute selection") + "\n"
         if self.attribute_file_ids or self.attribute_case_ids:
             self.file_ids_string = ""
             self.case_ids_string = ""
@@ -1664,6 +1792,8 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.ui.textEdit.insertPlainText(f"{parameters_display}\n")
         if self.ui.lineEdit.text() != "":
             self.ui.textEdit.insertPlainText(f"\n{_('Search text: ')} {self.ui.lineEdit.text()}\n")
+        if self.ui.checkBox_linked_only.isChecked():
+            self.ui.textEdit.insertPlainText(f"\n{_('Only coded segments that have links')}\n")
         self.ui.textEdit.insertPlainText("\n==========\n")
 
         # Get selected codes as comma separated String of cids
@@ -1682,9 +1812,15 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Default to all files if none are selected, otherwise limit to the selected files
         if self.case_ids_string != "":
             self.search_by_cases(code_ids_string)
+            if self.attribute_or_file_ids:
+                self._add_results_of_or_files(code_ids_string)
 
         QtCore.QCoreApplication.processEvents()
         prog_dialog.setValue(2)
+        # Trim results for option: Only linked segments
+        if self.ui.checkBox_linked_only.isChecked():
+            linked_keys = get_linked_segment_keys(self.app)
+            self.results = [r for r in self.results if self._segment_link_key(r) in linked_keys]
         # Trim results for option: Only coded memos
         if self.ui.comboBox_memos.currentData() in ("only_memos", "only_coded"):  # canonical key
             tmp = []
@@ -1695,13 +1831,26 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Organise results
         self.sort_search_results()
         self.fill_text_edit_with_search_results()
-        # Clean up for next search. Except attributes list, keep attributes selection active.
-        self.attribute_file_ids = []
+        # Clean up for next search. The attribute selection stays active, with its file and case ids.
         self.file_ids_string = ""
         self.case_ids_string = ""
-        self.attributes_msg = ""
-        self.ui.pushButton_attributeselect.setToolTip(_("Attributes"))
         del prog_dialog
+
+    def _add_results_of_or_files(self, code_ids:str):
+        """ Add the codings of the files that meet a file attribute with 'or', unless already listed in a case.
+        Called by search() after search_by_cases
+        Args:
+            code_ids : String comma separated ids
+        """
+
+        case_results = self.results
+        listed_segments = {self._segment_link_key(r) for r in case_results}
+        all_file_ids_string = self.file_ids_string
+        self.file_ids_string = ",".join(str(fid) for fid in self.attribute_or_file_ids)
+        self.results = []
+        self.search_by_files(code_ids)
+        self.results = case_results + [r for r in self.results if self._segment_link_key(r) not in listed_segments]
+        self.file_ids_string = all_file_ids_string
 
     def search_by_files(self, code_ids:str):
         """ Search by files and if attributes file ids are selected.
@@ -1748,7 +1897,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             tmp['caseid'] = -1  # Need a placeholder if export vars is checked
             self.results.append(tmp)
         if self.ui.checkBox_text_context.isChecked():
-            self.get_prettext_and_posttext()
+            self.get_pretext_and_posttext()
 
         # Coded images
         parameters = []
@@ -1817,9 +1966,6 @@ class DialogReportCodes(QtWidgets.QDialog):
             text_ += " " + msecs_to_hours_mins_secs(tmp['pos0']) + " - " + msecs_to_hours_mins_secs(tmp['pos1'])
             tmp['text'] = text_
             tmp['caseid'] = -1  # Need a placeholder if export vars is checked
-            self.html_links.append({'imagename': None, 'image': None,
-                                    'avname': tmp['mediapath'], 'av0': str(int(tmp['pos0'] / 1000)),
-                                    'av1': str(int(tmp['pos1'] / 1000)), 'avtext': text_})
             self.results.append(tmp)
 
     def search_by_cases(self, code_ids:str):
@@ -1876,7 +2022,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             tmp['posttext'] = ""
             self.results.append(tmp)
         if self.ui.checkBox_text_context.isChecked():
-            self.get_prettext_and_posttext()
+            self.get_pretext_and_posttext()
 
         # Coded images
         parameters = []
@@ -1909,8 +2055,12 @@ class DialogReportCodes(QtWidgets.QDialog):
         keys = ('codename', 'color', 'file_or_casename', 'caseid', 'x1', 'y1', 'width', 'height', 'coder',
                 'mediapath', 'fid', 'coded_memo', 'case_memo', 'codename_memo', 'source_memo', 'imid', 'cid',
                 'filename', 'pdf_page')
+        listed_areas = set()  # A case with several text portions of a pdf returns each coded area once per portion
         for row in image_results:
             tmp = dict(zip(keys, row))
+            if (tmp['imid'], tmp['caseid']) in listed_areas:
+                continue
+            listed_areas.add((tmp['imid'], tmp['caseid']))
             tmp['result_type'] = 'image'
             tmp['file_or_case'] = "Case"
             self.results.append(tmp)
@@ -1955,9 +2105,6 @@ class DialogReportCodes(QtWidgets.QDialog):
                 tmp_text += f"\nMEMO: {tmp['coded_memo']}"
             tmp_text += f" {msecs_to_hours_mins_secs(tmp['pos0'])} - {msecs_to_hours_mins_secs(tmp['pos1'])}"
             tmp['text'] = tmp_text
-            self.html_links.append({'imagename': None, 'image': None,
-                                    'avname': tmp['mediapath'], 'av0': str(int(tmp['pos0'] / 1000)),
-                                    'av1': str(int(tmp['pos1'] / 1000)), 'avtext': tmp_text})
             self.results.append(tmp)
 
     def sort_search_results(self):
@@ -1972,7 +2119,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             return
 
         # Sort alphabetically by category hierarchy (root>...>nearest), fallback to codename
-        if sort_by in ("cat_az", "cat_za"):  # items not yet in the .ui
+        if sort_by in ("Category az", "Category za"):  # items not yet in the .ui
             def category_sort_key(item):
                 hierarchy = self.categories_of_code(item['cid'])
                 # categories_of_code returns nearest-first, reverse for root-first ordering
@@ -1980,10 +2127,27 @@ class DialogReportCodes(QtWidgets.QDialog):
                 # Items without category get an empty hierarchy_str -> grouped together,
                 # then sorted by codename within that group.
                 return (hierarchy_str.lower(), item['codename'].lower())
-            reverse_order = (sort_by == "cat_za")  # descending when Z - a
+            reverse_order = (sort_by == "Category za")  # descending when Z - a
             self.results = sorted(self.results, key=category_sort_key, reverse=reverse_order)
             return
 
+        if sort_by == "Images vertically":
+            """ Sort images by image results first then other results types (text, A/V) later. 
+            Images are sorted vertically by filename, pdf page number (None ofr other image types), then y axis. """
+            tmp_results = [item for item in self.results if item['result_type'] == "image"]
+            other_results = [item for item in self.results if item['result_type'] != "image"]
+            self.results = sorted(tmp_results, key=lambda x: (x['file_or_casename'], x['pdf_page'] if x['pdf_page'] is not None else 0, x['y1'])) 
+            self.results += other_results
+            return
+
+        if sort_by == "AV timeline":
+            """ Sort A/V by A/V results first then other results types (images, text) later. 
+            A/V segments are sorted by filename, then msecs ascending. """
+            tmp_results = [item for item in self.results if item['result_type'] == "av"]
+            other_results = [item for item in self.results if item['result_type'] != "av"]
+            self.results = sorted(tmp_results, key=lambda x: (x['file_or_casename'], x['pos0'])) + other_results 
+            return
+        
         # Order code names by frequency
         # Get unique code names
         tmp_names = [r['codename'] for r in self.results]
@@ -1997,7 +2161,7 @@ class DialogReportCodes(QtWidgets.QDialog):
                     count += 1
             name_and_count.append({'codename': codename, 'count': count})
         tmp_results = []
-        if sort_by == "1-10":
+        if sort_by == "Frequency ascending":
             small_to_large = sorted(name_and_count, key=lambda d: d['count'])
             for s in small_to_large:
                 for r in self.results:
@@ -2005,7 +2169,7 @@ class DialogReportCodes(QtWidgets.QDialog):
                         tmp_results.append(r)
             self.results = tmp_results
             return
-        if sort_by == "10-1":
+        if sort_by == "Frequency descending":
             large_to_small = sorted(name_and_count, key=lambda d: d['count'], reverse=True)
             for s in large_to_small:
                 for r in self.results:
@@ -2014,12 +2178,23 @@ class DialogReportCodes(QtWidgets.QDialog):
             self.results = tmp_results
             return
 
-    def get_prettext_and_posttext(self):
+    def get_pretext_and_posttext(self):
         """ Get surrounding text 100 - 300 characters. See Settings for options.
         When context checkbox is checked """
 
         cur = self.app.conn.cursor()
+        sql = "select fulltext from source where id=?"
         for r in self.results:
+            cur.execute(sql, [r['fid']])
+            fulltext = cur.fetchone()
+            if fulltext is None or fulltext[0] is None:
+                continue
+            context_characters = self.app.settings['report_text_context_characters']
+            r['pretext'] = fulltext[0][max(0, r['pos0'] - context_characters):r['pos0']]
+            r['posttext'] = fulltext[0][r['pos1']:r['pos1'] + context_characters]
+
+        # OLD - ERROR WITH EMOJIs
+        '''for r in self.results:
             # Pre text
             pre_text_length = self.app.settings['report_text_context_characters']
             if r['pos0'] > pre_text_length - 1:
@@ -2041,7 +2216,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             cur.execute(sql, [post_text_start, post_text_length, r['fid']])
             res_post = cur.fetchone()
             if res_post is not None:
-                r['posttext'] = res_post[0]
+                r['posttext'] = res_post[0]'''
 
     def text_code_count_and_percent(self):
         """ First part of results, fill code counts and text percentages.
@@ -2079,7 +2254,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         """
         for st in stats:
             for r in self.results:
-                if st['codename'] == r['codename'] and st['fid'] == r['fid']:
+                if r['result_type'] == 'text' and st['codename'] == r['codename'] and st['fid'] == r['fid']:
                     st['codecount'] += 1
                     st['codetextlength'] += len(r['text'])
                     # 2 decimal places
@@ -2161,7 +2336,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Stats results calculated
         for st in stats:
             for r in self.results:
-                if st['codename'] == r['codename'] and st['fid'] == r['fid']:
+                if r['result_type'] == 'image' and st['codename'] == r['codename'] and st['fid'] == r['fid']:
                     st['codecount'] += 1
                     st['codedarea'] += r['width'] * r['height']
                     # 2 decimal places
@@ -2222,6 +2397,10 @@ class DialogReportCodes(QtWidgets.QDialog):
                         msecs = media.get_duration()
                     except FileNotFoundError:
                         erroneous_msecs = True
+                    # VLC does not raise for a missing file, it gives -1 or 0
+                    if not os.path.isfile(abs_path) or msecs <= 0:
+                        erroneous_msecs = True
+                        msecs = 1
             else:
                 erroneous_msecs = True
             res_dict = {"fid": res[0], "file_duration": msecs, "filename": res[1]}
@@ -2236,7 +2415,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Stats results calculated
         for st in stats:
             for r in self.results:
-                if st['codename'] == r['codename'] and st['fid'] == r['fid']:
+                if r['result_type'] == 'av' and st['codename'] == r['codename'] and st['fid'] == r['fid']:
                     st['codecount'] += 1
                     st['coded_duration'] += r['pos1'] - r['pos0']
                     # 2 decimal places
@@ -2343,6 +2522,12 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         self.text_links = []
         self.matrix_links = []
+        self.link_lines = []
+        # Links are read once for all results, and kept on each result for the csv and xlsx exports
+        show_links = self.ui.checkBox_show_links.isChecked()
+        links_by_segment = {}
+        if show_links:
+            links_by_segment = get_links_of_segments(self.app, [self._segment_link_key(r) for r in self.results])
         if self.ui.checkBox_show_stats.isChecked():
             self.fill_text_edit_stats_results()
 
@@ -2409,6 +2594,8 @@ class DialogReportCodes(QtWidgets.QDialog):
                 self.put_image_into_textedit(row, i, self.ui.textEdit)
             if row['result_type'] == 'av' and memo_key not in ("only_memos", "only_coded"):
                 self.ui.textEdit.insertPlainText(f"\n{row['text']}\n")
+                # Added in display order, so the html export puts each player under its own heading
+                self.html_links.append(self._av_html_link(row))
 
             # File reference, below the coded memo
             self.insert_reference(row)
@@ -2419,8 +2606,15 @@ class DialogReportCodes(QtWidgets.QDialog):
                 if overlaps:
                     self.ui.textEdit.insertPlainText(f"{_('Overlapping codes:')} [{', '.join(overlaps)}]\n")
 
+            # Links to other coded segments, at the end of the result
+            if show_links:
+                row['segment_links'] = links_by_segment.get(self._segment_link_key(row), [])
+                self._insert_segment_links(row)
+            else:
+                row.pop('segment_links', None)
+
             self.text_links.append(row)
-        self.eventFilterTT.set_positions(self.text_links)
+        self.eventFilterTT.set_positions(self.text_links + self.link_lines)
 
         # Fill matrix or clear third splitter pane.
         self.ui.tableWidget.setColumnCount(0)
@@ -2431,66 +2625,55 @@ class DialogReportCodes(QtWidgets.QDialog):
             self.ui.splitter.setSizes([200, 400, 0])
             return
         # Categories by case, Top categories by case, Codes by case
+        case_results = [r for r in self.results if r['file_or_case'] == 'Case']
         if self.case_ids_string == "" and matrix_key in ("top_cat_case", "cat_case", "codes_case"):
             Message(self.app, _("No case matrix"), _("Cases not selected")).exec()
             self.ui.splitter.setSizes([200, 400, 0])
             return
         if self.case_ids_string != "" and matrix_key == "top_cat_case":
-            self.matrix_by_top_categories(self.results, self.case_ids_string, "case")
+            self.matrix_by_top_categories(case_results, self.case_ids_string, "case")
         if self.case_ids_string == "" and matrix_key == "top_cat_file":
             self.matrix_by_top_categories(self.results, self.file_ids_string)
         # Top categories BY FILE for SELECTED CASES
         if self.case_ids_string != "" and matrix_key == "top_cat_file":
-            # Need to create file ids comma separated string
-            files_id_name = self.app.get_filenames()
-            file_ids = []
-            for r in self.results:
-                file_ids.append(r['fid'])
-                # Need to replace Case with File and need to replace file_or_casename
-                r['file_or_case'] = 'File'
-                for f in files_id_name:
-                    if f['id'] == r['fid']:
-                        r['file_or_casename'] = f['name']
-            file_ids = str(list(set(file_ids)))[1:-1]  # Remove '[' ']'
-            self.matrix_by_top_categories(self.results, file_ids)
+            file_results, file_ids = self._case_results_as_file_results()
+            self.matrix_by_top_categories(file_results, file_ids)
         if self.case_ids_string != "" and matrix_key == "cat_case":
-            self.matrix_by_categories(self.results, self.case_ids_string, "case")
+            self.matrix_by_categories(case_results, self.case_ids_string, "case")
         if self.case_ids_string == "" and matrix_key == "cat_file":
             self.matrix_by_categories(self.results, self.file_ids_string)
         # Categories BY FILE for SELECTED CASES
         if self.case_ids_string != "" and matrix_key == "cat_file":
-            # Need to create file ids comma separated string
-            files_id_name = self.app.get_filenames()
-            file_ids = []
-            for r in self.results:
-                file_ids.append(r['fid'])
-                # Need to replace Case with File and need to replace file_or_casename
-                r['file_or_case'] = 'File'
-                for f in files_id_name:
-                    if f['id'] == r['fid']:
-                        r['file_or_casename'] = f['name']
-            file_ids = str(list(set(file_ids)))[1:-1]  # Remove '[' ']'
-            self.matrix_by_categories(self.results, file_ids)
+            file_results, file_ids = self._case_results_as_file_results()
+            self.matrix_by_categories(file_results, file_ids)
 
         if self.case_ids_string != "" and matrix_key == "codes_case":
-            self.matrix_by_codes(self.results, self.case_ids_string, "case")
+            self.matrix_by_codes(case_results, self.case_ids_string, "case")
         if self.case_ids_string == "" and matrix_key == "codes_file":
             self.matrix_by_codes(self.results, self.file_ids_string)
         # Codes BY FILE for SELECTED CASES
         if self.case_ids_string != "" and matrix_key == "codes_file":
-            # Need to create file ids comma separated string
-            files_id_name = self.app.get_filenames()
-            file_ids = []
-            for r in self.results:
-                file_ids.append(r['fid'])
-                # Need to replace Case with File and need to replace file_or_casename
-                r['file_or_case'] = 'File'
-                for f in files_id_name:
-                    if f['id'] == r['fid']:
-                        r['file_or_casename'] = f['name']
-            file_ids = str(list(set(file_ids)))[1:-1]  # Remove '[' ']'
-            self.matrix_by_codes(self.results, file_ids)
+            file_results, file_ids = self._case_results_as_file_results()
+            self.matrix_by_codes(file_results, file_ids)
         self.ui.splitter.setSizes([100, 100, 500])
+
+    def _case_results_as_file_results(self) -> tuple[list[dict[str, Any]], str]:
+        """ Copy of case results labelled by file, for the file matrices of selected cases.
+        A copy, so the report results and their exports keep the cases.
+        Returns:
+            results copy, comma separated file ids
+        """
+
+        files_id_name = self.app.get_filenames()
+        file_results = deepcopy(self.results)
+        file_ids = []
+        for r in file_results:
+            file_ids.append(r['fid'])
+            r['file_or_case'] = 'File'
+            for f in files_id_name:
+                if f['id'] == r['fid']:
+                    r['file_or_casename'] = f['name']
+        return file_results, str(list(set(file_ids)))[1:-1]  # Remove '[' ']'
 
     def put_image_into_textedit(self, img:dict[str, Any], counter:int, text_edit):
         """ Scale image, add resource to document, insert image.
@@ -2535,7 +2718,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         if image is None:
             image = QtGui.QImageReader(path_).read()
         image = image.copy(int(img['x1']), int(img['y1']), int(img['width']), int(img['height']))
-        # Scale to max 300 wide or high. perhaps add option to change maximum limit?
+        # Scale to max 400 wide or high. perhaps add option to change maximum limit?
         scaler_w = 1.0
         scaler_h = 1.0
         if image.width() > 400:
@@ -2546,6 +2729,17 @@ class DialogReportCodes(QtWidgets.QDialog):
             scaler = scaler_w
         else:
             scaler = scaler_h
+        # If max size checked. Scale to A4 with 25 mm margins and 96dpi
+        if self.ui.checkBox_image_size.isChecked():
+            if image.width() > 600:
+                scaler_w = 600 / image.width()
+            if image.height() > 900:
+                scaler_h = 900 / image.height()
+            if scaler_w < scaler_h:
+                scaler = scaler_w
+            else:
+                scaler = scaler_h
+
         # Need unique image names or the same image from the same path is reproduced
         # Default for an image  stored in the project folder.
         imagename = f'{counter}-{img["mediapath"]}'
@@ -2563,17 +2757,37 @@ class DialogReportCodes(QtWidgets.QDialog):
         image_format.setName(url.toString())
         cursor.insertImage(image_format)
         text_edit.insertHtml("<br />")
-        self.html_links.append({'imagename': imagename, 'image': image, 'image_char_pos': char_pos, 'avname': None,
-                                'av0': None, 'av1': None, 'avtext': None})
+        # Matrix cells have their own documents and are not exported to html
+        if text_edit is self.ui.textEdit:
+            self.html_links.append({'imagename': url.toString(), 'image': image, 'image_char_pos': char_pos,
+                                    'avname': None, 'av0': None, 'av1': None, 'avtext': None})
         if img['coded_memo'] != "":
             text_edit.insertPlainText(_("MEMO: ") + img['coded_memo'] + "\n")
+
+    def _av_html_link(self, row:dict[str, Any]) -> dict[str, Any]:
+        """ html_links entry for an audio/video result.
+        av_marker is the heading text 'File: name,' as written in the exported html.
+        """
+
+        cur = self.app.conn.cursor()
+        cur.execute("select name from source where id=?", [row['fid']])
+        res = cur.fetchone()
+        filename = res[0] if res is not None else ""
+        return {'imagename': None, 'image': None, 'avname': row['mediapath'],
+                'av0': str(int(row['pos0'] / 1000)), 'av1': str(int(row['pos1'] / 1000)), 'avtext': row['text'],
+                'av_marker': _escape_like_qt_html(f"{_('File: ')}{filename},")}
 
     def heading(self, item:dict[str,Any]):
         """ Takes a dictionary item and creates a html heading for the coded text portion.
         Inserts the heading into the main textEdit.
         Fills the textedit_start and textedit_end link positions
         Args:
-            item: dictionary of code, file_or_casename, positions, text, coder
+            item: dictionary of: codename, color, file_or_casename,  coder, mediapath, fid,
+            coded_memo, codename_memo, source_memo, cid, pdf_page, result_type, file_or_case, caseid
+            OPTIONAL: imid, x1, y1, width, height
+            OR: ctid, pos0,pos1, text, prettext, posttext
+            OR: avid, pos0, pos1, text
+
         """
 
         cur = self.app.conn.cursor()
@@ -2606,6 +2820,11 @@ class DialogReportCodes(QtWidgets.QDialog):
             # append treats it as plain text and the tag would show literally
             head += _("CODE MEMO: ") + item['codename_memo'] + "\n"
         head += _("File: ") + filename + ", "
+        # If a PDF source add the page number, for images.
+        if 'pdf_page' in item and item['mediapath'].lower().endswith(".pdf"):
+            pdf_page = item['pdf_page'] + 1 if item['pdf_page'] is not None else 1
+            head += " " + _("Page") + f": {pdf_page}. "
+
         if memo_choice in ("also_all", "only_memos") and item['source_memo'] != "":
             head += _(" FILE MEMO: ") + item['source_memo']
         if item['file_or_case'] == 'Case':
@@ -2684,6 +2903,179 @@ class DialogReportCodes(QtWidgets.QDialog):
             # Upper case label, as the report's memo labels
             self.ui.textEdit.insertPlainText(_("REFERENCE: ") + reference)
 
+    @staticmethod
+    def _segment_link_key(row):
+        """ Key of a result as used in the coded_links table, e.g. ('ctid', 12), ('imid', 3) or ('avid', 5).
+        Args:
+            row: dictionary of the result row
+        """
+
+        for id_name in ('ctid', 'imid', 'avid'):
+            if row.get(id_name) is not None:
+                return id_name, row[id_name]
+        return None
+
+    @staticmethod
+    def _segment_link_text_parts(link):
+        """ Text of one link in three parts: relation with its direction, name of the linked code, and where it is.
+        Used for the report text and for the csv and xlsx exports.
+        Args:
+            link: dictionary from get_links_of_segments
+        """
+
+        # Arrow by direction: away from this segment when it is the source, double when the link goes both ways
+        symbol = link_direction_symbol(link['direction'], link['outgoing'])
+        relation = f"{symbol} {link['reltype']} "
+        if link['relstrength']:
+            relation += f"({link['relstrength']:.1f}) "
+        relation += f"{symbol} "
+        other = link['other']
+        if other is None:
+            return relation, _("Deleted segment"), ""
+        detail = ", " + _("File: ") + other['file_name']
+        if other['kind'] == 'text':
+            excerpt = " ".join(other['text'].split())
+            if len(excerpt) > 150:
+                excerpt = excerpt[:150] + "..."
+            detail += f" [{other['pos0']}-{other['pos1']}] {excerpt}"
+        elif other['kind'] == 'image':
+            if other['mediapath'].lower().endswith(".pdf"):
+                detail += ", " + _("Page") + f": {(other['pdf_page'] or 0) + 1}"
+            detail += ", " + _("Area") + " x{:.0f} y{:.0f} w{:.0f} h{:.0f}".format(
+                other['x1'], other['y1'], other['width'], other['height'])
+        else:
+            detail += f" [{msecs_to_hours_mins_secs(other['pos0'])} - {msecs_to_hours_mins_secs(other['pos1'])}]"
+        if link['memo']:
+            detail += f". {_('MEMO:')} " + " ".join(link['memo'].split())
+        return relation, other['codename'], detail
+
+    def _segment_links_text(self, item):
+        """ Links of a result as plain text, one line per link, for the csv and xlsx exports.
+        Args:
+            item: dictionary of the result row
+        """
+
+        return "\n".join("".join(self._segment_link_text_parts(link)) for link in item.get('segment_links', []))
+
+    def _insert_segment_links(self, item):
+        """ Lists the links of a coded segment below it, one line per link: relation, linked code and where it is.
+        Records the text position of each line for the right-click context menu.
+        Args:
+            item: dictionary of the result row, with segment_links
+        """
+
+        if not item['segment_links']:
+            return
+        fmt_normal = QtGui.QTextCharFormat()
+        fmt_bold = QtGui.QTextCharFormat()
+        fmt_bold.setFontWeight(QtGui.QFont.Weight.Bold)
+        cursor = self.ui.textEdit.textCursor()
+        cursor.movePosition(QtGui.QTextCursor.MoveOperation.End)
+        # One edit block, so the document is laid out once per result and not after every insert
+        cursor.beginEditBlock()
+        try:
+            # Indented paragraphs, so the links stand apart from the coded text and wrapped lines stay aligned
+            block_normal = cursor.blockFormat()
+            block_indented = QtGui.QTextBlockFormat(block_normal)
+            block_indented.setLeftMargin(LINKS_LEFT_MARGIN)
+            if cursor.atBlockStart():
+                cursor.setBlockFormat(block_indented)
+            else:  # After an image without memo
+                cursor.insertBlock(block_indented, fmt_normal)
+            cursor.insertText(_("Links:"), fmt_normal)
+            for link in item['segment_links']:
+                relation, codename, detail = self._segment_link_text_parts(link)
+                cursor.insertBlock(block_indented, fmt_normal)
+                start = cursor.position()
+                cursor.insertText(relation, fmt_bold)
+                fmt_code = QtGui.QTextCharFormat()
+                if link['other'] is not None:  # Code color, as in the result headings
+                    fmt_code.setBackground(QBrush(QtGui.QColor(link['other']['color'])))
+                    fmt_code.setForeground(QBrush(QtGui.QColor(TextColor(link['other']['color']).recommendation)))
+                cursor.insertText(codename, fmt_code)
+                cursor.insertText(detail, fmt_normal)
+                self.link_lines.append({'textedit_start': start, 'textedit_end': cursor.position(), 'link': link,
+                                        'result': item})
+            cursor.insertBlock(block_normal, fmt_normal)  # The next result starts without the indent
+        finally:
+            cursor.endEditBlock()
+
+    def _link_still_exists(self, link):
+        """ True when the link is still in the project. The report keeps the links it found when it was run.
+        Args:
+            link: dictionary from get_links_of_segments
+        """
+
+        cur = self.app.conn.cursor()
+        cur.execute("select 1 from coded_links where fromtype=? and fromid=? and totype=? and toid=?", link['key'])
+        if cur.fetchone() is not None:
+            return True
+        Message(self.app, _("Segment links"), _("This link no longer exists. Run the report again."), "warning").exec()
+        return False
+
+    def _view_linked_segment(self, link):
+        """ Show the coded segment at the other end of a link in its file.
+        Args:
+            link: dictionary from get_links_of_segments
+        """
+
+        if link['other'] is None or not self._link_still_exists(link):
+            return
+        self.show_context_from_text_edit(segment_context_data(link['other']))
+
+    def _edit_segment_link(self, link):
+        """ Edit the relation, strength and memo of a link, or delete it.
+        Args:
+            link: dictionary from get_links_of_segments
+        """
+
+        if not self._link_still_exists(link):
+            return
+        fromtype, fromid, totype, toid = link['key']
+        SelectLinkedCodedSegment(self.app, {"fromtype": fromtype, "fromid": fromid, "totype": totype, "toid": toid})
+
+    def _show_in_segment_links(self, links):
+        """ Open the Segment links window with these links selected.
+        Args:
+            links: list of dictionaries from get_links_of_segments
+        """
+
+        main_window = self.window()
+        if not hasattr(main_window, 'segment_links'):
+            return
+        main_window.segment_links()
+        segment_links_window = getattr(main_window, 'segment_links_window', None)
+        if segment_links_window is not None:
+            segment_links_window.show_links([link['key'] for link in links])
+
+    def _link_line_menu(self, link_line, global_position):
+        """ Context menu for a link line below a result.
+        Args:
+            link_line: dictionary of textedit_start, textedit_end, link, result
+            global_position: QPoint
+        """
+
+        link = link_line['link']
+        menu = QtWidgets.QMenu()
+        menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}}")
+        action_view = menu.addAction(_("View linked segment in context"))
+        action_view.setEnabled(link['other'] is not None)
+        action_edit = menu.addAction(_("Edit link"))
+        # The link editor covers coded text and image areas
+        action_edit.setEnabled('avid' not in (link['key'][0], link['key'][2]))
+        action_segment_links = None
+        if hasattr(self.window(), 'segment_links'):
+            action_segment_links = menu.addAction(_("Show in Segment links"))
+        action = menu.exec(global_position)
+        if action is None:
+            return
+        if action == action_view:
+            self._view_linked_segment(link)
+        if action == action_edit:
+            self._edit_segment_link(link)
+        if action == action_segment_links:
+            self._show_in_segment_links([link])
+
     def text_edit_menu(self, position):
         """ Context menu for textEdit.
         To view coded in context. """
@@ -2705,6 +3097,11 @@ class DialogReportCodes(QtWidgets.QDialog):
                     break
 
         pos = cursor_context_pos.position()
+        for link_line in self.link_lines:
+            if link_line['textedit_start'] <= pos < link_line['textedit_end'] \
+                    and link_line['result']['result_type'] != "deleted":
+                self._link_line_menu(link_line, self.ui.textEdit.mapToGlobal(position))
+                return
         selected_text = self.ui.textEdit.textCursor().selectedText()
         menu = QtWidgets.QMenu()
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}}")
@@ -2717,6 +3114,10 @@ class DialogReportCodes(QtWidgets.QDialog):
         action_change_code_to = None
         action_apply_additional_code = None
         action_show_overlaps = None
+        action_link_coded = None
+        action_segment_links = None
+        linked_segment_actions = {}
+        links_here = []
         code_here:dict[str,Any]|None = None
         for row in self.results:
             if row['textedit_start'] <= pos < row['textedit_end']:
@@ -2731,6 +3132,27 @@ class DialogReportCodes(QtWidgets.QDialog):
             action_apply_additional_code = menu.addAction(_("Apply additional code"))
             if 'overlaps' in code_here:
                 action_show_overlaps = menu.addAction(_("Show overlapping codes"))
+            menu.addSeparator()
+            if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
+                action_link_coded = menu.addAction(_("End link. Coded item"))
+            else:
+                action_link_coded = menu.addAction(_("Start link. Coded item"))
+            # Current links of this segment, also when the report does not list them
+            segment_key = self._segment_link_key(code_here)
+            links_here = get_links_of_segments(self.app, [segment_key]).get(segment_key, [])
+            if links_here:
+                linked_menu = menu.addMenu(_("View linked segment"))
+                for link in links_here:
+                    relation, codename, detail = self._segment_link_text_parts(link)
+                    label = relation + codename + detail
+                    if len(label) > 90:
+                        label = label[:90] + "..."
+                    action_linked = linked_menu.addAction(label.replace("&", "&&"))
+                    action_linked.setEnabled(link['other'] is not None)
+                    linked_segment_actions[action_linked] = link
+                if hasattr(self.window(), 'segment_links'):
+                    action_segment_links = menu.addAction(_("Show in Segment links"))
+            menu.addSeparator()
         action_copy = None
         if selected_text != "":
             action_copy = menu.addAction(_("Copy to clipboard"))
@@ -2765,6 +3187,15 @@ class DialogReportCodes(QtWidgets.QDialog):
         if action == action_apply_additional_code:
             self.apply_additional_code(code_here)
             return
+        if action == action_link_coded:
+            self.link_coded_segment(code_here)
+            return
+        if action in linked_segment_actions:
+            self._view_linked_segment(linked_segment_actions[action])
+            return
+        if action == action_segment_links:
+            self._show_in_segment_links(links_here)
+            return
         if action == action_copy:
             cb = QtWidgets.QApplication.clipboard()
             cb.setText(selected_text)
@@ -2786,6 +3217,29 @@ class DialogReportCodes(QtWidgets.QDialog):
         if action == action_show_overlaps:
             DialogCodedIds(self.app, code_here)  # removed redundant .exec(); DialogCodedIds.__init__ already calls self.exec()
             return
+
+    def link_coded_segment(self, code_here):
+        """ Start a link on this coded segment, or end the pending link on it. """
+
+        if code_here['result_type'] == 'av':
+            Message(self.app, _("Cannot link to here"), _("Currently, linking segments is limited to text and images.")).exec()
+            return
+        totype, toid = self._segment_link_key(code_here)
+        link = self.app.link_coded
+        if link['fromtype'] is None:
+            link['fromtype'], link['fromid'] = totype, toid
+            return
+        fromtype, fromid = link['fromtype'], link['fromid']
+        if (fromtype, fromid) == (totype, toid):
+            link['fromtype'], link['fromid'] = None, None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+        save_segment_link(self.app, fromtype, fromid, totype, toid)
+        cur = self.app.conn.cursor()
+        cur.execute("select 1 from coded_links where fromtype=? and fromid=? and totype=? and toid=?",
+                    [fromtype, fromid, totype, toid])
+        if cur.fetchone() is not None:  # Saved or already linked; a cancelled dialog keeps the start
+            link['fromtype'], link['fromid'] = None, None
 
     def mark_important(self, code:dict[str, Any]):
         """ Add important mark to coding.
@@ -2875,10 +3329,10 @@ class DialogReportCodes(QtWidgets.QDialog):
                 cur.execute("update code_av set cid=? where avid=?", [replacement_code['cid'], existing_code['avid']])
             self.app.conn.commit()
         except sqlite3.IntegrityError:
-            Message(self.app, "Cannot change code", "This is already marked with the selected code").exec()
+            Message(self.app, _("Cannot change code"), _("This is already marked with the selected code")).exec()
             return
         self.emit_coding_change(existing_code['result_type'])
-        Message(self.app, "Changed code", "Run report again to update display").exec()
+        Message(self.app, _("Changed code"), _("Run report again to update display")).exec()
         self.app.delete_backup = False
         # Remove widgets from coding layout
         contents = self.tab_coding.layout()
@@ -2933,10 +3387,10 @@ class DialogReportCodes(QtWidgets.QDialog):
 
             self.app.conn.commit()
         except sqlite3.IntegrityError:
-            Message(self.app, "Cannot change code", "This is already marked with the selected code").exec()
+            Message(self.app, _("Cannot change code"), _("This is already marked with the selected code")).exec()
             return
         self.emit_coding_change(existing_code['result_type'])
-        Message(self.app, "Changed code", "Run report again to update display").exec()
+        Message(self.app, _("Changed code"), _("Run report again to update display")).exec()
         self.app.delete_backup = False
         # Remove widgets from coding layout
         contents = self.tab_coding.layout()
@@ -2956,6 +3410,10 @@ class DialogReportCodes(QtWidgets.QDialog):
         if not ok:
             return
         cur = self.app.conn.cursor()
+        result_type = code['result_type']
+        id_key = {'text': 'ctid', 'image': 'imid', 'av': 'avid'}[result_type]
+        # Links go with the coding, or a later coding that gets the same id would inherit them
+        deleted_links = delete_segment_links(self.app, id_key, [code[id_key]])
         if code['result_type'] == 'text':
             cur.execute("delete from code_text where ctid=?", [code['ctid']])
         if code['result_type'] == 'image':
@@ -2964,19 +3422,15 @@ class DialogReportCodes(QtWidgets.QDialog):
             cur.execute("delete from code_av where avid=?", [code['avid']])
         self.app.conn.commit()
         self.emit_coding_change(code['result_type'])  # before result_type is overwritten
+        if deleted_links:
+            self._emit_project_table_changes(["coded_links"])
         self.app.delete_backup = False
         code['result_type'] = "deleted"
 
+        # Compare ids only within the same type, text rows have no imid or avid
         for m in self.matrix_links:
-            if m['result_type'] == 'text' and m['ctid'] == code['ctid']:
+            if m['result_type'] == result_type and m[id_key] == code[id_key]:
                 m['result_type'] = 'deleted'
-                break
-            if m['result_type'] == 'image' and m['imid'] == code['imid']:
-                m['result_type'] = 'deleted'
-                break
-            if m['result_type'] == 'av' and m['avid'] == code['avid']:
-                m['result_type'] = 'deleted'
-                break
 
         # Format strike through
         cursor = self.ui.textEdit.textCursor()
@@ -2985,6 +3439,14 @@ class DialogReportCodes(QtWidgets.QDialog):
         fmt = QtGui.QTextCharFormat()
         fmt.setFontStrikeOut(True)
         cursor.mergeCharFormat(fmt)
+        # Also its link lines, and the lines of other results that point to it
+        removed_key = (id_key, code[id_key])
+        for link_line in self.link_lines:
+            link_key = link_line['link']['key']
+            if link_line['result'] is code or removed_key in (link_key[:2], link_key[2:]):
+                cursor.setPosition(link_line['textedit_start'], QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(link_line['textedit_end'], QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.mergeCharFormat(fmt)
 
         # Remove widgets from coding layout
         contents = self.tab_coding.layout()
@@ -3373,9 +3835,13 @@ class DialogReportCodes(QtWidgets.QDialog):
         To view coded in context.
         """
 
-        x = self.ui.tableWidget.currentRow()
-        y = self.ui.tableWidget.currentColumn()
-        te = self.te[x][y]
+        # The clicked cell, the table current cell does not follow clicks inside cell widgets
+        te = self.sender()
+        cell = next(((r, c) for r, row_tes in enumerate(self.te) for c, cell_te in enumerate(row_tes)
+                     if cell_te is te), None)
+        if cell is None:
+            return
+        x, y = cell
         te_text = te.toPlainText()
         if te_text == "":
             return
@@ -3408,15 +3874,16 @@ class DialogReportCodes(QtWidgets.QDialog):
         if action == action_view:
             for m in self.matrix_links:
                 if m['row'] == x and m['col'] == y and m['textedit_start'] <= pos < m['textedit_end']:
-                    if 'mediapath' not in m:
+                    # By result type, PDF image areas have a /docs/ or docs: path
+                    if m['result_type'] == 'text':
                         ui = DialogCodeInText(self.app, m)
                         ui.exec()
                         return
-                    if m['mediapath'][0:7] in ('images:', '/images'):
+                    if m['result_type'] == 'image':
                         ui = DialogCodeInImage(self.app, m)
                         ui.exec()
                         return
-                    if m['mediapath'][0:6] in ('audio:', 'video:', '/audio', '/video'):
+                    if m['result_type'] == 'av':
                         ui = DialogCodeInAV(self.app, m)
                         ui.exec()
                         return

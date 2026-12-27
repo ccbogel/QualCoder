@@ -1,0 +1,118 @@
+Glossary English > Occitan (lengadocian)
+Language: Occitan (oc)
+Author: Vibe (GLM)
+Context: CAQDAS / qualitative data analysis software localisation (QualCoder .po,
+OpenCode-style Qt .ts). Conventions decided 2026-12-07; they take priority over
+any other intuition in future sessions.
+
+== Core CAQDAS vocabulary ==
+
+code                       | còdi
+codes                      | còdis
+sub-code                   | soscòdi
+coding (activity)          | codatge
+coding(s) (instances)      | codatge(s)
+coder (person)             | codaire
+codebook                   | grasilha de codatge
+category                   | categoria
+case                       | cas
+attribute                  | atribut
+variable                   | variabla
+memo                       | memò
+journal                    | jornal
+annotation                 | anotacion
+annotate                    | anotar
+mark (text)                | marcar
+unmark                     | desmarcar
+segment                    | segment
+quotation / coded segment   | segment codat
+coded area                 | zòna codada
+link                       | ligam
+relation                   | relacion
+relation strength          | fòrça de la relacion
+important (tagged)         | important
+
+== Interface / software ==
+
+file                       | fichièr
+files                      | fichièrs
+folder                     | dossièr
+project                    | projècte
+report                     | rapòrt
+settings                   | paramètres
+menu                       | menú
+shortcut (key)             | acorchi (de clavièra / de tòcas)
+key shortcuts              | acorchis de clavièra
+tooltip                    | bulla d'ajuda
+filter                     | filtre
+search                     | recèrca
+sort order                 | òrdre de triada
+clipboard                  | portapapèrs
+undo                       | desfar
+backup                     | salvagarda
+wizard                     | assistent
+action log                 | jornal d'accions
+graph                      | graf
+chart                      | diagrama
+matrix                     | matritz
+speaker (A/V transcript)   | locutor
+turn (conversation unit)   | torn
+bookmark                   | marcapagina
+timeline (A/V)             | cronologia
+coder name                 | nom de codaire
+
+== Lexicometry / text statistics ==
+
+corpus                     | còrpus
+token                      | jeton
+tokenization               | tokenizacion
+form (word form)           | forma
+active form                | forma activa
+supplementary form         | forma suplementària
+hapax                      | hapax
+occurrence                 | ocurréncia
+frequency                  | frequéncia
+stopword                   | mot-van
+stemming (light)           | racinetge (leugièr)
+topic                      | tèma
+class (Reinert CHD)        | classa
+dendrogram                 | dendrograma
+correspondence analysis    | analisi de correspondéncias
+factor map                 | carta factoriala
+eigenvalue                 | valor pròpria
+inertia                    | inèrcia
+edge (graph)               | arèsta
+node (graph)               | nosèl
+community (graph)          | comunautat
+similarity graph           | graf de similaritat
+chi-square                 | khi carrat
+specificities              | especificitats
+partition variable         | variabla de particion
+probability threshold      | sulhet de probabilitat
+threshold                  | sulhet
+
+== AI features ==
+
+AI agent                   | agent IA
+AI chat                    | discussion IA
+prompt                     | prompt
+embedding (model)          | incrustacion (embedding)
+grounded theory            | teoria ancada
+AI-assisted                | assistit per l'IA
+
+== Conventions ==
+
+- code = còdi (never "còde"; plural còdis). coding = codatge (never
+  "codificacion").
+- memo = memò (not "Mèmo"); a codebook is a "grasilha de codatge" (not "manual
+  de còdis" nor "codièr").
+- shortcut = "acorchi" (never the French calque "rapatge"/"raccourci").
+- speaker in transcripts = "locutor" (never "altavòt", "orator").
+- Proper names stay untranslated: QualCoder, Taguette, IRaMuTeQ, REFI-QDA,
+  Zotero, BERTopic, Sonal, RQDA.
+- Occitan spellings to keep: "fichièr", "anullar", "Descriure", "Foncions",
+  "imatge". Avoid French calques and French spellings ("Mauvais" -> "marrit",
+  "Fichiers" -> "fichièrs").
+- Format examples such as "Name:", "{Name}", "[Name]" are localised in the
+  strings ("Nom:", "{Nom}", "[Nom]"): flag to arbitrate upstream if detection
+  relies on the literal English tokens.

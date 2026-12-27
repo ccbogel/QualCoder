@@ -23,17 +23,32 @@ https://qualcoder.org/
 
 import datetime
 import logging
-import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 
-from PyQt6 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets
+import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 
 from .add_attribute import DialogAddAttribute
 from .confirm_delete import DialogConfirmDelete
+from .manage_memos import rename_memo_links
 from .memo import DialogMemo
-from .GUI.ui_dialog_manage_attributes import Ui_Dialog_manage_attributes
+from .GUI.ui_manage_attributes import Ui_Dialog_manage_attributes
 from .GUI.ui_dialog_assign_attribute import Ui_Dialog_assignAttribute
 
 logger = logging.getLogger(__name__)
+
+
+def N_(message: str) -> str:
+    """Mark strings for gettext extraction while deferring translation to runtime."""
+    return message
+
+
+_ATTRIBUTE_DISPLAY_KEYS = (
+    N_("case"),
+    N_("file"),
+    N_("journal"),
+    N_("numeric"),
+    N_("character"),
+)
 
 
 class DialogManageAttributes(QtWidgets.QDialog):
@@ -63,11 +78,21 @@ class DialogManageAttributes(QtWidgets.QDialog):
         self.ui.pushButton_add.clicked.connect(self.add_attribute)
         self.ui.pushButton_delete.setIcon(qta.icon('mdi6.delete-outline', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_delete.clicked.connect(self.delete_attribute)
+        self.ui.tableWidget.setShowGrid(False)
+        self.ui.tableWidget.setAlternatingRowColors(True)
         self.ui.tableWidget.cellClicked.connect(self.cell_selected)
         self.ui.tableWidget.cellChanged.connect(self.cell_modified)
         self.ui.tableWidget.itemSelectionChanged.connect(self.count_selected_items)
         self.ui.tableWidget.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget.customContextMenuRequested.connect(self.table_menu)
+
+    def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+        """Keep unhandled Escape presses from closing the workspace."""
+
+        if event.key() == QtCore.Qt.Key.Key_Escape:
+            event.accept()
+            return
+        super().keyPressEvent(event)
 
     def get_attributes(self):
         """ Get attributes from sqlite.
@@ -114,7 +139,8 @@ class DialogManageAttributes(QtWidgets.QDialog):
         font = f'font: {self.app.settings["fontsize"]}pt '
         font += f'"{self.app.settings["font"]}";'
         dialog_assign.setStyleSheet(font)
-        dialog_assign.exec()
+        if not dialog_assign.exec():
+            return
         case_or_file = "case"
         if ui.radioButton_files.isChecked():
             case_or_file = "file"
@@ -147,6 +173,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
             sql = "insert into attribute (name, value, id, attr_type, date, owner) values (?,?,?,?,?,?)"
             cur.execute(sql, (item['name'], "", id_[0], case_or_file, now_date, self.app.settings['codername']))
         self.app.conn.commit()
+        self.app.delete_backup = False
         self._emit_project_table_changes(["attribute_type", "attribute"])
         self.fill_table_widget()
         self.parent_textEdit.append(f"{_('Attribute added: ')}{item['name']} -> {_(case_or_file)}")
@@ -174,9 +201,10 @@ class DialogManageAttributes(QtWidgets.QDialog):
                     cur.execute("delete from attribute where name = ?", (name,))
                     cur.execute("delete from attribute_type where name = ?", (name,))
         self.app.conn.commit()
+        self.app.delete_backup = False
         self._emit_project_table_changes(["attribute_type", "attribute"])
         self.attributes = []
-        cur.execute("select name, date, owner, memo, caseOrFile, valuetype from attribute_type")
+        cur.execute("select name, date, owner, memo, caseOrFile, valuetype from attribute_type order by name")
         result = cur.fetchall()
         keys = 'name', 'date', 'owner', 'memo', 'caseOrFile', 'valuetype'
         for row in result:
@@ -201,6 +229,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
                 cur = self.app.conn.cursor()
                 cur.execute("update attribute_type set memo=? where name=?", (memo, self.attributes[x]['name']))
                 self.app.conn.commit()
+                self.app.delete_backup = False
                 self._emit_project_table_changes(["attribute_type"])
             if memo == "":
                 self.ui.tableWidget.setItem(x, self.MEMO_COLUMN, QtWidgets.QTableWidgetItem())
@@ -217,19 +246,22 @@ class DialogManageAttributes(QtWidgets.QDialog):
             return
         menu = QtWidgets.QMenu()
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
-        text_ = str(self.ui.tableWidget.item(row, col).text())
         action_to_character = None
-        if col == 2 and text_ == _("numeric"):
+        if (
+            col == self.VALUETYPE_COLUMN
+            and 0 <= row < len(self.attributes)
+            and self.attributes[row]['valuetype'] == "numeric"
+        ):
             action_to_character = menu.addAction(_("Change to character"))
         action = menu.exec(self.ui.tableWidget.mapToGlobal(position))
         if action is None:
             return
         if action == action_to_character:
-            attr_name = str(self.ui.tableWidget.item(row, 0).text())
+            attr_name = self.attributes[row]['name']
             cur = self.app.conn.cursor()
-            print(attr_name)
             cur.execute('update attribute_type set valuetype="character" where name=?', [attr_name])
             self.app.conn.commit()
+            self.app.delete_backup = False
             self._emit_project_table_changes(["attribute_type"])
             self.get_attributes()
             self.fill_table_widget()
@@ -253,8 +285,10 @@ class DialogManageAttributes(QtWidgets.QDialog):
                 cur = self.app.conn.cursor()
                 cur.execute("update attribute_type set name=? where name=?", (new_name, self.attributes[x]['name']))
                 cur.execute("update attribute set name=? where name=?", (new_name, self.attributes[x]['name']))
+                rename_memo_links(self.app, "attribute", self.attributes[x]['name'], new_name)
                 self.app.conn.commit()
-                self._emit_project_table_changes(["attribute_type", "attribute"])
+                self.app.delete_backup = False
+                self._emit_project_table_changes(["attribute_type", "attribute", "memo_links"])
                 self.parent_textEdit.append(
                     _("Attribute renamed from: ") + self.attributes[x]['name'] + _(" to ") + new_name)
                 self.attributes[x]['name'] = new_name
@@ -275,7 +309,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
             item = QtWidgets.QTableWidgetItem(a['name'])
             item.setToolTip(a['date'] + "\n" + a['owner'])
             self.ui.tableWidget.setItem(row, self.NAME_COLUMN, item)
-            item = QtWidgets.QTableWidgetItem(a['caseOrFile'])
+            item = QtWidgets.QTableWidgetItem(_(a['caseOrFile']))
             item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
             self.ui.tableWidget.setItem(row, self.CASE_FILE_COLUMN, item)
             m_text = ""
@@ -285,7 +319,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
             item = QtWidgets.QTableWidgetItem(m_text)
             item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
             self.ui.tableWidget.setItem(row, self.MEMO_COLUMN, item)
-            item = QtWidgets.QTableWidgetItem(a['valuetype'])
+            item = QtWidgets.QTableWidgetItem(_(a['valuetype']))
             item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
             self.ui.tableWidget.setItem(row, self.VALUETYPE_COLUMN, item)
         self.ui.tableWidget.verticalHeader().setVisible(False)

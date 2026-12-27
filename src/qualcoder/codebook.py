@@ -26,7 +26,6 @@ import csv
 import datetime
 import html
 import logging
-import os
 from pathlib import Path
 from random import randint
 import re
@@ -35,7 +34,7 @@ import sqlite3
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 from .color_selector import colors
-from .helpers import ExportDirectoryPathDialog, Message
+from .helpers import ExportDirectoryPathDialog, Message, select_file_to_open
 
 path = Path(__file__).resolve().parent
 logger = logging.getLogger(__name__)
@@ -136,15 +135,10 @@ class ImportPlainTextCodes:
     def __init__(self, app, text_edit):
         self.app = app
         self.text_edit = text_edit
-        response = QtWidgets.QFileDialog.getOpenFileNames(None, _('Select plain text codes file'),
-                                                          self.app.settings['directory'], "Text (*.txt *.csv)",
-                                                          options=QtWidgets.QFileDialog.Option.DontUseNativeDialog
-                                                          )
-        filepath = response[0]
+        filepath = select_file_to_open(self.app, _('Select plain text codes file'), "Text (*.txt *.csv)")
         if not filepath:
             self.text_edit.append(_("Codes list text file not imported"))
             return
-        filepath = filepath[0]  # List to string of file path
         self.text_edit.append("\n" + _("Importing codes from: ") + filepath)
         try:
             rows = read_codebook_rows(filepath)
@@ -316,7 +310,7 @@ class Codebook:
         ''' Add child categories. look at each unmatched category, iterate through tree
          to add as child then remove matched categories from the list. '''
         count = 0
-        while len(cats) > 0 or count < 10000:
+        while len(cats) > 0 and count < 10000:
             remove_list = []
             for c in cats:
                 it = QtWidgets.QTreeWidgetItemIterator(self.tree)
@@ -365,7 +359,7 @@ class Codebook:
     def export_odt(self):
         """ Export ODT version of the codebook """
 
-        filename = "Codebook.odt"
+        filename = "Codebook_with_memos.odt" if self.memos else "Codebook.odt"
         exp_path = ExportDirectoryPathDialog(self.app, filename)
         filepath = exp_path.filepath
         if filepath is None:
@@ -374,14 +368,18 @@ class Codebook:
         text_edit = QtWidgets.QTextEdit()
         fmt1 = QtGui.QTextBlockFormat()
         fmt1.setAlignment(QtCore.Qt.AlignmentFlag.AlignLeft)
-        # cursor = QtGui.QTextCursor()
         text_edit.textCursor().beginEditBlock()
         text_edit.textCursor().setBlockFormat(fmt1)
+        codebook_title = _("Codebook")
         text_edit.textCursor().insertHtml(
-            f"<p style=font-size:16pt;font-weight:400>Codebook: {self.app.project_name}</p><br/>")
+            f"<p style=font-size:16pt;font-weight:400>{codebook_title}: {self.app.project_name}</p><br/>")
         text_edit.textCursor().endEditBlock()
         it = QtWidgets.QTreeWidgetItemIterator(self.tree)
         item = it.value()
+        category_title = _("Category")
+        memo_title = _("MEMO")
+        code_title = _("Code")
+        count_title = _("Count")
         while item:
             self.depthgauge(item)
             cat = False
@@ -392,7 +390,7 @@ class Codebook:
             for i in range(0, self.depthgauge(item)):
                 prefix += "..."
             if cat:
-                category_text = f'<br/><span style=font-size:14pt>{prefix}Category: {html.escape(item.text(0))}</span><br/>'
+                category_text = f'<br/><span style=font-size:14pt>{prefix}{category_title}: {html.escape(item.text(0))}</span><br/>'
                 memo = ""
                 for i in self.categories:
                     if i['catid'] == id_:
@@ -401,7 +399,7 @@ class Codebook:
                 text_edit.textCursor().setBlockFormat(fmt1)
                 text_edit.textCursor().insertHtml(category_text)
                 if self.memos and memo != "":
-                    text_edit.insertHtml(f"<span style=font-size:8pt>MEMO: {memo}</span><br/>")
+                    text_edit.insertHtml(f"<span style=font-size:8pt>{memo_title}: {memo}</span><br/>")
                 text_edit.textCursor().endEditBlock()
             else:  # Code
                 memo = ""
@@ -410,14 +408,14 @@ class Codebook:
                     if i['cid'] == id_:
                         color = i['color']
                         memo = html.escape(i['memo'])
-                code_text = prefix + f'<span style="color:{color}">&#9608;</span>Code: '
+                code_text = prefix + f'<span style="color:{color}">&#9608;</span>{code_title}: '
                 code_text += html.escape(item.text(0))
-                code_text += f", Count: {item.text(3)}<br/>"
+                code_text += f", {count_title}: {item.text(3)}<br/>"
                 text_edit.textCursor().beginEditBlock()
                 text_edit.textCursor().setBlockFormat(fmt1)
                 text_edit.textCursor().insertHtml(code_text)
                 if self.memos and memo != "":
-                    text_edit.insertHtml(f"<span style=font-size:8pt>MEMO: {memo}</span><br/>")
+                    text_edit.insertHtml(f"<span style=font-size:8pt>{memo_title}: {memo}</span><br/>")
                 text_edit.textCursor().endEditBlock()
             it += 1
             item = it.value()
@@ -425,7 +423,7 @@ class Codebook:
         tw.setFileName(filepath)
         tw.setFormat(b'ODF')  # byte array needed for Windows 10
         tw.write(text_edit.document())
-        Message(self.app, _('Codebook exported'),f"Codebook exported:\n{filepath}").exec()
+        Message(self.app, _('Codebook exported'),f"{filepath}").exec()
         self.parent_textEdit.append(_("Codebook exported to ") + filepath)
 
     def export_plaintext(self):
@@ -444,7 +442,7 @@ class Codebook:
         lines.sort()
         with open(filepath, 'w', encoding='utf-8') as file_:
             file_.write("\n".join(lines))
-        Message(self.app, _('Codebook exported'), f"Codebook exported:\n{filepath}").exec()
+        Message(self.app, _('Codebook exported'), f"{filepath}").exec()
         self.parent_textEdit.append(_("Codebook exported to ") + filepath)
 
     @staticmethod

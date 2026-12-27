@@ -1,0 +1,126 @@
+Glossary: English -> Portuguese (pt-BR)
+Author: Alberto Antonio Rebonatto Neto
+Context: QualCoder (CAQDAS) UI and messages; conventions follow the existing
+pt_BR QualCoder translations (arquivo, projeto, memorando, livro de códigos).
+Target language is pt-BR: avoid pt-PT forms (ficheiro, projecto, utilizador,
+seleccionado, carácter, registo, acção, rato). Also respect each word's
+gender when assignining gendered expressions. Remember that is standart
+in pt_BR to use some anglophone words when dealing with some software or computer
+terms (like mouse, prompt, and link - the last barely being used in this context)
+
+--- Specific Language conventions or terms ---
+
+e.g.                          | ex.
+
+--- Core CAQDAS / methodology terms ---
+
+survey                        | survey
+case                          | caso
+code                          | código
+coder                         | codificador
+codebook                      | livro de códigos
+coding (activity)             | codificação
+coded segment                 | trecho codificado
+co-occurrence                 | coocorrência
+corpus                        | corpus
+grounded theory               | teorização fundamentada (keep EN if UI label)
+memo                          | memorando
+quote / citation              | citação
+segment                       | trecho
+sub-code                      | subcódigo
+category                      | categoria
+annotation                    | anotação
+attribute                     | atributo
+variable                      | variável
+partition variable            | variável de partição
+breakdown                     | desdobramento
+initial context unit          | unidade de contexto inicial
+active forms                  | formas ativas
+supplementary forms           | formas suplementares
+hapax                         | hapax
+stemming (light)              | stemização (leve)  - Maybe will change
+lemmatizer                    | lematizador  - Maybe will change
+tokenization                  | tokenização
+stopwords                     | palavras ignoradas (stopwords)
+correspondence analysis       | análise de correspondências
+factor map                    | mapa fatorial
+eigenvalue                    | eigenvalue  - Maybe will change
+inertia                       | inércia
+chi-square                    | qui-quadrado
+Reinert classification (CHD)  | classificação de Reinert (CHD)
+dendrogram                    | dendrograma
+similarity graph              | gráfico de similaridade
+node                          | nó
+edge                          | aresta
+community (graph)             | comunidade
+topic (BERTopic)              | tópico
+embedding                     | representação vetorial
+occurrence                    | ocorrência
+form (word form)              | forma
+speaker (transcription)       | interlocutor
+turn (speaker turn)           | fala (fala do interlocutor)
+transcript                    | transcrição
+time stamp                    | marca de tempo
+bookmark                      | marcador
+cluster                       | cluster
+keyness                       | proeminência lexical
+preview                       | prévia
+
+--- UI / software / IT terms ---
+
+chat                          | conversa
+file                          | arquivo
+project                       | projeto
+folder                        | pasta
+link                          | vínculo
+to link                       | vincular
+relation(ship)                | relação
+source / target (graph)       | fonte / alvo 
+strength (relation)           | força
+filter                        | filtro
+to search                     | buscar
+case sensitive                | diferenciar maiúsculas de minúsculas
+highlight colour              | cor de destaque
+to transpose                  | transpor
+chart                         | gráfico
+pie chart                     | gráfico de pizza
+bar chart                     | gráfico de barras
+stacked bar chart             | gráfico de barras empilhadas
+heatmap                       | mapa de calor
+word cloud                    | nuvem de palavras
+playback rate                 | velocidade de reprodução
+to rewind                     | rebobinar
+to play (media)               | reproduzir
+loop playback                 | reprodução em loop
+wave (audio)                  | onda
+waveform                      | forma de onda
+screenshot                    | captura de tela
+AI agent                      | agente de IA
+sandboxed (AI mode)           | modo restrito
+read-only                     | somente leitura
+full access                   | acesso total
+settings                      | configurações
+to save                       | salvar
+to export                     | exportar
+to import                     | importar
+to delete                     | excluir
+to select                     | selecionar
+to deselect                   | desmarcar
+to merge                      | mesclar
+to flag (a coding/a segment)  | assinalar (uma codificação/um trecho)
+status                        | status
+page                          | página
+tab                           | aba
+action log                    | registro de ações
+backup                        | backup
+pseudonymisation              | pseudonimização
+prompt                        | prompt
+zoom in                       | aumentar zoom
+zoom out                      | reduzir zoom
+mouse                         | mouse
+detacth / attach (a window)   | desacoplar / acoplar (uma janela)
+
+--- Compund expressions ---
+
+no x to y                     | Nenhum(a) x para y
+x exported to                 | x exportado(a) para

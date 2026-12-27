@@ -21,22 +21,22 @@ https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
-from PyQt6 import QtCore, QtGui
-from PyQt6 import QtWidgets
-from PyQt6.QtCore import Qt
-
 import csv
 from datetime import datetime
 import logging
-import openpyxl
 import re
-import qtawesome as qta  # https://pictogrammers.com/library/mdi/
 import sqlite3
 
+import openpyxl
+from PyQt6 import QtCore, QtGui, QtWidgets
+from PyQt6.QtCore import Qt
+import qtawesome as qta
+
 from .GUI.ui_dialog_SQL import Ui_Dialog_sql
-from .save_sql_query import DialogSaveSql
 from .helpers import ExportDirectoryPathDialog, Message
 from .highlighter import Highlighter
+from .save_sql_query import DialogSaveSql
+from .themes import palette_is_dark
 
 logger = logging.getLogger(__name__)
 
@@ -74,8 +74,7 @@ class DialogSQL(QtWidgets.QDialog):
         self.ui.tableWidget_results.setStyleSheet(doc_font)
         self.ui.treeWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         highlighter = Highlighter(self.ui.textEdit_sql)
-        if self.app.settings['stylesheet'] in ("dark", "rainbow"):
-            highlighter.create_rules(dark=True)
+        highlighter.create_rules(dark=palette_is_dark(self.ui.textEdit_sql.palette()))
         self.ui.textEdit_sql.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.textEdit_sql.customContextMenuRequested.connect(self.sql_menu)
         self.ui.textEdit_sql.setTabChangesFocus(True)
@@ -229,7 +228,7 @@ class DialogSQL(QtWidgets.QDialog):
         if self.ui.checkBox_quote.isChecked():
             quote_option = csv.QUOTE_ALL
         delimiter_ = str(self.ui.comboBox_delimiter.currentText())
-        if delimiter_ == "tab":
+        if len(delimiter_) > 1:  # The word tab, also when it is translated
             delimiter_ = "\t"
         with open(filepath, 'wt', encoding='utf-8-sig') as export_file:
             csv_writer = csv.writer(export_file, delimiter=delimiter_, quoting=quote_option)
@@ -586,10 +585,11 @@ class DialogSQL(QtWidgets.QDialog):
 
         text_, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Text contains:"),
                                                    QtWidgets.QLineEdit.EchoMode.Normal, str(self.cell_value))
-        if ok and text_ != '':
-            for r in range(0, self.ui.tableWidget_results.rowCount()):
-                if self.ui.tableWidget_results.item(r, self.col).text().find(text_) == -1:
-                    self.ui.tableWidget_results.setRowHidden(r, True)
+        if not ok or text_ == '':
+            return
+        for r in range(0, self.ui.tableWidget_results.rowCount()):
+            if self.ui.tableWidget_results.item(r, self.col).text().find(text_) == -1:
+                self.ui.tableWidget_results.setRowHidden(r, True)
         self.ui.label.setText(str(len(self.file_data) - 1) + _(" rows [filtered]"))
         self.queryFilters += "\n" + self.ui.tableWidget_results.horizontalHeaderItem(self.col).text() + \
                              " like: " + text_
@@ -600,10 +600,11 @@ class DialogSQL(QtWidgets.QDialog):
 
         text_, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Text contains:"),
                                                    QtWidgets.QLineEdit.EchoMode.Normal, str(self.cell_value))
-        if ok and text_ != '':
-            for r in range(0, self.ui.tableWidget_results.rowCount()):
-                if self.ui.tableWidget_results.item(r, self.col).text().startswith(text_) is False:
-                    self.ui.tableWidget_results.setRowHidden(r, True)
+        if not ok or text_ == '':
+            return
+        for r in range(0, self.ui.tableWidget_results.rowCount()):
+            if self.ui.tableWidget_results.item(r, self.col).text().startswith(text_) is False:
+                self.ui.tableWidget_results.setRowHidden(r, True)
         self.ui.label.setText(str(len(self.file_data) - 1) + _(" rows [filtered]"))
         self.ui.label.setToolTip(self.queryTime)
         self.queryFilters += "\n" + self.ui.tableWidget_results.horizontalHeaderItem(self.col).text() + \
@@ -809,7 +810,54 @@ join attribute as attribute2 on  attribute2.id =  case_text.caseid \n\
 -- code_name.name in ( "Aggression", "Increased workload") and -- uncomment and put code names in list here to filter by code names \n\
 (code_text.pos0 >= case_text.pos0 and code_text.pos1 <= case_text.pos1)',
 
-               '-- ALL OR SELECTED ANNOTATIONS\nselect annotation.anid as "Annotation ID" , annotation.memo as "Annotation text", \n\
+'-- OVERLAPPING TEXT CODES\n\
+SELECT s.name AS text_file, a.pos0, a.pos1,  a.seltext AS extract, \n\
+x.name as code_name, group_concat(DISTINCT y.name) AS overlapping_codes, a.owner \n\
+FROM code_text a \n\
+JOIN source s ON s.id = a.fid \n\
+JOIN code_name x ON x.cid = a.cid \n\
+JOIN code_text b ON b.fid = a.fid AND b.ctid <> a.ctid \n\
+  AND b.pos0 < a.pos1 AND b.pos1 > a.pos0 \n\
+JOIN code_name y ON y.cid = b.cid \n\
+-- WHERE x.name = "code name"  -- Uncomment and give a specific code name to filter the results \n\
+GROUP BY a.ctid \n\
+ORDER BY s.name, a.pos0',
+               '-- OVERLAPPING TEXT CODES WITH DOUBLE UPs\n\
+-- SHOWS CODE1 SHARED WITH CODE2 AND ON A SEPARATE LINE CODE2 SHARED WITH CODE1\n\
+SELECT s.name AS Filename, a.seltext AS Extract1, \n\
+  substr(a.seltext, max(b.pos0 - a.pos0, 0) + 1,\n\
+    min(a.pos1, b.pos1) - max(a.pos0, b.pos0)) AS shared_text,\n\
+  a.owner AS Coder1, x.name as Code1,\n\
+ b.owner AS Coder2, y.name AS Code2,\n\
+  CASE WHEN a.ctid IN (SELECT ctid FROM code_text_visible)\n\
+        AND b.ctid IN (SELECT ctid FROM code_text_visible)\n\
+       THEN "" ELSE "hidden coder" END AS note\n\
+FROM code_text a\n\
+JOIN source s ON s.id = a.fid\n\
+JOIN code_name x ON x.cid = a.cid\n\
+JOIN code_text b ON b.fid = a.fid AND b.cid <> a.cid\n\
+  AND b.pos0 < a.pos1 AND b.pos1 > a.pos0\n\
+JOIN code_name y ON y.cid = b.cid\n\
+--WHERE x.name = "codename1"  -- limit which codes\n\
+--  AND y.name IN ("codename2","codename3")  -- limit which overlapping codes\n\
+ORDER BY length(shared_text), s.name, a.pos0',
+'-- OVERLAPPING CODED TEXT OF ALL CODES UNDER TWO CATEGORIES\n\
+SELECT x.name AS Category1_codes, y.name AS Category2_codes, s.name AS File,\n\
+  a.seltext AS Extract1, b.seltext AS Extract2,\n\
+  a.owner AS Coder1, b.owner AS Coder2\n\
+FROM code_text a\n\
+JOIN source s ON s.id = a.fid\n\
+JOIN code_name x ON x.cid = a.cid\n\
+JOIN code_cat xcat ON xcat.catid = x.catid\n\
+JOIN code_text b ON b.fid = a.fid\n\
+  AND b.pos0 < a.pos1 AND b.pos1 > a.pos0\n\
+JOIN code_name y ON y.cid = b.cid\n\
+JOIN code_cat ycat ON ycat.catid = y.catid\n\
+WHERE xcat.name = "CATEGORYNAME1"  -- Replace category name\n\
+  AND ycat.name = "CATEGORYNAME2" -- Replace category name\n\
+ORDER BY x.name, y.name, s.name, a.pos0, b.pos0',
+
+'-- ALL OR SELECTED ANNOTATIONS\nselect annotation.anid as "Annotation ID" , annotation.memo as "Annotation text", \n\
 annotation.fid as "File ID" , source.name as "File name", annotation.pos0 as "Start position", \n\
 annotation.pos1 as "End position", annotation.owner as "Coder name", annotation.date as "Date" from annotation \n\
 left join source on source.id = annotation.fid \n\
@@ -832,7 +880,54 @@ code_cat.owner as "Coder name", code_cat.date as "Date" from  code_cat \n\n\
 --- code_cat.name = "abilities"  -- TO SELECT SPECIFIC CATEGORY\n\
 -- AND code_cat.memo  like "%filter words for memo text%" -- TO SELECT MEMOS CONTAINING SPECIFIED TEXT',
 
-'-- FILES THAT ARE NOT CODED with code id 1\n\
+'-- LINKED CODED SEGMENTS. \n\
+-- Note: The WHERE clause strings mush be in single quotes, not double quotes.\n\
+-- Linked text to text coded items.\n\
+SELECT fromsource.name as "from_file", fromtext.seltext as "from_detail", fromcodename.name as "from_codename", reltype, relstrength, \n\
+tosource.name as "to_file", totext.seltext as "to_detail", tocodename.name as "to_codename", coded_links.memo as "relationship memo" FROM \n\
+coded_links join code_text as fromtext on fromid=fromtext.ctid \n\
+join code_text as totext on toid=totext.ctid \n\
+join code_name as fromcodename on fromcodename.cid=fromtext.cid \n\
+join source as fromsource on fromtext.fid=fromsource.id \n\
+join code_name as tocodename on tocodename.cid=totext.cid \n\
+join source as tosource on totext.fid=tosource.id \n\
+where coded_links.fromtype = \'ctid\' and coded_links.totype = \'ctid\' \n\
+union \n\
+-- Linked image to text coded items. \n\
+SELECT fromsource.name as "from_file", concat("x",fromimage.x1," y",fromimage.y1," w",fromimage.width," h",fromimage.height) as "from_detail", fromcodename.name as "from_codename", reltype, relstrength, \n\
+tosource.name as "to_file", totext.seltext as "to_detail", tocodename.name as "to_codename", coded_links.memo as "relationship memo" FROM \n\
+coded_links join code_image as fromimage on fromid=fromimage.imid \n\
+join code_text as totext on toid=totext.ctid \n\
+join code_name as fromcodename on fromcodename.cid=fromimage.imid \n\
+join source as fromsource on fromimage.id=fromsource.id \n\
+join code_name as tocodename on tocodename.cid=totext.cid \n\
+join source as tosource on totext.fid=tosource.id \n\
+where coded_links.fromtype = \'imid\' and coded_links.totype = \'ctid\' \n\
+union \n\
+-- Linked text to image coded items. \n\
+SELECT fromsource.name as "from_file", fromtext.seltext as "from_detail", fromcodename.name as "from_codename", reltype, relstrength,   \n\
+tosource.name as "to_file", concat("x",toimage.x1," y",toimage.y1," w",toimage.width," h",toimage.height) as "to_detail", tocodename.name as "to_codename", coded_links.memo as "relationship memo" FROM \n\
+coded_links join code_text as fromtext on fromid=fromtext.ctid \n\
+join code_image as toimage on toid=toimage.imid \n\
+join code_name as fromcodename on fromcodename.cid=fromtext.cid \n\
+join source as fromsource on fromtext.fid=fromsource.id \n\
+join code_name as tocodename on tocodename.cid=toimage.cid \n\
+join source as tosource on toimage.id=tosource.id \n\
+where coded_links.fromtype = \'ctid\' and coded_links.totype = \'imid\' \n\
+union \n\
+-- Linked image to image coded items. \n\
+SELECT fromsource.name as "from_file", concat("x",fromimage.x1," y",fromimage.y1," w",fromimage.width," h",fromimage.height) as "from_detail", fromcodename.name as "from_codename", reltype, relstrength, \n\
+tosource.name as "to_file",concat("x",toimage.x1," y",toimage.y1," w",toimage.width," h",toimage.height) as "to_detail", tocodename.name as "to_codename", coded_links.memo as "relationship memo" FROM \n\
+coded_links join code_image as fromimage on fromid=fromimage.imid \n\
+join code_image as toimage on toid=toimage.imid \n\
+join code_name as fromcodename on fromcodename.cid=fromimage.cid \n\
+join source as fromsource on fromimage.id=fromsource.id \n\
+join code_name as tocodename on tocodename.cid=toimage.cid \n\
+join source as tosource on toimage.id=tosource.id \n\
+where coded_links.fromtype = \'imid\' and coded_links.totype = \'imid\' \n\
+order by fromcodename.name, tocodename.name',
+
+'-- FILES THAT ARE NOT CODED (with code id 1), replace 1 with the code id you are interested in.\n\
 select source.name from source where source.id not in\n\
 (select code_text.fid from code_text where code_text.cid=1\n\
 union select code_av.id from code_av where code_av.cid=1\n\

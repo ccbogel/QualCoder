@@ -42,7 +42,7 @@ from PyQt6 import QtWidgets, QtCore
 from .color_selector import colors, color_matcher
 # from .xsd import xsd_codebook, xsd_project  # Not used
 from .GUI.ui_dialog_refi_export_endings import Ui_Dialog_refi_export_line_endings
-from .helpers import Message
+from .helpers import Message, project_name_for_filenames, select_file_to_open, select_file_to_save
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -90,23 +90,13 @@ class RefiImport:
         self.pd = None
         self.pd_value = 0
         if self.import_type == "qdc":
-            self.file_path, ok = QtWidgets.QFileDialog.getOpenFileName(None,
-                                                                       _('Select REFI-QDA file'),
-                                                                       self.app.settings['directory'],
-                                                                       "(*.qdc *.QDC)",
-                                                                       options=QtWidgets.QFileDialog.Option.DontUseNativeDialog
-                                                                       )
-            if not ok or self.file_path == "":
+            self.file_path = select_file_to_open(self.app, _('Select REFI-QDA file'), "(*.qdc *.QDC)")
+            if self.file_path == "":
                 return
             self.import_codebook()
         else:
-            self.file_path, ok = QtWidgets.QFileDialog.getOpenFileName(None,
-                                                                       _('Select REFI-QDA qdpx file'),
-                                                                       self.app.settings['directory'],
-                                                                       "(*.qdpx *.QDPX)",
-                                                                       options=QtWidgets.QFileDialog.Option.DontUseNativeDialog
-                                                                       )
-            if not ok or self.file_path == "":
+            self.file_path = select_file_to_open(self.app, _('Select REFI-QDA qdpx file'), "(*.qdpx *.QDPX)")
+            if self.file_path == "":
                 return
             self.import_project()
 
@@ -210,22 +200,21 @@ class RefiImport:
             name = parent.get("name")
             if name is not None:
                 cur = self.app.conn.cursor()
-                try:
-                    cur.execute("insert into code_cat (name, memo, owner, date, supercatid) values(?,?,'',?,?)",
-                                [name, description, now_date, cat_id])
-                    self.app.conn.commit()
-                    cur.execute("select last_insert_rowid()")
-                    last_insert_id = cur.fetchone()[0]
-                    counter += 1
-                except sqlite3.IntegrityError:
-                    # Category name already exists - reuse its catid so children still nest
-                    try:
-                        cur.execute("select catid from code_cat where name=?", [name])
-                        row = cur.fetchone()
-                        if row is not None:
-                            last_insert_id = row[0]
-                    except sqlite3.Error:
-                        pass
+                # Check for duplicate name and add suffix _n
+                candidate, n = name, 1
+                while cur.execute("select 1 from code_cat where name=? union select 1 from code_name where name=?",
+                                  [candidate, candidate]).fetchone():
+                    n += 1
+                    candidate = f"{name}_{n}"
+                if candidate != name:
+                    self.parent_textedit.append(_("Duplicate category name, suffix added: ") + candidate)
+
+                cur.execute("insert into code_cat (name, memo, owner, date, supercatid) values(?,?,'',?,?)",
+                            [candidate, description, now_date, cat_id])
+                self.app.conn.commit()
+                cur.execute("select last_insert_rowid()")
+                last_insert_id = cur.fetchone()[0]
+                counter += 1
             # Children of a category attach to the category (cat_id), never to a code
             for el in child_code_elements:
                 counter += self.sub_codes(el, last_insert_id, None)
@@ -249,23 +238,20 @@ class RefiImport:
         code_insert_id = None
         if name is not None:
             cur = self.app.conn.cursor()
-            try:
-                cur.execute("insert into code_name (name,memo,owner,date,catid,color,supercid) values(?,?,'',?,?,?,?)",
-                            [name, description, now_date, link_catid, color, link_supercid])
-                self.app.conn.commit()
-                cur.execute("select last_insert_rowid()")
-                code_insert_id = cur.fetchone()[0]
-                self.codes.append({'guid': parent.get('guid'), 'cid': code_insert_id})
-                counter += 1
-            except sqlite3.IntegrityError:
-                # Code name already exists - reuse its cid so children can still nest under it
-                try:
-                    cur.execute("select cid from code_name where name=?", [name])
-                    row = cur.fetchone()
-                    if row is not None:
-                        code_insert_id = row[0]
-                except sqlite3.Error:
-                    pass
+            # Check for duplicate name and add suffix _n
+            candidate, n = name, 1
+            while cur.execute("select 1 from code_name where name=?", [candidate]).fetchone():
+                n += 1
+                candidate = f"{name}_{n}"
+            if candidate != name:
+                self.parent_textedit.append(_("Duplicate code name, suffix added: ") + candidate)
+            cur.execute("insert into code_name (name,memo,owner,date,catid,color,supercid) values(?,?,'',?,?,?,?)",
+                        [candidate, description, now_date, link_catid, color, link_supercid])
+            self.app.conn.commit()
+            cur.execute("select last_insert_rowid()")
+            code_insert_id = cur.fetchone()[0]
+            self.codes.append({'guid': parent.get('guid'), 'cid': code_insert_id})
+            counter += 1
         # Child Codes of a codable code become its sub-codes (supercid)
         for el in child_code_elements:
             counter += self.sub_codes(el, None, code_insert_id)
@@ -332,7 +318,7 @@ class RefiImport:
         self.pd_value = 0
 
         contents = os.listdir(self.folder_name)
-        # Not all proejcts has a project.qde, it may have another name.qde
+        # Not all projects has a project.qde, it may have another name.qde
         projectqde = "project.qde"
         for c in contents:
             if Path(c).suffix == ".qde":
@@ -365,7 +351,7 @@ class RefiImport:
             # print(c.tag)
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Users":
                 count = self.parse_users(c)
-                self.parent_textedit.append(_("Parse users. Loaded: " + str(count)))
+                self.parent_textedit.append(_("Parse users. Loaded: ") + str(count))
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}CodeBook":
                 codes = list(c)[0]  # <Codes> tag is only element
                 count = 0
@@ -373,6 +359,7 @@ class RefiImport:
                     # Recursive search through each Code in Codes
                     count += self.sub_codes(code, None)
                 self.parent_textedit.append(_("Parse codes and categories. Loaded: ") + str(count))
+
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Variables":
                 count = self.parse_variables(c)
                 self.parent_textedit.append(_("Parse variables. Loaded: ") + str(count))
@@ -399,7 +386,7 @@ class RefiImport:
         for c in children:
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Sources":
                 count = self.parse_sources(c)
-                self.parent_textedit.append(_("Parsing sources. Loaded: " + str(count)))
+                self.parent_textedit.append(_("Parsing sources. Loaded: ") + str(count))
 
         # Parse Notes after sources. Notes contain journals and also text annotations
         for c in children:
@@ -444,8 +431,8 @@ class RefiImport:
         self.app.vectorstore_update()
         
         self.pd.close()
-        msg = _("REFI-QDA PROJECT IMPORT EXPERIMENTAL FUNCTION - NOT FULLY TESTED\n")
-        msg += _("Audio/video transcripts: transcript codings and synchpoints not tested.\n")
+        msg = _("REFI-QDA PROJECT IMPORT - NOT GUARANTEED TO IMPORT CORRECTLY\n")
+        msg += _("Duplicate category or code names will have a suffix added during import.\n")
         msg += _("Set components may be imported as file attributes.\n")
         msg += _("Graphs not imported as QualCoder does not have this functionality.\n")
         msg += _("Boolean variables treated as character (text). Integer variables treated as floating point. \n")
@@ -587,7 +574,7 @@ class RefiImport:
 
         typeOfVariable: Text, Boolean, Integer, Float, Date, Datetime
 
-        param: element
+        Args: element
 
         return: count of variables
         """
@@ -888,6 +875,36 @@ class RefiImport:
             path_type = "absolute"
         return name, creating_user, create_date, source_path, path_type, rich_text_path
 
+    def unique_source_name(self, name):
+        """ Add _2, _3 etc before file extension, if source name is already taken.
+        Replace WindowsOS illegal filename characters.
+        Illegal characters in Windows (Not Linux, macOS) filenames:
+                backslash, forwardslash, pipe, quote, asterix, colon, question mark
+        """        
+
+        # Add extensions if source taken.
+        stem, dot, ext = name.rpartition(".")
+        if not dot:
+            stem, ext = name, ""
+        cur = self.app.conn.cursor()
+        candidate, n = name, 1
+        while cur.execute("select 1 from source where name=?", [candidate]).fetchone():
+            n += 1
+            candidate = f"{stem}_{n}{dot}{ext}"
+
+        # Replace illegal characters " ? / * : |  for Windows
+        name_Length = len(candidate)
+        candidate = candidate.replace('"', '_QT_')
+        candidate = candidate.replace('?', '_QM_')
+        candidate = candidate.replace('/', '_SL_')
+        candidate = candidate.replace('\\', '_BS_')
+        candidate = candidate.replace('*', '_AS_')
+        candidate = candidate.replace(':', '_CN_')
+        candidate = candidate.replace('|', '_PP_')
+        if len(candidate) != name_Length:
+            self.parent_textedit.append(_("Replaced filename characters that are illegal on Windows: ") + candidate)
+        return candidate
+
     def load_picture_source(self, element):
         """ Load this picture source.
          Load the description and codings into sqlite.
@@ -900,6 +917,7 @@ class RefiImport:
 
         name, creating_user, create_date, source_path, path_type, rich_text_path = \
             self.name_creating_user_create_date_source_path_helper(element)
+        name = self.unique_source_name(name)
         media_path = "/images/" + name  # Default
         if path_type == "internal":
             # Copy file into .qda images folder and rename into original name
@@ -1170,8 +1188,9 @@ class RefiImport:
             return
 
         # Copy plain text file into documents folder, or if .srt into audio or video folder.
+        transcript_name = element.get("name")  # optional in the REFI-QDA XSD
+        name = transcript_name if transcript_name else f"{av_name}.txt"
         # TODO use Path object
-        name = element.get("name")
         destination = self.app.project_path + "/documents/" + name
         if name[-4:] == ".srt" and av_name[-4] in ("mp4", "ogg", "mov"):
             destination = self.app.project_path + "/video/" + name
@@ -1213,8 +1232,8 @@ class RefiImport:
             Message(self.app, _("Warning"), _("Cannot import") + f"{destination}\n{err}", "warning").exec()
 
         memo = ""
-        if name is not None:
-            memo = f"Name: {name}\n"
+        if transcript_name:
+            memo = f"Name: {transcript_name}\n"
         for el in list(element):
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description":
                 if el.text is not None:
@@ -1343,7 +1362,7 @@ class RefiImport:
     def load_pdf_source(self, element):
         """ Load the pdf and text representation into sqlite.
         Can manage internal and absolute source paths.
-        Relative path sources are imported into the project folder
+        Relative path sources are imported into the project folder.
 
         Args:
             element: PDFSource element object
@@ -1354,6 +1373,7 @@ class RefiImport:
         # pdf suffix may need to be added on
         if name.lower()[-4:] != ".pdf":
             name += ".pdf"
+        name = self.unique_source_name(name)
         # print("source path: ", source_path, "name: ", name)
         media_path = f"/docs/{name}"  # Default
         if path_type == "internal":
@@ -1361,10 +1381,10 @@ class RefiImport:
             destination = Path(self.app.project_path) / "documents" / name
             try:
                 shutil.copyfile(source_path, destination)
-                # print("PDF IMPORT", source_path, destination)
             except Exception as err:
                 self.parent_textedit.append(
                     _('Cannot copy PDF file from: ') + f"{source_path}\nto: {destination}\n{err}")
+                #print("\nERROR PDF IMPORT", source_path, destination)
         if path_type == "absolute":
             media_path = f"docs:{source_path}"
         if path_type == "relative":
@@ -1393,6 +1413,7 @@ class RefiImport:
         <CodeRef targetGUID="AE6D04CE‐D987‐4FC8‐AF97‐D72CA6FFD08F"/></Coding></PlainTextSelection>
         </Representation>
         """
+        cur = self.app.conn.cursor()
         for el in element:
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Representation":
                 # print("PDF Representation element found")
@@ -1401,13 +1422,17 @@ class RefiImport:
         # Coded areas over pages (PDFSelection): previously ignored, so area codings
         # were lost when importing a REFI-QDA project. Loaded after the Representation,
         # once the source row exists.
-        cur = self.app.conn.cursor()
         cur.execute("select id from source where name=?", [name])
         res_id = cur.fetchone()
-        if res_id is not None:
-            for el in element:
-                if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}PDFSelection":
-                    self.load_codings_for_pdf_areas(res_id[0], el)
+        if res_id is None:  # Extra check needed for some qdpx imports
+            cur.execute("insert into source(name,fulltext,mediapath,memo,owner,date) values (?,?,?,?,?,?)",
+                [name, "", media_path, "", creating_user, create_date])
+            self.app.conn.commit()
+        cur.execute("select id from source where name=?", [name])
+        res_id = cur.fetchone()
+        for el in element:
+            if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}PDFSelection":
+                self.load_codings_for_pdf_areas(res_id[0], el)
 
     def load_codings_for_pdf_areas(self, id_:int, element):
         """ Loads coded areas over PDF pages (PDFSelection) into code_image with pdf_page.
@@ -1498,6 +1523,15 @@ class RefiImport:
                 name = f"{self.source_name_prefix}_{name}"
                 self.parent_textedit.append(f"source name duplicated. Adding prefix: {name}")
                 break
+        # Replace illegal filename characters for Windows
+        name = name.replace('"', '_QT_')
+        name = name.replace('?', '_QM_')
+        name = name.replace('/', '_SL_')
+        name = name.replace('\\', '_BS_')
+        name = name.replace('*', '_AS_')
+        name = name.replace(':', '_CN_')
+        name = name.replace('|', '_PP_')
+
         if pdf_rep_name != "":
             # contains .pdf
             name = pdf_rep_name
@@ -1506,7 +1540,7 @@ class RefiImport:
         cur = self.app.conn.cursor()
         # Find Description to complete memo
         memo = ""
-        for el in list(element):  # element.getchildren():
+        for el in list(element): 
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description":
                 memo = el.text
         source = {'name': name, 'id': -1, 'fulltext': "", 'mediapath': mediapath, 'memo': memo,
@@ -1521,11 +1555,8 @@ class RefiImport:
                     break
                 if c == b'\r':
                     if f.read(1) == b'\n':
-                        # print('rn')
                         add_ending = True
-                    # print('r')
                     pass
-            # print('n')
 
         """Atlas stored correct positions in the project.qde xml
         as though it is \n  - one character
@@ -1536,11 +1567,17 @@ class RefiImport:
 
         # Read the text and enter into sqlite source table
         try:
-            with open(source_path, encoding='utf-8', errors='replace') as f:
+            # utf-8-sig drops a BOM if present, so a BOM never shifts position 0 (#1727).
+            # A file without a BOM reads exactly as with utf-8.
+            with open(source_path, encoding='utf-8-sig', errors='replace') as f:
                 fulltext = f.read()
                 # Replace fixes mismatched coding with line endings on import from Windows text files.
                 # Due to 2 character line endings
-                if fulltext is not None and add_ending:
+                # QualCoder stores coding positions against \n text (one character per line
+                # break), even when the exported file itself uses \r\n (old Windows exports,
+                # or the MaxQDA line-endings option), so the extra space must not be added
+                # for QualCoder-origin files (#1727). Other software keeps the old behaviour.
+                if fulltext is not None and add_ending and "QualCoder" not in self.software_name:
                     fulltext = fulltext.replace('\n', '\n ')
                 source['fulltext'] = fulltext
                 # Adding split()- DOnt know why ?? - Removed
@@ -1572,14 +1609,14 @@ class RefiImport:
         if path_type == "internal":
             # Copy file into .qda documents folder and rename into original name
             destination = f"{self.app.project_path}/documents/{name}.{source_path.split('.')[-1]}"
-            # print("source", source_path)
-            # print("dest", destination)
             try:
                 shutil.copyfile(source_path, destination)
             except Exception as err:
                 logger.warning(str(err))
                 self.parent_textedit.append(
                     _('Cannot copy TextSource file from: ') + f"{source_path}\nto: {destination}\n{err}")
+                print("Source: ", source_path, "Destination:", destination)
+
             # If present, copy rich text file into .qda documents folder and rename into original name
             if rich_text_path != "":
                 rtf_destination = f"{self.app.project_path}/documents/{name}.{rich_text_path.split('.')[-1]}"
@@ -1728,8 +1765,11 @@ class RefiImport:
                         except KeyError:
                             pass
             sql = "insert into annotation (fid,pos0,pos1,memo,owner,date) values (?,?,?,?,?,?)"
-            cur.execute(sql, [source['id'], int(pos0), int(pos1), memo, creating_user, create_date])
-            self.app.conn.commit()
+            try:
+                cur.execute(sql, [source['id'], int(pos0), int(pos1), memo, creating_user, create_date])
+                self.app.conn.commit()
+            except sqlite3.IntegrityError:
+                self.parent_textedit.append(_("Duplicated annotation skipped."))
 
     def parse_notes(self, notes_element):
         """ Parse the Notes element.
@@ -1754,8 +1794,7 @@ class RefiImport:
 
         called by: import_project
 
-        param: element Notes
-
+        Args: element Notes
         return: count of journals, count of annotations
         """
 
@@ -1957,7 +1996,7 @@ class RefiImport:
     def parse_project_tag(self, element):
         """ Parse the Project tag.
         basePath used for relative linked sources.
-        Ifthe is not basePath element - create  on relative to the QPDX folder - at least - for ATLAS.ti
+        If the is not basePath element - create  on relative to the QPDX folder - at least - for ATLAS.ti
         Software name for ATLAS.ti for line endings issue where txt source is \r\n but within ATLAS it is just \n """
         self.base_path = element.get("basePath")
         # print("BASEPATH ", self.base_path)
@@ -2112,12 +2151,12 @@ class RefiExport(QtWidgets.QDialog):
                     shutil.copyfile(os.path.join(self.app.project_path, 'documents', s['name']),
                                     prep_path + destination)
                 except FileNotFoundError:
-                    with open(prep_path + destination, 'w', encoding="utf-8-sig") as f:
+                    with open(prep_path + destination, 'w', encoding="utf-8", newline="\n") as f:  # was: utf-8-sig
                         f.write(s['fulltext'])
             # Also need to export a plain text file as a source
             # plaintext has different guid from richtext, and also might be associated with media - eg transcripts
             if s['plaintext_filename'] is not None:
-                with open(os.path.join(prep_path, 'sources', s['plaintext_filename']), "w", encoding="utf-8-sig") as f:
+                with open(os.path.join(prep_path, 'sources', s['plaintext_filename']), "w", encoding="utf-8", newline='\n') as f:  # was utf-8-sig
                     try:
                         if add_line_ending_for_maxqda:
                             f.write(s['fulltext'].replace("\n", "\r\n"))
@@ -2128,13 +2167,12 @@ class RefiExport(QtWidgets.QDialog):
                         print(err)
 
         for notefile in self.note_files:
-            with open(os.path.join(prep_path, 'sources', notefile[0]), "w", encoding="utf-8-sig") as f:
+            with open(os.path.join(prep_path, 'sources', notefile[0]), "w", encoding="utf-8", newline='\n') as f:  # was utf-8-sig
                 f.write(notefile[1])
-        options = QtWidgets.QFileDialog.Option.DontResolveSymlinks | QtWidgets.QFileDialog.Option.ShowDirsOnly
-        directory = QtWidgets.QFileDialog.getExistingDirectory(None,
-                                                               _("Select directory to save file"),
-                                                               self.app.settings['directory'], options)
-        export_path = f"{directory}/{self.app.project_name[:-4]}"
+        export_filepath = select_file_to_save(self.app, f"{project_name_for_filenames(self.app)}.qdpx")
+        if export_filepath == "":
+            shutil.rmtree(prep_path, ignore_errors=True)
+            return
 
         # Clear any existing, identically named .zip and .qdpx files. Avoids File Exists error
         try:
@@ -2150,23 +2188,14 @@ class RefiExport(QtWidgets.QDialog):
         shutil.make_archive(prep_path, 'zip', prep_path)
         os.rename(prep_path + ".zip", prep_path + ".qdpx")
 
-        # Add suffix to project name if it already exists
-        counter = 0
-        while os.path.exists(f"{export_path}.qdpx"):
-            extension = ""
-            if counter > 0:
-                extension = f"_{counter}"
-            export_path = export_path + extension
-            counter += 1
-
-        shutil.copyfile(f"{prep_path}.qdpx", f"{export_path}.qdpx")
+        shutil.copyfile(f"{prep_path}.qdpx", export_filepath)
         try:
             if prep_path != '':
                 shutil.rmtree(prep_path)
             Path(f"{prep_path}.qdpx").unlink()
         except FileNotFoundError as err:
             logger.warning(str(err))
-        msg = export_path + ".qpdx\n"
+        msg = export_filepath + "\n"
         msg += _("REFI-QDA PROJECT EXPORT EXPERIMENTAL FUNCTION.\n")
         msg += _("This project exchange is not guaranteed compliant with the exchange standard.\n")
         if txt_errors != "":
@@ -2178,16 +2207,11 @@ class RefiExport(QtWidgets.QDialog):
     def export_codebook(self):
         """ Export REFI format codebook. """
 
-        filename = "Codebook-" + self.app.project_name[:-4] + ".qdc"
-        options = QtWidgets.QFileDialog.Option.DontResolveSymlinks | QtWidgets.QFileDialog.Option.ShowDirsOnly
-        directory = QtWidgets.QFileDialog.getExistingDirectory(None,
-                                                               _("Select directory to save file"),
-                                                               self.app.settings['directory'], options)
-        if directory == "":
+        filename = select_file_to_save(self.app, "Codebook.qdc")
+        if filename == "":
             return
-        filename = Path(directory) / filename
         try:
-            with open(filename, 'w', encoding='utf-8-sig') as f:
+            with open(filename, 'w', encoding='utf-8') as f:  # Was utf-8-sig
                 f.write(self.xml)
             msg = _("Codebook has been exported to ")
             msg += str(filename)

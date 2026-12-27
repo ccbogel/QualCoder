@@ -54,7 +54,6 @@ class DialogAddAttribute(QtWidgets.QDialog):
         res = cur.fetchall()
         for r in res:
             self.existing_names.append(r[0])
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_DialogAddAttribute()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)

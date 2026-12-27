@@ -1,0 +1,2990 @@
+GLOSSAIRE QUALCODER ANGLAIS > ESPERANTO (eo)
+Vocabulaire CAQDAS / sciences sociales - version 1.0 (dec. 2026)
+
+== TERMES DE BASE (CAQDAS) ==
+annotation	anotacio
+annotate	anotacii
+attribute	atributo
+case	kazo
+code	kodo
+coder	kodanto
+coding	kodigado / kodigo
+codebook	kodlibro
+category	kategorio
+co-occurrence	kunokaziĝo
+bookmark	legosigno
+character	signo (character attribute = Signosenca)
+chart	diagramo
+clipboard	tondujo
+coverage	kovrado
+document	dokumento
+export	eksporti
+frequency	frekvenco
+file	dosiero
+folder	dosierujo
+graph	grafo
+highlight	elstarigi
+import	importi
+in vivo coding	en-viva kodigado
+journal	taglibro
+manager	administrilo
+media (audio/video)	aŭdvidaĵo / A/V
+memo	memo
+occurrence	apero
+owner	posedanto
+project	projekto
+query	demando
+quotations/quotes	citaĵoj
+relation(ship)	rilato
+report	raporto
+segment	segmento
+speaker	parolanto
+sort	ordigi
+stopwords	haltvortoj
+theme	temo
+topic	temo (BERTopic) /  temo
+transcript	transskribaĵo
+variable	variablo
+AI prompt	AI-instrukcio
+sunburst (chart)	sunburst (konservita)
+treemap	treemap (konservita)
+
+== ENTRÉES DU FICHIER (msgid source > traduction eo) ==
+   Fast Model:	   Rapida modelo:
+   Top_p:	   Top_p:
+ (+{0} more)	 (+{0} pli)
+ added codes	 aldonitaj kodoj
+ Already in use	 Jam uzata
+ annotations imported	 anotacioj importitaj
+ asc]	 kreske]
+ attribute types imported	 atributaj tipoj importitaj
+ attribute: 	 atributo: 
+ cases imported	 kazoj importitaj
+ categories not added	 kategorioj ne aldonitaj
+ categories selected	 kategorioj elektitaj
+ category(ies)	 kategorio(j)
+ category(ies). 	 kategorio(j). 
+ characters.\n	 signoj. / 
+ code categories imported	 kodaj kategorioj importitaj
+ code(s)	 kodo(j)
+ code(s) and 	 kodo(j) kaj 
+ codes and 	 kodoj kaj 
+ codes imported	 kodoj importitaj
+ codes selected	 kodoj elektitaj
+ coding(s)	 kodigo(j)
+ codings imported	 kodigoj importitaj
+ deleted from 	 forigitaj el 
+ desc]	 malkreske]
+ documents imported	 dokumentoj importitaj
+ Edit 	 Redakti 
+ FILE MEMO: 	 DOSIERA MEMO: 
+ File: 	 Dosiero: 
+ files exported. 	 dosieroj eksportitaj. 
+ files imported	 dosieroj importitaj
+ Files: 	 Dosieroj: 
+ for: 	 por: 
+ Height: 	 Alteco: 
+ imported	 importita
+ into code: 	 en kodon: 
+ journals imported	 taglibroj importitaj
+ lines not imported	 linioj ne importitaj
+ linked	 ligita
+ NOT imported	 NE importita
+ not successfully created	 ne sukcese kreita
+ of 	 el 
+ of category: 	 de kategorio: 
+ Path: 	 Vojo: 
+ resized by 	 regrandigitaj per 
+ rows	 vicoj
+ rows [	 vicoj [
+ rows [filtered]	 vicoj [filtritaj]
+ rows deleted	 vicoj forigitaj
+ rows updated	 vicoj ĝisdatigitaj
+ Scale: 	 Skalo: 
+ secs	 sekundoj
+ segments in 	 segmentoj en 
+ starts with: 	 komenciĝas per: 
+ to 	 al 
+ unmatched codings	 ne kongruaj kodigoj
+ width	 larĝeco
+" to "	" al "
+%	%
+% inertia	% inercio
+(BLUE CODER 1)	(BLUA KODANTO 1)
+(empty memo)	(malplena memo)
+(empty prompt)	(malplena instrukcio)
+(Go to Project > Settings for more options)	(Iru al Projekto > Agordoj por pli da opcioj)
+(no category)	(neniu kategorio)
+(No category)	(Neniu kategorio)
+(no coder)	(neniu kodanto)
+(no description provided)	(neniu priskribo donita)
+(No label)	(Neniu etikedo)
+(no memo provided)	(neniu memo donita)
+(no relation)	(neniu rilato)
+(no value)	(neniu valoro)
+(none)	(neniu)
+(search canceled)	(serĉo nuligita)
+(search finished)	(serĉo finita)
+(Select all)	(Elekti ĉiujn)
+(source reference)	(fonta referenco)
+(Sub-codes)	(Subkodoj)
+(Uneditable system prompt)	(Neredaktebla sistema instrukcio)
+(unknown reference)	(nekonata referenco)
+(unnamed case)	(nenomita kazo)
+(unnamed category)	(nenomita kategorio)
+(unnamed code)	(nenomita kodo)
+(untitled)	(sentitola)
+(YELLOW CODER 0)	(FLAVA KODANTO 0)
+({} links)	({} ligiloj)
+* Used	* Uzata
++	+
+,	,
+, disagreement: 	, malkonsento: 
+, dual coded: 	, duoble kodigita: 
+, uncoded: 	, nekodigita: 
+-	-
+.	.
+...	...
+/	/
+/ 0	/ 0
+0	0
+0 / 0	0 / 0
+0.0	0.0
+1	1
+1 - 10	1 - 10
+1 day ago	antaŭ 1 tago
+1 hour ago	antaŭ 1 horo
+1 minute ago	antaŭ 1 minuto
+1) What do you want to search for?	1) Kion vi volas serĉi?
+1. Category hierarchical	1. Kategoria hierarkia
+1.0	1.0
+1.0x	1.0x
+10	10
+10 - 1	10 - 1
+100	100
+100%	100%
+12	12
+14	14
+16	16
+18	18
+1=One word, 3=3 word phrase, 4=4 word phrase	1=Unu vorto, 3=3-vorta frazo, 4=4-vorta frazo
+2	2
+2) How to analyze the data?	2) Kiel analizi la datenojn?
+2. File hierarchical	2. Dosiera hierarkia
+200	200
+3	3
+3) Filter the data?	3) Ĉu filtri la datenojn?
+300	300
+4	4
+4. Case hierarchical	4. Kaza hierarkia
+5	5
+6. Co-occurrence network	6. Reto de kunokaziĝoj
+8	8
+;	;
+<Error Message> 	<Erarmesaĝo> 
+<no file filter>	<neniu dosiera filtrilo>
+<select available model>	<elekti disponeblan modelon>
+<Select chat>	<Elekti babilon>
+<Start AI Search>	<Komenci AI-serĉon>
+<traceback>	<spuro>
+<your question>	<via demando>
+[CATEGORY]	[KATEGORIO]
+\n\nAI search prompt: 	 /  / AI-serĉa instrukcio: 
+\nAI model: 	 / AI-modelo: 
+\nCodings: 	 / Kodigoj: 
+A - z	A - z
+A/V	A/V
+A/V Coding	A/V-kodigado
+A/V CODINGS: 	A/V-KODIGOJ: 
+A/V Duration: 	A/V-daŭro: 
+A/V Error	A/V-eraro
+A/V Media not found	A/V-aŭdvidaĵo ne trovita
+A/V segment exported: 	A/V-segmento eksportita: 
+Aa	Aa
+About	Pri
+About: 	Pri: 
+Acknowledgements	Dankoj
+Action log	Agoprotokolo
+Action not found: 	Ago ne trovita: 
+Actions	Agoj
+Active forms	Aktivaj formoj
+Active forms: 	Aktivaj formoj: 
+Add	Aldoni
+Add a new coder name	Aldoni novan kodantan nomon
+Add a new custom relation type	Aldoni novan propran rilatan tipon
+Add additional code	Aldoni plian kodon
+Add and link memo	Aldoni kaj ligi memoon
+Add Attribute	Aldoni atributon
+Add attribute	Aldoni atributon
+Add case	Aldoni kazon
+Add case items	Aldoni kazajn erojn
+Add categories	Aldoni kategoriojn
+Add category	Aldoni kategorion
+Add child codes	Aldoni idajn kodojn
+Add co-occurring segments	Aldoni kunokazantajn segmentojn
+Add code	Aldoni kodon
+Add Code	Aldoni kodon
+Add code to category	Aldoni kodon al kategorio
+Add code to segment	Aldoni kodon al la segmento
+Add fields	Aldoni kampojn
+Add fields to reference	Aldoni kampojn al la referenco
+Add file items	Aldoni dosierajn erojn
+Add files to case	Aldoni dosierojn al kazo
+Add free text item	Aldoni liberan teksteron
+Add important flag	Aldoni la gravan flagon
+Add important mark	Aldoni gravan markon
+Add important mark (I)	Aldoni gravan markon (I)
+Add line ending character for MAXQDA importation	Aldoni liniomalsupre-signon por MAXQDA-importado
+Add more languages	Aldoni pliajn lingvojn
+Add new code	Aldoni novan kodon
+Add parent code	Aldoni gepatran kodon
+Add relation	Aldoni rilaton
+Add relationship line	Aldoni rilatan linion
+Add selected files to case	Aldoni elektitajn dosierojn al kazo
+Add speaker (Ctrl+N)	Aldoni parolanton (Ctrl+N)
+Add sub-code	Aldoni subkodon
+Add to pseudonyms	Aldoni al pseŭdonimoj
+Adding attribute (	Aldonado de atributo (
+Adding case: 	Aldonado de kazo: 
+Adding code name: 	Aldonado de koda nomo: 
+Adding journal: 	Aldonado de taglibro: 
+Adding sub-category: 	Aldonado de subkategorio: 
+Additional actions: 	Pliaj agoj: 
+Additional codes	Pliaj kodoj
+Advanced AI Options...	Spertulaj AI-opcioj...
+Advanced option. Only change when you know what you are doing.	Spertula opcio. Ŝanĝu nur kiam vi scias kion vi faras.
+After editing the text:
+Review edited text to confirm code positions are correct. Press button to Undo edited text, if code positions are incorrect.	Post redaktado de la teksto: / Reviziu la redaktitan tekston por konfirmi ke la kodpozicioj estas ĝustaj. Premu la butonon por malfari la redaktitan tekston, se la kodpozicioj estas malĝustaj.
+Agent sidebar view	Flanka vido de la agento
+Agreement between coders: 	Interkonsento inter kodantoj: 
+agreement: 	interkonsento: 
+AI	AI
+AI Agent	AI-agento
+AI Agent chat	Babilo kun AI-agento
+AI Agent Chat	Babilo kun AI-agento
+AI agent chats	Babiloj kun AI-agento
+AI Analysis	AI-analizo
+AI API-key	AI API-ŝlosilo
+AI Assistance	AI-asistado
+AI assisted analysis	AI-asistata analizo
+AI assisted coding	AI-asistata kodigado
+AI Authentication	AI-aŭtentikiĝo
+AI busy	AI okupata
+AI chat	AI-babilo
+AI code analysis	AI-analizo de kodoj
+AI Initialization	Pravalorizado de AI
+AI Integration	AI-integriĝo
+AI Interpretation	AI-interpreto
+AI interpretation: 	AI-interpreto: 
+AI model	AI-modelo
+AI Model Selection	Elekto de AI-modelo
+AI Models	AI-modeloj
+AI Models:	AI-modeloj:
+AI not enabled	AI ne ebligita
+AI not ready	AI ne pretas
+AI profile	AI-profilo
+AI Profile:	AI-profilo:
+AI Prompt Library	Biblioteko de AI-instrukcioj
+AI prompts	AI-instrukcioj
+AI Prompts Library	Biblioteko de AI-instrukcioj
+AI related Settings	AI-rilataj agordoj
+AI search	AI-serĉo
+AI Search	AI-serĉo
+AI Settings	AI-agordoj
+AI Setup	AI-agordado
+AI Setup Wizard	AI-agordilo
+AI Text Analysis	AI-tekstanalizo
+AI text analysis	AI-tekstanalizo
+AI timeout	AI-tempsupero
+AI topic exploration	AI-esplorado de temoj
+AI: Busy	AI: Okupata
+AI: Closed	AI: Fermita
+AI: Closing	AI: Fermiĝas
+AI: Disabled	AI: Malebligita
+AI: No data	AI: Neniuj datenoj
+AI: Reading data	AI: Legado de datenoj
+AI: Ready	AI: Preta
+AI: Setup Wizard	AI: agordilo
+AI: Setup Wizard finished	AI: agordilo finita
+Align horizontal	Ĝisrandigi horizontale
+Align vertical	Ĝisrandigi vertikale
+ALL	ĈIA
+All	Ĉiuj
+all	ĉiuj
+all (whole documents)	ĉiuj (tutaj dokumentoj)
+All categories	Ĉiuj kategorioj
+All categories selected	Ĉiuj kategorioj elektitaj
+All coders	Ĉiuj kodantoj
+All codes by 	Ĉiuj kodoj de 
+All codes selected	Ĉiuj kodoj elektitaj
+All fields quoted with quotation marks.	Ĉiuj kampoj cititaj per citiloj.
+All files	Ĉiuj dosieroj
+All files selected	Ĉiuj dosieroj elektitaj
+All files, cases and codes	Ĉiuj dosieroj, kazoj kaj kodoj
+All links	Ĉiuj ligiloj
+all matches in file	ĉiuj kongruoj en la dosiero
+All references	Ĉiuj referencoj
+All the statistics in a single report: descending text statistics (corpus summary, frequencies, hapax, breakdown by variable) and chi-square specificities of the selected partition variable	Ĉiuj statistikoj en ununura raporto: malkreskantaj tekststatistikoj (korpusa resumo, frekvencoj, hapaxoj, resumo laŭ variablo) kaj ĥi-kvadrataj specifaĵoj de la elektita partition-variablo
+allow external MCP access	permesi eksteran MCP-aliron
+Alphabet ascending	Alfabete kreskante
+Alphabet descending	Alfabete malkreskante
+Already Coded	Jam kodigita
+Already Linked	Jam ligita
+Also all memos	Ankaŭ ĉiuj memooj
+Also code memos	Ankaŭ kodaj memooj
+Also coded memos	Ankaŭ kodigitaj memooj
+Alternate	Alternigi
+Ambiguous match	Plursenca kongruo
+Analysis	Analizo
+Analytic Prompt:	Analiza instrukcio:
+Analytic Prompts:	Analizaj instrukcioj:
+Analyzing text from 	Analizado de teksto el 
+and	kaj
+Annotate	Anotacii
+Annotate (A)	Anotacii (A)
+Annotate selection	Anotacii la elekton
+Annotation	Anotacio
+Annotation search parameters	Serĉaj parametroj de anotacioj
+annotation(s)	anotacio(j)
+Annotation: 	Anotacio: 
+Annotations	Anotacioj
+Annotations for file: 	Anotacioj por dosiero: 
+Annotations for transcript: 	Anotacioj por transskribo: 
+Annotations: 	Anotacioj: 
+APA	APA
+API Base URL:	API-baza URL:
+API key	API-ŝlosilo
+Appearance	Aspekto
+Apply	Apliki
+Apply additional code	Apliki plian kodon
+Apply changed structure.
+Warning. No Undo option.	Apliki la ŝanĝitan strukturon. / Averto. Neniu malfarada opcio.
+Apply colours to codes	Apliki kolorojn al kodoj
+Apply REGEX to autocoding for exact text and sentences buttons.
+https://www.datacamp.com/cheat-sheet/regular-expresso	Apliki REGEX-on al aŭtomata kodigado por la butonoj ĝusta teksto kaj frazoj. / https://www.datacamp.com/cheat-sheet/regular-expresso
+Apply REGEX to autocoding for exact text and sentences buttons.
+Regex cheatsheet: www.rexegg.com/regex-quickstart.html	Apliki REGEX-on al aŭtomata kodigado por la butonoj ĝusta teksto kaj frazoj. / Regex rapidreferenco: www.rexegg.com/regex-quickstart.html
+Applying speaker codes	Aplikado de parolantaj kodoj
+Applying stopwords: 	Aplikado de haltvortoj: 
+Area	Areo
+Arrow	Sago
+Ascending	Kreskante
+Ask the AI Agent	Demandi la AI-agenton
+Assign attribute	Atribui atributon
+Assign attribute to:	Atribui atributon al:
+Assign Attributes	Atribui atributojn
+Assign files	Atribui dosierojn
+Assign files to case	Atribui dosierojn al kazo
+Assign relation type	Atribui rilatan tipon
+Assign segment to code	Atribui segmenton al kodo
+Assign selected file(s) to selected reference. Press L or Link button below.	Atribui la elektita(j)n dosiero(j)n al la elektita referenco. Premu L aŭ la butonon Ligi malsupre.
+Assigned to	Atribuita al
+Association measure between forms co-occurring in the same segment.	Asocia mezuro inter formoj kunokazantaj en la sama segmento.
+Association:	Asocio:
+Attachment	Aldonaĵo
+Attachment status	Statuso de aldonaĵo
+Attachments linked: 	Aldonaĵoj ligitaj: 
+Attachments not imported: 	Aldonaĵoj ne importitaj: 
+Attachments not retrieved: 	Aldonaĵoj ne prenitaj: 
+Attachments scanned: 	Aldonaĵoj skanitaj: 
+Attribute	Atributo
+attribute action(s)	atributa ago(j)
+Attribute added: 	Atributo aldonita: 
+Attribute bar chart	Stangdiagramo de atributo
+Attribute charts	Atributaj diagramoj
+Attribute codes, ';' separated	Atributaj kodoj, apartigitaj per ';'
+Attribute deleted: 	Atributo forigita: 
+attribute filter	atributa filtrilo
+Attribute histogram	Histogramo de atributo
+Attribute name error	Eraro de atributa nomo
+Attribute name:	Nomo de atributo:
+Attribute not found	Atributo ne trovita
+Attribute renamed from: 	Atributo renomita de: 
+Attribute selection parameters	Parametroj de atributa elekto
+Attribute types to add	Atributaj tipoj por aldoni
+Attribute values	Atributaj valoroj
+Attributes	Atributoj
+Attributes deleted: 	Atributoj forigitaj: 
+Attributes selected	Atributoj elektitaj
+Attributes: 	Atributoj: 
+Audio/video	Aŭdio/video
+Audio/video bookmark at {0}	Aŭdvida legosigno ĉe {0}
+Audio:	Aŭdio:
+Authenticate...	Aŭtentikigi...
+Authenticated	Aŭtentikigita
+Authentication	Aŭtentikiĝo
+Authentication error	Eraro de aŭtentikiĝo
+Authentication:	Aŭtentikigo:
+Authors	Aŭtoroj
+Auto assign file text to case	Aŭtomate atribui dosiertekston al kazo
+Auto code the transcript with exact text.
+Use | to code multiple texts.	Aŭtomate kodigi la transskribaĵon per ĝusta teksto. / Uzu | por kodigi plurajn tekstojn.
+Auto code using start and end marks	Aŭtomate kodigi per komencaj kaj finaj markoj
+Auto code using start and end marks.	Aŭtomate kodigi per komencaj kaj finaj markoj.
+Auto code with exact text.
+Right click for options: all, first, last, within another code.	Aŭtomate kodigi per ĝusta teksto. / Dekstre klaku por opcioj: ĉiuj, unua, lasta, ene de alia kodo.
+Auto code with exact text.
+Right click to change options: all, first, last, code within code	Aŭtomate kodigi per ĝusta teksto. / Dekstre klaku por ŝanĝi opciojn: ĉiuj, unua, lasta, kodo ene de kodo
+Auto-code	Aŭtomate kodigi
+Auto-renamed invalid file: 	Aŭtomate renomita nevalida dosiero: 
+Autocode insert error 	Eraro de enmeto dum aŭtomata kodigado 
+Autocode Text	Aŭtomata kodigado de teksto
+Autocode transcript	Aŭtomata kodigado de transskribo
+Autocoding error: 	Eraro de aŭtomata kodigado: 
+Automatic coding	Aŭtomata kodigado
+Automatic search through folders for the file	Aŭtomata serĉo tra dosierujoj por la dosiero
+Automatically link references to unassigned file names.
+Word matching uses words from reference title.
+Strong matches with 70% or more matching words are linked.
+Linking may be incorrect.
+Review after applying the function.	Aŭtomate ligi referencojn al neatribuitaj dosiernomoj. / Vorta kongruado uzas vortojn el la referenca titolo. / Fortaj kongruoj kun 70% aŭ pli da kongruaj vortoj estas ligitaj. / Ligado povas esti malĝusta. / Reviziu post apliko de la funkcio.
+AV timeline	A/V-tempolinio
+Average characters: 	Mezume da signoj: 
+Average coded area: 	Meza kodigita areo: 
+Average coded duration: 	Meza kodigita tempodaŭro: 
+Avoid selecting sections of text with a combination of not underlined (not coded / annotated / case-assigned) and underlined (coded, annotated, case-assigned).
+Positions of the underlying codes / annotations / case-assigned may not correctly adjust if text is typed over or deleted.
+Do not code this text until you reload Coding - Code Text from the menu bar.	Evitu elekti tekstosekciojn kiuj miksas ne substrekitajn (ne kodigitaj / ne anotaciitaj / ne kazatribuitaj) kaj substrekitajn (kodigitaj, anotaciitaj, kazatribuitaj) partojn. / Pozicioj de la subkuŝantaj kodoj / anotacioj / kazatribuoj povas ne ĝuste adaptiĝi se teksto estas tajpata supre aŭ forigata. / Ne kodigu tiun tekston ĝis vi reŝargos Kodigado - Kodigi tekston el la menubreto.
+axes	aksoj
+Axis	Akso
+Background	Fono
+Backup project before running these functions.	Savkopiu la projekton antaŭ ol ruli tiujn funkciojn.
+Backup project folder every time project is opened	Savkopii la projektan dosierujon ĉiufoje kiam la projekto estas malfermata
+Backup video and audio files. Uncheck to speed up backups.
+Not recommended unless you have many large files slowing the backup.	Savkopii videoajn kaj aŭdiajn dosierojn. Malmarku por akceli savkopiadon. / Ne rekomendata se vi ne havas multajn grandajn dosierojn malrapidigantajn la savkopiadon.
+Backups	Savkopioj
+Backward	Malantaŭen
+Bad links to files	Malbonaj ligiloj al dosieroj
+Bar chart of the size of each topic	Stanga diagramo de la grandeco de ĉiu temo
+Bar charts	Stangaj diagramoj
+Beginning import from RQDA	Komenco de la importado el RQDA
+Beginning import from Taguette.sqlite3	Komenco de la importado el Taguette.sqlite3
+BERTopic: topic sizes	BERTopic: grandecoj de temoj
+Bibliography loaded from: 	Bibliografio ŝargita el: 
+Bigger	Pli granda
+black	nigra
+Black	Nigra
+blue	blua
+Blue	Blua
+Bold	Grasa
+Bold toggle	Baskuligi grasecon
+Bookmark	Legosigno
+Bookmark set	Legosigno agordita
+Boolean And
+For all parameter selections	Bulea KAJ / Por ĉiuj parametro-elektoj
+Boolean Or
+For all parameter selections	Bulea AŬ / Por ĉiuj parametro-elektoj
+Both directions	Ambaŭ direktoj
+Boxplots of distance between code pairs.	Skatolaj diagramoj de distanco inter kodaj paroj.
+Breakdown by source (text / image / A/V)	Resumo laŭ fonto (teksto / bildo / A/V)
+Breakdown by variable	Resumo laŭ variablo
+Build the corpus from the current selections.
+Show a preview of the segments and the corpus size.	Konstrui la korpuson el la nunaj elektoj. / Montri antaŭvidon de la segmentoj kaj de la korpusa grandeco.
+Build the similarity graph.	Konstrui la grafon de simileco.
+Bulk change	Amasa ŝanĝo
+Bulk edit	Amasa redaktado
+Bulk rename of database name file entries.
+Only rename visible file rows. Can show only some rows by using attribute selection, or show/hide value like...
+Renamed as: User chosen prefix and numbered suffix _nnn.
+e.g. interview_001	Amasa alinomado de nomaj dosieraj enskriboj en la datumbazo. / Alinomi nur videblajn dosierajn vicojn. Eblas montri nur kelkajn vicojn per atributa elekto, aŭ montri/kaŝi valoron kiel... / Alinomata kiel: Uzanto-elektita prefikso kaj numera sufikso _nnn. / ekz. interview_001
+Button to select a segment.
+Then a menu of options will open.	Butono por elekti segmenton. / Poste menuo de opcioj malfermiĝos.
+Calculate	Kalkuli
+Calculate runs all the statistics in the report. 
+Text statistics (corpus summary, frequency table, hapax, breakdown by the partition variable) and, when a partition variable is selected, the chi-square specificities (green = over-represented, red = under-represented). 
+Definitions:
+Segments = the analysed text units (coded texts of the selected codes, or whole documents)
+Occurrences = total number of words
+Forms = distinct word forms after normalisation
+Active forms = forms occurring at least the minimum frequency (rarer forms are supplementary)
+Hapax = forms occurring only once.	Kalkuli rulas ĉiujn statistikojn en la raporto. / Tekstaj statistikoj (korpusa resumo, frekvencotabelo, hapaxoj, resumo laŭ la partition-variablo) kaj, kiam partition-variablo estas elektita, la ĥi-kvadrataj specifaĵoj (verda = supere reprezentita, ruĝa = sube reprezentita). / Difinoj: / Segmentoj = la analizitaj tekstunuoj (kodigitaj tekstoj de la elektitaj kodoj, aŭ tutaj dokumentoj) / Aperoj = totala nombro da vortoj / Formoj = malsamaj vortformoj post normaligo / Aktivaj formoj = formoj aperantaj almenaŭ kun la minimuma ofteco (pli raraj formoj estas suplementaj) / Hapaxo = formoj aperantaj nur unufoje.
+Calculate the correspondence analysis and show the factor map (axes 1 x 2)	Kalkuli la korespondancan analizon kaj montri la faktoran mapon (aksoj 1 x 2)
+Calculate the text statistics.	Kalkuli la tekstajn statistikojn.
+Calculate the topics with the current parameters (embeddings are computed locally; the first run downloads the model)	Kalkuli la temojn per la nunaj parametroj (enkorpigoj estas kalkulataj loke; la unua rulo elŝutas la modelon)
+Can assign text in a file to this case. Right click to mark selected text in a file to assign to this case.	Povas atribui tekston en dosiero al tiu kazo. Dekstre klaku por marki elektitan tekston en dosiero kaj atribui ĝin al tiu kazo.
+Cancel	Nuligi
+Cancel AI generation	Nuligi AI-generadon
+Cannot change code	Ne povas ŝanĝi kodon
+Cannot code text when play transcript box is checked.	Ne povas kodigi tekston kiam la markobutono ludi transskribaĵon estas markita.
+Cannot copy file: 	Ne povas kopii dosieron: 
+Cannot delete file	Ne povas forigi dosieron
+Cannot export	Ne eblas eksporti
+Cannot import	Ne povas importi
+Cannot import 	Ne povas importi 
+Cannot import file	Ne povas importi dosieron
+Cannot import from 	Ne eblas importi el 
+Cannot import LaTeX file	Ne povas importi LaTeX-dosieron
+Cannot import PDF	Ne povas importi PDF-on
+Cannot link to here	Ne eblas ligi ĉi tien
+Cannot load config.ini file	Ne povas ŝargi la dosieron config.ini
+Cannot locate media. 	Ne povas trovi la aŭdvidaĵon. 
+Cannot merge code	Ne povas kunfandi kodon
+Cannot move category	Ne povas movi kategorion
+Cannot move code	Ne povas movi kodon
+Cannot nest code	Ne povas nestigi kodon
+Cannot open link: 	Ne povas malfermi la ligilon: 
+Cannot open project	Ne povas malfermi la projekton
+Cannot open: 	Ne eblas malfermi: 
+Cannot read file	Ne povas legi dosieron
+Cannot save	Ne povas konservi
+Cannot undo	Ne eblas malfari
+Captions over coded areas.
+Click to cycle: hidden, code name, code name and memo	Apudskribaĵoj super kodigitaj areoj. / Klaku por cikli: kaŝita, kodnomo, kodnomo kaj memo
+Case	Kazo
+Case 1:	Kazo 1:
+Case 2:	Kazo 2:
+Case added: 	Kazo aldonita: 
+Case file manager	Administrilo de kazaj dosieroj
+case filter	kaza filtrilo
+Case filter	Kaza filtrilo
+Case item	Kaza ero
+case link(s)	kaza ligilo(j)
+CASE MEMO: 	KAZA MEMO: 
+Case sensitive	Atenti majusklecojn
+Case sensitive search	Atenti majusklecojn dum serĉo
+Case text and media	Kaza teksto kaj aŭdvidaĵo
+case(s)	kazo(j)
+case(s): {}	kazo(j): {}
+Case:	Kazo:
+Case: 	Kazo: 
+Cases	Kazoj
+Cases by codes	Kazoj laŭ kodoj
+Cases exist	Kazoj ekzistas
+Cases not selected	Kazoj ne elektitaj
+Cases to add	Kazoj por aldoni
+Cases. Right click for selection options.	Kazoj. Dekstre klaku por elekto-opcioj.
+Cases: 	Kazoj: 
+Categories	Kategorioj
+Categories by case	Kategorioj laŭ kazo
+Categories by file	Kategorioj laŭ dosiero
+Categories selected	Kategorioj elektitaj
+Categories selected 	Kategorioj elektitaj 
+Categories to delete	Forigendaj kategorioj
+Category	Kategorio
+CATEGORY	KATEGORIO
+category 	kategorio 
+Category 	Kategorio 
+Category az	Kategorio A-Z
+Category branch	Kategoria branĉo
+Category branch deleted	Kategoria branĉo forigita
+Category deleted: 	Kategorio forigita: 
+Category level	Kategoria nivelo
+Category merged: 	Kategorio kunfandita: 
+Category name	Nomo de kategorio
+Category renamed from: 	Kategorio renomita de: 
+Category za	Kategorio Z-A
+category(ies)	kategorio(j)
+Category: 	Kategorio: 
+Change	Ŝanĝi
+Change audio track if multiple tracks available	Ŝanĝi la aŭdian trakon se pluraj trakoj disponeblas
+Change code color F5	Ŝanĝi koloron de la kodo (F5)
+Change code coloury	Ŝanĝi koloron de la kodo
+Change code end positions	Ŝanĝi finpoziciojn de kodoj
+Change code start positions	Ŝanĝi komencpoziciojn de kodoj
+Change code to	Ŝanĝi kodon al
+Change field name	Ŝanĝi kampan nomon
+Change fieldname	Ŝanĝi kampan nomon
+Change file path link across all the files.
+This is useful when you have a big change such as copying the project and external files to another computer.
+
+e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images	Ŝanĝi la dosiervojan ligilon tra ĉiuj dosieroj. / Tio utilas kiam vi havas grandan ŝanĝon kiel ekzemple kopii la projekton kaj eksterajn dosierojn al alia komputilo. /  / ekz. de C:/users/MalnovaUzanto/Images al C:/usersNovaUzulo/Images
+Change perspective	Ŝanĝi perspektivon
+Change prompt type	Ŝanĝi la tipon de instrukcio
+Change relation	Ŝanĝi rilaton
+Change text code end positions ALL codes ALL files for current owner.	Ŝanĝi finpoziciojn de tekstaj kodoj ĈIUJ kodoj ĈIUJ dosieroj por la nuna posedanto.
+Change text code start positions ALL codes ALL files for current owner.	Ŝanĝi komencpoziciojn de tekstaj kodoj ĈIUJ kodoj ĈIUJ dosieroj por la nuna posedanto.
+Change text positions	Ŝanĝi tekstajn poziciojn
+Change the relation of the selected links	Ŝanĝi la rilaton de la elektitaj ligiloj
+Change to character	Ŝanĝi al signosenca
+Change to Character	Ŝanĝi al Signosenca
+Change to Qualitative	Ŝanĝi al Kvalita
+Change track, if multiple available.	Ŝanĝi la trakon, se pluraj disponeblas.
+Changed code	Kodo ŝanĝita
+Changes exported	Ŝanĝoj eksportitaj
+Changes made on the top row will override any user changes to field names and field types below. Right-click on a column heading below to change the column name or to change from Character (attribute) to Qualitative (creates a text file from the text).	Ŝanĝoj faritaj sur la supra vico superregos iujn ajn uzantajn ŝanĝojn al kamponomoj kaj kamptipoj malsupre. Dekstre klaku kolontitolon malsupre por ŝanĝi la kolonnomon aŭ por ŝanĝi de Signosenca (atributo) al Kvalita (kreas tekstdosieron el la teksto).
+Character	Signosenca
+Character attributes	Signosencaj atributoj
+Character position: 	Signa pozicio: 
+Characteristic forms	Karakterizaj formoj
+Characters before and after	Signoj antaŭ kaj post
+Characters: 	Signoj: 
+Charts	Diagramoj
+Charts displayed in the default web browser	Diagramoj montrataj en la defaŭlta retumilo
+Chat selection	Elekto de babilo
+Check project AI readiness	Kontroli AI-pretecon de la projekto
+Checked. Maximise image size for A4 page.
+Unchecked. Maximum image width or height 400 pixels.	Markita. Maksimumigi bildan grandecon por A4-paĝo. / Malmarkita. Maksimuma bilda larĝo aŭ alto 400 bilderoj.
+Checking the project database	Kontrolado de la projekta datumbazo
+Checks whether the current QualCoder project is well prepared for working with the AI agent and produces a report	Kontrolas ĉu la nuna QualCoder-projekto estas bone preparita por labori kun la AI-agento kaj produktas raporton
+chi2/df ratio	proporcio ĥi2/df
+chi2/df ratio: 	proporcio ĥi2/df: 
+Choose (✓) your coder name. Adjust visibility of others:	Elektu (✓) vian kodantan nomon. Alĝustigu la videblecon de aliaj:
+Choose a recent project	Elekti lastatempan projekton
+Choose a relation or type a new one and press Enter. Matching relations are suggested while typing.	Elektu rilaton aŭ tajpu novan kaj premu Enen. Kongruaj rilatoj estas sugestataj dum tajpado.
+Choose an existing relation or type a new one. Matching relations are suggested while typing.	Elektu ekzistantan rilaton aŭ tajpu novan. Kongruaj rilatoj estas sugestataj dum tajpado.
+Choose another code name	Elektu alian kodan nomon
+Choose another folder	Elektu alian dosierujon
+Choose scope	Elektu kampon
+Choose which text files to scan for speakers. You can mark speakers across several files at once.	Elektu kiujn tekstajn dosierojn skani por parolantoj. Vi povas marki parolantojn en pluraj dosieroj samtempe.
+Circle end	Cirkla fino
+Class	Klaso
+classes	klasoj
+Classes	Klasoj
+Classes of the CHD; click one to show its characteristic forms and representative text segments	Klasoj de la CHD; klaku unu por montri ĝiajn karakterizajn formojn kaj reprezentajn tekstsegmentojn
+Classes: 	Klasoj: 
+Clear	Vakigi
+Clear all	Forigi ĉion
+Clear all text	Vakigi ĉian tekston
+Clear attribute selections	Vakigi atributajn elektojn
+Clear code filter	Forigi kodan filtrilon
+Clear file filter	Forigi dosieran filtrilon
+Clear filter	Forigi la filtrilon
+Clear filters	Vakigi filtrilojn
+Clear segment	Forigi segmenton
+Clear selection	Forigi la elektaĵon
+Clear the wave selection	Vakigi la ond-elekton
+Click here to define the options for the AI based search	Klaku ĉi tie por difini la opciojn de la AI-bazita serĉo
+Click item for context	Klaku eron por kunteksto
+Click on a row to delete entry.	Klaku vicon por forigi la enskribon.
+Click on the file name to browse to the correct file location.	Klaku la dosiernomon por foliumi al la ĝusta dosierloko.
+Click on the graph area and press + or W to zoom in. Press - or Q to zoom in or zoom out.	Klaku sur la grafa areo kaj premu + aŭ W por zomi. Premu - aŭ Q por zomi en aŭ el.
+Click to edit memo	Klaku por redakti la memoon
+Click to open the ChatGPT sign-in page in your default browser. Use it to authorize QualCoder to access AI models through this account.	Klaku por malfermi la ensalutan paĝon de ChatGPT en via defaŭlta retumilo. Uzu ĝin por rajtigi QualCoder aliri AI-modelojn per tiu konto.
+Close	Fermi
+Close and open the software for the change in language to occur.
+Languages regularly updated (by human and / or AI) are: de, es, fr, ja, pt, sv, zh.
+Additional languages can be added if they are listed in the src/qualcoder/i18n folder.
+To do this update the config.ini  file to another language that is available.
+Find the line beginning language =
+Then update it. For example:
+language = it	Fermu kaj malfermu la programaron por ke la lingvoŝanĝo okazu. / Regule ĝisdatigataj lingvoj (de homo kaj/aŭ AI) estas: de, es, fr, ja, pt, sv, zh. / Pliaj lingvoj povas esti aldonataj se ili estas listigitaj en la dosierujo src/qualcoder/i18n. / Por tio ĝisdatigu la dosieron config.ini al alia disponebla lingvo. / Trovu la linion komenciĝantan per language = / Poste ĝisdatigu ĝin. Ekzemple: / language = it
+Close Project	Fermi projekton
+Close project	Fermi la projekton
+Closing project: 	Fermado de projekto: 
+Co-occurrence exported	Kunokaziĝo eksportita
+Co-occurrence exported: 	Kunokaziĝo eksportita: 
+Co-occurrence frequency	Ofteco de kunokaziĝoj
+Co-occurrences	Kunokaziĝoj
+Co-occurring codes	Kunokazantaj kodoj
+Co-occurring codes: 	Kunokazantaj kodoj: 
+Co-occurring segments	Kunokazantaj segmentoj
+Code	Kodo
+Code 	Kodo 
+Code A	Kodo A
+Code analysis	Koda analizo
+Code analysis (legacy)	Koda analizo (heredaĵa)
+Code and category frequencies: overall and by coder	Kodaj kaj kategoriaj frekvencoj: entute kaj laŭ kodanto
+code as	kodigi kiel
+Code Audio Video	Kodigi aŭdion kaj videon
+Code audio/video	Kodigi aŭdvidaĵon
+Code audio/video key shortcuts	Klavaj mallongigoj de aŭdvida kodigado
+Code B	Kodo B
+Code by A/V sunburst	Kodoj laŭ A/V, sunbrusto
+Code by A/V treemap	Kodoj laŭ A/V, arbumapo
+Code by audio/video segments	Kodoj laŭ aŭdvideaj segmentoj
+Code by case	Kodigi laŭ kazo
+Code by characters	Kodoj laŭ signoj
+Code by characters sunburst	Kodoj laŭ signoj, sunbrusto
+Code by characters treemap	Kodoj laŭ signoj, arbumapo
+Code by image area	Kodoj laŭ bildaj areoj
+Code categories to add	Kodaj kategorioj por aldoni
+Code categories: 	Kodaj kategorioj: 
+Code Co-occurrence	Koda kunokaziĝo
+Code co-occurrence	Koda kunokaziĝo
+Code Co-occurrence Graph	Grafo de kunokaziĝoj de kodoj
+Code Co-occurrences	Kunokaziĝoj de kodoj
+Code colour scheme	Koda kolorskemo
+Code comparison	Komparo de kodoj
+Code comparison by file	Komparo de kodoj laŭ dosiero
+Code count totals	Totaloj de kodnombroj
+Code Counts by file or case	Kodnombroj laŭ dosiero aŭ kazo
+Code counts by file/case	Kodnombroj laŭ dosiero/kazo
+Code counts table	Tabelo de kodnombroj
+Code deleted: 	Kodo forigita: 
+Code frequencies	Kodaj oftecoj
+Code frequency	Kodofteco
+Code frequency sunburst	Kodofteco, sunbrusto
+Code Frequency Table	Oftectabelo de kodoj
+Code frequency treemap	Kodofteco, arbumapo
+Code highlight style	Stilo de koda elstarigo
+Code image	Kodigi bildon
+Code image key shortcuts	Klavaj mallongigoj de bildokodigado
+Code level 1	Koda nivelo 1
+CODE MEMO	KODA MEMO
+CODE MEMO: 	KODA MEMO: 
+Code merged: 	Kodo kunfandita: 
+Code name	Nomo de kodo
+code name	koda nomo
+Code name exists	Koda nomo jam ekzistas
+Code name filter	Kodnoma filtrilo
+Code organiser	Organizilo de kodoj
+Code organiser 	Organizilo de kodoj 
+Code organiser. Right click on codes and categories to link and merge. Add new categories. Re-structure codes tree.	Kodorganizilo. Dekstre klaku kodojn kaj kategoriojn por ligi kaj kunfandi. Aldonu novajn kategoriojn. Restrukturigu la kodan arbon.
+Code pair	Koda paro
+Code PDF	Kodigi PDF-on
+Code pdf	Kodigi PDF-on
+Code PDF key shortcuts	Klavaj mallongigoj de PDF-kodigado
+Code relations	Kodaj rilatoj
+Code renamed from: 	Kodo renomita de: 
+Code retrieval	Reprenado de kodoj
+Code rule with examples	Koda regulo kun ekzemploj
+Code search	Koda serĉo
+Code sentence	Kodigi frazon
+Code stripes margin	Marĝeno de kodostrioj
+Code summary	Resumo de kodoj
+Code summary report	Koda resuma raporto
+Code Text	Kodigi tekston
+Code text	Kodigi tekston
+Code text exact matches	Ĝustaj kongruoj de kodigita teksto
+Code text key shortcuts	Klavaj mallongigoj de tekstokodigado
+Code text: 	Kodigi tekston: 
+Code the whole turn including the speaker label. Uncheck to code only the response text, without the name.	Kodigi la tutan parolon inkluzive de la parolanta etikedo. Malmarku por kodigi nur la respondan tekston, sen la nomo.
+Code Tree	Koda arbo
+code(s)	kodo(j)
+Code(s) deleted: 	Kodo(j) forigitaj: 
+CODE: 	KODO: 
+codebook	kodlibro
+Codebook	Kodlibro
+Codebook exported	Kodlibro eksportita
+Codebook exported to 	Kodlibro eksportita al 
+Codebook exported to: 	Kodlibro eksportita al: 
+Codebook import	Importado de kodlibro
+Codebook importation	Importado de kodlibro
+Codebook imported	Kodlibro importita
+Codebook memos	Kodlibraj memooj
+Codebook NOT exported	Kodlibro NE eksportita
+Codebook not imported. 	Kodlibro ne importita. 
+Coded A/V	Kodigita A/V
+Coded A/V segments	Kodigitaj A/V-segmentoj
+Coded area	Kodigita areo
+Coded area:	Kodigita areo:
+Coded Areas (Pages)	Kodigitaj areoj (paĝoj)
+Coded audio / video	Kodigita aŭdio / video
+Coded cases 	Kodigitaj kazoj 
+Coded files 	Kodigitaj dosieroj 
+Coded html file exported	Kodigita html-dosiero eksportita
+Coded image	Kodigita bildo
+Coded image segments	Kodigitaj bildsegmentoj
+Coded images	Kodigitaj bildoj
+Coded item	Kodigita ero
+Coded memo	Memo de kodigita ero
+CODED MEMO	KODIGITA MEMO
+CODED SEGMENT	KODIGITA SEGMENTO
+Coded segments	Kodigitaj segmentoj
+Coded Segments	Kodigitaj segmentoj
+Coded text	Kodigita teksto
+Coded text and media	Kodigita teksto kaj aŭdvidaĵo
+Coded text file exported	Kodigita tekstdosiero eksportita
+Coded text filter. Must include this text.	Kodigita teksta filtrilo. Devas enhavi tiun tekston.
+Coded Text Segments	Kodigitaj tekstsegmentoj
+Coded text segments	Kodigitaj tekstsegmentoj
+Coder	Kodanto
+Coder 0: 	Kodanto 0: 
+Coder 1: 	Kodanto 1: 
+CODER COMPARISON	KOMPARO DE KODANTOJ
+CODER COMPARISON FOR FILE	KODANTA KOMPARO POR DOSIERO
+Coder Comparisons	Komparoj de kodantoj
+Coder comparisons - text files	Komparoj de kodantoj - tekstaj dosieroj
+Coder comparisons by file	Kodantaj komparoj laŭ dosiero
+Coder name	Nomo de kodanto
+Coder selection	Elekto de kodanto
+Coder visibility	Videbleco de kodantoj
+Coder(s)	Kodanto(j)
+Coder: 	Kodanto: 
+Coder: All coders	Kodanto: Ĉiuj kodantoj
+Codername	Kodantonomo
+Coders	Kodantoj
+Coders selected	Kodantoj elektitaj
+Coders selected:	Kodantoj elektitaj:
+CODERS: 	KODANTOJ: 
+Coders: 	Kodantoj: 
+Coders: all	Kodantoj: ĉiuj
+Coders: {}; 	Kodantoj: {}; 
+Codes	Kodoj
+Codes and categories	Kodoj kaj kategorioj
+Codes and Memos	Kodoj kaj Memooj
+Codes branch filter	Filtrilo de kodaj branĉoj
+Codes by case	Kodoj laŭ kazo
+Codes by cases	Kodoj laŭ kazoj
+Codes by file	Kodoj laŭ dosiero
+Codes by files	Kodoj laŭ dosieroj
+Codes by text segments	Kodoj laŭ tekstsegmentoj
+Codes by text segments table. 1 = code present, 0 = not coded.	Tabelo de kodoj laŭ tekstsegmentoj. 1 = kodo ĉeestas, 0 = ne kodigita.
+Codes colour scheme. Select colours in order. Select codes. Apply.	Kolorskemo de kodoj. Elektu kolorjn laŭ ordo. Elektu kodojn. Apliku.
+CODES LIST	LISTO DE KODOJ
+Codes selected	Kodoj elektitaj
+Codes stripe view	Stria vido de kodoj
+Codes to add	Kodoj por aldoni
+Codes to delete	Forigendaj kodoj
+Codes tree	Koda arbo
+Codes under category: 	Kodoj sub kategorio: 
+Codes. Right click for options	Kodoj. Dekstre klaku por opcioj
+Codes:	Kodoj:
+Codes: 	Kodoj: 
+Coding	Kodigado
+Coding by: 	Kodigado de: 
+Coding by: All coders	Kodigado de: ĉiuj kodantoj
+Coding charts	Kodigaj diagramoj
+Coding comparison	Komparo de kodigado
+Coding comparison by file	Komparo de kodigado laŭ dosiero
+Coding marked segments	Kodigado de markitaj segmentoj
+Coding Matrix	Kodiga matrico
+Coding menu shortcuts	Mallongigoj de la menuo Kodigado
+Coding report	Kodiga raporto
+Coding summary	Kodiga resumo
+coding(s)	kodigo(j)
+Codings	Kodigoj
+codings	kodigoj
+Codings to delete	Forigendaj kodigoj
+Codings: 	Kodigoj: 
+Collapse	Maletendi
+Collated journals exported	Kunigitaj taglibroj eksportitaj
+Collated journals exported: 	Kunigitaj taglibroj eksportitaj: 
+Color	Koloro
+Color vision	Kolorvidado
+Colour	Koloro
+Colour scheme	Koloraro
+Colour selector	Kolor-elektilo
+COLOUR: 	KOLORO: 
+Coloured labels	Koloraj etikedoj
+Coloured nodes	Koloraj nodoj
+Columns: 	Kolumnoj: 
+Comment out selected text	Komentigi la elektitan tekston
+Communities	Komunumoj
+Communities: 	Komunumoj: 
+Community Clusters Graph	Grafo de komunumaj grupiĝoj
+Compact graph	Kompaktigi grafon
+Confirm Delete	Konfirmi forigon
+Confirm this change	Konfirmu tiun ĉi ŝanĝon
+Connect	Kunligi
+Connect selected items to	Kunligi la elektitajn erojn al
+Connect to	Kunligi al
+constitutes	konsistigas
+constructs	konstruas
+Contents	Enhavo
+Context	Kunteksto
+context window:	kunteksta fenestro:
+contradicts	kontraŭdiras
+Convert	Konverti
+Convert current page	Konverti la nunan paĝon
+Convert to txt	Konverti al txt
+Converted from journal: 	Konvertita el taglibro: 
+Converting pages	Konvertado de paĝoj
+Copied to clipboard	Kopiita al la tondujo
+Copy	Kopii
+Copy all to clipboard	Kopii ĉion al la tondujo
+Copy file permission error	Eraro de dosierkopio: permeso
+Copy prompt to clipboard	Kopii la instrukcion al la tondujo
+Copy to clipboard	Kopii al la tondujo
+Copy with metadata	Kopii kun metadatenoj
+Copying files	Kopiado de dosieroj
+Corpus	Korpuso
+Corpus built: 	Korpuso konstruita: 
+Correspondence analysis	Korespondanca analizo
+Correspondence analysis of forms x columns: factor map on axes 1 x 2. Shows forms by column categories. Blue = forms. Red = columns. Size = frequency.	Korespondanca analizo de formoj x kolumnoj: faktora mapo sur aksoj 1 x 2. Montras formojn laŭ kolumnaj kategorioj. Bluo = formoj. Ruĝo = kolumnoj. Grandeco = frekvenco.
+Correspondence analysis of the forms x classes table, shown in a separate window	Korespondanca analizo de la tabelo formoj x klasoj, montrata en aparta fenestro
+Correspondence analysis of the forms x columns table.
+The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
+Bblue points = forms. R red = columns. Point size = frequency.	Korespondanca analizo de la tabelo formoj x kolumnoj. / La faktora mapo sur aksoj 1 x 2 montras kiuj formoj estas karakterizaj por kiuj kolumnaj kategorioj. / Bluaj punktoj = formoj. Ruĝaj = kolumnoj. Punkta grandeco = frekvenco.
+Correspondence analysis: 	Korespondanca analizo: 
+Count	Nombro
+Count of intersections: 	Nombro da sekcoj: 
+Count of overlaps: 	Nombro da kovroj: 
+Count: 	Nombro: 
+Counts	Nombroj
+Create	Krei
+Create a new chat	Krei novan babilon
+Create a new project	Krei novan projekton
+Create a new QualCoder project (Ctrl+N)	Krei novan QualCoder-projekton (Ctrl+N)
+Create a new variable	Krei novan variablon
+Create a reference.	Krei referencon.
+Create a text file	Krei tekstdosieron
+Create case	Krei kazon
+Create category	Krei kategorion
+Create journal	Krei taglibron
+Create new (suffix)	Krei novajn (sufikso)
+Create new category	Krei novan kategorion
+Create new code	Krei novan kodon
+Create new folder	Krei novan dosierujon
+Create new project	Krei novan projekton
+Create New Project	Krei novan projekton
+Create new prompt	Krei novan instrukcion
+Create text file	Krei tekstdosieron
+Created annotation	Kreita anotacio
+Created annotation: 	Kreita anotacio: 
+CREATED BY: 	KREITA DE: 
+Created case attribute: 	Kreita kaza atributo: 
+Created case: 	Kreita kazo: 
+Created category: 	Kreita kategorio: 
+Created code: 	Kreita kodo: 
+Created document attribute: 	Kreita dokumenta atributo: 
+Created text coding: 	Kreita teksta kodigo: 
+Creating qualitative text file(s)	Kreado de kvalita(j) teksta(j) dosiero(j)
+Creating temporary directory: 	Kreado de provizora dosierujo: 
+csv	csv
+CSV export	CSV-eksporto
+CSV file export	CSV-dosiera eksporto
+Ctrl + Shift + > increase play rate, maximum 2.0
+Ctrl + Shift + < decrease play rate, minimum 0.1	Ctrl + Shift + > pliigi la luddinamikon, maksimume 2.0 / Ctrl + Shift + < malpliigi la luddinamikon, minimume 0.1
+Ctrl + Shift + > increase, Ctrl + Shift + < decrease	Ctrl + Shift + > pliiĝi, Ctrl + Shift + < malpliiĝi
+Ctrl P or Ctrl D Play/Pause	Ctrl P aŭ Ctrl D Ludi/Paŭzigi
+Cumulative %	Kumula %
+Cumulative barchart	Akumula stanga diagramo
+Current coder: 	Nuna kodanto: 
+Current colour	Nuna koloro
+Current corpus selection: files, cases and codes. 'Codes: all' = the whole documents are used (only the file selection applies); specific codes = only their coded texts are used	Nuna korpusa elekto: dosieroj, kazoj kaj kodoj. 'Kodoj: ĉiuj' = la tutaj dokumentoj estas uzataj (nur la dosiera elekto validas); specifaj kodoj = nur iliaj kodigitaj tekstoj estas uzataj
+Current journal	Nuna taglibro
+Current path	Nuna vojo
+Custom (regex)	Propra (regex)
+Custom regular expression. It must contain one capture group for the speaker name. Example: ^\\s*>>\\s*(.+?):	Propra regula esprimo. Ĝi devas enhavi unu kaptogruppon por la parolanta nomo. Ekzemplo: ^\\s*>>\\s*(.+?):
+Custom regular expression. It must contain one capture group for the speaker name. Example: ^\s*>>\s*(.+?):	Propra regula esprimo. Ĝi devas enhavi unu kaptogrupon por la parolanta nomo. Ekzemplo: ^\s*>>\s*(.+?):
+cyan	cejana
+Cyan	Cejana
+Damaged or unreadable PDF	Difektita aŭ nelegebla PDF
+Data	Datenoj
+Data files	Datumaj dosieroj
+Data filters	Datumfiltriloj
+Data imported from 	Datenoj importitaj el 
+Database queries	Datumbazaj demandoj
+Database Queries key shortcuts	Klavaj mallongigoj de datumbazaj demandoj
+Date	Dato
+Decrease play rate	Malplirapidigi ludadon
+Decrease play rate
+Ctrl + Shift + <	Malpliigi la luddinamikon / Ctrl + Shift + <
+Decrease play rate Key <	Malpliigi la luddinamikon Klavo <
+Default project directory	Defaŭlta projekta dosierujo
+Default Queries	Defaŭltaj demandoj
+Define start and end marks for auto assigning	Difini komencajn kaj finajn markojn por aŭtomata atribuado
+Define the start and end text marks.	Difini la komencajn kaj finajn tekstmarkojn.
+Define what the AI agent is allowed to do in your project:
+- Read-only: The AI agent cannot make any changes.
+- Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
+- Full access: The AI agent can change everything, but will usually ask for confirmation first.	Difinu kion la AI-agento rajtas fari en via projekto: / - Nur-lega: La AI-agento ne povas fari iujn ajn ŝanĝojn. / - Izolita (defaŭlto): La AI-agento ne povas ŝanĝi viajn kodojn kaj memoojn, sed ĝi povas krei siajn proprajn. / - Plena aliro: La AI-agento povas ŝanĝi ĉion, sed kutime unue petos konfirmon.
+defines	difinas
+Definitions	Difinoj
+Delete	Forigi
+Delete all codes by this coder from this file	Forigi ĉiujn kodojn de tiu kodanto el tiu dosiero
+Delete annotation	Forigi anotacion
+Delete case	Forigi kazon
+Delete categories	Forigi kategoriojn
+Delete category	Forigi kategorion
+Delete category branch DEL	Forigi kategorian branĉon (Del)
+Delete Chat	Forigi la babilon
+Delete Chats	Forigi babilojn
+Delete code	Forigi kodon
+Delete code or category	Forigi kodon aŭ kategorion
+Delete coded section	Forigi kodigitan sekcion
+Delete codes	Forigi kodojn
+Delete DEL	Forigi (Del)
+Delete files	Forigi dosierojn
+Delete filter	Forigi filtrilon
+Delete Folder	Forigi dosierujon
+Delete graph	Forigi grafon
+Delete journal	Forigi taglibron
+Delete links	Forigi ligilojn
+Delete prompt	Forigi la instrukcion
+Delete Prompt	Forigi instrukcion
+Delete prompt or folder	Forigi instrukcion aŭ dosierujon
+Delete reference	Forigi referencon
+Delete relation	Forigi rilaton
+Delete relation '	Forigi la rilaton '
+Delete saved filter settings	Forigi konservitajn filtrilajn agordojn
+Delete saved table display settings. 	Forigi konservitajn agordojn de tabela vidigo. 
+Delete segment	Forigi segmenton
+Delete selected reference	Forigi la elektitan referencon
+Delete stored graphs	Forigi konservitajn grafojn
+Delete stored sql	Forigi konservitan SQL
+Delete table display	Forigi tabelan montradon
+Delete the link	Forigi la ligilon
+Delete the selected chat	Forigi la elektitan babilon
+Delete the selected custom relation	Forigi la elektitan propran rilaton
+Deleted annotation	Forigita anotacio
+Deleted annotation: 	Forigita anotacio: 
+Deleted category tree: 	Forigita kategoria arbo: 
+Deleted code tree: 	Forigita koda arbo: 
+Deleted code: 	Forigita kodo: 
+Deleted display	Montrado forigita
+Deleted file: 	Forigita dosiero: 
+Deleted segment	Forigita segmento
+Deleted text coding	Forigita teksta kodigo
+Deleted text coding: 	Forigita teksta kodigo: 
+Deleted: 	Forigita: 
+Deleting file error: 	Eraro dum forigo de dosiero: 
+Deleting waveform error: 	Eraro dum forigo de la ondoformo: 
+Deleting: 	Forigado: 
+Delimiter for export	Disigilo por eksportado
+Delimiter must be a single character.
+Enter 'ta' for 'tab'	La disigilo devas esti ununura signo. / Enigu 'ta' por 'tabo'
+Delimiter:	Disigilo:
+Dendrogram	Dendrogramo
+Dendrogram of the classification: one colour per class, with its most representative forms	Dendrogramo de la klasifiko: po unu koloro per klaso, kun ĝiaj plej reprezentaj formoj
+Depth	Profundo
+Descending	Malkreskante
+Description	Priskribo
+Description:	Priskribo:
+Description: 	Priskribo: 
+Deselect all	Malelekti ĉion
+destination: 	celo: 
+Detach / dock the video window	Deigi / enkadrigi la videan fenestron
+Detach the video into a floating window. Close the window to dock it back.	Deigi la videon en flosantan fenestron. Fermu la fenestron por reenkadrigi ĝin.
+Detect communities of strongly associated forms with the Louvain algorithm.
+Each community gets its own colour in the graph.	Detekti komunumojn de forte ligitaj formoj per la Louvain-algoritmo. / Ĉiu komunumo ricevas sian propran koloron en la grafo.
+Detect speakers: scan the selected files with the checked identifiers. Detection only runs when you press this button, so changing identifiers or files with many documents does not freeze the dialog. The scan shows progress and can be cancelled.	Detekti parolantojn: skani la elektitajn dosierojn per la markitaj identigiloj. Detektado ruliĝas nur kiam vi premas tiun butonon, do ŝanĝo de identigiloj aŭ dosieroj kun multaj dokumentoj ne frostigas la dialogon. La skanado montras progreson kaj povas esti nuligata.
+Dictionary is empty	La vortaro estas malplena
+Different positions	Malsamaj pozicioj
+Direction	Direkto
+Discourse Analysis	Diskursanalizo
+Display frequencies	Montri oftecojn
+Display memo	Montri memoon
+Display summary statistics	Montri resumajn statistikojn
+Displayed file: 	Montrata dosiero: 
+Distance	Distanco
+Distance (characters)	Distanco (signoj)
+Distinct forms	Malsamaj formoj
+Distribute horizontal	Distribui horizontale
+Distribute vertical	Distribui vertikale
+Distribution by variable	Distribuo laŭ variablo
+Distribution by variable:	Distribuo laŭ variablo:
+Distribution of the topics per modality of the selected variable	Distribuo de la temoj laŭ modaleco de la elektita variablo
+Do not select sections of text with a combination of not underlined (not coded / annotated / case-assigned) and underlined (coded, annotated, case-assigned). Positions of the underlying codes / annotations / case-assigned may not correctly adjust if selected text is typed over or deleted.
+Do not code this text until you reload Coding - Code Text from the menu bar.	Ne elektu tekstosekciojn kiuj miksas ne substrekitajn (ne kodigitaj / ne anotaciitaj / ne kazatribuitaj) kaj substrekitajn (kodigitaj, anotaciitaj, kazatribuitaj) partojn. Pozicioj de la subkuŝantaj kodoj / anotacioj / kazatribuoj povas ne ĝuste adaptiĝi se elektita teksto estas tajpata supre aŭ forigata. / Ne kodigu tiun tekston ĝis vi reŝargos Kodigado - Kodigi tekston el la menubreto.
+Dock video back	Reen_doki la videon
+Document	Dokumento
+document(s)	dokumento(j)
+Documents	Dokumentoj
+Documents: 	Dokumentoj: 
+Dotted	Punktita
+Dotted with arrow	Punktita kun sago
+Dotted with bidirectional arrow	Punktita kun dudirekta sago
+Dotted without arrow	Punktita sen sago
+Double click case name to change the name. Click on Memo to edit a memo for the case. Click on Files to link files and file text to the case.	Duoble klaku la kazan nomon por ŝanĝi ĝin. Klaku Memo por redakti memoon por la kazo. Klaku Dosieroj por ligi dosierojn kaj dosiertekston al la kazo.
+Double click inserts the element into the transcription at the cursor position.	Duobla klako enmetas la elementon en la transskribaĵon ĉe la kursora pozicio.
+Double click the file row to view image, audio, or video	Duoble klaku la dosieran vicon por vidi bildon, aŭdion aŭ videon
+Double-click a "code as" cell to rename a speaker. Give two rows the same "code as" to merge them, for example to fix a typo.	Duoble klaku ĉelon "kodigi kiel" por alinomi parolanton. Donu al du vicoj la saman "kodigi kiel" por kunfandi ilin, ekzemple por korekti tajperaron.
+Double-click a "code as" name to edit	Duoble klaku nomon "kodigi kiel" por redakti
+Download search components	Elŝuti serĉajn komponantojn
+Downloading 	Elŝutado 
+dpi	dpi
+Drag on the wave to select, then click a code in the tree to assign it.	Trenu sur la ondo por elekti, poste klaku kodon en la arbo por atribui ĝin.
+Draw a red halo around the direct neighbours of this form in the graph	Desegni ruĝan haloo ĉirkaŭ la rektaj najbaroj de tiu formo en la grafo
+Dual coded: 	Duoble kodigita: 
+Duplicate	Duplikato
+Duplicate case names warning	Averto pri duplikataj kazaj nomoj
+Duplicate Error	Eraro: duplikato
+Duplicate file	Duplikata dosiero
+Duplicate filename: 	Duplikata dosiernomo: 
+Duplicate relation	Duplikata rilato
+Duplicated	Duplikatita
+Dynamic update text content	Dinamike ĝisdatigi tekstan enhavon
+E	Kaj
+e.g., is consequence of	ekz., estas sekvo de
+Edge threshold:	Sojlo de eĝo:
+edges	eĝoj
+Edges: 	Eĝoj: 
+Edit	Redakti
+Edit AI profile name	Redakti la nomon de la AI-profilo
+Edit AI prompts that can be used in various stages of the analysis	Redakti AI-instrukciojn uzeblajn en diversaj stadioj de la analizo
+Edit annotation	Redakti anotacion
+Edit chat title	Redakti la babilan titolon
+Edit end position	Redakti finan pozicion
+Edit label	Redakti etikedon
+Edit memo	Redakti memoon
+Edit Name	Redakti nomon
+Edit prompt or create your own (advanced option)	Redaktu la instrukcion aŭ kreu vian propran (spertula opcio)
+Edit prompts	Redakti instrukciojn
+Edit reference	Redakti referencon
+Edit relation	Redakti rilaton
+Edit segment end position	Redakti la finan pozicion de la segmento
+Edit segment start position	Redakti la komencan pozicion de la segmento
+Edit speaker	Redakti parolanton
+Edit start position	Redakti komencan pozicion
+Edit text	Redakti tekston
+Edit text 
+Click on a position, without selecting text, to type, delete, or paste text. 
+Select text that is not underlined and delete or paste over. 
+Avoid selecting text to delete or paste over if the selected text is underlined:
+(coded - red, annotated - yellow, case-assigned - green)
+As all assigned positions may be incorrect. 	Redakti tekston / Klaku pozicion, sen elekti tekston, por tajpi, forigi aŭ alglui tekston. / Elektu tekston kiu ne estas substrekita kaj forigu aŭ algluu supre. / Evitu elekti tekston por forigi aŭ alglui supre se la elektita teksto estas substrekita: / (kodigita - ruĝa, anotaciita - flava, kazatribuita - verda) / Ĉar ĉiuj atribuitaj pozicioj povas esti malĝustaj. 
+Edit text analysis prompts	Redakti la instrukciojn de AI-tekstanalizo
+Edit the memo of the selected link	Redakti la memoon de la elektita ligilo
+Edit the selected relation	Redakti la elektitan rilaton
+Edit Title	Redakti la titolon
+EDITING TEXT MODE (Ctrl+E)	REDAKTA TEKSTA REĜIMO (Ctrl+E)
+Eigenvalue	Eigenvaloro
+Eigenvalues and inertia of the correspondence analysis axes	Eigenvaloroj kaj inercio de la aksoj de la korespondanca analizo
+Embedding model:	Enkorpiga modelo:
+enable AI integration	ebligi AI-integriĝon
+End link. Coded item	Fina ligo. Kodigita ero
+End mark	Fina marko
+END OF TRANSCRIPT	FINO DE TRANSKRIPTO
+End segment	Fini segmenton
+Enlarge AI Agent	Pligrandigi la AI-agento
+Enter a good descriptive name for what you are looking for.	Enigu bonan priskriban nomon por tio kion vi serĉas.
+Enter case name	Enigi kazan nomon
+Enter date	Enigi daton
+Enter file name	Enigu dosiernomon
+Enter number for filter cut off	Enigu nombron por la fortranĉo de la filtrilo
+Enter project name	Enigu projektnomon
+Enter text below:	Enigu tekston malsupre:
+Enter the amount of change required. e.g. 10 for 10 pixels or -10 for a reduction of 10 pixels.	Enigu la bezonatan kvanton da ŝanĝo. ekz. 10 por 10 bilderoj aŭ -10 por malpliigo de 10 bilderoj.
+Enter the name of your language here	Enigu la nomon de via lingvo ĉi tie
+Enter your question here and press Enter to continue the chat	Enigu vian demandon ĉi tie kaj premu Enen por daŭrigi la babilon
+error 	eraro 
+Error communicating with 	Eraro de komunikado kun 
+Error retrieving source text	Eraro dum reprenado de la fonta teksto
+Error traceback (most recent call last):	Erara spuro (plej lasta voko laste):
+Everything selected	Ĉio elektita
+Exact	Ĝusta
+Exact (identical span)	Ĝusta (identa amplekso)
+Exact match text segments report	Raporto pri segmentoj kun ĝusta kongruo
+Example	Ekzemplo
+Exception handler	Traktilo de esceptoj
+Exclude code	Escepti kodon
+Exit	Eliri
+Exit Edit text 	Eliri la tekstan redaktilon 
+Expand	Etendi
+Expand graph	Etendi grafon
+Expand names	Etendi nomojn
+Expand or collapse branch	Etendi aŭ maletendi la branĉon
+Expected count	Atendata nombro
+explicates	eksplikas
+explicit file filter	eksplicita dosiera filtrilo
+Export	Eksporti
+Export all	Eksporti ĉion
+Export all journals as single text file.	Eksporti ĉiujn taglibrojn kiel unuopan tekstdosieron.
+Export as ODT file	Eksporti kiel ODT-dosiero
+Export attributes	Eksporti atributojn
+Export attributes to file	Eksporti atributojn al dosiero
+Export Chat	Eksporti la babilon
+Export Cluster Graph Image
+Right-click for format options
+	Eksporti bildon de grupiga grafo / Dekstre klaku por formato-opcioj / 
+Export Co-occurrence Graph Image
+Right-click for format options	Eksporti bildon de grafo de kunokaziĝoj / Dekstre klaku por formato-opcioj
+Export codebook as ODT file	Eksporti kodlibron kiel ODT-dosiero
+Export codebook with memos as ODT file	Eksporti kodlibron kun memooj kiel ODT-dosiero
+Export coded text as html	Eksporti kodigitan tekston kiel html
+Export complete	Eksportado kompleta
+Export CSV	Eksporti CSV-on
+Export error	Eraro de eksportado
+Export Excel	Eksporti al Excel
+Export Excel file	Eksporti Excel-dosieron
+Export Excel report of exact text coding matches for all  files.
+Ordered by file name and code name.	Eksporti Excel-raporton de ĝustaj kongruoj de tekstaj kodigoj por ĉiuj dosieroj. / Ordigita laŭ dosiernomo kaj kodnomo.
+Export failed	Eksportado malsukcesis
+Export file	Eksporti dosieron
+Export file from project folder as a linked file.
+Cannot export text transcription file associated with an audio or video as a linked file.	Eksporti dosieron el la projekta dosierujo kiel ligita dosiero. / Ne povas eksporti tekstan transskriban dosieron asociitan kun aŭdio aŭ video kiel ligita dosiero.
+Export file or case variables in columns for CSV or XLSX export	Eksporti dosierajn aŭ kazajn variablojn en kolumnoj por CSV- aŭ XLSX-eksporto
+Export format.
+
+To also export variables, check the variables checkbox and select csv or xlsx format.	Eksporta formato. /  / Por ankaŭ eksporti variablojn, marku la variablan markobutonon kaj elektu csv- aŭ xlsx-formaton.
+Export frame to file	Eksporti kadron al dosiero
+Export Graph Summary	Eksporti grafan resumon
+Export graph summary	Eksporti grafan resumon
+Export highlighted PDF	Eksporti emfazitan PDF-on
+Export HTML file	Eksporti HTML-dosieron
+Export image	Eksporti bildon
+Export image as html file.	Eksporti bildon kiel html-dosieron.
+Export image E	Eksporti bildon (E)
+Export matrix	Eksporti matricon
+Export memo as ODT file	Eksporti la memoon kiel ODT-dosiero
+Export ODT file	Eksporti ODT-dosieron
+Export ODT Report	Eksporti ODT-raporton
+Export options.
+pdf highlight: copy of the pdf with codings as native annotations.
+odt report: report of the coded text and areas.	Eksportaj opcioj. / pdf-elstarigo: kopio de la pdf kun kodigoj kiel enoriginaj anotacioj. / odt-raporto: raporto de la kodigita teksto kaj areoj.
+Export Pdf image	Eksporti PDF-bildon
+Export references	Eksporti referencojn
+Export report to HTML file	Eksporti la raporton al HTML-dosiero
+Export segment	Eksporti segmenton
+Export segment to file	Eksporti segmenton al dosiero
+Export selected file.
+Text files (from any source) are exported from the text stored in the database as .txt files.
+(You can open the project folder and copy/paste the original text file if preferred.)	Eksporti la elektitan dosieron. / Tekstaj dosieroj (el iu ajn fonto) estas eksportataj el la teksto konservita en la datumbazo kiel .txt-dosieroj. / (Vi povas malfermi la projektan dosierujon kaj kopii/alglui la originalan tekstdosieron se vi preferas.)
+Export successful	Eksportado sukcesa
+Export Successful	Eksportado sukcesa
+Export the classes, profiles and representative text segments (CSV)	Eksporti la klasojn, profilojn kaj reprezentajn tekstsegmentojn (CSV)
+Export the current corpus to  IRaMuTeQ text format.
+Whole documents if all codes are selected, otherwise the coded texts of the selected codes.	Eksporti la nunan korpuson al IRaMuTeQ-teksta formato. / Tutaj dokumentoj se ĉiuj kodoj estas elektitaj, alie la kodigitaj tekstoj de la elektitaj kodoj.
+Export the displayed links to an Excel file	Eksporti la montratajn ligilojn al Excel-dosiero
+Export the factor map as a PNG image	Eksporti la faktoran mapon kiel PNG-bildo
+Export the form and modality coordinates (CSV)	Eksporti la koordinatojn de formoj kaj modalecoj (CSV)
+Export the report in ODT (Open Text Document) format	Eksporti la raporton en ODT-formato (OpenDocument)
+Export the report to a CSV file	Eksporti la raporton al CSV-dosiero
+Export the similarity graph as a PNG image	Eksporti la grafon de simileco kiel PNG-bildo
+Export the specificities report to an HTML file	Eksporti la specifaĵan raporton al HTML-dosiero
+Export the specificities table to a CSV file	Eksporti la specifaĵan tabelon al CSV-dosiero
+Export the topics and their distribution (CSV)	Eksporti la temojn kaj ilian distribuon (CSV)
+Export to	Eksporti al
+Export to CSV file	Eksporti al CSV-dosiero
+Export to Draw.io	Eksporti al Draw.io
+Export to Excel	Eksporti al Excel
+Export to file	Eksporti al dosiero
+Export to Gephi. GraphML format	Eksporti al Gephi. GraphML-formato
+Export to linked file	Eksporti al ligita dosiero
+Export to ODT file	Eksporti al ODT-dosiero
+Export user relations	Eksporti uzantajn rilatojn
+Exported to: 	Eksportita al: 
+External image file: 	Ekstera bildodosiero: 
+External MCP	Ekstera MCP
+External MCP privacy warning	Averto pri privateco de ekstera MCP
+Extra thick (6px)	Plie dika (6px)
+Extract pdf text	Ekstrakti PDF-tekston
+Field	Kampo
+Field name invalid	Nevalida kampan nomo
+Figure saved	Figuro konservita
+Figure saved to: 	Figuro konservita al: 
+File	Dosiero
+File 1:	Dosiero 1:
+File 2:	Dosiero 2:
+File added to case	Dosiero aldonita al kazo
+File and case matrix options	Opcioj de dosiera kaj kaza matrico
+File attributes filter	Filtrilo de dosieraj atributoj
+File categories	Dosieraj kategorioj
+File copied: 	Dosiero kopiita: 
+File created: 	Dosiero kreita: 
+File exists	Dosiero ekzistas
+File Export	Dosiera eksporto
+File export	Dosiera eksporto
+File filter	Dosiera filtrilo
+File item	Dosiera ero
+File Journal	Taglibro de dosiero
+File memo	Dosiera memo
+File Memo	Memo de dosiero
+File name	Dosiernomo
+File name filter	Filtrilo de dosiernomo
+File not found: 	Dosiero ne trovita: 
+File replaced	Dosiero anstataŭigita
+File selected	Dosiero elektita
+File summary	Resumo de dosiero
+File summary report	Dosiera resuma raporto
+File type order	Ordo laŭ dosiertipo
+File with latest coding	Dosiero kun la plej freŝa kodigo
+File(s):	Dosiero(j):
+File:	Dosiero:
+FILE: 	DOSIERO: 
+Filename	Dosiernomo
+Files	Dosieroj
+files	dosieroj
+Files by codes	Dosieroj laŭ kodoj
+Files currently selected for the speaker scan. Hover to see the full list; use Select files to adjust it.	Dosieroj nun elektitaj por la parolanta skanado. Ŝvebigu por vidi la plenan liston; uzu Elekti dosierojn por ĝustigi ĝin.
+Files exported	Dosieroj eksportitaj
+Files linked to references	Dosieroj ligitaj al referencoj
+Files linked: 	Dosieroj ligitaj: 
+Files not exported: 	Dosieroj ne eksportitaj: 
+Files selected	Dosieroj elektitaj
+Files selected by attributes	Dosieroj elektitaj laŭ atributoj
+Files selected: 	Dosieroj elektitaj: 
+Files to add	Dosieroj por aldoni
+Files. Right click for selection options.	Dosieroj. Dekstre klaku por elekto-opcioj.
+FILES: 	DOSIEROJ: 
+Files: 	Dosieroj: 
+Files: All	Dosieroj: Ĉiuj
+Filter	Filtrilo
+Filter by segment type	Filtri laŭ segmenta tipo
+Filter deleted	Filtrilo forigita
+Filter equals: 	Filtrilo egala al: 
+Filter files by attributes	Filtri dosierojn laŭ atributoj
+Filter links by segment text, code, file, relation, memo or coder	Filtri ligilojn laŭ segmenta teksto, kodo, dosiero, rilato, memo aŭ kodanto
+Filter name exists	Filtrila nomo jam ekzistas
+Filter on text like	Filtri tekston kiel
+Filter out values below:	Filtri ekster valorojn sub:
+Filter relations by name	Filtri rilatojn laŭ nomo
+Filter results for those marked Important	Filtri rezultojn por tiuj markitaj Gravaj
+Filter results for those marked important.	Filtri rezultojn por tiuj markitaj gravaj.
+Filter rows by any text	Filtri vicojn per iu ajn teksto
+Filter time stamps	Filtri tempomarkojn
+Filter with the help of attributes	Filtri per la helpo de atributoj
+Filter: 	Filtrilo: 
+Filtered: 	Filtrita: 
+Find code	Trovi kodon
+Find text files with emoji.
+Update the stored coded text if there is a discrepancy.	Trovi tekstajn dosierojn kun emoĝioj. / Ĝisdatigi la konservitan kodigitan tekston se ekzistas malkongruo.
+Finished merging 	Kunfandado finita 
+Finishing	Finado
+First coded	Unue kodigita
+first match in file	unua kongruo en la dosiero
+Fit and center view	Adapti kaj centrigi la vidon
+Fit and Center View	Adapti kaj centrigi la vidon
+Fit page width	Adapti al paĝolarĝeco
+Fit view	Adapti vidon
+Fixed file path: 	Korektita dosiervojo: 
+Folder creation	Kreado de dosierujo
+Font and size	Tiparo kaj grandeco
+Font size	Tipargrandeco
+Font size for codes tree	Tipara grandeco por la koda arbo
+Font size for documents	Tipara grandeco por dokumentoj
+Foreground	Malfono
+Form	Formo
+Forms occurring at least this many times appear as nodes.	Formoj aperantaj almenaŭ tiom da fojojn aperas kiel nodoj.
+Forms: 	Formoj: 
+Forward	Antaŭen
+Forward 30 seconds	Antaŭen 30 sekundojn
+Forward 30 seconds. Alt + Plus
+Forward 5 seconds. Press 5	Antaŭen 30 sekundojn. Alt + Pluso / Antaŭen 5 sekundojn. Premu 5
+Forward 30 seconds. Alt + Plus
+Keypress 5 - Forward 5 seconds	Antaŭen 30 sekundojn. Alt + Pluso / Klavpremo 5 - Antaŭen 5 sekundojn
+Frame saved	Kadro konservita
+Framework: 	Kadro: 
+Free search	Libera serĉo
+Free text	Libera teksto
+Free text item	Libera teksta ero
+Frequencies (decreasing)	Frekvencoj (malkreskantaj)
+Frequency	Ofteco
+Frequency / Coverage	Frekvenco / Kovrado
+Frequency ascending	Ofteco kreskante
+Frequency descending	Ofteco malkreskante
+Frequency table	Frekvencotabelo
+Frequency:	Frekvenco:
+From -1.0 (strong negative relationship) to 1.0 (strong positive relationship). 0.0 is neutral.	De -1.0 (forta negativa rilato) ĝis 1.0 (forta pozitiva rilato). 0.0 estas neŭtrala.
+From page	De paĝo
+Full access	Plena aliro
+Full File (highlight)	Tuta dosiero (elstarigita)
+General font and size	Ĝenerala tiparo kaj grandeco
+General Parameters:	Ĝeneralaj parametroj:
+Generate	Generigi
+Generated on: 	Generita la: 
+Generated report	Generita raporto
+Generated report: 	Generita raporto: 
+Gephi Export	Eksporto al Gephi
+Get Access:	Akiri aliron:
+Give a short description so that the AI can better understand what you are looking for	Donu mallongan priskribon por ke la AI pli bone komprenu kion vi serĉas
+Go to bookmark	Iri al legosigno
+Go to bookmark (Ctrl Shift B)	Iri al legosigno (Ctrl Maj B)
+Go to bookmark (Shift B)
+To set a bookmark press B	Iri al legosigno (Maj + B) / Por agordi legosignon premu B
+Go to page	Iri al paĝo
+Go to page number	Iri al paĝonumero
+Go to segment	Iri al la segmento
+Go to source segment	Iri al la fonta segmento
+Go to target segment	Iri al cela segmento
+Graph	Grafo
+Graph '	Grafo '
+Graph analytical summary	Analiza grafa resumo
+Graph description	Grafpriskribo
+Graph models	Grafaj modeloj
+Graph Models	Grafaj modeloj
+Graph name	Nomo de la grafo
+Graph Visualisation	Grafa bildigo
+Graphs	Grafoj
+Graphs tab	Langeto Grafoj
+gray	griza
+Gray	Griza
+green	verda
+Green	Verda
+Green blind	Verde blinda
+green underline = Assigned to case.
+red underline = Assigned to code or annotation	verda substreko = Atribuita al kazo. / ruĝa substreko = Atribuita al kodo aŭ anotacio
+Green weak	Verde malforta
+Guide	Gvidilo
+Hapax	Hapaxo
+Heatmap	Varmomapo
+Heatmap charts	Varmomapaj diagramoj
+Height	Alteco
+Height: 	Alteco: 
+Help	Helpo
+Help contents	Helpenhavo
+Help for this tab	Helpo por tiu langeto
+Help menu shortcuts	Mallongigoj de la menuo Helpo
+Hidden column: 	Kaŝita kolumno: 
+Hidden columns: 	Kaŝitaj kolumnoj: 
+Hide	Kaŝi
+Hide assigned files	Kaŝi atribuitajn dosierojn
+Hide assigned references	Kaŝi atribuitajn referencojn
+Hide attributes	Kaŝi atributojn
+Hide blank lines	Kaŝi malplenajn liniojn
+Hide code stripes margin	Kaŝi la marĝenon de kodostrioj
+Hide column	Kaŝi kolumnon
+Hide column: 	Kaŝi kolumnon: 
+Hide Columns	Kaŝi kolumnojn
+Hide columns starting with	Kaŝi kolumnojn komenciĝantajn per
+Hide control panel	Kaŝi la kontrolpanelon
+Hide control panel (H)	Kaŝi la kontrolpanelon (H)
+Hide frequencies	Kaŝi oftecojn
+Hide memo	Kaŝi memoon
+Hide the action log panel	Kaŝi la agoprotokolan panelon
+Hide values like	Kaŝi valorojn similajn al
+Hierarchy Path	Hierarkia vojo
+Highlight area - blur	Emfazi areon - malklarige
+Highlight area - gray	Emfazi areon - grize
+Highlight area - solarize	Emfazi areon - solarize
+Highlight colour	Elstariga koloro
+Highlight style	Emfazostilo
+Highlighted PDF exported: 	Emfazita PDF eksportita: 
+How each speaker is marked at the start of a line: Name: , #Name: , @Name: , [Name] , {Name} , or a custom pattern. Auto-detect picks the format with the most turns.	Kiel ĉiu parolanto estas markata ĉe la komenco de linio: Name: , #Name: , @Name: , [Name] , {Name} , aŭ propra padrono. Aŭtomata detekto elektas la formaton kun la plej multaj paroloj.
+html	html
+HTML export	HTML-eksporto
+Id	Identigilo
+If checked: All the rows of a qualitative column will be collated into one text file.
+If unchecked: Each qualitative answer will be an individual text file within the database.	Se markita: Ĉiuj vicoj de kvalita kolumno estos kunigitaj en unu tekstdosieron. / Se malmarkita: Ĉiu kvalita respondo estos aparta tekstdosiero ene de la datumbazo.
+If deselected (default), the AI searches for new material only. Segments already coded with this code are excluded from the results.	Se malelektita (defaŭlto), la AI serĉas nur novan materialon. Segmentoj jam kodigitaj per tiu kodo estas ekskludataj el la rezultoj.
+If portions of a text file are assigned to a case,
+the code frequency and total text characters may be incorrect.
+Codings from the entire text file are used for the calculations.	Se partoj de tekstdosiero estas atribuitaj al kazo, / la kodfrekvenco kaj la totala nombro da tekstsignoj povas esti malĝustaj. / Por la kalkuloj estas uzataj la kodigoj de la tuta tekstdosiero.
+If portions of a text file are assigned to a case, the code frequency and total text characters may be incorrect.
+Codings from the entire text file are used for the calculations.	Se partoj de tekstdosiero estas atribuitaj al kazo, la kodfrekvenco kaj la totala nombro da tekstsignoj povas esti malĝustaj. / Por la kalkuloj estas uzataj la kodigoj de la tuta tekstdosiero.
+If selected, the conversations will be in the same language as the rest of the user interface. You can select this language at the top of this window.	Se elektita, la babiloj estos en la sama lingvo kiel la resto de la uzantinterfaco. Vi povas elekti tiun lingvon supre de tiu fenestro.
+Ignore time stamps during detection, so they are not mistaken for speaker names. Covers the transcript formats used in Code A/V: [hh:mm:ss] [mm:ss] [hh.mm.ss] [mm.ss] {hh:mm:ss} #hh:mm:ss.sss#, subtitle arrows in SRT (hh:mm:ss,sss --> hh:mm:ss,sss) and WebVTT (hh:mm:ss.sss --> hh:mm:ss.sss, hours optional), and bare hh:mm:ss / mm:ss times.	Ignori tempomarkojn dum detektado, por ke ili ne estu konfuzitaj kun parolantaj nomoj. Kovras la transskribajn formatojn uzatajn en Kodigi A/V: [hh:mm:ss] [mm:ss] [hh.mm.ss] [mm.ss] {hh:mm:ss} #hh:mm:ss.sss#, subitrajlojn en SRT (hh:mm:ss,sss --> hh:mm:ss,sss) kaj WebVTT (hh:mm:ss.sss --> hh:mm:ss.sss, horoj opciaj), kaj nudajn hh:mm:ss / mm:ss tempojn.
+illustrates	ilustras
+Image areas overlap	Bildaj areoj interkovras
+Image coding	Bilda kodigado
+IMAGE CODINGS: 	BILDAJ KODIGOJ: 
+Image details	Bildaj detaloj
+Image Error	Bilda eraro
+Image error	Bilda eraro
+Image exported	Bildo eksportita
+Image exported: 	Bildo eksportita: 
+Image height	Bilda alto
+Image highlight error	Eraro de bilda emfazo
+Image not available: 	Bildo ne disponebla: 
+Image saved	Bildo konservita
+Image width	Bilda larĝo
+Image: 	Bildo: 
+Images	Bildoj
+Images vertically	Bildoj vertikale
+Import	Importi
+Import and edit codebook	Importi kaj redakti kodlibron
+Import as copies	Importi kiel kopiojn
+Import attachments (PDF/EPUB)	Importi aldonaĵojn (PDF/EPUB)
+Import Attributes	Importi atributojn
+Import cases	Importi kazojn
+Import cases
+Import from a csv or xlsx file.
+The file must have a header row and the first column must have the unique case names or identifiers. Subsequent columns are attributes for each case.	Importi kazojn / Importi el csv- aŭ xlsx-dosiero. / La dosiero devas havi kapvicon kaj la unua kolumno devas enhavi la unikajn kazajn nomojn aŭ identigilojn. Postaj kolumnoj estas atributoj por ĉiu kazo.
+Import codebook	Importi kodlibron
+Import complete	Importado kompleta
+Import error	Eraro de importado
+Import failed	Importado malsukcesis
+Import file	Importi dosieron
+Import file into project folder	Importi dosieron en la projektan dosierujon
+Import from survey: 	Importi el enketo: 
+Import linked file	Importi ligitan dosieron
+Import linked file into project folder	Importi ligitan dosieron en la projektan dosierujon
+Import plain text codes list	Importi liston de puraj tekstaj kodoj
+Import project	Importi projekton
+Import references	Importi referencojn
+Import references RIS format	Importi referencojn en RIS-formato
+Import references. RIS or NBIB (PubMed) format.	Importi referencojn. RIS- aŭ NBIB-formato (PubMed).
+Import survey	Importi enketon
+Import survey
+
+For csv and tsv files, please avoid using the following in the column names:  , ; |
+
+Surveys with many entries (e.g. more than 1,000) please wait, as importation will be slow.	Importi enketon /  / Por csv- kaj tsv-dosieroj, bonvolu eviti uzi la sekvantajn en la kolumnonomoj:  , ; | /  / Enketoj kun multaj enskriboj (ekz. pli ol 1000) bonvolu atendi, ĉar la importado estos malrapida.
+Import transcription from file	Importi transskribon el dosiero
+Import transcriptions	Importi transskribojn
+Import twitter data	Importi Twitter-datenojn
+Import user relations	Importi uzantajn rilatojn
+IMPORTANT	GRAVA
+Important mark	Grava marko
+Imported category: 	Importita kategorio: 
+Imported code: 	Importita kodo: 
+Imported: 	Importita: 
+Importing	Importado
+Importing codes from: 	Importado de kodoj el: 
+Importing from: 	Importado el: 
+Importing references	Importado de referencoj
+IMPORTING REFI-QDA PROJECT	IMPORTADO DE REFI-QDA-PROJEKTO
+IMPORTING RQDA PROJECT	IMPORTADO DE RQDA-PROJEKTO
+IMPORTING SONAL PROJECT	IMPORTADO DE SONAL-PROJEKTO
+in category 	en kategorio 
+Include coded segments	Inkluzivi kodigitajn segmentojn
+Include journal	Inkluzivi taglibron
+Include speaker name	Inkluzivi la parolantan nomon
+Inclusion	Inkludo
+Inclusion (one inside another)	Inkludo (unu ene de alia)
+Increase play rate	Plirapidigi ludadon
+Increase play rate
+Ctrl + Shift + >	Pliigi la luddinamikon / Ctrl + Shift + >
+Increase play rate Key >	Pliiigi la luddinamikon Klavo >
+Index created	Indekso kreita
+Info	Informo
+Information	Informo
+Initial context unit	Komenca kunteksta unuo
+Initial context units	Komencaj kuntekstaj unuoj
+Inline codes	Enliniaj kodoj
+Insert	Enmeti
+Insert a bibliographic reference from the project	Enmeti bibliografian referencon el la projekto
+Insert a bibliographic reference linked to this item	Enmeti bibliografian referencon ligitan al tiu ero
+Insert coded segments from any file, case or code in the project	Enmeti kodigitajn segmentojn el iu ajn dosiero, kazo aŭ kodo en la projekto
+Insert coded segments linked to this item	Enmeti kodigitajn segmentojn ligitajn al tiu ero
+Insert current date and time at the cursor position	Enmeti la nunan daton kaj tempon ĉe la kursora pozicio
+Insert quotes	Enmeti citaĵojn
+Insert reference	Enmeti referencon
+Insert the next speaker automatically on each line break (Alt+Enter inserts one regardless).	Aŭtomate enmeti la venontan parolanton ĉe ĉiu liniosalto (Alt+Enen enmetas unu ĉiel).
+Insert timestamp	Enmeti tempomarkon
+Insert timestamp (Ctrl+T)	Enmeti tempindikon (Ctrl+T)
+Insert timestamp here	Enmeti tempindikon ĉi tie
+Insert timestamp in format	Enmeti tempindikon laŭ la formato
+Inserting cases: 	Enigo de kazoj: 
+Interactive resize	Interaga regrandigo
+Internal image file	Interna bildodosiero
+Internal planning	Interna planado
+Internal reflection	Interna pripenso
+Internal replanning	Interna replanado
+Internal step	Interna paŝo
+Internal text document	Interna tekstdokumento
+Internal video file	Interna videodosiero
+Intersecting: 	Sekcanta: 
+Intersections Coder: 	Sekcoj de kodanto: 
+Intersections: 	Sekcoj: 
+intervenes in	intervenadas en
+into	en
+Into: 	En: 
+Invalid API key	Nevalida API-ŝlosilo
+Invalid format	Nevalida formato
+Invalid input	Nevalida enigo
+Invalid regex: 	Nevalida regex: 
+Invert direction	Inversigi direkton
+Invert the direction of the selected links	Inversigi la direkton de la elektitaj ligiloj
+iramuteq	iramuteq
+IRaMuTeQ corpus	IRaMuTeQ-korpuso
+IRaMuTeQ export	IRaMuTeQ-eksporto
+IRaMuTeQ format: 	IRaMuTeQ-formato: 
+is a	estas
+is already in use	jam estas uzata
+is anchor example for	estas ankra ekzemplo por
+is associated with	estas asociita kun
+is candidate theme for	estas kandidata temo por
+is cause of	estas kaŭzo de
+is central phenomenon	estas centra fenomeno
+is coding rule for	estas kodiga regulo por
+is condition for	estas kondiĉo por
+is consequence of	estas sekvo de
+is context for	estas kunteksto por
+is dimension of	estas dimensio de
+is embodied in	estas enkarnigita en
+is essence of	estas esenco de
+is horizon of	estas horizonto de
+is initial code for	estas komenca kodo por
+is intertextual with	estas interteksta kun
+is main category of	estas ĉefa kategorio de
+is metaphor for	estas metaforo por
+is modality of	estas modaleco de
+is part of	estas parto de
+is property of	estas eco de
+is register of	estas registro de
+is relational to	rilatas al
+is situated in	estas situigita en
+is strategy for	estas strategio por
+is structural description of	estas struktura priskribo de
+is subcategory of	estas subkategorio de
+is subtheme of	estas subtemo de
+is temporalized as	estas tempigita kiel
+is textural description of	estas tekstura priskribo de
+is theme of	estas temo de
+Issue	Numero
+Italic	Kursiva
+Item	Ero
+Jaccard index	Jaccard-indekso
+jid	jid
+Journal	Taglibro
+Journal created: 	Taglibro kreita: 
+Journal deleted: 	Taglibro forigita: 
+Journal export	Eksporto de taglibro
+Journal name	Nomo de la taglibro
+Journal name in use	Taglibra nomo jam uzata
+Journal or Publication Title	Titolo de revuo aŭ publikaĵo
+Journal, edited {0}	Taglibro, redaktita {0}
+Journal:	Taglibro:
+Journal: 	Taglibro: 
+Journals	Taglibroj
+Journals to add	Taglibroj por aldoni
+Journals: 	Taglibroj: 
+Jump to search box	Salti al la serĉujo
+justifies	pravigas
+Kappa: 	Kapo: 
+Keep	Konservi
+Keep current profile	Konservi la nunan profilon
+Keep the specificities with a two-sided p-value <= threshold	Konservi la specifaĵojn kun dudirekta p-valoro <= sojlo
+Key Shortcuts	Klavaj ŝparvojoj
+Keywords	Ŝlosilvortoj
+Label font size 10	Etikeda tipargrandeco 10
+Labelled relations	Etikeditaj rilatoj
+Language	Lingvo
+Language for AI conversations: 	Lingvo por AI-babiloj: 
+Language used for tokenisation, stopwords and light stemming	Lingvo uzata por ĵetonigo, haltvortoj kaj malpeza vortradikigo
+Language:	Lingvo:
+Large Model:	Granda modelo:
+Last AI chat	Lasta AI-babilo
+Last coded	Laste kodigita
+Last coded, {0}	Laste kodigita, {0}
+last match in file	lasta kongruo en la dosiero
+Last Page	Lasta paĝo
+Latest Release: 	Plej nova eldono: 
+leads to	kondukas al
+Left click on the slider button and drag left or right to change media position.	Maldekstre klaku la glitilan butonon kaj trenu maldekstren aŭ dekstren por ŝanĝi la aŭdvidan pozicion.
+Left to Right	De maldekstre dekstren
+Left, icons only	Maldekstre, nur piktogramoj
+legitimizes	legitimigas
+Lexicometry (text statistics)	Leksikometrio (tekstaj statistikoj)
+Light stemming	Malpeza vortradikigo
+Light stemming (truncate trailing suffixes).
+Heavy lemmatizer not used.	Malpeza vortradikigo (forigas finajn sufiksojn). / Peza lematizilo ne estas uzata.
+Line color	Linia koloro
+Line end item(s)	Fina(j) ero(j) de la linio
+Line start item	Komencero de la linio
+Line style	Linia stilo
+Link categories under category	Ligi kategoriojn sub kategorio
+Link category under category	Ligi kategorion sub kategorion
+Link code to category	Ligi kodon al kategorio
+Link code under code	Ligi kodon sub kodon
+Link code: Select category	Ligi kodon: elektu kategorion
+Link Coded Segments	Ligi kodigitajn segmentojn
+Link codes to category	Ligi kodojn al kategorio
+Link codes under code	Ligi kodojn sub kodo
+Link codes: Select category	Ligi kodojn: elektu kategorion
+Link deleted	Ligo forigita
+Link error	Eraro de ligilo
+Link exists	Ligilo ekzistas
+Link from coded item	Ligi el kodigita ero
+Link memo	Memo de ligilo
+Link memo, saved automatically	Memo de ligilo, aŭtomate konservata
+Link selected	Ligi la elektaĵon
+Link selected files to selected reference	Ligi la elektitajn dosierojn al la elektita referenco
+Link to a file that is outside the project folder	Ligi al dosiero kiu estas ekster la projekta dosierujo
+Link to file	Ligi al dosiero
+Link under: Select category	Ligi sub: elektu kategorion
+Link updated	Ligo ĝisdatigita
+Link warning	Averto pri ligilo
+Link: 	Ligo: 
+Linked text to case	Ligita teksto al kazo
+LINKED TEXT: 	LIGITA TEKSTO: 
+Linking Error	Eraro de ligado
+Links	Ligiloj
+Links: 	Ligiloj: 
+Load a transcription file (.txt, .srt, .vtt) into the transcription	Ŝargi transskriban dosieron (.txt, .srt, .vtt) en la transskribaĵon
+Load filter settings	Ŝargi filtrilajn agordojn
+Load graph	Ŝargi grafon
+Load graph
+Right-click for options	Ŝargi grafon / Dekstre klaku por opcioj
+Load graph errors	Eraroj de grafa ŝargado
+Load saved table display setting.
+(Hidden rows and columns and column sizing)	Ŝargi konservitan agordon de tabela vidigo. / (Kaŝitaj vicoj kaj kolumnoj kaj kolumna grandeco)
+Load table display settings	Ŝargi tabelajn montragordojn
+Load transcription	Ŝargi transskribon
+Loaded graph: 	Ŝargita grafo: 
+Loaded prompt: {name}	Ŝargita instrukcio: {name}
+Loaded prompts: {names}	Ŝargitaj instrukcioj: {names}
+Local Zotero install (experimental)	Loka Zotero-instalo (eksperimenta)
+Loop selected segment	Ripetludi la elektitan segmenton
+Loop selection	Ripetludi la elektaĵon
+Loop the selected range	Ripetludi la elektitan intervalon
+Made by coder: 	Farita de kodanto: 
+magenta	magenta
+Magenta	Magenta
+Main tabs	Ĉefaj langetoj
+Make Word Cloud	Krei vortonubon
+Manage	Administri
+Manage Attributes	Administri atributojn
+Manage attributes	Administri atributojn
+Manage bad links to files	Administri malbonajn ligilojn al dosieroj
+Manage cases	Administri kazojn
+Manage file links	Administri dosierajn ligilojn
+Manage files	Administri dosierojn
+Manage journals	Administri taglibrojn
+Manage links	Administri ligilojn
+Manage menu key shortcuts	Klavaj mallongigoj de la menuo Administro
+Manage references	Administri referencojn
+Mapping marked segments	Mapado de markitaj segmentoj
+Mark	Marki
+Mark (Q)	Marki (Q)
+Mark speakers	Marki parolantojn
+Mark Speakers	Marki parolantojn
+Mark speakers in the transcript	Marki parolantojn en la transskribaĵo
+Mark speakers.
+Limited to names up to 63 characters long. 
+The name must be at the start of a new line.
+Formatted like below for name detection.
+"Name:", "{Name}, or "[Name]"	Marki parolantojn. / Limigita al nomoj ĝis 63 signoj longaj. / La nomo devas esti ĉe la komenco de nova linio. / Formatita kiel sube por detekto de nomoj. / "Name:", "{Name}, aŭ "[Name]"
+Mark with new code	Marki per nova kodo
+marker	markilo
+Marker	Markilo
+marker light	helmarkilo
+Marker light	Malpeza markilo
+Match not found	Kongruo ne trovita
+Matches: 	Kongruoj: 
+Matching exact coded text for multiple codes are collated into one line.	Ĝuste kongrua kodigita teksto por pluraj kodoj estas kunigata en unu linion.
+Matrix	Matrico
+Matrix exported	Matrico eksportita
+Matrix exported: 	Matrico eksportita: 
+Max classes:	Maksimumo da klasoj:
+Max segments to display  (0 = none):	Maksimumo da segmentoj por montri (0 = neniu):
+Max words	Maksimumo da vortoj
+Maximum	Maksimumo
+Maximum number of classes (default 10, as in IRaMuTeQ)	Maksimuma nombro da klasoj (defaŭlto 10, kiel en IRaMuTeQ)
+Maximum words	Maksimumo da vortoj
+Maximum: 	Maksimumo: 
+MCP active	MCP aktiva
+Measure	Mezuro
+Media coding	Kodigado de aŭdvidaĵoj
+Media coding: 	Kodigado de aŭdvidaĵoj: 
+Media files to copy	Kopiendaj aŭdvidaj dosieroj
+Media not found	Aŭdvidaĵo ne trovita
+Media path: 	Vojo al aŭdvidaĵo: 
+Media player backend	 Interna parto de aŭdvida ludilo
+Media: 	Aŭdvidaĵo: 
+Memo	Memo
+Memo already imported	Memo jam importita
+Memo coded area	Memo de kodigita areo
+Memo coded text (M)	Memo de kodigita teksto (M)
+Memo export	Memoeksporto
+Memo for 	Memo por 
+Memo for area: 	Memo por areo: 
+Memo for Attribute 	Memo por la atributo 
+Memo for case 	Memo por la kazo 
+Memo for Category 	Memo por la kategorio 
+Memo for Category: 	Memo por la kategorio: 
+Memo for category: 	Memo por la kategorio: 
+Memo for Code 	Memo por la kodo 
+Memo for code: 	Memo por la kodo: 
+Memo for Code: 	Memo por la kodo: 
+Memo for coded	Memo por kodigita ero
+Memo for Coded: 	Memo por kodigita: 
+Memo for duration: 	Memo por tempodaŭro: 
+Memo for file 	Memo por dosiero 
+Memo for link: 	Memo por la ligilo: 
+Memo for project 	Memo por la projekto 
+Memo for segment	Memo por la segmento
+Memo for Segment	Memo por la segmento
+Memo for this coded section	Memo por tiu kodigita sekcio
+Memo for: 	Memo por: 
+Memo reporting options	Opcioj de memoa raportado
+Memo updated: 	Memo ĝisdatigita: 
+MEMO: 	MEMO: 
+Memo: 	Memo: 
+Memos	Memoj
+Memos for transcript: 	Memoj por transskribo: 
+Memos in the graph	Memooj en la grafo
+Memos of coded segments	Memooj de kodigitaj segmentoj
+Menu key shortcuts	Klavaj mallongigoj de menuoj
+Menu not found: 	Menuo ne trovita: 
+Menu shortcuts	Menuaj mallongigoj
+Merge	Kunfandi
+Merge cancelled	Kunfando nuligita
+Merge category into category	Kunfandi kategorion en kategorion
+Merge code into code	Kunfandi kodon en kodon
+Merge code: 	Kunfandi kodon: 
+Merge codes	Kunfandi kodojn
+Merge failed	Kunfando malsukcesis
+Merge into new code	Kunfandi en novan kodon
+Merge into: Select category	Kunfandi en: elektu kategorion
+Merge into: Select code	Kunfandi en: elektu kodon
+Merge preview	Antaŭvido de kunfando
+Merge project into this project	Kunfandi projekton en tiun projekton
+Merge projects	Kunfandi projektojn
+Merge relations	Kunfandi rilatojn
+merged	kunfandita
+Merged from category 	Kunfandita el kategorio 
+Merged from code 	Kunfandita el kodo 
+Merged: 	Kunfandita: 
+Merging	Kunfandado
+Merging annotations	Kunfandado de anotacioj
+Merging audio/video codings	Kunfandado de aŭdvideaj kodigoj
+Merging coded audio/video segments	Kunfandado de kodigitaj aŭdvideaj segmentoj
+Merging coded image areas	Kunfandado de kodigitaj bildareoj
+Merging coded text	Kunfandado de kodigita teksto
+Merging: 	Kunfandado: 
+Min active forms:	Minimumo da aktivaj formoj:
+Min documents per topic:	Minimumo da dokumentoj per temo:
+Min text segments per class:	Minimumo da tekstsegmentoj per klaso:
+MINIMAL	MINIMUMA
+Minimum	Minimumo
+Minimum active forms:	Minimumo da aktivaj formoj:
+Minimum association value for an edge between two forms in the similarity graph.	Minimuma asocivaloro por eĝo inter du formoj en la grafo de simileco.
+Minimum frequency for a form to be an 'active' form.
+Used in the forms x text segments table (default 3)	Minimuma ofteco por ke formo estu 'aktiva' formo. / Uzata en la tabelo formoj x tekstsegmentoj (defaŭlto 3)
+Minimum frequency for a form to be an active form.
+Forms occurring at least this many times in the corpus are used in the analyses.	Minimuma ofteco por ke formo estu aktiva formo. / Formoj aperantaj almenaŭ tiom da fojojn en la korpuso estas uzataj en la analizoj.
+Minimum frequency for a form to be an active form. 
+Forms occurring at least this many times in the corpus are used in the analyses.	Minimuma ofteco por ke formo estu aktiva formo. / Formoj aperantaj almenaŭ tiom da fojojn en la korpuso estas uzataj en la analizoj.
+Minimum number of documents in a topic (smaller groups are noise)	Minimuma nombro da dokumentoj en temo (pli malgrandaj grupoj estas bruo)
+Minimum number of text segments in each side of a split.	Minimuma nombro da tekstsegmentoj en ĉiu flanko de disdivido.
+Minimum: 	Minimumo: 
+Miscellaneous	Diversaĵoj
+Modality	Modaleco
+Model	Modelo
+Model: 	Modelo: 
+Modified	Modifita
+Modify	Modifi
+Most representative initial text segments of the selected class	Plej reprezentaj komencaj tekstsegmentoj de la elektita klaso
+Most representative initial text segments:	Plej reprezentaj komencaj tekstsegmentoj:
+Move and Resize	Movi kaj regrandigi
+Move code or category	Movi kodon aŭ kategorion
+Move code to F6	Movi kodon al (F6)
+Move horizontally	Movi horizontale
+Move multiple codes	Movi plurajn kodojn
+Move multiple codes F7	Movi plurajn kodojn (F7)
+Move or resize	Movi aŭ regrandigi
+Move or resize area	Movi aŭ regrandigi areon
+Move vertically	Movi vertikale
+Move: Select multiple codes	Movi: elektu plurajn kodojn
+Moved category tree: 	Movita kategoria arbo: 
+Moved category: 	Movita kategorio: 
+Moved code tree: 	Movita koda arbo: 
+Moved code: 	Movita kodo: 
+Moved text coding	Movita teksta kodigo
+Moved text coding: 	Movita teksta kodigo: 
+msecs: 	ms: 
+Multiple occurrences	Pluraj aperoj
+Must have a name	Devas havi nomon
+n-grams	n-gramoj
+Name	Nomo
+name	nomo
+Name error	Eraro de nomo
+Name exists	Nomo jam ekzistas
+Name in use	Nomo jam uzata
+naturalizes	naturaligas
+Neutral	Neŭtrala
+New	Nova
+New Agent Chat	Nova agenta babilo
+New AI profile	Nova AI-profilo
+New AI Profile...	Nova AI-profilo...
+New category: 	Nova kategorio: 
+New code	Nova kodo
+New code analysis	Nova koda analizo
+New code: 	Nova kodo: 
+New colour	Nova koloro
+New colour: 	Nova koloro: 
+New File	Nova dosiero
+New folder	Nova dosierujo
+New Journal	Nova taglibro
+New project	Nova projekto
+New Project Created	Nova projekto kreita
+New project: 	Nova projekto: 
+New prompt	Nova instrukcio
+New Reference	Nova referenco
+New text analysis	Nova tekstanalizo
+New topic exploration	Nova tema esplorado
+Newer release available: 	Pli nova eldono disponebla: 
+Newest to oldest	De la plej nova al la plej malnova
+Next	Sekva
+Next file	Sekva dosiero
+Next page	Sekva paĝo
+No a/v files	Neniuj a/v-dosieroj
+No arrow	Neniu sago
+No attribute filers selected	Neniu atributa filtrilo elektita
+No case	Neniu kazo
+No case assignment	Neniu kaza atribuo
+No case matrix	Neniu kaza matrico
+No case selection	Neniu kazelekto
+No cases	Neniuj kazoj
+No categories	Neniuj kategorioj
+No change to line endings	Neniu ŝanĝo al liniomalsupre
+No changes	Neniuj ŝanĝoj
+No co-occurrences	Neniuj kunokaziĝoj
+No co-ocurrences	Neniuj kunokaziĝoj
+No code nodes	Neniuj kodaj nodoj
+No code selected	Neniu kodo elektita
+No coded memo	Neniu kodiga memo
+No coded segments	Neniuj kodigitaj segmentoj
+No coders selected	Neniuj kodantoj elektitaj
+No codes	Neniuj kodoj
+No codes selected	Neniuj kodoj elektitaj
+No data	Neniuj datenoj
+No data to export	Neniuj datenoj por eksporti
+No date	Neniu dato
+No file	Neniu dosiero
+No file selection	Neniu dosierelekto
+No files	Neniuj dosieroj
+No files selected	Neniuj dosieroj elektitaj
+No image files	Neniuj bildaj dosieroj
+No inconsistencies found	Neniuj nekonsekvencoj trovitaj
+No intersections	Neniuj sekcoj
+No journal selected	Neniu taglibro elektita
+No links to export	Neniuj ligiloj por eksporti
+No matches	Neniuj kongruoj
+No matching file	Neniu kongrua dosiero
+No matching files found	Neniuj kongruaj dosieroj trovitaj
+No matrix	Neniu matrico
+No media transcription selected	Neniu aŭdvida transskribo elektita
+No memo	Neniu memo
+No memos	Neniuj memooj
+No memos for selection	Neniuj memooj por la elekto
+No name was entered	Neniu nomo estis enigita
+No operator was selected	Neniu operatoro estis elektita
+No overlap	Neniu kovro
+No pdf files	Neniuj pdf-dosieroj
+No project open. Its contents will appear here.	Neniu projekto malfermita. Ĝia enhavo aperos ĉi tie.
+No project selected	Neniu projekto elektita
+No readable text	Neniu legebla teksto
+No results	Neniuj rezultoj
+No saved filters	Neniuj konservitaj filtriloj
+No saved table displays	Neniuj konservitaj tabelaj montradoj
+No segments	Neniuj segmentoj
+No select query	Neniu elekta demando
+No selection	Neniu elektaĵo
+No special settings	Neniuj specialaj agordoj
+No text files	Neniuj tekstaj dosieroj
+No transcription	Neniu transskribo
+No type selected	Neniu tipo elektita
+No variable	Neniu variablo
+Node counts by type	Nodnombroj laŭ tipo
+nodes	nodoj
+Nodes: 	Nodoj: 
+Noise documents	Bruaj dokumentoj
+Noise documents: 	Bruaj dokumentoj: 
+NONE	NENIA
+None	Neniu
+NONE 123, abc
+MINIMAL 123, "abc"
+ALL "123", "abc"	NENIA 123, abc / MINIMUMA 123, "abc" / ĈIA "123", "abc"
+Normal	Normala
+Normal (2px)	Normala (2px)
+Normal vision	Normala vido
+Not a QualCoder project	Ne estas QualCoder-projekto
+Not authenticated	Ne aŭtentikigita
+NOT copied. Permission error	NE kopiita. Eraro de permeso
+Not found	Ne trovita
+Not saved	Ne konservita
+Not supported file type	Ne subtenata dosiertipo
+Nothing found	Nenio trovita
+Nothing saved	Nenio konservita
+Nothing selected	Nenio elektita
+Nothing to undo	Nenio por malfari
+Number of characteristic words shown for each topic	Nombro da karakterizaj vortoj montrataj por ĉiu temo
+Number of characters to extend (positive numbers)
+or reduce (negative numbers)	Nombro da signoj por etendi (pozitivaj nombroj) / aŭ malpliigi (negativaj nombroj)
+Number of conjoined words in phrase. Stopwords applies to selection of 1 word only.	Nombro da kunligitaj vortoj en frazo. Haltvortoj validas nur por elekto de 1 vorto.
+Number of speakers and turns detected with the current identifier and files.	Nombro da parolantoj kaj paroloj detektitaj per la nuna identigilo kaj dosieroj.
+Numeric	Nombra
+numeric	numera
+Numeric attributes	Nombraj atributoj
+Occurrences	Aperoj
+Occurrences: 	Aperoj: 
+odt	odt
+odt comment	odt-komento
+ODT export	ODT-eksporto
+odt highlight	odt-elstarigo
+odt report	odt-raporto
+ODT Report exported: 	ODT-raporto eksportita: 
+of the smaller area	de la pli malgranda areo
+OK	Bone
+Oldest to newest	De la plej malnova al la plej nova
+One code selected	Unu kodo elektita
+One file per qualitative column	Unu dosiero per kvalita kolumno
+One line results	Rezultoj en unu linio
+one selected code	unu elektita kodo
+Only coded memos	Nur kodigitaj memooj
+Only memos	Nur memooj
+Only New	Nur novaj
+Open	Malfermi
+Open an existing project	Malfermi ekzistantan projekton
+Open an existing QualCoder project (Ctrl+O)	Malfermi ekzistantan QualCoder-projekton (Ctrl+O)
+Open Coding menu	Malfermi la menuon Kodigado
+Open correspondence analysis in a separate window	Malfermi la korespondancan analizon en aparta fenestro
+Open dendrogram in a separate window	Malfermi la dendrogramon en aparta fenestro
+Open file	Malfermi dosieron
+Open file memo	Malfermi la dosieran memoon
+Open Graph	Malfermi grafon
+Open Help menu	Malfermi la menuon Helpo
+Open in a separate window	Malfermi en aparta fenestro
+Open memo	Malfermi memoon
+Open Project	Malfermi projekton
+Open project	Malfermi projekton
+Open project directory	Malfermi la projektan dosierujon
+Open Project menu	Malfermi la projekton menuon
+Open prompt in library	Malfermi instrukcion en la biblioteko
+Open Recent Project	Malfermi lastatempan projekton
+Open Reports menu	Malfermi la menuon Raportoj
+Open the AI Agent	Malfermi la AI-agento
+Open the case manager	Malfermi la administrilon de kazoj
+Open the file manager	Malfermi la administrilon de dosieroj
+Open the journals	Malfermi la taglibrojn
+Open URL	Malfermi URL-on
+Opening project: 	Malfermado de projekto: 
+Opening: 	Malfermado: 
+Operator	Operatoro
+or	aŭ
+orange	oranĝa
+Orange	Oranĝa
+Order ascending	Ordigi kreskante
+Order descending	Ordigi malkreskante
+Order:	Ordo:
+Organize graph	Organizi grafon
+Original	Originalo
+Original file not found	Originala dosiero ne trovita
+Outline	Skizo
+Overlap	Kovrado
+Overlap (partial intersection)	Kovro (parta intersekcio)
+Overlap Inclusion	Kovrado Inkludo
+Overlap Inclusion Exact	Kovrado Inkludo Ĝusta
+Overlaps	Kovroj
+Overlaps Coder: 	Kovroj kodanto: 
+Overlaps exactly with	Kovras ĝuste kun
+Overlaps exported	Kovroj eksportitaj
+Overlaps exported: 	Kovroj eksportitaj: 
+overlaps with	kovras kun
+Overwrite transcription	Anstataŭigi la transskribon
+Owner	Posedanto
+page	paĝo
+Page display: whole document scroll or one page at a time	Paĝa vidigo: tuta dokumento aŭ unu paĝo plenume
+Page exported: 	Paĝo eksportita: 
+Pages	Paĝoj
+Parse users. Loaded: 	Analizo de uzantoj. Ŝargitaj: 
+Parse variables. Loaded: 	Analizo de variabloj. Ŝargitaj: 
+Parsing cases. Loaded: 	Analizo de kazoj. Ŝargitaj: 
+Parsing sources. Loaded: 	Analizo de fontoj. Ŝargitaj: 
+Partition variable	Partition-variablo
+Partition variable used for the breakdown (code, case, document or attribute)	Partition-variablo uzata por la resumo (kodo, kazo, dokumento aŭ atributo)
+Partition variable used for the topic distribution table and chart	Partition-variablo uzata por la tabela kaj diagrama distribuoj de temoj
+Partition variable:	Partition-variablo:
+Partition variable: Segments = forms x segments, otherwise forms x modalities of the partition variable	Partition-variablo: Segmentoj = formoj x segmentoj, alie formoj x modalecoj de la partition-variablo
+Paste	Alglui
+Paste prompt from clipboard	Alglui la instrukcion el la tondujo
+PDF area	PDF-areo
+PDF controls	PDF-kontroloj
+PDF exported (cropped)	PDF eksportita (tondita)
+pdf highlight	pdf-elstarigo
+PDF highlights	PDF-emfazoj
+PDF highlights coded: 	PDF-emfazoj kodigitaj: 
+Pdf pages to images	PDF-paĝoj al bildoj
+PDF restructure report	Raporto pri PDF-restrukturado
+PDF underlines coded: 	PDF-substrekoj kodigitaj: 
+PDF without text	PDF sen teksto
+Permissions:	Permesoj:
+Perspective: 	Perspektivo: 
+Perspective: normal vision	Perspektivo: normala vidado
+Pie charts	Tortdiagramoj
+pixels	bilderoj
+Plain text	Pura teksto
+Play / Pause
+Ctrl + S start/pause
+Ctrl + P start/pause	Ludi / Paŭzigi / Ctrl + S komenci/paŭzigi / Ctrl + P komenci/paŭzigi
+Play from here	Ludi de ĉi tie
+Play segment	Ludi la segmenton
+Play selected segment	Ludi la elektitan segmenton
+Play selection	Ludi la elektaĵon
+Play text	Ludi la tekston
+Play the selected range (wave selection, or transcript selection)	Ludi la elektitan intervalon (ond-elekto aŭ transskriba-elekto)
+Please select a code or category	Bonvolu elekti kodon aŭ kategorion
+PNG export	PNG-eksporto
+Position	Pozicio
+positions subject as	poziciigas la subjekton kiel
+precedes	antaŭas
+Preparing the preview	Preparo de la antaŭvido
+Preparing the project summary	Preparado de la projekta resumo
+Press OK to import.	Klaku Bone por importi.
+Press the Start segment button to begin coding the audio/video segment. Press the End segment button to end the coded segment. Key shortcut: Ctrl S
+Open memo and apply segment to currently selected code. Key shortcut: G	Premu la butonon Komenci segmenton por komenci kodigi la aŭdvidan segmenton. Premu la butonon Fini segmenton por fini la kodigitan segmenton. Klava ŝparvojo: Ctrl S / Malfermu memoon kaj apliku la segmenton al la nun elektita kodo. Klava ŝparvojo: G
+presupposes	antaŭsupozas
+Preview of the corpus segments (document, case, code, text)	Antaŭvido de la korpusaj segmentoj (dokumento, kazo, kodo, teksto)
+Preview segments	Antaŭvido de segmentoj
+Preview:	Antaŭvido:
+Previous	Antaŭa
+Previous page	Antaŭa paĝo
+probability threshold	sojlo de probablo
+Probability threshold:	Sojlo de probablo:
+Problem creating database 	Problemo dum kreado de datumbazo 
+Profile of the selected class: forms with their frequency, chi-square and signed value	Profilo de la elektita klaso: formoj kun ilia frekvenco, ĥi-kvadrato kaj signita valoro
+project	projekto
+Project	Projekto
+Project AI readiness check	Kontrolo de AI-preteco de la projekto
+Project backup created: 	Projekta savkopio kreita: 
+Project contents	Projekta enhavo
+Project creation	Kreado de projekto
+Project creation error 	Eraro de projekta kreado 
+Project date: 	Projektodato: 
+Project export error 	Eraro de projekta eksporto 
+Project exported	Projekto eksportita
+Project image from screenshot	Projekta bildo el ekrankopio
+Project Import	Projekta importado
+Project Memo	Projekta memo
+Project memo	Projekta memo
+Project memo imported	Projekta memo importita
+Project memo: 	Projekta memo: 
+Project menu shortcuts	Mallongigoj de la projekta menuo
+Project merged	Projekto kunfandita
+Project not merged	Projekto ne kunfandita
+Project not successfully created	Projekto ne sukcese kreita
+Project opened	Projekto malfermita
+Project Opened: 	Projekto malfermita: 
+Project path: 	Projektovojo: 
+Project summary	Projekta resumo
+Project: 	Projekto: 
+Prompt category: 	Kategorio de instrukcio: 
+Prompt description:	Priskribo de instrukcio:
+Prompt description: 	Priskribo de instrukcio: 
+Prompt library	Instrukcia biblioteko
+Prompt Name:	Nomo de instrukcio:
+Prompt text (this will be send to the AI):	Instrukcia teksto (tio estos sendata al la AI):
+Proportion: 	Proporcio: 
+Proximity	Proksimeco
+Proximity (within N characters)	Proksimeco (ene de N signoj)
+Pseudonym	Pseŭdonimo
+Pseudonymisation (data de-identification)
+Before importing text files, create a list of names or phrases to be replaced.
+Applies to these files: docx, epub, htm, html, md, rtf, odt, txt, survey imports of qualitative columns.
+Pseudonym replacements are case sensitive. 
+So separate entries would be needed for Tom and TOM.
+
+Does not work with PDF files. Instead extract the plain text and only import the plain text of the PDF.
+
+The pseudonyms are stored in the qda data folder as pseudonyms.json
+After all text files are imported, remove this file from the project folder and store it securely.
+	Pseŭdonimigo (malidentigado de datenoj) / Antaŭ ol importi tekstajn dosierojn, kreu liston de anstataŭotaj nomoj aŭ frazoj. / Validas por tiuj dosieroj: docx, epub, htm, html, md, rtf, odt, txt, enketa importado de kvalitaj kolumnoj. / Pseŭdonimaj anstataŭigoj estas usklecodistingaj. / Do apartaj enskriboj bezoniĝus por Tom kaj TOM. /  / Ne funkcias kun PDF-dosieroj. Anstataŭe eltiru la plenan tekston kaj importu nur la plenan tekston de la PDF. /  / La pseŭdonimoj estas konservataj en la qda-datuma dosierujo kiel pseudonyms.json / Post kiam ĉiuj tekstaj dosieroj estas importitaj, forigu tiun dosieron el la projekta dosierujo kaj konservu ĝin sekure. / 
+Pseudonyms	Pseŭdonimoj
+Pseudonyms. Data de-identification applied on file import. Does not apply for PDF imports.
+Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES	Pseŭdonimoj. Malidentigado de datenoj aplikata ĉe dosiera importado. Ne validas por PDF-importadoj. / Usklecodistinga, aldonu plurajn enskribojn por ĉiu: ekz. Tom Jones kaj TOM JONES
+python-vlc is not installed	python-vlc ne estas instalita
+QualCoder	QualCoder
+Qualitative Content Analysis (Mayring)	Kvalita enhavanalizo (Mayring)
+Query Description	Priskribo de demando
+Query Details	Detaloj de demando
+Query Group	Demanda grupo
+Query Name	Nomo de demando
+Query name:	Nomo de demando:
+Quote	Citi
+Quote format:	Citila formato:
+Quote: 	Citaĵo: 
+Radial	Radiale
+Read-only	Nur-lega
+Reading from: 	Legado el: 
+Reason: 	Kialo: 
+Reasoning:	Rezumnivelo:
+Rebuild AI Memory	Rekonstrui la AI-memoron
+Rebuild internal memory	Rekonstrui la internan memoron
+Recent activity	Lastatempa aktiveco
+Recent projects	Lastatempaj projektoj
+red	ruĝa
+Red	Ruĝa
+Red blind	Ruĝe blinda
+Red weak	Ruĝe malforta
+REF	REF
+Ref id	Identigilo de referenco
+Reference	Referenco
+REFERENCE	REFERENCO
+Reference (APA)	Referenco (APA)
+Reference Editor	Referenca redaktilo
+Reference manager	Referenca administrilo
+Reference type	Tipo de referenco
+REFERENCE: 	REFERENCO: 
+References	Referencoj
+References exported	Referencoj eksportitaj
+References exported: 	Referencoj eksportitaj: 
+References fetched: 	Referencoj prenitaj: 
+References imported: 	Referencoj importitaj: 
+REFI-QDA Codebook export	REFI-QDA-kodlibra eksporto
+REFI-QDA Codebook import	REFI-QDA-kodlibra importo
+REFI-QDA import steps	Paŝoj de REFI-QDA-importado
+REFI-QDA Project export	REFI-QDA-projekta eksporto
+REFI-QDA project export. Plain text representation may need adjustment of line endings so that codes do not shift on import into other software.	REFI-QDA-projekta eksporto. La plena teksta reprezento povas bezoni alĝustigon de liniomalsupre por ke kodoj ne ŝanĝiĝu ĉe importado en alian programaron.
+REFI-QDA Project import	Importado de REFI-QDA-projekto
+refines	precizigas
+Refresh memo	Aktualigi memoon
+Refresh view	Aktualigi la vidon
+REGEX	REGEX
+Regex compilation error	Eraro dum kompilado de la regulesprimo
+regex with one group, e.g. ^\\s*(.+?):	regex kun unu grupo, ekz. ^\\s*(.+?):
+regex with one group, e.g. ^\s*(.+?):	regex kun unu grupo, ekz. ^\s*(.+?):
+Reinert CHD: the corpus is split into text segments (segments of about the text segments size in occurrences), then into classes by successive binary splits maximizing the chi-square between classes. Click a class in the tree to see its characteristic forms (profile) and its most representative text segments.	Reinert CHD: la korpuso estas dividata en tekstsegmentojn (segmentoj de proksimume la tekstsegmenta grandeco en aperoj), poste en klasojn per sinsekvaj binaraj disdividoj kiuj maksimumigas la ĥi-kvadraton inter klasoj. Klaku klason en la arbo por vidi ĝiajn karakterizajn formojn (profilo) kaj ĝiajn plej reprezentajn tekstsegmentojn.
+Reinert classification	Reinert-klasifiko
+Reinert classification dendrogram	Dendrogramo de Reinert-klasifiko
+Reinert classification tab	Langeto Reinert-klasifiko
+Reinert classification: 	Reinert-klasifiko: 
+Relation	Rilato
+Relation detail	Detalo de rilato
+Relation for {} links	Rilato por {} ligiloj
+Relation label	Rilata etikedo
+Relation strength	Forto de rilato
+Relation strength: -1 strong negative, 0 neutral, 1 strong positive	Forto de rilato: -1 forta negativa, 0 neŭtrala, 1 forta pozitiva
+Relations between codes in text files.	Rilatoj inter kodoj en tekstaj dosieroj.
+Relationship	Rilato
+Relationship error	Eraro pri rilato
+Relationship line	Rilata linio
+Relationship types	Tipoj de rilatoj
+Relatoinship error	Eraro pri rilato
+Reload links	Reŝargi ligilojn
+Remove	Forigi
+Remove category from category	Forigi kategorion el kategorio
+Remove code	Forigi kodon
+Remove code from category	Forigi kodon el kategorio
+Remove files from case	Forigi dosierojn el kazo
+Remove important flag	Forigi la gravan flagon
+Remove important mark	Forigi gravan markon
+Remove links	Forigi ligilojn
+Remove links to deleted coded segments	Forigi ligilojn al forigitaj kodigitaj segmentoj
+Remove nodes	Forigi nodojn
+Remove selected files from case	Forigi elektitajn dosierojn el kazo
+Remove selections	Forigi elektojn
+Remove speaker (Ctrl+D)	Forigi parolanton (Ctrl+D)
+Removed case link	Forigita kaza ligilo
+Removed case link: 	Forigita kaza ligilo: 
+Rename	Alinomi
+Rename category	Renomigi kategorion
+Rename code	Renomigi kodon
+Rename code or category	Renomigi kodon aŭ kategorion
+Rename database entry	Renomigi datumbazan eniron
+Rename F2	Renomigi (F2)
+Rename folder	Renomigi dosierujon
+Rename relation	Alinomi rilaton
+Rename the selected coder. Note that this will affect the entire project.	Alinomi la elektitan kodanton. Notu ke tio influos la tutan projekton.
+Renamed category: 	Renomita kategorio: 
+Renamed code: 	Renomita kodo: 
+Renamed: 	Renomita: 
+Replace code	Anstataŭigi kodon
+Replace the folder path	Anstataŭigi la dosierujan vojon
+Replacement file	Anstataŭiga dosiero
+Replacement file: 	Anstataŭiga dosiero: 
+Replacing: 	Anstataŭigado: 
+Report	Raporto
+Report exported	Raporto eksportita
+Report exported to: 	Raporto eksportita al: 
+Report exported: 	Raporto eksportita: 
+Report matching text segments	Raporto pri kongruantaj tekstsegmentoj
+Report Segment Codings	Raportigi segmentajn kodigojn
+Reports	Raportoj
+Reports menu shortcuts	Mallongigoj de la menuo Raportoj
+Reports with text context	Raportoj kun teksta kunteksto
+Representative segment	Reprezenta segmento
+Representative text segments	Reprezentaj tekstsegmentoj
+resists	rezistas
+Resize	Regrandigi
+Resize horizontally	Regrandigi horizontale
+Resize vertically	Regrandigi vertikale
+Resolution	Distingivo
+Restart QualCoder	Restartigi QualCoder
+Restrict the corpus to the coded texts of the selected codes. 
+If no code is selected (all codes), the whole documents are used instead	Limigi la korpuson al la kodigitaj tekstoj de la elektitaj kodoj. / Se neniu kodo estas elektita (ĉiuj kodoj), anstataŭe la tutaj dokumentoj estas uzataj
+Restrict the corpus to the segments of the selected cases	Limigi la korpuson al la segmentoj de la elektitaj kazoj
+Restrict the corpus to the selected text files	Limigi la korpuson al la elektitaj tekstaj dosieroj
+restricted material selection	limigita elekto de materialo
+Restructure complete	Restrukturado finita
+Restructure layout	Restrukturi enpaĝigon
+Result: 	Rezulto: 
+Results exported	Rezultoj eksportitaj
+Results exported: 	Rezultoj eksportitaj: 
+Results sort order.
+Set this before running results.
+
+Images vertically. Image codings shown first and ordered by y values from the top downwards.
+AV timeline. Audio video codings shown first and ordered by their time positions.
+	Ordiga ordo de rezultoj. / Agordu tion antaŭ ol ruli rezultojn. /  / Bildoj vertikale. Bildaj kodigoj montrataj unue kaj ordigitaj laŭ y-valoroj de supre malsupren. / A/V-kronologio. Aŭdiaj kaj videoaj kodigoj montrataj unue kaj ordigitaj laŭ iliaj tempaj pozicioj. / 
+Reuse existing	Reuzi ekzistantajn
+Reveal hidden items	Malkaŝi kaŝitajn erojn
+Reverse colour range	Inversigi la koloran gamon
+Reverse range	Inversigi la gamon
+Rewind 30 seconds	Rebobenu 30 sekundojn
+Rewind 30 seconds
+Alt + Minus	Rebobini 30 sekundojn / Alt + Minuso
+Rewind 30 seconds. Alt + Minus	Rebobini 30 sekundojn. Alt + Minuso
+Rewind 5 seconds	Rebobenu 5 sekundojn
+Rewind 5 seconds
+Ctrl + R	Rebobini 5 sekundojn / Ctrl + R
+Rewind 5 seconds. Ctrl + R	Rebobini 5 sekundojn. Ctrl + R
+Right click below to create new codes and categories	Dekstre klaku malsupre por krei novajn kodojn kaj kategoriojn
+Right click to view	Dekstre klaku por rigardi
+Right click to view the segment in context or go to it in its file	Dekstre klaku por vidi la segmenton en kunteksto aŭ iri al ĝi en ĝia dosiero
+Right to Left	De dekstre maldekstren
+Right-click for text filter	Dekstre klaku por teksta filtrilo
+Rotate clockwise	Turni dekstrume
+Rotate clockwise R	Turni dekstrume (R)
+Rotate counter-clockwise	Turni kontraŭ-dekstrume
+Rotate counter-clockwise L	Turni kontraŭ-dekstrume (L)
+Rotate image 90 degrees	Turni bildon 90 gradojn
+Rotate page 90° left	Turni paĝon 90° maldekstren
+Rotate page 90° right	Turni paĝon 90° dekstren
+Rotation	Turnado
+rows for variable 	vicoj por variablo 
+Rows: 	Vicoj: 
+RQDA import steps	Paŝoj de RQDA-importado
+RQDA Project import	RQDA-projekta importo
+Run	Ruli
+Run comparison	Ruli komparon
+Run comparison.
+Select 2 coders, 1 file, 1 code.	Ruli komparon. / Elektu 2 kodantojn, 1 dosieron, 1 kodon.
+Run merge projects	Ruli kunfandon de projektoj
+Run report	Ruli raporton
+Run SQL query	Ruli SQL-demandon
+Run the Reinert descending hierarchical classification (CHD)	Ruli la descendantan hierarkian klasifikon de Reinert (CHD)
+Run update text content	Ruli ĝisdatigon de teksta enhavo
+Running	Plenumiĝanta
+same as UI	sama kiel la interfaco
+Sandboxed	Izolita
+Save changes for review	Konservi ŝanĝojn por revizio
+Save CSV File	Konservi CSV-dosieron
+Save Excel File	Konservi Excel-dosieron
+Save figure	Konservi la figuron
+Save file	Konservi dosieron
+Save Filter	Konservi filtrilon
+Save filter	Konservi filtrilon
+Save filter settings	Konservi filtrilajn agordojn
+Save filter settings.
+Do not use apostrophe or comma in any values.	Konservi filtrilajn agordojn. / Ne uzu apostrofon aŭ komon en iuj ajn valoroj.
+Save frame to project	Konservi kadron en la projekton
+Save Graph	Konservi grafon
+Save graph	Konservi grafon
+Save HTML File	Konservi HTML-dosieron
+Save IRaMuTeQ File	Konservi IRaMuTeQ-dosieron
+Save IRaMuTeQ file	Konservi IRaMuTeQ-dosieron
+Save PNG	Konservi PNG-on
+Save Query	Konservi la demandon
+Save query	Konservi la demandon
+Save report to journal	Konservi la raporton en la taglibro
+Save Table Display	Konservi tabelan montradon
+Save table display settings.
+(Hidden rows and columns and column sizing)	Konservi la agordojn de tabela vidigo. / (Kaŝitaj vicoj kaj kolumnoj kaj kolumna grandeco)
+Save Text File	Konservi tekstdosieron
+Saved graphs:	Konservitaj grafoj:
+Saved Queries	Konservitaj demandoj
+Saved regex patterns	Konservitaj regex-padronoj
+Saved regex patterns for this project: load one into the field, edit or delete them.	Konservitaj regex-padronoj por tiu projekto: ŝargu unu en la kampon, redaktu aŭ forigu ilin.
+Saved to User	Konservita en Uzanto
+Scale: 	Skalo: 
+Scanning files for speakers	Skanado de dosieroj por parolantoj
+Scope:	Amplekso:
+Screenshot	Ekrankopio
+Screenshot imported	Ekrankopio importita
+Screenshot imports: 	Ekrankopiaj importoj: 
+Screenshot saved: 	Ekrankopio konservita: 
+Scroll transcript	Rulumi la transskribaĵon
+Scroll transcript while playing. (Transcript is read only)	Rulumi la transskribaĵon dum ludado. (Transskribaĵo estas nur-lega)
+search all files	serĉi ĉiujn dosierojn
+Search all journals	Serĉi ĉiujn taglibrojn
+search case sensitive	serĉo usklecodistinga
+Search files	Serĉi dosierojn
+Search folders	Serĉi dosierujojn
+Search for next occurrence in results	Serĉi la venontan aperon en la rezultoj
+Search for text	Serĉi tekston
+Search for text.	Serĉi tekston.
+Search for text.
+check All journals for searching all journals	Serĉi tekston. / marku Ĉiuj taglibroj por serĉi en ĉiuj taglibroj
+Search for text.
+check Case sensitive for case sensitive search
+check All files for searching all files search
+
+Right-click to change automatic searching options	Serĉi tekston. / marku Usklecodistinga por usklecodistinga serĉo / marku Ĉiuj dosieroj por serĉi en ĉiuj dosieroj /  / Dekstre klaku por ŝanĝi aŭtomatajn serĉajn opciojn
+Search for text.
+Check Case sensitive to match case.	Serĉi tekston. / Marku Usklecodistinga por kongrui usklecon.
+Search in all cases	Serĉi en ĉiuj kazoj
+Search in all textfiles	Serĉi en ĉiuj tekstdosieroj
+Search links	Serĉi ligilojn
+Search parameters	Serĉaj parametroj
+Search results for text	Serĉrezultoj por teksto
+Search Results for:	Serĉrezultoj por:
+Search results text	Teksto de serĉrezultoj
+Search results: current / total	Serĉrezultoj: nuna / totalo
+Search text	Serĉi tekston
+Search text. All text files.	Serĉi tekston. Ĉiuj tekstaj dosieroj.
+Search text. Case sensitive	Serĉi tekston. Usklecodistinga
+Search text: 	Serĉata teksto: 
+Search transcript text	Serĉi transskriban tekston
+Search uses Regex functions.
+A dot ‘.’ is used as a wild card, e.g. ‘.ears’ will match ‘bears’ and ‘years’.
+A ‘?’ after a character will match one or none times that character, e.g. ‘bears?’ will match ‘bear’ and ‘bears’
+A ‘*’ after a character will match zero or more times.
+‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
+Regex cheatsheet: www.rexegg.com/regex-quickstart.html	La serĉo uzas Regex-funkciojn. / Punkto ‘.’ estas uzata kiel ĵokero, ekz. ‘.ears’ kongruos kun ‘bears’ kaj ‘years’. / ‘?’ post signo kongruos unu aŭ neniun fojon tiun signon, ekz. ‘bears?’ kongruos kun ‘bear’ kaj ‘bears’ / ‘*’ post signo kongruos nul aŭ pli da fojoj. / ‘\.’ kongruos kun la punkta simbolo, ‘\?’ kongruos kun la demandosigno. ‘ / ’ kongruos kun la liniomalsupra simbolo. / Regex-rapidreferenco: www.rexegg.com/regex-quickstart.html
+Search uses Regex functions.
+A dot ‘.’ is used as a wild card, e.g. ‘.ears’ will match ‘bears’ and ‘years’.
+A ‘?’ after a character will match one or none times that character, e.g. ‘bears?’ will match ‘bear’ and ‘bears’
+A ‘*’ after a character will match zero or more times.
+‘\\. will match the dot symbol, ‘\\?’ will match the question mark. ‘\\n’ will match the line ending symbol.
+Regex cheatsheet: www.rexegg.com/regex-quickstart.html	La serĉo uzas Regex-funkciojn. / Punkto ‘.’ estas uzata kiel ĵokero, ekz. ‘.ears’ kongruos kun ‘bears’ kaj ‘years’. / ‘?’ post signo kongruos unu aŭ neniun fojon tiun signon, ekz. ‘bears?’ kongruos kun ‘bear’ kaj ‘bears’ / ‘*’ post signo kongruos nul aŭ pli da fojoj. / ‘\\.’ kongruos kun la punkta simbolo, ‘\\?’ kongruos kun la demandosigno. ‘\ / ’ kongruos kun la liniomalsupra simbolo. / Regex-rapidreferenco: www.rexegg.com/regex-quickstart.html
+Search values	Serĉi valorojn
+Search:	Serĉi:
+Searching	Serĉado
+Segment	Segmento
+Segment / Range	Segmento / Amplekso
+Segment end in mseconds	Segmentfino en milisekundoj
+Segment export	Eksporto de segmento
+Segment exported	Segmento eksportita
+Segment in context	Segmento en kunteksto
+Segment links	Segmentaj ligoj
+Segment links deleted: 	Segmentaj ligiloj forigitaj: 
+Segment menu	Menuo de segmentoj
+Segment start in mseconds	Segmentkomenco en milisekundoj
+Segment: 	Segmento: 
+Segments	Segmentoj
+segments	segmentoj
+Segments: 	Segmentoj: 
+Select 1 or more categories after clicking Generate.	Elektu 1 aŭ pli da kategorioj post klakado de Generigi.
+Select a code	Elekti kodon
+Select a document	Elekti dokumenton
+Select a link	Elekti ligilon
+Select a partition variable	Elekti partition-variablon
+Select a text transcription to mark the speakers.
+The speaker name must be at the start of a new line and less than 64 characters long.
+Formatted like below for name detection.
+"Name:", "{Name} or "[Name]"	Elekti tekstan transskribaĵon por marki la parolantojn. / La parolanta nomo devas esti ĉe la komenco de nova linio kaj malpli ol 64 signoj longa. / Formatita kiel sube por detekto de nomoj. / "Name:", "{Name} aŭ "[Name]"
+Select a theoretical framework	Elekti teorian kadron
+Select additional code	Elekti plian kodon
+Select all	Elekti ĉion
+Select all cases	Elekti ĉiujn kazojn
+Select all codes	Elekti ĉiujn kodojn
+Select all files	Elekti ĉiujn dosierojn
+Select an available AI model (can be the same as the large model). The fast model is used for simple tasks only.	Elektu disponeblan AI-modelon (povas esti la sama kiel la granda modelo). La rapida modelo estas uzata nur por simplaj taskoj.
+Select an available AI model. The large model is used for most of the AI features in QualCoder.	Elektu disponeblan AI-modelon. La granda modelo estas uzata por plejmulto da AI-funkcioj en QualCoder.
+Select an option from the Analysis or Reports menu	Elektu opcion el la menuo Analizo aŭ Raportoj
+Select an option from the coding menu	Elektu opcion el la menuo Kodigado
+Select an option from the Manage menu	Elektu opcion el la menuo Administri
+Select an option from the Project menu	Elektu opcion el la menuo Projekto
+Select annotation to delete	Elektu anotacion por forigi
+Select annotation to edit	Elektu anotacion por redakti
+Select area to copy	Elektu areon por kopii
+Select area to resize	Elektu areon por regrandigi
+Select attribute	Elekti atributon
+Select Attribute	Elekti atributon
+Select attributes	Elekti atributojn
+Select Attributes	Elekti atributojn
+Select audio/video files	Elekti aŭdio-/videajn dosierojn
+Select auto-codings to undo	Elekti aŭtomatajn kodigojn por malfari
+Select blank or category	Elektu malplenaĵon aŭ kategorion
+Select branch	Elektu branĉon
+Select case	Elekti kazon
+Select cases	Elekti kazojn
+Select cases containing text	Elekti kazojn enhavantajn tekston
+Select cases file	Elekti kazan dosieron
+Select cases like	Elekti kazojn similajn al
+Select categories	Elekti kategoriojn
+Select categories to add	Elekti kategoriojn por aldoni
+Select category	Elekti kategorion
+Select code branch	Elekti kodan branĉon
+Select code to memo	Elektu kodon por memo
+Select code to resize	Elektu kodon por regrandigi
+Select code to unmark	Elektu kodon por malmarki
+Select code tree branch	Elekti branĉon de la koda arbo
+Select coded area	Elekti kodigitan areon
+Select coded segment	Elekti kodigitan segmenton
+Select coder	Elekti kodanton
+Select coder. Blank for all	Elektu kodanton. Malplena por ĉiuj
+Select coder. Blank for all.	Elektu kodanton. Malplena por ĉiuj.
+Select Coder. Blank for all.	Elektu kodanton. Malplena por ĉiuj.
+Select coders	Elekti kodantojn
+Select codes	Elekti kodojn
+Select codes containing text	Elekti kodojn enhavantajn tekston
+Select codes like	Elekti kodojn similajn al
+Select codes to add	Elekti kodojn por aldoni
+Select coding for memo	Elekti kodigon por memo
+Select coding memo	Elekti kodigan memoon
+Select document font and size	Elekti dokumentan tiparon kaj grandecon
+Select file	Elekti dosieron
+Select file and case attributes.
+Attribute selection will override files or cases selected in the left-hand-side lists.	Elektu dosierajn kaj kazajn atributojn. / Atributa elekto superregos dosierojn aŭ kazojn elektitajn en la maldekstraj listoj.
+Select file(s), coder, 2 or more codes. Can exclude results by excluding a code (right click on code).	Elektu dosiero(j)n, kodanton, 2 aŭ pli da kodoj. Rezultojn eblas escepti per ekskludo de kodo (dekstre klaku la kodon).
+Select files	Elekti dosierojn
+Select files by attributes	Elekti dosierojn laŭ atributoj
+Select files for comparison subcorpus.	Elekti dosierojn por la kompara subkorpuso.
+Select files for deletion	Elekti dosierojn por forigo
+Select files like	Elekti dosierojn similajn al
+Select files matching text	Elekti dosierojn kongruantajn kun teksto
+Select files to code	Elekti dosierojn por kodigi
+Select filter	Elekti filtrilon
+Select folder containing transcriptions	Elektu dosierujon enhavantan transskribojn
+Select graph model:	Elekti grafan modelon:
+Select identifiers	Elekti identigilojn
+Select image files	Elekti bildajn dosierojn
+Select Items	Elekti erojn
+Select linked item	Elekti ligitan eron
+Select name to delete	Elektu nomon por forigi
+Select none	Elekti neniun
+Select one category	Elektu unu kategorion
+Select organization model	Elekti organizan modelon
+Select parameters for the attributes. 
+between requires 2 values separated by ; e.g. 1;100
+ in and not in require 1 or more values separated by ;
+Wildcards for 'like' are % and _	Elektu parametrojn por la atributoj. / between bezonas 2 valorojn apartigitajn per ; ekz. 1;100 /  in kaj not in bezonas 1 aŭ pli da valoroj apartigitaj per ; / Ĵokeroj por 'like' estas % kaj _
+Select project to merge	Elekti kunfandotan projekton
+Select project to merge into this project	Elekti projekton por kunfandi en tiun projekton
+Select quotes	Elekti citaĵojn
+Select references	Elekti referencojn
+Select REFI-QDA file	Elekti REFI-QDA-dosieron
+Select REFI-QDA qdpx file	Elekti REFI-QDA-qdpx-dosieron
+Select relation	Elekti rilaton
+Select replacement text file	Elekti anstataŭigan tekstdosieron
+Select RQDA file	Elektu RQDA-dosieron
+Select some cases	Elekti kelkajn kazojn
+Select some codes	Elekti kelkajn kodojn
+Select some files	Elekti kelkajn dosierojn
+Select Sonal corpus file	Elekti Sonal-korpusan dosieron
+Select stopwords file	Elekti dosieron de haltvortoj
+Select stopwords list by language	Elekti haltvortan liston laŭ lingvo
+Select Survey	Elekti enketon
+Select survey file	Elekti enketan dosieron
+Select table display	Elekti tabelan montradon
+Select Taguette file	Elektu dosieron de Taguette
+Select text file to update	Elekti ĝisdatigotan tekstdosieron
+Select text files by attributes	Elekti tekstajn dosierojn laŭ atributoj
+Select text files.	Elektu tekstajn dosierojn.
+Select the references to import. Items already in the project (duplicates) are unchecked by default.	Elektu la importotajn referencojn. Eroj jam en la projekto (duplikatoj) estas malmarkitaj defaŭlte.
+Select transcription file	Elekti transskriban dosieron
+Select two coders	Elekti du kodantojn
+selected	elektitaj
+Selected cells	Elektitaj ĉeloj
+Selected change sets: 	Elektitaj ŝanĝaroj: 
+Selected coders: 	Elektitaj kodantoj: 
+selected files	elektitaj dosieroj
+Selected files: 	Elektitaj dosieroj: 
+Selected: 	Elektita: 
+Selecting a text file here will override existing stopwords in the software, and also override stopwords stored in the .qualcoder configuration folder. 
+This is temporary and must be selected each time the Charts screen is opened.
+
+The file must be plain text with one word per line.
+Each word is excluded in the n-grams=1 Word cloud.	Elekto de tekstdosiero ĉi tie anstataŭigos la ekzistantajn haltvortojn en la programaro, kaj ankaŭ la haltvortojn konservitajn en la agorda dosierujo .qualcoder. / Tio estas provizora kaj devas esti elektata ĉiufoje kiam la diagrama ekrano estas malfermata. /  / La dosiero devas esti plena teksto kun unu vorto per linio. / Ĉiu vorto estas ekskludata en la vortonubo n-gramoj=1.
+Selection	Elekto
+Selection error	Eraro de elekto
+Selection warning	Averto de elekto
+Selectively undo AI induced changes	Selekte malfari ŝanĝojn kaŭzitajn de AI
+Send memo to AI	Sendi la memoon al la AI
+Send not only the name but also the memo associated with a code to the AI?	Ĉu sendi al la AI ne nur la nomon sed ankaŭ la memoon asociitan kun kodo?
+Sentence coding: 	Frazokodigado: 
+Sentence-transformers model used to compute the BERT embeddings	Modelo sentence-transformers uzata por kalkuli la BERT-enkorpigojn
+Set a default colour for new codes, instead of a random colour	Agordi defaŭltan koloron por novaj kodoj, anstataŭ hazarda koloro
+Set bookmark (B)	Agordi legosignon (B)
+Set bookmark (Ctrl B)	Agordi legosignon (Ctrl B)
+Set default colour for new codes	Agordi defaŭltan koloron por novaj kodoj
+Set this name as the current coder.
+	Agordi tiun nomon kiel la nuna kodanto. / 
+Settings	Agordoj
+Setup wizard	Agordilo
+Show all annotations for this file	Montri ĉiujn anotaciojn por tiu dosiero
+Show all coding memos for this file	Montri ĉiujn kodigajn memoojn por tiu dosiero
+Show all codings	Montri ĉiujn kodigojn
+Show all columns	Montri ĉiujn kolumnojn
+Show all rows	Montri ĉiujn vicojn
+Show annotations	Montri anotaciojn
+Show attributes	Montri atributojn
+Show captions	Montri apudskribaĵojn
+Show case files	Montri kazajn dosierojn
+Show code stripes margin	Montri la marĝenon de kodostrioj
+Show coded areas of image files	Montri kodigitajn areojn de bildaj dosieroj
+Show coded av segments	Montri kodigitajn a/v-segmentojn
+Show coded files	Montri kodigitajn dosierojn
+Show coded segments of text files	Montri kodigitajn segmentojn de tekstaj dosieroj
+Show codes by colour	Montri kodojn laŭ koloro
+Show codes like	Montri kodojn similajn al
+Show codes marked important	Montri kodojn markitajn kiel gravaj
+Show coding memos of coded segments	Montri kodigajn memoojn de kodigitaj segmentoj
+Show codings flagged important	Montri kodigojn markitajn kiel gravaj
+Show column: 	Montri kolumnon: 
+Show Columns	Montri kolumnojn
+Show columns starting with	Montri kolumnojn komenciĝantajn per
+Show control panel	Montri la kontrolpanelon
+Show control panel (H)	Montri la kontrolpanelon (H)
+Show files containing text	Montri dosierojn enhavantajn tekston
+Show files using selected file attributes	Montri dosierojn per elektitaj dosieraj atributoj
+Show files with file attributes	Montri dosierojn kun dosieraj atributoj
+Show files with selected file attributes	Montri dosierojn kun la elektitaj dosieraj atributoj
+Show frequencies	Montri oftecojn
+Show frequencies broken down by where they were coded	Montri frekvencojn dividitajn laŭ kie ili estis kodigitaj
+Show IDs	Montri identigilojn
+Show important codings	Montri gravajn kodigojn
+Show linked codings	Montri ligitajn kodigojn
+Show memos	Montri memoojn
+Show minimap	Montri minimapon
+Show name like	Montri nomojn similajn al
+Show next coding	Montri la venontan kodigon
+Show next coding of selected code.	Montri la venontan kodigon de la elektita kodo.
+Show or hide the action log	Montri aŭ kaŝi la agoprotokolon
+Show overlapping codes	Montri surtavolajn kodojn
+Show previous coding	Montri la antaŭan kodigon
+Show references	Montri referencojn
+Show selected code next	Montri la sekvan elektitan kodon
+Show selected code previous	Montri la antaŭan elektitan kodon
+Show side pane	Montri flankan panelon
+Show some codes	Montri kelkajn kodojn
+Show sub-code count, code count (sub-code count)	Montri subkodo-nombron, kodnombron (subkodo-nombro)
+Show the action log	Montri la agoprotokolon
+Show the action log panel	Montri la agoprotokolan panelon
+Show the AI agent conversation in a sidebar next to other workspaces	Montri la babilon de la AI-agento en flankpanelo apud aliaj laborspacoj
+Show the guide	Montri la gvidilon
+Show the identifying numbers for files, cases, codes, et cetera.	Montri la identigajn nombrojn por dosieroj, kazoj, kodoj kaj tiel plu.
+Show the overlapping codes.	Montri la surtavolajn kodojn.
+Show this coder	Montri tiun ĉi kodanton
+Show this value	Montri tiun ĉi valoron
+Show value like	Montri valorojn similajn al
+Show values like	Montri valorojn similajn al
+Showing important codings	Montrado de gravaj kodigoj
+Showing linked codings	Montrado de ligitaj kodigoj
+Signed value	Signita valoro
+Similarity graph	Grafo de simileco
+Similarity graph
+Each node is a form (size = frequency).
+Each edge links two forms co-occurring in the same segment (width = association strength)
+Node colours = detected communities.	Grafo de simileco / Ĉiu nodo estas formo (grandeco = frekvenco). / Ĉiu eĝo ligas du formojn kunokazantajn en la sama segmento (larĝeco = asociforto) / Nodaj koloroj = detektitaj komunumoj.
+Similarity graph: 	Grafo de simileco: 
+Similarity graph: each node is a form (size = frequency), each edge links two forms co-occurring in the same segment (width = association strength), node colours = detected communities.	Grafo de simileco: ĉiu nodo estas formo (grandeco = frekvenco), ĉiu eĝo ligas du formojn kunokazantajn en la sama segmento (larĝeco = asociforto), nodaj koloroj = detektitaj komunumoj.
+Single coded: 	Unufoje kodigita: 
+Single page	Unuopa paĝo
+Size	Grandeco
+Skipped duplicate image: 	Preterlasita duplikata bildo: 
+Skipped operations: 	Preterlasitaj operacioj: 
+Skipped: 	Preterlasita: 
+Software citation	Citaĵo de la programaro
+Solid	Kontinua
+Solid with arrow	Kontinua kun sago
+Solid with bidirectional arrow	Kontinua kun dudirekta sago
+Solid without arrow	Kontinua sen sago
+Some existing data updated	Kelkaj ekzistantaj datenoj ĝisdatigitaj
+Sonal import	Sonal-importo
+Sonal import steps	Paŝoj de Sonal-importado
+Sonal imported	Sonal importita
+Sonal project imported	Sonal-projekto importita
+Sort	Ordigi
+Sort ascending	Ordigi kreskante
+Sort ascending F11	Ordigi kreskante (F11)
+Sort by case ascending	Ordigi laŭ kazo kreskante
+Sort by case descending	Ordigi laŭ kazo malkreskante
+Sort by date ascending	Ordigi laŭ dato kreskante
+Sort by date descending	Ordigi laŭ dato malkreskante
+Sort by name ascending	Ordigi laŭ nomo kreskante
+Sort by name descending	Ordigi laŭ nomo malkreskante
+Sort descending	Ordigi malkreskante
+Sort descending F12	Ordigi malkreskante (F12)
+Sort options	Ordigaj opcioj
+Sort order	Ordiga ordo
+Sort the graph list	Ordigi la grafan liston
+Source	Fonto
+Source code	Fonta kodo
+Source file	Fonta dosiero
+Source type	Fontotipo
+source: 	fonto: 
+Speaker coding	Kodigo de parolantoj
+Speaker format	Formato de parolanto
+Speaker name	Nomo de la parolanto
+Speakers	Parolantoj
+speakers	parolantoj
+Special Functions	Specialaj funkcioj
+Special functions	Specialaj funkcioj
+Specificities	Specifaĵoj
+Specificities (chi-square)	Specifaĵoj (ĥi-kvadrato)
+Specificities: 	Specifaĵoj: 
+SQL error	SQL-eraro
+SQL Error	SQL-eraro
+SQL reports	SQL-raportoj
+SQL_statements	SQL_instrukcioj
+Stacked bar chart of the topic distribution per modality of the selected variable	Staplitaj stangaj diagramoj de la tema distribuo laŭ modaleco de la elektita variablo
+Start link. Coded item	Komenca ligo. Kodigita ero
+Start mark	Komenca marko
+Start segment	Komenci segmenton
+Statistics	Statistikoj
+Statistics explanation	Klarigo de statistikoj
+Statistics help	Helpo pri statistikoj
+Status	Statuso
+Step 2/3: Select codes	Paŝo 2/3: Elekti kodojn
+Stop segment / loop playback	Haltigi segmenton / ripetludadon
+Stop segment playback	Haltigi la ludadon de la segmento
+Stop words	Haltvortoj
+Stored AI change	Konservita AI-ŝanĝo
+Stored queries to add	Konservitaj demandoj por aldoni
+Strength	Forto
+Strong negative relationship	Forta negativa rilato
+Strong positive relationship	Forta pozitiva rilato
+Strongest edges of the graph (form - form: association value) and detected communities	Plej fortaj eĝoj de la grafo (formo - formo: asocivaloro) kaj detektitaj komunumoj
+structures	strukturigas
+Style	Stilo
+Sub-code	Subkodo
+Sub-code level	Subkoda nivelo
+Sub-code name	Nomo de subkodo
+sub-code of 	subkodo de 
+Success	Sukceso
+Suggestion 1	Propono 1
+Suggestion 2	Propono 2
+Sum by case / attribute	Sumo laŭ kazo / atributo
+Sum the code counts per case or per attribute value, instead of showing each file separately.	Sumigi la kodnombrojn laŭ kazo aŭ atributvaloro, anstataŭ montri ĉiun dosieron aparte.
+summarizes	resumas
+Summary of the last BERTopic run: documents, topics, model	Resumo de la lasta BERTopic-rulo: dokumentoj, temoj, modelo
+Summary of the last classification: classes, text segments, chi-square	Resumo de la lasta klasifiko: klasoj, tekstsegmentoj, ĥi-kvadrato
+Summary of the last graph: nodes, edges, communities	Resumo de la lasta grafo: nodoj, eĝoj, komunumoj
+Summary statistics	Resumaj statistikoj
+Sunburst and treemap charts	Sunburst- kaj treemap-diagramoj
+Supplementary forms	Suplementaj formoj
+supports	subtenas
+Surround coded text with pre-text and post-text.	Ĉirkaŭigi kodigitan tekston per antaŭteksto kaj postteksto.
+Surround coded text with pre-text and post-text.
+Change Settings for number of characters and display style.	Ĉirkaŭigi kodigitan tekston per antaŭteksto kaj postteksto. / Ŝanĝu agordojn por nombro da signoj kaj vidiga stilo.
+Survey	Enketo
+Survey Import	Importado de enketo
+Survey Import Assistant	Asistanto por enketa importado
+Survey Import Options	Opcioj de enketa importado
+Survey import warning: 	Averto pri enketa importado: 
+Survey imported	Enketo importita
+Survey not loaded	Enketo ne ŝargita
+Survey not loaded: 	Enketo ne ŝargita: 
+Switch	Ŝanĝi
+Switch to new profile	Ŝanĝi al la nova profilo
+Sync coding	Sinkronigi kodigadon
+system	sistemo
+tab	tabo
+Table column not present	Tabela kolumno ne ĉeestas
+Table created	Tablo kreita
+Table display exists	Tabela montrado jam ekzistas
+Tag important	Etikedi kiel grava
+Taguette import	Taguette-importo
+Taguette import steps	Paŝoj de Taguette-importado
+Taguette imported	Taguette importita
+Taguette project imported	Projekto de Taguette importita
+Target	Celo
+Target code	Cela kodo
+Target file	Cela dosiero
+Temperature:	Temperaturo:
+Text	Teksto
+text	teksto
+TEXT	TEKSTO
+Text / Memo	Teksto / Memo
+Text after	Teksto post
+Text analysis	Tekstanalizo
+Text analysis (legacy)	Tekstanalizo (heredaĵa)
+Text analysis information	Informo pri teksta analizo
+Text analysis information.	Informo pri teksta analizo.
+Text annotations to add	Tekstaj anotacioj por aldoni
+Text before	Teksto antaŭ
+Text bookmark	Teksta legosigno
+Text coding	Teksta kodigado
+text coding(s)	teksta kodigo(j)
+Text coding: 	Teksta kodigado: 
+TEXT CODINGS: 	TEKSTAJ KODIGOJ: 
+Text color	Teksta koloro
+Text context, coded text style	Teksta kunteksto, stilo de kodigita teksto
+Text extraction status	Stato de teksteltirado
+Text file Export	Eksporto de tekstdosiero
+Text filter	Teksta filtrilo
+Text fragment to auto code sentences.
+Right click for options: all (default), first, code within code.	Tekstfragmento por aŭtomate kodigi frazojn. / Dekstre klaku por opciojn: ĉiuj (defaŭlto), unua, kodo ene de kodo.
+Text fragment to auto code sentences.
+Right click to change options: all, first, last, code within code	Tekstfragmento por aŭtomate kodigi frazojn. / Dekstre klaku por ŝanĝi opciojn: ĉiuj, unua, lasta, kodo ene de kodo
+Text limiter to restrict search results.	Teksta limigilo por limigi serĉrezultojn.
+Text mining	Teksta minado
+Text object	Teksta objekto
+Text overlap	Teksta kovrado
+Text position	Teksta pozicio
+Text segments (segments of about the initial text segments size in occurrences) most characteristic of the selected class	Tekstsegmentoj (segmentoj de proksimume la komenca tekstsegmenta grandeco en aperoj) plej karakterizaj por la elektita klaso
+Text segments size (occurrences):	Grandeco de tekstsegmentoj (aperoj):
+Text segments size in occurrences.
+The corpus is split into segments of about this many words, cut at sentence boundaries when possible	Grandeco de tekstsegmentoj en aperoj. / La korpuso estas dividata en segmentojn de proksimume tiom da vortoj, tranĉataj ĉe frazlimoj kiam eble
+Text segments: 	Tekstsegmentoj: 
+Text statistics	Tekstaj statistikoj
+Text statistics report (summary, frequency table, hapax, partition variable breakdown). Partition variable: chi-square specificities (green = over-represented, red = under-represented).	Tekststatistika raporto (resumo, frekvencotabelo, hapaxoj, resumo laŭ partition-variablo). Partition-variablo: ĥi-kvadrataj specifaĵoj (verda = supere reprezentita, ruĝa = sube reprezentita).
+Text statistics: 	Tekstaj statistikoj: 
+TextLabel	Teksta etikedo
+texts, 	tekstoj, 
+The last used prompt	La laste uzita instrukcio
+The same project	La sama projekto
+Thick (4px)	Dika (4px)
+Thin (1px)	Maldika (1px)
+This allows external AI agents such as Claude Code, Codex, OpenCode, or Hermes Agent to access the currently opened QualCoder project via MCP on localhost (127.0.0.1).
+The same AI permissions apply as for the internal AI agent (Read-Only / Sandboxed / Full Access).
+This is an experimental feature. Use it with care.	Tio permesas eksterajn AI-agentojn kiel Claude Code, Codex, OpenCode aŭ Hermes Agent aliri la nuntempe malfermitan QualCoder-projekton per MCP sur loka komputilo (127.0.0.1). / La samaj AI-permesoj validas kiel por la interna AI-agento (Nur-lega / Izolita / Plena aliro). / Tiu funkcio estas eksperimenta. Uzu ĝin zorge.
+This already exists	Tio jam ekzistas
+This attribute is numeric	Tiu ĉi atributo estas numera
+This case	Tiu ĉi kazo
+This category	Tiu ĉi kategorio
+This code	Tiu ĉi kodo
+This coded area	Tiu kodigita areo
+This coder	Tiu kodanto
+This file	Tiu ĉi dosiero
+This is to allow a wider spread of heatmap colours when there are extreme count differences.
+0 represents no limit.	Tio permesas pli larĝan disvastiĝon de varmomapaj koloroj kiam ekzistas extremaj diferencoj de nombroj. / 0 signifas neniun limon.
+Tick the speakers to mark. OK creates a code for each one in the “📌 Speakers” category and codes their turns.	Marku la parolantojn por marki. Bone kreas kodon por ĉiu en la kategorio “📌 Parolantoj” kaj kodigas iliajn parolojn.
+Time	Tempo
+Time format	Tempa formato
+Time: 	Tempo: 
+To compare coding.
+Select two coders, one file, one code.	Por kompari kodigadon. / Elektu du kodantojn, unu dosieron, unu kodon.
+To page	Al paĝo
+today {0}	hodiaŭ {0}
+TODO: 	TODO: 
+Toggle co-occurrence lines	Baskuligi kunokaziĝajn liniojn
+Toggle important	Baskuligi gravecon
+Toggle tooltips	Baskuligi ŝpruchelpilojn
+Toggle: Ellipse/Rectangle	Baskuligi: elipso/rektangulo
+Too many cases	Tro da kazoj
+Too many codes	Tro da kodoj
+Too many files	Tro da dosieroj
+Too short	Tro mallonga
+Top	Supro
+Top 100 words	La 100 plej oftaj vortoj
+Top categories by case	Plej oftaj kategorioj laŭ kazo
+Top categories by file	Plej oftaj kategorioj laŭ dosiero
+top level	plej alta nivelo
+Top to Bottom	De supre malsupren
+Top words	Plej oftaj vortoj
+Top words per topic:	Plej oftaj vortoj per temo:
+Topic	Temo
+topic distribution	distribuo de temoj
+Topic distribution by variable	Distribuo de temoj laŭ variablo
+Topic distribution: no variable	Distribuo de temoj: neniu variablo
+Topic exploration	Tema esplorado
+Topic exploration (legacy)	Tema esplorado (heredaĵa)
+Topic or phenomenon to search for:	Temo aŭ fenomeno serĉota:
+Topic sizes	Grandecoj de temoj
+topic sizes	grandecoj de temoj
+topics	temoj
+Topics	Temoj
+Topics (BERT): topic modeling with BERT embeddings (sentence-transformers), clustering and c-TF-IDF topic words. Requires the sentence-transformers and torch packages; the embedding model is downloaded on first use.	Temoj (BERT): temomodeligado kun BERT-enkorpigoj (sentence-transformers), grupiĝo kaj c-TF-IDF-temaj vortoj. Bezonas la pakaĵojn sentence-transformers kaj torch; la enkorpiga modelo estas elŝutata ĉe la unua uzo.
+Topics tab	Langeto Temoj
+Topics x variable chart	Diagramo temoj x variablo
+Topics: 	Temoj: 
+Topics: size, characteristic words (c-TF-IDF score) and a representative segment	Temoj: grandeco, karakterizaj vortoj (c-TF-IDF-poentaro) kaj reprezenta segmento
+Total	Totalo
+Total characters: 	Totalo da signoj: 
+Total incl. sub-codes	Totalo inkl. subkodojn
+Total inertia, number of forms and columns of the last correspondence analysis	Totala inercio, nombro da formoj kaj kolumnoj de la lasta korespondanca analizo
+Total inertia: 	Totala inercio: 
+Total msecs uncoded: 	Totalo ms nekodigita: 
+Total msecs: 	Totalo ms: 
+Total occurrences	Totalaj aperoj
+Total pages	Totalo da paĝoj
+Total pixels uncoded: 	Totalo da pikseloj nekodigita: 
+Total pixels: 	Totalo da pikseloj: 
+Total text uncoded: 	Totala teksto nekodigita: 
+Total: 	Totalo: 
+Totals	Totaloj
+Transcript	Transskribaĵo
+Transcript coding: 	Transskriba kodigado: 
+Transcript files	Transskribaj dosieroj
+Transcript for: 	Transskribo por: 
+TRANSCRIPT: 	TRANSKRIPTO: 
+Transcription imported	Transskribo importita
+Transcription imported into 	Transskribo importita en 
+Transcription loaded into: 	Transskribo ŝargita en: 
+Transcription:	Transskribaĵo:
+Transpose	Transponi
+Transpose matrix	Transponi la matricon
+Transpose table	Transponi la tabelon
+Truncate names	Mallongigi nomojn
+turns	paroloj
+txt	txt
+Type	Tipo
+type	tipo
+Uncaught exception	Nekaptita escepto
+Uncaught Exception	Nekaptita escepto
+Uncaught exception: 	Netraktita escepto: 
+Unchecked - all selected codes must match exactly.
+Checked - any selected codes must match exactly.	Malmarkita - ĉiuj elektitaj kodoj devas kongrui ĝuste. / Markita - iu ajn elektita kodo devas kongrui ĝuste.
+Uncoded: 	Nekodigita: 
+under 	sub 
+underline	substreko
+Underline	Substreki
+Undo AI changes	Malfari AI-ŝanĝojn
+Undo all changes.	Malfari ĉiujn ŝanĝojn.
+Undo auto coding	Malfari aŭtomatan kodigadon
+Undo autocoding: 	Malfari aŭtomatan kodigadon: 
+Undo changes	Malfari ŝanĝojn
+Undo file rename	Malfari dosieran renomon
+Undo last change	Malfari la lastan ŝanĝon
+Undo last edited text	Malfari la lastan redaktitan tekston
+Undo last unmark	Malfari la lastan malmarkon
+Undo will remove 	Malfaro forigos 
+Undo will restore 	Malfaro restaŭros 
+Undone operations: 	Malfaritaj operacioj: 
+Union	Kunigo
+Unit of analysis	Unuo de analizo
+Unit of analysis:	Unuo de analizo:
+Unit of analysis: coded segments, whole documents, or text segments (~40 occurrences, as in the Reinert classification)	Unuo de analizo: kodigitaj segmentoj, tutaj dokumentoj, aŭ tekstsegmentoj (~40 aperoj, kiel en la Reinert-klasifiko)
+Unit: 	Unuo: 
+Unlink	Malligi
+Unlink file	Malligi dosieron
+Unlink selected files from references	Malligi la elektitajn dosierojn el referencoj
+Unlink: delete the selected links	Malligi: forigi la elektitajn ligilojn
+unlinked	neligita
+Unmark	Malmarki
+Unmark (U)	Malmarki (U)
+Unsaved graph	Nekonservita grafo
+Update	Ĝisdatigi
+Update coded seltext in documents with emojis	Ĝisdatigi kodigitan elektotekston en dokumentoj kun emoĝioj
+Update coded text. Where text is out of sync due to emojis in document.	Ĝisdatigi kodigitan tekston. Kiam teksto estas nesinkronigita pro emoĝioj en la dokumento.
+Update error	Eraro de ĝisdatigo
+Update file path	Ĝisdatigi la dosiervojon
+Update name	Ĝisdatigi nomon
+Update text	Ĝisdatigi tekston
+Update text to	Ĝisdatigi tekston al
+Update the file path	Ĝisdatigi la dosiervojon
+Updated annotation	Ĝisdatigita anotacio
+Updated case	Ĝisdatigita kazo
+Updated case attributes	Ĝisdatigitaj kazaj atributoj
+Updated case attributes: 	Ĝisdatigitaj kazaj atributoj: 
+Updated case: 	Ĝisdatigita kazo: 
+Updated category	Ĝisdatigita kategorio
+Updated category: 	Ĝisdatigita kategorio: 
+Updated code	Ĝisdatigita kodo
+Updated code: 	Ĝisdatigita kodo: 
+Updated document	Ĝisdatigita dokumento
+Updated document attributes	Ĝisdatigitaj dokumentaj atributoj
+Updated document attributes: 	Ĝisdatigitaj dokumentaj atributoj: 
+Updated document: 	Ĝisdatigita dokumento: 
+Updated text coding	Ĝisdatigita teksta kodigo
+Updating database to version	Ĝisdatigado de la datumbazo al versio
+Upper count limiter	Supra limigilo de nombro
+Use	Uzi
+Use existing codes	Uzi ekzistantajn kodojn
+Use the AI to find data	Uzi la AI-on por trovi datenojn
+Used when entering speaker name in transcription	Uzata dum enigo de parolanta nomo en transskribaĵo
+Used when entering time position in transcription	Uzata dum enigo de tempa pozicio en transskribaĵo
+user	uzanto
+User	Uzanto
+Using selected text	Uzante la elektitan tekston
+Validation	Validigo
+Value	Valoro
+Value error	Eraro de valoro
+Value list	Valora listo
+Value must be numeric	La valoro devas esti numera
+Values	Valoroj
+Vancouver	Vankuvero
+Variable	Variablo
+Variable import error	Eraro de importa variablo
+variables as attributes	variabloj kiel atributoj
+Video	Video
+Video position to timestamp	Videopozicio al tempindiko
+View	Vido
+View and Edit Text	Vidi kaj redakti tekston
+View and edit the links between coded segments	Vidi kaj redakti la ligilojn inter kodigitaj segmentoj
+View Audio Video	Vidi aŭdion kaj videon
+view AV error	eraro de A/V-vido
+View case	Vidi la kazon
+View file	Vidi dosieron
+View Image	Vidi bildon
+View in context	Vidi en kunteksto
+View Memo	Vidi memoon
+View original file	Vidi la originan dosieron
+View original text file	Vidi la originalan tekstdosieron
+view original text file	vidi la originalan tekstdosieron
+View PDF	Vidi PDF-on
+View source in context	Vidi la fonton en kunteksto
+View target in context	Vidi la celon en kunteksto
+View text and media	Vidi tekston kaj aŭdvidaĵon
+Visibility	Videbleco
+visible	videbla
+Visible coders; 	Videblaj kodantoj; 
+VLC not available	VLC ne disponebla
+VLC not found	VLC ne trovita
+Volume	Laŭteco
+Warning - invalid characters	Averto: nevalidaj signoj
+Warning: 	Averto: 
+Warning: There is no undo. Make a project backup first.	Averto: Ne ekzistas malfaro. Unue faru savkopion de la projekto.
+When coding text, also create the matching segment on the wave, using the transcript timestamps.	Dum kodigado de teksto, ankaŭ kreu la kongruan segmenton sur la ondo, uzante la tempomarkojn de la transskribaĵo.
+When editing text: Avoid selecting text combinations of unmarked text sections and coded/annotated/case-assigned sections.
+Positions may not correctly adjust. Make  a backup copy of the project before editing text.
+	Dum redaktado de teksto: Evitu elekti tekstokombinaĵojn de nemarkitaj tekstsekcioj kaj kodigitaj/anotaciitaj/kazatribuitaj sekcioj. / Pozicioj povas ne ĝuste adaptiĝi. Faru savkopion de la projekto antaŭ ol redakti tekston. / 
+Where the Project, Manage, Coding, Reports and AI Agent tabs are shown	Kie la langetoj Projekto, Administri, Kodigi, Raportoj kaj AI-agento estas montrataj
+white	blanka
+White	Blanka
+Whole document	Tuta dokumento
+Whole documents	Tutaj dokumentoj
+Whole library	Tuta biblioteko
+Width	Larĝeco
+Width: 	Larĝeco: 
+Word cloud	Vortonubo
+Wrong file	Neĝusta dosiero
+xlsx	xlsx
+Year	Jaro
+yellow	flava
+Yellow	Flava
+Yes	Jes
+yesterday {0}	hieraŭ {0}
+Your recent work in this project will appear here.	Via lastatempa laboro en tiu projekto aperos ĉi tie.
+Z - a	Z - a
+Zoom in	Pligrandigi
+Zoom in. W or +	Zomi. W aŭ +
+Zoom level. Ctrl + mouse wheel to zoom	Zomnivelo. Ctrl + musrado por zomi
+Zoom out	Malpligrandigi
+Zoom out. Q or -	Malzomi. Q aŭ -
+Zotero	Zotero
+Zotero import	Zotero-importado
+{0} days ago	antaŭ {0} tagoj
+{0} hours ago	antaŭ {0} horoj
+{0} minutes ago	antaŭ {0} minutoj
+{} selected codes	{} elektitaj kodoj
+{}; documents ({}): {}	{}; dokumentoj ({}): {}
+|	|

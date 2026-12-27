@@ -361,7 +361,7 @@ class Ui_Dialog_view_av(object):
 "Forward 5 seconds. Press 5"))
         self.pushButton_detach.setToolTip(_translate("Dialog_view_av", "Detach / dock the video window"))
         self.pushButton_stop_segment.setToolTip(_translate("Dialog_view_av", "Stop segment / loop playback"))
-        self.pushButton_play_segment.setToolTip(_translate("Dialog_view_av", "Play the selected range (wave selection, or transcript selection)"))
+        self.pushButton_play_segment.setToolTip(_translate("Dialog_view_av", "Play the selected range (from the bar or the transcript)"))
         self.pushButton_loop_segment.setToolTip(_translate("Dialog_view_av", "Loop the selected range"))
-        self.pushButton_clear_selection.setToolTip(_translate("Dialog_view_av", "Clear the wave selection"))
+        self.pushButton_clear_selection.setToolTip(_translate("Dialog_view_av", "Clear the selected range"))
 from qualcoder.view_av_waveform import WaveformSeekBar

@@ -21,20 +21,21 @@ https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
+from contextlib import closing
 import logging
 from pathlib import Path
-
+from PyQt6 import QtCore, QtWidgets
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
-
-from PyQt6 import QtWidgets, QtCore
+import sqlite3
 
 from .code_text import DialogCodeText  # for isinstance()
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_special_functions import Ui_Dialog_special_functions
-from .helpers import Message
+from .helpers import Message, select_file_to_open, select_file_to_save, select_folder
 from .merge_projects import MergeProjects
 from .select_items import DialogSelectItems
 from .text_file_replacement import ReplaceTextFile
+from .text_positions import WIDE_CHARACTER
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +49,6 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
     def __init__(self, app, parent_text_edit, tab_coding, parent=None):
 
         super(DialogSpecialFunctions, self).__init__(parent)
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_special_functions()
         self.ui.setupUi(self)
         self.app = app
@@ -83,6 +83,8 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
         self.ui.pushButton_select_project.pressed.connect(self.select_project_folder)
         self.ui.pushButton_merge.setEnabled(False)
         self.ui.pushButton_merge.pressed.connect(self.merge_projects)
+        self.ui.pushButton_update_seltext.setIcon(qta.icon('mdi6.alert-circle-outline', options=[{'scale_factor': 1.4}]))
+        self.ui.pushButton_update_seltext.pressed.connect(self.update_emoji_seltext)
         # Text positions, is here in case it is needed, but hidden for users as dangerous, Key Tilde to activate
         self.ui.groupBox_text_positions.hide()
 
@@ -101,25 +103,43 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
             return
 
     # Functions to merge external project into this project
-    def select_project_folder(self):
-        """ Select another .qda project """
+    def select_project_folder(self) -> None:
+        """Select and validate another .qda project for merging."""
 
         self.merge_project_path = ""
-        default_directory = self.app.settings['directory']
-        if default_directory == "":
-            default_directory = Path('~').expanduser()
-        self.merge_project_path = QtWidgets.QFileDialog.getExistingDirectory(self,
-                                                                             _('Open project directory'),
-                                                                             default_directory)
-        if self.merge_project_path is False or len(self.merge_project_path) < 5:
-            Message(self.app, _("Error"), _("No project selected")).exec()
+        self.ui.pushButton_merge.setEnabled(False)
+        selected_path = select_folder(self.app, _('Open project directory'), self, self.app.settings['directory'])
+        if not selected_path:
             return
-        if self.merge_project_path[-4:] != ".qda":
-            Message(self.app, _("Error"), _("Not a QualCoder project")).exec()
+        project_directory = Path(selected_path)
+        error_message = ""
+        try:
+            if project_directory.suffix.lower() != ".qda":
+                error_message = _("The selected folder is not a QualCoder project folder. "
+                                  "Its name must end with .qda.")
+            elif not project_directory.is_dir():
+                error_message = _("The project folder could not be found or accessed.")
+            elif project_directory.samefile(self.app.project_path):
+                error_message = _("The same project")
+            elif not (project_directory / "data.qda").is_file():
+                error_message = _("No data.qda database found in the selected folder.")
+            else:
+                # Read-only mode prevents validation from creating or changing a database.
+                database_uri = (project_directory / "data.qda").resolve().as_uri() + "?mode=ro"
+                with closing(sqlite3.connect(database_uri, uri=True)) as connection:
+                    result = connection.execute(
+                        "select databaseversion, date, memo, about from project"
+                    ).fetchone()
+                    if result is None or not isinstance(result[3], str) or "QualCoder" not in result[3]:
+                        error_message = _("Not a QualCoder project")
+        except sqlite3.DatabaseError as err:
+            error_message = _("The project database could not be opened.") + f"\n{err}"
+        except OSError as err:
+            error_message = _("The project folder could not be found or accessed.") + f"\n{err}"
+        if error_message:
+            Message(self.app, _("Error"), error_message).exec()
             return
-        if self.merge_project_path == self.app.project_path:
-            Message(self.app, _("Error"), _("The same project")).exec()
-            return
+        self.merge_project_path = project_directory.as_posix()
         msg = _("Merge") + f"\n{self.merge_project_path}\n" + _("into") + f"\n{self.app.project_path}\n"
         msg += _("Press Run Button to merge projects")
         Message(self.app, _("Merge projects"), msg).exec()
@@ -160,13 +180,11 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
         """ Select replacement updated text file. """
 
         file_types = "Text Files (*.docx *.epub *.html *.htm *.md *.odt *.pdf *.txt)"
-        filepath, ok = QtWidgets.QFileDialog.getOpenFileNames(None, _('Replacement file'),
-                                                              self.app.settings['directory'], file_types)
-        # options=QtWidgets.QFileDialog.Option.DontUseNativeDialog)
-        if not ok or filepath == []:
+        filepath = select_file_to_open(self.app, _('Replacement file'), file_types)
+        if not filepath:
             self.ui.pushButton_select_replacement_text_file.setToolTip(_("Select replacement text file"))
             return
-        self.file_replacement = filepath[0]
+        self.file_replacement = filepath
         self.ui.pushButton_select_replacement_text_file.setToolTip(_("Replacement file: ") + self.file_replacement)
         if self.file_to_replace and self.file_replacement:
             self.ui.pushButton_text_update.setEnabled(True)
@@ -290,6 +308,51 @@ class DialogSpecialFunctions(QtWidgets.QDialog):
                 if isinstance(c, DialogCodeText):
                     c.get_coded_text_update_eventfilter_tooltips()
                     break
+
+    def update_emoji_seltext(self):
+        """ Fix out of sync stored seltext. where emoji character positions
+        have changed the recorded seltext. """
+
+        file_dicts = self.app.get_file_texts()
+        emoji_files = []
+        for file_dict in file_dicts:
+            if WIDE_CHARACTER.search(file_dict['fulltext']):
+                emoji_files.append(file_dict)
+        counter = 0
+        fixes_text = ""
+        cur = self.app.conn.cursor()
+        sql_coded = "select ctid, pos0, pos1, seltext from code_text where fid=?"
+        sql_fix = "update code_text set seltext=? where ctid=?"
+        for text_file in emoji_files:
+            cur.execute(sql_coded, [text_file['id']])
+            res = cur.fetchall()
+            for r in res:
+                if not isinstance(r[1], int) or not isinstance(r[2], int) \
+                        or not 0 <= r[1] < r[2] <= len(text_file['fulltext']):
+                    continue  # A broken range has no text of its own
+                seltext = text_file['fulltext'][r[1]:r[2]]
+                if seltext != (r[3] or "").replace("\u2029", "\n"):
+                    line = f"{text_file['name']}, (ctid,pos0,pos1): {r[0:3]}\n- {r[3]}\n+ {seltext}\n\n"
+                    fixes_text += (line)
+                    counter += 1
+                    try:
+                        cur.execute(sql_fix, [seltext, r[0]])
+                        self.app.conn.commit()
+                    except Exception as e:
+                        logger.debug(e)
+                        print(e)
+
+        if fixes_text == "":
+            Message(self.app, _('No changes'), _("No inconsistencies found"), "information").exec()
+            return
+        filepath = select_file_to_save(self.app, "Changes_for_review.txt", _("Save changes for review"),
+                                       "Text Files (*.txt)", self)
+        if not filepath:
+            return
+        with open(filepath, 'w', encoding='utf-8') as f:
+            f.write(fixes_text)
+            msg = f"{counter} " + _("inconsistencies found and updated.")
+            Message(self.app, _('Changes exported'), msg, "information").exec()
 
     def accept(self):
         """ Override accept button. """

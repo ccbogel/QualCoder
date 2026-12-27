@@ -22,6 +22,7 @@ https://qualcoder.org/
 
 from collections import Counter
 from copy import copy, deepcopy
+import kaleido
 import logging
 from pathlib import Path
 import tempfile  # Create a temporary file
@@ -32,9 +33,10 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtWidgets import QDialog
 from PyQt6.QtGui import QIcon
 import shutil
+import textwrap
 
 from .GUI.ui_dialog_charts import Ui_DialogCharts
-from .helpers import ExportDirectoryPathDialog, Message
+from .helpers import ExportDirectoryPathDialog, Message, select_file_to_open, select_file_to_save
 from .report_attributes import DialogSelectAttributeParameters
 from .simple_wordcloud import Wordcloud
 from . import stopwords
@@ -43,21 +45,7 @@ logger = logging.getLogger(__name__)
 
 
 class ViewCharts(QDialog):
-    """ Dialog to view various charts of codes and categories.
-    """
-
-    app = None
-    conn = None
-    settings = None
-    categories = []
-    codes = []
-    files = []
-    cases = []
-    attributes = []  # For charts of attributes
-    attribute_file_ids = []  # For filtering based on attribute selection
-    attributes_msg = ""  # Tooltip msg for filtering based on attribute selection
-    attribute_case_ids_and_names = []  # Used for Case heatmaps based on attribute selection
-    stopwords_filepath = None
+    """ Dialog to view various charts of codes and categories. """
 
     def __init__(self, app):
         """ Set up the dialog. """
@@ -66,10 +54,16 @@ class ViewCharts(QDialog):
         self.app = app
         self.settings = app.settings
         self.conn = app.conn
-        self.attribute_file_ids = []
-        self.attributes_msg = ""
+        self.attribute_file_ids = []  # For filtering based on attribute selection
+        self.attribute_parameters = []  # Parameters of the attribute selection
+        self.case_id = -1
+        self.attributes_msg = ""  # Tooltip msg for filtering based on attribute selection
+        self.attribute_case_ids_and_names = []  # Used for Case heatmaps based on attribute selection
         self.stopwords_filepath = None
-        self.last_wordcloud_dir = self.app.settings['directory']  # Remember the last save location for WordCloud
+        self.code_names = _("Code names")  # Used for translations in data frame and plot display
+        self.code_count = _("Code count")  # Used for translations in data frame and plot display
+        self.total_characters = _("Total characters")  # Used for translations in data frame and plot display
+        self.total_pixels = _("Total pixels")  # Used for translations in data frame and plot display
         # Set up the user interface from Designer.
         self.ui = Ui_DialogCharts()
         self.ui.setupUi(self)
@@ -92,8 +86,7 @@ class ViewCharts(QDialog):
             if row[0] != "":
                 coders.append(row[0])
         self.ui.comboBox_coders.addItems(coders)
-
-        self.attributes = []
+        self.attributes = []  # For charts of attributes
         self._load_attributes()
         self.fill_combobox_attributes()
         self.ui.radioButton_file.clicked.connect(self.fill_combobox_attributes)
@@ -109,6 +102,7 @@ class ViewCharts(QDialog):
         self.ui.comboBox_case.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.comboBox_case.customContextMenuRequested.connect(self.combobox_case_menu)
         self.ui.comboBox_case.currentIndexChanged.connect(self.clear_combobox_files)
+        self.categories, self.codes = [], []
         self.get_selected_categories_and_codes()
         self.fill_categories_combobox()
         self.ui.comboBox_category.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
@@ -152,16 +146,29 @@ class ViewCharts(QDialog):
         self.ui.lineEdit_count_limiter.setText("0")
 
         self.ui.label_word_clouds.setToolTip(_("Word cloud made from coded text segments"))
-        wordcloud_backgrounds = ['Black', 'White']  # Do not translate!
-        self.ui.comboBox_wordcloud_background.addItems(wordcloud_backgrounds)
-        wordcloud_foregrounds = ["white", "grey", "black", 'yellow', 'green', "red", "cyan", "magenta", "deepskyblue",
-                                 "indigo", "lightcoral", "olive", "tan",
-                                 "greys", "greens", "oranges", "pinks", "reds", "yellows", "blues",
-                                 "blue to yellow", "blue to orange", "blue to red", "blue to aqua", "grey to red",
-                                 "black to pink", "orange to purple", "salmon to aqua", "green to blue",
-                                 "yellow to green", "aqua to pink", "river nights", "random"
-                                 ]
-        self.ui.comboBox_wordcloud_foreground.addItems(wordcloud_foregrounds)
+        wordcloud_backgrounds = [
+            ("Black", _("Black")),
+            ("White", _("White")),
+        ]
+        for key_, label_ in wordcloud_backgrounds:
+            self.ui.comboBox_wordcloud_background.addItem(label_, key_)
+        wordcloud_foregrounds = [
+            ("white", _("white")), ("grey", _("grey")), ("black", _("black")),
+            ("yellow", _("yellow")), ("green", _("green")), ("red", _("red")),
+            ("cyan", _("cyan")), ("magenta", _("magenta")), ("deepskyblue", _("deepskyblue")),
+            ("indigo", _("indigo")), ("lightcoral", _("lightcoral")), ("olive", _("olive")), ("tan", _("tan")),
+            ("greys", _("greys")), ("greens", _("greens")), ("oranges", _("oranges")),
+            ("pinks", _("pinks")), ("reds", _("reds")), ("yellows", _("yellows")), ("blues", _("blues")),
+            ("blue to yellow", _("blue to yellow")), ("blue to orange", _("blue to orange")),
+            ("blue to red", _("blue to red")), ("blue to aqua", _("blue to aqua")),
+            ("grey to red", _("grey to red")), ("black to pink", _("black to pink")),
+            ("orange to purple", _("orange to purple")), ("salmon to aqua", _("salmon to aqua")),
+            ("green to blue", _("green to blue")), ("yellow to green", _("yellow to green")),
+            ("aqua to pink", _("aqua to pink")), ("river nights", _("river nights")),
+            ("random", _("random")),
+        ]
+        for key_, label_ in wordcloud_foregrounds:
+            self.ui.comboBox_wordcloud_foreground.addItem(label_, key_)
         wordcloud_ngram_options = ["1", "2", "3", "4"]
         self.ui.comboBox_ngrams.addItems(wordcloud_ngram_options)
         self.ui.pushButton_stopwords.clicked.connect(self.set_stopwords_filepath)
@@ -196,6 +203,20 @@ class ViewCharts(QDialog):
         self.ui.comboBox_stopwords.setCurrentIndex(index)
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
+
+        self.ui.label_export.setPixmap(qta.icon('mdi6.export').pixmap(26, 26))
+        self.ui.checkBox_wrap.setIcon(qta.icon('mdi6.wrap', options=[{'scale_factor': 1.3}]))
+
+        self.label_breaks = False
+
+    def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+        """Keep unhandled Escape presses from closing the workspace."""
+
+        if event.key() == QtCore.Qt.Key.Key_Escape:
+            event.accept()
+            return
+        
+        super().keyPressEvent(event)
 
     def _load_attributes(self):
         """Load the cached attribute definitions used by the chart controls."""
@@ -232,9 +253,36 @@ class ViewCharts(QDialog):
         if source is self or not isinstance(tables, list):
             return
         changed_tables = set(tables)
+        self._refresh_filter_comboboxes(changed_tables)
+        if self.attribute_parameters and changed_tables.intersection({"attribute", "attribute_type", "case_text"}):
+            self._update_files_from_attributes()
         if not changed_tables.intersection({"attribute", "attribute_type"}):
             return
         self._refresh_attribute_controls()
+
+    def _refresh_filter_comboboxes(self, changed_tables):
+        """Reload the file, case and category lists changed elsewhere, keeping the selection."""
+
+        if "source" in changed_tables:
+            self.files = self.app.get_filenames()
+            self._refill_combobox_keeping_selection(self.ui.comboBox_file, self.files)
+        if "cases" in changed_tables:
+            self.cases = self.app.get_casenames()
+            self._refill_combobox_keeping_selection(self.ui.comboBox_case, self.cases)
+        if "code_cat" in changed_tables:
+            categories = self.app.get_codes_categories()[1]
+            self._refill_combobox_keeping_selection(self.ui.comboBox_category, categories)
+
+    @staticmethod
+    def _refill_combobox_keeping_selection(combobox, named_items):
+        """Refill a filter combobox, a selection that no longer exists goes back to blank."""
+
+        selected = combobox.currentText()
+        combobox.blockSignals(True)
+        combobox.clear()
+        combobox.addItems([""] + [item['name'] for item in named_items])
+        combobox.setCurrentIndex(max(combobox.findText(selected), 0))
+        combobox.blockSignals(False)
 
     def fill_files_combobox(self, text=""):
         files_combobox_list = [""]
@@ -331,7 +379,7 @@ class ViewCharts(QDialog):
 
         # 3. FALLBACK: Prevenir crashes creando un archivo temporal vacío si no hay nada seleccionado
         fallback_file = Path(tempfile.gettempdir()) / "qc_vacio_seguridad.txt"  # 
-        if not Path(fallback_file).exisats():
+        if not Path(fallback_file).exists():
             try:
                 with open(fallback_file, 'w', encoding='utf-8') as f:
                     f.write("") 
@@ -360,30 +408,64 @@ class ViewCharts(QDialog):
         [3] modifier: > < == != like between
         [4] comparison value as list, one item or two items for between
 
-        sqls are NOT parameterised.
         Results from multiple parameters are intersected, an AND boolean function.
         Results stored in attribute_file_ids as list of file_id integers
         """
 
-        self.attribute_file_ids = []
-        self.attributes_msg = ""
         ui = DialogSelectAttributeParameters(self.app)
         ok = ui.exec()
         if not ok:
-            self.ui.pushButton_attributes.setToolTip("")
             return
-        # Run a series of sql based on each selected attribute
-        # Apply a set to the resulting ids to determine the final list of ids
-        # use the methods in the report_attributes.py
-        # using file and case parameters and selected 'and' or 'or'
-        self.attribute_file_ids = ui.result_file_ids
+        if len(ui.parameters) > 1 and not ui.result_file_ids:
+            Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
+        if not ui.result_file_ids:
+            self._clear_attribute_selection()
+            return
+        self._set_files_from_attributes(ui)
+        # Attributes replace any file or case selection
+        for combobox in (self.ui.comboBox_file, self.ui.comboBox_case):
+            combobox.blockSignals(True)
+            combobox.setCurrentIndex(0)
+            combobox.blockSignals(False)
+
+    def _set_files_from_attributes(self, ui):
+        """ Limit the charts to the files that match the attributes, using file and case parameters.
+        Args:
+            ui : DialogSelectAttributeParameters
+        """
+
+        self.attribute_parameters = ui.parameters
+        self.attribute_file_ids = ui.result_file_ids or [-1]  # An empty list is all files, no file has id -1
         self.attributes_msg = ui.tooltip_msg.replace(_("Show files:"), "")
-        if not self.attribute_file_ids:
-            self.attributes_msg = ""
-            self.ui.pushButton_attributes.setIcon(QtGui.QIcon())
-        else:
-            self.ui.pushButton_attributes.setIcon(qta.icon('mdi6.variable'))
+        self.ui.pushButton_attributes.setIcon(qta.icon('mdi6.variable'))
         self.ui.pushButton_attributes.setToolTip(self.attributes_msg)
+        # Cases with text in the selected files, for the Case heatmap
+        file_ids = ",".join(str(id_) for id_ in self.attribute_file_ids)
+        cur = self.app.conn.cursor()
+        cur.execute("select distinct cases.caseid, cases.name from cases join case_text on "
+                    f"case_text.caseid=cases.caseid where case_text.fid in ({file_ids}) order by cases.name")
+        self.attribute_case_ids_and_names = cur.fetchall()
+
+    def _update_files_from_attributes(self):
+        """ Match the attributes again, as their values changed.
+        Called by: _on_project_data_changed """
+
+        ui = DialogSelectAttributeParameters(self.app)
+        ui.match_parameters(self.attribute_parameters)
+        if len(ui.parameters) == 1:  # Boolean parameter, the attributes no longer exist
+            self._clear_attribute_selection()
+            return
+        self._set_files_from_attributes(ui)
+
+    def _clear_attribute_selection(self):
+        """ Remove the attribute selection, charts are no longer limited by attributes. """
+
+        self.attribute_parameters = []
+        self.attribute_file_ids = []
+        self.attribute_case_ids_and_names = []
+        self.attributes_msg = ""
+        self.ui.pushButton_attributes.setToolTip("")
+        self.ui.pushButton_attributes.setIcon(QtGui.QIcon())
 
     def clear_combobox_files(self):
         """ Clear file selection if a case is selected.
@@ -392,10 +474,7 @@ class ViewCharts(QDialog):
         self.ui.comboBox_file.blockSignals(True)
         self.ui.comboBox_file.setCurrentIndex(0)
         self.ui.comboBox_file.blockSignals(False)
-        self.attribute_file_ids = []
-        self.attributes_msg = ""
-        self.ui.pushButton_attributes.setToolTip("")
-        self.ui.pushButton_attributes.setIcon(QtGui.QIcon())
+        self._clear_attribute_selection()
 
     def clear_combobox_cases(self):
         """ Clear case selection if a file is selected.
@@ -405,29 +484,22 @@ class ViewCharts(QDialog):
         self.ui.comboBox_case.blockSignals(True)
         self.ui.comboBox_case.setCurrentIndex(0)
         self.ui.comboBox_case.blockSignals(False)
-        self.attribute_file_ids = []
-        self.attributes_msg = ""
-        self.ui.pushButton_attributes.setToolTip("")
-        self.ui.pushButton_attributes.setIcon(QtGui.QIcon())
+        self._clear_attribute_selection()
+        self.case_id = -1
 
     def set_stopwords_filepath(self):
         """ Set stopwords from a user selected file for the word cloud.
          This overrides existing stops words in the simple stopwords,
          and overrides stops words file in .qualcoder configuration folder."""
 
-        default_import_directory = str(Path('~').expanduser())
-        response = QtWidgets.QFileDialog.getOpenFileName(None, _('Select stopwords file'),
-                                                         default_import_directory,
-                                                         "Text Files (*.txt)",
-                                                         options=QtWidgets.QFileDialog.Option.DontUseNativeDialog
-                                                         )
-        if response[0] == "":
+        stopwords_filepath = select_file_to_open(self.app, _('Select stopwords file'), "Text Files (*.txt)")
+        if stopwords_filepath == "":
             self.stopwords_filepath = None
             self.ui.pushButton_stopwords.setIcon(QIcon())
             # Si se cancela, resetear al combo box por defecto
             return
-        self.stopwords_filepath = response[0]
-        self.ui.pushButton_stopwords.setToolTip(response[0])
+        self.stopwords_filepath = stopwords_filepath
+        self.ui.pushButton_stopwords.setToolTip(stopwords_filepath)
         self.ui.pushButton_stopwords.setIcon(qta.icon('mdi6.file-check-outline', options=[{'scale_factor': 1.3}]))
 
     def get_file_ids(self):
@@ -439,6 +511,7 @@ class ViewCharts(QDialog):
             sql string of '' or file_ids comma separated as in (,,,) or =id
         """
 
+        self.case_id = -1  # Only set below, for a case selection
         if self.attribute_file_ids:
             file_ids = ""
             for id_ in self.attribute_file_ids:
@@ -453,20 +526,20 @@ class ViewCharts(QDialog):
             for f in self.files:
                 if f['name'] == file_name:
                     return _("File: ") + file_name + " ", f"={f['id']}"
-        case_id = -1
         for c in self.cases:
             if c['name'] == case_name:
-                case_id = c['id']
+                self.case_id = c['id']
                 break
         cur = self.app.conn.cursor()
         sql = "select distinct fid from case_text where caseid=?"
-        cur.execute(sql, [case_id, ])
+        cur.execute(sql, [self.case_id, ])
         res = cur.fetchall()
         file_ids = ""
         for r in res:
             file_ids += "," + str(r[0])
         if file_ids == "":
-            return "", ""
+            # Case without files, match no file instead of the whole project
+            return _("Case: ") + case_name + " ", " in (-1)"
         return _("Case: ") + case_name + " ", f" in ({file_ids[1:]})"
 
     def get_selected_categories_and_codes(self):
@@ -491,6 +564,8 @@ class ViewCharts(QDialog):
                 node = category
                 node['supercatid'] = None
                 break
+        if not isinstance(node, dict):  # Category no longer exists
+            return
         """ Create a list of this category (node) and all its category children.
         Note, maximum depth of 100. """
         selected_categories = [node]
@@ -545,22 +620,50 @@ class ViewCharts(QDialog):
             subtitle += _("Coder: ") + owner + " "
         if self.ui.comboBox_category.currentText() != "":
             subtitle += _("Category: ") + self.ui.comboBox_category.currentText() + " "
+        if self.ui.comboBox_file.currentText() != "":
+            subtitle += _("File: ") + self.ui.comboBox_file.currentText() + " "
         if self.ui.comboBox_case.currentText() != "":
             subtitle += _("Case: ") + self.ui.comboBox_case.currentText()
         if self.ui.pushButton_attributes.toolTip() != "":
             subtitle += " " + _("Attributes: ") + self.ui.pushButton_attributes.toolTip()
         return owner, subtitle
 
-    def helper_export_html(self, fig):
-        """ Export chart. Used for all created charts to save an image to the default directory. """
+    def _get_filter_cutoff_text(self):
+        """ Cut off value from the filter box, empty if it is not a whole number. """
+
+        cutoff_text = self.ui.lineEdit_filter.text()
+        try:
+            int(cutoff_text)
+        except ValueError:
+            return ""
+        return cutoff_text
+
+    def helper_export(self, fig, chart_name):
+        """ Export chart as html and/or higer resolution png. Used for all created charts.
+        Args:
+            fig : plotly figure
+            chart_name : String of chart type for the suggested file name, e.g. Pie_chart_code_count """
 
         if self.ui.checkBox_export_html.isChecked():
-            export_path = ExportDirectoryPathDialog(self.app, "Chart.html")
+            export_path = ExportDirectoryPathDialog(self.app, f"{chart_name}.html")
             filepath = export_path.filepath
             if filepath is None:
                 return
             fig.write_html(filepath)
-
+        if self.ui.checkBox_export_png.isChecked():
+            export_path = ExportDirectoryPathDialog(self.app, f"{chart_name}.png")
+            filepath = export_path.filepath
+            if filepath is None:
+                return
+            # Might get Chrome / Chromium not installed error
+            try:
+                #fig.write_image(filepath, width=1200, height=800, scale=2)
+                fig.write_image(filepath, width=1800, height=1200, scale=2)
+                #fig.write_image(filepath, width=2400, height=1600, scale=2)
+            except Exception as err:  #BrowserFailedError:
+                logger.warning(err)
+                Message(self.app, _("PNG export error"), err, "warning").exec()
+        
     def show_word_cloud(self):
         """ Show word cloud.
          Can be by file and/or by category. """
@@ -585,8 +688,8 @@ class ViewCharts(QDialog):
 
         # Create image
         text = " ".join(values)
-        background = self.ui.comboBox_wordcloud_background.currentText()
-        foreground = self.ui.comboBox_wordcloud_foreground.currentText()
+        background = self.ui.comboBox_wordcloud_background.currentData() or self.ui.comboBox_wordcloud_background.currentText()
+        foreground = self.ui.comboBox_wordcloud_foreground.currentData() or self.ui.comboBox_wordcloud_foreground.currentText()
         try:
             width = int(self.ui.lineEdit_width.text())
         except ValueError:
@@ -619,24 +722,16 @@ class ViewCharts(QDialog):
             return
 
         # Export the wordcloud
-        export_dir = QtWidgets.QFileDialog.getExistingDirectory(
-            None, _('Select folder to save Wordcloud'),
-            self.last_wordcloud_dir, options=QtWidgets.QFileDialog.Option.ShowDirsOnly)
-        if not export_dir:
+        file_path = select_file_to_save(self.app, "QualCoder_Wordcloud.png")
+        if not file_path:
             return
-        self.last_wordcloud_dir = export_dir
-        base_name = "QualCoder_Wordcloud"
-        extension = ".png"
-        file_path = Path(export_dir) / f"{base_name}{extension}"
-        counter = 0
-        while Path(file_path).exists():
-            file_path = Path(export_dir) / f"{base_name}_{counter}{extension}"
-            counter += 1
         try:
-            shutil.move(tmp_path, file_path)
+            # Copy, the image viewer opened by Wordcloud still shows tmp_path
+            shutil.copyfile(tmp_path, file_path)
             Message(self.app, _("Image saved"), _("Wordcloud saved successfully to:\n") + str(file_path)).exec()
         except Exception as err:
             logger.error(err)
+            Message(self.app, _("Error"), str(err), "warning").exec()
 
     def codes_of_category_helper(self, category_name):
         """ Get child categories and codes of this category node.
@@ -732,13 +827,13 @@ class ViewCharts(QDialog):
         cases = []
         counts = []
         for c in self.codes:
-            sql = "select cases.name from cases join (select distinct caseid, fid from case_text) case_text on cases.caseid = case_text.caseid " \
-                  "join code_text on code_text.fid=case_text.fid" \
-                  " where cid=? and code_text.owner like ? order by cases.name asc"
+            # Text codings inside the text portion assigned to each case, as in the pie and bar charts
+            sql = "select cases.name from cases join (select distinct case_text.caseid, code_text.ctid from case_text " \
+                  "join code_text on code_text.fid=case_text.fid and code_text.pos0 >= case_text.pos0 " \
+                  "and code_text.pos1 <= case_text.pos1 where code_text.cid=? and code_text.owner like ?"
             if file_ids != "":
-                sql = "select cases.name from cases join (select distinct caseid, fid from case_text) case_text on cases.caseid = case_text.caseid " \
-                      "join code_text on code_text.fid=case_text.fid where" \
-                      " cid=? and code_text.owner like ? and code_text.fid" + file_ids + " order by cases.name asc"
+                sql += " and code_text.fid" + file_ids
+            sql += ") coded on coded.caseid=cases.caseid order by cases.name asc"
             cur.execute(sql, [c['cid'], owner])
             res_text = cur.fetchall()
             sql = "select cases.name from cases join (select distinct caseid, fid from case_text) case_text on cases.caseid = case_text.caseid " \
@@ -769,7 +864,11 @@ class ViewCharts(QDialog):
             file_code_counts = Counter(file_names_long)
 
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 cases.append(item[0])
                 counts.append(item[1])
 
@@ -788,7 +887,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Stacked_bar_chart_codes_by_cases")
 
     def stacked_barchart_cases_by_codes(self):
         """ Frequency of codes in each case (file collection), cumulative across codes, for each code row.
@@ -814,13 +913,13 @@ class ViewCharts(QDialog):
         cases = []
         counts = []
         for c in self.codes:
-            sql = "select cases.name from cases join (select distinct caseid, fid from case_text) case_text on cases.caseid = case_text.caseid " \
-                  "join code_text on code_text.fid=case_text.fid" \
-                  " where cid=? and code_text.owner like ? order by cases.name asc"
+            # Text codings inside the text portion assigned to each case, as in the pie and bar charts
+            sql = "select cases.name from cases join (select distinct case_text.caseid, code_text.ctid from case_text " \
+                  "join code_text on code_text.fid=case_text.fid and code_text.pos0 >= case_text.pos0 " \
+                  "and code_text.pos1 <= case_text.pos1 where code_text.cid=? and code_text.owner like ?"
             if file_ids != "":
-                sql = "select cases.name from cases join (select distinct caseid, fid from case_text) case_text on cases.caseid = case_text.caseid " \
-                      "join code_text on code_text.fid=case_text.fid where" \
-                      " cid=? and code_text.owner like ? and code_text.fid" + file_ids + " order by cases.name asc"
+                sql += " and code_text.fid" + file_ids
+            sql += ") coded on coded.caseid=cases.caseid order by cases.name asc"
             cur.execute(sql, [c['cid'], owner])
             res_text = cur.fetchall()
             sql = "select cases.name from cases join (select distinct caseid, fid from case_text) case_text on cases.caseid = case_text.caseid " \
@@ -851,7 +950,11 @@ class ViewCharts(QDialog):
             file_code_counts = Counter(file_names_long)
 
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 cases.append(item[0])
                 counts.append(item[1])
 
@@ -870,7 +973,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Stacked_bar_chart_cases_by_codes")
 
     def stacked_barchart_files_by_codes(self):
         """ Frequency of codes in each file, cumulative across codes, for each code row.
@@ -926,7 +1029,11 @@ class ViewCharts(QDialog):
                 file_names_long.append(r[0])
             file_code_counts = Counter(file_names_long)
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 files.append(item[0])
                 counts.append(item[1])
         # Create stacked bar chart
@@ -944,7 +1051,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Stacked_bar_chart_files_by_codes")
 
     def stacked_barchart_codes_by_files(self):
         """ Frequency of codes in each file, cumulative across files, for each code row.
@@ -1000,7 +1107,11 @@ class ViewCharts(QDialog):
                 file_names_long.append(r[0])
             file_code_counts = Counter(file_names_long)
             for item in file_code_counts.items():
-                codes.append(c['name'])
+                trimmed_name = c['name']
+                if len(c['name']) > 100:
+                    trimmed_name = f"{c['name'][:100]}…"
+                codes.append(trimmed_name)
+                #codes.append(c['name'])
                 files.append(item[0])
                 counts.append(item[1])
         # Create stacked bar chart
@@ -1018,7 +1129,7 @@ class ViewCharts(QDialog):
                      title=title
                      )
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Stacked_bar_chart_codes_by_files")
 
     def show_bar_chart(self):
         """ https://www.tutorialspoint.com/plotly/plotly_bar_and_pie_chart.htm
@@ -1050,36 +1161,58 @@ class ViewCharts(QDialog):
         values = []
         labels = []
         case_file_name, file_ids = self.get_file_ids()
+        
         for c in self.codes:
-            sql = "select count(cid) from code_text where cid=? and owner like ?"
-            if file_ids != "":
+            if file_ids == "":
+                sql = "select count(cid) from code_text where cid=? and owner like ?"
+                cur.execute(sql, [c['cid'], owner])
+                res_text = cur.fetchone()
+            if file_ids != "" and self.case_id == -1:  
                 sql = "select count(cid) from code_text where cid=? and owner like ? and fid" + file_ids
-            cur.execute(sql, [c['cid'], owner])
-            res_text = cur.fetchone()
+                cur.execute(sql, [c['cid'], owner])
+                res_text = cur.fetchone()
+             # This is for a case selection. Particularly if a portion (or all) of text file(s) are assigned to a case. 
+            if file_ids != "" and self.case_id > 0:
+                sql = "select count(code_text.cid) from code_text "
+                sql += "join case_text on case_text.fid=code_text.fid "
+                sql += "where code_text.cid=? and code_text.owner like ? and case_text.caseid=? and case_text.fid " + file_ids + " "
+                sql += "and code_text.pos0 >= case_text.pos0 and code_text.pos1 <= case_text.pos1 "
+                cur.execute(sql, [c['cid'], owner, self.case_id])
+                res_text = cur.fetchone()      
+
             sql = "select count(cid) from code_image where cid=? and owner like ?"
             if file_ids != "":
-                sql = "select count(cid) from code_image where cid=? and owner like ? and id" + file_ids
+                sql = "select count(cid) from code_image where cid=? and owner like ? and id " + file_ids
 
             cur.execute(sql, [c['cid'], owner])
             res_image = cur.fetchone()
             sql = "select count(cid) from code_av where cid=? and owner like ?"
             if file_ids != "":
-                sql = "select count(cid) from code_av where cid=? and owner like ? and id" + file_ids
+                sql = "select count(cid) from code_av where cid=? and owner like ? and id " + file_ids
             cur.execute(sql, [c['cid'], owner])
             res_av = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res_text[0] + res_image[0] + res_av[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Count': values}
+        #data = {'Code names': labels, 'Count': values}
+        data = {self.code_names: labels, self.code_count: values}
         df = pd.DataFrame(data)
-        cutoff = self.ui.lineEdit_filter.text()
-        mask = df['Count'] != 0
+        cutoff = self._get_filter_cutoff_text()
+        #mask = df['Count'] != 0
+        mask = df[self.code_count] != 0
         if cutoff != "":
-            mask = df['Count'] >= int(cutoff)
+            #mask = df['Count'] >= int(cutoff)
+            mask = df[self.code_count] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.bar(df[mask], y='Code names', x='Count', orientation='h', title=title + subtitle)
+        #fig = px.bar(df[mask], y='Code names', x='Count', orientation='h', title=title + subtitle)
+        fig = px.bar(df[mask], y=self.code_names, x=self.code_count, orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Bar_chart_code_count")
 
     def barchart_code_volume_by_characters(self):
         """ Count of codes in files text by character volume. """
@@ -1091,24 +1224,44 @@ class ViewCharts(QDialog):
         labels = []
         case_file_name, file_ids = self.get_file_ids()
         for c in self.codes:
-            sql = "select ifnull(sum(pos1 - pos0), 0) from code_text where cid=? and owner like ?"
-            if file_ids != "":
+            if file_ids == "":
+                sql = "select ifnull(sum(pos1 - pos0), 0) from code_text where cid=? and owner like ?"
+                cur.execute(sql, [c['cid'], owner])
+                res = cur.fetchone()
+            if file_ids != "" and self.case_id == -1:
                 sql = "select ifnull(sum(pos1 - pos0), 0) from code_text where cid=? and owner like ? and fid" + file_ids
-            cur.execute(sql, [c['cid'], owner])
-            res = cur.fetchone()
-            labels.append(c['name'])
+                cur.execute(sql, [c['cid'], owner])
+                res = cur.fetchone()
+            # This is for a case selection. Particularly if a portion (or all) of text file(s) are assigned to a case. 
+            if file_ids != "" and self.case_id > 0:
+                sql = "select ifnull(sum(code_text.pos1 - code_text.pos0), 0) from code_text "
+                sql += "join case_text on case_text.fid=code_text.fid "
+                sql += "where code_text.cid=? and code_text.owner like ? and case_text.caseid=? and case_text.fid " + file_ids + " "
+                sql += "and code_text.pos0 >= case_text.pos0 and code_text.pos1 <= case_text.pos1 "
+                cur.execute(sql, [c['cid'], owner, self.case_id])
+                res = cur.fetchone()   
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Total characters': values}
+        #data = {'Code names': labels, 'Total characters': values}
+        data = {self.code_names: labels, self.total_characters: values}
         df = pd.DataFrame(data)
-        mask = df['Total characters'] != 0
-        cutoff = self.ui.lineEdit_filter.text()
+        #mask = df['Total characters'] != 0
+        mask = df[self.total_characters] != 0
+        cutoff = self._get_filter_cutoff_text()
         if cutoff != "":
-            mask = df['Total characters'] >= int(cutoff)
+            #mask = df['Total characters'] >= int(cutoff)
+            mask = df[self.total_characters] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.bar(df[mask], x='Total characters', y='Code names', orientation='h', title=title + subtitle)
+        #fig = px.bar(df[mask], x='Total characters', y='Code names', orientation='h', title=title + subtitle)
+        fig = px.bar(df[mask], x=self.total_characters, y=self.code_names, orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Bar_chart_code_text_characters")
 
     def barchart_code_volume_by_area(self):
         """ Codes by image area volume. """
@@ -1125,19 +1278,28 @@ class ViewCharts(QDialog):
                 sql = "select ifnull(sum(cast(width as int) * cast(height as int)), 0) from code_image where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Pixels': values}
+        #data = {'Code names': labels, 'Pixels': values}
+        data = {self.code_names: labels, self.total_pixels: values}
         df = pd.DataFrame(data)
-        mask = df['Pixels'] != 0
-        cutoff = self.ui.lineEdit_filter.text()
+        #mask = df['Pixels'] != 0
+        mask = df[self.total_pixels] != 0
+        cutoff = self._get_filter_cutoff_text()
         if cutoff != "":
-            mask = df['Pixels'] >= int(cutoff)
+            #mask = df['Pixels'] >= int(cutoff)
+            mask = df[self.total_pixels] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.bar(df[mask], x='Pixels', y='Code names', orientation='h', title=title + subtitle)
+        #fig = px.bar(df[mask], x='Pixels', y='Code names', orientation='h', title=title + subtitle)
+        fig = px.bar(df[mask], x=self.total_pixels, y=self.code_names, orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Bar_chart_code_image_area")
 
     def barchart_code_volume_by_segments(self):
         """ Codes by audio/video segment volume. """
@@ -1154,19 +1316,26 @@ class ViewCharts(QDialog):
                 sql = "select ifnull(sum(pos1 - pos0), 0) from code_av where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Total millisecs': values}
+        #data = {'Code names': labels, 'Total millisecs': values}
+        data = {self.code_names: labels, 'Total millisecs': values}
         df = pd.DataFrame(data)
         mask = df['Total millisecs'] != 0
-        cutoff = self.ui.lineEdit_filter.text()
+        cutoff = self._get_filter_cutoff_text()
         if cutoff != "":
             mask = df['Total millisecs'] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.bar(df[mask], x='Total millisecs', y='Code names', orientation='h', title=title + subtitle)
+        #fig = px.bar(df[mask], x='Total millisecs', y='Code names', orientation='h', title=title + subtitle)
+        fig = px.bar(df[mask], x='Total millisecs', y=self.code_names, orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Bar_chart_code_av_segments")
 
     def show_pie_chart(self):
         """ Various pie chart options.
@@ -1198,11 +1367,22 @@ class ViewCharts(QDialog):
         labels = []
         case_file_name, file_ids = self.get_file_ids()
         for c in self.codes:
-            sql = "select count(cid) from code_text where cid=? and owner like ?"
-            if file_ids != "":
+            if file_ids == "":
+                sql = "select count(cid) from code_text where cid=? and owner like ?"
+                cur.execute(sql, [c['cid'], owner])
+                res_text = cur.fetchone()
+            if file_ids != "" and self.case_id == -1:  
                 sql = "select count(cid) from code_text where cid=? and owner like ? and fid" + file_ids
-            cur.execute(sql, [c['cid'], owner])
-            res_text = cur.fetchone()
+                cur.execute(sql, [c['cid'], owner])
+                res_text = cur.fetchone()
+            # This is for a case selection. Particularly if a portion (or all) of text file(s) are assigned to a case. 
+            if file_ids != "" and self.case_id > 0:
+                sql = "select count(code_text.cid) from code_text "
+                sql += "join case_text on case_text.fid=code_text.fid "
+                sql += "where code_text.cid=? and code_text.owner like ? and case_text.caseid=? and case_text.fid " + file_ids + " "
+                sql += "and code_text.pos0 >= case_text.pos0 and code_text.pos1 <= case_text.pos1 "
+                cur.execute(sql, [c['cid'], owner, self.case_id])
+                res_text = cur.fetchone()   
             sql = "select count(cid) from code_image where cid=? and owner like ?"
             if file_ids != "":
                 sql = "select count(cid) from code_image where cid=? and owner like ? and id" + file_ids
@@ -1213,19 +1393,29 @@ class ViewCharts(QDialog):
                 sql = "select count(cid) from code_av where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res_av = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res_text[0] + res_image[0] + res_av[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Count': values}
+
+        #data = {'Code names': labels, 'Count': values}
+        data = {self.code_names: labels, self.code_count: values}
         df = pd.DataFrame(data)
-        mask = df['Count'] != 0
-        cutoff = self.ui.lineEdit_filter.text()
+        #mask = df['Count'] != 0
+        mask = df[self.code_count] != 0
+        cutoff = self._get_filter_cutoff_text()
         if cutoff != "":
-            mask = df['Count'] >= int(cutoff)
+            #mask = df['Count'] >= int(cutoff)
+            mask = df[self.code_count] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.pie(df[mask], values='Count', names='Code names', title=title + subtitle)
+        #fig = px.pie(df[mask], values='Count', names='Code names', title=title + subtitle)
+        fig = px.pie(df[mask], values=self.code_count, names=self.code_names, title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Pie_chart_code_count")
 
     def piechart_code_volume_by_characters(self):
         """ Count of codes in files text by character volume. """
@@ -1237,24 +1427,44 @@ class ViewCharts(QDialog):
         labels = []
         case_file_name, file_ids = self.get_file_ids()
         for c in self.codes:
-            sql = "select ifnull(sum(pos1 - pos0), 0) from code_text where cid=? and owner like ?"
-            if file_ids != "":
+            if file_ids == "":
+                sql = "select ifnull(sum(pos1 - pos0), 0) from code_text where cid=? and owner like ?"
+                cur.execute(sql, [c['cid'], owner])
+                res = cur.fetchone()
+            if file_ids != "" and self.case_id == -1:
                 sql = "select ifnull(sum(pos1 - pos0), 0) from code_text where cid=? and owner like ? and fid" + file_ids
-            cur.execute(sql, [c['cid'], owner])
-            res = cur.fetchone()
-            labels.append(c['name'])
+                cur.execute(sql, [c['cid'], owner])
+                res = cur.fetchone()
+            # This is for a case selection. Particularly if a portion (or all) of text file(s) are assigned to a case. 
+            if file_ids != "" and self.case_id > 0:
+                sql = "select ifnull(sum(code_text.pos1 - code_text.pos0), 0) from code_text "
+                sql += "join case_text on case_text.fid=code_text.fid "
+                sql += "where code_text.cid=? and code_text.owner like ? and case_text.caseid=? and case_text.fid " + file_ids + " "
+                sql += "and code_text.pos0 >= case_text.pos0 and code_text.pos1 <= case_text.pos1 "
+                cur.execute(sql, [c['cid'], owner, self.case_id])
+                res = cur.fetchone()   
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Total characters': values}
+        #data = {'Code names': labels, 'Total characters': values}
+        data = {self.code_names: labels, self.total_characters: values}
         df = pd.DataFrame(data)
-        cutoff = self.ui.lineEdit_filter.text()
-        mask = df['Total characters'] != 0
+        cutoff = self._get_filter_cutoff_text()
+        #mask = df['Total characters'] != 0
+        mask = df[self.total_characters] != 0
         if cutoff != "":
-            mask = df['Total characters'] >= int(cutoff)
+            #mask = df['Total characters'] >= int(cutoff)
+            mask = df[self.total_characters] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.pie(df[mask], values='Total characters', names='Code names', title=title + subtitle)
+        #fig = px.pie(df[mask], values='Total characters', names='Code names', title=title + subtitle)
+        fig = px.pie(df[mask], values=self.total_characters, names=self.code_names, title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Pie_chart_code_text_characters")
 
     def piechart_code_volume_by_area(self):
         """ Codes by image area volume. """
@@ -1271,19 +1481,28 @@ class ViewCharts(QDialog):
                 sql = "select ifnull(sum(cast(width as int) * cast(height as int)), 0) from code_image where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Total pixels': values}
+        #data = {'Code names': labels, 'Total pixels': values}
+        data = {self.code_names: labels, self.total_pixels: values}
         df = pd.DataFrame(data)
-        cutoff = self.ui.lineEdit_filter.text()
-        mask = df['Total pixels'] != 0
+        cutoff = self._get_filter_cutoff_text()
+        #mask = df['Total pixels'] != 0
+        mask = df[self.total_pixels] != 0
         if cutoff != "":
-            mask = df['Total pixels'] >= int(cutoff)
+            #mask = df['Total pixels'] >= int(cutoff)
+            mask = df[self.total_pixels] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.pie(df[mask], values='Total pixels', names='Code names', title=title + subtitle)
+        #fig = px.pie(df[mask], values='Total pixels', names='Code names', title=title + subtitle)
+        fig = px.pie(df[mask], values=self.total_pixels, names=self.code_names, title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Pie_chart_code_image_area")
 
     def piechart_code_volume_by_segments(self):
         """ Codes by audio/video segment volume. """
@@ -1300,19 +1519,26 @@ class ViewCharts(QDialog):
                 sql = "select ifnull(sum(pos1 - pos0), 0) from code_av where cid=? and owner like ? and id" + file_ids
             cur.execute(sql, [c['cid'], owner])
             res = cur.fetchone()
-            labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            labels.append(trimmed_name)
+            #labels.append(c['name'])
             values.append(res[0])
         # Create pandas DataFrame
-        data = {'Code names': labels, 'Total millisecs': values}
+        #data = {'Code names': labels, 'Total millisecs': values}
+        data = {self.code_names: labels, 'Total millisecs': values}
         df = pd.DataFrame(data)
-        cutoff = self.ui.lineEdit_filter.text()
+        cutoff = self._get_filter_cutoff_text()
         mask = df['Total millisecs'] != 0
         if cutoff != "":
             mask = df['Total millisecs'] >= int(cutoff)
             subtitle += _("Values") + " >= " + cutoff
-        fig = px.pie(df[mask], values='Total millisecs', names='Code names', title=title + subtitle)
+        #fig = px.pie(df[mask], values='Total millisecs', names='Code names', title=title + subtitle)
+        fig = px.pie(df[mask], values='Total millisecs', names=self.code_names, title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Pie_chart_code_av_segments")
 
     def show_hierarchy_chart(self):
         """ Disp;lay treemaps and sunburst charts.
@@ -1410,17 +1636,33 @@ class ViewCharts(QDialog):
         Calculates code count and category count and displays in sunburst or treemap chart.
         """
 
+        label_breaks = False
+        if self.ui.checkBox_wrap.isChecked():
+            label_breaks = True
+
         title = chart + _(' chart of counts of codes and categories')
         owner, subtitle = self.owner_and_subtitle_helper()
         # Get all the coded data
         case_file_name, file_ids = self.get_file_ids()
         coded_data = []
         cur = self.app.conn.cursor()
-        sql_t = "select cid from code_text where owner like ?"
-        if file_ids != "":
+        if file_ids == "":
+            sql_t = "select cid from code_text where owner like ?"
+            cur.execute(sql_t, [owner])
+            result = cur.fetchall()
+        if file_ids != "" and self.case_id == -1:
             sql_t = "select cid from code_text where owner like ? and fid" + file_ids
-        cur.execute(sql_t, [owner])
-        result = cur.fetchall()
+            cur.execute(sql_t, [owner])
+            result = cur.fetchall()
+        # This is for a case selection. Particularly if a portion (or all) of text file(s) are assigned to a case. 
+        if file_ids != "" and self.case_id > 0:
+            sql = "select code_text.cid from code_text "
+            sql += "join case_text on case_text.fid=code_text.fid "
+            sql += "where code_text.owner like ? and case_text.caseid=? and case_text.fid " + file_ids + " "
+            sql += "and code_text.pos0 >= case_text.pos0 and code_text.pos1 <= case_text.pos1 "
+            cur.execute(sql, [owner, self.case_id])
+            result = cur.fetchall()   
+        
         for row in result:
             coded_data.append(row)
         sql_i = "select cid from code_image where owner like ?"
@@ -1474,19 +1716,27 @@ class ViewCharts(QDialog):
                 sub_categories.remove(leaf_category)
             counter += 1
         combined = self.categories + self.codes
+
+        if label_breaks:
+            for item in combined:
+                item['name'] = textwrap.fill(item['name'], 20).replace("\n", "<br>")
+                item['parentname'] = textwrap.fill(item['parentname'], 20).replace("\n", "<br>")
+
         items = []
         values = []
         parents = []
         colors_map = {}  # sector colour: the code's own colour, neutral grey for categories
         for sb_combined in combined:
+            item_name = sb_combined['name']
             items.append(sb_combined['name'])
             values.append(sb_combined['count'])
             parents.append(sb_combined['parentname'])
             colors_map[sb_combined['name']] = sb_combined.get('color') or '#BFBFBF'
+
         # Create pandas DataFrame and Figure
         data = {'item': items, 'value': values, 'parent': parents}
         df = pd.DataFrame(data)
-        cutoff = self.ui.lineEdit_filter.text()
+        cutoff = self._get_filter_cutoff_text()
         mask = df['value'] != 0
         if cutoff != "":
             mask = df['value'] >= int(cutoff)
@@ -1495,33 +1745,48 @@ class ViewCharts(QDialog):
             fig = px.sunburst(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                               color='item', color_discrete_map=colors_map,
                               title=title + subtitle)
-            self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable
+            self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable        
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_count")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_count")
 
     def hierarchy_code_volume_by_characters(self, chart="sunburst"):
         """ Count of code characters across text files.
             Calculates code count and category count and displays in sunburst or treemap chart.
         """
 
+        label_breaks = False
+        if self.ui.checkBox_wrap.isChecked():
+            label_breaks = True
         title = chart + _(' chart of counts of coded text - total characters')
         owner, subtitle = self.owner_and_subtitle_helper()
         # Get all the coded data
         case_file_name, file_ids = self.get_file_ids()
         coded_data = []
         cur = self.app.conn.cursor()
-        sql = "select cid, pos1-pos0 from code_text where owner like ?"
+        if file_ids == "":
+            sql = "select cid, pos1-pos0 from code_text where owner like ?"
+            cur.execute(sql, [owner])
+            result = cur.fetchall()
         if file_ids != "":
             sql = "select cid, pos1-pos0 from code_text where owner like ? and fid" + file_ids
-        cur.execute(sql, [owner])
-        result = cur.fetchall()
+            cur.execute(sql, [owner])
+            result = cur.fetchall()
+        # This is for a case selection. Particularly if a portion (or all) of text file(s) are assigned to a case. 
+        if file_ids != "" and self.case_id > 0:
+            sql = "select code_text.cid, ifnull(code_text.pos1 - code_text.pos0, 0) from code_text "
+            sql += "join case_text on case_text.fid=code_text.fid "
+            sql += "where code_text.owner like ? and case_text.caseid=? and case_text.fid " + file_ids + " "
+            sql += "and code_text.pos0 >= case_text.pos0 and code_text.pos1 <= case_text.pos1 "
+            cur.execute(sql, [owner, self.case_id])
+            result = cur.fetchall()  
+
         for row in result:
             coded_data.append(row)
         # Calculate the frequency of each code
@@ -1561,6 +1826,10 @@ class ViewCharts(QDialog):
                 sub_categories.remove(leaf_category)
             counter += 1
         combined = self.categories + self.codes
+        if label_breaks:
+            for item in combined:
+                item['name'] = textwrap.fill(item['name'], 20).replace("\n", "<br>")
+                item['parentname'] = textwrap.fill(item['parentname'], 20).replace("\n", "<br>")
         items = []
         values = []
         parents = []
@@ -1573,7 +1842,7 @@ class ViewCharts(QDialog):
         # Create pandas DataFrame and Figure
         data = {'item': items, 'value': values, 'parent': parents}
         df = pd.DataFrame(data)
-        cutoff = self.ui.lineEdit_filter.text()
+        cutoff = self._get_filter_cutoff_text()
         mask = df['value'] != 0
         if cutoff != "":
             mask = df['value'] >= int(cutoff)
@@ -1584,20 +1853,23 @@ class ViewCharts(QDialog):
                               title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_text_characters")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_text_characters")
 
     def hierarchy_code_volume_by_area(self, chart="sunburst"):
         """ Count of coded image areas across image files.
             Displays in sunburst or treemap chart.
         """
 
+        label_breaks = False
+        if self.ui.checkBox_wrap.isChecked():
+            label_breaks = True
         title = chart + _(' chart of coded image areas - pixels')
         owner, subtitle = self.owner_and_subtitle_helper()
         # Get all the coded data
@@ -1648,6 +1920,10 @@ class ViewCharts(QDialog):
                 sub_categories.remove(leaf_category)
             counter += 1
         combined = self.categories + self.codes
+        if label_breaks:
+            for item in combined:
+                item['name'] = textwrap.fill(item['name'], 20).replace("\n", "<br>")
+                item['parentname'] = textwrap.fill(item['parentname'], 20).replace("\n", "<br>")
         items = []
         values = []
         parents = []
@@ -1660,7 +1936,7 @@ class ViewCharts(QDialog):
         # Create pandas DataFrame and Figure
         data = {'item': items, 'value': values, 'parent': parents}
         df = pd.DataFrame(data)
-        cutoff = self.ui.lineEdit_filter.text()
+        cutoff = self._get_filter_cutoff_text()
         mask = df['value'] != 0
         if cutoff != "":
             mask = df['value'] >= int(cutoff)
@@ -1671,20 +1947,23 @@ class ViewCharts(QDialog):
                               title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_image_area")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_image_area")
 
     def hierarchy_code_volume_by_segments(self, chart="sunburst"):
         """ Count of codes segment durations across audio/video files.
             Displays in sunburst or treemap chart.
         """
 
+        label_breaks = False
+        if self.ui.checkBox_wrap.isChecked():
+            label_breaks = True
         title = chart + _(' chart of coded audio/video segments - milliseconds')
         owner, subtitle = self.owner_and_subtitle_helper()
         # Get all the coded data
@@ -1735,6 +2014,10 @@ class ViewCharts(QDialog):
                 sub_categories.remove(leaf_category)
             counter += 1
         combined = self.categories + self.codes
+        if label_breaks:
+            for item in combined:
+                item['name'] = textwrap.fill(item['name'], 20).replace("\n", "<br>")
+                item['parentname'] = textwrap.fill(item['parentname'], 20).replace("\n", "<br>")
         items = []
         values = []
         parents = []
@@ -1747,7 +2030,7 @@ class ViewCharts(QDialog):
         # Create pandas DataFrame and Figure
         data = {'item': items, 'value': values, 'parent': parents}
         df = pd.DataFrame(data)
-        cutoff = self.ui.lineEdit_filter.text()
+        cutoff = self._get_filter_cutoff_text()
         mask = df['value'] != 0
         if cutoff != "":
             mask = df['value'] >= int(cutoff)
@@ -1758,14 +2041,14 @@ class ViewCharts(QDialog):
                               title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_av_segments")
         if chart == "treemap":
             fig = px.treemap(df[mask], names='item', parents='parent', values='value', branchvalues='total',
                              color='item', color_discrete_map=colors_map,
                              title=title + subtitle)
             self._apply_code_colours(fig, colors_map)  # sectors match code colours, labels stay readable <- L
             fig.show()
-            self.helper_export_html(fig)
+            self.helper_export(fig, f"{chart.capitalize()}_chart_code_av_segments")
 
     # ATTRIBUTES CHARTS SECTION
     def fill_combobox_attributes(self):
@@ -1829,7 +2112,7 @@ class ViewCharts(QDialog):
         df = pd.DataFrame(data)
         fig = px.bar(df, x='Count', y='Value', orientation='h', title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Bar_chart_attribute")
 
     def numeric_attribute_charts(self):
         """ Character attributes are displayed as boxplot charts. """
@@ -1845,8 +2128,9 @@ class ViewCharts(QDialog):
         self.ui.comboBox_num_attributes.blockSignals(False)
 
         cur = self.app.conn.cursor()
-        cur.execute("select cast(value as int) from attribute where attr_type=? and name=?",
-                    [file_or_case, attribute])
+        # Keep decimals, skip empty values
+        cur.execute("select cast(value as real) from attribute where attr_type=? and name=? "
+                    "and trim(ifnull(value,'')) != ''", [file_or_case, attribute])
         res = cur.fetchall()
         values = []
         for r in res:
@@ -1856,20 +2140,31 @@ class ViewCharts(QDialog):
         df = pd.DataFrame(data)
         fig = px.histogram(df, x=attribute, title=title + subtitle)
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, "Histogram_attribute")
 
     # HEATMAP CHARTS SECTION
-    def heatmap_counter_by_file_and_code(self, owner, fid, cid):
+    def heatmap_counter_by_file_and_code(self, owner, fid, cid, caseid=None):
         """ Get count of codings for this code and this file.
          Use spinbox_count_max to limit maximum counts for codes.
          This is to allow a wider spread of head map colours when there are extreme count differences.
+         With caseid, text codings are limited to the text portion assigned to the case.
          """
 
-        max_count = int(self.ui.lineEdit_count_limiter.text())
+        try:
+            max_count = int(self.ui.lineEdit_count_limiter.text())
+        except ValueError:
+            max_count = 0  # No limit
         count = 0
         cur = self.app.conn.cursor()
         sql_t = "select count(cid) from code_text where owner like ? and cid=? and fid=?"
-        cur.execute(sql_t, [owner, cid, fid])
+        params_t = [owner, cid, fid]
+        if caseid is not None:
+            sql_t = "select count(distinct code_text.ctid) from code_text join case_text on " \
+                    "case_text.fid=code_text.fid and code_text.pos0 >= case_text.pos0 and " \
+                    "code_text.pos1 <= case_text.pos1 where code_text.owner like ? and code_text.cid=? " \
+                    "and code_text.fid=? and case_text.caseid=?"
+            params_t.append(caseid)
+        cur.execute(sql_t, params_t)
         result_t = cur.fetchone()
         if result_t is not None:
             count += result_t[0]
@@ -1908,7 +2203,12 @@ class ViewCharts(QDialog):
         self.get_selected_categories_and_codes()
         y_labels = []
         for c in codes:
-            y_labels.append(c['name'])
+            # Tried textwrap but with lots of labels this overlaps into a mess
+            trimmed_name = c['name']
+            if len(c['name']) > 100:
+                trimmed_name = f"{c['name'][:100]}…"
+            y_labels.append(trimmed_name)
+            #y_labels.append(c['name'])
         category = self.ui.comboBox_category.currentText()
         self.ui.lineEdit_filter.setText("")
         self.ui.comboBox_case.setCurrentIndex(0)
@@ -1942,7 +2242,7 @@ class ViewCharts(QDialog):
                     code_counts.append(self.heatmap_counter_by_file_and_code(owner, file_[0], code_['cid']))
                 data.append(code_counts)
         if heatmap_type == "Case":
-            if not self.attribute_case_ids_and_names:  # self.attribute_file_ids:
+            if not self.attribute_file_ids:
                 sql = "select caseid, name from cases order by name"
                 cur.execute(sql)
                 cases = cur.fetchall()
@@ -1960,7 +2260,7 @@ class ViewCharts(QDialog):
                         fids = cur.fetchall()
                         case_counts = 0
                         for fid in fids:
-                            case_counts += self.heatmap_counter_by_file_and_code(owner, fid[0], code_['cid'])
+                            case_counts += self.heatmap_counter_by_file_and_code(owner, fid[0], code_['cid'], c[0])
                         code_counts.append(case_counts)
                     data.append(code_counts)
             else:
@@ -1977,9 +2277,15 @@ class ViewCharts(QDialog):
                         fids = cur.fetchall()
                         case_counts = 0
                         for fid in fids:
-                            case_counts += self.heatmap_counter_by_file_and_code(owner, fid[0], code_['cid'])
+                            case_counts += self.heatmap_counter_by_file_and_code(owner, fid[0], code_['cid'], c[0])
                         code_counts.append(case_counts)
                     data.append(code_counts)
+        if not data or not x_labels:
+            Message(self.app, _("No data"), _("No data")).exec()
+            self.ui.comboBox_heatmap.blockSignals(True)
+            self.ui.comboBox_heatmap.setCurrentIndex(0)
+            self.ui.comboBox_heatmap.blockSignals(False)
+            return
         # Create the plot
         fig = px.imshow(data,
                         labels=dict(x=heatmap_type, y="Codes", color="Count"),
@@ -1989,7 +2295,7 @@ class ViewCharts(QDialog):
                         )
         fig.update_xaxes(side="top")
         fig.show()
-        self.helper_export_html(fig)
+        self.helper_export(fig, f"Heatmap_codes_by_{heatmap_type.lower()}")
         self.ui.comboBox_heatmap.blockSignals(True)
         self.ui.comboBox_heatmap.setCurrentIndex(0)
         self.ui.comboBox_heatmap.blockSignals(False)

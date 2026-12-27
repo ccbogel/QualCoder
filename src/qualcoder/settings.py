@@ -43,7 +43,8 @@ from .ai_runtime import ai_runtime_ready, show_ai_runtime_not_ready
 from .coder_names import DialogCoderNames
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_settings import Ui_Dialog_settings
-from .helpers import get_default_user_directory, Message
+from .helpers import get_default_user_directory, Message, select_folder
+from .themes import STYLE_OPTIONS
 
 home = os.path.expanduser('~')
 path = os.path.abspath(os.path.dirname(__file__))
@@ -81,8 +82,8 @@ Notes
 FONT_SIZES = [8, 10, 12, 14, 16, 18]        # comboBox_fontsize / codetree / docfontsize  
 BACKUP_COUNTS = [0, 1, 2, 3, 4, 5]          # comboBox_backups  
 CONTEXT_CHARS = [100, 200, 300]             # comboBox_surrounding_chars  
-STYLE_OPTIONS = ["native", "original", "dark", "blue", "green", "orange", "purple", "yellow", "rainbow"]
-HIGHLIGHT_STYLE_OPTIONS = ["marker", "underline"]
+HIGHLIGHT_STYLE_OPTIONS = ["marker", "marker light", "underline"]
+MAIN_TABS_OPTIONS = ["top", "left"]
 
 
 def _setting_is_true(value: Any) -> bool:
@@ -168,7 +169,9 @@ class StrictDoubleRangeValidator(QtGui.QDoubleValidator):
     def validate(self, text: str, pos: int):
         state, text, pos = super().validate(text, pos)
         normalized = text.strip().replace(',', '.')
-        if normalized in ('', '.', '-', '-.', '+', '+.'):
+        if normalized == '':
+            return QtGui.QValidator.State.Acceptable, text, pos
+        if normalized in ('.', '-', '-.', '+', '+.'):
             return QtGui.QValidator.State.Intermediate, text, pos
         try:
             value = float(normalized)
@@ -195,7 +198,6 @@ class DialogSettings(QtWidgets.QDialog):
         self.ai_models = copy.deepcopy(self.app.ai_models)
         self.coder_names_changes = False 
         super(QtWidgets.QDialog, self).__init__(parent)  # overrride accept method
-        QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_settings()
         self.ui.setupUi(self)
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
@@ -228,16 +230,18 @@ class DialogSettings(QtWidgets.QDialog):
         _set_combo_by_value(self.ui.comboBox_codetreefontsize, FONT_SIZES, self.settings['treefontsize'])
         _set_combo_by_value(self.ui.comboBox_docfontsize, FONT_SIZES, self.settings['docfontsize'])
         self.ui.checkBox_auto_backup.stateChanged.connect(self.backup_state_changed)
-        if self.settings['showids'] == 'True':
-            self.ui.checkBox.setChecked(True)
-        else:
-            self.ui.checkBox.setChecked(False)
+        # showids is loaded as a bool from config.ini, not the string 'True'
+        self.ui.checkBox.setChecked(_setting_is_true(self.settings['showids']))
         styles = STYLE_OPTIONS
         styles_translated = [_(style_name) for style_name in styles]
         self.ui.comboBox_style.addItems(styles_translated)
         for index, style in enumerate(styles):
             if style == self.settings['stylesheet']:
                 self.ui.comboBox_style.setCurrentIndex(index)
+        self.ui.comboBox_main_tabs.addItems([_("Top"), _("Left, icons only")])
+        main_tabs = self.settings.get('main_tabs_position', 'top')
+        if main_tabs in MAIN_TABS_OPTIONS:
+            self.ui.comboBox_main_tabs.setCurrentIndex(MAIN_TABS_OPTIONS.index(main_tabs))
         if self.settings['backup_on_open'] == 'True':
             self.ui.checkBox_auto_backup.setChecked(True)
         else:
@@ -311,7 +315,7 @@ class DialogSettings(QtWidgets.QDialog):
         self.ui.lineEdit_top_p.setText(self.settings.get('ai_top_p', '1.0'))
         self.ui.lineEdit_top_p.setValidator(self._create_ai_float_validator(0.0, 1.0))
         self.ui.lineEdit_top_p.editingFinished.connect(self.validate_ai_top_p)
-        self.ui.comboBox_reasoning.currentIndexChanged.connect(self.ai_model_parameters_changed)
+        self.ui.comboBox_reasoning.currentTextChanged.connect(self.ai_model_parameters_changed)
         self.ui.lineEdit_ai_api_base.editingFinished.connect(self.ai_api_base_changed)
         self.ui.pushButton_ai_new_profile.clicked.connect(self.new_ai_profile)
         
@@ -428,11 +432,26 @@ class DialogSettings(QtWidgets.QDialog):
             self.ui.comboBox_language.setItemData(index, code, QtCore.Qt.ItemDataRole.UserRole)
             self.ui.comboBox_language.setItemData(index, 'language', QtCore.Qt.ItemDataRole.UserRole + 1)
 
+        community_language_names = {
+            "eo": "Esperanto",
+            "eu": "Euskara",
+            "fa": "فارسی",
+            "ht": "Kreyòl ayisyen",
+            "it": "Italiano",
+            "ja": "日本語",
+            "oc": "Occitan",
+            "pt": "Português",
+            "ro": "Română",
+            "sv": "Svenska",
+            "zh": "中文",
+        }
         for code in self.app.get_complete_user_language_codes():
             if code in builtin_codes:
                 continue
             index = self.ui.comboBox_language.count()
-            self.ui.comboBox_language.addItem(f"other - {code}")
+            friendly_name = community_language_names.get(code)
+            display_label = f"{friendly_name} {code}" if friendly_name else f"other - {code}"
+            self.ui.comboBox_language.addItem(display_label)
             self.ui.comboBox_language.setItemData(index, code, QtCore.Qt.ItemDataRole.UserRole)
             self.ui.comboBox_language.setItemData(index, 'language', QtCore.Qt.ItemDataRole.UserRole + 1)
 
@@ -697,8 +716,7 @@ class DialogSettings(QtWidgets.QDialog):
                 self.ui.comboBox_ai_profile.setCurrentText = new_name
         
     def ai_model_parameters_changed(self):
-        """Called if the selected large or fast model has changed or if one of the 
-        context window numbers has been altered."""
+        """Save changes to model names, context windows, and reasoning effort."""
         ai_model_index = int(self.settings['ai_model_index'])
         if 0 <= ai_model_index < len(self.ai_models):
             self.ai_models[ai_model_index]['large_model'] = self.ui.comboBox_AI_model_large.currentText()
@@ -711,7 +729,7 @@ class DialogSettings(QtWidgets.QDialog):
                 self.ai_models[ai_model_index]['fast_model_context_window'] = self.ui.lineEdit_ai_fast_context_window.text()
             else:
                 self.ai_models[ai_model_index]['fast_model_context_window'] = '32768' # default
-            self.ai_models[ai_model_index]['reasoning_effort'] = self.ui.comboBox_reasoning.currentText()        
+            self.ai_models[ai_model_index]['reasoning_effort'] = self.ui.comboBox_reasoning.currentText().strip()
 
     def validate_ai_api_key(self, api_key: str, focus_field: bool = False) -> bool:
         """Reject API keys that contain non-ASCII characters.
@@ -810,11 +828,11 @@ class DialogSettings(QtWidgets.QDialog):
 
     @staticmethod
     def parse_bounded_float(text: str, minimum: float, maximum: float) -> str:
-        """Normalize a user-entered float and ensure it stays within range."""
+        """Normalize an optional float and ensure nonempty values stay within range."""
 
         normalized = text.strip().replace(',', '.')
         if normalized == '':
-            raise ValueError("empty float value")
+            return ''
         value = float(normalized)
         if not (minimum <= value <= maximum):
             raise ValueError(f"float value {value} outside [{minimum}, {maximum}]")
@@ -888,8 +906,7 @@ class DialogSettings(QtWidgets.QDialog):
     def choose_directory(self):
         """ Choose default project output folder. """
 
-        directory = QtWidgets.QFileDialog.getExistingDirectory(self,
-            _('Choose a default output folder'), self.settings['directory'])
+        directory = select_folder(self.app, _('Choose a default output folder'), self, self.settings['directory'])
         if directory == "":
             return
         if directory.endswith(".qualcoder"):
@@ -960,15 +977,13 @@ class DialogSettings(QtWidgets.QDialog):
         self.settings['docfontsize'] = _combo_value(self.ui.comboBox_docfontsize, FONT_SIZES,
                                                     self.app.settings['docfontsize']) 
         self.settings['directory'] = self.ui.label_directory.text()
-        if self.ui.checkBox.isChecked():
-            self.settings['showids'] = 'True'
-        else:
-            self.settings['showids'] = 'False'
+        self.settings['showids'] = self.ui.checkBox.isChecked()  # Keep as bool
         index = self.ui.comboBox_style.currentIndex()
         styles = STYLE_OPTIONS
         if self.settings['stylesheet'] != styles[index]:
             restart_qualcoder = True
         self.settings['stylesheet'] = styles[index]
+        self.settings['main_tabs_position'] = _combo_choice(self.ui.comboBox_main_tabs, MAIN_TABS_OPTIONS, 'top')
         selected_language = self.get_selected_language_code()
         if self.settings['language'] != selected_language:
             restart_qualcoder = True
@@ -1047,7 +1062,7 @@ class DialogSettings(QtWidgets.QDialog):
                 # notification both belong to this dialog. Renaming or merging a coder
                 # rewrites owner across the coded tables.
                 self._emit_project_table_changes(
-                    ['coder_names', 'code_text', 'code_image', 'code_av', 'annotation'])
+                    ['coder_names', 'code_text', 'code_image', 'code_av', 'annotation', 'coded_links'])
         self.save_settings()
         if restart_qualcoder:
             Message(self.app, _("Restart QualCoder"), _("Restart QualCoder to enact some changes")).exec()

@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <!DOCTYPE TS>
-<TS version="2.1" language="it" sourcelanguage="en">
+<TS language="it" sourcelanguage="en" version="2.1">
   <context>
     <name>DialogAddAttribute</name>
     <message>
@@ -99,12 +99,12 @@ Per i calcoli vengono utilizzati i codici dell'intero file di testo.</translatio
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Data filters</source>
-      <translation type="unfinished">Filtri dati</translation>
+      <translation type="unfinished">Filtri sui dati</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Coding charts</source>
-      <translation type="unfinished">Carte di codifica</translation>
+      <translation type="unfinished">Grafici di codifica</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -123,7 +123,7 @@ Per i calcoli vengono utilizzate le codifiche dell'intero file di testo.</transl
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Attribute charts</source>
-      <translation type="unfinished">Attribuisci i grafici</translation>
+      <translation type="unfinished">Grafici per attributi</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -153,7 +153,7 @@ Per i calcoli vengono utilizzate le codifiche dell'intero file di testo.</transl
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Heatmap charts</source>
-      <translation type="unfinished">Carte di Heatmap</translation>
+      <translation type="unfinished">Mappe di calore</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -173,7 +173,7 @@ Per i calcoli vengono utilizzate le codifiche dell'intero file di testo.</transl
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Make Word Cloud</source>
-      <translation type="unfinished">Crea cloud di Word</translation>
+      <translation type="unfinished">Crea nuvola di parole</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -220,8 +220,8 @@ Per i calcoli vengono utilizzate le codifiche dell'intero file di testo.</transl
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>This is to allow a wider spread of heatmap colours when there are extreme count differences.
 0 represents no limit.</source>
-      <translation type="unfinished">Questo è quello di consentire una più ampia diffusione di colori di termomap quando ci sono differenze di conteggio estreme.
-0 non rappresenta alcun limite.</translation>
+      <translation type="unfinished">Consente una maggiore diffusione dei colori della mappa di calore quando ci sono differenze estreme di conteggio.
+0 indica nessun limite.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -246,20 +246,20 @@ Per i calcoli vengono utilizzate le codifiche dell'intero file di testo.</transl
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Cumulative barchart</source>
-      <translation type="unfinished">Carcassa a barre cumulativa</translation>
+      <translation type="unfinished">Grafico a barre cumulativo</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Selecting a text file here will override exisitng stopwords in the software, and also override stopwords stored in the .qualcoder configuration folder. 
+      <source>Selecting a text file here will override existing stopwords in the software, and also override stopwords stored in the .qualcoder configuration folder. 
 This is temporary and must be selected each time the Charts screen is opened.
 
 The file must be plain text with one word per line.
 Each word is excluded in the n-grams=1 Word cloud.</source>
-      <translation>Selezionando un file di testo qui si sovrascriveranno le parole vuote esistenti nel software e anche quelle memorizzate nella cartella di configurazione .qualcoder. 
-Si tratta di un'impostazione temporanea che deve essere selezionata ogni volta che si apre la schermata Grafici.
+      <translation type="unfinished">La selezione di un file di testo sostituirà le parole vuote esistenti nel software e anche quelle memorizzate nella cartella di configurazione .qualcoder.
+L'impostazione è temporanea e va selezionata ogni volta che si apre la schermata Grafici.
 
-Il file deve essere in formato testo semplice con una parola per riga.
-Ogni parola viene esclusa dalla nuvola di parole n-grams=1.</translation>
+Il file deve essere testo semplice con una parola per riga.
+Ogni parola è esclusa dalla nuvola di parole con n-grammi=1.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -282,27 +282,27 @@ Ogni parola viene esclusa dalla nuvola di parole n-grams=1.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Show minimap</source>
-      <translation type="unfinished">Mostra il minimo</translation>
+      <translation type="unfinished">Mostra minimappa</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Align horizontal</source>
-      <translation type="unfinished">Allineamento orizzontale</translation>
+      <translation type="unfinished">Allinea orizzontalmente</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Align vertical</source>
-      <translation type="unfinished">Allineamento verticale</translation>
+      <translation type="unfinished">Allinea verticalmente</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Distribute vertical</source>
-      <translation type="unfinished">Distribuire verticale</translation>
+      <translation type="unfinished">Distribuisci verticalmente</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Distribute horizontal</source>
-      <translation type="unfinished">Distribuire orizzontale</translation>
+      <translation type="unfinished">Distribuisci orizzontalmente</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -312,12 +312,12 @@ Ogni parola viene esclusa dalla nuvola di parole n-grams=1.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Expand graph</source>
-      <translation type="unfinished">Grafico di espansione</translation>
+      <translation type="unfinished">Espandi grafo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Organize graph</source>
-      <translation type="unfinished">Creare un grafico</translation>
+      <translation type="unfinished">Organizza grafo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -327,7 +327,7 @@ Ogni parola viene esclusa dalla nuvola di parole n-grams=1.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Undo changes</source>
-      <translation type="unfinished">Modifica</translation>
+      <translation type="unfinished">Annulla le modifiche</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -379,7 +379,7 @@ Fare clic con il tasto destro del mouse per le opzioni</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Add relationship line</source>
-      <translation type="unfinished">Aggiungere la linea di relazione</translation>
+      <translation type="unfinished">Aggiungi linea di relazione</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -399,7 +399,7 @@ Fare clic con il tasto destro del mouse per le opzioni</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Show coding memos of coded segments</source>
-      <translation>Mostrare i promemoria di codifica dei segmenti codificati.</translation>
+      <translation type="unfinished">Mostra i memo di codifica dei segmenti codificati</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -424,12 +424,12 @@ Fare clic con il tasto destro del mouse per le opzioni</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Graph models</source>
-      <translation type="unfinished">Modelli di grafico</translation>
+      <translation type="unfinished">Modelli di grafo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Export Graph Summary</source>
-      <translation type="unfinished">Riepilogo delle esportazioni</translation>
+      <translation type="unfinished">Esporta riepilogo del grafo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -442,12 +442,12 @@ Fare clic con il tasto destro del mouse per le opzioni</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>Graph Models</source>
-      <translation type="unfinished">Modelli di grafico</translation>
+      <translation type="unfinished">Modelli di grafo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>Select graph model:</source>
-      <translation type="unfinished">Seleziona il modello grafico:</translation>
+      <translation type="unfinished">Selezionare il modello di grafo:</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -474,37 +474,37 @@ Fare clic con il tasto destro del mouse per le opzioni</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>File 1:</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">File 1:</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>File 2:</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">File 2:</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>Co-occurrence types:</source>
-      <translation type="unfinished">Tipi di co-occupazione:</translation>
+      <translation type="unfinished">Tipi di co-occorrenza</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>Overlap (partial intersection)</source>
-      <translation type="unfinished">Overlap (intersezione parziale)</translation>
+      <translation type="unfinished">Sovrapposizione (intersezione parziale)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>Inclusion (one inside another)</source>
-      <translation type="unfinished">Inclusione (uno all'interno dell'altro)</translation>
+      <translation type="unfinished">Inclusione (uno dentro l'altro)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>Exact (identical span)</source>
-      <translation type="unfinished">Esatto (arco identico)</translation>
+      <translation type="unfinished">Esatta (estensione identica)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>Proximity (within N characters)</source>
-      <translation type="unfinished">Proximity (in caratteri N)</translation>
+      <translation type="unfinished">Prossimità (entro N caratteri)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -519,7 +519,7 @@ Fare clic con il tasto destro del mouse per le opzioni</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>Select 1 or more categories after clicking Generate.</source>
-      <translation type="unfinished">Selezionare 1 o più categorie dopo aver cliccato Generate.</translation>
+      <translation type="unfinished">Selezionare una o più categorie dopo aver cliccato su Genera.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -529,7 +529,7 @@ Fare clic con il tasto destro del mouse per le opzioni</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>Generate</source>
-      <translation type="unfinished">Generazione</translation>
+      <translation type="unfinished">Genera</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -542,7 +542,7 @@ Fare clic con il tasto destro del mouse per le opzioni</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
       <source>Import references</source>
-      <translation type="unfinished">Riferimenti all'importazione</translation>
+      <translation type="unfinished">Importa riferimenti</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
@@ -557,17 +557,17 @@ Fare clic con il tasto destro del mouse per le opzioni</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
       <source>Deselect all</source>
-      <translation type="unfinished">Deseletti tutti</translation>
+      <translation type="unfinished">Deseleziona tutto</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
       <source>Only New</source>
-      <translation type="unfinished">Solo</translation>
+      <translation type="unfinished">Solo nuovi</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
       <source>Import attachments (PDF/EPUB)</source>
-      <translation type="unfinished">Elementi di importazione (PDF/EPUB)</translation>
+      <translation type="unfinished">Importa allegati (PDF/EPUB)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
@@ -592,7 +592,7 @@ Fare clic con il tasto destro del mouse per le opzioni</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
       <source>Attachment status</source>
-      <translation type="unfinished">Stato di inserimento</translation>
+      <translation type="unfinished">Stato dell'allegato</translation>
     </message>
   </context>
   <context>
@@ -605,17 +605,17 @@ Fare clic con il tasto destro del mouse per le opzioni</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
       <source>Select coder. Blank for all.</source>
-      <translation type="unfinished">Selezionare coder. Per tutti.</translation>
+      <translation type="unfinished">Selezionare il codificatore. Vuoto per tutti.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
       <source>Exact match text segments report</source>
-      <translation type="unfinished">Rapporto dei segmenti di testo della corrispondenza esatta</translation>
+      <translation type="unfinished">Report dei segmenti di testo a corrispondenza esatta</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
       <source>Select coder. Blank for all</source>
-      <translation type="unfinished">Selezionare coder. Per tutti</translation>
+      <translation type="unfinished">Selezionare il codificatore. Vuoto per tutti</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -649,7 +649,7 @@ Selezionato - tutti i codici selezionati devono corrispondere esattamente.</tran
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
       <source>Matching exact coded text for multiple codes are collated into one line.</source>
-      <translation type="unfinished">La corrispondenza del testo codificato esatto per più codici sono raggruppati in una riga.</translation>
+      <translation type="unfinished">Le corrispondenze esatte di testo codificato per più codici vengono riunite in un'unica riga.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -682,7 +682,7 @@ Selezionato - tutti i codici selezionati devono corrispondere esattamente.</tran
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
       <source>Create category</source>
-      <translation type="unfinished">Creare categoria</translation>
+      <translation type="unfinished">Crea categoria</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
@@ -714,7 +714,7 @@ Attenzione. Nessuna opzione Annulla.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
       <source>Import and edit codebook</source>
-      <translation type="unfinished">Importa e modifica il codice di codifica</translation>
+      <translation type="unfinished">Importa e modifica il codebook</translation>
     </message>
   </context>
   <context>
@@ -769,12 +769,12 @@ Attenzione. Nessuna opzione Annulla.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
       <source>Coder</source>
-      <translation type="unfinished">Autore</translation>
+      <translation type="unfinished">Codificatore</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
       <source>Select coder. Blank for all</source>
-      <translation type="unfinished">Selezionare coder. Per tutti</translation>
+      <translation type="unfinished">Codificatore. Vuoto per tutti</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
@@ -805,6 +805,687 @@ Attenzione. Nessuna opzione Annulla.</translation>
       <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
       <source>Codes. Right click for options</source>
       <translation type="unfinished">Codici. Fare clic con il tasto destro per le opzioni</translation>
+    </message>
+  </context>
+  <context>
+    <name>DialogTextStats</name>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Lexicometry (text statistics)</source>
+      <translation type="unfinished">Lessicometria (statistiche testuali)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Corpus</source>
+      <translation type="unfinished">Corpus</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Restrict the corpus to the selected text files</source>
+      <translation type="unfinished">Limita il corpus ai file di testo selezionati</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Restrict the corpus to the segments of the selected cases</source>
+      <translation type="unfinished">Limita il corpus ai segmenti dei casi selezionati</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Restrict the corpus to the coded texts of the selected codes. 
+If no code is selected (all codes), the whole documents are used instead</source>
+      <translation type="unfinished">Limita il corpus ai testi codificati dei codici selezionati.
+Se nessun codice è selezionato (tutti i codici), vengono usati i documenti interi</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Language used for tokenisation, stopwords and light stemming</source>
+      <translation type="unfinished">Lingua usata per tokenizzazione, parole vuote e stemming leggero</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Language:</source>
+      <translation type="unfinished">Lingua:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Light stemming (truncate trailing suffixes).
+Heavy lemmatizer not used.</source>
+      <translation type="unfinished">Stemming leggero (tronca i suffissi finali).
+Non viene usato un lemmatizzatore pesante.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Light stemming</source>
+      <translation type="unfinished">Stemming leggero</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Build the corpus from the current selections.
+Show a preview of the segments and the corpus size.</source>
+      <translation type="unfinished">Costruisci il corpus dalle selezioni correnti.
+Mostra un'anteprima dei segmenti e della dimensione del corpus.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the current corpus to  IRaMuTeQ text format.
+Whole documents if all codes are selected, otherwise the coded texts of the selected codes.</source>
+      <translation type="unfinished">Esporta il corpus corrente in formato testo IRaMuTeQ.
+Documenti interi se sono selezionati tutti i codici, altrimenti i testi codificati dei codici selezionati.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text analysis information</source>
+      <translation type="unfinished">Informazioni sull'analisi del testo</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Current corpus selection: files, cases and codes. 'Codes: all' = the whole documents are used (only the file selection applies); specific codes = only their coded texts are used</source>
+      <translation type="unfinished">Selezione corrente del corpus: file, casi e codici. 'Codici: tutti' = vengono usati i documenti interi (si applica solo la selezione dei file); codici specifici = vengono usati solo i loro testi codificati</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>All files, cases and codes</source>
+      <translation type="unfinished">Tutti i file, casi e codici</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Preview of the corpus segments (document, case, code, text)</source>
+      <translation type="unfinished">Anteprima dei segmenti del corpus (documento, caso, codice, testo)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Document</source>
+      <translation type="unfinished">Documento</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Case</source>
+      <translation type="unfinished">Caso</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Code</source>
+      <translation type="unfinished">Codice</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text</source>
+      <translation type="unfinished">Testo</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Statistics</source>
+      <translation type="unfinished">Statistiche</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum frequency for a form to be an active form.
+Forms occurring at least this many times in the corpus are used in the analyses.</source>
+      <translation type="unfinished">Frequenza minima perché una forma sia una forma attiva.
+Le forme che ricorrono nel corpus almeno questo numero di volte sono usate nelle analisi.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum active forms:</source>
+      <translation type="unfinished">Forme attive minime:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum frequency for a form to be an active form. 
+Forms occurring at least this many times in the corpus are used in the analyses.</source>
+      <translation type="unfinished">Frequenza minima perché una forma sia una forma attiva.
+Le forme che ricorrono nel corpus almeno questo numero di volte sono usate nelle analisi.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Partition variable used for the breakdown (code, case, document or attribute)</source>
+      <translation type="unfinished">Variabile di partizione usata per la ripartizione (codice, caso, documento o attributo)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Partition variable:</source>
+      <translation type="unfinished">Variabile di partizione:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keep the specificities with a two-sided p-value &lt;= threshold</source>
+      <translation type="unfinished">Conserva le specificità con p-value a due code &lt;= soglia</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Probability threshold:</source>
+      <translation type="unfinished">Soglia di probabilità:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text analysis information.</source>
+      <translation type="unfinished">Informazioni sull'analisi del testo.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Calculate the text statistics.</source>
+      <translation type="unfinished">Calcola le statistiche testuali.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the report to a CSV file</source>
+      <translation type="unfinished">Esporta il report in un file CSV</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export report to HTML file</source>
+      <translation type="unfinished">Esporta il report in un file HTML</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the report in ODT (Open Text Document) format</source>
+      <translation type="unfinished">Esporta il report in formato ODT (Open Text Document)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the specificities table to a CSV file</source>
+      <translation type="unfinished">Esporta la tabella delle specificità in un file CSV</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the specificities report to an HTML file</source>
+      <translation type="unfinished">Esporta il report delle specificità in un file HTML</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Calculate runs all the statistics in the report. 
+Text statistics (corpus summary, frequency table, hapax, breakdown by the partition variable) and, when a partition variable is selected, the chi-square specificities (green = over-represented, red = under-represented). 
+Definitions:
+Segments = the analysed text units (coded texts of the selected codes, or whole documents)
+Occurrences = total number of words
+Forms = distinct word forms after normalisation
+Active forms = forms occurring at least the minimum frequency (rarer forms are supplementary)
+Hapax = forms occurring only once.</source>
+      <translation type="unfinished">Calcola esegue tutte le statistiche del report.
+Statistiche testuali (riepilogo del corpus, tabella delle frequenze, hapax, ripartizione per variabile di partizione) e, quando è selezionata una variabile di partizione, le specificità chi-quadrato (verde = sovrarappresentata, rosso = sottorappresentata).
+Definizioni:
+Segmenti = le unità di testo analizzate (testi codificati dei codici selezionati, o documenti interi)
+Occorrenze = numero totale di parole
+Forme = forme di parola distinte dopo la normalizzazione
+Forme attive = forme con frequenza almeno pari a quella minima (le più rare sono supplementari)
+Hapax = forme che ricorrono una sola volta.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text statistics report (summary, frequency table, hapax, partition variable breakdown). Partition variable: chi-square specificities (green = over-represented, red = under-represented).</source>
+      <translation type="unfinished">Report di statistiche testuali (riepilogo, tabella delle frequenze, hapax, ripartizione per variabile di partizione). Variabile di partizione: specificità chi-quadrato (verde = sovrarappresentata, rosso = sottorappresentata).</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>All the statistics in a single report: descending text statistics (corpus summary, frequencies, hapax, breakdown by variable) and chi-square specificities of the selected partition variable</source>
+      <translation type="unfinished">Tutte le statistiche in un unico report: statistiche testuali discendenti (riepilogo del corpus, frequenze, hapax, ripartizione per variabile) e specificità chi-quadrato della variabile di partizione selezionata</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Graphs</source>
+      <translation type="unfinished">Grafici</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Forms occurring at least this many times appear as nodes.</source>
+      <translation type="unfinished">Le forme che ricorrono almeno questo numero di volte compaiono come nodi.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Frequency:</source>
+      <translation type="unfinished">Frequenza:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Association measure between forms co-occurring in the same segment.</source>
+      <translation type="unfinished">Misura di associazione tra forme co-occorrenti nello stesso segmento.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Association:</source>
+      <translation type="unfinished">Associazione:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Build the similarity graph.</source>
+      <translation type="unfinished">Costruisci il grafo di similarità.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the similarity graph as a PNG image</source>
+      <translation type="unfinished">Esporta il grafo di similarità come immagine PNG</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Open in a separate window</source>
+      <translation type="unfinished">Apri in una finestra separata</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum association value for an edge between two forms in the similarity graph.</source>
+      <translation type="unfinished">Valore minimo di associazione per un arco tra due forme nel grafo di similarità.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Edge threshold:</source>
+      <translation type="unfinished">Soglia per gli archi:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Detect communities of strongly associated forms with the Louvain algorithm.
+Each community gets its own colour in the graph.</source>
+      <translation type="unfinished">Rileva comunità di forme fortemente associate con l'algoritmo di Louvain.
+Ogni comunità ha un proprio colore nel grafo.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Communities</source>
+      <translation type="unfinished">Comunità</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Draw a red halo around the direct neighbours of this form in the graph</source>
+      <translation type="unfinished">Disegna un alone rosso intorno ai vicini diretti di questa forma nel grafo</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Similarity graph
+Each node is a form (size = frequency).
+Each edge links two forms co-occurring in the same segment (width = association strength)
+Node colours = detected communities.</source>
+      <translation type="unfinished">Grafo di similarità
+Ogni nodo è una forma (dimensione = frequenza).
+Ogni arco collega due forme co-occorrenti nello stesso segmento (spessore = intensità dell'associazione)
+Colori dei nodi = comunità rilevate.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Similarity graph: each node is a form (size = frequency), each edge links two forms co-occurring in the same segment (width = association strength), node colours = detected communities.</source>
+      <translation type="unfinished">Grafo di similarità: ogni nodo è una forma (dimensione = frequenza), ogni arco collega due forme co-occorrenti nello stesso segmento (spessore = intensità dell'associazione), colori dei nodi = comunità rilevate.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Summary of the last graph: nodes, edges, communities</source>
+      <translation type="unfinished">Riepilogo dell'ultimo grafo: nodi, archi, comunità</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Strongest edges of the graph (form - form: association value) and detected communities</source>
+      <translation type="unfinished">Archi più forti del grafo (forma - forma: valore di associazione) e comunità rilevate</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Calculate the correspondence analysis and show the factor map (axes 1 x 2)</source>
+      <translation type="unfinished">Calcola l'analisi delle corrispondenze e mostra la mappa fattoriale (assi 1 x 2)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the factor map as a PNG image</source>
+      <translation type="unfinished">Esporta la mappa fattoriale come immagine PNG</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the form and modality coordinates (CSV)</source>
+      <translation type="unfinished">Esporta le coordinate delle forme e delle modalità (CSV)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Partition variable: Segments = forms x segments, otherwise forms x modalities of the partition variable</source>
+      <translation type="unfinished">Variabile di partizione: Segmenti = forme x segmenti, altrimenti forme x modalità della variabile di partizione</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Variable</source>
+      <translation type="unfinished">Variabile</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Correspondence analysis of the forms x columns table.
+The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
+Bblue points = forms. R red = columns. Point size = frequency.</source>
+      <translation type="unfinished">Analisi delle corrispondenze della tabella forme x colonne.
+La mappa fattoriale sugli assi 1 x 2 mostra quali forme sono caratteristiche di quali categorie di colonna.
+Punti blu = forme. Rosso = colonne. Dimensione dei punti = frequenza.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Correspondence analysis of forms x columns: factor map on axes 1 x 2. Shows forms by column categories. Blue = forms. Red = columns. Size = frequency.</source>
+      <translation type="unfinished">Analisi delle corrispondenze forme x colonne: mappa fattoriale sugli assi 1 x 2. Mostra le forme per categorie di colonna. Blu = forme. Rosso = colonne. Dimensione = frequenza.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Eigenvalues and inertia of the correspondence analysis axes</source>
+      <translation type="unfinished">Autovalori e inerzia degli assi dell'analisi delle corrispondenze</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Axis</source>
+      <translation type="unfinished">Asse</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Eigenvalue</source>
+      <translation type="unfinished">Autovalore</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>% inertia</source>
+      <translation type="unfinished">% inerzia</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Cumulative %</source>
+      <translation type="unfinished">% cumulata</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Total inertia, number of forms and columns of the last correspondence analysis</source>
+      <translation type="unfinished">Inerzia totale, numero di forme e colonne dell'ultima analisi delle corrispondenze</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Reinert classification</source>
+      <translation type="unfinished">Classificazione di Reinert</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text segments size in occurrences.
+The corpus is split into segments of about this many words, cut at sentence boundaries when possible</source>
+      <translation type="unfinished">Dimensione dei segmenti di testo in occorrenze.
+Il corpus è suddiviso in segmenti di circa questo numero di parole, tagliati dove possibile ai confini di frase</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text segments size (occurrences):</source>
+      <translation type="unfinished">Dimensione dei segmenti di testo (occorrenze):</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum frequency for a form to be an 'active' form.
+Used in the forms x text segments table (default 3)</source>
+      <translation type="unfinished">Frequenza minima perché una forma sia una forma 'attiva'.
+Usata nella tabella forme x segmenti di testo (predefinito 3)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Min active forms:</source>
+      <translation type="unfinished">Forme attive minime:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Maximum number of classes (default 10, as in IRaMuTeQ)</source>
+      <translation type="unfinished">Numero massimo di classi (predefinito 10, come in IRaMuTeQ)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Max classes:</source>
+      <translation type="unfinished">Numero massimo di classi:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum number of text segments in each side of a split.</source>
+      <translation type="unfinished">Numero minimo di segmenti di testo su ogni lato di una suddivisione.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Min text segments per class:</source>
+      <translation type="unfinished">Segmenti di testo minimi per classe:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Run the Reinert descending hierarchical classification (CHD)</source>
+      <translation type="unfinished">Esegui la classificazione gerarchica discendente di Reinert (CHD)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Calculate</source>
+      <translation type="unfinished">Calcola</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the classes, profiles and representative text segments (CSV)</source>
+      <translation type="unfinished">Esporta classi, profili e segmenti di testo rappresentativi (CSV)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export CSV</source>
+      <translation type="unfinished">Esporta CSV</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Correspondence analysis of the forms x classes table, shown in a separate window</source>
+      <translation type="unfinished">Analisi delle corrispondenze della tabella forme x classi, mostrata in una finestra separata</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Dendrogram of the classification: one colour per class, with its most representative forms</source>
+      <translation type="unfinished">Dendrogramma della classificazione: un colore per classe, con le forme più rappresentative</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Dendrogram</source>
+      <translation type="unfinished">Dendrogramma</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Open dendrogram in a separate window</source>
+      <translation type="unfinished">Apri il dendrogramma in una finestra separata</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Open correspondence analysis in a separate window</source>
+      <translation type="unfinished">Apri l'analisi delle corrispondenze in una finestra separata</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Reinert CHD: the corpus is split into text segments (segments of about the text segments size in occurrences), then into classes by successive binary splits maximizing the chi-square between classes. Click a class in the tree to see its characteristic forms (profile) and its most representative text segments.</source>
+      <translation type="unfinished">CHD di Reinert: il corpus è suddiviso in segmenti di testo (di circa la dimensione in occorrenze indicata), poi in classi tramite suddivisioni binarie successive che massimizzano il chi-quadrato tra le classi. Fare clic su una classe dell'albero per vederne le forme caratteristiche (profilo) e i segmenti di testo più rappresentativi.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Summary of the last classification: classes, text segments, chi-square</source>
+      <translation type="unfinished">Riepilogo dell'ultima classificazione: classi, segmenti di testo, chi-quadrato</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Classes of the CHD; click one to show its characteristic forms and representative text segments</source>
+      <translation type="unfinished">Classi della CHD; fare clic su una per mostrarne le forme caratteristiche e i segmenti di testo rappresentativi</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Class</source>
+      <translation type="unfinished">Classe</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Initial context units</source>
+      <translation type="unfinished">Unità di contesto iniziali</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Characteristic forms</source>
+      <translation type="unfinished">Forme caratteristiche</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Profile of the selected class: forms with their frequency, chi-square and signed value</source>
+      <translation type="unfinished">Profilo della classe selezionata: forme con frequenza, chi-quadrato e valore con segno</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Form</source>
+      <translation type="unfinished">Forma</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Frequency</source>
+      <translation type="unfinished">Frequenza</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Signed value</source>
+      <translation type="unfinished">Valore con segno</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text segments (segments of about the initial text segments size in occurrences) most characteristic of the selected class</source>
+      <translation type="unfinished">Segmenti di testo (di circa la dimensione iniziale in occorrenze) più caratteristici della classe selezionata</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Most representative initial text segments:</source>
+      <translation type="unfinished">Segmenti di testo iniziali più rappresentativi:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Most representative initial text segments of the selected class</source>
+      <translation type="unfinished">Segmenti di testo iniziali più rappresentativi della classe selezionata</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topics (BERT): topic modeling with BERT embeddings (sentence-transformers), clustering and c-TF-IDF topic words. Requires the sentence-transformers and torch packages; the embedding model is downloaded on first use.</source>
+      <translation type="unfinished">Topic (BERT): topic modeling con embedding BERT (sentence-transformers), raggruppamento e parole dei topic c-TF-IDF. Richiede i pacchetti sentence-transformers e torch; il modello di embedding viene scaricato al primo utilizzo.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Unit of analysis: coded segments, whole documents, or text segments (~40 occurrences, as in the Reinert classification)</source>
+      <translation type="unfinished">Unità di analisi: segmenti codificati, documenti interi o segmenti di testo (~40 occorrenze, come nella classificazione di Reinert)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Unit of analysis:</source>
+      <translation type="unfinished">Unità di analisi:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Sentence-transformers model used to compute the BERT embeddings</source>
+      <translation type="unfinished">Modello sentence-transformers usato per calcolare gli embedding BERT</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Embedding model:</source>
+      <translation type="unfinished">Modello di embedding:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum number of documents in a topic (smaller groups are noise)</source>
+      <translation type="unfinished">Numero minimo di documenti in un topic (i gruppi più piccoli sono rumore)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Min documents per topic:</source>
+      <translation type="unfinished">Documenti minimi per topic:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of characteristic words shown for each topic</source>
+      <translation type="unfinished">Numero di parole caratteristiche mostrato per ogni topic</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Top words per topic:</source>
+      <translation type="unfinished">Parole principali per topic:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Calculate the topics with the current parameters (embeddings are computed locally; the first run downloads the model)</source>
+      <translation type="unfinished">Calcola i topic con i parametri correnti (gli embedding sono calcolati localmente; la prima esecuzione scarica il modello)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Bar chart of the size of each topic</source>
+      <translation type="unfinished">Grafico a barre della dimensione di ogni topic</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topic sizes</source>
+      <translation type="unfinished">Dimensioni dei topic</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the topics and their distribution (CSV)</source>
+      <translation type="unfinished">Esporta i topic e la loro distribuzione (CSV)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Partition variable used for the topic distribution table and chart</source>
+      <translation type="unfinished">Variabile di partizione usata per la tabella e il grafico della distribuzione dei topic</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Distribution by variable:</source>
+      <translation type="unfinished">Distribuzione per variabile:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Stacked bar chart of the topic distribution per modality of the selected variable</source>
+      <translation type="unfinished">Grafico a barre impilate della distribuzione dei topic per modalità della variabile selezionata</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topics x variable chart</source>
+      <translation type="unfinished">Grafico topic x variabile</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Summary of the last BERTopic run: documents, topics, model</source>
+      <translation type="unfinished">Riepilogo dell'ultima esecuzione BERTopic: documenti, topic, modello</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topics: size, characteristic words (c-TF-IDF score) and a representative segment</source>
+      <translation type="unfinished">Topic: dimensione, parole caratteristiche (punteggio c-TF-IDF) e un segmento rappresentativo</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topic</source>
+      <translation type="unfinished">Topic</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Size</source>
+      <translation type="unfinished">Dimensione</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Top words</source>
+      <translation type="unfinished">Parole principali</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Representative segment</source>
+      <translation type="unfinished">Segmento rappresentativo</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Distribution of the topics per modality of the selected variable</source>
+      <translation type="unfinished">Distribuzione dei topic per modalità della variabile selezionata</translation>
     </message>
   </context>
   <context>
@@ -922,12 +1603,12 @@ Attenzione. Nessuna opzione Annulla.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
       <source>Send not only the name but also the memo associated with a code to the AI?</source>
-      <translation>Inviare all'intelligenza artificiale non solo il nome ma anche il promemoria associato a un codice?</translation>
+      <translation type="unfinished">Inviare all'intelligenza artificiale non solo il nome ma anche il memo associato a un codice?</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
       <source>Send memo to AI</source>
-      <translation>Inviare un promemoria all'AI</translation>
+      <translation type="unfinished">Inviare il memo all'IA</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_search.ui" line="0"/>
@@ -1035,7 +1716,7 @@ Attenzione. Nessuna opzione Annulla.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>This coder</source>
-      <translation>Questo autore</translation>
+      <translation type="unfinished">Questo codificatore</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1050,7 +1731,7 @@ Attenzione. Nessuna opzione Annulla.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Relationship types</source>
-      <translation type="unfinished">Tipo di relazione</translation>
+      <translation type="unfinished">Tipi di relazione</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1107,10 +1788,10 @@ Attenzione. Nessuna opzione Annulla.</translation>
       <source>Search results for text</source>
       <translation>Risultati della ricerca per testo</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
-      <source>Search for next occurence in results</source>
-      <translation>Cerca la prossima occorrenza nei risultati</translation>
+      <source>Search for next occurrence in results</source>
+      <translation type="unfinished">Cerca l'occorrenza successiva nei risultati</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1160,27 +1841,27 @@ Ordinati per nome file e nome in codice.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Export to file</source>
-      <translation type="unfinished">Esporta al file</translation>
+      <translation type="unfinished">Esporta su file</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Hide blank lines</source>
       <translation>Nascondere le righe vuote</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Sum the code counts per case or per attribute value, instead of showing each file separately.</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Somma i conteggi dei codici per caso o per valore di attributo, invece di mostrare ogni file separatamente.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
-      <source>Sum counts by case / attribute</source>
-      <translation type="unfinished"/>
+      <source>Sum by case / attribute</source>
+      <translation type="unfinished">Somma per caso / attributo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Select files</source>
-      <translation type="unfinished">Seleziona files</translation>
+      <translation type="unfinished">Seleziona file</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
@@ -1205,20 +1886,30 @@ Ordinati per nome file e nome in codice.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Highlight colour</source>
-      <translation type="unfinished">Colore leggero</translation>
+      <translation type="unfinished">Colore di evidenziazione</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Transpose table</source>
-      <translation type="unfinished">Tabella di trasposizione</translation>
+      <translation type="unfinished">Trasponi la tabella</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Show sub-code count, code count (sub-code count)</source>
+      <translation type="unfinished">Mostra il conteggio dei sottocodici, conteggio del codice (conteggio dei sottocodici)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>(Sub-codes)</source>
+      <translation type="unfinished">(Sottocodici)</translation>
     </message>
   </context>
   <context>
     <name>Dialog_Coocurrence</name>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
-      <source>Code Co-occurence</source>
-      <translation>Codice Co-occorrenza</translation>
+      <source>Code Co-occurrence</source>
+      <translation type="unfinished">Co-occorrenza dei codici</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1227,8 +1918,8 @@ Ordinati per nome file e nome in codice.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
-      <source>Code co-occurence</source>
-      <translation>Codice Co-occorrenza</translation>
+      <source>Code co-occurrence</source>
+      <translation type="unfinished">Co-occorrenza dei codici</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1265,12 +1956,12 @@ Ordinati per nome file e nome in codice.</translation>
       <source>Export to Gephi. GraphML format</source>
       <translation>Esporta in Gephi. Formato GraphML</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
-      <source>Export Co-occurence Graph Image
+      <source>Export Co-occurrence Graph Image
 Right-click for format options</source>
-      <translation>Esporta immagine del grafico di cooccorrenza
-Clicca con il tasto destro del mouse per visualizzare le opzioni di formattazione</translation>
+      <translation type="unfinished">Esporta immagine del grafo di co-occorrenza
+Fare clic con il pulsante destro del mouse per le opzioni di formato</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1283,12 +1974,12 @@ Clicca con il tasto destro del mouse per visualizzare le opzioni di formattazion
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <source>Highlight colour</source>
-      <translation type="unfinished">Colore leggero</translation>
+      <translation type="unfinished">Colore di evidenziazione</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <source>Transpose</source>
-      <translation type="unfinished">Trasposizione</translation>
+      <translation type="unfinished">Trasponi</translation>
     </message>
   </context>
   <context>
@@ -1312,8 +2003,8 @@ Clicca con il tasto destro del mouse per visualizzare le opzioni di formattazion
       <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
       <source>Delimiter must be a single character.
 Enter 'ta' for 'tab'</source>
-      <translation type="unfinished">Il delimitatore deve essere un singolo personaggio.
-Inserisci 'ta' per 'tab'</translation>
+      <translation type="unfinished">Il delimitatore deve essere un singolo carattere.
+Inserire 'ta' per 'tab'</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1332,7 +2023,7 @@ MINIMAL 123, "abc"
 ALL "123", "abc"</source>
       <translation type="unfinished">NONE 123, abc
 MINIMAL 123, "abc"
-TUTTI "123", "abc"</translation>
+ALL "123", "abc"</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1363,8 +2054,8 @@ TUTTI "123", "abc"</translation>
       <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
       <source>If checked: All the rows of a qualitative column will be collated into one text file.
 If unchecked: Each qualitative answer will be an individual text file within the database.</source>
-      <translation type="unfinished">Se controllato: Tutte le righe di una colonna qualitativa saranno raccolte in un file di testo.
-Se non controllato: Ogni risposta qualitativa sarà un file di testo individuale all'interno del database.</translation>
+      <translation type="unfinished">Se selezionato: tutte le righe di una colonna qualitativa saranno riunite in un unico file di testo.
+Se non selezionato: ogni risposta qualitativa sarà un singolo file di testo nel database.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -1374,26 +2065,6 @@ Se non controllato: Ogni risposta qualitativa sarà un file di testo individuale
   </context>
   <context>
     <name>Dialog_Import_twitter</name>
-    <message>
-      <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
-      <source>Twitter data import</source>
-      <translation type="unfinished">Importazione dei dati di Twitter</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
-      <source>Import twitter data file</source>
-      <translation type="unfinished">Importa file di dati twitter</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
-      <source>Use the R statistics package to get the twitter data and create a csv file. Then import the csv file.</source>
-      <translation type="unfinished">Utilizzare il pacchetto statistica R per ottenere i dati twitter e creare un file csv. Quindi importare il file csv.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_import_twitter.ui" line="0"/>
-      <source>Select file</source>
-      <translation type="unfinished">Selezionare il file</translation>
-    </message>
   </context>
   <context>
     <name>Dialog_QueryDetails</name>
@@ -1484,11 +2155,6 @@ Se non controllato: Ogni risposta qualitativa sarà un file di testo individuale
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Help</source>
-      <translation>Aiuto</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
       <source>Create a new chat</source>
       <translation>Creare una nuova chat</translation>
     </message>
@@ -1503,10 +2169,10 @@ Se non controllato: Ogni risposta qualitativa sarà un file di testo individuale
 - Read-only: The AI agent cannot make any changes.
 - Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
 - Full access: The AI agent can change everything, but will usually ask for confirmation first.</source>
-      <translation type="unfinished">Definisci cosa è consentito fare all’agente IA nel tuo progetto:
-- Solo lettura: l’agente IA non può apportare alcuna modifica.
-- In modalità sandbox (impostazione predefinita): l’agente IA non può modificare i tuoi codici e le tue note, ma può crearne di propri.
-- Accesso completo: l’agente IA può modificare qualsiasi cosa, ma di solito chiederà prima conferma.</translation>
+      <translation type="unfinished">Definisci cosa l'agente IA può fare nel tuo progetto:
+- Sola lettura: l'agente IA non può apportare alcuna modifica.
+- Sandboxed (predefinito): l'agente IA non può modificare i tuoi codici e i tuoi memo, ma può crearne di propri.
+- Accesso completo: l'agente IA può modificare qualsiasi cosa, ma di solito chiederà prima conferma.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -1528,10 +2194,10 @@ Se non controllato: Ogni risposta qualitativa sarà un file di testo individuale
       <source>Enlarge AI Agent</source>
       <translation type="unfinished">Ingrandisci l'agente IA</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
       <source>&lt;Select chat&gt;</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">&lt;Seleziona chat&gt;</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -1650,16 +2316,16 @@ Se non controllato: Ogni risposta qualitativa sarà un file di testo individuale
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Delete case</source>
-      <translation type="unfinished">Cancella caso</translation>
+      <translation type="unfinished">Elimina caso</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Import cases
 Import from a csv or xlsx file.
 The file must have a header row and the first column must have the unique case names or identifiers. Subsequent columns are attributes for each case.</source>
-      <translation type="unfinished">Casi di importazione
+      <translation type="unfinished">Importa casi
 Importa da un file csv o xlsx.
-Il file deve avere una riga di intestazione e la prima colonna deve avere i nomi dei casi o gli identificatori univoci. Le colonne successive sono attributi per ogni caso.</translation>
+Il file deve avere una riga di intestazione e la prima colonna deve contenere i nomi univoci dei casi o gli identificativi. Le colonne successive sono attributi per ogni caso.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -1674,17 +2340,12 @@ Il file deve avere una riga di intestazione e la prima colonna deve avere i nomi
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Case file manager</source>
-      <translation type="unfinished">Gestore casi</translation>
+      <translation type="unfinished">Gestore dei file dei casi</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Export attributes to file</source>
       <translation type="unfinished">Esporta attributi in file</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
-      <source>Help</source>
-      <translation>Aiuto</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -1707,12 +2368,12 @@ Il file deve avere una riga di intestazione e la prima colonna deve avere i nomi
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Next file</source>
-      <translation type="unfinished">Il prossimo file</translation>
+      <translation type="unfinished">File successivo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>File memo</source>
-      <translation type="unfinished">Memoria di file</translation>
+      <translation type="unfinished">Memo del file</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1728,7 +2389,7 @@ Il file deve avere una riga di intestazione e la prima colonna deve avere i nomi
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Go to bookmark (Shift B)
 To set a bookmark press B</source>
-      <translation type="unfinished">Vai al bookmark (Shift B)
+      <translation type="unfinished">Vai al segnalibro (Shift B)
 Per impostare un segnalibro premere B</translation>
     </message>
     <message>
@@ -1739,7 +2400,7 @@ Per impostare un segnalibro premere B</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Code name filter</source>
-      <translation type="unfinished">Codice nome filtro</translation>
+      <translation type="unfinished">Filtro sul nome del codice</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1764,24 +2425,24 @@ Per impostare un segnalibro premere B</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Rewind 30 seconds. Alt + Minus</source>
-      <translation type="unfinished">Riavvolgi 30 secondi. Alt + Minus</translation>
+      <translation type="unfinished">Riavvolgi 30 secondi. Alt + Meno</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Forward 30 seconds. Alt + Plus
 Keypress 5 - Forward 5 seconds</source>
       <translation type="unfinished">Avanti 30 secondi. Alt + Più
-Keypress 5 - Avanti 5 secondi</translation>
+Tasto 5 - Avanti 5 secondi</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Decrease play rate Key &lt;</source>
-      <translation type="unfinished">Ridurre il tasso di gioco Key &lt;</translation>
+      <translation type="unfinished">Riduci la velocità di riproduzione, tasto &lt;</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Ctrl + Shift + &gt; increase, Ctrl + Shift + &lt; decrease</source>
-      <translation type="unfinished">Ctrl + spostamento + &gt; aumento, Ctrl + spostamento + &lt; diminuzione</translation>
+      <translation type="unfinished">Ctrl + Shift + &gt; aumenta, Ctrl + Shift + &lt; riduce</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1791,27 +2452,27 @@ Keypress 5 - Avanti 5 secondi</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Increase play rate Key &gt;</source>
-      <translation type="unfinished">Aumentare il tasso di gioco</translation>
+      <translation type="unfinished">Aumenta la velocità di riproduzione, tasto &gt;</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Change track, if multiple available.</source>
-      <translation type="unfinished">Cambia la traccia, se più disponibile.</translation>
+      <translation type="unfinished">Cambia traccia, se ne sono disponibili più di una.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Detach the video into a floating window. Close the window to dock it back.</source>
-      <translation type="unfinished">Disattivare il video in una finestra galleggiante. Chiudi la finestra per riattaccarlo.</translation>
+      <translation type="unfinished">Scollega il video in una finestra mobile. Chiudere la finestra per riagganciarlo.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Volume</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Volume</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Left click on the slider button and drag left or right to change media position.</source>
-      <translation type="unfinished">Fare clic a sinistra sul pulsante cursore e trascinare a sinistra o a destra per cambiare la posizione media.</translation>
+      <translation type="unfinished">Fare clic sul pulsante del cursore e trascinare a sinistra o a destra per cambiare la posizione del media.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1821,7 +2482,7 @@ Keypress 5 - Avanti 5 secondi</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Coder</source>
-      <translation type="unfinished">Autore</translation>
+      <translation type="unfinished">Codificatore</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1847,13 +2508,13 @@ Keypress 5 - Avanti 5 secondi</translation>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Auto code the transcript with exact text.
 Use | to code multiple texts.</source>
-      <translation type="unfinished">Codice automatico la trascrizione con testo esatto.
-Utilizzare | per codificare più testi.</translation>
+      <translation type="unfinished">Codifica automaticamente la trascrizione con testo esatto.
+Usare | per codificare più testi.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Undo auto coding</source>
-      <translation type="unfinished">Undo codifica automatica</translation>
+      <translation type="unfinished">Annulla la codifica automatica</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1864,18 +2525,18 @@ Utilizzare | per codificare più testi.</translation>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Search for text.
 Check Case sensitive to match case.</source>
-      <translation type="unfinished">Cerca un messaggio.
-Controlla Case sensibili al caso match.</translation>
+      <translation type="unfinished">Cerca un testo.
+Selezionare 'Maiuscole/minuscole' per distinguere le maiuscole.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>search case sensitive</source>
-      <translation type="unfinished">caso di ricerca sensibile</translation>
+      <translation type="unfinished">ricerca con distinzione maiuscole/minuscole</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Search text. Case sensitive</source>
-      <translation type="unfinished">Testo di ricerca. Casi sensibili</translation>
+      <translation type="unfinished">Cerca testo. Con distinzione maiuscole/minuscole</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1890,14 +2551,14 @@ Controlla Case sensibili al caso match.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>0 / 0</source>
-      <translation type="unfinished">0</translation>
+      <translation type="unfinished">0 / 0</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Press the Start segment button to begin coding the audio/video segment. Press the End segment button to end the coded segment. Key shortcut: Ctrl S
 Open memo and apply segment to currently selected code. Key shortcut: G</source>
-      <translation type="unfinished">Premere il pulsante Start per iniziare a codificare il segmento audio/video. Premere il pulsante Fine segmento per terminare il segmento codificato. Scorciatoia chiave: Ctrl S
-Aprire memo e applicare segmento al codice attualmente selezionato. Scorciatoia chiave: G</translation>
+      <translation type="unfinished">Premere il pulsante Avvia segmento per iniziare a codificare il segmento audio/video. Premere il pulsante Termina segmento per concludere il segmento codificato. Scorciatoia: Ctrl S
+Aprire il memo e applicare il segmento al codice attualmente selezionato. Scorciatoia: G</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1909,12 +2570,12 @@ Aprire memo e applicare segmento al codice attualmente selezionato. Scorciatoia 
       <source>Button to select a segment.
 Then a menu of options will open.</source>
       <translation type="unfinished">Pulsante per selezionare un segmento.
-Poi un menu di opzioni si aprirà.</translation>
+Verrà poi aperto un menu di opzioni.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Drag on the wave to select, then click a code in the tree to assign it.</source>
-      <translation type="unfinished">Trascinare l'onda per selezionare, quindi fare clic su un codice nell'albero per assegnarlo.</translation>
+      <translation type="unfinished">Trascinare sull'onda per selezionare, poi fare clic su un codice dell'albero per assegnarlo.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1929,22 +2590,17 @@ Poi un menu di opzioni si aprirà.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Scroll transcript</source>
-      <translation type="unfinished">Trascrizione del rotolo</translation>
+      <translation type="unfinished">Scorri la trascrizione</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>When coding text, also create the matching segment on the wave, using the transcript timestamps.</source>
-      <translation type="unfinished">Quando si codifica il testo, anche creare il segmento corrispondente sull'onda, utilizzando i timestamp trascrizione.</translation>
+      <translation type="unfinished">Codificando il testo, crea anche il segmento corrispondente sull'onda, usando le marcature temporali della trascrizione.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Sync coding</source>
-      <translation type="unfinished">Codifica Sync</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
-      <source>Help</source>
-      <translation>Aiuto</translation>
+      <translation type="unfinished">Codifica sincronizzata</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -1959,12 +2615,12 @@ Poi un menu di opzioni si aprirà.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Mark speakers in the transcript</source>
-      <translation type="unfinished">Segna i diffusori nella trascrizione</translation>
+      <translation type="unfinished">Contrassegna i parlanti nella trascrizione</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Media player backend</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Backend del lettore multimediale</translation>
     </message>
   </context>
   <context>
@@ -1987,7 +2643,7 @@ Poi un menu di opzioni si aprirà.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
       <source>Undo all changes.</source>
-      <translation type="unfinished">Annulla tutti i cambiamenti.</translation>
+      <translation type="unfinished">Annulla tutte le modifiche.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
@@ -2043,11 +2699,6 @@ Poi un menu di opzioni si aprirà.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
-      <source>Show codings flagged important</source>
-      <translation>Mostra i codici segnalati come importanti</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Export image as html file.</source>
       <translation type="unfinished">Esporta immagine come file html.</translation>
     </message>
@@ -2064,7 +2715,7 @@ Poi un menu di opzioni si aprirà.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Zoom out. Q or -</source>
-      <translation type="unfinished">Ingrandisci. Q o</translation>
+      <translation type="unfinished">Rimpicciolisci. Q o -</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2119,7 +2770,7 @@ Poi un menu di opzioni si aprirà.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Coder</source>
-      <translation type="unfinished">Autore</translation>
+      <translation type="unfinished">Codificatore</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2139,12 +2790,12 @@ Poi un menu di opzioni si aprirà.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Next file</source>
-      <translation type="unfinished">Il prossimo file</translation>
+      <translation type="unfinished">File successivo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>File memo</source>
-      <translation type="unfinished">Memoria di file</translation>
+      <translation type="unfinished">Memo del file</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2158,13 +2809,23 @@ Poi un menu di opzioni si aprirà.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Show codings flagged important</source>
+      <translation>Mostra i codici segnalati come importanti</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Show linked codings</source>
+      <translation type="unfinished">Mostra le codifiche collegate</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Clear code filter</source>
       <translation>Cancella filtro codice</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Code name filter</source>
-      <translation type="unfinished">Codice nome filtro</translation>
+      <translation type="unfinished">Filtro sul nome del codice</translation>
     </message>
   </context>
   <context>
@@ -2177,12 +2838,12 @@ Poi un menu di opzioni si aprirà.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Coder</source>
-      <translation type="unfinished">Autore</translation>
+      <translation type="unfinished">Codificatore</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Codername</source>
-      <translation type="unfinished">Nome del codice</translation>
+      <translation type="unfinished">Nome del codificatore</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2207,7 +2868,7 @@ Poi un menu di opzioni si aprirà.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Mark speakers</source>
-      <translation type="unfinished">altoparlanti Mark</translation>
+      <translation type="unfinished">Contrassegna i parlanti</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2218,42 +2879,42 @@ Poi un menu di opzioni si aprirà.</translation>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Auto code with exact text.
 Right click to change options: all, first, last, code within code</source>
-      <translation type="unfinished">Codice automatico con testo esatto.
-Fare clic con il tasto destro per modificare le opzioni: tutti, primo, ultimo, codice all'interno del codice</translation>
+      <translation type="unfinished">Codifica automatica con testo esatto.
+Fare clic con il tasto destro per modificare le opzioni: tutte, prima, ultima, codice dentro il codice</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Text fragment to auto code sentences.
 Right click to change options: all, first, last, code within code</source>
-      <translation type="unfinished">Frammento di testo a frasi di codice automatico.
-Fare clic con il tasto destro per modificare le opzioni: tutti, primo, ultimo, codice all'interno del codice</translation>
+      <translation type="unfinished">Frammento di testo per codificare automaticamente le frasi.
+Fare clic con il tasto destro per modificare le opzioni: tutte, prima, ultima, codice dentro il codice</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Auto code using start and end marks</source>
-      <translation type="unfinished">Codice automatico utilizzando segni di inizio e fine</translation>
+      <translation type="unfinished">Codifica automatica usando marcatori di inizio e fine</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Undo auto coding</source>
-      <translation type="unfinished">Undo codifica automatica</translation>
+      <translation type="unfinished">Annulla la codifica automatica</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Apply REGEX to autocoding for exact text and sentences buttons.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-      <translation type="unfinished">Applicare REGEX per l'autocodifica per i pulsanti di testo e frasi esatti.
+      <translation type="unfinished">Applica REGEX alla codifica automatica per i pulsanti di testo esatto e frasi.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>REGEX</source>
-      <translation type="unfinished">REGOLAMENTO</translation>
+      <translation type="unfinished">REGEX</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Page display: whole document scroll or one page at a time</source>
-      <translation type="unfinished">Visualizzazione della pagina: pergamena intera o una pagina alla volta</translation>
+      <translation type="unfinished">Visualizzazione della pagina: scorrimento dell'intero documento oppure una pagina alla volta</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2267,23 +2928,18 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
-      <source>Help</source>
-      <translation>Aiuto</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Search text</source>
-      <translation type="unfinished">Testo della ricerca</translation>
+      <translation type="unfinished">Cerca testo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Case sensitive</source>
-      <translation type="unfinished">Casi sensibili</translation>
+      <translation type="unfinished">Con distinzione maiuscole/minuscole</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Aa</source>
-      <translation type="unfinished">A.</translation>
+      <translation type="unfinished">Aa</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2319,8 +2975,8 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</translation>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Captions over coded areas.
 Click to cycle: hidden, code name, code name and memo</source>
-      <translation type="unfinished">Capzioni su aree codificate.
-Clicca per il ciclo: nascosto, nome del codice, nome del codice e memo</translation>
+      <translation type="unfinished">Didascalie sulle aree codificate.
+Fare clic per scorrere: nascosto, nome del codice, nome del codice e memo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2333,18 +2989,18 @@ Clicca per il ciclo: nascosto, nome del codice, nome del codice e memo</translat
 pdf highlight: copy of the pdf with codings as native annotations.
 odt report: report of the coded text and areas.</source>
       <translation type="unfinished">Opzioni di esportazione.
-pdf evidenzia: copia del pdf con codifica come annotazioni native.
-relazione odt: relazione del testo codificato e delle aree.</translation>
+evidenziazione pdf: copia del pdf con le codifiche come annotazioni native.
+report odt: report del testo e delle aree codificate.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>pdf highlight</source>
-      <translation type="unfinished">pdf evidenzia</translation>
+      <translation type="unfinished">evidenziazione pdf</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>odt report</source>
-      <translation type="unfinished">rapporto in ODT</translation>
+      <translation type="unfinished">report odt</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2369,7 +3025,7 @@ relazione odt: relazione del testo codificato e delle aree.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>/ 0</source>
-      <translation type="unfinished">0</translation>
+      <translation type="unfinished"> / 0</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2379,7 +3035,7 @@ relazione odt: relazione del testo codificato e delle aree.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Zoom out</source>
-      <translation type="unfinished">Zoom fuori</translation>
+      <translation type="unfinished">Rimpicciolisci</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2389,32 +3045,32 @@ relazione odt: relazione del testo codificato e delle aree.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>100%</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">100%</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Zoom in</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Ingrandisci</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Fit view</source>
-      <translation type="unfinished">Vista panoramica</translation>
+      <translation type="unfinished">Adatta vista</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Rotate page 90° left</source>
-      <translation type="unfinished">Rotazione pagina 90° sinistra</translation>
+      <translation type="unfinished">Ruota la pagina di 90° a sinistra</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Rotate page 90° right</source>
-      <translation type="unfinished">Ruotare la pagina 90° destra</translation>
+      <translation type="unfinished">Ruota la pagina di 90° a destra</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Next file</source>
-      <translation type="unfinished">Il prossimo file</translation>
+      <translation type="unfinished">File successivo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2424,12 +3080,12 @@ relazione odt: relazione del testo codificato e delle aree.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Go to bookmark</source>
-      <translation type="unfinished">Vai al bookmark</translation>
+      <translation type="unfinished">Vai al segnalibro</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>File memo</source>
-      <translation type="unfinished">Memoria di file</translation>
+      <translation type="unfinished">Memo del file</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2459,12 +3115,17 @@ relazione odt: relazione del testo codificato e delle aree.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Show next coding</source>
-      <translation type="unfinished">Mostra la prossima codifica</translation>
+      <translation type="unfinished">Mostra la codifica successiva</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Show important codings</source>
-      <translation type="unfinished">Mostra codici importanti</translation>
+      <translation type="unfinished">Mostra le codifiche importanti</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Show linked codings</source>
+      <translation type="unfinished">Mostra le codifiche collegate</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2474,7 +3135,7 @@ relazione odt: relazione del testo codificato e delle aree.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Code name filter</source>
-      <translation type="unfinished">Codice nome filtro</translation>
+      <translation type="unfinished">Filtro sul nome del codice</translation>
     </message>
   </context>
   <context>
@@ -2484,10 +3145,10 @@ relazione odt: relazione del testo codificato e delle aree.</translation>
       <source>Code summary</source>
       <translation>Sommario del codice</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
-      <source>Search for next occurence in results</source>
-      <translation>Cerca la prossima occorrenza nei risultati</translation>
+      <source>Search for next occurrence in results</source>
+      <translation type="unfinished">Cerca l'occorrenza successiva nei risultati</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
@@ -2531,22 +3192,22 @@ check Case sensitive for case sensitive search
 check All files for searching all files search
 
 Right-click to change automatic searching options</source>
-      <translation type="unfinished">Cerca un messaggio.
-verifica caso sensibile per caso ricerca sensibile
-controllare Tutti i file per la ricerca di tutti i file
+      <translation type="unfinished">Cerca un testo.
+Selezionare 'Maiuscole/minuscole' per la ricerca con distinzione maiuscole/minuscole
+Selezionare 'Tutti i file' per cercare in tutti i file
 
-Fare clic con il pulsante destro del mouse per modificare le opzioni di ricerca automatiche</translation>
+Fare clic con il pulsante destro del mouse per modificare le opzioni di ricerca automatica</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>search case sensitive</source>
-      <translation type="unfinished">caso di ricerca sensibile</translation>
+      <translation type="unfinished">ricerca con distinzione maiuscole/minuscole</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>search all files</source>
-      <translation type="unfinished">ricerca tutti i file</translation>
+      <translation type="unfinished">ricerca in tutti i file</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2574,7 +3235,7 @@ Fare clic con il pulsante destro del mouse per modificare le opzioni di ricerca 
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Search text. Case sensitive</source>
-      <translation type="unfinished">Testo di ricerca. Casi sensibili</translation>
+      <translation type="unfinished">Cerca testo. Con distinzione maiuscole/minuscole</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2586,17 +3247,17 @@ Clicca con il tasto destro per visualizzare le opzioni: tutto (impostazione pred
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Undo auto coding</source>
-      <translation type="unfinished">Undo codifica automatica</translation>
+      <translation type="unfinished">Annulla la codifica automatica</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Delete all codes by this coder from this file</source>
-      <translation type="unfinished">Elimina tutti i codici da questo coder da questo file</translation>
+      <translation type="unfinished">Elimina tutti i codici di questo codificatore da questo file</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Annotate selection</source>
-      <translation type="unfinished">Selezione annota</translation>
+      <translation type="unfinished">Annota la selezione</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2612,21 +3273,16 @@ A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
       <translation type="unfinished">La ricerca utilizza le funzioni Regex.
-Un punto ‘.’ è usato come carta selvatica, ad esempio ‘.ears’ si abbina ‘bears’ e ‘anni’.
-Un ‘?’ dopo un personaggio corrisponderà una o nessuna volta che quel personaggio, ad esempio ‘bears?’ corrisponderà ‘bear’ e ‘bears’
-Un ‘*’ dopo un personaggio corrisponderà a zero o più volte.
-‘\. corrisponderà al simbolo del punto, ‘\?’ corrisponderà al punto interrogativo. ‘\n’ corrisponderà al simbolo finale della linea.
+Un punto '.' è usato come jolly, ad es. '.ears' trova 'bears' e 'years'.
+Un '?' dopo un carattere trova quel carattere una volta o nessuna, ad es. 'bears?' trova 'bear' e 'bears'
+Un '*' dopo un carattere lo trova zero o più volte.
+'\. trova il simbolo del punto, '\?' trova il punto interrogativo. '\n' trova il simbolo di fine riga.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Auto code using start and end marks.</source>
-      <translation type="unfinished">Codice automatico utilizzando segni di inizio e fine.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
-      <source>Help</source>
-      <translation>Aiuto</translation>
+      <translation type="unfinished">Codifica automatica usando marcatori di inizio e fine.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2691,12 +3347,12 @@ Tradotto con www.DeepL.com/Translator (versione gratuita)</translation>
       <source>codebook</source>
       <translation>Libro dei codici</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>After editing the text:
-Review edited text to confirm code positions are correct. Press button to Undo edited text, if code postions are incorrect.</source>
+Review edited text to confirm code positions are correct. Press button to Undo edited text, if code positions are incorrect.</source>
       <translation type="unfinished">Dopo aver modificato il testo:
-Recensione testo modificato per confermare le posizioni di codice sono corrette. Premere il pulsante per annullare il testo modificato, se le posizioni di codice sono errate.</translation>
+Rivedere il testo modificato per confermare che le posizioni dei codici sono corrette. Premere il pulsante per annullare il testo modificato, se le posizioni dei codici non sono corrette.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2736,7 +3392,7 @@ Formattato come di seguito per il rilevamento del nome.
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Coder</source>
-      <translation type="unfinished">Autore</translation>
+      <translation type="unfinished">Codificatore</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2761,7 +3417,7 @@ Formattato come di seguito per il rilevamento del nome.
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Search for text</source>
-      <translation type="unfinished">Ricerca di testo</translation>
+      <translation type="unfinished">Cerca testo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2781,17 +3437,17 @@ Formattato come di seguito per il rilevamento del nome.
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Go to bookmark</source>
-      <translation type="unfinished">Vai al bookmark</translation>
+      <translation type="unfinished">Vai al segnalibro</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Next file</source>
-      <translation type="unfinished">Il prossimo file</translation>
+      <translation type="unfinished">File successivo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>File memo</source>
-      <translation type="unfinished">Memoria di file</translation>
+      <translation type="unfinished">Memo del file</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2845,6 +3501,11 @@ Formattato come di seguito per il rilevamento del nome.
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Show linked codings</source>
+      <translation type="unfinished">Mostra le codifiche collegate</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Right click below to create new codes and categories</source>
       <translation>Clicca col destro qui sotto per creare nuovi codici e categorie</translation>
     </message>
@@ -2861,7 +3522,7 @@ Formattato come di seguito per il rilevamento del nome.
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Code name filter</source>
-      <translation type="unfinished">Codice nome filtro</translation>
+      <translation type="unfinished">Filtro sul nome del codice</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -2894,7 +3555,7 @@ Formattato come di seguito per il rilevamento del nome.
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
       <source>Choose (✓) your coder name. Adjust visibility of others:</source>
-      <translation type="unfinished">Scegli (✓) il tuo nome di coder. Regolare la visibilità degli altri:</translation>
+      <translation type="unfinished">Scegli (✓) il tuo nome di codificatore. Regola la visibilità degli altri:</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_coder_names.ui" line="0"/>
@@ -2998,13 +3659,13 @@ Formattato come di seguito per il rilevamento del nome.
     <message>
       <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
       <source>Clear</source>
-      <translation type="unfinished">Vuoto</translation>
+      <translation type="unfinished">Cancella</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
       <source>Case sensitive</source>
-      <translation type="unfinished">Casi sensibili</translation>
+      <translation type="unfinished">Con distinzione maiuscole/minuscole</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
@@ -3026,8 +3687,9 @@ Formattato come di seguito per il rilevamento del nome.
       <source>When editing text: Avoid selecting text combinations of unmarked text sections and coded/annotated/case-assigned sections.
 Positions may not correctly adjust. Make  a backup copy of the project before editing text.
 </source>
-      <translation type="unfinished">Quando si modifica il testo: evitare di selezionare le combinazioni di testo di sezioni di testo non contrassegnate e le sezioni codificate / annunciate / assegnate caso.
-Le posizioni non possono regolare correttamente. Fare una copia di backup del progetto prima di modificare il testo.</translation>
+      <translation type="unfinished">Quando si modifica il testo: evitare di selezionare combinazioni di sezioni di testo non contrassegnate e sezioni codificate / annotate / assegnate a un caso.
+Le posizioni potrebbero non essere corrette. Fare una copia di backup del progetto prima di modificare il testo.
+</translation>
     </message>
   </context>
   <context>
@@ -3047,10 +3709,10 @@ Le posizioni non possono regolare correttamente. Fare una copia di backup del pr
       <source>Search results for text</source>
       <translation>Risultati della ricerca per testo</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
-      <source>Search for next occurence in results</source>
-      <translation>Cerca la prossima occorrenza nei risultati</translation>
+      <source>Search for next occurrence in results</source>
+      <translation type="unfinished">Cerca l'occorrenza successiva nei risultati</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
@@ -3145,10 +3807,10 @@ A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
       <translation type="unfinished">La ricerca utilizza le funzioni Regex.
-Un punto ‘.’ è usato come carta selvatica, ad esempio ‘.ears’ si abbina ‘bears’ e ‘anni’.
-Un ‘?’ dopo un personaggio corrisponderà una o nessuna volta che quel personaggio, ad esempio ‘bears?’ corrisponderà ‘bear’ e ‘bears’
-Un ‘*’ dopo un personaggio corrisponderà a zero o più volte.
-‘\. corrisponderà al simbolo del punto, ‘\?’ corrisponderà al punto interrogativo. ‘\n’ corrisponderà al simbolo finale della linea.
+Un punto '.' è usato come jolly, ad es. '.ears' trova 'bears' e 'years'.
+Un '?' dopo un carattere trova quel carattere una volta o nessuna, ad es. 'bears?' trova 'bear' e 'bears'
+Un '*' dopo un carattere lo trova zero o più volte.
+'\. trova il simbolo del punto, '\?' trova il punto interrogativo. '\n' trova il simbolo di fine riga.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</translation>
     </message>
     <message>
@@ -3165,8 +3827,8 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</translation>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Search for text.
 check All journals for searching all journals</source>
-      <translation type="unfinished">Cerca un messaggio.
-controllare Tutti i diari per la ricerca di tutti i diari</translation>
+      <translation type="unfinished">Cerca un testo.
+Selezionare 'Tutti i diari' per cercare in tutti i diari</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3202,28 +3864,121 @@ controllare Tutti i diari per la ricerca di tutti i diari</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Coder</source>
-      <translation>Autore</translation>
+      <translation type="unfinished">Codificatore</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>jid</source>
       <translation>j</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Insert current date and time at the cursor position</source>
+      <translation type="unfinished">Inserisci la data e l'ora corrente nella posizione del cursore</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Insert coded segments from any file, case or code in the project</source>
+      <translation type="unfinished">Inserisci segmenti codificati da qualsiasi file, caso o codice nel progetto</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Insert a bibliographic reference from the project</source>
+      <translation type="unfinished">Inserire un riferimento bibliografico dal progetto</translation>
+    </message>
+  </context>
+  <context>
+    <name>Dialog_link_coded</name>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Link Coded Segments</source>
+      <translation type="unfinished">Collega segmenti codificati</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Delete the link</source>
+      <translation type="unfinished">Elimina il collegamento</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Delete</source>
+      <translation type="unfinished">Elimina</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Choose an existing relation or type a new one. Matching relations are suggested while typing.</source>
+      <translation type="unfinished">Scegliere una relazione esistente o digitarne una nuova. Le relazioni corrispondenti vengono suggerite durante la digitazione.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Relation strength</source>
+      <translation type="unfinished">Intensità della relazione</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>From -1.0 (strong negative relationship) to 1.0 (strong positive relationship). 0.0 is neutral.</source>
+      <translation type="unfinished">Da -1.0 (forte relazione negativa) a 1.0 (forte relazione positiva). 0.0 è neutra.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>0.0</source>
+      <translation type="unfinished">0.0</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Memo</source>
+      <translation type="unfinished">Memo</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Assign relation type</source>
+      <translation type="unfinished">Assegna un tipo di relazione</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Neutral</source>
+      <translation type="unfinished">Neutra</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>0</source>
+      <translation type="unfinished">0</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Strong negative relationship</source>
+      <translation type="unfinished">Forte relazione negativa</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>-</source>
+      <translation type="unfinished">-</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>Strong positive relationship</source>
+      <translation type="unfinished">Forte relazione positiva</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <source>+</source>
+      <translation type="unfinished">+</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_manage_attributes</name>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
       <source>Attributes</source>
       <translation>Attributi</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_attributes.ui" line="0"/>
-      <source>Add</source>
-      <translation type="unfinished">Aggiungi</translation>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Create a new variable</source>
+      <translation type="unfinished">Crea una nuova variabile</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
       <source>Delete</source>
       <translation type="unfinished">Elimina</translation>
     </message>
@@ -3243,7 +3998,7 @@ controllare Tutti i diari per la ricerca di tutti i diari</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Clear filter</source>
-      <translation type="unfinished">Filtro trasparente</translation>
+      <translation type="unfinished">Cancella il filtro</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3255,19 +4010,19 @@ controllare Tutti i diari per la ricerca di tutti i diari</translation>
       <source>Create a text file</source>
       <translation type="unfinished">Creare un file di testo</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Export selected file.
 Text files (from any source) are exported from the text stored in the database as .txt files.
-(You can open the project folder and copy/paste the orignal text file if preferred.)</source>
-      <translation>Esportazione del file selezionato.
+(You can open the project folder and copy/paste the original text file if preferred.)</source>
+      <translation type="unfinished">Esporta file selezionati.
 I file di testo (da qualsiasi fonte) vengono esportati dal testo memorizzato nel database come file .txt.
-(Puoi aprire la cartella del progetto e copiare/incollare il file di testo originale se preferisci).</translation>
+(Si può aprire la cartella del progetto e copiare / incollare il file di testo originale se preferito.)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Select files for deletion</source>
-      <translation type="unfinished">Selezionare i file per la cancellazione</translation>
+      <translation type="unfinished">Selezionare i file da eliminare</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3282,12 +4037,12 @@ I file di testo (da qualsiasi fonte) vengono esportati dal testo memorizzato nel
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Link to a file that is outside the project folder</source>
-      <translation type="unfinished">Link a un file che è al di fuori della cartella del progetto</translation>
+      <translation type="unfinished">Collega a un file esterno alla cartella del progetto</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Import linked file into project folder</source>
-      <translation type="unfinished">Importa file collegato nella cartella di progetto</translation>
+      <translation type="unfinished">Importa il file collegato nella cartella del progetto</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3303,13 +4058,8 @@ Impossibile esportare il file di trascrizione del testo associato a un audio o a
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
-      <source>Help</source>
-      <translation>Aiuto</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Undo file rename</source>
-      <translation type="unfinished">Annullare il nome del file</translation>
+      <translation type="unfinished">Annulla la rinomina dei file</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3317,24 +4067,24 @@ Impossibile esportare il file di trascrizione del testo associato a un audio o a
 Only rename visible file rows. Can show only some rows by using attribute selection, or show/hide value like...
 Renamed as: User chosen prefix and numbered suffix _nnn.
 e.g. interview_001</source>
-      <translation type="unfinished">Rinomina Bulk delle voci dei file del nome del database.
-Rinominare solo file visibili. Può mostrare solo alcune righe utilizzando la selezione dell'attributo, o mostrare / nascondere il valore come...
-Rinominato come: prefisso scelto dall'utente e suffisso numerato  nnn.
-ad esempio intervista 001</translation>
+      <translation type="unfinished">Rinomina in blocco delle voci dei file nel database.
+Rinomina solo le righe visibili dei file. È possibile mostrare solo alcune righe tramite la selezione per attributo, oppure mostra/nascondi valori come...
+Rinominato come: prefisso scelto dall'utente e suffisso numerato _nnn.
+ad es. intervista_001</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Save table display settings.
 (Hidden rows and columns and column sizing)</source>
-      <translation type="unfinished">Salvare le impostazioni di visualizzazione della tabella.
-(Righe e colonne e dimensionamento colonna)</translation>
+      <translation type="unfinished">Salva le impostazioni di visualizzazione della tabella.
+(Righe e colonne nascoste e dimensionamento delle colonne)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Load saved table display setting.
 (Hidden rows and columns and column sizing)</source>
-      <translation type="unfinished">Caricare l'impostazione di visualizzazione della tabella salvata.
-(Righe e colonne e dimensionamento colonna)</translation>
+      <translation type="unfinished">Carica le impostazioni di visualizzazione della tabella salvate.
+(Righe e colonne nascoste e dimensionamento delle colonne)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3424,15 +4174,15 @@ In caso di sondaggi con molte voci (ad esempio, più di 1.000), si prega di atte
 This is useful when you have a big change such as copying the project and external files to another computer.
 
 e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
-      <translation type="unfinished">Modificare il collegamento del percorso del file in tutti i file.
-Questo è utile quando si dispone di un grande cambiamento come copiare il progetto e file esterni in un altro computer.
+      <translation type="unfinished">Modifica il collegamento al percorso file in tutti i file.
+Utile per cambiamenti importanti, come copiare il progetto e i file esterni su un altro computer.
 
-ad esempio da C:/users/OldUser/Images a C:/usersNewUser/Images</translation>
+ad es. da C:/users/VecchioUtente/Images a C:/users/NuovoUtente/Images</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
       <source>Bulk change</source>
-      <translation type="unfinished">Cambiamento della lampadina</translation>
+      <translation type="unfinished">Modifica in blocco</translation>
     </message>
   </context>
   <context>
@@ -3495,10 +4245,135 @@ Le corrispondenze forti con il 70% o più di parole corrispondenti vengono colle
 
 Rivedere dopo aver applicato la funzione.</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Export references</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Esporta riferimenti</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Create a reference.</source>
+      <translation type="unfinished">Crea un riferimento.</translation>
+    </message>
+  </context>
+  <context>
+    <name>Dialog_manage_segment_links</name>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Segment links</source>
+      <translation type="unfinished">Collegamenti tra segmenti</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Change the relation of the selected links</source>
+      <translation type="unfinished">Cambia la relazione dei collegamenti selezionati</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Invert the direction of the selected links</source>
+      <translation type="unfinished">Inverti la direzione dei collegamenti selezionati</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Edit the memo of the selected link</source>
+      <translation type="unfinished">Modifica il memo del collegamento selezionato</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Export the displayed links to an Excel file</source>
+      <translation type="unfinished">Esporta i collegamenti visualizzati in un file Excel</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Reload links</source>
+      <translation type="unfinished">Ricarica i collegamenti</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Remove links to deleted coded segments</source>
+      <translation type="unfinished">Rimuovi i collegamenti a segmenti codificati eliminati</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Links: </source>
+      <translation type="unfinished">Collegamenti: </translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Unlink: delete the selected links</source>
+      <translation type="unfinished">Scollega: elimina i collegamenti selezionati</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Filter relations by name</source>
+      <translation type="unfinished">Filtra le relazioni per nome</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Relation</source>
+      <translation type="unfinished">Relazione</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Links</source>
+      <translation type="unfinished">Collegamenti</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Filter links by segment text, code, file, relation, memo or coder</source>
+      <translation type="unfinished">Filtra i collegamenti per testo del segmento, codice, file, relazione, memo o codificatore</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Clear filters</source>
+      <translation type="unfinished">Cancella i filtri</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Source</source>
+      <translation type="unfinished">Origine</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Right click to view the segment in context or go to it in its file</source>
+      <translation type="unfinished">Fare clic con il tasto destro per vedere il segmento nel suo contesto o aprirlo nel suo file</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Target</source>
+      <translation type="unfinished">Destinazione</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Choose a relation or type a new one and press Enter. Matching relations are suggested while typing.</source>
+      <translation type="unfinished">Scegliere una relazione o digitarne una nuova e premere Invio. Le relazioni corrispondenti vengono suggerite durante la digitazione.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Strength</source>
+      <translation type="unfinished">Intensità</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Relation strength: -1 strong negative, 0 neutral, 1 strong positive</source>
+      <translation type="unfinished">Intensità della relazione: -1 forte negativa, 0 neutra, 1 forte positiva</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>0.0</source>
+      <translation type="unfinished">0.0</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Memo</source>
+      <translation type="unfinished">Memo</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Link memo, saved automatically</source>
+      <translation type="unfinished">Memo del collegamento, salvato automaticamente</translation>
     </message>
   </context>
   <context>
@@ -3516,17 +4391,17 @@ Rivedere dopo aver applicato la funzione.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
       <source>Insert coded segments linked to this item</source>
-      <translation type="unfinished">Inserisci segmenti codificati collegati a questo articolo</translation>
+      <translation type="unfinished">Inserisci i segmenti codificati collegati a questo elemento</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
       <source>Insert a bibliographic reference linked to this item</source>
-      <translation type="unfinished">Inserire un riferimento bibliografico legato a questo articolo</translation>
+      <translation type="unfinished">Inserisci un riferimento bibliografico collegato a questo elemento</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
       <source>Export memo as ODT file</source>
-      <translation type="unfinished">Export memo come file ODT</translation>
+      <translation type="unfinished">Esporta il memo come file ODT</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
@@ -3595,7 +4470,7 @@ Rivedere dopo aver applicato la funzione.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
       <source>Search relations...</source>
-      <translation type="unfinished">Rapporti di ricerca...</translation>
+      <translation type="unfinished">Cerca relazioni...</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
@@ -3605,7 +4480,7 @@ Rivedere dopo aver applicato la funzione.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
       <source>Override with a custom label...</source>
-      <translation type="unfinished">Override con un'etichetta personalizzata...</translation>
+      <translation type="unfinished">Sostituisci con un'etichetta personalizzata...</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
@@ -3635,17 +4510,17 @@ Rivedere dopo aver applicato la funzione.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
       <source>Import user relations</source>
-      <translation type="unfinished">Importa le relazioni degli utenti</translation>
+      <translation type="unfinished">Importa le relazioni dell'utente</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
       <source>Export user relations</source>
-      <translation type="unfinished">Esportare le relazioni degli utenti</translation>
+      <translation type="unfinished">Esporta le relazioni dell'utente</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
       <source>Connect</source>
-      <translation type="unfinished">Collegamento</translation>
+      <translation type="unfinished">Collega</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
@@ -3721,43 +4596,78 @@ Distinzione tra maiuscole e minuscole, aggiungere più voci per ciascuna: ad ese
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <source>Code and category frequencies: overall and by coder</source>
-      <translation>Frequenze di codice e categoria: tutto e per autore</translation>
+      <translation type="unfinished">Frequenze di codici e categorie: complessive e per codificatore</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
-      <source>Export text file</source>
-      <translation>Esporta file di testo</translation>
+      <source>Select codes</source>
+      <translation type="unfinished">Seleziona i codici</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
-      <source>Export Excel</source>
-      <translation>Esporta file Excel</translation>
+      <source>Select categories</source>
+      <translation type="unfinished">Seleziona le categorie</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <source>Select files</source>
       <translation>Seleziona files</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
-      <source>Alphabetic ascending</source>
-      <translation>Alfabetico ascendente</translation>
+      <source>Select cases</source>
+      <translation type="unfinished">Seleziona casi</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
-      <source>Totals descending</source>
-      <translation>Totali decrescenti</translation>
+      <source>Select files by attributes</source>
+      <translation type="unfinished">Seleziona i file per attributi</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Sort order</source>
+      <translation type="unfinished">Ordinamento</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
-      <source>File Attributes</source>
-      <translation type="unfinished">Attributi di file</translation>
+      <source>A - z</source>
+      <translation type="unfinished">A - z</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Z - a</source>
+      <translation type="unfinished">Z - a</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>10 - 1</source>
+      <translation type="unfinished">10 - 1</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>1 - 10</source>
+      <translation type="unfinished">1 - 10</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">Esporta</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>txt</source>
+      <translation type="unfinished">txt</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>xlsx</source>
+      <translation type="unfinished">xlsx</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <source>Show frequencies broken down by where they were coded</source>
-      <translation type="unfinished">Mostra le frequenze interrotte da dove sono state codificate</translation>
+      <translation type="unfinished">Mostra le frequenze ripartite per il punto in cui sono state codificate</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
@@ -3774,30 +4684,34 @@ Distinzione tra maiuscole e minuscole, aggiungere più voci per ciascuna: ad ese
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Text limiter:</source>
-      <translation>Text limiter:</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Run report</source>
-      <translation type="unfinished">Esegui report</translation>
+      <translation type="unfinished">Esegui il report</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Coder:</source>
-      <translation>Autore:</translation>
+      <source>Select coder. Blank for all.</source>
+      <translation type="unfinished">Selezionare il codificatore. Vuoto per tutti.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Attributes.
+      <source>Select file and case attributes.
 Attribute selection will override files or cases selected in the left-hand-side lists.</source>
-      <translation type="unfinished">Attributi.
-La selezione degli attributi supererà i file o i casi selezionati negli elenchi di sinistra.</translation>
+      <translation type="unfinished">Selezionare gli attributi di file e casi.
+La selezione degli attributi avrà la precedenza sui file o sui casi selezionati negli elenchi a sinistra.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Export</source>
       <translation type="unfinished">Esporta</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Export format.
+
+To also export variables, check the variables checkbox and select csv or xlsx format.</source>
+      <translation type="unfinished">Formato di esportazione.
+
+Per esportare anche le variabili, selezionare la casella delle variabili e il formato csv o xlsx.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3846,24 +4760,15 @@ La selezione degli attributi supererà i file o i casi selezionati negli elenchi
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Important</source>
-      <translation>Importante</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Memo reporting options</source>
-      <translation>Opzioni di segnalazione dei promemoria</translation>
+      <translation type="unfinished">Opzioni del report sui memo</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Display summary statistics</source>
       <translation>Visualizzare le statistiche riassuntive</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Statistics</source>
-      <translation>Statistiche</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3878,30 +4783,28 @@ Change Settings for number of characters and display style.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Text context</source>
-      <translation>Contesto del testo</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Search results for text</source>
       <translation>Risultati della ricerca per testo</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Search:</source>
-      <translation>Cerca:</translation>
+      <source>Search for next occurrence in results</source>
+      <translation type="unfinished">Cerca l'occorrenza successiva nei risultati</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Search for next occurence in results</source>
-      <translation>Cerca la prossima occorrenza nei risultati</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Code names sort order.
-Set this before running results.</source>
-      <translation type="unfinished">I nomi dei codici ordinano l'ordine.
-Impostare questo prima di eseguire i risultati.</translation>
+      <source>Results sort order.
+Set this before running results.
+
+Images vertically. Image codings shown first and ordered by y values from the top downwards.
+AV timeline. Audio video codings shown first and ordered by their time positions.
+</source>
+      <translation type="unfinished">Ordinamento dei risultati.
+Impostarlo prima di eseguire il report.
+
+Immagini in verticale. Le codifiche delle immagini sono mostrate per prime e ordinate per valori y dall'alto verso il basso.
+Timeline A/V. Le codifiche audio-video sono mostrate per prime e ordinate per posizione temporale.
+</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -3915,43 +4818,94 @@ Impostare questo prima di eseguire i risultati.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>10 - 1</source>
-      <translation/>
+      <source>Category az</source>
+      <translation type="unfinished">Categoria a - z</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>1 - 10</source>
-      <translation/>
+      <source>Category za</source>
+      <translation type="unfinished">Categoria z - a</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Export:</source>
-      <translation>Esporta:</translation>
+      <source>Frequency descending</source>
+      <translation type="unfinished">Frequenza decrescente</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Frequency ascending</source>
+      <translation type="unfinished">Frequenza crescente</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Images vertically</source>
+      <translation type="unfinished">Immagini in verticale</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>AV timeline</source>
+      <translation type="unfinished">Timeline A/V</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Export file or case variables in columns for CSV or XLSX export</source>
       <translation type="unfinished">Esportare file o variabili di caso in colonne per esportazione CSV o XLSX</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Variables CSV / XLSX</source>
-      <translation>Variabili CSV / XLSX</translation>
-    </message>
-    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Export matrix</source>
       <translation>Matrice di esportazione</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Show references</source>
       <translation type="unfinished">Mostra riferimenti</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>References</source>
-      <translation>Riferimenti</translation>
+      <source>Select Coder. Blank for all.</source>
+      <translation type="unfinished">Selezionare il codificatore. Vuoto per tutti.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Search results text</source>
+      <translation type="unfinished">Testo dei risultati di ricerca</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Text limiter to restrict search results.</source>
+      <translation type="unfinished">Limitatore di testo per limitare i risultati della ricerca.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Matrix</source>
+      <translation type="unfinished">Matrice</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Sort options</source>
+      <translation type="unfinished">Opzioni di ordinamento</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Surround coded text with pre-text and post-text.</source>
+      <translation type="unfinished">Circonda il testo codificato con pre-testo e post-testo.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Filter results for those marked important.</source>
+      <translation type="unfinished">Filtra i risultati per quelli contrassegnati come importanti.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Checked. Maximise image size for A4 page.
+Unchecked. Maximum image width or height 400 pixels.</source>
+      <translation type="unfinished">Selezionato. Dimensione massima delle immagini per la pagina A4.
+Deselezionato. Larghezza o altezza massima dell'immagine 400 pixel.</translation>
     </message>
   </context>
   <context>
@@ -3969,7 +4923,7 @@ Impostare questo prima di eseguire i risultati.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
       <source>Select two coders</source>
-      <translation type="unfinished">Seleziona due coder</translation>
+      <translation type="unfinished">Seleziona due codificatori</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -3991,7 +4945,7 @@ Seleziona due codificatori, un file, un codice.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
       <source>Clear selection</source>
-      <translation type="unfinished">Svuota selezione</translation>
+      <translation type="unfinished">Cancella la selezione</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -4002,13 +4956,71 @@ Seleziona due codificatori, un file, un codice.</translation>
       <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
       <source>Run comparison.
 Select 2 coders, 1 file, 1 code.</source>
-      <translation type="unfinished">Fai un confronto.
-Selezionare 2 coders, 1 file, 1 codice.</translation>
+      <translation type="unfinished">Esegui il confronto.
+Selezionare 2 codificatori, 1 file, 1 codice.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
       <source>Statistics explanation</source>
       <translation>Spiegazione delle statistiche</translation>
+    </message>
+  </context>
+  <context>
+    <name>Dialog_reportComparisons</name>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Coder Comparisons</source>
+      <translation type="unfinished">Confronti tra codificatori</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Coder</source>
+      <translation type="unfinished">Codificatore</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Select two coders</source>
+      <translation type="unfinished">Seleziona due codificatori</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Coder comparisons - text files</source>
+      <translation type="unfinished">Confronti tra codificatori - file di testo</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Coders selected:</source>
+      <translation type="unfinished">Codificatori selezionati:</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Run comparison</source>
+      <translation type="unfinished">Esegui il confronto</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Clear selection</source>
+      <translation type="unfinished">Cancella la selezione</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Export Excel</source>
+      <translation type="unfinished">Esporta file Excel</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Statistics help</source>
+      <translation type="unfinished">Aiuto statistico</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Select files for comparison subcorpus.</source>
+      <translation type="unfinished">Selezionare i file per il subcorpus di confronto.</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Files: All</source>
+      <translation type="unfinished">File: Tutti</translation>
     </message>
   </context>
   <context>
@@ -4021,7 +5033,7 @@ Selezionare 2 coders, 1 file, 1 codice.</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
       <source>Load filter settings</source>
-      <translation type="unfinished">Impostazioni del filtro di carico</translation>
+      <translation type="unfinished">Carica le impostazioni dei filtri</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -4067,7 +5079,7 @@ Per tutte le selezioni dei parametri</translation>
       <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
       <source>Boolean Or
 For all parameter selections</source>
-      <translation type="unfinished">Booleano o
+      <translation type="unfinished">Booleano Or
 Per tutte le selezioni dei parametri</translation>
     </message>
     <message>
@@ -4116,22 +5128,22 @@ Per tutte le selezioni dei parametri</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
       <source>Coded segments</source>
-      <translation type="unfinished">Sezioni codificate</translation>
+      <translation type="unfinished">Segmenti codificati</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
       <source>Filter by segment type</source>
-      <translation type="unfinished">Filtra per segmento tipo</translation>
+      <translation type="unfinished">Filtra per tipo di segmento</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
       <source>Filter rows by any text</source>
-      <translation type="unfinished">Filtra le righe da qualsiasi testo</translation>
+      <translation type="unfinished">Filtra le righe per qualsiasi testo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_select_quote.ui" line="0"/>
       <source>Filter</source>
-      <translation type="unfinished">filtro</translation>
+      <translation type="unfinished">Filtro</translation>
     </message>
   </context>
   <context>
@@ -4227,21 +5239,21 @@ Non è consigliato se non si hanno molti file di grandi dimensioni che rallentan
       <source>Language</source>
       <translation>Lingua</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Close and open the software for the change in language to occur.
 Languages regularly updated (by human and / or AI) are: de, es, fr, ja, pt, sv, zh.
 Additional languages can be added if they are listed in the src/qualcoder/i18n folder.
 To do this update the config.ini  file to another language that is available.
-Find the line begining language =
+Find the line beginning language =
 Then update it. For example:
-langauge = it</source>
-      <translation type="unfinished">Chiudere e riaprire il software affinché la modifica della lingua abbia effetto.
-Le lingue aggiornate regolarmente (da persone e/o dall'intelligenza artificiale) sono: de, es, fr, ja, pt, sv, zh.
+language = it</source>
+      <translation type="unfinished">Chiudere e riaprire il software perché il cambio di lingua abbia effetto.
+Le lingue aggiornate regolarmente (da umani e/o IA) sono: de, es, fr, ja, pt, sv, zh.
 È possibile aggiungere altre lingue se sono elencate nella cartella src/qualcoder/i18n.
-Per farlo, aggiorna il file config.ini indicando un'altra lingua disponibile.
-Trova la riga che inizia con language =
-Quindi modificala. Ad esempio:
+A tale scopo aggiornare il file config.ini con un'altra lingua disponibile.
+Trovare la riga che inizia con language =
+Poi aggiornarla. Per esempio:
 language = it</translation>
     </message>
     <message>
@@ -4339,7 +5351,7 @@ language = it</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Used when entering speaker name in transcription</source>
-      <translation type="unfinished">Usato quando si inserisce il nome dell'altoparlante in trascrizione</translation>
+      <translation type="unfinished">Usato quando si inserisce il nome del parlante nella trascrizione</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4354,37 +5366,52 @@ language = it</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Used when entering time position in transcription</source>
-      <translation type="unfinished">Usato quando si entra in posizione temporale in trascrizione</translation>
+      <translation type="unfinished">Usato quando si inserisce la posizione temporale nella trascrizione</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Time format</source>
       <translation>Formato del Tempo</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Codesstripe view</source>
-      <translation type="unfinished">Codice vista</translation>
+      <source>Codes stripe view</source>
+      <translation type="unfinished">Vista a barre dei codici</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Style</source>
       <translation>Stile</translation>
     </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Where the Project, Manage, Coding, Reports and AI Agent tabs are shown</source>
+      <translation type="unfinished">Dove sono mostrate le schede Progetto, Gestisci, Codifica, Report e Agente IA</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Main tabs</source>
+      <translation type="unfinished">Schede principali</translation>
+    </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Code highlight style</source>
-      <translation type="unfinished">Codice evidenziare stile</translation>
+      <translation type="unfinished">Stile di evidenziazione del codice</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>marker</source>
-      <translation type="unfinished">marcatore marcatore</translation>
+      <translation type="unfinished">marcatore</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>marker light</source>
+      <translation type="unfinished">marcatore leggero</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>underline</source>
-      <translation type="unfinished">Sottolineo</translation>
+      <translation type="unfinished">sottolineatura</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4396,17 +5423,19 @@ language = it</translation>
       <source>enable AI integration</source>
       <translation>consentire l'integrazione dell'IA</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>This allows external AI agents such as Claude Code, Codex, OpenCode, or Hermes Agent to access the currently opened QualCoder project via MCP on localhost (127.0.0.1).
 The same AI permissions apply as for the internal AI agent (Read-Only / Sandboxed / Full Access).
 This is an experimental feature. Use it with care.</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Questo consente agli agenti IA esterni come Claude Code, Codex, OpenCode o Hermes Agent di accedere al progetto QualCoder attualmente aperto tramite MCP su localhost (127.0.0.1).
+Si applicano le stesse autorizzazioni IA previste per l'agente IA interno (Sola lettura / Sandboxed / Accesso completo).
+Questa è una funzionalità sperimentale. Usarla con cautela.</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>allow external MCP access</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">consenti l'accesso MCP esterno</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4429,10 +5458,10 @@ This is an experimental feature. Use it with care.</source>
 - Read-only: The AI agent cannot make any changes.
 - Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
 - Full access: The AI agent can change everything, but will usually ask for confirmation first.</source>
-      <translation type="unfinished">Definisci cosa è consentito fare all’agente IA nel tuo progetto:
-- Solo lettura: l’agente IA non può apportare alcuna modifica.
-- In modalità sandbox (impostazione predefinita): l’agente IA non può modificare i tuoi codici e le tue note, ma può crearne di propri.
-- Accesso completo: l’agente IA può modificare qualsiasi cosa, ma di solito chiederà prima conferma.</translation>
+      <translation type="unfinished">Definisci cosa l'agente IA può fare nel tuo progetto:
+- Sola lettura: l'agente IA non può apportare alcuna modifica.
+- Sandboxed (predefinito): l'agente IA non può modificare i tuoi codici e i tuoi memo, ma può crearne di propri.
+- Accesso completo: l'agente IA può modificare qualsiasi cosa, ma di solito chiederà prima conferma.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4464,10 +5493,10 @@ This is an experimental feature. Use it with care.</source>
       <source>Edit Name</source>
       <translation>Modifica nome</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Authentification:</source>
-      <translation type="unfinished"/>
+      <source>Authentication:</source>
+      <translation type="unfinished">Autenticazione:</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4482,7 +5511,7 @@ This is an experimental feature. Use it with care.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Authenticate...</source>
-      <translation type="unfinished">Autentico...</translation>
+      <translation type="unfinished">Autentica...</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4526,10 +5555,10 @@ This is an experimental feature. Use it with care.</source>
       <source>General Parameters:</source>
       <translation>Parametri generali:</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Advanced option. Only change when you know whatr you are doing.</source>
-      <translation>Opzione avanzata. Modificare solo se si sa cosa si sta facendo.</translation>
+      <source>Advanced option. Only change when you know what you are doing.</source>
+      <translation type="unfinished">Opzione avanzata. Cambia solo quando sai cosa stai facendo.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -4603,17 +5632,17 @@ This is an experimental feature. Use it with care.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
       <source>How each speaker is marked at the start of a line: Name: , #Name: , @Name: , [Name] , {Name} , or a custom pattern. Auto-detect picks the format with the most turns.</source>
-      <translation type="unfinished">Come viene indicato ogni oratore all'inizio di una riga: Nome: , #Nome: , @Nome: , [Nome] , {Nome} , oppure un formato personalizzato. L'opzione "Rilevamento automatico" seleziona il formato con il maggior numero di turni.</translation>
+      <translation type="unfinished">Come viene contrassegnato ogni parlante a inizio riga: Nome: , #Nome: , @Nome: , [Nome] , {Nome} , oppure uno schema personalizzato. Il rilevamento automatico sceglie il formato con più turni.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
       <source>Detect speakers: scan the selected files with the checked identifiers. Detection only runs when you press this button, so changing identifiers or files with many documents does not freeze the dialog. The scan shows progress and can be cancelled.</source>
-      <translation type="unfinished">Rileva gli altoparlanti: eseguire la scansione dei file selezionati con gli identificatori controllati. La rilevazione viene eseguita solo quando si preme questo pulsante, in modo da cambiare identificatori o file con molti documenti non congelare la finestra di dialogo. La scansione mostra i progressi e può essere annullata.</translation>
+      <translation type="unfinished">Rileva i parlanti: esegue la scansione dei file selezionati con gli identificatori attivati. Il rilevamento avviene solo alla pressione di questo pulsante, così cambiare identificatori o file con molti documenti non blocca la finestra di dialogo. La scansione mostra l'avanzamento e può essere annullata.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
       <source>Choose which text files to scan for speakers. You can mark speakers across several files at once.</source>
-      <translation type="unfinished">Scegli i file di testo da analizzare per individuare i parlanti. È possibile selezionare i parlanti in più file contemporaneamente.</translation>
+      <translation type="unfinished">Scegliere i file di testo da analizzare per individuare i parlanti. È possibile contrassegnare i parlanti su più file contemporaneamente.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
@@ -4623,7 +5652,7 @@ This is an experimental feature. Use it with care.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
       <source>Files currently selected for the speaker scan. Hover to see the full list; use Select files to adjust it.</source>
-      <translation type="unfinished">File attualmente selezionati per la scansione dell'altoparlante. Hover per vedere l'elenco completo; utilizzare Selezionare i file per regolarlo.</translation>
+      <translation type="unfinished">File attualmente selezionati per la scansione dei parlanti. Passare il mouse per vedere l'elenco completo; usare Seleziona file per regolarlo.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
@@ -4653,37 +5682,37 @@ This is an experimental feature. Use it with care.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
       <source>Double-click a "code as" cell to rename a speaker. Give two rows the same "code as" to merge them, for example to fix a typo.</source>
-      <translation type="unfinished">Fai doppio clic su una cella "codice come" per rinominare un oratore. Assegna lo stesso "codice come" a due righe per unirle, ad esempio per correggere un errore di battitura.</translation>
+      <translation type="unfinished">Fare doppio clic su una cella "codifica come" per rinominare un parlante. Dare a due righe lo stesso "codifica come" per unirle, ad esempio per correggere un errore di battitura.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
       <source>Tick the speakers to mark. OK creates a code for each one in the “📌 Speakers” category and codes their turns.</source>
-      <translation type="unfinished">Seleziona i relatori da contrassegnare. Cliccando su OK, viene generato un codice per ciascuno di essi nella categoria “📌 Relatori” e vengono contrassegnati i loro interventi.</translation>
+      <translation type="unfinished">Selezionare i parlanti da contrassegnare. OK crea un codice per ciascuno nella categoria "📌 Parlanti" e codifica i loro turni.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
       <source>Code the whole turn including the speaker label. Uncheck to code only the response text, without the name.</source>
-      <translation type="unfinished">Codifica l'intero turno, compresa l'etichetta dell'oratore. Deseleziona questa opzione per codificare solo il testo della risposta, senza il nome.</translation>
+      <translation type="unfinished">Codifica l'intero turno, compresa l'etichetta del parlante. Deselezionare per codificare solo il testo della risposta, senza il nome.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
       <source>Include speaker name</source>
-      <translation type="unfinished">Includi il nome del relatore</translation>
+      <translation type="unfinished">Includi il nome del parlante</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
       <source>Ignore time stamps during detection, so they are not mistaken for speaker names. Covers the transcript formats used in Code A/V: [hh:mm:ss] [mm:ss] [hh.mm.ss] [mm.ss] {hh:mm:ss} #hh:mm:ss.sss#, subtitle arrows in SRT (hh:mm:ss,sss --&gt; hh:mm:ss,sss) and WebVTT (hh:mm:ss.sss --&gt; hh:mm:ss.sss, hours optional), and bare hh:mm:ss / mm:ss times.</source>
-      <translation type="unfinished">Ignora i timestamp durante il rilevamento, quindi non si sbagliano per i nomi dei diffusori. Copre i formati di trascrizione utilizzati nel codice A/V: [hh:mm:ss] [hh.mm.ss] [mm.ss] {h:mm:ss} #h:mm:mm:ss.#, frecce sottotitolate in SRT (h:mm:ss,sss --&gt; hh:mm:sss, Websss)</translation>
+      <translation type="unfinished">Ignora le marcature temporali durante il rilevamento, così non vengono scambiate per nomi di parlanti. Copre i formati di trascrizione usati in Codifica A/V: [hh:mm:ss] [mm:ss] [hh.mm.ss] [mm.ss] {hh:mm:ss} #hh:mm:ss.sss#, le frecce dei sottotitoli in SRT (hh:mm:ss,sss --&gt; hh:mm:ss,sss) e WebVTT (hh:mm:ss.sss --&gt; hh:mm:ss.sss, ore facoltative), e i tempi semplici hh:mm:ss / mm:ss.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
       <source>Filter time stamps</source>
       <translation type="unfinished">Filtra i timestamp</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
-      <source>Doubleclick a "code as" name to edit</source>
-      <translation type="unfinished">Fai doppio clic sul nome di un "codice come" per modificarlo</translation>
+      <source>Double-click a "code as" name to edit</source>
+      <translation type="unfinished">Fare doppio clic su un nome "code as" per modificare</translation>
     </message>
   </context>
   <context>
@@ -4742,6 +5771,23 @@ This is an experimental feature. Use it with care.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
+      <source>Update coded seltext in documents with emojis</source>
+      <translation type="unfinished">Aggiorna il testo codificato nei documenti con emoji</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
+      <source>Update coded text. Where text is out of sync due to emojis in document.</source>
+      <translation type="unfinished">Aggiorna il testo codificato. Quando il testo non è sincronizzato a causa di emoji nel documento.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
+      <source>Find text files with emoji.
+Update the stored coded text if there is a discrepancy.</source>
+      <translation type="unfinished">Trova i file di testo con emoji.
+Aggiorna il testo codificato memorizzato in caso di discrepanza.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_special_functions.ui" line="0"/>
       <source>Change text positions</source>
       <translation>Cambiare la posizione del testo</translation>
     </message>
@@ -4785,7 +5831,7 @@ o ridurre (numeri negativi)</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
       <source>Run</source>
-      <translation type="unfinished">Corri!</translation>
+      <translation type="unfinished">Esegui</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
@@ -4853,7 +5899,7 @@ o ridurre (numeri negativi)</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Insert the next speaker automatically on each line break (Alt+Enter inserts one regardless).</source>
-      <translation type="unfinished">Inserire l'altoparlante successivo automaticamente su ogni interruzione di riga (Alt+Enter inserisce uno indipendentemente).</translation>
+      <translation type="unfinished">Inserisce automaticamente il parlante successivo a ogni interruzione di riga (Alt+Enter ne inserisce sempre uno).</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -4897,10 +5943,10 @@ A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
       <translation type="unfinished">La ricerca utilizza le funzioni Regex.
-Un punto ‘.’ è usato come carta selvatica, ad esempio ‘.ears’ si abbina ‘bears’ e ‘anni’.
-Un ‘?’ dopo un personaggio corrisponderà una o nessuna volta che quel personaggio, ad esempio ‘bears?’ corrisponderà ‘bear’ e ‘bears’
-Un ‘*’ dopo un personaggio corrisponderà a zero o più volte.
-‘\. corrisponderà al simbolo del punto, ‘\?’ corrisponderà al punto interrogativo. ‘\n’ corrisponderà al simbolo finale della linea.
+Un punto '.' è usato come jolly, ad es. '.ears' trova 'bears' e 'years'.
+Un '?' dopo un carattere trova quel carattere una volta o nessuna, ad es. 'bears?' trova 'bear' e 'bears'
+Un '*' dopo un carattere lo trova zero o più volte.
+'\. trova il simbolo del punto, '\?' trova il punto interrogativo. '\n' trova il simbolo di fine riga.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</translation>
     </message>
     <message>
@@ -4931,17 +5977,17 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Set bookmark (Ctrl B)</source>
-      <translation type="unfinished">Aggiungi ai preferiti (Ctrl+B)</translation>
+      <translation type="unfinished">Imposta segnalibro (Ctrl B)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Media player backend</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Backend del lettore multimediale</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Left click on the slider button and drag left or right to change media position.</source>
-      <translation type="unfinished">Fare clic a sinistra sul pulsante cursore e trascinare a sinistra o a destra per cambiare la posizione media.</translation>
+      <translation type="unfinished">Fare clic sul pulsante del cursore e trascinare a sinistra o a destra per cambiare la posizione del media.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -4953,14 +5999,14 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</translation>
       <source>Play / Pause
 Ctrl + S start/pause
 Ctrl + P start/pause</source>
-      <translation type="unfinished">Gioco / Pausa
-Ctrl + S start/pause
-Ctrl + P start/pause</translation>
+      <translation type="unfinished">Riproduci / Pausa
+Ctrl + S avvia/pausa
+Ctrl + P avvia/pausa</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Volume</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Volume</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -4982,8 +6028,8 @@ Ctrl + P start/pause</translation>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Ctrl + Shift + &gt; increase play rate, maximum 2.0
 Ctrl + Shift + &lt; decrease play rate, minimum 0.1</source>
-      <translation type="unfinished">Ctrl + Shift + &gt; aumento del tasso di gioco, massimo 2.0
-Ctrl + Shift + &lt; diminuzione del tasso di gioco, minimo 0,1</translation>
+      <translation type="unfinished">Ctrl + Shift + &gt; aumenta la velocità di riproduzione, massimo 2.0
+Ctrl + Shift + &lt; riduce la velocità di riproduzione, minimo 0.1</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -4994,15 +6040,15 @@ Ctrl + Shift + &lt; diminuzione del tasso di gioco, minimo 0,1</translation>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Decrease play rate
 Ctrl + Shift + &lt;</source>
-      <translation type="unfinished">Ridurre il tasso di gioco
+      <translation type="unfinished">Riduci la velocità di riproduzione
 Ctrl + Shift + &lt;</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Increase play rate
 Ctrl + Shift + &gt;</source>
-      <translation type="unfinished">Aumento del tasso di gioco
-Ctrl + spostamento + &gt;</translation>
+      <translation type="unfinished">Aumenta la velocità di riproduzione
+Ctrl + Shift + &gt;</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -5023,27 +6069,27 @@ Alt + Minus</translation>
       <source>Forward 30 seconds. Alt + Plus
 Forward 5 seconds. Press 5</source>
       <translation type="unfinished">Avanti 30 secondi. Alt + Più
-Avanti 5 secondi. Stampa 5</translation>
+Avanti 5 secondi. Premere 5</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Detach / dock the video window</source>
-      <translation type="unfinished">Ritacco / dock la finestra video</translation>
+      <translation type="unfinished">Scollega / aggancia la finestra video</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Stop segment / loop playback</source>
-      <translation type="unfinished">Stop segmento / riproduzione loop</translation>
+      <translation type="unfinished">Termina segmento / riproduzione in loop</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Play the selected range (wave selection, or transcript selection)</source>
-      <translation type="unfinished">Gioca l'intervallo selezionato (selezione dell'onda, o selezione trascrizione)</translation>
+      <translation type="unfinished">Riproduci l'intervallo selezionato (selezione sull'onda, o selezione nella trascrizione)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Loop the selected range</source>
-      <translation type="unfinished">Sfrutta l'intervallo selezionato</translation>
+      <translation type="unfinished">Ripeti in loop l'intervallo selezionato</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -5105,10 +6151,10 @@ A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
       <translation type="unfinished">La ricerca utilizza le funzioni Regex.
-Un punto ‘.’ è usato come carta selvatica, ad esempio ‘.ears’ si abbina ‘bears’ e ‘anni’.
-Un ‘?’ dopo un personaggio corrisponderà una o nessuna volta che quel personaggio, ad esempio ‘bears?’ corrisponderà ‘bear’ e ‘bears’
-Un ‘*’ dopo un personaggio corrisponderà a zero o più volte.
-‘\. corrisponderà al simbolo del punto, ‘\?’ corrisponderà al punto interrogativo. ‘\n’ corrisponderà al simbolo finale della linea.
+Un punto '.' è usato come jolly, ad es. '.ears' trova 'bears' e 'years'.
+Un '?' dopo un carattere trova quel carattere una volta o nessuna, ad es. 'bears?' trova 'bear' e 'bears'
+Un '*' dopo un carattere lo trova zero o più volte.
+'\. trova il simbolo del punto, '\?' trova il punto interrogativo. '\n' trova il simbolo di fine riga.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</translation>
     </message>
     <message>
@@ -5165,8 +6211,113 @@ Non codificate questo testo finché non ricaricate Codifica - Testo codificato d
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
-      <source>Action Log</source>
-      <translation>Registro delle azioni</translation>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Project</source>
+      <translation>Progetto</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Show the action log panel</source>
+      <translation type="unfinished">Mostra il pannello di registro dell'azione</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Create a new QualCoder project (Ctrl+N)</source>
+      <translation type="unfinished">Creare un nuovo progetto QualCoder (Ctrl+N)</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Create new project</source>
+      <translation type="unfinished">Creare un nuovo progetto</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>New project</source>
+      <translation type="unfinished">Nuovo progetto</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Create a new project</source>
+      <translation type="unfinished">Creare un nuovo progetto</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Open an existing QualCoder project (Ctrl+O)</source>
+      <translation type="unfinished">Aprire un progetto QualCoder esistente (Ctrl+O)</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Open project</source>
+      <translation type="unfinished">Apri progetto</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Open an existing project</source>
+      <translation type="unfinished">Aprire un progetto esistente</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Recent projects</source>
+      <translation type="unfinished">Progetti recenti</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Choose a recently opened project to open it</source>
+      <translation type="unfinished">Scegli un progetto recentemente aperto per aprirlo</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Choose a recent project</source>
+      <translation type="unfinished">Scegli un progetto recente</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Recent activity</source>
+      <translation type="unfinished">Attività recenti</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Your recent work in this project will appear here.</source>
+      <translation type="unfinished">Il vostro recente lavoro in questo progetto apparirà qui.</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Project contents</source>
+      <translation type="unfinished">Contenuto del progetto</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>No project open. Its contents will appear here.</source>
+      <translation type="unfinished">Nessun progetto aperto. Il suo contenuto apparirà qui.</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Hide the action log panel</source>
+      <translation type="unfinished">Nascondi il pannello di registro dell'azione</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Action log</source>
+      <translation type="unfinished">Registro delle azioni</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Show or hide the action log</source>
+      <translation type="unfinished">Mostra o nascondi il registro delle azioni</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Select an option from the Project menu</source>
+      <translation type="unfinished">Selezionare un'opzione dal menu Progetto</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5188,7 +6339,7 @@ Non codificate questo testo finché non ricaricate Codifica - Testo codificato d
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Select an option from the coding menu</source>
-      <translation type="unfinished">Selezionare un'opzione dal menu di codifica</translation>
+      <translation type="unfinished">Selezionare un'opzione dal menu Codifica</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5205,11 +6356,6 @@ Non codificate questo testo finché non ricaricate Codifica - Testo codificato d
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>AI Agent</source>
       <translation type="unfinished">Agente IA</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
-      <source>Project</source>
-      <translation>Progetto</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5241,10 +6387,10 @@ Non codificate questo testo finché non ricaricate Codifica - Testo codificato d
       <source>Analysis</source>
       <translation>Analisi</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>AI assisted analysis</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Analisi assistita AI</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5331,7 +6477,7 @@ Non codificate questo testo finché non ricaricate Codifica - Testo codificato d
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Code retrieval</source>
-      <translation type="unfinished">Retribuzione del codice</translation>
+      <translation type="unfinished">Recupero dei codici</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5535,20 +6681,20 @@ Non codificate questo testo finché non ricaricate Codifica - Testo codificato d
       <source>Code text exact matches</source>
       <translation>Testo del codice a corrispondenza esatta</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Setup wizard</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Procedura guidata di configurazione</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Rebuild internal memory</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Ricostruisci la memoria interna</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>AI Agent chat</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Chat dell'agente IA</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5566,15 +6712,25 @@ Non codificate questo testo finché non ricaricate Codifica - Testo codificato d
       <source>Prompt library</source>
       <translation>Libreria di prompt</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Edit AI prompts that can be used in various stages of the analysis</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Modifica dei prompt AI che possono essere utilizzati in varie fasi dell'analisi</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Code organiser</source>
       <translation>Codice organizzatore</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Segment links</source>
+      <translation type="unfinished">Collegamenti tra segmenti</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>View and edit the links between coded segments</source>
+      <translation type="unfinished">Visualizza e modifica i collegamenti tra i segmenti codificati</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
@@ -5596,65 +6752,70 @@ Non codificate questo testo finché non ricaricate Codifica - Testo codificato d
       <source>Taguette import</source>
       <translation>Importazione da Taguette</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Sonal import</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Importazione Sonal</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Agent sidebar view</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Vista barra laterale dell'agente</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Show the AI agent conversation in a sidebar next to other workspaces</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Mostra la conversazione dell'agente IA in una barra laterale accanto agli altri spazi di lavoro</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Ask the AI Agent</source>
       <translation type="unfinished">Chiedi all'agente IA</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>AI topic exploration</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Esplorazione di topic con l'IA</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Explore a free-search topic together with the AI agent.</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Esplora un argomento di ricerca gratuito insieme all'agente AI.</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>AI text analysis</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Analisi del testo AI</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Analyse a piece of text from your empirical data together with the AI.</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Analizza un pezzo di testo dai tuoi dati empirici insieme all'IA.</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>AI code analysis</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Analisi del codice AI</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Analyze the data collected under a certain code together with the AI agent.</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Analizzare i dati raccolti sotto un determinato codice insieme all'agente AI.</translation>
     </message>
-    <message>
+    <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Check project AI readiness</source>
-      <translation type="unfinished"/>
+      <translation type="unfinished">Verifica la preparazione del progetto all'IA</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Checks whether the current QualCoder project is well prepared for working with the AI agent and produces a report</source>
+      <translation type="unfinished">Controlla se l'attuale progetto QualCoder è ben preparato per lavorare con l'agente AI e produce un rapporto</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
-      <source>Checks whether the current QualCoder project is well prepared for working with the AI agent and produces a report</source>
-      <translation type="unfinished"/>
+      <source>Text statistics</source>
+      <translation type="unfinished">Statistiche testuali</translation>
     </message>
   </context>
 </TS>

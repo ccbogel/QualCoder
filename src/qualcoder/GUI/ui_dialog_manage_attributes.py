@@ -45,5 +45,5 @@ class Ui_Dialog_manage_attributes(object):
     def retranslateUi(self, Dialog_manage_attributes):
         _translate = QtCore.QCoreApplication.translate
         Dialog_manage_attributes.setWindowTitle(_translate("Dialog_manage_attributes", "Attributes"))
-        self.pushButton_add.setToolTip(_translate("Dialog_manage_attributes", "Add"))
+        self.pushButton_add.setToolTip(_translate("Dialog_manage_attributes", "Create a new variable"))
         self.pushButton_delete.setToolTip(_translate("Dialog_manage_attributes", "Delete"))

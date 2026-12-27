@@ -302,7 +302,7 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</string>
      <widget class="QComboBox" name="comboBox_page_view">
       <property name="geometry">
        <rect>
-        <x>620</x>
+        <x>670</x>
         <y>0</y>
         <width>201</width>
         <height>28</height>
@@ -321,22 +321,6 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</string>
         <string>Single page</string>
        </property>
       </item>
-     </widget>
-     <widget class="QPushButton" name="pushButton_help">
-      <property name="geometry">
-       <rect>
-        <x>930</x>
-        <y>0</y>
-        <width>28</width>
-        <height>28</height>
-       </rect>
-      </property>
-      <property name="toolTip">
-       <string>Help</string>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
      </widget>
      <widget class="QLineEdit" name="lineEdit_search">
       <property name="geometry">
@@ -662,7 +646,7 @@ odt report: report of the coded text and areas.</string>
      <widget class="QPushButton" name="pushButton_rotate_page_ccw">
       <property name="geometry">
        <rect>
-        <x>830</x>
+        <x>880</x>
         <y>0</y>
         <width>28</width>
         <height>28</height>
@@ -678,7 +662,7 @@ odt report: report of the coded text and areas.</string>
      <widget class="QPushButton" name="pushButton_rotate_page">
       <property name="geometry">
        <rect>
-        <x>860</x>
+        <x>910</x>
         <y>0</y>
         <width>28</width>
         <height>28</height>
@@ -981,10 +965,26 @@ odt report: report of the coded text and areas.</string>
             <string/>
            </property>
           </widget>
+          <widget class="QPushButton" name="pushButton_linked">
+           <property name="geometry">
+            <rect>
+             <x>130</x>
+             <y>0</y>
+             <width>28</width>
+             <height>28</height>
+            </rect>
+           </property>
+           <property name="toolTip">
+            <string>Show linked codings</string>
+           </property>
+           <property name="text">
+            <string/>
+           </property>
+          </widget>
           <widget class="QLabel" name="label_code">
            <property name="geometry">
             <rect>
-             <x>131</x>
+             <x>161</x>
              <y>0</y>
              <width>28</width>
              <height>28</height>
@@ -997,7 +997,7 @@ odt report: report of the coded text and areas.</string>
           <widget class="QPushButton" name="pushButton_clear_filter_code">
            <property name="geometry">
             <rect>
-             <x>161</x>
+             <x>191</x>
              <y>0</y>
              <width>28</width>
              <height>28</height>
@@ -1013,7 +1013,7 @@ odt report: report of the coded text and areas.</string>
           <widget class="QLineEdit" name="lineEdit_code_filter">
            <property name="geometry">
             <rect>
-             <x>196</x>
+             <x>226</x>
              <y>1</y>
              <width>113</width>
              <height>26</height>
@@ -1099,7 +1099,6 @@ odt report: report of the coded text and areas.</string>
   <tabstop>pushButton_auto_code_surround</tabstop>
   <tabstop>pushButton_auto_code_undo</tabstop>
   <tabstop>comboBox_page_view</tabstop>
-  <tabstop>pushButton_help</tabstop>
   <tabstop>lineEdit_search</tabstop>
   <tabstop>checkBox_search_case</tabstop>
   <tabstop>pushButton_previous</tabstop>

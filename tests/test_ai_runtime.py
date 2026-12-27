@@ -6,6 +6,8 @@ from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import MagicMock, patch
 
+from PyQt6 import QtWidgets
+
 from qualcoder.ai_runtime import (
     AI_DISABLED,
     AI_FAILED,
@@ -230,6 +232,154 @@ class TestAiRuntime(TestCase):
 
         self.assertEqual(AI_DISABLED, app.ai_runtime_state)
         self.assertIsNone(window.ai_import_thread)
+
+    def test_joining_background_load_preserves_initialization_intent(self):
+        for original_intent in (True, False):
+            with self.subTest(original_intent=original_intent):
+                window = SimpleNamespace(
+                    app=SimpleNamespace(ai_runtime_state=AI_LOADING),
+                    ai_import_thread=MagicMock(),
+                    ai_initialize_llm_after_load=original_intent,
+                )
+                window.ai_import_thread.isRunning.return_value = True
+
+                MainWindow.start_ai_background_loading(
+                    window, force=True,
+                    initialize_llm_after_load=not original_intent,
+                )
+
+                self.assertEqual(original_intent, window.ai_initialize_llm_after_load)
+
+    def test_settings_stay_closed_when_modal_loading_does_not_finish(self):
+        for runtime_state in (AI_UNLOADED, AI_LOADING, AI_INITIALIZING, AI_FAILED):
+            with self.subTest(runtime_state=runtime_state):
+                app = SimpleNamespace(
+                    settings={'ai_enable': 'True', 'codername': 'test'},
+                    ai_runtime_state=runtime_state,
+                )
+                window = SimpleNamespace(
+                    app=app,
+                    start_ai_background_loading=MagicMock(),
+                )
+                window.load_ai_runtime_modal = lambda *args: (
+                    MainWindow.load_ai_runtime_modal(window, *args)
+                )
+
+                with patch('qualcoder.__main__.QtWidgets.QProgressDialog') as progress_class, \
+                        patch('qualcoder.__main__.QtCore.QTimer'), \
+                        patch('qualcoder.__main__.show_ai_runtime_not_ready') as show_not_ready, \
+                        patch('qualcoder.__main__.DialogSettings') as settings_class:
+                    progress_class.return_value.exec.return_value = QtWidgets.QDialog.DialogCode.Rejected
+
+                    MainWindow.change_settings(window)
+
+                show_not_ready.assert_called_once_with(app, 'AI Settings')
+                settings_class.assert_not_called()
+                self.assertEqual(runtime_state, app.ai_runtime_state)
+                self.assertEqual('True', app.settings['ai_enable'])
+
+    def test_enabling_ai_settings_stay_closed_when_loading_is_cancelled(self):
+        window = SimpleNamespace(
+            app=SimpleNamespace(
+                settings={'ai_enable': 'False', 'codername': 'test'},
+                ai_runtime_state=AI_DISABLED,
+            ),
+            load_ai_runtime_modal=MagicMock(return_value=False),
+        )
+
+        with patch('qualcoder.__main__.DialogSettings') as settings_class:
+            MainWindow.change_settings(window, section='AI', enable_ai=True)
+
+        window.load_ai_runtime_modal.assert_called_once_with('AI Settings')
+        settings_class.assert_not_called()
+
+    def test_settings_open_without_loading_when_ai_is_ready_or_disabled(self):
+        for ai_enabled, runtime_state in (('True', AI_READY), ('False', AI_DISABLED)):
+            with self.subTest(ai_enabled=ai_enabled):
+                window = SimpleNamespace(
+                    app=SimpleNamespace(
+                        settings={'ai_enable': ai_enabled, 'codername': 'test'},
+                        ai_runtime_state=runtime_state,
+                    ),
+                    load_ai_runtime_modal=MagicMock(),
+                )
+
+                with patch('qualcoder.__main__.DialogSettings') as settings_class:
+                    settings_class.return_value.exec.return_value = QtWidgets.QDialog.DialogCode.Rejected
+
+                    MainWindow.change_settings(window)
+
+                window.load_ai_runtime_modal.assert_not_called()
+                settings_class.return_value.exec.assert_called_once_with()
+
+    def test_cancelled_settings_during_startup_still_initialize_ai(self):
+        for background_started in (True, False):
+            with self.subTest(background_started=background_started):
+                app = SimpleNamespace(
+                    settings={'ai_enable': 'True', 'codername': 'test'},
+                    ai_models=[],
+                    ai=None,
+                    ai_runtime_state=AI_LOADING if background_started else AI_UNLOADED,
+                    write_config_ini=MagicMock(),
+                )
+                import_thread = MagicMock()
+                import_thread.isRunning.return_value = background_started
+                window = SimpleNamespace(
+                    app=app,
+                    ai_import_thread=import_thread if background_started else None,
+                    ai_initialize_llm_after_load=True,
+                    ai_chat_window=SimpleNamespace(),
+                    ui=SimpleNamespace(textEdit=MagicMock()),
+                    _finish_ai_runtime_initialization=MagicMock(),
+                    _ai_runtime_loading_failed=MagicMock(),
+                )
+                window.start_ai_background_loading = lambda **kwargs: (
+                    MainWindow.start_ai_background_loading(window, **kwargs)
+                )
+                window.load_ai_runtime_modal = lambda *args: (
+                    MainWindow.load_ai_runtime_modal(window, *args)
+                )
+                service = MagicMock()
+
+                def create_settings(*args, **kwargs):
+                    self.assertEqual(AI_READY, app.ai_runtime_state)
+                    self.assertTrue(kwargs['ai_runtime_loader']('AI Settings'))
+                    dialog = MagicMock()
+                    dialog.exec.return_value = QtWidgets.QDialog.DialogCode.Rejected
+                    return dialog
+
+                with patch('qualcoder.__main__.AiImportThread', return_value=import_thread), \
+                        patch('qualcoder.__main__.QtWidgets.QProgressDialog') as progress_class, \
+                        patch('qualcoder.__main__.QtCore.QTimer'), \
+                        patch('qualcoder.ai_llm.AiLLM', return_value=service), \
+                        patch('qualcoder.__main__.DialogSettings', side_effect=create_settings):
+                    progress_class.return_value.exec.side_effect = lambda: (
+                        MainWindow._finish_ai_runtime_initialization(window)
+                    )
+
+                    MainWindow.change_settings(window)
+
+                self.assertEqual(AI_READY, app.ai_runtime_state)
+                service.init_llm.assert_called_once_with(window)
+                window._ai_runtime_loading_failed.assert_not_called()
+
+    def test_modal_loading_disabled_ai_defers_initialization(self):
+        window = SimpleNamespace(
+            app=SimpleNamespace(
+                settings={'ai_enable': 'False'}, ai_runtime_state=AI_DISABLED,
+            ),
+            start_ai_background_loading=MagicMock(),
+        )
+        with patch('qualcoder.__main__.QtWidgets.QProgressDialog') as progress_class, \
+                patch('qualcoder.__main__.QtCore.QTimer'):
+            progress_class.return_value.exec.side_effect = lambda: setattr(
+                window.app, 'ai_runtime_state', AI_READY,
+            )
+            self.assertTrue(MainWindow.load_ai_runtime_modal(window, 'AI Settings'))
+
+        window.start_ai_background_loading.assert_called_once_with(
+            force=True, initialize_llm_after_load=False,
+        )
 
     def test_external_mcp_starts_vectorstore_only_loader(self):
         app = SimpleNamespace(

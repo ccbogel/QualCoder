@@ -26,24 +26,22 @@ from copy import copy, deepcopy
 import datetime
 # import difflib  # Slow, kept this in case need to revert to it. Now using diff_match_patch
 import diff_match_patch
-import emoji
 import html
 import logging
+# Required for the _export_odt_clean method which generates native ODF files with ranged annotations using odfpy
+from odf.opendocument import OpenDocumentText  # Required for _export_odt_clean method
+from odf import text as odf_text, office as odf_office, dc as odf_dc, style as odf_style  # Need for _export_odt_clean
+from odf.namespaces import OFFICENS, DRAWNS  # Required for _export_odt_clean method
 from operator import itemgetter
 from pathlib import Path
+from PyQt6 import QtCore, QtGui, QtWidgets, sip
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QBrush, QColor
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 import re
 import sqlite3
 import unicodedata
 import webbrowser
-
-from PyQt6 import QtCore, QtGui, QtWidgets, sip
-from PyQt6.QtCore import Qt
-from PyQt6.QtGui import QBrush, QColor
-# Required for the _export_odt_clean method which generates native ODF files with ranged annotations using odfpy
-from odf.opendocument import OpenDocumentText  # Required for _export_odt_clean method
-from odf import text as odf_text, office as odf_office, dc as odf_dc, style as odf_style  # Need for _export_odt_clean
-from odf.namespaces import OFFICENS, DRAWNS  # Required for _export_odt_clean method
 
 from .ai_agent_prompts import AiAgentPromptsCatalog, prompt_name_and_scope
 from .ai_runtime import AI_READY, ensure_ai_ready
@@ -55,14 +53,21 @@ from .code_tree import CodeTreeController
 from .codebook import build_codebook_path
 from .color_selector import DialogColorSelect, colour_ranges, TextColor, show_codes_of_colour_range
 from .confirm_delete import DialogConfirmDelete
+from .context_help import open_module_help
 from .helpers import Message, DialogGetStartAndEndMarks, ExportDirectoryPathDialog, NumberBar, CodeResizeHandle, \
-    ToolTipEventFilter, init_persistent_tree_header, setup_search_shortcuts
+    ToolTipEventFilter, coding_is_shown, init_persistent_tree_header, segment_symbols_html, \
+    set_linked_filter_button_state, setup_search_shortcuts
 from .GUI.ui_dialog_code_text import Ui_Dialog_code_text
+from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ris import Ris
-from .select_items import DialogSelectItems  # For isinstance()
+from .select_items import DialogSelectItems  
+from .select_linked_coded import (SelectLinkedCodedSegment, delete_links_of_removed_segments, delete_segment_links,
+                                  get_linked_segment_keys, linked_ids_without_segment, prepare_link_dialog,
+                                  restore_segment_links, save_segment_link)
 from .speakers import DialogSpeakers, speaker_coder_name
+from .text_positions import EditorPositionMap
 from .coder_names import DialogCoderNames
 
 ai_search_analysis_max_count = 10  # How many chunks of data are analysed in the second stage
@@ -93,10 +98,17 @@ class DialogCodeText(QtWidgets.QWidget):
         self.recent_codes = []  # List of recent codes (up to 5) for textedit context menu
         self.file_ = None  # Contains current filename and file id
         self.code_text = []  # List of coded segments for the curent file
+        self.linked_segment_keys = set()  # Coded segments with links, as (type, id)
+        self.linked_only = False  # Show only the codings that have links
         self.undo_deleted_codes = []  # To restore recently deleted codes
+        self.undo_deleted_links = []  # Links of those codes, restored with them
         self.attributes = []  # Show selected files using these attributes in list widget
+        self.filter_file_ids = []  # Files shown by the active file filter, empty for all files
+        self.filter_case_id = None  # Case of the active file filter, if any
         self.show_codes_like_filter = ""  # gets filled when text strings are used to show specific code names
-        self.show_codes_colour_filter = ""  # gets filled when a code colur is selected
+        self.show_codes_like_case_sensitive = False
+        self.show_codes_colour_filter = ""  # gets filled when a code colour is selected
+        self.show_codes_branch_filter = ""  # gets filled when a category or code branch is selected
 
         # Get data
         self.annotations = self.app.get_annotations()
@@ -149,7 +161,7 @@ class DialogCodeText(QtWidgets.QWidget):
         except (KeyError, AttributeError):
             saved_style = None
 
-        if saved_style in ('marker', 'underline'):
+        if saved_style in ('marker', 'marker light', 'underline'):
             self.highlight_style = saved_style
         else:
             self.highlight_style = 'marker'
@@ -165,6 +177,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.edit_pos = 0
         self.no_codes_annotes_cases = None
         self.edit_mode_has_changed = False
+        self.tables_changed_while_editing = set()
         self.ui.groupBox_edit_mode.hide()
         lbl_font = f'font: {self.app.settings["fontsize"] - 2}pt "{self.app.settings["font"]}";'
         self.ui.label_editing.setStyleSheet(lbl_font)
@@ -219,6 +232,8 @@ class DialogCodeText(QtWidgets.QWidget):
         )
         self.ui.plainTextEdit.installEventFilter(self)
         self.eventFilterTT = ToolTipEventFilter()
+        self.text_positions = EditorPositionMap(self.ui.plainTextEdit)
+        self.eventFilterTT.text_positions = self.text_positions
         self.ui.plainTextEdit.installEventFilter(self.eventFilterTT)
         self.event_filter_installed = True
         self.ui.plainTextEdit.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -270,6 +285,8 @@ class DialogCodeText(QtWidgets.QWidget):
         self.ui.pushButton_show_all_codings.pressed.connect(self.show_all_codes_in_text)
         self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_important.pressed.connect(self.show_important_coded)
+        set_linked_filter_button_state(self.ui.pushButton_linked, False)
+        self.ui.pushButton_linked.pressed.connect(self.show_linked_coded)
         self.ui.pushButton_clear_filter_code.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_clear_filter_code.pressed.connect(self.clear_code_filter)
         self.ui.pushButton_clear_filter_code.setToolTip(_("Clear code filter"))
@@ -312,7 +329,6 @@ class DialogCodeText(QtWidgets.QWidget):
         self.ui.pushButton_default_new_code_color.pressed.connect(self.set_default_new_code_color)
         self.ui.label_exports.setPixmap(qta.icon('mdi6.export').pixmap(22, 22))
         self.ui.label_coder.setPixmap(qta.icon('mdi6.account').pixmap(26, 26))
-
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
         self.ui.lineEdit_search.setEnabled(False)
         self.ui.checkBox_search_all_files.stateChanged.connect(self.search_for_text)
@@ -332,8 +348,6 @@ class DialogCodeText(QtWidgets.QWidget):
         self.ui.pushButton_next.setEnabled(False)
         self.ui.pushButton_next.pressed.connect(self.move_to_next_search_text)
         self.ui.pushButton_previous.pressed.connect(self.move_to_previous_search_text)
-        self.ui.pushButton_help.setIcon(qta.icon('mdi6.help'))
-        self.ui.pushButton_help.pressed.connect(self.help)
         self.ui.pushButton_right_side_pane.setIcon(qta.icon('mdi6.arrow-expand-left', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_right_side_pane.pressed.connect(self.show_right_side_pane)
         self.ui.pushButton_delete_all_codes.setIcon(qta.icon('mdi6.delete-outline', options=[{'scale_factor': 1.4}]))
@@ -367,6 +381,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.code_tree.find_code_callback = self.find_code_in_tree
         self.code_tree.show_codes_like_callback = self.show_codes_like
         self.code_tree.show_codes_of_colour_callback = self.show_codes_of_color
+        self.code_tree.show_codes_branch_callback = self.show_codes_branch
         self.code_tree.codes_changed.connect(self.update_dialog_codes_and_categories)
 
         self.ui.treeWidget.itemPressed.connect(self.fill_code_label_with_selected_code)
@@ -479,8 +494,6 @@ class DialogCodeText(QtWidgets.QWidget):
         self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
         self.code_tree.fill_tree()
         # These signals after the tree is filled the first time
-        self.ui.treeWidget.itemCollapsed.connect(self.get_collapsed)
-        self.ui.treeWidget.itemExpanded.connect(self.get_collapsed)
         self.ui.treeWidget.itemClicked.connect(self.tree_item_clicked)
 
         # Variables and widgets for AI search
@@ -663,8 +676,8 @@ class DialogCodeText(QtWidgets.QWidget):
         return bool(ai.cancel(ask=False))
 
     def help(self):
-        """ Open help for transcribe section in browser. """
-        self.app.help_wiki("4.1.-Coding-Text")
+        """ Open help in browser, AI-assisted coding page when that tab is in view. """
+        open_module_help(self.app, self)
 
     def _build_code_tooltip_html(self, code):  # <- L
         """ Build the tooltip HTML for a single coded segment """
@@ -687,6 +700,7 @@ class DialogCodeText(QtWidgets.QWidget):
 
         color = TextColor(code.get('color', '#cccccc')).recommendation
         text_ = '<p style="background-color:' + code.get('color', '#cccccc') + "; color:" + color + '"><em>'
+        text_ += segment_symbols_html(code, self.linked_segment_keys, with_memo=False)
         text_ += code.get('name', '') + "</em>"
         if self.app.settings['showids']:
             text_ += " [ctid:" + str(code.get('ctid', '')) + "]"
@@ -844,6 +858,15 @@ class DialogCodeText(QtWidgets.QWidget):
         if clicked_code is not None and self.file_ is not None:
             self._coding_margin_code_actions_menu(clicked_code, source_widget, position)
             return
+        if isinstance(source_widget, CodingMargin) and self.file_ is not None:
+            try:
+                clicked_annotations = source_widget._annotations_at_position(position)
+            except Exception as e:
+                logger.debug(f"CodingMargin context-menu hit-test error: {e}")
+                clicked_annotations = []
+            if clicked_annotations:
+                self._coding_margin_annotation_menu(clicked_annotations, source_widget, position)
+                return
 
         menu = QtWidgets.QMenu()
         menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
@@ -865,12 +888,17 @@ class DialogCodeText(QtWidgets.QWidget):
         menu.addSeparator()
 
         style_menu = menu.addMenu(_("Highlight style"))
-        action_style_marker = None
-        action_style_underline = None
-        if self.highlight_style != 'marker':
-            action_style_marker = style_menu.addAction(_("Marker"))
-        if self.highlight_style != 'underline':
-            action_style_underline = style_menu.addAction(_("Underline"))
+        action_style_marker = style_menu.addAction(_("Marker"))
+        action_style_marker_light = style_menu.addAction(_("Marker light"))
+        action_style_underline = style_menu.addAction(_("Underline"))
+        style_group = QtGui.QActionGroup(style_menu)
+        style_group.setExclusive(True)
+        for style_action, style in ((action_style_marker, 'marker'),
+                                    (action_style_marker_light, 'marker light'),
+                                    (action_style_underline, 'underline')):
+            style_action.setCheckable(True)
+            style_group.addAction(style_action)
+            style_action.setChecked(self.highlight_style == style)
 
         global_pos = source_widget.mapToGlobal(position)
         action = menu.exec(global_pos)
@@ -889,9 +917,81 @@ class DialogCodeText(QtWidgets.QWidget):
         if action == action_style_marker:
             self._set_highlight_style('marker')
             return
+        if action == action_style_marker_light:
+            self._set_highlight_style('marker light')
+            return
         if action == action_style_underline:
             self._set_highlight_style('underline')
             return
+
+    def _coding_margin_annotation_menu(self, annotations, source_widget, position):
+        """ Context menu of an annotation icon in the margin. Asks which annotation when several start there. """
+
+        menu = QtWidgets.QMenu()
+        menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
+        action_edit_annotation = menu.addAction(_("Edit annotation"))
+        action_delete_annotation = menu.addAction(_("Delete annotation"))
+        action = menu.exec(source_widget.mapToGlobal(position))
+        if action == action_edit_annotation:
+            annotation = self._choose_annotation(annotations, _("Select annotation to edit"))
+            if annotation is not None:
+                self._edit_annotation(annotation)
+        elif action == action_delete_annotation:
+            annotation = self._choose_annotation(annotations, _("Select annotation to delete"))
+            if annotation is not None:
+                self._delete_annotation(annotation)
+
+    def _choose_annotation(self, annotations, title):
+        """ The only annotation, or the one chosen by the user when there are several. None if cancelled. """
+
+        if len(annotations) == 1:
+            return annotations[0]
+        entries = [{'name': (note.get('memo', '') or '')[:40], 'ref': note} for note in annotations]
+        ui = DialogSelectItems(self.app, entries, title, "single")
+        if not ui.exec():
+            return None
+        selected = ui.get_selected()
+        return selected['ref'] if selected else None
+
+    def _delete_annotation(self, annotation):
+        """ Delete exactly this annotation, also when it overlaps others, after the user confirms. """
+
+        memo = " ".join(str(annotation.get('memo') or "").split())
+        ui = DialogConfirmDelete(self.app, _("Annotation: ") + (memo[:80] + "..." if len(memo) > 80 else memo),
+                                 _("Delete annotation"))
+        if not ui.exec():
+            return
+        cur = self.app.conn.cursor()
+        cur.execute("delete from annotation where anid=?", (annotation['anid'],))
+        self.app.conn.commit()
+        self.parent_textEdit.append(_("Annotation removed from position ")
+                                    + str(annotation['pos0']) + _(" for: ") + self.file_['name'])
+        self.app.delete_backup = False
+        self.annotations = self.app.get_annotations()
+        self.get_coded_text_update_eventfilter_tooltips()
+        self._emit_project_table_changes(['annotation'])
+
+    def _edit_annotation(self, annotation):
+        """ Edit exactly this annotation, also when it overlaps others. An empty memo deletes it. """
+
+        details = f"{annotation.get('owner', '')} {annotation.get('date', '')}"
+        ui = DialogMemo(self.app, _("Annotation: ") + details, annotation.get('memo', '') or '')
+        ui.exec()
+        if ui.memo == (annotation.get('memo', '') or ''):
+            return
+        cur = self.app.conn.cursor()
+        if ui.memo == "":
+            cur.execute("delete from annotation where anid=?", (annotation['anid'],))
+            self.parent_textEdit.append(_("Annotation removed from position ")
+                                        + str(annotation['pos0']) + _(" for: ") + self.file_['name'])
+        else:
+            now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+            cur.execute("update annotation set memo=?, date=? where anid=?", (ui.memo, now_date, annotation['anid']))
+        self.app.conn.commit()
+        self.app.delete_backup = False
+        self.annotations = self.app.get_annotations()
+        self.get_coded_text_update_eventfilter_tooltips()
+        self._emit_project_table_changes(['annotation'])
 
     def _coding_margin_code_actions_menu(self, code, source_widget, position):  # <- L
         """ Context menu with actions specific to the code clicked in the margin """
@@ -912,6 +1012,13 @@ class DialogCodeText(QtWidgets.QWidget):
         action_resize = menu.addAction(_("Resize"))
         action_annotate = menu.addAction(_("Annotate (A)"))
         action_change_code = menu.addAction(_("Change code"))
+        action_copy = menu.addAction(_("Copy to clipboard"))
+        action_copy_metadata = menu.addAction(_("Copy with metadata"))
+        menu.addSeparator()
+        if self.app.link_coded['fromtype'] is None:
+            action_link = menu.addAction(_("Start link. Coded item"))
+        else:
+            action_link = menu.addAction(_("End link. Coded item"))
 
         global_pos = source_widget.mapToGlobal(position)
         action = menu.exec(global_pos)
@@ -922,7 +1029,7 @@ class DialogCodeText(QtWidgets.QWidget):
         # exact segment clicked in the margin (no DialogSelectItems re-prompt on
         # overlapping codes). The cursor is still moved for visual feedback <- L
         cursor = self.ui.plainTextEdit.textCursor()
-        cursor.setPosition(editor_pos)
+        cursor.setPosition(self.text_positions.to_qt(editor_pos))
         self.ui.plainTextEdit.setTextCursor(cursor)
 
         if action == action_unmark:
@@ -940,6 +1047,15 @@ class DialogCodeText(QtWidgets.QWidget):
         if action == action_change_code:
             self._margin_change_code_ctid(code)
             return
+        if action == action_copy:
+            self._margin_copy_text_ctid(code)
+            return
+        if action == action_copy_metadata:
+            self._margin_copy_text_ctid(code, True)
+            return
+        if action == action_link:
+            self._margin_link_ctid(code)
+            return
 
     # Per-ctid action variants used ONLY by the margin code-actions menu.
     # They operate on the exact coded segment clicked in the margin (identified
@@ -953,6 +1069,7 @@ class DialogCodeText(QtWidgets.QWidget):
         # Locate the live item in self.code_text by ctid (deepcopy for undo)
         target = next((c for c in self.code_text if c.get('ctid') == code['ctid']), code)
         self.undo_deleted_codes = deepcopy([target])
+        self.undo_deleted_links = delete_segment_links(self.app, 'ctid', [code['ctid']])
         cur = self.app.conn.cursor()
         cur.execute("delete from code_text where ctid=?", [code['ctid']])
         self.app.conn.commit()
@@ -960,7 +1077,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.fill_code_counts_in_tree()
         self.update_file_tooltip()
         self.app.delete_backup = False
-        self._emit_project_table_changes(['code_text'])
+        self._emit_project_table_changes(['code_text'] + (['coded_links'] if self.undo_deleted_links else []))
 
     def _margin_coded_text_memo_ctid(self, code):  # <- L
         """ Add/edit memo for the exact coded segment (by ctid) clicked. """
@@ -1012,6 +1129,35 @@ class DialogCodeText(QtWidgets.QWidget):
         self.get_coded_text_update_eventfilter_tooltips()
         if changed:
             self._emit_project_table_changes(['code_text'])
+
+    def _margin_link_ctid(self, code):
+        """ Start a link on this exact coded segment, or end the pending link on it. """
+
+        link = self.app.link_coded
+        if link['fromtype'] is None:
+            link['fromtype'], link['fromid'] = "ctid", code['ctid']
+            return
+        fromtype, fromid = link['fromtype'], link['fromid']
+        if (fromtype, fromid) == ("ctid", code['ctid']):
+            link['fromtype'], link['fromid'] = None, None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+        save_segment_link(self.app, fromtype, fromid, "ctid", code['ctid'])
+        cur = self.app.conn.cursor()
+        cur.execute("select 1 from coded_links where fromtype=? and fromid=? and totype=? and toid=?",
+                    [fromtype, fromid, "ctid", code['ctid']])
+        if cur.fetchone() is not None:  # Saved or already linked; a cancelled dialog keeps the start
+            link['fromtype'], link['fromid'] = None, None
+
+    def _margin_copy_text_ctid(self, code, metadata: bool = False):
+        """ Copy the text of the coded segment clicked in the margin, optionally with metadata. """
+
+        if self.file_ is None or code is None:
+            return
+        text = code.get('seltext') or ""
+        if metadata:
+            text += self._metadata_for_copied_text(code['pos0'], code['pos1'])
+        QtWidgets.QApplication.clipboard().setText(text)
 
     def _margin_annotate_ctid(self, code):  # <- L
         """ Add/edit/remove an annotation over the EXACT range (pos0-pos1) of
@@ -1098,19 +1244,19 @@ class DialogCodeText(QtWidgets.QWidget):
 
         # Create start handle
         cursor_start = self.ui.plainTextEdit.textCursor()
-        cursor_start.setPosition(max(0, code_to_handle['pos0'] - self.file_['start']))
+        cursor_start.setPosition(self.text_positions.to_qt(max(0, code_to_handle['pos0'] - self.file_['start'])))
         rect_start = self.ui.plainTextEdit.cursorRect(cursor_start)
-        h_start = CodeResizeHandle(self.ui.plainTextEdit, True, code_to_handle, self)
+        h_start = CodeResizeHandle(self.ui.plainTextEdit, True, [code_to_handle], self)
         # start teardrop tip is at its top-right corner -> shift left by full width
         h_start.move(rect_start.x() - h_start.width(), rect_start.y())
         self.active_handles.append(h_start)
 
         # Create end handle
         cursor_end = self.ui.plainTextEdit.textCursor()
-        cursor_end.setPosition(min(len(self.ui.plainTextEdit.toPlainText()),
-                                   code_to_handle['pos1'] - self.file_['start']))
+        cursor_end.setPosition(self.text_positions.to_qt(min(len(self.ui.plainTextEdit.toPlainText()),
+                                                             code_to_handle['pos1'] - self.file_['start'])))
         rect_end = self.ui.plainTextEdit.cursorRect(cursor_end)
-        h_end = CodeResizeHandle(self.ui.plainTextEdit, False, code_to_handle, self)
+        h_end = CodeResizeHandle(self.ui.plainTextEdit, False, [code_to_handle], self)
         # end teardrop tip is at its top-left corner -> align directly to the cursor x
         h_end.move(rect_end.x(), rect_end.y())
         self.active_handles.append(h_end)
@@ -1170,7 +1316,7 @@ class DialogCodeText(QtWidgets.QWidget):
     def _set_highlight_style(self, style):  # <- L
         """ Switch in-text highlight style between 'marker' and 'underline'. """
 
-        if style not in ('marker', 'underline'):
+        if style not in ('marker', 'marker light', 'underline'):
             return
         if style == self.highlight_style:
             return
@@ -1190,7 +1336,7 @@ class DialogCodeText(QtWidgets.QWidget):
 
         if style is None:
             style = self.app.settings.get('codetext_highlight_style', 'marker')
-        if style not in ('marker', 'underline'):
+        if style not in ('marker', 'marker light', 'underline'):
             style = 'marker'
         self._set_highlight_style(style)
 
@@ -1345,31 +1491,25 @@ class DialogCodeText(QtWidgets.QWidget):
             except ValueError:
                 pass
 
-    def get_collapsed(self, item):
-        """ On category collapse or expansion signal, find the collapsed parent category items.
-        This will fill the self.app.collapsed_categories and is the expanded/collapsed tree is then replicated across
-        other areas of the app. """
-
-        # print(item.text(0), item.text(1), "Expanded:", item.isExpanded())
-        if item.text(1)[:3] == "cid":
-            return
-        if not item.isExpanded() and item.text(1) not in self.app.collapsed_categories:
-            self.app.collapsed_categories.append(item.text(1))
-        if item.isExpanded() and item.text(1) in self.app.collapsed_categories:
-            self.app.collapsed_categories.remove(item.text(1))
-
-    def get_files(self, ids=None, sort="name asc", preserve_current_file: bool = False):
+    def get_files(self, ids=None, sort="name asc", preserve_current_file: bool = False,
+                  reload_current_file: bool = True):
         """ Get files with additional details and fill list widget.
          Called by: init, get_files_from_attributes, show_files_like
          Args:
-            ids : list, fill with ids to limit file selection.
+            ids : list of ids to limit the files. Empty for all files, None to keep the active file filter.
             sort : String Sort options, name asc, name, desc, case asc, case desc
             preserve_current_file: Reload the currently displayed file after rebuilding
                 the list when it is still present in the filtered result set.
+            reload_current_file: False to leave the preserved file as it is, its text did not change.
          """
 
+        if self._refresh_waits_for_edit(["source"]):
+            return
         if ids is None:
-            ids = []
+            ids = self.filter_file_ids
+        else:
+            self.filter_case_id = None
+        self.filter_file_ids = ids
         preserved_file = deepcopy(self.file_) if preserve_current_file and self.file_ is not None else None
         selection_model = self.ui.listWidget.selectionModel()
         selection_blocker = QtCore.QSignalBlocker(selection_model) if selection_model is not None else None
@@ -1435,13 +1575,17 @@ class DialogCodeText(QtWidgets.QWidget):
             self.ui.listWidget.addItem(item)
         restored = False
         if preserved_file is not None:
-            for file_ in self.files:
+            for row, file_ in enumerate(self.files):
                 if file_['id'] != preserved_file['id']:
                     continue
                 for key in ("start", "end", "start_line"):
                     if key in preserved_file:
                         file_[key] = preserved_file[key]
-                self.load_file(file_)
+                if reload_current_file:
+                    self.load_file(file_)
+                else:
+                    self.file_ = file_
+                    self.ui.listWidget.setCurrentRow(row)
                 restored = True
                 break
         if not restored:
@@ -1492,8 +1636,6 @@ class DialogCodeText(QtWidgets.QWidget):
         if refresh_only and len(self.attributes) <= 1:
             return
 
-        # Clear ui
-        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
         ui = DialogSelectAttributeParameters(self.app)
         previous_attributes = deepcopy(self.attributes)
         ui.fill_parameters(deepcopy(self.attributes))
@@ -1508,26 +1650,24 @@ class DialogCodeText(QtWidgets.QWidget):
             ok = ui.exec()
             if not ok:
                 self.attributes = temp_attributes
-                self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-                self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-                if self.attributes:
-                    self.ui.pushButton_file_attributes.setIcon(
-                        qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
                 return
         self.attributes = ui.parameters
         if len(self.attributes) == 1:  # Boolean parameter, no attributes
             if refresh_only and len(previous_attributes) > 1:
                 self.clear_file_filter()
                 return
+            self.attributes = []
             self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
             self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            self.get_files(preserve_current_file=True)
+            self.get_files([], preserve_current_file=True)
+            self.ui.pushButton_clear_filter_file.setVisible(False)
+            self.ui.pushButton_clear_filter_file.setStyleSheet("")
             return
         if not ui.result_file_ids:
             if not refresh_only:
                 Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
-                self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-                self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+                # The file list did not change, keep the previous attributes
+                self.attributes = temp_attributes
                 return
             selection_model = self.ui.listWidget.selectionModel()
             selection_blocker = QtCore.QSignalBlocker(selection_model) if selection_model is not None else None
@@ -1535,6 +1675,7 @@ class DialogCodeText(QtWidgets.QWidget):
             self.ui.pushButton_file_attributes.setToolTip(ui.tooltip_msg)
             self.ui.listWidget.clear()
             self.files = []
+            self.filter_file_ids = [-1]  # The filter is active and no file matches
             self.file_ = None
             self.code_text = []
             self.ui.plainTextEdit.setPlainText("")
@@ -1544,7 +1685,7 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.setToolTip(ui.tooltip_msg)
-        self.get_files(ui.result_file_ids, preserve_current_file=True)
+        self.get_files(ui.result_file_ids, preserve_current_file=True, reload_current_file=not refresh_only)
         self.ui.pushButton_clear_filter_file.setVisible(True)
         self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")  # blue
 
@@ -1583,6 +1724,8 @@ class DialogCodeText(QtWidgets.QWidget):
                 tooltip = _("Filtered: ") + self.show_codes_like_filter
             if self.show_codes_colour_filter:
                 tooltip = _("Filtered: ") + self.show_codes_colour_filter
+            if self.show_codes_branch_filter:
+                tooltip = _("Filtered: ") + self.show_codes_branch_filter
             self.ui.label_code.setToolTip(tooltip)
             return
         # Set background colour of label to code color, and store current code for underlining
@@ -1599,6 +1742,8 @@ class DialogCodeText(QtWidgets.QWidget):
                     tooltip += "\n" + _("Filtered: ") + self.show_codes_like_filter
                 if self.show_codes_colour_filter:
                     tooltip += "\n" + _("Filtered: ") + self.show_codes_colour_filter
+                if self.show_codes_branch_filter:
+                    tooltip += "\n" + _("Filtered: ") + self.show_codes_branch_filter
                 self.ui.label_code.setToolTip(tooltip)
                 break
         selected_text = self.ui.plainTextEdit.textCursor().selectedText()
@@ -1749,6 +1894,8 @@ class DialogCodeText(QtWidgets.QWidget):
         Also called on other coding dialogs in the dialog_list. """
 
         self.codes, self.categories = self.app.get_codes_categories()
+        # Keep recent codes in step with the reloaded codes: current names, deleted codes dropped
+        self.recent_codes = [c for r in self.recent_codes for c in self.codes if c['cid'] == r['cid']]
 
     # Right Hand Side splitter details for code rule, project memo # And Journal <- L
     def show_code_rule(self):
@@ -1814,14 +1961,16 @@ class DialogCodeText(QtWidgets.QWidget):
         if not ok:
             return
         cur = self.app.conn.cursor()
+        links_without_segment = linked_ids_without_segment(self.app, 'ctid')
         sql = "delete from code_text where fid=? and owner=?"
         cur.execute(sql, (self.file_['id'], self.app.settings['codername']))
+        deleted_links = delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
         self.app.conn.commit()
         self.get_coded_text_update_eventfilter_tooltips()
         self.app.delete_backup = False
         msg = _("All codes by ") + self.app.settings['codername'] + _(" deleted from ") + self.file_['name']
         self.parent_textEdit.append(msg)
-        self._emit_project_table_changes(['code_text'])
+        self._emit_project_table_changes(['code_text'] + (['coded_links'] if deleted_links else []))
 
     # Search for text methods
     def search_for_text(self):
@@ -1920,8 +2069,8 @@ class DialogCodeText(QtWidgets.QWidget):
             self.ui.lineEdit_search.setText(self.search_term)
         view_pos = next_result[1] - self.file_['start']
         cursor = self.ui.plainTextEdit.textCursor()  # re-acquire after possible reload
-        cursor.setPosition(view_pos)
-        cursor.setPosition(view_pos + next_result[2], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(view_pos))
+        cursor.setPosition(self.text_positions.to_qt(view_pos + next_result[2]), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.plainTextEdit.setTextCursor(cursor)
         self.ui.label_search_totals.setText(f"{self.search_index + 1} / {len(self.search_indices)}")
         self.scroll_text_into_view()
@@ -1957,8 +2106,8 @@ class DialogCodeText(QtWidgets.QWidget):
             self.ui.lineEdit_search.setText(self.search_term)
         view_pos = prev_result[1] - self.file_['start']
         cursor = self.ui.plainTextEdit.textCursor()  # re-acquire after possible reload
-        cursor.setPosition(view_pos)
-        cursor.setPosition(view_pos + prev_result[2], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(view_pos))
+        cursor.setPosition(self.text_positions.to_qt(view_pos + prev_result[2]), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.plainTextEdit.setTextCursor(cursor)
         self.ui.label_search_totals.setText(f"{self.search_index + 1} / {len(self.search_indices)}")
         self.scroll_text_into_view()
@@ -2092,13 +2241,13 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         menu = QtWidgets.QMenu()
         for i, item in enumerate(self.recent_codes):
-            menu.addAction(item['name'] + f' &{i + 1}')
+            # Mnemonics 1 to 9 only, the code is identified by its id, not by the label
+            action_recent = menu.addAction(item['name'] + (f' &{i + 1}' if i < 9 else ''))
+            action_recent.setData(item['cid'])
         action = menu.exec(self.ui.plainTextEdit.mapToGlobal(position))
         if action is None:
             return
-        # Remaining actions will be the submenu codes
-        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), action.text()[:-3])
-        self.mark()
+        self._mark_with_code_id(action.data())
 
     def text_edit_menu(self, position):
         """ Context menu for textEdit.
@@ -2120,21 +2269,26 @@ class DialogCodeText(QtWidgets.QWidget):
         action_unmark = None
         action_new_code = None
         action_new_invivo_code = None
-        submenu_ai_text_analysis = None  # ? Not used
+        submenu_ai_text_analysis = None
         action_show_handles = None
+        action_link_coded = None
 
         # Can have multiple coded text at this position
+        text_position = self.text_positions.from_qt(cursor.position()) + self.file_['start']
         for item in self.code_text:
-            if cursor.position() + self.file_['start'] >= item['pos0'] and cursor.position() + self.file_['start'] <= item['pos1']:
+            if text_position >= item['pos0'] and text_position <= item['pos1']:
                 action_unmark = QtGui.QAction(_("Unmark (U)"))
                 action_code_memo = QtGui.QAction(_("Memo coded text (M)"))
-                # removed action_start_pos, action_end_pos, action_change_pos <- L
                 if item['important'] is None or item['important'] > 1:
                     action_important = QtGui.QAction(_("Add important mark (I)"))
                 if item['important'] == 1:
                     action_not_important = QtGui.QAction(_("Remove important mark"))
                 action_change_code = QtGui.QAction(_("Change code"))
                 action_show_handles = QtGui.QAction(_("Resize"))
+                if self.app.link_coded['fromtype'] is not None:  # Add at end of menu
+                    action_link_coded = QtGui.QAction(_("End link. Coded item"))
+                else:
+                    action_link_coded = QtGui.QAction(_("Start link. Coded item"))
         if selected_text != "":
             if self.ui.treeWidget.currentItem() is not None:
                 action_mark = menu.addAction(_("Mark (Q)"))
@@ -2142,10 +2296,10 @@ class DialogCodeText(QtWidgets.QWidget):
             if len(self.recent_codes) > 0:
                 submenu = menu.addMenu(_("Mark with recent code (R)"))
                 for item in self.recent_codes:
-                    submenu.addAction(item['name'])
+                    action_recent = submenu.addAction(item['name'])
+                    action_recent.setData(item['cid'])
             action_new_code = menu.addAction(_("Mark with new code (N)"))
             action_new_invivo_code = menu.addAction(_("in vivo code (V)"))
-
         if action_unmark:
             menu.addAction(action_unmark)
         if action_code_memo:
@@ -2160,9 +2314,11 @@ class DialogCodeText(QtWidgets.QWidget):
             menu.addAction(action_show_handles)
 
         action_annotate = menu.addAction(_("Annotate (A)"))
-        action_copy = menu.addAction(_("Copy to clipboard"))
+        copy_key = QtGui.QKeySequence(QtGui.QKeySequence.StandardKey.Copy).toString(
+            QtGui.QKeySequence.SequenceFormat.NativeText)
+        action_copy = menu.addAction(_("Copy to clipboard") + f"\t{copy_key}")
         action_copy_metadata = menu.addAction(_("Copy with metadata"))
-        if selected_text == "" and self.is_annotated(cursor.position()):
+        if selected_text == "" and self.is_annotated(self.text_positions.from_qt(cursor.position())):
             action_edit_annotate = menu.addAction(_("Edit annotation"))
         action_set_bookmark = menu.addAction(_("Set bookmark (B)"))
         if selected_text != "":
@@ -2186,6 +2342,9 @@ class DialogCodeText(QtWidgets.QWidget):
         if not self.ui.groupBox.isHidden():
             action_hide_top_groupbox = menu.addAction(_("Hide control panel (H)"))
         action_tooltips = menu.addAction(_("Toggle tooltips"))
+        if action_link_coded:
+            menu.addAction(action_link_coded)
+
         action = menu.exec(self.ui.plainTextEdit.mapToGlobal(position))
         if action is None:
             return
@@ -2197,10 +2356,10 @@ class DialogCodeText(QtWidgets.QWidget):
             self.event_filter_installed = not self.event_filter_installed
             return
         if action == action_important:
-            self.set_important(cursor.position())
+            self.set_important(self.text_positions.from_qt(cursor.position()))
             return
         if action == action_not_important:
-            self.set_important(cursor.position(), False)
+            self.set_important(self.text_positions.from_qt(cursor.position()), False)
             return
         if selected_text != "" and action == action_copy:
             self.copy_selected_text_to_clipboard(False)
@@ -2216,26 +2375,25 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         if action == action_edit_annotate:
             # Used fora point text press rather than a selected text
-            self.annotate(cursor.position())
+            self.annotate(self.text_positions.from_qt(cursor.position()))
             return
         if action == action_unmark:
-            self.unmark(cursor.position())
+            self.unmark(self.text_positions.from_qt(cursor.position()))
             return
         if action == action_code_memo:
-            self.coded_text_memo(cursor.position())
+            self.coded_text_memo(self.text_positions.from_qt(cursor.position()))
             return
         if action == action_set_bookmark:
             cur = self.app.conn.cursor()
-            bookmark_pos = cursor.position() + self.file_['start']
+            bookmark_pos = self.text_positions.from_qt(cursor.position()) + self.file_['start']
             cur.execute("update project set bookmarkfile=?, bookmarkpos=?", [self.file_['id'], bookmark_pos])
             self.app.conn.commit()
             return
         if action == action_change_code:
-            self.change_code_to_another_code(cursor.position())
+            self.change_code_to_another_code(self.text_positions.from_qt(cursor.position()))
             return
-        # ---  handles experimental
         if action == action_show_handles:
-            self.display_handles_for_code(cursor.position())
+            self.display_handles_for_code(self.text_positions.from_qt(cursor.position()))
             return
         if action == action_show_top_groupbox:
             self.ui.groupBox.setVisible(True)
@@ -2249,6 +2407,9 @@ class DialogCodeText(QtWidgets.QWidget):
         if action == action_new_invivo_code:
             self.mark_with_new_code(in_vivo=True)
             return
+        if action == action_link_coded:
+            self.link_coded_segment(self.text_positions.from_qt(cursor.position()))
+            return
         if action.property('submenu') == 'ai_text_analysis':
             if not ensure_ai_ready(self.app, _("AI Text Analysis")):
                 return
@@ -2256,7 +2417,7 @@ class DialogCodeText(QtWidgets.QWidget):
                 Message(self.app, _('Warning'), _("No file was selected"), "warning").exec()
                 return
             selected_text = self.ui.plainTextEdit.textCursor().selectedText()
-            start_pos = self.ui.plainTextEdit.textCursor().selectionStart() + self.file_['start']
+            start_pos = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionStart()) + self.file_['start']
             ai_chat_signal_emitter.newTextChatSignal.emit(int(self.file_['id']),
                                                           self.file_['name'],
                                                           selected_text,
@@ -2268,9 +2429,9 @@ class DialogCodeText(QtWidgets.QWidget):
 
             DialogAiEditPrompts(self.app, 'text_analysis').exec()
             return
-        # Remaining actions will be the submenu codes
-        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), action.text())
-        self.mark()
+        # Remaining actions: recent codes carry their code id, any other action marks nothing
+        if isinstance(action.data(), int):
+            self._mark_with_code_id(action.data())
 
     def mark_with_new_code(self, in_vivo: bool = False):
         """ Create new code. If text selected, mark selected text.
@@ -2283,14 +2444,14 @@ class DialogCodeText(QtWidgets.QWidget):
         catid = None
         if tree_item is not None and tree_item.text(1)[0:3] == 'cat':
             catid = int(tree_item.text(1)[6:])
-        codes_copy = deepcopy(self.codes)
         if not in_vivo:
-            self.code_tree.add_code(catid)
+            selected_text = self.ui.plainTextEdit.textCursor().selectedText()
+            new_cid = self.code_tree.add_code(catid, allow_existing=selected_text != "", segment_text=selected_text)
         else:
-            self.code_tree.add_code(catid, code_name=self.ui.plainTextEdit.textCursor().selectedText())
+            new_cid = self.code_tree.add_code(catid, code_name=self.ui.plainTextEdit.textCursor().selectedText())
         new_code = None
         for c in self.codes:
-            if c not in codes_copy:
+            if c['cid'] == new_cid:
                 new_code = c
         if new_code is None and not in_vivo:
             # Not a new code and not an in vivo coding
@@ -2303,8 +2464,102 @@ class DialogCodeText(QtWidgets.QWidget):
                     new_code = c
         if new_code is None:  # in vivo add cancelled or selection not found as a code
             return
-        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), new_code['name'])
+        newest_ctid = self.code_tree.newest_coding_id()
+        self._mark_with_code_id(new_code['cid'])
+        self.code_tree.save_segment_memo_on_new_codings(newest_ctid, new_code['cid'])
+
+    def _mark_with_code_id(self, cid):
+        """ Select the code with this id in the tree, then mark the selected text with it.
+        Never falls back to whatever code was already selected in the tree.
+        Args:
+            cid : Integer code id, or None
+        """
+
+        code_ = next((c for c in self.codes if c['cid'] == cid), None)
+        if code_ is None:
+            return
+        self.recursive_set_current_item(self.ui.treeWidget.invisibleRootItem(), code_['name'])
+        current = self.ui.treeWidget.currentItem()
+        if current is None or current.text(1) != f"cid:{cid}":
+            return
         self.mark()
+
+    def link_coded_segment(self, position):
+        """ Set up from or finalise to for the coded segment. """
+
+        # Get coded segments at this position
+        if self.file_ is None:
+            return
+        coded_text_list = []
+        for item in self.code_text:
+            if item['pos0'] <= position + self.file_['start'] <= item['pos1']:
+                coded_text_list.append(item)
+        if not coded_text_list:
+            return
+        text_item = []
+        if len(coded_text_list) == 1:
+            text_item = coded_text_list[0]
+        # Multiple codes at this position to select from
+        if len(coded_text_list) > 1:
+            ui = DialogSelectItems(self.app, coded_text_list, _("Select code"), "single")
+            ok = ui.exec()
+            if not ok:
+                return
+            text_item = ui.get_selected()
+        if not text_item:
+            return
+        if self.app.link_coded['fromtype'] is None:
+            self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "ctid", text_item['ctid']
+            return
+
+        # Cannot link to same coded segment
+        if self.app.link_coded['fromtype'] =='ctid' and self.app.link_coded['fromid'] == text_item['ctid']:
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+        cur = self.app.conn.cursor()
+        # Check if this link between coded items already exists
+        cur.execute("select * from coded_links where fromtype=? and fromid=? and totype=? and toid=?", 
+                    [self.app.link_coded['fromtype'], self.app.link_coded['fromid'],'ctid', text_item['ctid']])
+        res = cur.fetchone()
+        if res:
+            Message(self.app, _("Link warning"), _("Link already exists."), "warning").exec()
+            item = {"fromtype":self.app.link_coded['fromtype'], "fromid": self.app.link_coded['fromid'], "totype":"ctid", "toid": text_item['ctid']}
+            SelectLinkedCodedSegment(self.app, item)
+            self.app.link_coded['fromtype'] = None
+            self.app.link_coded['fromid'] = None
+            return
+
+        # Existing relations for the drop-down list
+        cur.execute("select distinct reltype from coded_links order by reltype")
+        reltypes = [row[0] for row in cur.fetchall()]
+        dialog = QtWidgets.QDialog()
+        ui_link = Ui_Dialog_link_coded()
+        ui_link.setupUi(dialog)
+        prepare_link_dialog(ui_link, reltypes)
+        ui_link.checkBox.hide()
+        if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
+            return
+        reltype = ui_link.comboBox_reltype.currentText().strip()
+        if reltype == "":
+            Message(self.app, _("Relatoinship error"), _("Define the relationship using a word or phrase.")).exec()
+            return
+        relstrength = ui_link.horizontalSlider.value() / 10
+        memo = ui_link.textEdit.toPlainText()
+        now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+        sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
+               "relstrength, memo, date, owner, direction) values (?,?,'ctid',?,?,?,?,?,?,?)")
+        try:
+            cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], text_item['ctid'],
+                              reltype,relstrength,memo,now_date, self.app.settings['codername'],
+                              ui_link.comboBox_direction.currentData()])
+            self.app.conn.commit()
+            self._emit_project_table_changes(["coded_links"])
+        except sqlite3.IntegrityError as err:
+            Message(self.app, _("Link error"), str(err)).exec()
+        self.app.link_coded['fromtype'] = None
+        self.app.link_coded['fromid'] = None
 
     def change_code_to_another_code(self, position: int):
         """ Change code to another code.
@@ -2375,8 +2630,10 @@ class DialogCodeText(QtWidgets.QWidget):
 
         child_count = item.childCount()
         for i in range(child_count):
+            # Empty tooltips must not match, a blank name would select the last code
+            tooltip = item.child(i).toolTip(0)
             if item.child(i).text(1)[0:3] == "cid" and (item.child(i).text(0) == text_
-                                                        or item.child(i).toolTip(0) == text_):
+                                                        or (tooltip != "" and tooltip == text_)):
                 self.ui.treeWidget.setCurrentItem(item.child(i))
             self.recursive_set_current_item(item.child(i), text_)
 
@@ -2404,7 +2661,7 @@ class DialogCodeText(QtWidgets.QWidget):
         # Need to get coded segments at this position
         if position is None:
             # Called via button
-            position = self.ui.plainTextEdit.textCursor().position()
+            position = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position())
         if self.file_ is None:
             return
         coded_text_list = []
@@ -2484,7 +2741,7 @@ class DialogCodeText(QtWidgets.QWidget):
 
         if position is None:
             # Called via button
-            position = self.ui.plainTextEdit.textCursor().position()
+            position = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position())
         if self.file_ is None:
             return
         coded_text_list = []
@@ -2592,29 +2849,39 @@ class DialogCodeText(QtWidgets.QWidget):
             metadata : Bool.
         """
 
-        text = self.ui.plainTextEdit.textCursor().selectedText()
+        # selectedText() returns paragraph separators instead of line breaks
+        text = self.ui.plainTextEdit.textCursor().selectedText().replace("\u2029", "\n")
         if metadata:
-            start_pos = self.ui.plainTextEdit.textCursor().selectionStart() + self.file_['start']
-            end_pos = self.ui.plainTextEdit.textCursor().selectionEnd() + self.file_['start']
-            text += f"\nFile: {self.file_['name']} [{start_pos} - {end_pos}] "
-            codes = ""
-            for coded in self.code_text:
-                if coded['pos0'] <= start_pos <= coded['pos1'] or coded['pos0'] <= end_pos <= coded['pos1'] or \
-                        (start_pos <= coded['pos0'] and coded['pos1'] <= end_pos):
-                    codes += f"{coded['name']}; "
-            if codes:
-                text += f"\nCodes: {codes}"
-            # Add reference, if any
-            cur = self.app.conn.cursor()
-            cur.execute("select risid from source where source.id=?", [self.file_['id']])
-            ris_res = cur.fetchone()
-            if ris_res and ris_res[0]:
-                ris = Ris(self.app)
-                ris.get_references(ris_res[0])
-                if ris.refs:
-                    text += "\n" + _("Reference: ") + ris.refs[0]['apa']
+            start_pos = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionStart()) + self.file_['start']
+            end_pos = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionEnd()) + self.file_['start']
+            text += self._metadata_for_copied_text(start_pos, end_pos)
         cb = QtWidgets.QApplication.clipboard()
         cb.setText(text)
+
+    def _metadata_for_copied_text(self, start_pos: int, end_pos: int) -> str:
+        """ Metadata lines appended to copied text: file name, positions, codes and reference.
+        Args:
+            start_pos, end_pos : Integer positions in the full file text
+        """
+
+        text = f"\nFile: {self.file_['name']} [{start_pos} - {end_pos}] "
+        codes = ""
+        for coded in self.code_text:
+            # End positions are exclusive. An empty selection counts as one character
+            if coded['pos0'] < max(end_pos, start_pos + 1) and start_pos < coded['pos1']:
+                codes += f"{coded['name']}; "
+        if codes:
+            text += f"\nCodes: {codes}"
+        # Add reference, if any
+        cur = self.app.conn.cursor()
+        cur.execute("select risid from source where source.id=?", [self.file_['id']])
+        ris_res = cur.fetchone()
+        if ris_res and ris_res[0]:
+            ris = Ris(self.app)
+            ris.get_references(ris_res[0])
+            if ris.refs:
+                text += "\n" + _("Reference: ") + ris.refs[0]['apa']
+        return text
 
     def show_memos(self):
         """ Show all memos for coded text in dialog. """
@@ -2668,22 +2935,91 @@ class DialogCodeText(QtWidgets.QWidget):
 
         self.important = not self.important
         if self.important:
+            self.linked_only = False  # One filter at a time
+        self._update_filter_buttons()
+        self.get_coded_text_update_eventfilter_tooltips()
+
+    def show_linked_coded(self):
+        """ Show only the codings that have links to other coded segments. """
+
+        self.linked_only = not self.linked_only
+        if self.linked_only:
+            self.important = False  # One filter at a time
+        self._update_filter_buttons()
+        self.get_coded_text_update_eventfilter_tooltips()
+
+    def _update_filter_buttons(self):
+        """ Icons and tooltips of the important and linked buttons, for the filter that is on. """
+
+        if self.important:
             self.ui.pushButton_important.setToolTip(_("Showing important codings"))
             self.ui.pushButton_important.setIcon(qta.icon('mdi6.star'))
         else:
             self.ui.pushButton_important.setToolTip(_("Show codings flagged important"))
             self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline'))
-        self.get_coded_text_update_eventfilter_tooltips()
+        set_linked_filter_button_state(self.ui.pushButton_linked, self.linked_only)
+
+    def show_codes_branch(self, target_item=None):
+        """  Show categoreis and codes of selected branch. """
+
+        if target_item is None:
+            target_item = self.ui.treeWidget.currentItem()
+        if target_item is None:
+            return
+        codename = target_item.text(0)
+        self.clear_code_filter()
+        self.show_codes_branch_filter = target_item.text(1)
+
+        # Hide all items initially
+        iterator = QtWidgets.QTreeWidgetItemIterator(self.ui.treeWidget)
+        while iterator.value():
+            iterator.value().setHidden(True)
+            iterator += 1
+        # Show target item and decendents
+        sub_iterator = QtWidgets.QTreeWidgetItemIterator(target_item)
+        while sub_iterator.value():
+            item = sub_iterator.value()
+            # QTreeWidgetItemIterator on a subtree continues to siblings after finishing
+            # the subtree, so stop once we leave the target_item's hierarchy
+            if item is not target_item and not self.is_descendant(target_item, item):
+                break
+            item.setHidden(False)
+            sub_iterator += 1
+        # Walk up the tree to ensure all parent branches are visible
+        parent = target_item.parent()
+        while parent is not None:
+            parent.setHidden(False)
+            parent = parent.parent()
+
+        if self.show_codes_branch_filter == "":
+            self.ui.label_code.setPixmap(QtGui.QPixmap())
+            self.ui.label_code.setToolTip("")
+            self.ui.pushButton_clear_filter_code.setVisible(False)
+            self.ui.pushButton_clear_filter_code.setStyleSheet("")
+        else:
+            self.ui.label_code.setPixmap(qta.icon('mdi6.filter-outline').pixmap(22, 22))
+            self.ui.label_code.setToolTip(_("Filtered: ") + codename)
+            self.ui.pushButton_clear_filter_code.setVisible(True)
+            self.ui.pushButton_clear_filter_code.setStyleSheet("background-color: #1e90ff; color: white;")
+
+    def is_descendant(self, ancestor: QtWidgets.QTreeWidgetItem, item: QtWidgets.QTreeWidgetItem) -> bool:
+        """ Used for show codes branch """
+        parent = item.parent()
+        while parent is not None:
+            if parent is ancestor:
+                return True
+            parent = parent.parent()
+        return False
 
     def show_codes_like(self, preset:str|None=None):
         """ Show all codes if text is empty.
          Show selected codes that contain entered text.
          The input dialog is too narrow, so it is re-created.
          Args:
-             preset: None of called from tree_menu, or a string value if called from filer_code_text line edit
+             preset: None if called from tree_menu, or a string value if called from filer_code_text line edit
         """
 
-        case_sensitive = True
+        case_sensitive = False
         if preset is None:
             dialog = QtWidgets.QDialog(None)
             dialog.setStyleSheet(f"* {{font-size:{self.app.settings['fontsize']}pt}} ")
@@ -2709,11 +3045,16 @@ class DialogCodeText(QtWidgets.QWidget):
             ok = dialog.exec()
             if not ok:
                 return
-            self.show_codes_colour_filter = ""
             case_sensitive = chkbox.isChecked()
             self.show_codes_like_filter = line.text()
+            self.ui.lineEdit_code_filter.blockSignals(True)
+            self.ui.lineEdit_code_filter.setText(line.text())
+            self.ui.lineEdit_code_filter.blockSignals(False)
         else:
             self.show_codes_like_filter = preset
+        self.show_codes_like_case_sensitive = case_sensitive
+        self.show_codes_colour_filter = ""
+        self.show_codes_branch_filter = ""
 
         root = self.ui.treeWidget.invisibleRootItem()
         self.recursive_traverse(root, "")  # Show all codes in tree
@@ -2741,21 +3082,17 @@ class DialogCodeText(QtWidgets.QWidget):
         if not ok:
             return
         selected = ui.get_selected()
+        if not selected:
+            return
+        self.clear_code_filter()
+        if selected['name'] == "all":
+            return
         self.show_codes_colour_filter = selected['name']  # colour range name
-        if self.show_codes_colour_filter == "all":
-            self.show_codes_colour_filter = ""
         show_codes_of_colour_range(self.app, self.ui.treeWidget, self.codes, selected)
-        self.show_codes_like_filter = ""
-        if self.show_codes_colour_filter == "":
-            self.ui.label_code.setPixmap(QtGui.QPixmap())
-            self.ui.label_code.setToolTip("")
-            self.ui.pushButton_clear_filter_code.setVisible(False)  # for clear filter code<- L
-            self.ui.pushButton_clear_filter_code.setStyleSheet("")
-        else:
-            self.ui.label_code.setPixmap(qta.icon('mdi6.filter-outline').pixmap(22, 22))
-            self.ui.label_code.setToolTip(_("Filtered: ") + self.show_codes_colour_filter)
-            self.ui.pushButton_clear_filter_code.setVisible(True)
-            self.ui.pushButton_clear_filter_code.setStyleSheet("background-color: #1e90ff; color: white;")  # blue
+        self.ui.label_code.setPixmap(qta.icon('mdi6.filter-outline').pixmap(22, 22))
+        self.ui.label_code.setToolTip(_("Filtered: ") + self.show_codes_colour_filter)
+        self.ui.pushButton_clear_filter_code.setVisible(True)
+        self.ui.pushButton_clear_filter_code.setStyleSheet("background-color: #1e90ff; color: white;")
 
     def clear_code_filter(self):
         """ Clear any active code filter (show codes like or show codes of colour)
@@ -2763,13 +3100,17 @@ class DialogCodeText(QtWidgets.QWidget):
 
         self.show_codes_like_filter = ""
         self.show_codes_colour_filter = ""
+        self.show_codes_branch_filter = ""
+        self.ui.lineEdit_code_filter.blockSignals(True)
         self.ui.lineEdit_code_filter.setText("")
+        self.ui.lineEdit_code_filter.blockSignals(False)
         root = self.ui.treeWidget.invisibleRootItem()
-        self.recursive_traverse(root, "")  # Show all codes
+        self.recursive_traverse(root, "")  # Show all codes and categories
         self.ui.label_code.setPixmap(QtGui.QPixmap())
         self.ui.label_code.setToolTip("")
         self.ui.pushButton_clear_filter_code.setVisible(False)
         self.ui.pushButton_clear_filter_code.setStyleSheet("")  # Reset style
+        self.fill_code_label_with_selected_code()
 
     def clear_file_filter(self):
         """ Clear any active file filter (show files like, case files, attributes)
@@ -2777,7 +3118,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.attributes = []
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-        self.get_files()  # reload all files without filter
+        self.get_files([])  # reload all files without filter
         self.ui.pushButton_clear_filter_file.setVisible(False)
         self.ui.pushButton_clear_filter_file.setStyleSheet("")  # reset blue style
 
@@ -2801,8 +3142,7 @@ class DialogCodeText(QtWidgets.QWidget):
             # Recurse first so we know whether any descendant matches. <- L
             descendant_match = self.recursive_traverse(child, text_, case_sensitive)
             if text_ == "":
-                if is_code:
-                    child.setHidden(False)
+                child.setHidden(False)
                 any_visible_descendant = True
                 continue
             self_match = False
@@ -2928,7 +3268,7 @@ class DialogCodeText(QtWidgets.QWidget):
 
         key = event.key()
         # mod = QtGui.QGuiApplication.keyboardModifiers()
-        cursor_pos = self.ui.plainTextEdit.textCursor().position()
+        cursor_pos = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position())
         selected_text = self.ui.plainTextEdit.textCursor().selectedText()
         codes_here = []
         for item in self.code_text:
@@ -2940,7 +3280,7 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         # $ shift code positions
         if key == QtCore.Qt.Key.Key_Dollar:
-            self.shift_code_positions(self.ui.plainTextEdit.textCursor().position() + self.file_['start'])
+            self.shift_code_positions(self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position()) + self.file_['start'])
             return
         # Annotate selected
         if key == QtCore.Qt.Key.Key_A and selected_text != "":
@@ -2952,7 +3292,7 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         # Bookmark
         if key == QtCore.Qt.Key.Key_B and self.file_ is not None:
-            text_pos = self.ui.plainTextEdit.textCursor().position() + self.file_['start']
+            text_pos = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position()) + self.file_['start']
             cur = self.app.conn.cursor()
             cur.execute("update project set bookmarkfile=?, bookmarkpos=?", [self.file_['id'], text_pos])
             self.app.conn.commit()
@@ -2981,7 +3321,10 @@ class DialogCodeText(QtWidgets.QWidget):
         if key == QtCore.Qt.Key.Key_M:
             self.coded_text_memo(cursor_pos)
             return
-        if key == QtCore.Qt.Key.Key_N:  # and self.ui.plainTextEdit.textCursor().selectedText() != '':
+        # N and V not with Ctrl, Alt or Cmd: read-only text passes Ctrl+V and Ctrl+N up to here
+        if key == QtCore.Qt.Key.Key_N and not mods & (
+                QtCore.Qt.KeyboardModifier.ControlModifier | QtCore.Qt.KeyboardModifier.AltModifier |
+                QtCore.Qt.KeyboardModifier.MetaModifier):
             self.mark_with_new_code(False)
             return
         # Overlapping codes cycle
@@ -3000,7 +3343,9 @@ class DialogCodeText(QtWidgets.QWidget):
             self.unmark(cursor_pos)
             return
         # Create or assign in vivo code to selected text
-        if key == QtCore.Qt.Key.Key_V and selected_text != "":
+        if key == QtCore.Qt.Key.Key_V and selected_text != "" and not mods & (
+                QtCore.Qt.KeyboardModifier.ControlModifier | QtCore.Qt.KeyboardModifier.AltModifier |
+                QtCore.Qt.KeyboardModifier.MetaModifier):
             self.mark_with_new_code(in_vivo=True)
             return
         # Recent codes context menu
@@ -3021,8 +3366,8 @@ class DialogCodeText(QtWidgets.QWidget):
         item = self.overlaps_at_pos[self.overlaps_at_pos_idx]
         # Remove formatting
         cursor = self.ui.plainTextEdit.textCursor()
-        cursor.setPosition(int(item['pos0'] - self.file_['start']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(int(item['pos1'] - self.file_['start']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(int(item['pos0'] - self.file_['start'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(self.text_positions.to_qt(int(item['pos1'] - self.file_['start'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(QtGui.QTextCharFormat())
         # Reapply formatting
         color = ""
@@ -3030,11 +3375,15 @@ class DialogCodeText(QtWidgets.QWidget):
             if code['cid'] == item['cid']:
                 color = code['color']
         fmt = QtGui.QTextCharFormat()
-        brush = QBrush(QColor(color))
-        fmt.setBackground(brush)
+        if self.highlight_style == 'marker light':
+            brush = QBrush(QColor(color.replace("#", "#40")))
+            fmt.setBackground(brush)
+        if self.highlight_style == 'marker':
+            brush = QBrush(QColor(color))
+            fmt.setBackground(brush)
+            fmt.setForeground(QBrush(QColor(TextColor(color).recommendation)))
         if item['important']:
             fmt.setFontWeight(QtGui.QFont.Weight.Bold)
-        fmt.setForeground(QBrush(QColor(TextColor(color).recommendation)))
         cursor.setCharFormat(fmt)
         self.apply_underline_to_overlaps()
 
@@ -3070,7 +3419,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.overlaps_at_pos_idx = 0
         if self.ai_search_message_shown:
             return
-        pos = self.ui.plainTextEdit.textCursor().position()
+        pos = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position())
         for item in self.code_text:
             if item['pos0'] <= pos + self.file_['start'] <= item['pos1']:
                 self.overlaps_at_pos.append(item)
@@ -3892,7 +4241,7 @@ class DialogCodeText(QtWidgets.QWidget):
             # Ignore all other key events if edit mode is active
             if self.edit_mode:
                 return False
-            cursor_pos = self.ui.plainTextEdit.textCursor().position()
+            cursor_pos = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position())
             codes_here = []
             for item in self.code_text:
                 if item['pos0'] <= cursor_pos + self.file_['start'] <= item['pos1']:
@@ -4040,7 +4389,7 @@ class DialogCodeText(QtWidgets.QWidget):
                 tt_code_text.append(ct)
         indexes = sorted(indexes, key=itemgetter('pos0'))
         cursor = self.ui.plainTextEdit.textCursor()
-        cur_pos = cursor.position()
+        cur_pos = self.text_positions.from_qt(cursor.position())
         end_pos = 0
         found_larger = False
         msg = "/" + str(len(indexes))
@@ -4069,11 +4418,11 @@ class DialogCodeText(QtWidgets.QWidget):
         for c in self.codes:
             if c['cid'] == cid:
                 color = c['color']
-        cursor.setPosition(cur_pos)
+        cursor.setPosition(self.text_positions.to_qt(cur_pos))
         self.ui.plainTextEdit.setTextCursor(cursor)
-        cursor.setPosition(cur_pos, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(end_pos, QtGui.QTextCursor.MoveMode.KeepAnchor)
-        brush = QBrush(QColor(color))
+        cursor.setPosition(self.text_positions.to_qt(cur_pos), QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(self.text_positions.to_qt(end_pos), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        brush = QBrush(QColor(color.replace("#", "#40")))
         fmt = QtGui.QTextCharFormat()
         fmt.setBackground(brush)
         foreground_color = TextColor(color).recommendation
@@ -4115,7 +4464,7 @@ class DialogCodeText(QtWidgets.QWidget):
                 tt_code_text.append(ct)
         indexes = sorted(indexes, key=itemgetter('pos0'), reverse=True)
         cursor = self.ui.plainTextEdit.textCursor()
-        cur_pos = cursor.position()
+        cur_pos = self.text_positions.from_qt(cursor.position())
         end_pos = 0
         found_smaller = False
         msg = f"/{len(indexes)}"
@@ -4140,11 +4489,11 @@ class DialogCodeText(QtWidgets.QWidget):
         for c in self.codes:
             if c['cid'] == cid:
                 color = c['color']
-        cursor.setPosition(cur_pos)
+        cursor.setPosition(self.text_positions.to_qt(cur_pos))
         self.ui.plainTextEdit.setTextCursor(cursor)
-        cursor.setPosition(cur_pos, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(end_pos, QtGui.QTextCursor.MoveMode.KeepAnchor)
-        brush = QBrush(QColor(color))
+        cursor.setPosition(self.text_positions.to_qt(cur_pos), QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(self.text_positions.to_qt(end_pos), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        brush = QBrush(QColor(color.replace("#", "#40")))
         fmt = QtGui.QTextCharFormat()
         fmt.setBackground(brush)
         foreground_colour = TextColor(color).recommendation
@@ -4235,6 +4584,24 @@ class DialogCodeText(QtWidgets.QWidget):
         if tables:  # empty list or None = local-only refresh, per docstring
             self._emit_project_table_changes(tables)
 
+    def _refresh_waits_for_edit(self, tables):
+        """ A refresh would discard the text being edited, it is done when the edit mode ends.
+        Args:
+            tables: Changed database table names.
+        Returns:
+            True if the refresh has to wait
+        """
+
+        if not self.edit_mode:
+            return False
+        cur = self.app.conn.cursor()
+        cur.execute("select fulltext from source where id=?", [self.edit_original_source_id])
+        res = cur.fetchone()
+        if res is None or res[0] != self.edit_original_source:  # Deleted or changed in another dialog
+            return False
+        self.tables_changed_while_editing.update(tables)
+        return True
+
     def _on_project_data_changed(self, tables, source):
         """Handle project change events from other dialogs.
 
@@ -4243,11 +4610,23 @@ class DialogCodeText(QtWidgets.QWidget):
             source: Event emitter, ignored when it is this dialog.
         """
 
+        if isinstance(tables, list) and "coded_links" in tables:  # Also the links made in this dialog
+            try:
+                self._load_linked_segment_keys()
+                if self.linked_only and self.file_ is not None:  # Which codings are shown depends on the links
+                    self.get_coded_text_update_eventfilter_tooltips()
+                self.coding_margin.update()
+            except RuntimeError:  # Dialog already closed
+                return
         if source is self or not isinstance(tables, list):
             return
+        if getattr(self, 'edit_mode', False) and self._refresh_waits_for_edit(tables):
+            return
         tables = set(tables)
-        if ("attribute" in tables or "attribute_type" in tables) and len(self.attributes) > 1:
+        if tables.intersection({"attribute", "attribute_type", "case_text"}) and len(self.attributes) > 1:
             self.get_files_from_attributes(refresh_only=True)
+        if "case_text" in tables and self.filter_case_id is not None:
+            self._update_case_files()
         # Fulltext edited in another dialog (manage_files or code_pdf via restructuring):
         # reloading the current file avoids coding over stale in-memory positions,
         # which would corrupt pos0/pos1 of new codings.
@@ -4371,6 +4750,22 @@ class DialogCodeText(QtWidgets.QWidget):
         logger.error(_("Cannot open text file in browser ") + self.file_['mediapath'])
         print(f"code_text.view_original_text_file. Cannot open text file in browser {self.file_['mediapath']}")
 
+    def _show_only_files(self, file_ids, case_id=None):
+        """ Limit the file list to these files, in place of any other file filter.
+        Called by: show_case_files, show_files_like """
+
+        module_file_ids = {f['id'] for f in self.app.get_text_filenames()}
+        if module_file_ids.isdisjoint(file_ids):
+            Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
+            return
+        self.attributes = []
+        self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+        self.get_files(file_ids)
+        self.filter_case_id = case_id
+        self.ui.pushButton_clear_filter_file.setVisible(True)
+        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
+
     def show_case_files(self):
         """ Show files of specified case.
         Or show all files. """
@@ -4385,17 +4780,24 @@ class DialogCodeText(QtWidgets.QWidget):
         if not selection:
             return
         if selection['id'] == -1:
-            self.get_files()
-            self.ui.pushButton_clear_filter_file.setVisible(False)  # reset filter button when showing all <- L
-            self.ui.pushButton_clear_filter_file.setStyleSheet("")
+            self.clear_file_filter()
             return
         cur = self.app.conn.cursor()
         cur.execute('select fid from case_text where caseid=?', [selection['id']])
         res = cur.fetchall()
         file_ids = [r[0] for r in res]
-        self.get_files(file_ids)
-        self.ui.pushButton_clear_filter_file.setVisible(True)  # <- L
-        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")  # blue
+        self._show_only_files(file_ids, selection['id'])
+
+    def _update_case_files(self):
+        """ The files linked to the case of the active file filter changed. """
+
+        case_id = self.filter_case_id
+        cur = self.app.conn.cursor()
+        cur.execute('select fid from case_text where caseid=?', [case_id])
+        file_ids = [r[0] for r in cur.fetchall()] or [-1]
+        if set(file_ids) != set(self.filter_file_ids):
+            self.get_files(file_ids, preserve_current_file=True, reload_current_file=False)
+            self.filter_case_id = case_id
 
     def show_files_like(self):
         """ Show files that contain specified filename text.
@@ -4413,9 +4815,7 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         text_ = str(dialog.textValue())
         if text_ == "":
-            self.get_files()
-            self.ui.pushButton_clear_filter_file.setVisible(False)  # hide filter button when showing all <- L
-            self.ui.pushButton_clear_filter_file.setStyleSheet("")
+            self.clear_file_filter()
             return
         cur = self.app.conn.cursor()
         cur.execute("select id from source where name like ? and "  # restrict to text files only <- L
@@ -4423,13 +4823,13 @@ class DialogCodeText(QtWidgets.QWidget):
                     ['%' + text_ + '%'])
         res = cur.fetchall()
         file_ids = [r[0] for r in res]
-        self.get_files(file_ids)
-        self.ui.pushButton_clear_filter_file.setVisible(True)  # clear filter file <- L
-        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")  # blue
+        self._show_only_files(file_ids)
 
     def go_to_next_file(self):
         """ Go to next file in list. Button. """
 
+        if not self.files:  # The file filter matches no file
+            return
         if self.file_ is None:
             self.load_file(self.files[0])
             self.ui.listWidget.setCurrentRow(0)
@@ -4483,11 +4883,11 @@ class DialogCodeText(QtWidgets.QWidget):
                     self.search_term = ""
                     # Set text cursor position and also highlight one character, to show location.
                     text_cursor = self.ui.plainTextEdit.textCursor()
-                    text_cursor.setPosition(result[1])
+                    text_cursor.setPosition(self.text_positions.to_qt(result[1]))
                     endpos = result[1] - 1
                     if endpos < 0:
                         endpos = 0
-                    text_cursor.setPosition(endpos, QtGui.QTextCursor.MoveMode.KeepAnchor)
+                    text_cursor.setPosition(self.text_positions.to_qt(endpos), QtGui.QTextCursor.MoveMode.KeepAnchor)
                     self.ui.plainTextEdit.setTextCursor(text_cursor)
                 except Exception as e:
                     logger.debug(str(e))
@@ -4635,6 +5035,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.detect_text_direction()
         self.ai_search_message_shown = False
         self.ui.plainTextEdit.setPlainText(self.text)
+        self.text_positions.refresh()
 
         # margin visibility handled via layout container; sync with preference <- L
         if hasattr(self, 'coding_margin') and self.coding_margin is not None:
@@ -4672,6 +5073,12 @@ class DialogCodeText(QtWidgets.QWidget):
                 self.ui.plainTextEdit.document().setDefaultTextOption(option)
                 return
 
+    def _load_linked_segment_keys(self):
+        """ Coded segments with links, for the link symbol in the margin and the tooltips. """
+
+        self.linked_segment_keys = get_linked_segment_keys(self.app)
+        self.eventFilterTT.linked_segment_keys = self.linked_segment_keys
+
     def get_coded_text_update_eventfilter_tooltips(self):
         """ Called by load_file, and from other dialogs on update.
         Tooltips are for all coded_text or only for important if important is flagged.
@@ -4679,6 +5086,7 @@ class DialogCodeText(QtWidgets.QWidget):
 
         if self.file_ is None:
             return
+        self._load_linked_segment_keys()
         sql_values = [int(self.file_['id']), self.file_['start'], self.file_['end']]
         # Get code text for this file and for visible coders
         self.code_text = []
@@ -4711,12 +5119,9 @@ class DialogCodeText(QtWidgets.QWidget):
             return
 
         # Update filter for tooltip and redo formatting
-        if self.important:
-            imp_coded = []
-            for c in self.code_text:
-                if c['important'] == 1:
-                    imp_coded.append(c)
-            self.eventFilterTT.set_codes_and_annotations(self.app, imp_coded, self.codes, self.annotations,
+        if self.important or self.linked_only:
+            shown_coded = [c for c in self.code_text if coding_is_shown(self, c)]
+            self.eventFilterTT.set_codes_and_annotations(self.app, shown_coded, self.codes, self.annotations,
                                                          self.file_)
         else:
             self.eventFilterTT.set_codes_and_annotations(self.app, self.code_text, self.codes, self.annotations,
@@ -4731,10 +5136,10 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         cursor = self.ui.plainTextEdit.textCursor()
         cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(len(self.text), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(len(self.text)), QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(QtGui.QTextCharFormat())
 
-    def _apply_format_to_code_item(self, item, codes_lookup):  # <- L
+    def _apply_format_to_code_item(self, item, codes_lookup):  
         """ Apply highlight formatting to a single coded text item.
         Extracted from highlight() so it can be reused by the incremental
         refresh path in mark(). Honors self.highlight_style and important state.
@@ -4745,20 +5150,23 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         fmt = QtGui.QTextCharFormat()
         cursor = self.ui.plainTextEdit.textCursor()
-        cursor.setPosition(int(item['pos0'] - self.file_['start']),
+        cursor.setPosition(self.text_positions.to_qt(int(item['pos0'] - self.file_['start'])),
                            QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(int(item['pos1'] - self.file_['start']),
+        cursor.setPosition(self.text_positions.to_qt(int(item['pos1'] - self.file_['start'])),
                            QtGui.QTextCursor.MoveMode.KeepAnchor)
         color = codes_lookup.get(item['cid'], {}).get('color', "#777777")
 
         if self.highlight_style == 'underline':
             fmt.setUnderlineStyle(QtGui.QTextCharFormat.UnderlineStyle.DashUnderline)
             fmt.setUnderlineColor(self._code_label_contrast_color(color))
-        else:
+        if self.highlight_style == 'marker':
             brush = QBrush(QColor(color))
             fmt.setBackground(brush)
             text_brush = QBrush(QColor(TextColor(color).recommendation))
             fmt.setForeground(text_brush)
+        if self.highlight_style == 'marker light':
+            brush = QBrush(QColor(color.replace("#", "#40")))
+            fmt.setBackground(brush)
 
         if item.get('memo', '') != "":
             fmt.setFontItalic(True)
@@ -4790,18 +5198,18 @@ class DialogCodeText(QtWidgets.QWidget):
         # 1) Format the newly added code only (skip if 'important' filter is on
         #    and this new code is not important, to stay consistent with the
         #    filtered view and the margin). <- L
-        if not (self.important and new_coded.get('important') != 1):
+        if coding_is_shown(self, new_coded):
             self._apply_format_to_code_item(new_coded, codes_lookup)
         # 2) Refresh tooltip event filter (uses self.code_text, already extended)
-        if self.important:
-            imp_coded = [c for c in self.code_text if c.get('important') == 1]
+        if self.important or self.linked_only:
+            shown_coded = [c for c in self.code_text if coding_is_shown(self, c)]
             self.eventFilterTT.set_codes_and_annotations(
-                self.app, imp_coded, self.codes, self.annotations, self.file_)
+                self.app, shown_coded, self.codes, self.annotations, self.file_)
         else:
             self.eventFilterTT.set_codes_and_annotations(
                 self.app, self.code_text, self.codes, self.annotations, self.file_)
         # 3) Underline overlaps that involve the new code (O(n) instead of O(n^2))
-        if not self.important and getattr(self, 'highlight_style', 'marker') != 'underline':
+        if not (self.important or self.linked_only) and getattr(self, 'highlight_style', 'marker') != 'underline':
             self._apply_overlap_underlines_for_code(new_coded)
         # 4) Repaint the side margin
         if hasattr(self, 'coding_margin') and self.coding_margin is not None:
@@ -4843,9 +5251,9 @@ class DialogCodeText(QtWidgets.QWidget):
                 ov_end = min(new_p1, o_p1)
                 if ov_start >= ov_end:
                     continue
-                cursor.setPosition(ov_start - self.file_['start'],
+                cursor.setPosition(self.text_positions.to_qt(ov_start - self.file_['start']),
                                    QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(ov_end - self.file_['start'],
+                cursor.setPosition(self.text_positions.to_qt(ov_end - self.file_['start']),
                                    QtGui.QTextCursor.MoveMode.KeepAnchor)
                 cursor.mergeCharFormat(fmt)
         finally:
@@ -4869,18 +5277,21 @@ class DialogCodeText(QtWidgets.QWidget):
         for item in self.code_text:
             fmt = QtGui.QTextCharFormat()
             cursor = self.ui.plainTextEdit.textCursor()
-            cursor.setPosition(int(item['pos0'] - self.file_['start']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-            cursor.setPosition(int(item['pos1'] - self.file_['start']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+            cursor.setPosition(self.text_positions.to_qt(int(item['pos0'] - self.file_['start'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+            cursor.setPosition(self.text_positions.to_qt(int(item['pos1'] - self.file_['start'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
             color = codes.get(item['cid'], {}).get('color', "#777777")  # default gray
 
-            # choose between underline-only and full background fill <- L
+            # choose between underline-only and full or transparency background fill
             if self.highlight_style == 'underline':
                 fmt.setUnderlineStyle(QtGui.QTextCharFormat.UnderlineStyle.DashUnderline)
                 fmt.setUnderlineColor(self._code_label_contrast_color(color))
-            else:
+            if self.highlight_style == "marker light":
+                brush = QBrush(QColor(color.replace("#", "#40")))
+                fmt.setBackground(brush)
+            # Foreground depends on the defined need_white_text color in color_selector
+            if self.highlight_style == "marker":
                 brush = QBrush(QColor(color))
                 fmt.setBackground(brush)
-                # Foreground depends on the defined need_white_text color in color_selector
                 text_brush = QBrush(QColor(TextColor(color).recommendation))
                 fmt.setForeground(text_brush)
 
@@ -4893,11 +5304,8 @@ class DialogCodeText(QtWidgets.QWidget):
             # Bold important codes
             if item['important']:
                 fmt.setFontWeight(QtGui.QFont.Weight.Bold)
-            # Use important flag for ONLY showing important codes (button selected)
-            if self.important and item['important'] == 1:
-                cursor.mergeCharFormat(fmt)  # merge so underline composes correctly <- L
-            # Show all codes, as important button not selected
-            if not self.important:
+            # The important and linked buttons show only those codings
+            if coding_is_shown(self, item):
                 cursor.mergeCharFormat(fmt)  # merge so underline composes correctly <- L
 
         # Add annotation marks - these are in bold, important codings are also bold
@@ -4908,9 +5316,9 @@ class DialogCodeText(QtWidgets.QWidget):
                 if note['fid'] == self.file_['id'] and \
                         0 <= int(note['pos0']) - self.file_['start'] < int(note['pos1']) - self.file_['start'] <= \
                         len(self.ui.plainTextEdit.toPlainText()):
-                    cursor.setPosition(int(note['pos0']) - self.file_['start'],
+                    cursor.setPosition(self.text_positions.to_qt(int(note['pos0']) - self.file_['start']),
                                        QtGui.QTextCursor.MoveMode.MoveAnchor)
-                    cursor.setPosition(int(note['pos1']) - self.file_['start'],
+                    cursor.setPosition(self.text_positions.to_qt(int(note['pos1']) - self.file_['start']),
                                        QtGui.QTextCursor.MoveMode.KeepAnchor)
                     format_bold = QtGui.QTextCharFormat()
                     format_bold.setFontWeight(QtGui.QFont.Weight.Bold)
@@ -4927,7 +5335,7 @@ class DialogCodeText(QtWidgets.QWidget):
         Adjust for start of text file, as this may be a smaller portion of the full text file.
         """
 
-        if self.important:
+        if self.important or self.linked_only:
             return
         # skip in 'underline' mode to preserve per-code dashed coloured <- L
         # underlines (a flat mono-coloured underline would hide the code colour).
@@ -4954,8 +5362,8 @@ class DialogCodeText(QtWidgets.QWidget):
                 fmt.setUnderlineColor(QColor("#000000"))
             else:
                 fmt.setUnderlineColor(QColor("#FFFFFF"))
-            cursor.setPosition(o[0] - self.file_['start'], QtGui.QTextCursor.MoveMode.MoveAnchor)
-            cursor.setPosition(o[1] - self.file_['start'], QtGui.QTextCursor.MoveMode.KeepAnchor)
+            cursor.setPosition(self.text_positions.to_qt(o[0] - self.file_['start']), QtGui.QTextCursor.MoveMode.MoveAnchor)
+            cursor.setPosition(self.text_positions.to_qt(o[1] - self.file_['start']), QtGui.QTextCursor.MoveMode.KeepAnchor)
             cursor.mergeCharFormat(fmt)
 
     def mark(self):
@@ -4980,8 +5388,8 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         cid = int(item.text(1).split(':')[1])
         selected_text = self.ui.plainTextEdit.textCursor().selectedText()
-        pos0 = self.ui.plainTextEdit.textCursor().selectionStart() + self.file_['start']
-        pos1 = self.ui.plainTextEdit.textCursor().selectionEnd() + self.file_['start']
+        pos0 = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionStart()) + self.file_['start']
+        pos1 = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionEnd()) + self.file_['start']
         if pos0 == pos1:
             return
 
@@ -5090,17 +5498,21 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         self.clear_edit_variables()
         cur = self.app.conn.cursor()
+        new_ids = {}
         for item in self.undo_deleted_codes:
             cur.execute("insert into code_text (cid,fid,seltext,pos0,pos1,owner,\
                 memo,date, important) values(?,?,?,?,?,?,?,?,?)", (item['cid'], item['fid'],
                                                                    item['seltext'], item['pos0'], item['pos1'],
                                                                    item['owner'],
                                                                    item['memo'], item['date'], item['important']))
+            new_ids[('ctid', item['ctid'])] = cur.lastrowid
+        restored_links = restore_segment_links(self.app, self.undo_deleted_links, new_ids)
         self.app.conn.commit()
         self.undo_deleted_codes = []
+        self.undo_deleted_links = []
         self.get_coded_text_update_eventfilter_tooltips()
         self.fill_code_counts_in_tree()
-        self._emit_project_table_changes(['code_text'])
+        self._emit_project_table_changes(['code_text'] + (['coded_links'] if restored_links else []))
 
     def unmark(self, location):
         """ Remove code marking by all visible coders from selected text in current file.
@@ -5133,6 +5545,7 @@ class DialogCodeText(QtWidgets.QWidget):
         if to_unmark is None:
             return
         self.undo_deleted_codes = deepcopy(to_unmark)
+        self.undo_deleted_links = delete_segment_links(self.app, 'ctid', [item['ctid'] for item in to_unmark])
         # Delete from db, remove from coding and update highlights
         cur = self.app.conn.cursor()
         for item in to_unmark:
@@ -5143,7 +5556,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.fill_code_counts_in_tree()
         self.update_file_tooltip()
         self.app.delete_backup = False
-        self._emit_project_table_changes(['code_text'])
+        self._emit_project_table_changes(['code_text'] + (['coded_links'] if self.undo_deleted_links else []))
 
     def annotate(self, cursor_pos=None):
         """ Add view, or remove an annotation for selected text.
@@ -5159,8 +5572,8 @@ class DialogCodeText(QtWidgets.QWidget):
             Message(self.app, _('Warning'), _("No file was selected"), "warning").exec()
             return
         self.clear_edit_variables()
-        pos0 = self.ui.plainTextEdit.textCursor().selectionStart()
-        pos1 = self.ui.plainTextEdit.textCursor().selectionEnd()
+        pos0 = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionStart())
+        pos1 = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionEnd())
         text_length = len(self.ui.plainTextEdit.toPlainText())
         if pos0 >= text_length or pos1 > text_length:
             return
@@ -5294,7 +5707,6 @@ class DialogCodeText(QtWidgets.QWidget):
         for f in files:
             text_starts = [match.start() for match in re.finditer(re.escape(start_mark), f['fulltext'])]
             text_ends = [match.start() for match in re.finditer(re.escape(end_mark), f['fulltext'])]
-            emojis = emoji.emoji_list(f['fulltext'])
             try:
                 for start_pos in text_starts:
                     # pos1 = -1  # Default if not found. Not Used
@@ -5313,16 +5725,6 @@ class DialogCodeText(QtWidgets.QWidget):
                         res = cur.fetchone()
                         if res is None:
                             seltext = f['fulltext'][start_pos: pos1]
-
-                            # Check and add emoji character length, after seltext is selected
-                            for emo in emojis:
-                                if emo['match_end'] < start_pos:
-                                    # Emojis can be 2 or more characters in length
-                                    start_pos += emo['match_end'] - emo['match_start']
-                                    pos1 += emo['match_end'] - emo['match_start']
-                                if start_pos <= emo['match_end'] <= pos1:
-                                    pos1 += emo['match_end'] - emo['match_start']
-
                             sql = "insert into code_text (cid, fid, seltext, pos0, pos1, owner, date, memo) values(?,?,?,?,?,?,?,?)"
                             cur.execute(sql, (cid, f['id'], seltext, start_pos, pos1,
                                               self.app.settings['codername'], now_date, ""))
@@ -5375,9 +5777,11 @@ class DialogCodeText(QtWidgets.QWidget):
         undo = ui.get_selected()
         # Run all sqls
         cur = self.app.conn.cursor()
+        links_without_segment = linked_ids_without_segment(self.app, 'ctid')
         try:
             for i in undo['sql_list']:
                 cur.execute(i['sql'], [i['cid'], i['fid'], i['pos0'], i['pos1'], i['owner']])
+            deleted_links = delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
             self.app.conn.commit()
         except Exception as e_:
             print(e_)
@@ -5389,6 +5793,7 @@ class DialogCodeText(QtWidgets.QWidget):
         # Update filter for tooltip and update code colours
         self.get_coded_text_update_eventfilter_tooltips()
         self.fill_code_counts_in_tree()
+        self._emit_project_table_changes(['code_text'] + (['coded_links'] if deleted_links else []))
 
     def auto_code_sentences(self):
         """ Code full sentence based on text fragment.
@@ -5470,8 +5875,6 @@ class DialogCodeText(QtWidgets.QWidget):
                     if not surround_codes:
                         return
 
-                emojis = emoji.emoji_list(f['fulltext'])
-
                 for sentence in sentences:
                     if (find_text in sentence and not regex_pattern) or (
                             regex_pattern and regex_pattern.search(sentence)):
@@ -5479,15 +5882,6 @@ class DialogCodeText(QtWidgets.QWidget):
                              'pos0': pos0, 'pos1': pos0 + len(sentence),
                              'owner': self.app.settings['codername'], 'memo': "",
                              'date': datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")}
-
-                        # Check and add emoji character length
-                        for emo in emojis:
-                            if emo['match_end'] < i['pos0']:
-                                # Emojis can be 2 or more characters in length
-                                i['pos0'] += emo['match_end'] - emo['match_start']
-                                i['pos1'] += emo['match_end'] - emo['match_start']
-                            if i['pos0'] <= emo['match_end'] <= i['pos1']:
-                                i['pos1'] += emo['match_end'] - emo['match_start']
 
                         # For code within a code, if selected
                         found_code_in_code = False
@@ -5623,7 +6017,6 @@ class DialogCodeText(QtWidgets.QWidget):
                         logger.error(f"File not found,  file id: {f['id']}")
                         continue
                     file_text = current_file[2]
-                    emojis = emoji.emoji_list(file_text)
                     text_starts = []
                     text_ends = []
                     if regex_pattern:
@@ -5674,12 +6067,6 @@ class DialogCodeText(QtWidgets.QWidget):
 
                         pos0 = text_starts[index]
                         pos1 = text_ends[index]
-                        # Have the seltext, now adjust pos0, pos1 for emoji length, by adding to the character positions
-                        for emo in emojis:
-                            if emo['match_end'] < pos0:
-                                # Emojis can be 2 or more characters in length
-                                pos0 += emo['match_end'] - emo['match_start']
-                                pos1 += emo['match_end'] - emo['match_start']
                         item = {'cid': cid, 'fid': int(f['id']), 'seltext': seltext,
                                 'pos0': pos0, 'pos1': pos1,
                                 'owner': self.app.settings['codername'], 'memo': "",
@@ -5751,13 +6138,14 @@ class DialogCodeText(QtWidgets.QWidget):
         self.clear_edit_variables()
         self.ui.plainTextEdit.installEventFilter(self.eventFilterTT)
         self.annotations = self.app.get_annotations()
-        self.load_file(self.file_)
-        self.update_file_tooltip()
-        self.highlight()
+        if self.file_ is not None:  # No open file when the file filter matches none
+            self.load_file(self.file_)
+            self.update_file_tooltip()
+            self.highlight()
         text_cursor = self.ui.plainTextEdit.textCursor()
         if self.edit_pos > len(self.ui.plainTextEdit.toPlainText()):
             self.edit_pos = max(0, len(self.ui.plainTextEdit.toPlainText()) - 1)
-        text_cursor.setPosition(self.edit_pos, QtGui.QTextCursor.MoveMode.MoveAnchor)
+        text_cursor.setPosition(self.text_positions.to_qt(self.edit_pos), QtGui.QTextCursor.MoveMode.MoveAnchor)
         self.ui.plainTextEdit.setTextCursor(text_cursor)
         msg = _("Text reverted to prior to edit")
         Message(self.app, _("Undo last edited text"), msg).exec()
@@ -5838,7 +6226,7 @@ class DialogCodeText(QtWidgets.QWidget):
             self.coding_margin.hide()
         self._set_margin_container_visibility(False)
 
-        temp_edit_pos = self.ui.plainTextEdit.textCursor().position() + self.file_['start']
+        temp_edit_pos = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position()) + self.file_['start']
         if temp_edit_pos > 0:
             self.edit_pos = temp_edit_pos
         self.ui.groupBox.hide()
@@ -5857,6 +6245,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.text = file_result['fulltext']
         self.ai_search_message_shown = False
         self.ui.plainTextEdit.setPlainText(self.text)
+        self.text_positions.refresh()
         self.prev_text = copy(self.text)
         self.ui.plainTextEdit.removeEventFilter(self.eventFilterTT)
         self.get_cases_codings_annotations()
@@ -5870,7 +6259,7 @@ class DialogCodeText(QtWidgets.QWidget):
         text_cursor = self.ui.plainTextEdit.textCursor()
         if self.edit_pos >= len(self.text):
             self.edit_pos = len(self.text) - 1
-        text_cursor.setPosition(self.edit_pos, QtGui.QTextCursor.MoveMode.MoveAnchor)
+        text_cursor.setPosition(self.text_positions.to_qt(self.edit_pos), QtGui.QTextCursor.MoveMode.MoveAnchor)
         self.ui.plainTextEdit.setTextCursor(text_cursor)
 
     def edit_mode_off(self):
@@ -5897,9 +6286,13 @@ class DialogCodeText(QtWidgets.QWidget):
             cur = self.app.conn.cursor()
             cur.execute("update source set fulltext=? where id=?", (self.text, self.file_['id']))
             self.app.conn.commit()
+            links_without_segment = linked_ids_without_segment(self.app, 'ctid')
             for item in self.code_deletions:
                 cur.execute(item)
+            deleted_links = delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
             self.app.conn.commit()
+            if deleted_links:
+                self._emit_project_table_changes(['coded_links'])
             self.code_deletions = []
             self.ed_update_codings()
             self.ed_update_annotations()
@@ -5922,7 +6315,7 @@ class DialogCodeText(QtWidgets.QWidget):
         text_cursor = self.ui.plainTextEdit.textCursor()
         if self.edit_pos > len(self.ui.plainTextEdit.toPlainText()):
             self.edit_pos = max(0, len(self.ui.plainTextEdit.toPlainText()) - 1)
-        text_cursor.setPosition(self.edit_pos, QtGui.QTextCursor.MoveMode.MoveAnchor)
+        text_cursor.setPosition(self.text_positions.to_qt(self.edit_pos), QtGui.QTextCursor.MoveMode.MoveAnchor)
         self.ui.plainTextEdit.setTextCursor(text_cursor)
 
         # repaint the margin after exiting edit mode. load_file (called
@@ -5934,6 +6327,11 @@ class DialogCodeText(QtWidgets.QWidget):
         # text and positions in memory. Only when something was actually edited.
         if text_edited:
             self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'])
+        if self.tables_changed_while_editing:
+            tables = list(self.tables_changed_while_editing)
+            self.tables_changed_while_editing = set()
+            self.get_files(preserve_current_file=True)
+            self._on_project_data_changed(tables, None)
 
     def edit_mode_find(self, direction:str="next"):
         """  Move forward or backward through the edit document.
@@ -5961,7 +6359,7 @@ class DialogCodeText(QtWidgets.QWidget):
         try:
             if direction == "next":
                 for match in pattern.finditer(self.text):
-                    if match.start() > cursor.position():
+                    if match.start() > self.text_positions.from_qt(cursor.position()):
                         result = match.start()
                         break
             else:  # previous
@@ -5969,16 +6367,16 @@ class DialogCodeText(QtWidgets.QWidget):
                 for match in pattern.finditer(self.text):
                     matches.insert(0, match.start())
                 for match in matches:
-                    if match + len(search_term) < cursor.position():
+                    if match + len(search_term) < self.text_positions.from_qt(cursor.position()):
                         result = match
                         break
         except re.error:
             logger.exception('Failed searching text for %s', search_term)
         if result is None:
             return
-        cursor.setPosition(result)
+        cursor.setPosition(self.text_positions.to_qt(result))
         self.ui.plainTextEdit.setTextCursor(cursor)
-        cursor.setPosition(cursor.position() + len(search_term), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(result + len(search_term)), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.plainTextEdit.setTextCursor(cursor)
 
     def update_positions(self):
@@ -5998,6 +6396,7 @@ class DialogCodeText(QtWidgets.QWidget):
         """
 
         self.edit_mode_has_changed = True
+        self.text_positions.refresh()
         if self.no_codes_annotes_cases:
             return
 
@@ -6246,22 +6645,22 @@ class DialogCodeText(QtWidgets.QWidget):
         cursor = self.ui.plainTextEdit.textCursor()
         for item in self.ed_casetext:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.green)
                 cursor.setCharFormat(format_)
         for item in self.ed_annotations:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.yellow)
                 cursor.setCharFormat(format_)
         for item in self.ed_codetext:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.red)
                 cursor.setCharFormat(format_)
@@ -6277,7 +6676,8 @@ class DialogCodeText(QtWidgets.QWidget):
         format_.setFontPointSize(self.app.settings['docfontsize'])
         cursor = self.ui.plainTextEdit.textCursor()
         cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(len(self.ui.plainTextEdit.toPlainText()), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(len(self.ui.plainTextEdit.toPlainText())),
+                           QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(format_)
         self.ui.plainTextEdit.blockSignals(False)
 
@@ -6724,8 +7124,8 @@ class DialogCodeText(QtWidgets.QWidget):
                         start = 0
                         endpos = 0
                     text_cursor = self.ui.plainTextEdit.textCursor()
-                    text_cursor.setPosition(start)
-                    text_cursor.setPosition(endpos, QtGui.QTextCursor.MoveMode.KeepAnchor)
+                    text_cursor.setPosition(self.text_positions.to_qt(start))
+                    text_cursor.setPosition(self.text_positions.to_qt(endpos), QtGui.QTextCursor.MoveMode.KeepAnchor)
                     self.ui.plainTextEdit.setTextCursor(text_cursor)
                     self.ui.plainTextEdit.setFocus()
                     QtCore.QTimer.singleShot(0, self.scroll_text_into_view)  # scroll into view after window is updated
@@ -6795,8 +7195,8 @@ class DialogCodeText(QtWidgets.QWidget):
             return None
 
         # Get the adjusted start and end positions from the text editor's current selection
-        pos0 = self.ui.plainTextEdit.textCursor().selectionStart() + self.file_['start']
-        pos1 = self.ui.plainTextEdit.textCursor().selectionEnd() + self.file_['start']
+        pos0 = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionStart()) + self.file_['start']
+        pos1 = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionEnd()) + self.file_['start']
         if pos0 == pos1:
             return None
 
@@ -6832,28 +7232,39 @@ class DialogCodeText(QtWidgets.QWidget):
                 coded_text_list.append(item)
         if not coded_text_list:
             return
-        code_to_handle = coded_text_list[-1]
+        codes_to_handle = [coded_text_list[-1]]
         if len(coded_text_list) > 1:
-            ui = DialogSelectItems(self.app, coded_text_list, _("Select code to resize"), "single")
+            ui = DialogSelectItems(self.app, coded_text_list, _("Select code to resize. Select multiple if exactly overlapping."), "multiple")
             if ui.exec():
-                code_to_handle = ui.get_selected()
+                codes_to_handle = ui.get_selected()
             else:
                 return
+        # Ensure all codes have same segment length
+        pos0 = codes_to_handle[0]['pos0']
+        pos1 = codes_to_handle[0]['pos1']
+        if len(codes_to_handle) > 1:
+            for c in codes_to_handle:
+                if c['pos0'] != pos0 or c['pos1'] != pos1:
+                    msg = _("Selected codes have differing start and end positions to other codes selected.\nMultiple selected coded segments must have identical positions")
+                    Message(self.app,_('Different positions'),msg, 'warning').exec()
+                    return
+
         self.hide_resize_handles()
 
         # Create start handle
         cursor_start = self.ui.plainTextEdit.textCursor()
-        cursor_start.setPosition(max(0, code_to_handle['pos0'] - self.file_['start']))
+        cursor_start.setPosition(self.text_positions.to_qt(max(0, codes_to_handle[0]['pos0'] - self.file_['start'])))
         rect_start = self.ui.plainTextEdit.cursorRect(cursor_start)
-        h_start = CodeResizeHandle(self.ui.plainTextEdit, True, code_to_handle, self)
+        h_start = CodeResizeHandle(self.ui.plainTextEdit, True, codes_to_handle, self)
         h_start.move(rect_start.x() - 6, rect_start.y() + 2)
         self.active_handles.append(h_start)
 
         # Create end handle
         cursor_end = self.ui.plainTextEdit.textCursor()
-        cursor_end.setPosition(min(len(self.ui.plainTextEdit.toPlainText()), code_to_handle['pos1'] - self.file_['start']))
+        cursor_end.setPosition(self.text_positions.to_qt(min(len(self.ui.plainTextEdit.toPlainText()),
+                                                             codes_to_handle[0]['pos1'] - self.file_['start'])))
         rect_end = self.ui.plainTextEdit.cursorRect(cursor_end)
-        h_end = CodeResizeHandle(self.ui.plainTextEdit, False, code_to_handle, self)
+        h_end = CodeResizeHandle(self.ui.plainTextEdit, False, codes_to_handle, self)
         h_end.move(rect_end.x() - 6, rect_end.y() + 2)
         self.active_handles.append(h_end)
 
@@ -6864,53 +7275,52 @@ class DialogCodeText(QtWidgets.QWidget):
             h.deleteLater()
         self.active_handles = []
 
-    def update_code_position_from_handle(self, code_item, new_pos, is_start, orig_pos0, orig_pos1):
-        """ Receive final drop coordinates from a handle and update the database. """
+    def update_code_position_from_handle(self, code_items, new_pos, is_start, orig_pos0, orig_pos1):
+        """ Receive final drop coordinates from a handle and update the database. 
+        For one or more codes if they have exact same start and end positions. """
+
         if is_start:
-            if new_pos >= code_item['pos1']:
-                code_item['pos0'] = orig_pos0  # Revert visually
+            if new_pos >= code_items[0]['pos1']:
+                for code_item in code_items:
+                    code_item['pos0'] = orig_pos0  # Revert visually
                 self.hide_resize_handles()
                 self.unlight()
                 self.highlight()
                 return
-            code_item['pos0'] = new_pos
+            for code_item in code_items:
+                code_item['pos0'] = new_pos
         else:
-            if new_pos <= code_item['pos0']:
-                code_item['pos1'] = orig_pos1  # Revert visually
+            if new_pos <= code_items[0]['pos0']:
+                for code_item in code_items:
+                    code_item['pos1'] = orig_pos1  # Revert visually
                 self.hide_resize_handles()
                 self.unlight()
                 self.highlight()
                 return
-            code_item['pos1'] = new_pos
+            for code_item in code_items:
+                code_item['pos1'] = new_pos
 
+        cursor = self.ui.plainTextEdit.textCursor()
+        cursor.setPosition(self.text_positions.to_qt(code_items[0]['pos0'] - self.file_['start']))
+        cursor.setPosition(self.text_positions.to_qt(code_items[0]['pos1'] - self.file_['start']),
+                           QtGui.QTextCursor.MoveMode.KeepAnchor)
+        seltext = cursor.selectedText()
+
+        sql = "update code_text set pos0=?, pos1=?, seltext=? where ctid=?"
         cur = self.app.conn.cursor()
-        cur.execute("select substr(fulltext,?,?) from source where id=?",
-                    [code_item['pos0'] + 1, code_item['pos1'] - code_item['pos0'], code_item['fid']])
-        res = cur.fetchone()
-        
-        if not res:
-            # Revert on extraction error
-            code_item['pos0'] = orig_pos0
-            code_item['pos1'] = orig_pos1
-            self.hide_resize_handles()
-            self.unlight()
-            self.highlight()
-            return
-        seltext = res[0]
-
-        try:
-            sql = "update code_text set pos0=?, pos1=?, seltext=? where ctid=?"
-            cur.execute(sql, [code_item['pos0'], code_item['pos1'], seltext, code_item['ctid']])
-            self.app.conn.commit()
-            self.app.delete_backup = False
-            self._emit_project_table_changes(['code_text'])
-        except sqlite3.IntegrityError:
-            self.app.conn.rollback()
-            # Revert in-memory positions to undo temporary highlight
-            code_item['pos0'] = orig_pos0
-            code_item['pos1'] = orig_pos1
-            Message(self.app, _("Duplicate Error"),
-                    _("This code already exists at this exact location."), "warning").exec()
+        for code_item in code_items:
+            try:
+                cur.execute(sql, [code_item['pos0'], code_item['pos1'], seltext, code_item['ctid']])
+                self.app.conn.commit()
+                self.app.delete_backup = False
+                self._emit_project_table_changes(['code_text'])
+            except sqlite3.IntegrityError:
+                self.app.conn.rollback()
+                # Revert in-memory positions to undo temporary highlight
+                code_item['pos0'] = orig_pos0
+                code_item['pos1'] = orig_pos1
+                Message(self.app, _("Duplicate Error"),
+                        _("This code already exists at this exact location."), "warning").exec()
         self.hide_resize_handles()
         self.get_coded_text_update_eventfilter_tooltips()
 
