@@ -3618,14 +3618,10 @@ class DialogAIChat(QtWidgets.QDialog):
                 reflection_methodology_gate = reflection_state["methodology_gate"]
                 methodology_gate = self._merge_methodology_gate(methodology_gate, reflection_methodology_gate)
                 reflection_action = reflection_state["action"]
-                reflection_next_step_note = reflection_state["next_step_note"]
                 continue_deferred_calls = reflection_state["continue_deferred_calls"]
                 revised_calls = reflection_state["revised_calls"]
                 proposed_next_calls = reflection_state["proposed_next_calls"]
-                short_reflection_note = self._short_reflection_next_step_note(
-                    reflection_summary,
-                    reflection_next_step_note,
-                )
+                short_reflection_note = self._short_reflection_note(reflection_summary)
                 if short_reflection_note != "":
                     self._emit_mcp_status_text(signals, chat_idx, short_reflection_note, status_kind="reflection")
                 if self._is_methodology_gate_blocking(reflection_methodology_gate):
@@ -4426,14 +4422,10 @@ class DialogAIChat(QtWidgets.QDialog):
                 reflection_methodology_gate = reflection_state["methodology_gate"]
                 methodology_gate = self._merge_methodology_gate(methodology_gate, reflection_methodology_gate)
                 reflection_action = reflection_state["action"]
-                reflection_next_step_note = reflection_state["next_step_note"]
                 continue_deferred_calls = reflection_state["continue_deferred_calls"]
                 revised_calls = reflection_state["revised_calls"]
                 proposed_next_calls = reflection_state["proposed_next_calls"]
-                short_reflection_note = self._short_reflection_next_step_note(
-                    reflection_summary,
-                    reflection_next_step_note,
-                )
+                short_reflection_note = self._short_reflection_note(reflection_summary)
                 if short_reflection_note != "":
                     self._emit_mcp_status_text(signals, chat_idx, short_reflection_note, status_kind="reflection")
                 if self._is_methodology_gate_blocking(reflection_methodology_gate):
@@ -5235,14 +5227,10 @@ data collected. This information will accompany every prompt sent to the AI, res
                 reflection_methodology_gate = reflection_state["methodology_gate"]
                 methodology_gate = self._merge_methodology_gate(methodology_gate, reflection_methodology_gate)
                 reflection_action = reflection_state["action"]
-                reflection_next_step_note = reflection_state["next_step_note"]
                 continue_deferred_calls = reflection_state["continue_deferred_calls"]
                 revised_calls = reflection_state["revised_calls"]
                 proposed_next_calls = reflection_state["proposed_next_calls"]
-                short_reflection_note = self._short_reflection_next_step_note(
-                    reflection_summary,
-                    reflection_next_step_note,
-                )
+                short_reflection_note = self._short_reflection_note(reflection_summary)
                 if short_reflection_note != "":
                     self._emit_mcp_status_text(signals, chat_idx, short_reflection_note, status_kind="reflection")
                 if self._is_methodology_gate_blocking(reflection_methodology_gate):
@@ -7750,17 +7738,13 @@ data collected. This information will accompany every prompt sent to the AI, res
 
         data = reflection_data if isinstance(reflection_data, dict) else {}
         reflection_summary = str(data.get("reflection_summary", "")).strip()
-        next_step_note = str(data.get("next_step_note", "")).strip()
         answer_brief = str(data.get("answer_brief", "")).strip()
         methodology_gate = self._extract_methodology_gate(data)
         user_decision_required = self._json_bool(data.get("user_decision_required", False), False)
         decision_question = self._normalize_progress_note(data.get("decision_question", ""), max_length=600)
         decision_context = self._normalize_progress_note(data.get("decision_context", ""), max_length=600)
         if user_decision_required and decision_question == "":
-            decision_question = self._normalize_progress_note(
-                next_step_note if next_step_note != "" else reflection_summary,
-                max_length=600,
-            )
+            decision_question = self._normalize_progress_note(reflection_summary, max_length=600)
         action = str(data.get("action", "")).strip().lower()
         if action not in ("call_mcp", "final_answer", "ask_user"):
             if user_decision_required:
@@ -7808,7 +7792,6 @@ data collected. This information will accompany every prompt sent to the AI, res
         return {
             "action": action,
             "reflection_summary": reflection_summary,
-            "next_step_note": next_step_note,
             "answer_brief": answer_brief,
             "methodology_gate": methodology_gate,
             "continue_deferred_calls": continue_deferred_calls,
@@ -7857,13 +7840,10 @@ data collected. This information will accompany every prompt sent to the AI, res
         payload = {"chat_idx": chat_idx, "status": status, "status_kind": str(status_kind).strip()}
         signals.progress.emit(json.dumps(payload, ensure_ascii=False))
 
-    def _short_reflection_next_step_note(self, reflection_summary: str,
-                                         model_next_step_note: str) -> str:
-        """Keep reflection content, only shorten/format it for UI display."""
+    def _short_reflection_note(self, reflection_summary: str) -> str:
+        """Shorten the reflection summary for the chat status display."""
 
         candidate = self._normalize_progress_note(reflection_summary, max_length=1000)
-        if candidate == "":
-            candidate = self._normalize_progress_note(model_next_step_note, max_length=1000)
         if candidate == "":
             return ""
 
@@ -8654,16 +8634,12 @@ data collected. This information will accompany every prompt sent to the AI, res
                 reflection_methodology_gate = reflection_state["methodology_gate"]
                 methodology_gate = self._merge_methodology_gate(methodology_gate, reflection_methodology_gate)
                 reflection_action = reflection_state["action"]
-                reflection_next_step_note = reflection_state["next_step_note"]
                 continue_deferred_calls = reflection_state["continue_deferred_calls"]
                 revised_calls = reflection_state["revised_calls"]
                 proposed_next_calls = reflection_state["proposed_next_calls"]
                 if continue_deferred_calls and len(deferred_calls) > 0:
                     revised_calls = self._merge_mcp_call_lists(revised_calls, deferred_calls, max_queued_calls)
-                short_reflection_note = self._short_reflection_next_step_note(
-                    reflection_summary,
-                    reflection_next_step_note,
-                )
+                short_reflection_note = self._short_reflection_note(reflection_summary)
                 if short_reflection_note != "":
                     self._emit_mcp_status_text(signals, chat_idx, short_reflection_note, status_kind="reflection")
                 if self._is_methodology_gate_blocking(reflection_methodology_gate):

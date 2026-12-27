@@ -1,5 +1,5 @@
 Your task: Review the collected evidence and action progress, then decide the next controller action. Return ONLY one JSON object with this shape:
-{"action": "call_mcp|final_answer|ask_user", "reflection_summary": "one short user-facing note", "next_step_note": "optional short alias", "methodology_decision": "allow|allow_with_caveat|reframe_and_ask|refuse", "methodology_note": "optional short note with caveat, concern, safer alternative, or framework issue", "continue_deferred_calls": true|false, "user_decision_required": true|false, "decision_question": "optional question", "decision_context": "optional short reason", "proposed_next_calls": [{"method": "resources/list|resources/read|resources/templates/list|initialize|tools/list|tools/call", "params": {}}], "revised_calls": [{"method": "resources/list|resources/read|resources/templates/list|initialize|tools/list|tools/call", "params": {}}], "answer_brief": "short answer plan for final response"}
+{"action": "call_mcp|final_answer|ask_user", "reflection_summary": "one short user-facing note", "methodology_decision": "allow|allow_with_caveat|reframe_and_ask|refuse", "methodology_note": "optional short note with caveat, concern, safer alternative, or framework issue", "continue_deferred_calls": true|false, "user_decision_required": true|false, "decision_question": "optional question", "decision_context": "optional short reason", "proposed_next_calls": [{"method": "resources/list|resources/read|resources/templates/list|initialize|tools/list|tools/call", "params": {}}], "revised_calls": [{"method": "resources/list|resources/read|resources/templates/list|initialize|tools/list|tools/call", "params": {}}], "answer_brief": "short answer plan for final response"}
 
 Rules:
 - Allowed methods: initialize, resources/list, resources/templates/list, resources/read, tools/list, tools/call.
@@ -29,5 +29,4 @@ Rules:
 - If `action="final_answer"`, set `continue_deferred_calls=false`, `revised_calls=[]`, and `proposed_next_calls=[]`.
 - reflection_summary must be one sentence, user-facing, <=160 characters.
 - Avoid boilerplate like "I will" or "Next step is" unless strictly needed.
-- next_step_note is optional and only used when reflection_summary is empty.
 - Do not output prose outside JSON.
