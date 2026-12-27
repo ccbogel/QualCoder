@@ -55,6 +55,7 @@ class ViewCharts(QDialog):
         self.settings = app.settings
         self.conn = app.conn
         self.attribute_file_ids = []  # For filtering based on attribute selection
+        self.attribute_parameters = []  # Parameters of the attribute selection
         self.case_id = -1
         self.attributes_msg = ""  # Tooltip msg for filtering based on attribute selection
         self.attribute_case_ids_and_names = []  # Used for Case heatmaps based on attribute selection
@@ -253,6 +254,8 @@ class ViewCharts(QDialog):
             return
         changed_tables = set(tables)
         self._refresh_filter_comboboxes(changed_tables)
+        if self.attribute_parameters and changed_tables.intersection({"attribute", "attribute_type", "case_text"}):
+            self._update_files_from_attributes()
         if not changed_tables.intersection({"attribute", "attribute_type"}):
             return
         self._refresh_attribute_controls()
@@ -405,42 +408,64 @@ class ViewCharts(QDialog):
         [3] modifier: > < == != like between
         [4] comparison value as list, one item or two items for between
 
-        sqls are NOT parameterised.
         Results from multiple parameters are intersected, an AND boolean function.
         Results stored in attribute_file_ids as list of file_id integers
         """
 
-        self.attribute_file_ids = []
-        self.attribute_case_ids_and_names = []
-        self.attributes_msg = ""
         ui = DialogSelectAttributeParameters(self.app)
         ok = ui.exec()
         if not ok:
-            self.ui.pushButton_attributes.setToolTip("")
             return
-        # Run a series of sql based on each selected attribute
-        # Apply a set to the resulting ids to determine the final list of ids
-        # use the methods in the report_attributes.py
-        # using file and case parameters and selected 'and' or 'or'
-        self.attribute_file_ids = ui.result_file_ids
+        if len(ui.parameters) > 1 and not ui.result_file_ids:
+            Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
+        if not ui.result_file_ids:
+            self._clear_attribute_selection()
+            return
+        self._set_files_from_attributes(ui)
+        # Attributes replace any file or case selection
+        for combobox in (self.ui.comboBox_file, self.ui.comboBox_case):
+            combobox.blockSignals(True)
+            combobox.setCurrentIndex(0)
+            combobox.blockSignals(False)
+
+    def _set_files_from_attributes(self, ui):
+        """ Limit the charts to the files that match the attributes, using file and case parameters.
+        Args:
+            ui : DialogSelectAttributeParameters
+        """
+
+        self.attribute_parameters = ui.parameters
+        self.attribute_file_ids = ui.result_file_ids or [-1]  # An empty list is all files, no file has id -1
         self.attributes_msg = ui.tooltip_msg.replace(_("Show files:"), "")
-        if not self.attribute_file_ids:
-            self.attributes_msg = ""
-            self.ui.pushButton_attributes.setIcon(QtGui.QIcon())
-        else:
-            self.ui.pushButton_attributes.setIcon(qta.icon('mdi6.variable'))
-            # Attributes replace any file or case selection
-            for combobox in (self.ui.comboBox_file, self.ui.comboBox_case):
-                combobox.blockSignals(True)
-                combobox.setCurrentIndex(0)
-                combobox.blockSignals(False)
-            # Cases with text in the selected files, for the Case heatmap
-            file_ids = ",".join(str(id_) for id_ in self.attribute_file_ids)
-            cur = self.app.conn.cursor()
-            cur.execute("select distinct cases.caseid, cases.name from cases join case_text on "
-                        f"case_text.caseid=cases.caseid where case_text.fid in ({file_ids}) order by cases.name")
-            self.attribute_case_ids_and_names = cur.fetchall()
+        self.ui.pushButton_attributes.setIcon(qta.icon('mdi6.variable'))
         self.ui.pushButton_attributes.setToolTip(self.attributes_msg)
+        # Cases with text in the selected files, for the Case heatmap
+        file_ids = ",".join(str(id_) for id_ in self.attribute_file_ids)
+        cur = self.app.conn.cursor()
+        cur.execute("select distinct cases.caseid, cases.name from cases join case_text on "
+                    f"case_text.caseid=cases.caseid where case_text.fid in ({file_ids}) order by cases.name")
+        self.attribute_case_ids_and_names = cur.fetchall()
+
+    def _update_files_from_attributes(self):
+        """ Match the attributes again, as their values changed.
+        Called by: _on_project_data_changed """
+
+        ui = DialogSelectAttributeParameters(self.app)
+        ui.match_parameters(self.attribute_parameters)
+        if len(ui.parameters) == 1:  # Boolean parameter, the attributes no longer exist
+            self._clear_attribute_selection()
+            return
+        self._set_files_from_attributes(ui)
+
+    def _clear_attribute_selection(self):
+        """ Remove the attribute selection, charts are no longer limited by attributes. """
+
+        self.attribute_parameters = []
+        self.attribute_file_ids = []
+        self.attribute_case_ids_and_names = []
+        self.attributes_msg = ""
+        self.ui.pushButton_attributes.setToolTip("")
+        self.ui.pushButton_attributes.setIcon(QtGui.QIcon())
 
     def clear_combobox_files(self):
         """ Clear file selection if a case is selected.
@@ -449,11 +474,7 @@ class ViewCharts(QDialog):
         self.ui.comboBox_file.blockSignals(True)
         self.ui.comboBox_file.setCurrentIndex(0)
         self.ui.comboBox_file.blockSignals(False)
-        self.attribute_file_ids = []
-        self.attribute_case_ids_and_names = []
-        self.attributes_msg = ""
-        self.ui.pushButton_attributes.setToolTip("")
-        self.ui.pushButton_attributes.setIcon(QtGui.QIcon())
+        self._clear_attribute_selection()
 
     def clear_combobox_cases(self):
         """ Clear case selection if a file is selected.
@@ -463,11 +484,7 @@ class ViewCharts(QDialog):
         self.ui.comboBox_case.blockSignals(True)
         self.ui.comboBox_case.setCurrentIndex(0)
         self.ui.comboBox_case.blockSignals(False)
-        self.attribute_file_ids = []
-        self.attribute_case_ids_and_names = []
-        self.attributes_msg = ""
-        self.ui.pushButton_attributes.setToolTip("")
-        self.ui.pushButton_attributes.setIcon(QtGui.QIcon())
+        self._clear_attribute_selection()
         self.case_id = -1
 
     def set_stopwords_filepath(self):
@@ -2225,7 +2242,7 @@ class ViewCharts(QDialog):
                     code_counts.append(self.heatmap_counter_by_file_and_code(owner, file_[0], code_['cid']))
                 data.append(code_counts)
         if heatmap_type == "Case":
-            if not self.attribute_case_ids_and_names:  # self.attribute_file_ids:
+            if not self.attribute_file_ids:
                 sql = "select caseid, name from cases order by name"
                 cur.execute(sql)
                 cases = cur.fetchall()

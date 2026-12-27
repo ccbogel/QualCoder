@@ -139,7 +139,8 @@ class DialogManageAttributes(QtWidgets.QDialog):
         font = f'font: {self.app.settings["fontsize"]}pt '
         font += f'"{self.app.settings["font"]}";'
         dialog_assign.setStyleSheet(font)
-        dialog_assign.exec()
+        if not dialog_assign.exec():
+            return
         case_or_file = "case"
         if ui.radioButton_files.isChecked():
             case_or_file = "file"
@@ -172,6 +173,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
             sql = "insert into attribute (name, value, id, attr_type, date, owner) values (?,?,?,?,?,?)"
             cur.execute(sql, (item['name'], "", id_[0], case_or_file, now_date, self.app.settings['codername']))
         self.app.conn.commit()
+        self.app.delete_backup = False
         self._emit_project_table_changes(["attribute_type", "attribute"])
         self.fill_table_widget()
         self.parent_textEdit.append(f"{_('Attribute added: ')}{item['name']} -> {_(case_or_file)}")
@@ -199,9 +201,10 @@ class DialogManageAttributes(QtWidgets.QDialog):
                     cur.execute("delete from attribute where name = ?", (name,))
                     cur.execute("delete from attribute_type where name = ?", (name,))
         self.app.conn.commit()
+        self.app.delete_backup = False
         self._emit_project_table_changes(["attribute_type", "attribute"])
         self.attributes = []
-        cur.execute("select name, date, owner, memo, caseOrFile, valuetype from attribute_type")
+        cur.execute("select name, date, owner, memo, caseOrFile, valuetype from attribute_type order by name")
         result = cur.fetchall()
         keys = 'name', 'date', 'owner', 'memo', 'caseOrFile', 'valuetype'
         for row in result:
@@ -226,6 +229,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
                 cur = self.app.conn.cursor()
                 cur.execute("update attribute_type set memo=? where name=?", (memo, self.attributes[x]['name']))
                 self.app.conn.commit()
+                self.app.delete_backup = False
                 self._emit_project_table_changes(["attribute_type"])
             if memo == "":
                 self.ui.tableWidget.setItem(x, self.MEMO_COLUMN, QtWidgets.QTableWidgetItem())
@@ -257,6 +261,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
             cur = self.app.conn.cursor()
             cur.execute('update attribute_type set valuetype="character" where name=?', [attr_name])
             self.app.conn.commit()
+            self.app.delete_backup = False
             self._emit_project_table_changes(["attribute_type"])
             self.get_attributes()
             self.fill_table_widget()
@@ -282,6 +287,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
                 cur.execute("update attribute set name=? where name=?", (new_name, self.attributes[x]['name']))
                 rename_memo_links(self.app, "attribute", self.attributes[x]['name'], new_name)
                 self.app.conn.commit()
+                self.app.delete_backup = False
                 self._emit_project_table_changes(["attribute_type", "attribute", "memo_links"])
                 self.parent_textEdit.append(
                     _("Attribute renamed from: ") + self.attributes[x]['name'] + _(" to ") + new_name)

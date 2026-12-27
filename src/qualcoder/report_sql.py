@@ -228,7 +228,7 @@ class DialogSQL(QtWidgets.QDialog):
         if self.ui.checkBox_quote.isChecked():
             quote_option = csv.QUOTE_ALL
         delimiter_ = str(self.ui.comboBox_delimiter.currentText())
-        if delimiter_ == "tab":
+        if len(delimiter_) > 1:  # The word tab, also when it is translated
             delimiter_ = "\t"
         with open(filepath, 'wt', encoding='utf-8-sig') as export_file:
             csv_writer = csv.writer(export_file, delimiter=delimiter_, quoting=quote_option)
@@ -585,10 +585,11 @@ class DialogSQL(QtWidgets.QDialog):
 
         text_, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Text contains:"),
                                                    QtWidgets.QLineEdit.EchoMode.Normal, str(self.cell_value))
-        if ok and text_ != '':
-            for r in range(0, self.ui.tableWidget_results.rowCount()):
-                if self.ui.tableWidget_results.item(r, self.col).text().find(text_) == -1:
-                    self.ui.tableWidget_results.setRowHidden(r, True)
+        if not ok or text_ == '':
+            return
+        for r in range(0, self.ui.tableWidget_results.rowCount()):
+            if self.ui.tableWidget_results.item(r, self.col).text().find(text_) == -1:
+                self.ui.tableWidget_results.setRowHidden(r, True)
         self.ui.label.setText(str(len(self.file_data) - 1) + _(" rows [filtered]"))
         self.queryFilters += "\n" + self.ui.tableWidget_results.horizontalHeaderItem(self.col).text() + \
                              " like: " + text_
@@ -599,10 +600,11 @@ class DialogSQL(QtWidgets.QDialog):
 
         text_, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Text contains:"),
                                                    QtWidgets.QLineEdit.EchoMode.Normal, str(self.cell_value))
-        if ok and text_ != '':
-            for r in range(0, self.ui.tableWidget_results.rowCount()):
-                if self.ui.tableWidget_results.item(r, self.col).text().startswith(text_) is False:
-                    self.ui.tableWidget_results.setRowHidden(r, True)
+        if not ok or text_ == '':
+            return
+        for r in range(0, self.ui.tableWidget_results.rowCount()):
+            if self.ui.tableWidget_results.item(r, self.col).text().startswith(text_) is False:
+                self.ui.tableWidget_results.setRowHidden(r, True)
         self.ui.label.setText(str(len(self.file_data) - 1) + _(" rows [filtered]"))
         self.ui.label.setToolTip(self.queryTime)
         self.queryFilters += "\n" + self.ui.tableWidget_results.horizontalHeaderItem(self.col).text() + \
@@ -820,8 +822,42 @@ JOIN code_name y ON y.cid = b.cid \n\
 -- WHERE x.name = "code name"  -- Uncomment and give a specific code name to filter the results \n\
 GROUP BY a.ctid \n\
 ORDER BY s.name, a.pos0',
+               '-- OVERLAPPING TEXT CODES WITH DOUBLE UPs\n\
+-- SHOWS CODE1 SHARED WITH CODE2 AND ON A SEPARATE LINE CODE2 SHARED WITH CODE1\n\
+SELECT s.name AS Filename, a.seltext AS Extract1, \n\
+  substr(a.seltext, max(b.pos0 - a.pos0, 0) + 1,\n\
+    min(a.pos1, b.pos1) - max(a.pos0, b.pos0)) AS shared_text,\n\
+  a.owner AS Coder1, x.name as Code1,\n\
+ b.owner AS Coder2, y.name AS Code2,\n\
+  CASE WHEN a.ctid IN (SELECT ctid FROM code_text_visible)\n\
+        AND b.ctid IN (SELECT ctid FROM code_text_visible)\n\
+       THEN "" ELSE "hidden coder" END AS note\n\
+FROM code_text a\n\
+JOIN source s ON s.id = a.fid\n\
+JOIN code_name x ON x.cid = a.cid\n\
+JOIN code_text b ON b.fid = a.fid AND b.cid <> a.cid\n\
+  AND b.pos0 < a.pos1 AND b.pos1 > a.pos0\n\
+JOIN code_name y ON y.cid = b.cid\n\
+--WHERE x.name = "codename1"  -- limit which codes\n\
+--  AND y.name IN ("codename2","codename3")  -- limit which overlapping codes\n\
+ORDER BY length(shared_text), s.name, a.pos0',
+'-- OVERLAPPING CODED TEXT OF ALL CODES UNDER TWO CATEGORIES\n\
+SELECT x.name AS Category1_codes, y.name AS Category2_codes, s.name AS File,\n\
+  a.seltext AS Extract1, b.seltext AS Extract2,\n\
+  a.owner AS Coder1, b.owner AS Coder2\n\
+FROM code_text a\n\
+JOIN source s ON s.id = a.fid\n\
+JOIN code_name x ON x.cid = a.cid\n\
+JOIN code_cat xcat ON xcat.catid = x.catid\n\
+JOIN code_text b ON b.fid = a.fid\n\
+  AND b.pos0 < a.pos1 AND b.pos1 > a.pos0\n\
+JOIN code_name y ON y.cid = b.cid\n\
+JOIN code_cat ycat ON ycat.catid = y.catid\n\
+WHERE xcat.name = "CATEGORYNAME1"  -- Replace category name\n\
+  AND ycat.name = "CATEGORYNAME2" -- Replace category name\n\
+ORDER BY x.name, y.name, s.name, a.pos0, b.pos0',
 
-               '-- ALL OR SELECTED ANNOTATIONS\nselect annotation.anid as "Annotation ID" , annotation.memo as "Annotation text", \n\
+'-- ALL OR SELECTED ANNOTATIONS\nselect annotation.anid as "Annotation ID" , annotation.memo as "Annotation text", \n\
 annotation.fid as "File ID" , source.name as "File name", annotation.pos0 as "Start position", \n\
 annotation.pos1 as "End position", annotation.owner as "Coder name", annotation.date as "Date" from annotation \n\
 left join source on source.id = annotation.fid \n\

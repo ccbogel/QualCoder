@@ -14,7 +14,7 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU Lesser General Public License along with QualCoder.
 If not, see <https://www.gnu.org/licenses/>.
 
-Authors: Colin Curtain C, Kai Droege, Justin Missaghieh--Poncet, Lorenzo Salomao
+Authors: Colin Curtain C, Kai Droege, Justin Missaghieh--Poncet, Lorenzo Salomón
 https://github.com/ccbogel/QualCoder
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
@@ -26,7 +26,8 @@ the matrix analyses of IRaMuTeQ (tabchi2, tabchi2mcnemar, tabfrequence).
 A segment (text unit) is counted in the cell of its two variable modalities.
 The chi-square test of independence is the classic Pearson chi2 (no continuity
 correction by default, as in IRaMuTeQ); the McNemar test applies to a paired 2x2
-table (e.g. the same question asked at two times).
+table (e.g. the same question asked at two times), so both variables must have
+the same two categories.
 """
 
 import logging
@@ -151,6 +152,12 @@ def mcnemar_test(matrix, correction: bool = True) -> dict:
             "n_pairs": discordant}
 
 
+def is_paired_2x2(result: dict) -> bool:
+    """True when the two variables of a crosstab have the same two categories. """
+
+    return len(result["row_labels"]) == 2 and result["row_labels"] == result["col_labels"]
+
+
 def crosstab(segments: list, row_variable: str, col_variable: str, correction: bool = False) -> dict:
     """Full crosstab of two partition variables: counts, totals, percentages and
     the chi-square test of independence.
@@ -196,14 +203,14 @@ def crosstab_rows(result: dict) -> list:
     ["n", value], ["Cramer's V", value].
     """
 
-    rows = [[""] + list(result["col_labels"]) + ["total"]]
+    rows = [[""] + list(result["col_labels"]) + [_("total")]]
     for i, label in enumerate(result["row_labels"]):
         rows.append([label] + [int(v) for v in result["matrix"][i]] + [int(result["row_totals"][i])])
-    rows.append(["total"] + [int(v) for v in result["col_totals"]] + [result["total"]])
+    rows.append([_("total")] + [int(v) for v in result["col_totals"]] + [result["total"]])
     chi2 = result["chi2"]
     rows.append(["chi2", round(chi2["chi2"], 6)])
     rows.append(["df", chi2["df"]])
     rows.append(["p", format_p(chi2["p"])])
     rows.append(["n", chi2["n"]])
-    rows.append(["Cramer's V", round(chi2["cramers_v"], 6)])
+    rows.append([_("Cramer's V"), round(chi2["cramers_v"], 6)])
     return rows

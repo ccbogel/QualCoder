@@ -14,7 +14,7 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU Lesser General Public License along with QualCoder.
 If not, see <https://www.gnu.org/licenses/>.
 
-Authors: Colin Curtain C, Kai Droege, Justin Missaghieh--Poncet, Lorenzo Salomao
+Authors: Colin Curtain C, Kai Droege, Justin Missaghieh--Poncet, Lorenzo Salomón
 https://github.com/ccbogel/QualCoder
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
@@ -29,9 +29,10 @@ can be unit-tested without a GUI:
 - corpus: build the analysable corpus (segments with variables) from a
   QualCoder project database, and export it to the IRaMuTeQ text format.
 - text: tokenisation, normalisation, stopwords and light stemming.
+- function_words: articles, pronouns, prepositions... of each language.
 - lexicon: sparse lexical table (forms x segments), active/supplementary forms.
 - descstats: descending (lexicometric) statistics.
-- specificites: chi-square specificities per partition variable.
+- specificites: chi-square or hypergeometric specificities per partition variable.
 - keyness: characteristic forms (keyness) per modality or per Reinert class,
   with chi2, log-likelihood ratio, frequency and docprop measures.
 - ca: correspondence analysis (CA) via SVD, and multiple correspondence
@@ -48,7 +49,10 @@ from .errors import AnalysisCancelled
 from .corpus import (
     build_segments,
     build_coded_segments,
+    build_case_segments,
     build_document_segments,
+    build_corpus_segments,
+    project_variables,
     variable_values,
     available_variables,
     iramuteq_token,
@@ -83,6 +87,7 @@ from .ca import (
 from .concordance import find_matches, concordance, concordance_rows
 from .keyness import MEASURES, lr_statistic, keyness, reinert_keyness, keyness_rows
 from .crosstabs import (
+    is_paired_2x2,
     frequency_table,
     frequency_table_rows,
     contingency_table,
@@ -106,7 +111,10 @@ __all__ = [
     "AnalysisCancelled",
     "build_segments",
     "build_coded_segments",
+    "build_case_segments",
     "build_document_segments",
+    "build_corpus_segments",
+    "project_variables",
     "variable_values",
     "available_variables",
     "iramuteq_token",
@@ -152,6 +160,7 @@ __all__ = [
     "keyness",
     "reinert_keyness",
     "keyness_rows",
+    "is_paired_2x2",
     "frequency_table",
     "frequency_table_rows",
     "contingency_table",

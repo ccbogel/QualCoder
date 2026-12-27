@@ -32,9 +32,10 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from .color_selector import TextColor
 from .helpers import msecs_to_mins_and_secs, DialogCodeInAV, DialogCodeInImage, DialogCodeInText, \
-    ExportDirectoryPathDialog, Message
+    ExportDirectoryPathDialog, Message, doc_end_position
 from .memo import DialogMemo
 from .select_items import DialogSelectItems
+from .select_linked_coded import delete_segment_links
 
 logger = logging.getLogger(__name__)
 
@@ -154,9 +155,9 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
             self.te.insertHtml(hmsg)
         for row in self.text_results:
             row['file_or_case'] = self.case_or_file
-            row['textedit_start'] = len(self.te.toPlainText())
+            row['textedit_start'] = doc_end_position(self.te)
             self.insert_title(row)
-            row['textedit_end'] = len(self.te.toPlainText())
+            row['textedit_end'] = doc_end_position(self.te)
             self.te.append(f"{row['text']}\n")
             if row['memo']:
                 self.te.append(_("Memo: ") + row['memo'] + "\n")
@@ -195,9 +196,9 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
             self.te.insertHtml(hmsg)
         for counter, row in enumerate(self.image_results):
             row['file_or_case'] = self.case_or_file
-            row['textedit_start'] = len(self.te.toPlainText())
+            row['textedit_start'] = doc_end_position(self.te)
             self.insert_title(row)
-            row['textedit_end'] = len(self.te.toPlainText())
+            row['textedit_end'] = doc_end_position(self.te)
             img = {'mediapath': row['mediapath'], 'x1': row['x1'], 'y1': row['y1'], 'width': row['width'],
                    'height': row['height'], 'pdf_page': row['pdf_page']}
             self.put_image_into_textedit(img, counter, self.te)
@@ -238,12 +239,12 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
             self.te.insertHtml(hmsg)
         for row in self.av_results:
             row['file_or_case'] = self.case_or_file
-            row['textedit_start'] = len(self.te.toPlainText())
+            row['textedit_start'] = doc_end_position(self.te)
             self.insert_title(row)
             start = msecs_to_mins_and_secs(row['pos0'])
             end = msecs_to_mins_and_secs(row['pos1'])
             self.te.insertHtml(f'<br />Time: [{start} - {end}] ')
-            row['textedit_end'] = len(self.te.toPlainText())
+            row['textedit_end'] = doc_end_position(self.te)
             if row['memo'] != "":
                 self.te.append(_("Memo: ") + row['memo'] + "\n")
             else:
@@ -420,6 +421,8 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
             return
         if action == action_unmark:
             cur = self.app.conn.cursor()
+            id_key = {'text': 'ctid', 'image': 'imid', 'av': 'avid'}[item['type']]
+            deleted_links = delete_segment_links(self.app, id_key, [item['res'][id_key]])
             if item['type'] == "text":
                 cur.execute("delete from code_text where ctid=?", [item['res']['ctid']])
                 self.app.conn.commit()
@@ -431,7 +434,8 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
                 self.app.conn.commit()
             self.get_coded_segments_all_files()
             self.app.delete_backup = False
-            self._emit_project_table_changes(self.CODED_TABLES.get(item['type'], []))
+            self._emit_project_table_changes(self.CODED_TABLES.get(item['type'], []) +
+                                             (['coded_links'] if deleted_links else []))
             return
         if action == action_memo:
             self.edit_memo(item)
@@ -652,9 +656,9 @@ class DialogCodedIds(QtWidgets.QDialog):
                 self.text_results.append(res_dict)
             # Text insertion into textEdit
             for row in self.text_results:
-                row['textedit_start'] = len(self.te.toPlainText())
+                row['textedit_start'] = doc_end_position(self.te)
                 self.insert_title(row)
-                row['textedit_end'] = len(self.te.toPlainText())
+                row['textedit_end'] = doc_end_position(self.te)
                 self.te.append(f"{row['text']}\n")
                 if row['memo']:
                     self.te.append(_("Memo: ") + row['memo'] + "\n")
@@ -675,9 +679,9 @@ class DialogCodedIds(QtWidgets.QDialog):
                     self.image_results.append(res_dict)
             # Image - textEdit insertion
             for counter, row in enumerate(self.image_results):
-                row['textedit_start'] = len(self.te.toPlainText())
+                row['textedit_start'] = doc_end_position(self.te)
                 self.insert_title(row)
-                row['textedit_end'] = len(self.te.toPlainText())
+                row['textedit_end'] = doc_end_position(self.te)
                 img = {'mediapath': row['mediapath'], 'x1': row['x1'], 'y1': row['y1'], 'width': row['width'],
                        'height': row['height'], 'pdf_page': row['pdf_page']}
                 self.put_image_into_textedit(img, counter, self.te)
@@ -703,12 +707,12 @@ class DialogCodedIds(QtWidgets.QDialog):
                     self.av_results.append(res_dict)
             # A/V - textEdit insertion
             for row in self.av_results:
-                row['textedit_start'] = len(self.te.toPlainText())
+                row['textedit_start'] = doc_end_position(self.te)
                 self.insert_title(row)
                 start = msecs_to_mins_and_secs(row['pos0'])
                 end = msecs_to_mins_and_secs(row['pos1'])
                 self.te.insertHtml(f'<br />Time: [{start} - {end}] ')
-                row['textedit_end'] = len(self.te.toPlainText())
+                row['textedit_end'] = doc_end_position(self.te)
                 if row['memo'] != "":
                     self.te.append(_("Memo: ") + row['memo'] + "\n")
                 else:

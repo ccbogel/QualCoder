@@ -21,7 +21,7 @@ https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
-from copy import copy, deepcopy
+from copy import copy
 import logging
 import openpyxl
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
@@ -432,64 +432,67 @@ class DialogReportRelations(QtWidgets.QDialog):
             self.file_ids
         """
 
-        # Clear ui
-        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
         ui = DialogSelectAttributeParameters(self.app)
-
         ui.fill_parameters(self.attributes)
-        temp_attributes = deepcopy(self.attributes)
-        self.attributes = []
-
         ok = ui.exec()
         if not ok:
-            self.attributes = temp_attributes
-            self.ui.pushButton_file_attributes.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            if self.attributes:
-                self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
-                self.ui.pushButton_select_files.setIcon(qta.icon('mdi6.file-outline', options=[{'scale_factor': 1.4}]))
             return
-        self.attributes = ui.parameters
-        if len(self.attributes) == 1:  # Boolean parameter, no attributes selected
-            self.ui.pushButton_file_attributes.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            self.attributes = []
-            # Without attributes the analysis goes back to all coded text files
-            self.files = self._get_coded_text_files()
-            self.all_files_selected = True
-            self.ui.pushButton_select_files.setToolTip(_("All files selected"))
+        if len(ui.parameters) == 1:  # Boolean parameter, no attributes selected
+            self._use_all_files()
             return
         # Limit to text files
-        matching_text_files = [f for f in self.app.get_text_filenames() if f['id'] in ui.result_file_ids]
-        if not matching_text_files:
+        result_file_ids = set(ui.result_file_ids)
+        if not any(f['id'] in result_file_ids for f in self.app.get_text_filenames()):
             Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
-            # The file selection did not change, keep showing the previous attributes
-            self.attributes = temp_attributes
-            self.ui.pushButton_file_attributes.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            if self.attributes:
-                self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
             return
+        self._set_files_from_attributes(ui)
+        Message(self.app, _("Files selected by attributes"), self.ui.pushButton_file_attributes.toolTip()).exec()
 
+    def _set_files_from_attributes(self, ui):
+        """ Limit the analysis to the text files that match the attributes.
+        Args:
+            ui : DialogSelectAttributeParameters
+        """
+
+        self.attributes = ui.parameters
         self.files = []
         self.all_files_selected = False
+        result_file_ids = set(ui.result_file_ids)
         msg = ui.tooltip_msg
-        for file_ in matching_text_files:
+        for file_ in self.app.get_text_filenames():
+            if file_['id'] not in result_file_ids:
+                continue
             file_['fid'] = file_['id']  # Need fid key for calucte_code_relations
             self.files.append(file_)
             if len(self.files) <= 20:
                 msg += f"\n{file_['name']}"
         if len(self.files) > 20:
             msg += "\n" + _("and more. Total files:") + f" {len(self.files)}"
-        Message(self.app, _("Files selected by attributes"), msg).exec()
-
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.setToolTip(msg)
         self.ui.pushButton_select_files.setToolTip(_("Select files"))
         self.ui.pushButton_select_files.setIcon(qta.icon('mdi6.file-outline', options=[{'scale_factor': 1.4}]))
+
+    def _use_all_files(self):
+        """ Without attributes, the analysis goes back to all coded text files. """
+
+        self.attributes = []
+        self.files = self._get_coded_text_files()
+        self.all_files_selected = True
+        self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+        self.ui.pushButton_select_files.setToolTip(_("All files selected"))
+
+    def _update_files_from_attributes(self):
+        """ Match the attributes again, as their values changed.
+        Called by: _on_project_data_changed """
+
+        ui = DialogSelectAttributeParameters(self.app)
+        ui.match_parameters(self.attributes)
+        if len(ui.parameters) == 1:  # Boolean parameter, the attributes no longer exist
+            self._use_all_files()
+            return
+        self._set_files_from_attributes(ui)
 
     def get_code_data(self):
         """ Called from init. gets code_names, categories and owner names.
@@ -509,6 +512,8 @@ class DialogReportRelations(QtWidgets.QDialog):
         if source is self or not isinstance(tables, list):
             return
         tables = set(tables)
+        if self.attributes and not tables.isdisjoint({"attribute", "attribute_type", "case_text"}):
+            self._update_files_from_attributes()
         # Keep the default file list current with newly coded, renamed or deleted files
         if self.all_files_selected and not tables.isdisjoint({"source", "code_text"}):
             self.files = self._get_coded_text_files()

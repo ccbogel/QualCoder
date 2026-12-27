@@ -32,6 +32,7 @@ from PyQt6 import QtCore, QtWidgets, QtGui
 import sqlite3
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 
+from .code_new import DialogNewCode
 from .GUI.ui_dialog_cooccurrence import Ui_Dialog_Coocurrence
 from .helpers import ExportDirectoryPathDialog, Message
 from .report_attributes import DialogSelectAttributeParameters
@@ -217,8 +218,11 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
         if source is self or not isinstance(tables, list):
             return
         tables = set(tables)
+        files_changed = False
+        if self.attributes and not tables.isdisjoint({"attribute", "attribute_type", "case_text"}):
+            files_changed = self._update_files_from_attributes()
         watched_tables = {"code_cat", "code_name", "code_text", "code_image", "source"}
-        if watched_tables.isdisjoint(tables):
+        if watched_tables.isdisjoint(tables) and not files_changed:
             return
 
         if self.selected_file_ids is None:  # All files, include newly imported files
@@ -279,60 +283,74 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             self.file_ids_names
         """
 
-        # Clear ui
-        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
         ui = DialogSelectAttributeParameters(self.app)
         ui.fill_parameters(self.attributes)
-        temp_attributes = deepcopy(self.attributes)
-        self.attributes = []
-
         ok = ui.exec()
         if not ok:
-            self.attributes = temp_attributes
-            self.ui.pushButton_file_attributes.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            if self.attributes:
-                self.ui.pushButton_file_attributes.setIcon(
-                    qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
-                self.ui.pushButton_select_files.setIcon(qta.icon('mdi6.file-outline', options=[{'scale_factor': 1.4}]))
             return
-        self.attributes = ui.parameters
-        if len(self.attributes) == 1:  # Boolean parameter, no attributes selected
-            self.ui.pushButton_file_attributes.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            self.attributes = []
-            self.subtitle_attributes_selected = ""
+        if len(ui.parameters) == 1:  # Boolean parameter, no attributes selected
+            if self.attributes:
+                self._use_all_files()
+                self.process_data()
             return
         if not ui.result_file_ids:
             Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
-            self.ui.pushButton_file_attributes.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-            self.subtitle_attributes_selected = ""
             return
+        self._set_files_from_attributes(ui)
+        Message(self.app, _("Files selected by attributes"), self.ui.pushButton_file_attributes.toolTip()).exec()
+        self.process_data()
 
-        # Limit to text files
-        text_files = self.app.get_text_filenames()
-        self.file_ids_names = []
-        self.selected_file_ids = list(ui.result_file_ids)
-        self.subtitle_files_selected = ""
+    def _set_files_from_attributes(self, ui):
+        """ Limit the report to the files that match the attributes.
+        Args:
+            ui : DialogSelectAttributeParameters
+        """
+
+        self.attributes = ui.parameters
+        self.selected_file_ids = ui.result_file_ids or [-1]  # No file has id -1
+        result_file_ids = set(ui.result_file_ids)
+        self.file_ids_names = [f for f in self.app.get_text_filenames() if f['id'] in result_file_ids]
+        # Image files are only used for their coded areas
+        file_names = [f['name'] for f in self.file_ids_names + self.app.get_image_filenames()
+                      if f['id'] in result_file_ids]
         msg = ui.tooltip_msg
-        for i, file_ in enumerate(text_files):
-            if file_['id'] in ui.result_file_ids:
-                self.file_ids_names.append(file_)
-                if i < 20:
-                    msg += f"\n{file_['name']}"
-        if len(ui.result_file_ids) > 20:
-            msg += f"\nand more. Total files: {len(ui.result_file_ids)}"
-        Message(self.app, _("Files selected by attributes"), msg).exec()
+        for file_name in file_names[:20]:
+            msg += f"\n{file_name}"
+        if len(file_names) > 20:
+            msg += "\n" + _("and more. Total files:") + f" {len(file_names)}"
+        self.subtitle_files_selected = ""
+        self.subtitle_attributes_selected = _("Attributes selected")
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.setToolTip(msg)
         self.ui.pushButton_select_files.setToolTip(_("Select files"))
         self.ui.pushButton_select_files.setIcon(qta.icon('mdi6.file-outline', options=[{'scale_factor': 1.4}]))
-        self.process_data()
-        self.subtitle_attributes_selected = _("Attributes selected")
+
+    def _use_all_files(self):
+        """ Without attributes, the report goes back to all files. """
+
+        self.attributes = []
+        self.file_ids_names = self.app.get_text_filenames()
+        self.selected_file_ids = None
+        self.subtitle_attributes_selected = ""
+        self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+        self.ui.pushButton_select_files.setToolTip(_("All files selected"))
+
+    def _update_files_from_attributes(self):
+        """ Match the attributes again, as their values changed.
+        Called by: _on_project_data_changed
+        Returns:
+            True if the files of the report changed
+        """
+
+        previous_file_ids = set(self.selected_file_ids)
+        ui = DialogSelectAttributeParameters(self.app)
+        ui.match_parameters(self.attributes)
+        if len(ui.parameters) == 1:  # Boolean parameter, the attributes no longer exist
+            self._use_all_files()
+            return True
+        self._set_files_from_attributes(ui)
+        return set(self.selected_file_ids) != previous_file_ids
 
     def select_codes(self):
         """ Select codes. """
@@ -1081,21 +1099,20 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             new_code_name = self.ui.tableWidget.horizontalHeaderItem(col).text() + " | "
             new_code_name += self.ui.tableWidget.verticalHeaderItem(row).text()
             new_code_name = new_code_name.replace("\n", "")
-            new_code_name, ok = QtWidgets.QInputDialog.getText(self, _("New code"), " " * 30 + _("Edit name:") + " " * 30,
-                                                               QtWidgets.QLineEdit.EchoMode.Normal, new_code_name)
-            memo = _("Merged: ") + new_code_name
-            if not ok or new_code_name == '':
+            codes, _categories = self.app.get_codes_categories()
+            ui = DialogNewCode(self.app, codes, "#DDE600", block_existing=True, initial_name=new_code_name,
+                               initial_memo=_("Merged: ") + new_code_name, parent=self)
+            if ui.exec() != QtWidgets.QDialog.DialogCode.Accepted:
                 return
+            result = ui.get_result()
+            new_code_name = result['name']
+            memo = _("Merged: ") + new_code_name  # Memo of each merged coding
             # Insert new code name
-            codes = self.app.get_code_names()
-            if any(code['name'] == new_code_name for code in codes):
-                Message(self.app, _("Code name exists"), _("Choose another code name")).exec()
-                return
             cur = self.app.conn.cursor()
             now_date = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
             cur.execute("insert into code_name (name,memo,owner,date,catid,color) values(?,?,?,?,?,?)",
-                        (new_code_name, memo, self.app.settings['codername'], now_date,
-                         None, "#DDE600"))  # Vibrant yellow colour
+                        (new_code_name, result['memo'], self.app.settings['codername'], now_date, None,
+                         result['color']))
             self.app.conn.commit()
             self.app.delete_backup = False
             cur.execute("select last_insert_rowid()")

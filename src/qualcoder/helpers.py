@@ -56,6 +56,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets, sip  # sip: detect deleted C++ objec
 from .color_selector import TextColor
 from .GUI.ui_dialog_code_context_image import Ui_Dialog_code_context_image
 from .GUI.ui_dialog_start_and_end_marks import Ui_Dialog_StartAndEndMarks
+from .text_positions import TextPositionMap
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -773,6 +774,7 @@ class DialogCodeInText(QtWidgets.QDialog):
         self.te = QtWidgets.QTextEdit()
         self.te.setStyleSheet(font)
         self.te.setPlainText(file_text['fulltext'])
+        self.text_positions = TextPositionMap(file_text['fulltext'])
         self.te.ensureCursorVisible()
         self.te.installEventFilter(self)
         self.te.setReadOnly(True)
@@ -783,7 +785,7 @@ class DialogCodeInText(QtWidgets.QDialog):
         # Make marked text visible in view.
         text_cursor = self.te.textCursor()
         cur_pos = self.data['pos1']
-        text_cursor.setPosition(cur_pos)
+        text_cursor.setPosition(self.text_positions.to_qt(cur_pos))
         self.te.setTextCursor(text_cursor)
         self.event_filter_on = True
         if self.event_filter_on:
@@ -801,11 +803,12 @@ class DialogCodeInText(QtWidgets.QDialog):
 
         cursor = self.te.textCursor()
         cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(len(self.te.toPlainText()) - 1, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(len(self.te.toPlainText()) - 1),
+                           QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(QtGui.QTextCharFormat())
 
-        cursor.setPosition(self.data['pos0'], QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(self.data['pos1'], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(self.data['pos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(self.text_positions.to_qt(self.data['pos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
         fmt = QtGui.QTextCharFormat()
         brush = QtGui.QBrush(QtGui.QColor(self.data['color']))
         fmt.setBackground(brush)
@@ -822,8 +825,8 @@ class DialogCodeInText(QtWidgets.QDialog):
 
         self.event_filter_on = False
         cursor = self.te.textCursor()
-        cursor.setPosition(data['pos0'], QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(data['pos1'], QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(data['pos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(self.text_positions.to_qt(data['pos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
         fmt = QtGui.QTextCharFormat()
         brush = QtGui.QBrush(QtGui.QColor(data['color']))
         fmt.setBackground(brush)
@@ -833,7 +836,7 @@ class DialogCodeInText(QtWidgets.QDialog):
         # Make marked text visible, in view.
         text_cursor = self.te.textCursor()
         cur_pos = data['pos1']
-        text_cursor.setPosition(cur_pos)
+        text_cursor.setPosition(self.text_positions.to_qt(cur_pos))
 
     def eventFilter(self, object_, event):
         """ To detect key events in the textedit.
@@ -1738,7 +1741,7 @@ class CodeResizeHandle(QtWidgets.QWidget):
             self.raise_()
 
             # Clamp new position to text boundaries
-            new_pos = cursor.position() + self.main_dialog.file_['start']
+            new_pos = self.main_dialog.text_positions.from_qt(cursor.position()) + self.main_dialog.file_['start']
             max_pos = len(self.main_dialog.text) + self.main_dialog.file_['start']
             min_pos = self.main_dialog.file_['start']
             new_pos = max(min_pos, min(new_pos, max_pos))
@@ -1764,7 +1767,7 @@ class CodeResizeHandle(QtWidgets.QWidget):
             self.dragging = False
             viewport_pos = self.editor.viewport().mapFromGlobal(event.globalPosition().toPoint())
             cursor = self.editor.cursorForPosition(viewport_pos)
-            new_pos = cursor.position() + self.main_dialog.file_['start']
+            new_pos = self.main_dialog.text_positions.from_qt(cursor.position()) + self.main_dialog.file_['start']
             # Pass original positions for potential revert
             self.main_dialog.update_code_position_from_handle(self.code_items, new_pos, self.is_start, self.orig_pos0,
                                                               self.orig_pos1)
@@ -1869,6 +1872,70 @@ def single_line_text(text):
     return " ".join(str(text or "").split())
 
 
+def xlsx_cell_to_text(value):
+    """ Text of an Excel cell value. Zero is kept, a date without time is yyyy-mm-dd. """
+
+    if value is None:
+        return ""
+    if isinstance(value, datetime.datetime) and value.time() == datetime.time():
+        value = value.date()
+    return str(value)
+
+
+def attribute_name_for_import(app, name, case_or_file):
+    """ An attribute name can only be used once in a project.
+    A name already used by the other type of attribute gets a prefix, e.g. case_Name or file_Name. """
+
+    cur = app.conn.cursor()
+    cur.execute("select caseOrFile from attribute_type where name=?", [name])
+    res = cur.fetchone()
+    if res is None or res[0] == case_or_file:
+        return name
+    return attribute_name_for_import(app, f"{case_or_file}_{name}", case_or_file)
+
+
+class TableRowFilter:
+    """ Rows hidden by the context menu filters of a table.
+    The criteria are kept, to hide the rows again when the table is refilled. """
+
+    def __init__(self, table):
+        self.table = table
+        self.criteria = []  # Tuples of column header, its occurrence, operator (= or like), text
+
+    def add(self, column, operator, text_):
+        """ Hide the rows that do not match this column text. """
+
+        headers = self._headers()
+        # An attribute may be named as another column, e.g. Name
+        self.criteria.append((headers[column], headers[:column].count(headers[column]), operator, text_))
+        self.hide_rows()
+
+    def _headers(self):
+        return [self.table.horizontalHeaderItem(column).text() for column in range(self.table.columnCount())]
+
+    def clear(self):
+        """ Show all rows. """
+
+        self.criteria = []
+        for row in range(self.table.rowCount()):
+            self.table.setRowHidden(row, False)
+
+    def hide_rows(self):
+        """ Hide the rows that do not match every criterion. """
+
+        headers = self._headers()
+        for header, occurrence, operator, text_ in self.criteria:
+            columns = [column for column, name in enumerate(headers) if name == header]
+            if occurrence >= len(columns):  # Attribute renamed or deleted
+                continue
+            column = columns[occurrence]
+            for row in range(self.table.rowCount()):
+                item = self.table.item(row, column)
+                cell_text = item.text() if item is not None else ""
+                if (operator == "=" and cell_text != text_) or (operator == "like" and text_ not in cell_text):
+                    self.table.setRowHidden(row, True)
+
+
 def annotations_tooltip_html(annotations):
     """ Tooltip of the annotation icon in a coding margin. """
 
@@ -1896,6 +1963,7 @@ class ToolTipEventFilter(QtCore.QObject):
     offset = 0
     app = None
     linked_segment_keys = frozenset()  # Coded segments with links, set by the coding dialog
+    text_positions = None  # Position map of the text edit, set by the coding dialog
 
     def set_codes_and_annotations(self, app, code_text, codes, annotations, file_):
         """ Code_text contains the coded text to be displayed in a tooltip.
@@ -1926,6 +1994,8 @@ class ToolTipEventFilter(QtCore.QObject):
         if event.type() == QtCore.QEvent.Type.ToolTip:
             cursor = receiver.cursorForPosition(event.pos())
             pos = cursor.position()
+            if self.text_positions is not None:
+                pos = self.text_positions.from_qt(pos)
             receiver.setToolTip("")
             text_ = ""
             multiple_msg = '<p style="color:#f89407">' + _("Press O to cycle overlapping codes") + "</p>"

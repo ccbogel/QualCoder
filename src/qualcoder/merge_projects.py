@@ -24,14 +24,15 @@ https://qualcoder.org/
 import datetime
 import logging
 from pathlib import Path
+from PyQt6 import QtCore, QtWidgets
 import re
 import shutil
 import sqlite3
 
-from PyQt6 import QtCore, QtWidgets
-
 from .helpers import Message
 from .memo import remap_segment_links
+from .text_positions import (EMOJI_CHARACTER_GLOB, LegacyTextPositions, WIDE_CHARACTER_GLOB,
+                             emojis_counted_without_library_note, uses_legacy_positions)
 
 logger = logging.getLogger(__name__)
 
@@ -180,7 +181,7 @@ class DialogMergePreview(QtWidgets.QDialog):
 
 
 class MergeProjects:
-    """ Merge one external Qualcoder project (source) database into existing project (destination).
+    """ Merge one external QualCoder project (source) database into existing project (destination).
     Copies unmatched files from source project folders to destination project folders.
     Adds new (unmatched) source categories to destination database.
     Adds new (unmatched) source code names to destination database.
@@ -189,6 +190,7 @@ class MergeProjects:
     Adds cases and case_text (links to text file segments and images and A/V)
     Add attributes for files and cases.
     Existing attribute values in destination are not over-written, unless already blank
+    Add Linked Coded Segments
      """
 
     def __init__(self, app, path_s, show_preview=True):
@@ -213,9 +215,11 @@ class MergeProjects:
         self.attribute_types_s = []  # For new attributes that are not existing in the destination database
         self.attributes_s = []  # values for Case and File attributes
         self.memo_links_s = []  # links between memos, from database version v20
+        self.coded_links_s = []  # links between coded segments, from database version v20
         self.merged_memo_rows = []  # (table, column, rowid) of inserted memos with coded segment links
         self.cases_s = []
         self.case_text_s = []  # case text and links to non-text files
+        self.converted_text_positions = 0  # Positions converted from a source project older than v21
         self.preview_sections = []  # Read only summary of what would be added
         self.merge_cancelled = False
         self.copied_files = []  # Removed again if the merge is cancelled
@@ -272,6 +276,7 @@ class MergeProjects:
             self.insert_attributes()
             self.update_segment_links_in_merged_memos()
             self.insert_memo_links()
+            self.insert_linked_coded_segments()
             self.conn_d.commit()  # One transaction for the whole merge
         except MergeCancelled:
             self.conn_d.rollback()
@@ -285,6 +290,7 @@ class MergeProjects:
             logger.exception("Merge projects failed")
             self.summary_msg += "\n" + _("Merge failed, no changes were made. ") + f"{err}\n"
             self.close_connections()
+            print(err)  # tmp
             Message(self.app, _('Project not merged'), _("Merge failed") + f"\n{err}").exec()
             return
         try:
@@ -540,6 +546,8 @@ class MergeProjects:
         add(_("Attribute values"), str(attribute_values))
         if self.memo_links_s:
             add(_("Links between memos"), str(len(self.memo_links_s)))
+        if self.converted_text_positions:
+            add(_("Text positions updated for emojis and special characters"), str(self.converted_text_positions))
         return sections
 
     def report_text(self, merged):
@@ -1111,6 +1119,71 @@ class MergeProjects:
         if added:
             self.summary_msg += _("Adding links between memos: ") + f"{added}\n"
 
+    def convert_legacy_text_positions(self, cur_s):
+        """ A source project saved before database v21 mixed Qt and text positions, and its
+        auto-coding shifted positions after emojis. Convert its coded text, annotations and case text
+        as when such a project is opened, so the merged positions and the check for codings already
+        in this project are right. Only files with emojis or characters that Qt counts twice need it. """
+
+        rows_by_file = {}
+        for kind, rows in (('code_text', self.code_text_s), ('annotation', self.annotations_s),
+                           ('case_text', self.case_text_s)):
+            for row in rows:
+                file_rows = rows_by_file.setdefault(row['fid'], {'code_text': [], 'annotation': [], 'case_text': []})
+                file_rows[kind].append(row)
+        cur_s.execute("select id from source where fulltext glob ? or fulltext glob ?",
+                      [WIDE_CHARACTER_GLOB, EMOJI_CHARACTER_GLOB])
+        counted_without_library = False
+        for fid in [r[0] for r in cur_s.fetchall() if r[0] in rows_by_file]:
+            cur_s.execute("select fulltext from source where id=?", [fid])
+            legacy = LegacyTextPositions(cur_s.fetchone()[0])
+            coded = rows_by_file[fid]['code_text']
+            new_ranges = [result[:2] + (result[3],) for result in legacy.coded_text_ranges(coded)]
+            other = rows_by_file[fid]['annotation'] + rows_by_file[fid]['case_text']
+            new_ranges += [legacy.stored_range(row['pos0'], row['pos1'])[:2] + (None,) for row in other]
+            for row, (pos0, pos1, seltext) in zip(coded + other, new_ranges):
+                if seltext is not None:
+                    row['seltext'] = seltext
+                if (pos0, pos1) != (row['pos0'], row['pos1']):
+                    row['pos0'], row['pos1'] = pos0, pos1
+                    self.converted_text_positions += 1
+            counted_without_library = counted_without_library or legacy.emojis_counted_without_library
+        if counted_without_library:
+            self.summary_msg += emojis_counted_without_library_note() + "\n"
+    def insert_linked_coded_segments(self):
+        """ Links between coded segments, with the ids of this project.
+        self.update_segment_links_in_merged_memos() has been called
+        """
+
+        if not self.coded_links_s:
+            return
+        cur_d = self.conn_d.cursor()
+        added = 0
+        for coded_link_tuple in self.coded_links_s:
+            # Update fromid and toid
+            coded_link = list(coded_link_tuple)
+            types = [0, 2]  # positions for fromtype, totype, +1 for fromid, toid
+            for coded_type in types:
+                if coded_link[coded_type] == 'ctid':
+                    for dest_coded_text in self.code_text_s:
+                        if dest_coded_text['ctid'] == coded_link[coded_type + 1]:
+                            coded_link[coded_type + 1] = dest_coded_text['newctid']
+                if coded_link[coded_type] == 'imid':
+                    for dest_coded_text in self.code_image_s:
+                        if dest_coded_text['imid'] == coded_link[coded_type + 1]:
+                            coded_link[coded_type + 1] = dest_coded_text['newimid']
+                if coded_link[coded_type] == 'avid':
+                    for dest_coded_text in self.code_image_s:
+                        if dest_coded_text['avid'] == coded_link[coded_type + 1]:
+                            coded_link[coded_type + 1] = dest_coded_text['avid']
+
+            # coded_link: fromtype, fromid, totype, toid,reltype,relstrength, memo, direction, date, owner
+            cur_d.execute("insert into coded_links (fromtype, fromid, totype, toid, reltype,relstrength,memo,direction, date, owner) "
+                          "values (?,?,?,?,?,?,?,?,?,?)", coded_link)
+            added += 1
+        if added:
+            self.summary_msg += _("Adding coded segment links: ") + f"{added}\n"
+
     def get_source_data(self) -> bool:
         """ Load the database data into Lists of Dictionaries.
         Return:
@@ -1131,6 +1204,7 @@ class MergeProjects:
         self.attribute_types_s = []
         self.attributes_s = []
         self.memo_links_s = []
+        self.coded_links_s = []
         cur_s = self.conn_s.cursor()
         # Database version must be v5 or higher
         try:
@@ -1281,6 +1355,8 @@ class MergeProjects:
             c = {"caseid": i[0], "newcaseid": -1, "fid": i[1], "newfid": -1, "pos0": i[2], "pos1": i[3],
                  "owner": i[4], "date": i[5], "memo": i[6]}
             self.case_text_s.append(c)
+        if uses_legacy_positions(version[0]):
+            self.convert_legacy_text_positions(cur_s)
         # Attribute type data
         sql_attr_type = "select name, memo, date, owner, caseOrFile, valuetype from attribute_type"
         cur_s.execute(sql_attr_type)
@@ -1313,4 +1389,9 @@ class MergeProjects:
         if cur_s.fetchone() is not None:
             cur_s.execute("select fromtype, fromid, totype, toid, date, owner from memo_links")
             self.memo_links_s = cur_s.fetchall()
+        # Linked coded segments, from database v20
+        cur_s.execute("select 1 from sqlite_master where type='table' and name='coded_links'")
+        if cur_s.fetchone() is not None:
+            cur_s.execute("select fromtype, fromid, totype, toid,reltype,relstrength,memo,direction, date, owner from coded_links")
+        self.coded_links_s = cur_s.fetchall()
         return True
