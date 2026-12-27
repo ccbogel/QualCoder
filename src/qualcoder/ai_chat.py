@@ -3591,6 +3591,7 @@ class DialogAIChat(QtWidgets.QDialog):
                         status_kind="reflection",
                         signals=signals,
                         chat_idx=chat_idx,
+                        has_deferred_calls=bool(deferred_calls),
                     )
                 except TimeoutError:
                     latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')
@@ -4395,6 +4396,7 @@ class DialogAIChat(QtWidgets.QDialog):
                         status_kind="reflection",
                         signals=signals,
                         chat_idx=chat_idx,
+                        has_deferred_calls=bool(deferred_calls_for_next_round),
                     )
                 except TimeoutError:
                     latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')
@@ -4450,17 +4452,11 @@ class DialogAIChat(QtWidgets.QDialog):
                     stop_reason = "final_answer"
                     break
 
+                if continue_deferred_calls and deferred_calls_for_next_round:
+                    revised_calls = self._merge_mcp_call_lists(
+                        revised_calls, deferred_calls_for_next_round, max_queued_calls
+                    )
                 current_round_calls, deferred_calls = self._split_mcp_call_queue(revised_calls, max_calls_per_round)
-                if continue_deferred_calls and len(deferred_calls) > 0:
-                    current_round_calls = self._merge_mcp_call_lists(current_round_calls, deferred_calls, max_calls_per_round)
-                if len(current_round_calls) == 0:
-                    if continue_deferred_calls and len(deferred_calls_for_next_round) > 0:
-                        current_round_calls, deferred_calls = self._split_mcp_call_queue(
-                            deferred_calls_for_next_round,
-                            max_calls_per_round,
-                        )
-                    else:
-                        deferred_calls = []
                 deferred_calls_for_next_round = list(deferred_calls)
                 if len(current_round_calls) == 0:
                     stop_reason = "no_more_valid_calls"
@@ -5200,6 +5196,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                         status_kind="reflection",
                         signals=signals,
                         chat_idx=chat_idx,
+                        has_deferred_calls=bool(deferred_calls_for_next_round),
                     )
                 except TimeoutError:
                     latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')
@@ -5255,17 +5252,11 @@ data collected. This information will accompany every prompt sent to the AI, res
                     stop_reason = "final_answer"
                     break
 
+                if continue_deferred_calls and deferred_calls_for_next_round:
+                    revised_calls = self._merge_mcp_call_lists(
+                        revised_calls, deferred_calls_for_next_round, max_queued_calls
+                    )
                 current_round_calls, deferred_calls = self._split_mcp_call_queue(revised_calls, max_calls_per_round)
-                if continue_deferred_calls and len(deferred_calls) > 0:
-                    current_round_calls = self._merge_mcp_call_lists(current_round_calls, deferred_calls, max_calls_per_round)
-                if len(current_round_calls) == 0:
-                    if continue_deferred_calls and len(deferred_calls_for_next_round) > 0:
-                        current_round_calls, deferred_calls = self._split_mcp_call_queue(
-                            deferred_calls_for_next_round,
-                            max_calls_per_round,
-                        )
-                    else:
-                        deferred_calls = []
                 deferred_calls_for_next_round = list(deferred_calls)
                 if len(current_round_calls) == 0:
                     stop_reason = "no_more_valid_calls"
@@ -7221,7 +7212,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                          response_schema: Optional[Dict[str, Any]] = None,
                          context: str = 'mcp_json_control',
                          model_kind: str = 'large',
-                         run_context=None) -> Dict[str, Any]:
+                         run_context=None, *, has_deferred_calls: bool = False) -> Dict[str, Any]:
         """Invoke a JSON response and validate MCP decisions before returning.
 
         Args:
@@ -7231,6 +7222,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             context: Label for request logging.
             model_kind: Configured model profile to invoke.
             run_context: Existing run context for cancellation and request tracking.
+            has_deferred_calls: Whether the reflection can continue an existing execution queue.
         """
 
         response_format = None
@@ -7259,6 +7251,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                 if control_response:
                     return parse_mcp_control_response(
                         data, reflection=schema_name == 'mcp_reflection_control',
+                        has_deferred_calls=has_deferred_calls,
                     )
                 return data if isinstance(data, dict) else {}
             except ValueError as err:
@@ -7271,7 +7264,8 @@ data collected. This information will accompany every prompt sent to the AI, res
                     HumanMessage(content=(
                         'Your controller response is invalid: ' + str(err)[:2000]
                         + '\nReturn one corrected JSON object using the response schema and phase rules. '
-                        'Use nonempty executable calls for call_mcp; for ask_user provide a question, '
+                        'For call_mcp, provide executable calls or continue an existing deferred queue. '
+                        'For ask_user, provide a question, '
                         'set user_decision_required=true and leave executable calls empty; '
                         'for final_answer leave all call lists empty. '
                         'A blocking methodology decision requires final_answer. '
@@ -7349,7 +7343,8 @@ data collected. This information will accompany every prompt sent to the AI, res
                                            model_kind: str = 'large',
                                            step_name: str = '',
                                            status_kind: str = '',
-                                           signals=None, chat_idx: int = -1) -> Dict[str, Any]:
+                                           signals=None, chat_idx: int = -1,
+                                           *, has_deferred_calls: bool = False) -> Dict[str, Any]:
         """Run one internal JSON LLM step with a visible soft timeout and a hard wall-clock timeout."""
 
         if status_kind == "reflection":
@@ -7363,6 +7358,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                 response_schema=response_schema,
                 context=context,
                 model_kind=model_kind,
+                has_deferred_calls=has_deferred_calls,
             )
 
         soft_timeout, hard_timeout = self._internal_json_step_timeouts()
@@ -7396,6 +7392,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                     context=context,
                     model_kind=model_kind,
                     run_context=run_context,
+                    has_deferred_calls=has_deferred_calls,
                 )
             except Exception as err:
                 error_holder["error"] = err
@@ -8607,6 +8604,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                         status_kind="reflection",
                         signals=signals,
                         chat_idx=chat_idx,
+                        has_deferred_calls=bool(deferred_calls),
                     )
                 except TimeoutError:
                     latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')

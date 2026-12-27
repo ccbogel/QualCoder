@@ -121,7 +121,16 @@ class TestMcpControlValidation(TestCase):
                 with self.subTest(reflection=reflection, action=payload['action']):
                     self.assertEqual(payload, parse_mcp_control_response(payload, reflection))
         deferred = controller_payload(True, action='call_mcp', continue_deferred_calls=True)
-        self.assertEqual(deferred, parse_mcp_control_response(deferred, True))
+        self.assertEqual(deferred, parse_mcp_control_response(deferred, True, has_deferred_calls=True))
+
+    def test_empty_deferred_queue_clears_flag_when_revised_calls_exist(self):
+        payload = controller_payload(
+            True, action='call_mcp', continue_deferred_calls=True,
+            revised_calls=[{'method': 'initialize', 'params': {}}],
+        )
+        response = parse_mcp_control_response(payload, reflection=True)
+        self.assertEqual({**payload, 'continue_deferred_calls': False}, response)
+        self.assertEqual(payload, parse_mcp_control_response(payload, True, has_deferred_calls=True))
 
     def test_contradictory_actions_are_rejected_in_both_phases(self):
         for reflection in (False, True):
@@ -142,6 +151,7 @@ class TestMcpControlValidation(TestCase):
                 {'action': 'ask_user', 'user_decision_required': True,
                  'decision_question': 'Continue?', 'methodology_decision': 'reframe_and_ask'},
                 {'action': 'call_mcp', calls_key: [call], 'user_decision_required': True},
+                {'action': 'call_mcp', calls_key: [call], 'proposed_next_calls': [call]},
             ]
             if reflection:
                 changes.extend([
@@ -265,11 +275,30 @@ class TestMcpControlInvocation(TestCase):
         self.dialog = SimpleNamespace(app=SimpleNamespace(ai=self.ai))
         self.dialog._extract_first_json_object = MethodType(DialogAIChat._extract_first_json_object, self.dialog)
 
-    def invoke(self, schema_name: str = 'mcp_planner_control') -> dict:
+    def invoke(self, schema_name: str = 'mcp_planner_control', *, has_deferred_calls: bool = False) -> dict:
         return DialogAIChat._invoke_json_llm(
             self.dialog, [], schema_name=schema_name,
             response_schema=mcp_control_json_schema(schema_name == 'mcp_reflection_control'),
+            has_deferred_calls=has_deferred_calls,
         )
+
+    def test_continuation_without_executable_work_is_corrected(self):
+        deferred = controller_payload(True, action='call_mcp', continue_deferred_calls=True)
+        final = controller_payload(True)
+        self.ai.invoke_with_logging.side_effect = [
+            SimpleNamespace(content=json.dumps(deferred)),
+            SimpleNamespace(content=json.dumps(final)),
+        ]
+        self.assertEqual(final, self.invoke('mcp_reflection_control'))
+        self.assertEqual(2, self.ai.invoke_with_logging.call_count)
+        correction = self.ai.invoke_with_logging.call_args.args[0][-1].content
+        self.assertIn('There are no deferred calls to continue', correction)
+
+    def test_existing_deferred_queue_can_continue_without_new_calls(self):
+        deferred = controller_payload(True, action='call_mcp', continue_deferred_calls=True)
+        self.ai.invoke_with_logging.return_value = SimpleNamespace(content=json.dumps(deferred))
+        self.assertEqual(deferred, self.invoke('mcp_reflection_control', has_deferred_calls=True))
+        self.ai.invoke_with_logging.assert_called_once()
 
     def test_bad_response_is_corrected_once_before_returning(self):
         for schema_name in ('mcp_planner_control', 'mcp_replanner_control', 'mcp_reflection_control'):

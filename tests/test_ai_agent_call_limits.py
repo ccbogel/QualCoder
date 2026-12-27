@@ -68,6 +68,7 @@ class TestAiAgentCallLimits(TestCase):
                 return {'action': 'call_mcp', 'calls': calls}
             self.assertEqual('mcp_reflection_control', schema_name)
             self.round_sizes.append(len(self.executed_file_ids) - sum(self.round_sizes))
+            self.assertEqual(len(self.executed_file_ids) < document_count, kwargs['has_deferred_calls'])
             if len(self.executed_file_ids) == document_count:
                 return {'action': 'final_answer'}
             return {'action': 'call_mcp', 'continue_deferred_calls': True}
@@ -203,3 +204,37 @@ class TestAiAgentCallLimits(TestCase):
                     'context': context,
                     'proposed_next_calls': [follow_up],
                 }, state['pending_user_decision'])
+
+    def test_analysis_workers_prepend_new_calls_to_the_deferred_queue(self) -> None:
+        self.chat.app.ai.large_llm_context_window = 8192
+        self.chat._distribute_integer_budget.return_value = [100]
+        self.chat._code_analysis_segments_uri.return_value = 'qualcoder://codes/segments/1'
+        self.chat._text_analysis_document_uri.return_value = 'qualcoder://documents/text/1'
+        self.chat._constrain_search_uri_to_material_scope.side_effect = lambda uri, *_: uri
+        self.chat._code_analysis_bootstrap_contract.return_value = 'Analyze the code'
+        self.chat._text_analysis_bootstrap_contract.return_value = 'Analyze the text'
+        calls = [
+            {'method': 'resources/read', 'params': {'uri': f'qualcoder://documents/text/{doc_id}'}}
+            for doc_id in range(2, 6)
+        ]
+        for worker, spec in (
+            (DialogAIChat._mcp_code_analysis_worker, {'code_ids': [1]}),
+            (DialogAIChat._mcp_text_analysis_worker, {'doc_id': 1, 'text_length': 10}),
+        ):
+            with self.subTest(worker=worker.__name__), patch('qualcoder.ai_chat.AI_AGENT_MAX_CALLS_PER_ROUND', 2):
+                self.chat._run_mcp_request.reset_mock()
+                invoke = self.chat._invoke_json_llm_with_step_timeout
+                invoke.reset_mock()
+                invoke.side_effect = [
+                    {'action': 'call_mcp', 'revised_calls': calls[:3]},
+                    {'action': 'call_mcp', 'revised_calls': calls[3:], 'continue_deferred_calls': True},
+                    {'action': 'final_answer'},
+                ]
+
+                result = worker(self.chat, [], 0, spec)
+
+                self.assertNotIn('error', result)
+                self.assertEqual([False, True, False], [step.kwargs['has_deferred_calls'] for step in invoke.call_args_list])
+                requests = self.chat._run_mcp_request.call_args_list[-4:]
+                self.assertEqual([calls[i]['params'] for i in (0, 1, 3, 2)], [request.args[1] for request in requests])
+                self.assertEqual('final_answer', self._agent_state(result)['stop_reason'])
