@@ -193,7 +193,9 @@ class TestMcpControlValidation(TestCase):
                     parse_mcp_control_response(payload, reflection)
 
     def test_tool_arguments_round_trip_without_changing_nested_values(self):
-        arguments = {'text': 'Grüße "quoted"\nline', 'nested': {'value': None}, 'items': [1, True]}
+        arguments = {
+            'text': 'Grüße "quoted"\nline', 'nested': {'value': None, 'empty': ''}, 'items': [1, True],
+        }
         for encoded_arguments in (arguments, json.dumps(arguments, ensure_ascii=False)):
             with self.subTest(encoded=isinstance(encoded_arguments, str)):
                 payload = controller_payload(action='call_mcp', calls=[{
@@ -215,6 +217,29 @@ class TestMcpControlValidation(TestCase):
         self.assertEqual({}, decoded['calls'][1]['params'])
         self.assertEqual({'cursor': 'next'}, decoded['calls'][2]['params'])
 
+    def test_reads_and_lists_ignore_empty_placeholders_from_other_methods(self):
+        uri = 'qualcoder://vector/search?q=family'
+        for empty_value in (None, ''):
+            with self.subTest(empty_value=empty_value):
+                read_call = {'method': 'resources/read', 'params': {'uri': uri, 'cursor': empty_value}}
+                list_calls = [
+                    {'method': method_name, 'params': {
+                        'cursor': 'next', 'start': empty_value, 'length': empty_value,
+                        'line_start': empty_value, 'line_end': empty_value,
+                    }}
+                    for method_name in ('resources/list', 'resources/templates/list', 'tools/list')
+                ]
+                calls = [read_call, *list_calls]
+                expected = [{'method': 'resources/read', 'params': {'uri': uri}}]
+                expected.extend({'method': call['method'], 'params': {'cursor': 'next'}} for call in list_calls)
+                plan = controller_payload(action='call_mcp', calls=calls)
+                question = controller_payload(
+                    True, action='ask_user', user_decision_required=True,
+                    decision_question='Continue?', proposed_next_calls=calls,
+                )
+                self.assertEqual(expected, parse_mcp_control_response(plan)['calls'])
+                self.assertEqual(expected, parse_mcp_control_response(question, True)['proposed_next_calls'])
+
     def test_resource_reads_accept_line_windows_in_params_or_uri(self):
         uri = 'qualcoder://documents/text/1'
         parameter_sets = (
@@ -234,6 +259,10 @@ class TestMcpControlValidation(TestCase):
             {'method': 'resources/read', 'params': {}},
             {'method': 'resources/read', 'params': {'uri': '   '}},
             {'method': 'resources/read', 'params': {'uri': 'qualcoder://documents', 'start': False}},
+            {'method': 'resources/read', 'params': {'uri': 'qualcoder://documents', 'cursor': 'next'}},
+            {'method': 'resources/read', 'params': {'uri': 'qualcoder://documents', 'unknown': None}},
+            {'method': 'resources/list', 'params': {'line_end': 4}},
+            {'method': 'tools/list', 'params': {'start': False}},
             {'method': 'resources/read', 'params': {
                 'uri': 'qualcoder://documents/text/1', 'start': 0, 'line_end': 4,
             }},
@@ -246,10 +275,14 @@ class TestMcpControlValidation(TestCase):
         for arguments in ('invalid JSON', '[]', 'null', '"string"', '{"value": NaN}', 1, None):
             bad_calls.append({'method': 'tools/call', 'params': {'name': 'tool', 'arguments': arguments}})
         for call in bad_calls:
-            for field_name in ('calls', 'proposed_next_calls'):
-                payload = controller_payload(action='call_mcp', calls=[{'method': 'initialize', 'params': {}}])
-                payload[field_name] = [call]
-                with self.subTest(call=call, field=field_name), self.assertRaises(ValueError):
+            payloads = (
+                controller_payload(action='call_mcp', calls=[call]),
+                controller_payload(action='ask_user', user_decision_required=True,
+                                   decision_question='Continue?', proposed_next_calls=[call]),
+            )
+            for payload in payloads:
+                action = payload['action']
+                with self.subTest(call=call, action=action), self.assertRaises(ValueError):
                     parse_mcp_control_response(payload)
 
     def test_missing_unknown_and_wrongly_typed_fields_are_rejected(self):

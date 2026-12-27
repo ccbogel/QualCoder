@@ -14,8 +14,10 @@ _READ_WINDOW_FIELDS = ('start', 'length', 'line_start', 'line_end')
 MCP_CONTROL_FORMAT_INSTRUCTIONS = (
     'For MCP calls in this response, encode tools/call params.arguments as a JSON '
     'string containing an object, for example "{\\"name\\": \\"value\\"}". '
-    'Use null for unused cursor, start, length, line_start, or line_end fields required by the response schema. '
-    'For resources/read, use either start/length or line_start/line_end in params. '
+    'For resources/list, resources/templates/list, and tools/list, params contains only cursor. '
+    'Set cursor to null for the first page. '
+    'For resources/read, params contains uri, start, length, line_start, and line_end. '
+    'Use either start/length or line_start/line_end and set the unused window fields to null. '
     'Keep params itself an object. Include every controller field shown in the phase instructions. '
     'Use an empty string ("") for unused text fields. '
     'Use proposed_next_calls only for ask_user. For other actions, set it to []. '
@@ -137,8 +139,7 @@ def parse_mcp_control_response(payload: Any, reflection: bool = False, *,
                 data[field_name] = ''
 
     calls_key = 'revised_calls' if reflection else 'calls'
-    # Also accept native argument objects and omitted optional parameters from
-    # providers using the existing fallback without response_format.
+    # Accept native argument objects and normalize transport placeholders before schema validation.
     for field_name in (calls_key, 'proposed_next_calls'):
         raw_calls = data.get(field_name)
         if not isinstance(raw_calls, list):
@@ -149,8 +150,13 @@ def parse_mcp_control_response(payload: Any, reflection: bool = False, *,
             method_name = call.get('method')
             params = call['params']
             if method_name in ('resources/list', 'resources/templates/list', 'tools/list'):
+                for window_field in _READ_WINDOW_FIELDS:
+                    if params.get(window_field) in (None, ''):
+                        params.pop(window_field, None)
                 params.setdefault('cursor', None)
             elif method_name == 'resources/read':
+                if params.get('cursor') in (None, ''):
+                    params.pop('cursor', None)
                 for optional_name in _READ_WINDOW_FIELDS:
                     params.setdefault(optional_name, None)
             elif method_name == 'tools/call' and isinstance(params.get('arguments'), dict):
