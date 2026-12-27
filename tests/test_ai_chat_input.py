@@ -7,6 +7,7 @@ from PyQt6 import QtCore, QtWidgets
 from PyQt6.QtTest import QTest
 
 from qualcoder.ai_chat import DialogAIChat
+from qualcoder.GUI.ui_main import Ui_MainWindow
 
 
 class TestAiChatInput(TestCase):
@@ -42,6 +43,27 @@ class TestAiChatInput(TestCase):
         while not condition() and not deadline.hasExpired():
             QTest.qWait(10)
         self.assertTrue(condition())
+
+    def test_sidebar_splitter_can_shrink_chat_below_its_preferred_width(self):
+        ui = Ui_MainWindow()
+        ui.setupUi(self.main_window)
+        ui.sidebar_frame.layout().addWidget(self.chat)
+        self.chat.set_sidebar_mode(True)
+        ui.tabWidget.setTabVisible(ui.tabWidget.indexOf(ui.tab_ai_agent), False)
+        self.main_window.resize(1024, 620)
+        self.main_window.show()
+        self.addCleanup(self.main_window.close)
+        self.qt_app.processEvents()
+
+        splitter = ui.splitter
+        left, right = splitter.getRange(1)
+        splitter.moveSplitter(left, 1)
+        wide_sidebar = ui.sidebar.width()
+        splitter.moveSplitter(right, 1)
+
+        self.assertGreater(wide_sidebar - ui.sidebar.width(), 100)
+        self.assertLess(ui.sidebar.width(), ui.sidebar.sizeHint().width())
+        self.assertEqual(self.main_window.width(), 1024)
 
     def test_short_prompt_bubble_has_a_minimum_width_in_both_chat_views(self):
         self.chat.chat_msg_list = [
