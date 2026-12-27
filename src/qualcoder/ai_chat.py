@@ -570,7 +570,9 @@ class DialogAIChat(QtWidgets.QDialog):
         QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_ai_chat()
         self.ui.setupUi(self)
-        self.transcript = ChatTranscript(self.ui.scrollArea_ai_output_contents)
+        self.transcript = ChatTranscript(
+            self.ui.scrollArea_ai_output_contents, scroll_area=self.ui.scrollArea_ai_output
+        )
         self.ui.chat_output_layout.addWidget(self.transcript)
         self.ui.widget_chat_composer.setMaximumWidth(self.transcript.column_maximum_width)
         composer_layout = self.ui.chat_composer_layout
@@ -1530,6 +1532,8 @@ class DialogAIChat(QtWidgets.QDialog):
         bubble_color = self._blend_colors(text_color, default_bg_color, 0.09)
         self._update_prompt_reference_styles(accent, text_color, composer_color, bubble_color)
         divider_color = self._blend_colors(text_color, default_bg_color, 0.22).name()
+        selection_background = self.palette().color(QPalette.ColorGroup.Active, QPalette.ColorRole.Highlight).name()
+        selection_text = self.palette().color(QPalette.ColorGroup.Active, QPalette.ColorRole.HighlightedText).name()
         for role in (QPalette.ColorRole.Base, QPalette.ColorRole.Window):
             output_palette.setColor(role, default_bg_color)
         for widget in (
@@ -1546,6 +1550,8 @@ class DialogAIChat(QtWidgets.QDialog):
             QLabel#chatMessage {{
                 {doc_font}
                 color: {text_color.name()};
+                selection-background-color: {selection_background};
+                selection-color: {selection_text};
                 border: none;
             }}
             QLabel#chatMessage[chatRole="user"] {{
@@ -5504,18 +5510,9 @@ data collected. This information will accompany every prompt sent to the AI, res
 
     def _follow_ai_output_bottom(self) -> None:
         """Keep the viewport at the bottom as the transcript layout grows."""
-        if self._follow_ai_output_layout and self.ai_output_autoscroll:
+        if self._follow_ai_output_layout and self.ai_output_autoscroll and not self.transcript.selecting:
             scrollbar = self.ui.scrollArea_ai_output.verticalScrollBar()
             scrollbar.setValue(scrollbar.maximum())
-
-    def _build_ai_output_document(self, label: QtWidgets.QLabel) -> QtGui.QTextDocument:
-        """Build a document at the rendered width of a single message."""
-        doc = QtGui.QTextDocument()
-        doc.setDefaultFont(label.font())
-        doc.setDocumentMargin(0)
-        doc.setHtml(label.text())
-        doc.setTextWidth(max(1, label.contentsRect().width()))
-        return doc
 
     def _document_y_for_char_position(self, doc: QtGui.QTextDocument, char_pos: int) -> float:
         """Return vertical y-coordinate for a character position in a QTextDocument."""
@@ -5551,7 +5548,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             top = self._ai_output_label_top(label)
             if scroll_value >= top + label.contentsRect().height():
                 continue
-            doc = self._build_ai_output_document(label)
+            doc = label.text_document()
             local_y = scroll_value - top
             pos = doc.documentLayout().hitTest(
                 QtCore.QPointF(1.0, max(0, local_y)), Qt.HitTestAccuracy.FuzzyHit
@@ -5576,7 +5573,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             return
         if mode == 'message' and anchor['index'] < len(self.transcript.labels):
             label = self.transcript.labels[anchor['index']]
-            doc = self._build_ai_output_document(label)
+            doc = label.text_document()
             y_pos = self._document_y_for_char_position(doc, anchor['char_pos'])
             bar.setValue(round(self._ai_output_label_top(label) + y_pos + anchor['offset']))
         if mode == 'value':
