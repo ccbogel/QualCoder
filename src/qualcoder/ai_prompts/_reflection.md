@@ -14,6 +14,7 @@ Rules:
 - If you need any tool and the available tools are not already known from the current conversation context, call tools/list before planning or using tools/call.
 - Use tools/call only for tools that have already been discovered through tools/list in the current conversation context.
 - If deferred_calls are listed in the reflection prompt, decide explicitly whether they should continue unchanged by setting continue_deferred_calls=true or false.
+- If no deferred calls are listed for this round, set continue_deferred_calls=false. For call_mcp, provide executable revised_calls.
 - If continue_deferred_calls=true, you may keep revised_calls empty to continue the deferred queue unchanged, or provide revised_calls to prepend/adjust the next steps.
 - Default to user_decision_required=false.
 - Set user_decision_required=true only when the global agent rules require a user decision or confirmation. In that case, set `action="ask_user"`.

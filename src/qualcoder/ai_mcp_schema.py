@@ -18,6 +18,7 @@ MCP_CONTROL_FORMAT_INSTRUCTIONS = (
     'For resources/read, use either start/length or line_start/line_end in params. '
     'Keep params itself an object. Include every controller field shown in the phase instructions. '
     'Use an empty string ("") for unused text fields. '
+    'Use proposed_next_calls only for ask_user. For other actions, set it to []. '
     'For call_mcp and final_answer, set user_decision_required to false and use empty strings '
     'for decision_question and decision_context.'
 )
@@ -115,12 +116,14 @@ def mcp_control_json_schema(reflection: bool = False) -> dict[str, Any]:
     }
 
 
-def parse_mcp_control_response(payload: Any, reflection: bool = False) -> dict[str, Any]:
+def parse_mcp_control_response(payload: Any, reflection: bool = False, *,
+                               has_deferred_calls: bool = False) -> dict[str, Any]:
     """Validate one controller response and decode calls before they can execute.
 
     Args:
         payload: Parsed model output, including responses without API format enforcement.
         reflection: Whether the payload belongs to the reflection phase.
+        has_deferred_calls: Whether the reflection can continue an existing execution queue.
 
     Raises:
         ValueError: If the structure, tool arguments, or controller decisions are invalid.
@@ -191,6 +194,14 @@ def parse_mcp_control_response(payload: Any, reflection: bool = False) -> dict[s
     if data['methodology_decision'] in ('reframe_and_ask', 'refuse') and action != 'final_answer':
         raise ValueError('A blocking methodology decision requires action=final_answer.')
     if action == 'call_mcp':
+        if data['proposed_next_calls']:
+            raise ValueError('Only action=ask_user may include proposed_next_calls. '
+                             'Put calls to execute now in the executable call list.')
+        if continue_deferred and not has_deferred_calls:
+            if not calls:
+                raise ValueError('There are no deferred calls to continue. Set continue_deferred_calls=false '
+                                 'and provide executable revised_calls, or use ask_user or final_answer.')
+            data['continue_deferred_calls'] = False
         if not calls and not continue_deferred:
             raise ValueError('action=call_mcp requires executable calls or continued deferred calls.')
     elif action == 'ask_user':
