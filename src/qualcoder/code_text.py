@@ -1575,9 +1575,17 @@ class DialogCodeText(QtWidgets.QWidget):
             for row, file_ in enumerate(self.files):
                 if file_['id'] != preserved_file['id']:
                     continue
-                for key in ("start", "end", "start_line"):
-                    if key in preserved_file:
-                        file_[key] = preserved_file[key]
+                old_start = preserved_file.get("start", 0)
+                old_end = preserved_file.get("end")
+                old_len = preserved_file.get("characters")
+                new_len = file_["characters"]
+                was_full_file = old_start == 0 and (old_end is None or old_end == old_len)
+                if not was_full_file:
+                    file_["start"] = min(max(0, old_start), new_len)
+                    if old_end is not None:
+                        file_["end"] = min(max(file_["start"], old_end), new_len)
+                    if "start_line" in preserved_file and file_["start"] == old_start:
+                        file_["start_line"] = preserved_file["start_line"]
                 if reload_current_file:
                     self.load_file(file_)
                 else:
