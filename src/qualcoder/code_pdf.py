@@ -55,6 +55,7 @@ from .GUI.ui_dialog_code_pdf import Ui_Dialog_code_pdf
 from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 from .ris import Ris
 from .select_items import DialogSelectItems
 from .select_linked_coded import (SegmentLinkDrag, SelectLinkedCodedSegment, delete_links_of_removed_segments,
@@ -1840,8 +1841,10 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.ui.pushButton_zoom_out.setIcon(qta.icon('mdi6.magnify-minus-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_zoom_in.setIcon(qta.icon('mdi6.magnify-plus-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_fit_width.setIcon(qta.icon('mdi6.fit-to-page-outline', options=[{'scale_factor': 1.3}]))
-        self.ui.pushButton_rotate_page.setIcon(qta.icon('mdi6.rotate-right', options=[{'scale_factor': 1.3}]))
-        self.ui.pushButton_rotate_page_ccw.setIcon(qta.icon('mdi6.rotate-left', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_rotate_page.setIcon(
+            qta.icon('mdi6.file-rotate-right-outline', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_rotate_page_ccw.setIcon(
+            qta.icon('mdi6.file-rotate-left-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_mode_text.setIcon(qta.icon('mdi6.cursor-text', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_mode_area.setIcon(qta.icon('mdi6.vector-square', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline', options=[{'scale_factor': 1.3}]))
@@ -1859,7 +1862,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.ui.pushButton_show_codings_prev.setIcon(qta.icon('mdi6.arrow-left'))
         self.ui.pushButton_show_codings_next.setIcon(qta.icon('mdi6.arrow-right'))
         self.ui.pushButton_find_code.setIcon(qta.icon('mdi6.card-search-outline', options=[{'scale_factor': 1.3}]))
-        self.ui.pushButton_clear_filter_code.setIcon(qta.icon('mdi6.filter-remove-outline', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_clear_filter_code.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_clear_filter_code.setToolTip(_("Clear code filter"))
 
         self.ui.lineEdit_search.setToolTip(_("Search text. 3 or more characters, or press Enter."))
@@ -1957,6 +1960,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             self.ui.comboBox_exports.currentIndexChanged.connect(self.export_option_selected)
         except AttributeError:
             pass
+        self.ribbon = RibbonBar(self.ui.groupBox, (self.ui.groupBox_file_buttons, self.ui.groupBox_coding_buttons))
 
         # Connections: files and tree
         self.ui.listWidget.currentRowChanged.connect(self.file_selection_changed)
@@ -4055,7 +4059,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
         color = ui.get_color()
         if color is not None:
-            self.ui.pushButton_default_new_code_color.setStyleSheet(f'background-color: {color}')
+            self.ui.pushButton_default_new_code_color.setIcon(qta.icon('mdi6.square-rounded', color=color))
         self.default_new_code_color = color
 
     def show_annotations(self):
@@ -4208,7 +4212,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         if self.total_pages == 0:
             return
         self.ui.lineEdit_page.blockSignals(True)
-        if not self.ui.lineEdit_page.hasFocus():
+        # A number being typed is kept. One already used stays in step, as the bar buttons do not take the focus
+        if not (self.ui.lineEdit_page.hasFocus() and self.ui.lineEdit_page.isModified()):
             self.ui.lineEdit_page.setText(str(page_idx + 1))
         self.ui.lineEdit_page.blockSignals(False)
 
@@ -4220,6 +4225,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             page = int(self.ui.lineEdit_page.text()) - 1
         except ValueError:
             return
+        self.ui.lineEdit_page.setModified(False)
         self.view.goto_page(page)
 
     def change_page_view_mode(self, index):

@@ -1105,6 +1105,27 @@ class App(object):
         # setPalette emits paletteChanged again; only write when colors differ.
         if updated_palette != palette:
             QtWidgets.QApplication.instance().setPalette(updated_palette)
+        self._set_application_style_sheet(self.settings)
+
+    def _set_application_style_sheet(self, settings: dict[str, Any]) -> None:
+        """Shared font sizes, borderless group boxes and table grid lines visible in light and dark palettes.
+
+        Args:
+            settings: Application settings containing font sizes.
+        """
+        application = QtWidgets.QApplication.instance()
+        text = application.palette().color(QtGui.QPalette.ColorRole.Text)
+        base = application.palette().color(QtGui.QPalette.ColorRole.Base)
+        grid = QtGui.QColor(*(round(0.2 * front + 0.8 * back) for front, back in (
+            (text.red(), base.red()), (text.green(), base.green()), (text.blue(), base.blue()))))
+        style_sheet = (
+            f"* {{font-size: {settings['fontsize']}pt;}}\n"
+            f"QTreeWidget {{font-size: {settings['treefontsize']}pt;}}\n"
+            'QGroupBox {border: none;}\n'
+            f"QTableView {{gridline-color: {grid.name()};}}"
+        )
+        if application.styleSheet() != style_sheet:
+            application.setStyleSheet(style_sheet)
 
     def apply_theme(self, settings: dict[str, Any]) -> None:
         """Apply a Fusion palette and shared typography.
@@ -1119,11 +1140,7 @@ class App(object):
             self._system_theme_palette = QtGui.QPalette(application.palette())
         application.setPalette(theme_palette(settings['stylesheet'], self._system_theme_palette))
         QtWidgets.QToolTip.setPalette(application.palette())
-        application.setStyleSheet(
-            f"* {{font-size: {settings['fontsize']}pt;}}\n"
-            f"QTreeWidget {{font-size: {settings['treefontsize']}pt;}}\n"
-            'QGroupBox {border: none;}'
-        )
+        self._set_application_style_sheet(settings)
         progress_palette = application.palette()
         if settings['stylesheet'] in ('original', 'dark'):
             # Fusion's busy stripes disappear with a black selection color.

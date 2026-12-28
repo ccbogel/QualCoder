@@ -14,12 +14,36 @@
    <string>Cases</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
    <item row="1" column="1">
     <widget class="QGroupBox" name="groupBox_2">
      <property name="title">
       <string/>
      </property>
      <layout class="QGridLayout" name="gridLayout_2">
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
       <item row="2" column="0">
        <widget class="QSplitter" name="splitter">
         <property name="orientation">
@@ -62,57 +86,95 @@
         <property name="minimumSize">
          <size>
           <width>0</width>
-          <height>42</height>
+          <height>102</height>
          </size>
         </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>42</height>
+          <height>102</height>
          </size>
         </property>
         <property name="title">
          <string/>
         </property>
-        <widget class="QPushButton" name="pushButton_add">
+        <widget class="QToolButton" name="pushButton_add">
          <property name="geometry">
           <rect>
-           <x>0</x>
-           <y>0</y>
-           <width>30</width>
-           <height>30</height>
+           <x>8</x>
+           <y>4</y>
+           <width>48</width>
+           <height>76</height>
           </rect>
          </property>
          <property name="toolTip">
           <string>Add case</string>
          </property>
          <property name="text">
-          <string/>
+          <string>Add
+case</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>28</width>
+           <height>28</height>
+          </size>
+         </property>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
          </property>
         </widget>
-        <widget class="QPushButton" name="pushButton_delete">
+        <widget class="QToolButton" name="pushButton_delete">
          <property name="geometry">
           <rect>
-           <x>630</x>
-           <y>0</y>
-           <width>30</width>
-           <height>30</height>
+           <x>387</x>
+           <y>4</y>
+           <width>63</width>
+           <height>76</height>
           </rect>
          </property>
          <property name="toolTip">
           <string>Delete case</string>
          </property>
          <property name="text">
-          <string/>
+          <string>Delete</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>28</width>
+           <height>28</height>
+          </size>
+         </property>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
          </property>
         </widget>
-        <widget class="QPushButton" name="pushButton_import_cases">
+        <widget class="Line" name="line_ribbon_3">
          <property name="geometry">
           <rect>
-           <x>40</x>
-           <y>0</y>
-           <width>30</width>
-           <height>30</height>
+           <x>453</x>
+           <y>6</y>
+           <width>12</width>
+           <height>92</height>
+          </rect>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+        </widget>
+        <widget class="QToolButton" name="pushButton_import_cases">
+         <property name="geometry">
+          <rect>
+           <x>60</x>
+           <y>4</y>
+           <width>66</width>
+           <height>76</height>
           </rect>
          </property>
          <property name="toolTip">
@@ -121,30 +183,56 @@ Import from a csv or xlsx file.
 The file must have a header row and the first column must have the unique case names or identifiers. Subsequent columns are attributes for each case.</string>
          </property>
          <property name="text">
-          <string/>
+          <string>Import
+cases</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>28</width>
+           <height>28</height>
+          </size>
+         </property>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
          </property>
         </widget>
-        <widget class="QPushButton" name="pushButton_add_attribute">
+        <widget class="QToolButton" name="pushButton_add_attribute">
          <property name="geometry">
           <rect>
-           <x>120</x>
-           <y>0</y>
-           <width>30</width>
-           <height>30</height>
+           <x>198</x>
+           <y>4</y>
+           <width>80</width>
+           <height>76</height>
           </rect>
          </property>
          <property name="toolTip">
           <string>Add attribute</string>
          </property>
          <property name="text">
-          <string/>
+          <string>Add
+attribute</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>28</width>
+           <height>28</height>
+          </size>
+         </property>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
          </property>
         </widget>
         <widget class="QLabel" name="label_filename">
          <property name="geometry">
           <rect>
-           <x>500</x>
-           <y>80</y>
+           <x>8</x>
+           <y>400</y>
            <width>491</width>
            <height>30</height>
           </rect>
@@ -168,58 +256,140 @@ The file must have a header row and the first column must have the unique case n
           <bool>true</bool>
          </property>
         </widget>
-        <widget class="QPushButton" name="pushButton_file_manager">
+        <widget class="QToolButton" name="pushButton_file_manager">
          <property name="geometry">
           <rect>
-           <x>80</x>
-           <y>0</y>
-           <width>30</width>
-           <height>30</height>
+           <x>130</x>
+           <y>4</y>
+           <width>50</width>
+           <height>76</height>
           </rect>
          </property>
          <property name="toolTip">
           <string>Case file manager</string>
          </property>
          <property name="text">
-          <string/>
+          <string>Case
+files</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>28</width>
+           <height>28</height>
+          </size>
+         </property>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
          </property>
         </widget>
-        <widget class="QPushButton" name="pushButton_export_attributes">
+        <widget class="QLabel" name="label_group_cases">
          <property name="geometry">
           <rect>
-           <x>160</x>
-           <y>0</y>
-           <width>30</width>
-           <height>30</height>
+           <x>8</x>
+           <y>82</y>
+           <width>172</width>
+           <height>18</height>
+          </rect>
+         </property>
+         <property name="font">
+          <font>
+           <pointsize>10</pointsize>
+          </font>
+         </property>
+         <property name="text">
+          <string>Cases</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
+         </property>
+        </widget>
+        <widget class="Line" name="line_ribbon_1">
+         <property name="geometry">
+          <rect>
+           <x>183</x>
+           <y>6</y>
+           <width>12</width>
+           <height>92</height>
+          </rect>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+        </widget>
+        <widget class="QToolButton" name="pushButton_export_attributes">
+         <property name="geometry">
+          <rect>
+           <x>282</x>
+           <y>4</y>
+           <width>87</width>
+           <height>76</height>
           </rect>
          </property>
          <property name="toolTip">
           <string>Export attributes to file</string>
          </property>
          <property name="text">
-          <string/>
+          <string>Export
+attributes</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>28</width>
+           <height>28</height>
+          </size>
+         </property>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
+         </property>
+        </widget>
+        <widget class="QLabel" name="label_group_attributes">
+         <property name="geometry">
+          <rect>
+           <x>198</x>
+           <y>82</y>
+           <width>171</width>
+           <height>18</height>
+          </rect>
+         </property>
+         <property name="font">
+          <font>
+           <pointsize>10</pointsize>
+          </font>
+         </property>
+         <property name="text">
+          <string>Attributes</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
+         </property>
+        </widget>
+        <widget class="Line" name="line_ribbon_2">
+         <property name="geometry">
+          <rect>
+           <x>372</x>
+           <y>6</y>
+           <width>12</width>
+           <height>92</height>
+          </rect>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
          </property>
         </widget>
         <widget class="QLabel" name="label_cases">
          <property name="geometry">
           <rect>
-           <x>200</x>
-           <y>5</y>
-           <width>221</width>
+           <x>472</x>
+           <y>30</y>
+           <width>200</width>
            <height>24</height>
           </rect>
-         </property>
-         <property name="minimumSize">
-          <size>
-           <width>0</width>
-           <height>24</height>
-          </size>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>16777215</width>
-           <height>22</height>
-          </size>
          </property>
          <property name="text">
           <string>Cases: </string>

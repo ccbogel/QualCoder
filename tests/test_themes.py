@@ -127,6 +127,25 @@ class TestFusionThemes(TestCase):
         self.assertNotEqual(self.qt_app.palette().color(roles.Base),
                             self.qt_app.palette().color(roles.AlternateBase))
 
+    def table_grid_colour(self) -> QtGui.QColor:
+        rule = self.qt_app.styleSheet().split("QTableView {gridline-color: ", 1)[1]
+        return QtGui.QColor(rule.split(";", 1)[0])
+
+    def test_table_grid_lines_stand_out_from_the_cells_in_every_theme(self):
+        for theme_name in STYLE_OPTIONS:
+            with self.subTest(theme=theme_name):
+                self.apply_theme(theme_name)
+                base = self.qt_app.palette().color(QtGui.QPalette.ColorRole.Base)
+                self.assertGreater(contrast_ratio(self.table_grid_colour(), base), 1.3)
+
+    def test_table_grid_lines_follow_a_system_switch_to_dark(self):
+        self.apply_theme('native')
+        light_grid = self.table_grid_colour()
+        self.qt_app.setPalette(theme_palette('dark', self.system_palette))
+        self.assertNotEqual(self.table_grid_colour(), light_grid)
+        base = self.qt_app.palette().color(QtGui.QPalette.ColorRole.Base)
+        self.assertGreater(contrast_ratio(self.table_grid_colour(), base), 1.3)
+
     def test_busy_progress_animates_without_changing_text_selection(self):
         roles = QtGui.QPalette.ColorRole
         for theme_name, selection in (('original', '#000000'), ('dark', '#ffffff')):

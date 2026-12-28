@@ -42,10 +42,11 @@ from .case_file_manager import DialogCaseFileManager
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_cases import Ui_Dialog_cases
 from .context_help import open_module_help
-from .helpers import attribute_name_for_import, doc_end_position, Message, ExportDirectoryPathDialog, select_file_to_open, \
-    TableRowFilter, xlsx_cell_to_text
+from .helpers import attribute_name_for_import, doc_end_position, Message, ExportDirectoryPathDialog, \
+    hide_collapsed_last_pane, select_file_to_open, set_splitter_sizes, TableRowFilter, xlsx_cell_to_text
 
 from .memo import DialogMemo
+from .ribbon_bar import RibbonBar
 from .text_decoding import decode_text_with_best_encoding
 from .view_av import DialogViewAV
 from .view_image import DialogViewImage
@@ -95,6 +96,7 @@ class DialogCases(QtWidgets.QDialog):
         self.ui.pushButton_import_cases.clicked.connect(self.import_cases_and_attributes)
         self.ui.pushButton_export_attributes.setIcon(qta.icon('mdi6.file-export-outline', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_export_attributes.clicked.connect(self.export_attributes)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.ui.textBrowser.setText("")
         self.ui.textBrowser.setAutoFillBackground(True)
         self.ui.textBrowser.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -127,7 +129,8 @@ class DialogCases(QtWidgets.QDialog):
         self.fill_table()
         # Initial resize of table columns
         self.ui.tableWidget.resizeColumnsToContents()
-        self.ui.splitter.setSizes([1, 0])
+        set_splitter_sizes(self.ui.splitter, [1, 0])
+        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_last_pane(self.ui.splitter))
         self.eventFilterTT = ToolTipEventFilter()
         self.ui.textBrowser.installEventFilter(self.eventFilterTT)
         if getattr(self.app, "project_events", None) is not None:
@@ -272,7 +275,7 @@ class DialogCases(QtWidgets.QDialog):
         i = len(set(ix))
         if i > 1:
             self.ui.textBrowser.clear()
-            self.ui.splitter.setSizes([100, 0])
+            set_splitter_sizes(self.ui.splitter, [100, 0])
         return i
 
     def export_attributes(self):
@@ -947,7 +950,7 @@ class DialogCases(QtWidgets.QDialog):
         if action is None:
             return
         if action == action_view_case:
-            self.ui.splitter.setSizes([1, 1])
+            set_splitter_sizes(self.ui.splitter, [1, 1])
             self.view_case_files()
             return
         if action == action_asc:

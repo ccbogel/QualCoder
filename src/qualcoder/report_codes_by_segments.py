@@ -34,6 +34,7 @@ from .color_selector import TextColor
 from .GUI.ui_report_codes_by_segments import Ui_DialogSegmentCodings
 from .helpers import Message, init_persistent_tree_header, restore_persistent_tree_widths, select_file_to_save
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 
 logger = logging.getLogger(__name__)
 
@@ -73,13 +74,15 @@ class DialogCodesBySegments(QtWidgets.QDialog):
         self.ui.treeWidget.setSelectionMode(QtWidgets.QTreeWidget.SelectionMode.ExtendedSelection)
         self.ui.comboBox_coders.insertItems(0, self.coders)
         self.ui.pushButton_run_report.clicked.connect(self.search)
+        self.ui.lineEdit.returnPressed.connect(self.search)
         self.ui.pushButton_run_report.setIcon(qta.icon('mdi6.play', options=[{'scale_factor': 2}]))
         self.ui.pushButton_export_xlsx.setIcon(qta.icon('mdi6.export', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_export_xlsx.clicked.connect(self.export_xlsx_file)
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.pressed.connect(self.get_files_from_attributes)
         self.ui.label_coder.setPixmap(qta.icon('mdi6.account').pixmap(26, 28))
-        self.ui.label_text_limiter.setPixmap(qta.icon('mdi6.text-search').pixmap(26, 28))
+        self.ui.label_text_limiter.setPixmap(qta.icon('mdi6.text-box-minus-outline').pixmap(26, 28))
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.files, self.cases = [], []
         self.get_files_and_cases()
         self.ui.listWidget_files.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)

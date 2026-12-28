@@ -52,6 +52,7 @@ from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ToolTipEventF
     init_persistent_tree_header, ExportDirectoryPathDialog, select_file_to_save, setup_search_shortcuts
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
 from .speakers import DialogSpeakers, speaker_coder_name
 from .text_positions import EditorPositionMap
@@ -213,7 +214,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.pushButton_latest.pressed.connect(self.go_to_latest_coded_file)
         self.ui.pushButton_next_file.setIcon(qta.icon('mdi6.arrow-right', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_next_file.pressed.connect(self.go_to_next_file)
-        self.ui.pushButton_document_memo.setIcon(qta.icon('mdi6.text-box-outline', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_document_memo.setIcon(qta.icon('mdi6.text-long', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_document_memo.pressed.connect(self.active_file_memo)
         self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_attributes.pressed.connect(self.get_files_from_attributes)
@@ -452,6 +453,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.pushButton_play.clicked.connect(self.play_pause)
         self.ui.pushButton_coding.pressed.connect(self.create_or_clear_segment)
         self.ui.comboBox_tracks.currentIndexChanged.connect(self.audio_track_changed)
+        self.ribbon = RibbonBar(self.ui.groupBox_top, (self.ui.groupBox_file_buttons, self.ui.groupBox,
+                                                       self.ui.groupBox_2))
 
     def show_memos(self):
         """

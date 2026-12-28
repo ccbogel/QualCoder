@@ -6,897 +6,1532 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1011</width>
-    <height>589</height>
+    <width>1200</width>
+    <height>700</height>
    </rect>
   </property>
   <property name="windowTitle">
    <string>Charts</string>
   </property>
-  <widget class="QLabel" name="label_info">
-   <property name="geometry">
-    <rect>
-     <x>9</x>
-     <y>9</y>
-     <width>391</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Charts displayed in the default web browser</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_pie">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>65</y>
-     <width>321</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Pie charts</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_bar">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>125</y>
-     <width>321</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Bar charts</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_pie_charts">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>95</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_bar_charts">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>153</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_sunburst_charts">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>208</y>
-     <width>271</width>
-     <height>25</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_hierarchy">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>181</y>
-     <width>321</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Sunburst and treemap charts</string>
-   </property>
-   <property name="scaledContents">
-    <bool>true</bool>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_coder">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>103</y>
-     <width>321</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Select coder</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_coders">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>130</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Select coder</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_file">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>180</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Right-click for text filter</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_select_file">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>160</y>
-     <width>321</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Select file</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_case">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>230</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Right-click for text filter</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_select_case">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>210</y>
-     <width>321</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>If portions of a text file are assigned to a case, the code frequency and total text characters may be incorrect.
-Codings from the entire text file are used for the calculations.</string>
-   </property>
-   <property name="text">
-    <string>Select case</string>
-   </property>
-  </widget>
-  <widget class="QPushButton" name="pushButton_attributes">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>310</y>
-     <width>231</width>
-     <height>25</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Select attributes</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_filter">
-   <property name="geometry">
-    <rect>
-     <x>378</x>
-     <y>76</y>
-     <width>241</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Filter out values below:</string>
-   </property>
-  </widget>
-  <widget class="QLineEdit" name="lineEdit_filter">
-   <property name="geometry">
-    <rect>
-     <x>620</x>
-     <y>76</y>
-     <width>81</width>
-     <height>25</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Enter number for filter cut off</string>
-   </property>
-   <property name="text">
-    <string/>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_filters">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>43</y>
-     <width>321</width>
-     <height>26</height>
-    </rect>
-   </property>
-   <property name="font">
-    <font>
-     <bold>true</bold>
-    </font>
-   </property>
-   <property name="text">
-    <string>Data filters</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_chart_options">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>43</y>
-     <width>311</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="font">
-    <font>
-     <bold>true</bold>
-    </font>
-   </property>
-   <property name="text">
-    <string>Coding charts</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_category">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>280</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Right-click for text filter</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_category">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>260</y>
-     <width>321</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>If portions of a text file are assigned to a case,
-the code frequency and total text characters may be incorrect.
-Codings from the entire text file are used for the calculations.</string>
-   </property>
-   <property name="text">
-    <string>Select category</string>
-   </property>
-  </widget>
-  <widget class="Line" name="line">
-   <property name="geometry">
-    <rect>
-     <x>340</x>
-     <y>50</y>
-     <width>20</width>
-     <height>521</height>
-    </rect>
-   </property>
-   <property name="orientation">
-    <enum>Qt::Orientation::Vertical</enum>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_chart_attributes">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>400</y>
-     <width>311</width>
-     <height>26</height>
-    </rect>
-   </property>
-   <property name="font">
-    <font>
-     <bold>true</bold>
-    </font>
-   </property>
-   <property name="text">
-    <string>Attribute charts</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_num_attr">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>525</y>
-     <width>321</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Numeric attributes</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_char_attr">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>472</y>
-     <width>321</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Character attributes</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_num_attributes">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>552</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_char_attributes">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>500</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QGroupBox" name="groupBox">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>432</y>
-     <width>321</width>
-     <height>35</height>
-    </rect>
-   </property>
-   <property name="maximumSize">
-    <size>
-     <width>16777215</width>
-     <height>16777215</height>
-    </size>
-   </property>
-   <property name="title">
-    <string/>
-   </property>
-   <widget class="QRadioButton" name="radioButton_file">
-    <property name="geometry">
-     <rect>
-      <x>0</x>
-      <y>5</y>
-      <width>112</width>
-      <height>23</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>File</string>
-    </property>
-    <property name="checked">
-     <bool>true</bool>
-    </property>
-   </widget>
-   <widget class="QRadioButton" name="radioButton_case">
-    <property name="geometry">
-     <rect>
-      <x>120</x>
-      <y>5</y>
-      <width>112</width>
-      <height>23</height>
-     </rect>
-    </property>
-    <property name="text">
-     <string>Case</string>
-    </property>
-   </widget>
-  </widget>
-  <widget class="QCheckBox" name="checkBox_export_html">
-   <property name="geometry">
-    <rect>
-     <x>450</x>
-     <y>10</y>
-     <width>81</width>
-     <height>23</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Export to HTML</string>
-   </property>
-   <property name="text">
-    <string>HTML</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_chart_options_2">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>240</y>
-     <width>321</width>
-     <height>26</height>
-    </rect>
-   </property>
-   <property name="font">
-    <font>
-     <bold>true</bold>
-    </font>
-   </property>
-   <property name="text">
-    <string>Heatmap charts</string>
-   </property>
-  </widget>
-  <widget class="Line" name="line_3">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>30</y>
-     <width>721</width>
-     <height>16</height>
-    </rect>
-   </property>
-   <property name="orientation">
-    <enum>Qt::Orientation::Horizontal</enum>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_heatmap">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>300</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="Line" name="line_5">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>340</y>
-     <width>321</width>
-     <height>16</height>
-    </rect>
-   </property>
-   <property name="orientation">
-    <enum>Qt::Orientation::Horizontal</enum>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_word_clouds">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>353</y>
-     <width>321</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="font">
-    <font>
-     <bold>true</bold>
-    </font>
-   </property>
-   <property name="text">
-    <string>Word cloud</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_wordcloud_background">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>380</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Background</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_wordcloud_foreground">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>410</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Foreground</string>
-   </property>
-  </widget>
-  <widget class="QPushButton" name="pushButton_wordcloud">
-   <property name="geometry">
-    <rect>
-     <x>720</x>
-     <y>490</y>
-     <width>50</width>
-     <height>50</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Make Word Cloud</string>
-   </property>
-   <property name="text">
-    <string/>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_width">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>440</y>
-     <width>71</width>
-     <height>18</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Width</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_height">
-   <property name="geometry">
-    <rect>
-     <x>470</x>
-     <y>440</y>
-     <width>71</width>
-     <height>18</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Height</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_max_words">
-   <property name="geometry">
-    <rect>
-     <x>566</x>
-     <y>440</y>
-     <width>201</width>
-     <height>18</height>
-    </rect>
-   </property>
-   <property name="text">
-    <string>Max words</string>
-   </property>
-  </widget>
-  <widget class="QCheckBox" name="checkBox_reverse_range">
-   <property name="geometry">
-    <rect>
-     <x>381</x>
-     <y>490</y>
-     <width>20</width>
-     <height>20</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Reverse colour range</string>
-   </property>
-   <property name="text">
-    <string/>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_reverse_range">
-   <property name="geometry">
-    <rect>
-     <x>410</x>
-     <y>490</y>
-     <width>151</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Reverse colour range</string>
-   </property>
-   <property name="text">
-    <string>Reverse range</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_ngrams">
-   <property name="geometry">
-    <rect>
-     <x>425</x>
-     <y>521</y>
-     <width>131</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Number of conjoined words in phrase. Stopwords applies to selection of 1 word only.</string>
-   </property>
-   <property name="text">
-    <string>n-grams</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_ngrams">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>519</y>
-     <width>40</width>
-     <height>28</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>1=One word, 3=3 word phrase, 4=4 word phrase</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_upper_count">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>268</y>
-     <width>241</width>
-     <height>24</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>This is to allow a wider spread of heatmap colours when there are extreme count differences.
-0 represents no limit.</string>
-   </property>
-   <property name="layoutDirection">
-    <enum>Qt::LayoutDirection::LeftToRight</enum>
-   </property>
-   <property name="text">
-    <string>Upper count limiter</string>
-   </property>
-   <property name="alignment">
-    <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignTrailing|Qt::AlignmentFlag::AlignVCenter</set>
-   </property>
-  </widget>
-  <widget class="QLineEdit" name="lineEdit_width">
-   <property name="geometry">
-    <rect>
-     <x>380</x>
-     <y>460</y>
-     <width>71</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Image width</string>
-   </property>
-  </widget>
-  <widget class="QLineEdit" name="lineEdit_height">
-   <property name="geometry">
-    <rect>
-     <x>470</x>
-     <y>460</y>
-     <width>71</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Image height</string>
-   </property>
-  </widget>
-  <widget class="QLineEdit" name="lineEdit_max_words">
-   <property name="geometry">
-    <rect>
-     <x>560</x>
-     <y>460</y>
-     <width>71</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Maximum words</string>
-   </property>
-  </widget>
-  <widget class="QLineEdit" name="lineEdit_count_limiter">
-   <property name="geometry">
-    <rect>
-     <x>260</x>
-     <y>270</y>
-     <width>71</width>
-     <height>22</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_cumulative_bar">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>332</y>
-     <width>321</width>
-     <height>22</height>
-    </rect>
-   </property>
-   <property name="font">
-    <font>
-     <bold>true</bold>
-    </font>
-   </property>
-   <property name="text">
-    <string>Cumulative barchart</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_cumulative_bar">
-   <property name="geometry">
-    <rect>
-     <x>10</x>
-     <y>362</y>
-     <width>321</width>
-     <height>25</height>
-    </rect>
-   </property>
-  </widget>
-  <widget class="QPushButton" name="pushButton_stopwords">
-   <property name="geometry">
-    <rect>
-     <x>560</x>
-     <y>520</y>
-     <width>151</width>
-     <height>28</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Selecting a text file here will override existing stopwords in the software, and also override stopwords stored in the .qualcoder configuration folder. 
-This is temporary and must be selected each time the Charts screen is opened.
-
-The file must be plain text with one word per line.
-Each word is excluded in the n-grams=1 Word cloud.</string>
-   </property>
-   <property name="text">
-    <string>Stop words</string>
-   </property>
-  </widget>
-  <widget class="QComboBox" name="comboBox_stopwords">
-   <property name="geometry">
-    <rect>
-     <x>560</x>
-     <y>490</y>
-     <width>151</width>
-     <height>25</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Select stopwords list by language</string>
-   </property>
-  </widget>
-  <widget class="QCheckBox" name="checkBox_wrap">
-   <property name="geometry">
-    <rect>
-     <x>282</x>
-     <y>209</y>
-     <width>44</width>
-     <height>26</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Word wrap</string>
-   </property>
-   <property name="text">
-    <string/>
-   </property>
-  </widget>
-  <widget class="QCheckBox" name="checkBox_export_png">
-   <property name="geometry">
-    <rect>
-     <x>540</x>
-     <y>10</y>
-     <width>71</width>
-     <height>23</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Export to high-resolution PNG</string>
-   </property>
-   <property name="text">
-    <string>PNG</string>
-   </property>
-  </widget>
-  <widget class="QLabel" name="label_export">
-   <property name="geometry">
-    <rect>
-     <x>403</x>
-     <y>7</y>
-     <width>28</width>
-     <height>26</height>
-    </rect>
-   </property>
-   <property name="toolTip">
-    <string>Export</string>
-   </property>
-   <property name="text">
-    <string/>
-   </property>
-  </widget>
-  <zorder>groupBox</zorder>
-  <zorder>label_info</zorder>
-  <zorder>label_pie</zorder>
-  <zorder>label_bar</zorder>
-  <zorder>comboBox_pie_charts</zorder>
-  <zorder>comboBox_bar_charts</zorder>
-  <zorder>comboBox_sunburst_charts</zorder>
-  <zorder>label_hierarchy</zorder>
-  <zorder>label_coder</zorder>
-  <zorder>comboBox_coders</zorder>
-  <zorder>comboBox_file</zorder>
-  <zorder>label_select_file</zorder>
-  <zorder>comboBox_case</zorder>
-  <zorder>label_select_case</zorder>
-  <zorder>pushButton_attributes</zorder>
-  <zorder>label_filter</zorder>
-  <zorder>lineEdit_filter</zorder>
-  <zorder>label_filters</zorder>
-  <zorder>label_chart_options</zorder>
-  <zorder>comboBox_category</zorder>
-  <zorder>label_category</zorder>
-  <zorder>line</zorder>
-  <zorder>label_chart_attributes</zorder>
-  <zorder>label_num_attr</zorder>
-  <zorder>label_char_attr</zorder>
-  <zorder>comboBox_num_attributes</zorder>
-  <zorder>comboBox_char_attributes</zorder>
-  <zorder>checkBox_export_html</zorder>
-  <zorder>label_chart_options_2</zorder>
-  <zorder>line_3</zorder>
-  <zorder>comboBox_heatmap</zorder>
-  <zorder>line_5</zorder>
-  <zorder>label_word_clouds</zorder>
-  <zorder>comboBox_wordcloud_background</zorder>
-  <zorder>comboBox_wordcloud_foreground</zorder>
-  <zorder>pushButton_wordcloud</zorder>
-  <zorder>label_width</zorder>
-  <zorder>label_height</zorder>
-  <zorder>label_max_words</zorder>
-  <zorder>checkBox_reverse_range</zorder>
-  <zorder>label_reverse_range</zorder>
-  <zorder>label_ngrams</zorder>
-  <zorder>comboBox_ngrams</zorder>
-  <zorder>label_upper_count</zorder>
-  <zorder>lineEdit_width</zorder>
-  <zorder>lineEdit_height</zorder>
-  <zorder>lineEdit_max_words</zorder>
-  <zorder>lineEdit_count_limiter</zorder>
-  <zorder>label_cumulative_bar</zorder>
-  <zorder>comboBox_cumulative_bar</zorder>
-  <zorder>pushButton_stopwords</zorder>
-  <zorder>comboBox_stopwords</zorder>
-  <zorder>checkBox_wrap</zorder>
-  <zorder>checkBox_export_png</zorder>
-  <zorder>label_export</zorder>
+  <layout class="QVBoxLayout" name="verticalLayout_dialog">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QGroupBox" name="groupBox_ribbon">
+     <property name="title">
+      <string/>
+     </property>
+     <property name="minimumSize">
+      <size>
+       <width>0</width>
+       <height>102</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>16777215</width>
+       <height>102</height>
+      </size>
+     </property>
+     <widget class="QLabel" name="label_chart_type">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>4</y>
+        <width>94</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Type</string>
+      </property>
+      <property name="buddy">
+       <cstring>comboBox_chart_type</cstring>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_chart_type">
+      <property name="geometry">
+       <rect>
+        <x>104</x>
+        <y>4</y>
+        <width>200</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Chart type</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_chart_data">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>30</y>
+        <width>94</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Data</string>
+      </property>
+      <property name="buddy">
+       <cstring>comboBox_chart_data</cstring>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_chart_data">
+      <property name="geometry">
+       <rect>
+        <x>104</x>
+        <y>30</y>
+        <width>200</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Data displayed in the chart. Options depend on the chart type.</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_orientation">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>56</y>
+        <width>94</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Orientation</string>
+      </property>
+      <property name="buddy">
+       <cstring>comboBox_orientation</cstring>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_orientation">
+      <property name="geometry">
+       <rect>
+        <x>104</x>
+        <y>56</y>
+        <width>120</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Horizontal or vertical bars</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_relation">
+      <property name="geometry">
+       <rect>
+        <x>228</x>
+        <y>56</y>
+        <width>94</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Relation</string>
+      </property>
+      <property name="buddy">
+       <cstring>comboBox_relation</cstring>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_relation">
+      <property name="geometry">
+       <rect>
+        <x>324</x>
+        <y>56</y>
+        <width>200</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Relation types between coded text segments, as in the Code relations report</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_chart_attributes">
+      <property name="geometry">
+       <rect>
+        <x>308</x>
+        <y>4</y>
+        <width>102</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Attributes of</string>
+      </property>
+     </widget>
+     <widget class="QRadioButton" name="radioButton_file">
+      <property name="geometry">
+       <rect>
+        <x>412</x>
+        <y>4</y>
+        <width>59</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Files</string>
+      </property>
+      <property name="checked">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QRadioButton" name="radioButton_case">
+      <property name="geometry">
+       <rect>
+        <x>473</x>
+        <y>4</y>
+        <width>69</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Cases</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_chart">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>82</y>
+        <width>534</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Chart</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_1">
+      <property name="geometry">
+       <rect>
+        <x>545</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_coder">
+      <property name="geometry">
+       <rect>
+        <x>651</x>
+        <y>4</y>
+        <width>24</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Coder</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_coders">
+      <property name="geometry">
+       <rect>
+        <x>677</x>
+        <y>4</y>
+        <width>130</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Select coder</string>
+      </property>
+      <property name="accessibleName">
+       <string>Coder</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_select_file">
+      <property name="geometry">
+       <rect>
+        <x>651</x>
+        <y>30</y>
+        <width>24</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>File</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_file">
+      <property name="geometry">
+       <rect>
+        <x>677</x>
+        <y>30</y>
+        <width>130</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Select file. Right click for a text filter.</string>
+      </property>
+      <property name="accessibleName">
+       <string>File</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_select_case">
+      <property name="geometry">
+       <rect>
+        <x>651</x>
+        <y>56</y>
+        <width>24</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Case</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_case">
+      <property name="geometry">
+       <rect>
+        <x>677</x>
+        <y>56</y>
+        <width>130</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Select case. Right click for a text filter.</string>
+      </property>
+      <property name="accessibleName">
+       <string>Case</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_category">
+      <property name="geometry">
+       <rect>
+        <x>811</x>
+        <y>4</y>
+        <width>24</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Category</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_category">
+      <property name="geometry">
+       <rect>
+        <x>837</x>
+        <y>4</y>
+        <width>130</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Select category. Right click for a text filter.</string>
+      </property>
+      <property name="accessibleName">
+       <string>Category</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_parent_code">
+      <property name="geometry">
+       <rect>
+        <x>811</x>
+        <y>30</y>
+        <width>24</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Codes that have sub-codes</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_parent_code">
+      <property name="geometry">
+       <rect>
+        <x>837</x>
+        <y>30</y>
+        <width>130</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Restrict the chart to a code that has sub-codes, and its sub-codes. Right click for a text filter.</string>
+      </property>
+      <property name="accessibleName">
+       <string>Sub-coded</string>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_attributes">
+      <property name="geometry">
+       <rect>
+        <x>811</x>
+        <y>56</y>
+        <width>111</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Select files or cases by attributes</string>
+      </property>
+      <property name="text">
+       <string>Attributes</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_select">
+      <property name="geometry">
+       <rect>
+        <x>651</x>
+        <y>82</y>
+        <width>316</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Select</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_2">
+      <property name="geometry">
+       <rect>
+        <x>636</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_filter">
+      <property name="geometry">
+       <rect>
+        <x>985</x>
+        <y>4</y>
+        <width>112</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Count cut off</string>
+      </property>
+      <property name="buddy">
+       <cstring>lineEdit_filter</cstring>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="lineEdit_filter">
+      <property name="geometry">
+       <rect>
+        <x>1099</x>
+        <y>4</y>
+        <width>60</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Values below the minimum count are not displayed</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_font_size">
+      <property name="geometry">
+       <rect>
+        <x>985</x>
+        <y>30</y>
+        <width>112</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Font size</string>
+      </property>
+      <property name="buddy">
+       <cstring>comboBox_font_size</cstring>
+      </property>
+     </widget>
+     <widget class="QComboBox" name="comboBox_font_size">
+      <property name="geometry">
+       <rect>
+        <x>1099</x>
+        <y>30</y>
+        <width>60</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Font size of the chart in the preview and in the PNG image</string>
+      </property>
+      <property name="currentIndex">
+       <number>2</number>
+      </property>
+      <item>
+       <property name="text">
+        <string notr="true">4</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string notr="true">6</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string notr="true">8</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string notr="true">10</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string notr="true">12</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string notr="true">14</string>
+       </property>
+      </item>
+      <item>
+       <property name="text">
+        <string notr="true">18</string>
+       </property>
+      </item>
+     </widget>
+     <widget class="QLabel" name="label_upper_count">
+      <property name="geometry">
+       <rect>
+        <x>985</x>
+        <y>56</y>
+        <width>112</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Count limiter</string>
+      </property>
+      <property name="buddy">
+       <cstring>lineEdit_count_limiter</cstring>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="lineEdit_count_limiter">
+      <property name="geometry">
+       <rect>
+        <x>1099</x>
+        <y>56</y>
+        <width>60</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Maximum count for heatmap cells. 0 for no limit. Spreads heatmap colours when there are extreme count differences.</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_proximity">
+      <property name="geometry">
+       <rect>
+        <x>1163</x>
+        <y>56</y>
+        <width>112</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Proximity gap</string>
+      </property>
+      <property name="buddy">
+       <cstring>lineEdit_proximity</cstring>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="lineEdit_proximity">
+      <property name="geometry">
+       <rect>
+        <x>1277</x>
+        <y>56</y>
+        <width>60</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Maximum gap in characters between two coded segments for a Proximity relation. 0 for no limit (slow on large projects).</string>
+      </property>
+     </widget>
+     <widget class="QCheckBox" name="checkBox_grayscale">
+      <property name="geometry">
+       <rect>
+        <x>1163</x>
+        <y>4</y>
+        <width>144</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Render the chart in grayscale, e.g. for print publications</string>
+      </property>
+      <property name="text">
+       <string>Black and white</string>
+      </property>
+     </widget>
+     <widget class="QCheckBox" name="checkBox_hide_title">
+      <property name="geometry">
+       <rect>
+        <x>1163</x>
+        <y>30</y>
+        <width>94</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Hide the chart title and subtitle</string>
+      </property>
+      <property name="text">
+       <string>Hide title</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_options">
+      <property name="geometry">
+       <rect>
+        <x>985</x>
+        <y>82</y>
+        <width>352</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Options</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_3">
+      <property name="geometry">
+       <rect>
+        <x>970</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_preview">
+      <property name="geometry">
+       <rect>
+        <x>560</x>
+        <y>4</y>
+        <width>73</width>
+        <height>76</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Render the selected chart with the current filters</string>
+      </property>
+      <property name="text">
+       <string>Preview</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_4">
+      <property name="geometry">
+       <rect>
+        <x>1340</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_open_browser">
+      <property name="geometry">
+       <rect>
+        <x>1355</x>
+        <y>4</y>
+        <width>150</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Open the current chart in the default web browser</string>
+      </property>
+      <property name="text">
+       <string>Open in browser</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_export_png">
+      <property name="geometry">
+       <rect>
+        <x>1355</x>
+        <y>30</y>
+        <width>70</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Export the current chart as a PNG image</string>
+      </property>
+      <property name="text">
+       <string>PNG</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_export_html">
+      <property name="geometry">
+       <rect>
+        <x>1355</x>
+        <y>56</y>
+        <width>80</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Export the current chart as an interactive HTML file. Not for word clouds.</string>
+      </property>
+      <property name="text">
+       <string>HTML</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_export_excel">
+      <property name="geometry">
+       <rect>
+        <x>1509</x>
+        <y>4</y>
+        <width>74</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Export the data of the current chart as an Excel file, to build your own charts</string>
+      </property>
+      <property name="text">
+       <string>Excel</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_copy_image">
+      <property name="geometry">
+       <rect>
+        <x>1509</x>
+        <y>30</y>
+        <width>116</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Copy the current chart to the clipboard as an image</string>
+      </property>
+      <property name="text">
+       <string>Copy image</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_export">
+      <property name="geometry">
+       <rect>
+        <x>1355</x>
+        <y>82</y>
+        <width>270</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Export</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_5">
+      <property name="geometry">
+       <rect>
+        <x>1628</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_side_pane">
+      <property name="geometry">
+       <rect>
+        <x>1643</x>
+        <y>30</y>
+        <width>110</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Show or hide the side pane</string>
+      </property>
+      <property name="text">
+       <string>Side pane</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_view">
+      <property name="geometry">
+       <rect>
+        <x>1643</x>
+        <y>82</y>
+        <width>110</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>View</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+    </widget>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_body" stretch="0,1">
+     <property name="spacing">
+      <number>12</number>
+     </property>
+     <item>
+      <widget class="QFrame" name="widget_wordcloud" native="true">
+       <property name="minimumSize">
+        <size>
+         <width>280</width>
+         <height>0</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>340</width>
+         <height>16777215</height>
+        </size>
+       </property>
+       <property name="frameShape">
+        <enum>QFrame::Shape::StyledPanel</enum>
+       </property>
+       <property name="card" stdset="0">
+        <bool>true</bool>
+       </property>
+       <layout class="QGridLayout" name="gridLayout_wordcloud">
+        <property name="horizontalSpacing">
+         <number>10</number>
+        </property>
+        <property name="verticalSpacing">
+         <number>8</number>
+        </property>
+        <property name="leftMargin">
+         <number>16</number>
+        </property>
+        <property name="topMargin">
+         <number>12</number>
+        </property>
+        <property name="rightMargin">
+         <number>16</number>
+        </property>
+        <property name="bottomMargin">
+         <number>14</number>
+        </property>
+        <item row="0" column="0" colspan="2">
+         <widget class="QLabel" name="label_section_wordcloud">
+          <property name="font">
+           <font>
+            <bold>true</bold>
+           </font>
+          </property>
+          <property name="text">
+           <string>Word cloud options</string>
+          </property>
+          <property name="role" stdset="0">
+           <string notr="true">card_title</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="label_word_clouds">
+          <property name="text">
+           <string>Background</string>
+          </property>
+          <property name="buddy">
+           <cstring>comboBox_wordcloud_background</cstring>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="1">
+         <widget class="QComboBox" name="comboBox_wordcloud_background">
+               </widget>
+        </item>
+        <item row="2" column="0">
+         <widget class="QLabel" name="label_foreground">
+          <property name="text">
+           <string>Text colours</string>
+          </property>
+          <property name="buddy">
+           <cstring>comboBox_wordcloud_foreground</cstring>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="1">
+         <widget class="QComboBox" name="comboBox_wordcloud_foreground">
+               </widget>
+        </item>
+        <item row="3" column="0">
+         <widget class="QLabel" name="label_reverse_range">
+          <property name="text">
+           <string>Reverse colours</string>
+          </property>
+          <property name="buddy">
+           <cstring>checkBox_reverse_range</cstring>
+          </property>
+         </widget>
+        </item>
+        <item row="3" column="1">
+         <widget class="QCheckBox" name="checkBox_reverse_range">
+          <property name="text">
+           <string/>
+          </property>
+         </widget>
+        </item>
+        <item row="4" column="0">
+         <widget class="QLabel" name="label_ngrams">
+          <property name="text">
+           <string>n-grams</string>
+          </property>
+          <property name="buddy">
+           <cstring>comboBox_ngrams</cstring>
+          </property>
+         </widget>
+        </item>
+        <item row="4" column="1">
+         <widget class="QComboBox" name="comboBox_ngrams">
+          <property name="toolTip">
+           <string>1 = single words</string>
+          </property>
+         </widget>
+        </item>
+        <item row="5" column="0">
+         <widget class="QLabel" name="label_max_words">
+          <property name="text">
+           <string>Max. words</string>
+          </property>
+          <property name="buddy">
+           <cstring>lineEdit_max_words</cstring>
+          </property>
+         </widget>
+        </item>
+        <item row="5" column="1">
+         <widget class="QLineEdit" name="lineEdit_max_words"/>
+        </item>
+        <item row="6" column="0">
+         <widget class="QLabel" name="label_width">
+          <property name="text">
+           <string>Width</string>
+          </property>
+          <property name="buddy">
+           <cstring>lineEdit_width</cstring>
+          </property>
+         </widget>
+        </item>
+        <item row="6" column="1">
+         <widget class="QLineEdit" name="lineEdit_width"/>
+        </item>
+        <item row="7" column="0">
+         <widget class="QLabel" name="label_height">
+          <property name="text">
+           <string>Height</string>
+          </property>
+          <property name="buddy">
+           <cstring>lineEdit_height</cstring>
+          </property>
+         </widget>
+        </item>
+        <item row="7" column="1">
+         <widget class="QLineEdit" name="lineEdit_height"/>
+        </item>
+        <item row="8" column="0">
+         <widget class="QLabel" name="label_wordcloud_shape">
+          <property name="text">
+           <string>Shape</string>
+          </property>
+          <property name="buddy">
+           <cstring>comboBox_wordcloud_shape</cstring>
+          </property>
+         </widget>
+        </item>
+        <item row="8" column="1">
+         <widget class="QComboBox" name="comboBox_wordcloud_shape">
+          <property name="toolTip">
+           <string>Cloud shape</string>
+          </property>
+         </widget>
+        </item>
+        <item row="9" column="0" colspan="2">
+         <widget class="QLabel" name="label_exclude_list">
+          <property name="text">
+           <string>Excluded and hidden words</string>
+          </property>
+          <property name="buddy">
+           <cstring>tableWidget_exclude_list</cstring>
+          </property>
+         </widget>
+        </item>
+        <item row="10" column="0" colspan="2">
+         <layout class="QHBoxLayout" name="horizontalLayout_exclude_list" stretch="1,0,0,0">
+          <property name="spacing">
+           <number>4</number>
+          </property>
+          <item>
+           <widget class="QComboBox" name="comboBox_stopwords">
+            <property name="toolTip">
+             <string>Stopwords language</string>
+            </property>
+            <property name="accessibleName">
+             <string>Stop words language</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButton_add_word">
+            <property name="minimumSize">
+             <size>
+              <width>28</width>
+              <height>28</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>28</width>
+              <height>28</height>
+             </size>
+            </property>
+            <property name="toolTip">
+             <string>Add a word to the list</string>
+            </property>
+            <property name="accessibleName">
+             <string>Add word</string>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="autoDefault">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButton_stopwords">
+            <property name="minimumSize">
+             <size>
+              <width>28</width>
+              <height>28</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>28</width>
+              <height>28</height>
+             </size>
+            </property>
+            <property name="toolTip">
+             <string>Import stop words from a text file, one word per line</string>
+            </property>
+            <property name="accessibleName">
+             <string>Import stop words</string>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="autoDefault">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QPushButton" name="pushButton_export_exclude_list">
+            <property name="minimumSize">
+             <size>
+              <width>28</width>
+              <height>28</height>
+             </size>
+            </property>
+            <property name="maximumSize">
+             <size>
+              <width>28</width>
+              <height>28</height>
+             </size>
+            </property>
+            <property name="toolTip">
+             <string>Export the excluded words as a text file, one word per line</string>
+            </property>
+            <property name="accessibleName">
+             <string>Export excluded words</string>
+            </property>
+            <property name="text">
+             <string/>
+            </property>
+            <property name="autoDefault">
+             <bool>false</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item row="11" column="0" colspan="2">
+         <widget class="QTableWidget" name="tableWidget_exclude_list">
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>110</height>
+           </size>
+          </property>
+          <property name="contextMenuPolicy">
+           <enum>Qt::ContextMenuPolicy::CustomContextMenu</enum>
+          </property>
+          <property name="toolTip">
+           <string>Right click on a word of the cloud to add it. Only for single words (n-grams 1).</string>
+          </property>
+          <property name="editTriggers">
+           <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
+          </property>
+          <property name="tabKeyNavigation">
+           <bool>false</bool>
+          </property>
+          <property name="alternatingRowColors">
+           <bool>true</bool>
+          </property>
+          <property name="selectionBehavior">
+           <enum>QAbstractItemView::SelectionBehavior::SelectRows</enum>
+          </property>
+          <property name="sortingEnabled">
+           <bool>true</bool>
+          </property>
+          <property name="wordWrap">
+           <bool>false</bool>
+          </property>
+          <attribute name="verticalHeaderVisible">
+           <bool>false</bool>
+          </attribute>
+          <column>
+           <property name="text">
+            <string>Word</string>
+           </property>
+          </column>
+          <column>
+           <property name="text">
+            <string>Status</string>
+           </property>
+          </column>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+     <item>
+      <widget class="QSplitter" name="splitter_preview">
+       <property name="orientation">
+        <enum>Qt::Orientation::Horizontal</enum>
+       </property>
+       <widget class="QStackedWidget" name="stackedWidget_preview">
+        <property name="currentIndex">
+         <number>0</number>
+        </property>
+        <widget class="QWidget" name="page_preview_message">
+         <layout class="QVBoxLayout" name="verticalLayout_preview_message">
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QLabel" name="label_preview_message">
+            <property name="text">
+             <string>Select a chart type and data to preview.</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignmentFlag::AlignCenter</set>
+            </property>
+            <property name="wordWrap">
+             <bool>true</bool>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+        <widget class="QWidget" name="page_preview_chart">
+         <layout class="QVBoxLayout" name="verticalLayout_preview_chart">
+          <property name="spacing">
+           <number>0</number>
+          </property>
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
+          <item>
+           <widget class="QScrollArea" name="scrollArea_preview">
+            <property name="frameShape">
+             <enum>QFrame::Shape::NoFrame</enum>
+            </property>
+            <property name="widgetResizable">
+             <bool>true</bool>
+            </property>
+            <widget class="QWidget" name="widget_preview_canvas">
+             <layout class="QVBoxLayout" name="verticalLayout_preview">
+              <property name="spacing">
+               <number>0</number>
+              </property>
+              <property name="leftMargin">
+               <number>0</number>
+              </property>
+              <property name="topMargin">
+               <number>0</number>
+              </property>
+              <property name="rightMargin">
+               <number>0</number>
+              </property>
+              <property name="bottomMargin">
+               <number>0</number>
+              </property>
+             </layout>
+            </widget>
+           </widget>
+          </item>
+         </layout>
+        </widget>
+       </widget>
+       <widget class="QWidget" name="widget_chart_segments">
+        <layout class="QVBoxLayout" name="verticalLayout_chart_segments">
+         <property name="spacing">
+          <number>2</number>
+         </property>
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>2</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QWidget" name="widget_segments_bar" native="true">
+           <layout class="QHBoxLayout" name="horizontalLayout_chart_segments" stretch="1,0,0">
+            <property name="spacing">
+             <number>4</number>
+            </property>
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>2</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
+            <item>
+             <widget class="QLabel" name="label_chart_segments">
+              <property name="text">
+               <string>Coded segments</string>
+              </property>
+              <property name="textFormat">
+               <enum>Qt::TextFormat::PlainText</enum>
+              </property>
+              <property name="wordWrap">
+               <bool>true</bool>
+              </property>
+              <property name="indent">
+               <number>6</number>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QToolButton" name="pushButton_segments_odt">
+              <property name="toolTip">
+               <string>Export these coded segments as an ODT file</string>
+              </property>
+              <property name="text">
+               <string>ODT</string>
+              </property>
+              <property name="iconSize">
+               <size>
+                <width>18</width>
+                <height>18</height>
+               </size>
+              </property>
+              <property name="toolButtonStyle">
+               <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+              </property>
+              <property name="autoRaise">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QToolButton" name="pushButton_segments_excel">
+              <property name="toolTip">
+               <string>Export these coded segments as an Excel file</string>
+              </property>
+              <property name="text">
+               <string>Excel</string>
+              </property>
+              <property name="iconSize">
+               <size>
+                <width>18</width>
+                <height>18</height>
+               </size>
+              </property>
+              <property name="toolButtonStyle">
+               <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+              </property>
+              <property name="autoRaise">
+               <bool>true</bool>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </item>
+         <item>
+          <widget class="QTextEdit" name="textEdit_chart_segments">
+           <property name="contextMenuPolicy">
+            <enum>Qt::ContextMenuPolicy::CustomContextMenu</enum>
+           </property>
+           <property name="accessibleName">
+            <string>Coded segments</string>
+           </property>
+           <property name="readOnly">
+            <bool>true</bool>
+           </property>
+           <property name="placeholderText">
+            <string>Click on the chart to see its coded segments here</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </widget>
+     </item>
+    </layout>
+   </item>
+  </layout>
  </widget>
  <tabstops>
-  <tabstop>checkBox_export_html</tabstop>
-  <tabstop>comboBox_pie_charts</tabstop>
-  <tabstop>comboBox_bar_charts</tabstop>
-  <tabstop>comboBox_sunburst_charts</tabstop>
-  <tabstop>comboBox_heatmap</tabstop>
+  <tabstop>comboBox_chart_type</tabstop>
+  <tabstop>comboBox_chart_data</tabstop>
+  <tabstop>comboBox_orientation</tabstop>
+  <tabstop>comboBox_relation</tabstop>
   <tabstop>radioButton_file</tabstop>
   <tabstop>radioButton_case</tabstop>
-  <tabstop>comboBox_char_attributes</tabstop>
-  <tabstop>comboBox_num_attributes</tabstop>
-  <tabstop>lineEdit_filter</tabstop>
+  <tabstop>pushButton_preview</tabstop>
   <tabstop>comboBox_coders</tabstop>
   <tabstop>comboBox_file</tabstop>
   <tabstop>comboBox_case</tabstop>
   <tabstop>comboBox_category</tabstop>
+  <tabstop>comboBox_parent_code</tabstop>
   <tabstop>pushButton_attributes</tabstop>
+  <tabstop>lineEdit_filter</tabstop>
+  <tabstop>comboBox_font_size</tabstop>
+  <tabstop>lineEdit_count_limiter</tabstop>
+  <tabstop>lineEdit_proximity</tabstop>
+  <tabstop>checkBox_grayscale</tabstop>
+  <tabstop>checkBox_hide_title</tabstop>
+  <tabstop>pushButton_open_browser</tabstop>
+  <tabstop>pushButton_export_png</tabstop>
+  <tabstop>pushButton_export_html</tabstop>
+  <tabstop>pushButton_export_excel</tabstop>
+  <tabstop>pushButton_copy_image</tabstop>
+  <tabstop>pushButton_side_pane</tabstop>
+  <tabstop>comboBox_wordcloud_background</tabstop>
+  <tabstop>comboBox_wordcloud_foreground</tabstop>
+  <tabstop>checkBox_reverse_range</tabstop>
+  <tabstop>comboBox_ngrams</tabstop>
+  <tabstop>lineEdit_max_words</tabstop>
+  <tabstop>lineEdit_width</tabstop>
+  <tabstop>lineEdit_height</tabstop>
+  <tabstop>comboBox_wordcloud_shape</tabstop>
+  <tabstop>comboBox_stopwords</tabstop>
+  <tabstop>pushButton_add_word</tabstop>
+  <tabstop>pushButton_stopwords</tabstop>
+  <tabstop>pushButton_export_exclude_list</tabstop>
+  <tabstop>tableWidget_exclude_list</tabstop>
+  <tabstop>pushButton_segments_odt</tabstop>
+  <tabstop>pushButton_segments_excel</tabstop>
+  <tabstop>textEdit_chart_segments</tabstop>
  </tabstops>
  <resources/>
  <connections/>

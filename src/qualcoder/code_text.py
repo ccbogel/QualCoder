@@ -56,11 +56,12 @@ from .confirm_delete import DialogConfirmDelete
 from .context_help import open_module_help
 from .helpers import Message, DialogGetStartAndEndMarks, ExportDirectoryPathDialog, NumberBar, CodeResizeHandle, \
     ToolTipEventFilter, coding_is_shown, init_persistent_tree_header, segment_symbols_html, \
-    set_linked_filter_button_state, setup_search_shortcuts
+    set_splitter_sizes, hide_collapsed_last_pane, set_linked_filter_button_state, setup_search_shortcuts
 from .GUI.ui_dialog_code_text import Ui_Dialog_code_text
 from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 from .ris import Ris
 from .select_items import DialogSelectItems  
 from .select_linked_coded import (SelectLinkedCodedSegment, delete_links_of_removed_segments, delete_segment_links,
@@ -363,6 +364,8 @@ class DialogCodeText(QtWidgets.QWidget):
         for i, key in enumerate(export_keys):
             self.ui.comboBox_export.setItemData(i, key)
         self.ui.comboBox_export.currentIndexChanged.connect(self.export_option_selected)
+        self.ribbon = RibbonBar(self.ui.groupBox, (self.ui.groupBox_file_buttons, self.ui.groupBox_coding_buttons,
+                                                   self.ui.groupBox_2, self.ui.groupBox_edit))
         # Tree widget
         self.ui.treeWidget.setDragEnabled(True)
         self.ui.treeWidget.setAcceptDrops(True)
@@ -387,12 +390,12 @@ class DialogCodeText(QtWidgets.QWidget):
         self.ui.treeWidget.itemPressed.connect(self.fill_code_label_with_selected_code)
         init_persistent_tree_header(self.ui.treeWidget, self.app, 'dialogcodetext_tree_widths')
 
-        self.ui.splitter.setSizes([150, 400, 0])  # 3 values; right pane starts collapsed
+        set_splitter_sizes(self.ui.splitter, [150, 400, 0])  # 3 values; right pane starts collapsed
         try:
             s0 = int(self.app.settings['dialogcodetext_splitter0'])
             s1 = int(self.app.settings['dialogcodetext_splitter1'])
             if s0 > 5 and s1 > 5:
-                self.ui.splitter.setSizes([s0, s1, 0])  # 3 values, right pane collapsed
+                set_splitter_sizes(self.ui.splitter, [s0, s1, 0])  # 3 values, right pane collapsed
             v0 = int(self.app.settings['dialogcodetext_splitter_v0'])
             v1 = int(self.app.settings['dialogcodetext_splitter_v1'])
             if v0 > 5 and v1 > 5:
@@ -407,6 +410,7 @@ class DialogCodeText(QtWidgets.QWidget):
         except KeyError:
             pass
         self.ui.splitter.splitterMoved.connect(self.update_sizes)
+        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_last_pane(self.ui.splitter))
         self.ui.leftsplitter.splitterMoved.connect(self.update_sizes)
 
         # Add paragraph numbers widget
@@ -1354,17 +1358,20 @@ class DialogCodeText(QtWidgets.QWidget):
         Remembers the panel size before collapsing and restores it. """
 
         sizes = self.ui.splitter.sizes()
+        # The divider of the pane is hidden and shown with it
+        divider = self.ui.splitter.handleWidth()
         if sizes[2] > 5:
             # Remember current size before collapsing
             self.right_pane_size = sizes[2]
-            self.ui.splitter.setSizes([sizes[0], sizes[1] + sizes[2], 0])
+            set_splitter_sizes(self.ui.splitter, [sizes[0], sizes[1] + sizes[2] + divider, 0])
             self.ui.pushButton_right_side_pane.setIcon(
                 qta.icon('mdi6.arrow-expand-left', options=[{'scale_factor': 1.3}]))
         else:
             # Restore previous size
             new_right = self.right_pane_size
-            new_center = sizes[1] - new_right if sizes[1] > new_right else sizes[1]
-            self.ui.splitter.setSizes([sizes[0], new_center, new_right])
+            center = sizes[1] - divider
+            new_center = center - new_right if center > new_right else center
+            set_splitter_sizes(self.ui.splitter, [sizes[0], new_center, new_right])
             self.ui.pushButton_right_side_pane.setIcon(
                 qta.icon('mdi6.arrow-collapse-right', options=[{'scale_factor': 1.3}]))
 
@@ -1379,7 +1386,7 @@ class DialogCodeText(QtWidgets.QWidget):
             return
         color = ui.get_color()
         if color is not None:
-            self.ui.pushButton_default_new_code_color.setStyleSheet(f'background-color: {color}')
+            self.ui.pushButton_default_new_code_color.setIcon(qta.icon('mdi6.square-rounded', color=color))
         self.default_new_code_color = color
 
     def change_document_font(self):

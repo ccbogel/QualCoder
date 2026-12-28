@@ -31,6 +31,7 @@ from .add_attribute import DialogAddAttribute
 from .confirm_delete import DialogConfirmDelete
 from .manage_memos import rename_memo_links
 from .memo import DialogMemo
+from .ribbon_bar import RibbonBar
 from .GUI.ui_manage_attributes import Ui_Dialog_manage_attributes
 from .GUI.ui_dialog_assign_attribute import Ui_Dialog_assignAttribute
 
@@ -78,6 +79,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
         self.ui.pushButton_add.clicked.connect(self.add_attribute)
         self.ui.pushButton_delete.setIcon(qta.icon('mdi6.delete-outline', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_delete.clicked.connect(self.delete_attribute)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.ui.tableWidget.setShowGrid(False)
         self.ui.tableWidget.setAlternatingRowColors(True)
         self.ui.tableWidget.cellClicked.connect(self.cell_selected)

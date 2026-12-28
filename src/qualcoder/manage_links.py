@@ -27,11 +27,13 @@ from pathlib import Path
 import time
 
 from PyQt6 import QtCore, QtWidgets, QtGui
+import qtawesome as qta
 
 from .code_text import DialogCodeText  # for isinstance()
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_manage_links import Ui_Dialog_manage_links
 from .helpers import Message, select_file_to_open
+from .ribbon_bar import RibbonBar
 from .code_av import DialogCodeAV  # for isinstance()
 from .view_image import DialogCodeImage  # DialogCodeImage for isinstance()
 
@@ -71,6 +73,10 @@ class DialogManageLinks(QtWidgets.QDialog):
         self.fill_table()
         self.ui.pushButton_search_folders.pressed.connect(self.find_filepaths)
         self.ui.pushButton_bulk.pressed.connect(self.bulk_path_rename)
+        self.ui.pushButton_search_folders.setIcon(
+            qta.icon('mdi6.folder-search-outline', options=[{'scale_factor': 1.4}]))
+        self.ui.pushButton_bulk.setIcon(qta.icon('mdi6.find-replace', options=[{'scale_factor': 1.4}]))
+        self.ribbon = RibbonBar(self.ui.groupBox)
 
     def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
         """Keep unhandled Escape presses from closing the workspace."""

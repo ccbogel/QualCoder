@@ -17,18 +17,30 @@
    <string>Code relations</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
    <item>
     <widget class="QGroupBox" name="groupBox">
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>90</height>
+       <height>102</height>
       </size>
      </property>
      <property name="maximumSize">
       <size>
        <width>16777215</width>
-       <height>90</height>
+       <height>102</height>
       </size>
      </property>
      <property name="title">
@@ -37,70 +49,98 @@
      <widget class="QLabel" name="label_header">
       <property name="geometry">
        <rect>
-        <x>10</x>
-        <y>-4</y>
-        <width>651</width>
-        <height>26</height>
+        <x>918</x>
+        <y>4</y>
+        <width>360</width>
+        <height>76</height>
        </rect>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>0</width>
-        <height>26</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>16777215</width>
-        <height>26</height>
-       </size>
       </property>
       <property name="text">
        <string>Relations between codes in text files.</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
       </property>
       <property name="wordWrap">
        <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_exportcsv">
+     <widget class="QToolButton" name="pushButton_exportcsv">
       <property name="geometry">
        <rect>
-        <x>730</x>
-        <y>30</y>
-        <width>28</width>
-        <height>28</height>
+        <x>752</x>
+        <y>4</y>
+        <width>85</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Export file</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Export</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_calculate">
+     <widget class="QToolButton" name="pushButton_calculate">
       <property name="geometry">
        <rect>
-        <x>437</x>
-        <y>29</y>
-        <width>58</width>
-        <height>58</height>
+        <x>483</x>
+        <y>4</y>
+        <width>83</width>
+        <height>76</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Calculate</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Calculate</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_3">
+      <property name="geometry">
+       <rect>
+        <x>569</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
       </property>
      </widget>
      <widget class="QRadioButton" name="radioButton_this">
       <property name="geometry">
        <rect>
-        <x>10</x>
-        <y>30</y>
-        <width>171</width>
-        <height>23</height>
+        <x>8</x>
+        <y>4</y>
+        <width>104</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="text">
@@ -113,39 +153,51 @@
      <widget class="QRadioButton" name="radioButton_all">
       <property name="geometry">
        <rect>
-        <x>10</x>
-        <y>60</y>
-        <width>181</width>
-        <height>23</height>
+        <x>8</x>
+        <y>30</y>
+        <width>99</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="text">
        <string>All coders</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_select_files">
+     <widget class="QToolButton" name="pushButton_select_files">
       <property name="geometry">
        <rect>
-        <x>350</x>
-        <y>28</y>
-        <width>28</width>
-        <height>28</height>
+        <x>116</x>
+        <y>4</y>
+        <width>69</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Select text files.</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Files</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
      <widget class="QComboBox" name="comboBox_relation_type">
       <property name="geometry">
        <rect>
-        <x>190</x>
-        <y>60</y>
-        <width>241</width>
-        <height>26</height>
+        <x>245</x>
+        <y>30</y>
+        <width>220</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -187,42 +239,122 @@
        </property>
       </item>
      </widget>
+     <widget class="QLabel" name="label_group_options">
+      <property name="geometry">
+       <rect>
+        <x>245</x>
+        <y>82</y>
+        <width>220</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Options</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_2">
+      <property name="geometry">
+       <rect>
+        <x>468</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
+      </property>
+     </widget>
      <widget class="QLabel" name="label">
       <property name="geometry">
        <rect>
-        <x>200</x>
-        <y>30</y>
-        <width>131</width>
-        <height>22</height>
+        <x>245</x>
+        <y>4</y>
+        <width>220</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="text">
        <string>Relationship</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_boxplots">
+     <widget class="QToolButton" name="pushButton_boxplots">
       <property name="geometry">
        <rect>
-        <x>700</x>
-        <y>30</y>
-        <width>28</width>
-        <height>28</height>
+        <x>752</x>
+        <y>56</y>
+        <width>102</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Boxplots of distance between code pairs.</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Boxplots</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_export">
+      <property name="geometry">
+       <rect>
+        <x>752</x>
+        <y>82</y>
+        <width>144</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Export</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_5">
+      <property name="geometry">
+       <rect>
+        <x>899</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
       </property>
      </widget>
      <widget class="QLabel" name="label_search_results">
       <property name="geometry">
        <rect>
-        <x>510</x>
-        <y>30</y>
-        <width>181</width>
-        <height>20</height>
+        <x>584</x>
+        <y>4</y>
+        <width>150</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="text">
@@ -235,39 +367,85 @@
      <widget class="QLineEdit" name="lineEdit_search_results">
       <property name="geometry">
        <rect>
-        <x>500</x>
-        <y>57</y>
-        <width>161</width>
-        <height>28</height>
+        <x>584</x>
+        <y>30</y>
+        <width>150</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Search results for text</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_search_next">
+     <widget class="QToolButton" name="pushButton_search_next">
       <property name="geometry">
        <rect>
-        <x>670</x>
-        <y>57</y>
-        <width>30</width>
-        <height>28</height>
+        <x>584</x>
+        <y>56</y>
+        <width>71</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Search for next occurrence in results</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Next</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_export_exact">
+     <widget class="QLabel" name="label_group_search">
       <property name="geometry">
        <rect>
-        <x>760</x>
+        <x>584</x>
+        <y>82</y>
+        <width>150</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Search</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_4">
+      <property name="geometry">
+       <rect>
+        <x>737</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_export_exact">
+      <property name="geometry">
+       <rect>
+        <x>752</x>
         <y>30</y>
-        <width>36</width>
-        <height>28</height>
+        <width>144</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -275,23 +453,81 @@
 Ordered by file name and code name.</string>
       </property>
       <property name="text">
-       <string>E</string>
+       <string>Exact matches</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_file_attributes">
+     <widget class="QToolButton" name="pushButton_file_attributes">
       <property name="geometry">
        <rect>
-        <x>380</x>
-        <y>28</y>
-        <width>28</width>
-        <height>28</height>
+        <x>116</x>
+        <y>30</y>
+        <width>111</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Select text files by attributes</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Attributes</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_select">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>82</y>
+        <width>219</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Select</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_1">
+      <property name="geometry">
+       <rect>
+        <x>230</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
       </property>
      </widget>
     </widget>
@@ -327,6 +563,18 @@ Ordered by file name and code name.</string>
       <string/>
      </property>
      <layout class="QGridLayout" name="gridLayout">
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
       <item row="0" column="0">
        <widget class="QSplitter" name="splitter_2">
         <property name="orientation">
@@ -337,6 +585,18 @@ Ordered by file name and code name.</string>
           <string/>
          </property>
          <layout class="QGridLayout" name="gridLayout_3">
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
           <item row="0" column="0">
            <widget class="QSplitter" name="splitter">
             <property name="orientation">
@@ -359,6 +619,18 @@ Ordered by file name and code name.</string>
           <string/>
          </property>
          <layout class="QGridLayout" name="gridLayout_2">
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
+          <property name="bottomMargin">
+           <number>0</number>
+          </property>
           <item row="1" column="0">
            <widget class="QTableWidget" name="tableWidget_statistics"/>
           </item>
@@ -381,13 +653,15 @@ Ordered by file name and code name.</string>
  <tabstops>
   <tabstop>radioButton_this</tabstop>
   <tabstop>radioButton_all</tabstop>
-  <tabstop>comboBox_relation_type</tabstop>
   <tabstop>pushButton_select_files</tabstop>
+  <tabstop>pushButton_file_attributes</tabstop>
+  <tabstop>comboBox_relation_type</tabstop>
   <tabstop>pushButton_calculate</tabstop>
   <tabstop>lineEdit_search_results</tabstop>
   <tabstop>pushButton_search_next</tabstop>
-  <tabstop>pushButton_boxplots</tabstop>
   <tabstop>pushButton_exportcsv</tabstop>
+  <tabstop>pushButton_export_exact</tabstop>
+  <tabstop>pushButton_boxplots</tabstop>
   <tabstop>treeWidget</tabstop>
   <tabstop>tableWidget</tabstop>
   <tabstop>tableWidget_statistics</tabstop>

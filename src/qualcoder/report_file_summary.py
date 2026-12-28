@@ -34,6 +34,7 @@ import re
 from .GUI.ui_dialog_report_file_summary import Ui_Dialog_file_summary
 from .helpers import doc_end_position, file_typer, msecs_to_hours_mins_secs, Message, setup_search_shortcuts
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
 from .stopwords import *
 from .text_positions import TextPositionMap
@@ -80,8 +81,10 @@ class DialogReportFileSummary(QtWidgets.QDialog):
         for lang in languages:
             self.ui.comboBox_stopwords.addItem(lang)
         self.ui.splitter.splitterMoved.connect(self.splitter_sizes)
-        self.ui.pushButton_search_next.setIcon(qta.icon('mdi6.play'))
+        self.ui.pushButton_search_next.setIcon(qta.icon('mdi6.arrow-right'))
         self.ui.pushButton_search_next.pressed.connect(self.search_results_next)
+        self.ui.lineEdit_search_results.returnPressed.connect(self.search_results_next)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         setup_search_shortcuts(
             self.ui.lineEdit_search_results,
             next_callback=self.search_results_next,

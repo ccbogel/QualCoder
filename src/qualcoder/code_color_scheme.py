@@ -32,6 +32,7 @@ import qtawesome as qta
 from .color_selector import colors, colors_red_weak, colors_red_blind, colors_green_weak, colors_green_blind, TextColor
 from .GUI.ui_dialog_code_colours import Ui_Dialog_code_colors
 from .helpers import init_persistent_tree_header, restore_persistent_tree_widths
+from .ribbon_bar import RibbonBar
 
 
 path = Path(__file__).resolve().parent
@@ -63,7 +64,7 @@ class DialogCodeColorScheme(QtWidgets.QDialog):
         self.ui = Ui_Dialog_code_colors()
         self.ui.setupUi(self)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
-        self.ui.splitter.setSizes([100, 300])
+        self.ui.splitter.setSizes([400, 600])
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(font)
         tree_font = f'font: {self.app.settings["treefontsize"]}pt "{self.app.settings["font"]}";'
@@ -73,16 +74,25 @@ class DialogCodeColorScheme(QtWidgets.QDialog):
         #self.ui.treeWidget.customContextMenuRequested.connect(self.tree_menu)
         self.ui.treeWidget.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.MultiSelection)
         init_persistent_tree_header(self.ui.treeWidget, self.app, 'dialogcodecolorscheme_tree_widths')
+        self.ui.pushButton_clear_selection_codes.setIcon(
+            qta.icon('mdi6.tag-off-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_clear_selection_codes.pressed.connect(self.ui.treeWidget.clearSelection)
+        self.ui.pushButton_clear_selection.setIcon(qta.icon('mdi6.invert-colors-off', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_clear_selection.pressed.connect(self.ui.tableWidget.clearSelection)
         self.ui.tableWidget.setTabKeyNavigation(False)
+        # The palette fills the panel
+        self.ui.tableWidget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
+        self.ui.tableWidget.verticalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
         self.ui.tableWidget.itemSelectionChanged.connect(self.update_selected_colors)
         self.fill_tree()
         self.fill_table()
+        self.ui.pushButton_perspective.setIcon(qta.icon('mdi6.eye-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_perspective.pressed.connect(self.change_perspective)
+        self.ui.pushButton_apply.setIcon(qta.icon('mdi6.format-color-fill', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_apply.pressed.connect(self.apply_colors_to_codes)
         self.ui.pushButton_undo.setIcon(qta.icon('mdi6.undo', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_undo.pressed.connect(self.undo_color_changes)
+        self.ribbon = RibbonBar(self.ui.groupBox_2)
 
     def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
         """Keep unhandled Escape presses from closing the workspace."""
@@ -332,8 +342,8 @@ class DialogCodeColorScheme(QtWidgets.QDialog):
                     pass
         self.selected_colors = []
         for i in self.ui.tableWidget.selectedItems():
-            self.ui.tableWidget.item(i.row(), i.column()).setText("*")
             self.selected_colors.append(colors[i.row() * COLS + i.column()])
+            self.ui.tableWidget.item(i.row(), i.column()).setText(str(len(self.selected_colors)))
 
     def change_perspective(self):
         """ Change colours for different vision perspectives. """
@@ -396,9 +406,7 @@ class DialogCodeColorScheme(QtWidgets.QDialog):
                     item.setBackground(QtGui.QBrush(QtGui.QColor(colors_green_blind[row * COLS + col])))
                 item.setForeground(QtGui.QBrush(QtGui.QColor(TextColor(code_color).recommendation)))
                 item.setFlags(item.flags() ^ QtCore.Qt.ItemFlag.ItemIsEditable)
-                item.setFont(QtGui.QFont("Times", 10))
+                item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
                 self.ui.tableWidget.setItem(row, col, item)
-                self.ui.tableWidget.setColumnWidth(col, 38)
-            self.ui.tableWidget.setRowHeight(row, 22)
 
 
