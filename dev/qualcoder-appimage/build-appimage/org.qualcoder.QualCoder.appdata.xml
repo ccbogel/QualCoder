@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='utf_8'?>
+<component type="desktop-application">
+  <id>org.qualcoder.QualCoder.desktop</id>
+  <metadata_license>MIT</metadata_license>
+  <project_license>LGPL-3.0-or-later</project_license>
+  <name>QualCoder</name>
+  <summary>The free, open source desktop software for qualitative data analysis</summary>
+  <developer id="io.github.ccbogel">
+    <name>Colin Curtain</name>
+    <email>ccbogel@hotmail.com</email>
+  </developer>
+  <launchable type="desktop-id">org.qualcoder.QualCoder.desktop</launchable>
+  <description>
+    <p>QualCoder can code text, images, audio and video, write journal notes and memos. You can organise codes in a tree-like categorisation scheme. Various reports can be generated. Most reports can be exported as html, open document text (ODT), plain text or Excel files.</p>
+  </description>
+  <url type="homepage">https://qualcoder.wordpress.com/</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://qualcoder.org/images/dcb4d4e7-a39b-424b-84c4-d2915098914f.png</image>
+      <caption>Qualcoder Window</caption>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1" />
+  <categories>
+    <category>Science</category>
+  </categories>
+  <keywords>
+    <keyword>qualitative</keyword>
+    <keyword>coding</keyword>
+    <keyword>analysis</keyword>
+  </keywords>
+  <provides>
+    <binary>QualCoder</binary>
+  </provides>
+  <releases>
+    <release version="4.0" date="2026-10-02">
+      <description>
+        <p>QualCoder 4.0 adds hierarchical sub-codes, restructures AI features into an agent with tiered access, and reorganizes menus with a new Analysis menu.</p>
+        <ul>
+          <li>AI agent can search code trees, memos, codings, and data. Access modes: read-only, sandboxed write, and full write with confirmation for destructive actions.</li>
+          <li>Sub-codes allow code hierarchies in addition to category hierarchies.</li>
+          <li>Core languages: English, German, French, Spanish. Additional languages are in the Other Languages folder and may not be human-reviewed or recently updated.</li>
+          <li>New Analysis menu; Manage, Coding, and Reports tabs now include explanatory placeholder information.</li>
+          <li>Journals: ODT export, convert journal to a project file for coding, open URLs, and insert timestamps, coded text, and references.</li>
+          <li>Manage files: import surveys from Excel/CSV, import PDF highlights with automatic coding by highlight colour, and import LaTeX as plain text.</li>
+          <li>Coding screens: code-tree Modify/Filter/Sort submenus, code-name filter, move-category function, resizable columns, and improved tree navigation.</li>
+          <li>Code text: font/size selection, resizable codes, underline/vertical-stripe highlighting, ODF export, bookmark shortcuts, and search in edit mode.</li>
+          <li>Code PDF: improved PDF display/manipulation, text and image-area coding, AI-assisted text analysis, PDF highlight export, ODT reports, and legacy project refactoring.</li>
+          <li>A/V coding: bookmarks, restored time/text positions, and VLC or Qt Media Player support. Image coding areas can be resized.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="3.8.2" date="2026-02-26">
+      <description>
+        <p>We recently identified bugs that may affect those who use the Auto-Code Exact Text feature (The left-most Auto-code button). The issues were selecting multiple files to auto-code, and the application of the Regex function.</p>
+        <ul>
+          <li>Fixed: Auto-Code Exact Text using Regex, The Regex text itself was stored and presented in reports, and not the text that the Regex referred to.</li>
+          <li>Fixed: Auto-code when selecting multiple files the auto-code may not always scan through all the files.</li>
+          <li>Fixed: Other minor bugs described in the Known Issues for 3.8 were also addressed.</li>
+          <li>There is one new feature. There is an option to import from a Taguette.sqlite3 file.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="3.8" date="2026-01-19">
+      <description>
+        <p>QualCoder 3.8 adds pseudonymisation of imported text, speaker marking, expanded coder name management, and new options for coding, reports and charts.</p>
+        <ul>
+          <li>Help: all help links now redirect to the new website, https://qualcoder-org.github.io/, which will allow additional pages in other languages to be added gradually.</li>
+          <li>General: improved shutdown process and AI model access. The default project directory is now the location for automatic backups.</li>
+          <li>Coder names: a button beside the current coder name in Settings to add, rename and merge coders (including merging into an existing name) and show or hide other coders. All coding screens except A/V coding have a button to set coder visibility and add new coders.</li>
+          <li>Coding screens: sort files by name, import date or case name, in ascending or descending order.</li>
+          <li>Code text: autocode buttons can code only within an existing code (right-click the buttons to change this option).</li>
+          <li>Speakers: a pin button in Manage Files and Code Text identifies transcript speakers by name and marks them with a code. The speaker name must begin the sentence and be in one of the formats described in the tooltips.</li>
+          <li>Pseudonymisation: a button in Manage Files opens a screen to enter names to be replaced with randomised pseudonyms. These must be set up before importing documents. Applies to most text imports (e.g. txt, docx) and survey columns designated as qualitative, but not to PDFs or their associated plain text.</li>
+          <li>Pseudonyms are saved in pseudonyms.json in the project folder. This file can be moved and stored separately, or deleted, after all text has been imported.</li>
+          <li>Reports: edit memos and add or remove the important flag in the codes in all files screen. Create a new code from overlapping codes by right-clicking a cell in the code co-occurrence report. The cases pane and the cases matrix option are hidden when a project has no cases.</li>
+          <li>Charts: new cumulative bar charts of code frequency in files or cases, by code. Word clouds now use the Python wordcloud module, with a button to temporarily override the existing stopwords with a chosen stopwords file.</li>
+          <li>View graph: new button to export the image as a PDF, for better scaling.</li>
+          <li>Fixed: associated text files of audio and video files were incorrectly assigned when merging projects.</li>
+        </ul>
+      </description>
+    </release>
+    <release version="3.7" date="2025-07-22">
+      <description>
+        <p>QualCoder 3.7 adds new translations, more AI models, saved attribute selections, a code count by file or case report, and many improvements to the coding screens.</p>
+        <ul>
+          <li>Languages: added Swedish (verified), Chinese (unverified) and Japanese (unverified) translations, and improved the Spanish translation.</li>
+          <li>AI: more models to choose from (Anthropic Claude, Google Gemini, and Ollama for local models). Topic analysis can be extended with more data using a new button at the end. Code analysis has a new "Code Critic" prompt, text analysis has improved source references, and issue #1072 is fixed.</li>
+          <li>Reports: attribute selections can be saved and loaded for quicker reuse.</li>
+          <li>Manage files and cases: copy and paste into other table cells with Ctrl+C and Ctrl+V. Manage files can also save and load table display profiles (hidden rows and columns, and column widths, based on like/equals/hide parameters).</li>
+          <li>Coding screens: a Find Code button highlights the first matching code name in the code tree. Also added are a default colour selector for new codes, more code tree sort options, and showing codes by colour range.</li>
+          <li>Code text: optional autocoding with regular expressions (enabled by a checkbox). Autocoding sentences now asks which text files to apply it to.</li>
+          <li>Code image: new Zoom In, Zoom Out, Rotate and Captions buttons, caption options for coded areas, and image coding of PDF pages. A tooltip warns about exactly overlapping coded areas and suggests slightly resizing or moving one.</li>
+          <li>Code audio/video: buttons to save a video frame as a PNG and to import a video frame into the project for image coding.</li>
+          <li>Code PDF: new Zoom In and Zoom Out buttons, and improved display of images, curves, lines and polygons.</li>
+          <li>Report codes: checkbox to add a reference to coded results. Right-click a reported item in the initial results text to add another code.</li>
+          <li>Code count by file/case: new report showing code counts for selected codes and files or cases. Click a cell for coding details, and export the table to Excel.</li>
+          <li>View graph: added an arrowhead to the Add Line function.</li>
+          <li>Code co-occurrence: fixed code selection showing counts in the wrong columns and all code names instead of the selected ones. Added category selection to include their codes in the table.</li>
+        </ul>
+      </description>
+    </release>
+  </releases>
+</component>
