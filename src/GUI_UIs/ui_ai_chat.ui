@@ -35,6 +35,484 @@
    <property name="horizontalSpacing">
     <number>6</number>
    </property>
+   <item row="1" column="0" colspan="2">
+    <widget class="QGroupBox" name="groupBox_ai_ribbon">
+     <property name="minimumSize">
+      <size>
+       <width>0</width>
+       <height>102</height>
+      </size>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>16777215</width>
+       <height>102</height>
+      </size>
+     </property>
+     <widget class="QToolButton" name="toolButton_new_chat">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>4</y>
+        <width>88</width>
+        <height>76</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Analyze your data together with an AI Agent.</string>
+      </property>
+      <property name="text">
+       <string>New Chat</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="toolButton_new_topic">
+      <property name="geometry">
+       <rect>
+        <x>99</x>
+        <y>4</y>
+        <width>177</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>New topic exploration</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="toolButton_new_text">
+      <property name="geometry">
+       <rect>
+        <x>99</x>
+        <y>30</y>
+        <width>177</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>New text analysis</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="toolButton_new_code">
+      <property name="geometry">
+       <rect>
+        <x>99</x>
+        <y>56</y>
+        <width>177</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>New code analysis</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_new">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>82</y>
+        <width>268</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>New</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_1">
+      <property name="geometry">
+       <rect>
+        <x>279</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="toolButton_search_chats">
+      <property name="enabled">
+       <bool>false</bool>
+      </property>
+      <property name="geometry">
+       <rect>
+        <x>294</x>
+        <y>4</y>
+        <width>72</width>
+        <height>76</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Search all chats in this project</string>
+      </property>
+      <property name="text">
+       <string>Search</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="toolButton_rename_chat">
+      <property name="enabled">
+       <bool>false</bool>
+      </property>
+      <property name="geometry">
+       <rect>
+        <x>369</x>
+        <y>4</y>
+        <width>113</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Edit Title</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="toolButton_export_chat">
+      <property name="enabled">
+       <bool>false</bool>
+      </property>
+      <property name="geometry">
+       <rect>
+        <x>369</x>
+        <y>30</y>
+        <width>113</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Export Chat</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="toolButton_delete_chat">
+      <property name="enabled">
+       <bool>false</bool>
+      </property>
+      <property name="geometry">
+       <rect>
+        <x>369</x>
+        <y>56</y>
+        <width>113</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Delete the selected chat</string>
+      </property>
+      <property name="text">
+       <string>Delete Chat</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_manage">
+      <property name="geometry">
+       <rect>
+        <x>294</x>
+        <y>82</y>
+        <width>188</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Manage</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_2">
+      <property name="geometry">
+       <rect>
+        <x>485</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="toolButton_undo_changes">
+      <property name="enabled">
+       <bool>false</bool>
+      </property>
+      <property name="geometry">
+       <rect>
+        <x>500</x>
+        <y>4</y>
+        <width>102</width>
+        <height>76</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Selectively undo AI induced changes</string>
+      </property>
+      <property name="text">
+       <string>Undo AI Changes</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_changes">
+      <property name="geometry">
+       <rect>
+        <x>500</x>
+        <y>82</y>
+        <width>102</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Changes</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_3">
+      <property name="geometry">
+       <rect>
+        <x>605</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="toolButton_prompt_library">
+      <property name="geometry">
+       <rect>
+        <x>620</x>
+        <y>4</y>
+        <width>90</width>
+        <height>76</height>
+       </rect>
+      </property>
+      <property name="text">
+       <string>Prompt Library</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_prompts">
+      <property name="geometry">
+       <rect>
+        <x>620</x>
+        <y>82</y>
+        <width>90</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Prompts</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_4">
+      <property name="geometry">
+       <rect>
+        <x>713</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="toolButton_sidebar_view">
+      <property name="geometry">
+       <rect>
+        <x>728</x>
+        <y>4</y>
+        <width>90</width>
+        <height>76</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Move AI Agent to sidebar view</string>
+      </property>
+      <property name="text">
+       <string>Sidebar view</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_view">
+      <property name="geometry">
+       <rect>
+        <x>728</x>
+        <y>82</y>
+        <width>90</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>View</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+    </widget>
+   </item>
    <item row="3" column="0">
     <widget class="QWidget" name="widget_left" native="true">
      <property name="sizePolicy">
@@ -449,6 +927,31 @@
    <header>qualcoder.ai_chat_input</header>
   </customwidget>
  </customwidgets>
+ <tabstops>
+  <tabstop>toolButton_new_chat</tabstop>
+  <tabstop>toolButton_new_topic</tabstop>
+  <tabstop>toolButton_new_text</tabstop>
+  <tabstop>toolButton_new_code</tabstop>
+  <tabstop>toolButton_search_chats</tabstop>
+  <tabstop>toolButton_rename_chat</tabstop>
+  <tabstop>toolButton_export_chat</tabstop>
+  <tabstop>toolButton_delete_chat</tabstop>
+  <tabstop>toolButton_undo_changes</tabstop>
+  <tabstop>toolButton_prompt_library</tabstop>
+  <tabstop>toolButton_sidebar_view</tabstop>
+  <tabstop>treeView_chat_list</tabstop>
+  <tabstop>pushButton_new_analysis</tabstop>
+  <tabstop>pushButton_delete</tabstop>
+  <tabstop>pushButton_undo</tabstop>
+  <tabstop>toolButton_close_sidebar</tabstop>
+  <tabstop>comboBox_ai_chats</tabstop>
+  <tabstop>toolButton_edit_title</tabstop>
+  <tabstop>plainTextEdit_question</tabstop>
+  <tabstop>toolButton_add_to_question</tabstop>
+  <tabstop>comboBox_ai_permissions</tabstop>
+  <tabstop>toolButton_ai_profile</tabstop>
+  <tabstop>pushButton_question</tabstop>
+ </tabstops>
  <resources/>
  <connections/>
 </ui>
