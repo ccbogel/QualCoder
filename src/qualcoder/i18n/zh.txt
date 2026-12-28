@@ -1,8 +1,8 @@
 Simplified Chinese (Mandarin, zh-CN) Translation Glossary — QualCoder
 =====================================================================
 Reference glossary established during the full human-reviewed revision of
-other_languages/zh.po (3,487 active entries) and other_languages/zh.ts
-(1,317 entries) against QualCoder master (8d38bf4, Dec 2026).
+src/qualcoder/i18n/zh.po (3,833 active entries) and src/qualcoder/i18n/zh.ts
+(1,758 entries) against QualCoder 4.1 master (f3b3acac, Dec 2026).
 
 Supersedes the provisional AI-generated zh.txt draft from 2026-12-07.
 Conventions below follow mainstream Mainland Chinese qualitative research
@@ -26,6 +26,9 @@ code organiser                 | 编码整理器
 code tree                      | 编码树
 codebook                       | 编码本
 coded segment                  | 编码片段 (已编码图片区域 / 已编码音视频片段 by modality)
+coded segment memo             | 编码片段备忘录 (distinct from 编码备忘录 code memo)
+coded text positions           | 编码文本位置
+item (graph / list entry)      | 条目 (distinct from 项目 project)
 coder (person)                 | 编码员 (never 编码器 or 程序员)
 coder comparisons              | 编码员比较
 coder visibility               | 编码员编码可见性
@@ -81,7 +84,8 @@ form (word form)               | 词形 (never 形式 / 表单 in lexicometry)
 occurrence / total occurrences | 词次 / 总词次 (use 出现次数 only for plain text search hits)
 hapax                          | 单现词 (never 唯现词; supersedes 2026-12-07 draft)
 corpus                         | 语料库
-text segment (analysed unit)   | 文本段 (distinct from 编码片段 coded segment)
+corpus segment                 | 语料片段 (coded texts, case texts, or whole documents)
+text segment (analysed unit)   | 文本段 (Reinert ~40-word unit; distinct from 编码片段 & 语料片段)
 initial context unit (ICU)     | 初始语境单元 (never 初始语境单位; supersedes 2026-12-07 draft)
 partition variable             | 分组变量 (never 分区变量; supersedes 2026-12-07 draft)
 modality (variable level)      | 类别取值 (never 模态)
@@ -93,7 +97,7 @@ signed value                   | 带符号值 (never 设定值)
 chi-square                     | 卡方
 Jaccard index                  | Jaccard 指数
 association                    | 关联度
-frequency                      | 频率
+frequency                      | 频率 (词汇计量词频用“频率”；编码计数/图表语境用“频次”)
 correspondence analysis (CA)   | 对应分析 (CA)
 factor map                     | 因子图
 axis / axes 1 x 2              | 坐标轴 / 轴 1 × 2
@@ -111,6 +115,20 @@ stopword / stopwords           | 停用词
 embedding model                | 嵌入模型
 topic / topic modeling         | 主题 / 主题建模
 top words (BERTopic c-TF-IDF)  | 主题关键词 (Top words per topic -> 各主题关键词)
+concordance (KWIC)             | 语境索引 (KWIC 语境索引; never 一致性)
+left / right context (KWIC)    | 左语境 / 右语境
+match (KWIC)                   | 匹配项
+crosstab / crosstabs           | 交叉表
+McNemar test                   | McNemar 检验 (2×2)
+multiple corr. analysis (MCA)  | 多重对应分析 (MCA) (AFCM)
+individuals (MCA)              | 个体 (个体数)
+keyness (class keyness)        | 关键度 (聚类关键度; distinct from 词汇特异性 specificities)
+log-likelihood ratio           | 对数似然比
+document proportion (docprop)  | 文档占比差
+hypergeometric (Lafon)         | 超几何分布 (Lafon)
+maximum tree (similarity)      | 最大生成树
+function words                 | 功能词 (distinct from 停用词 stopwords)
+noise documents (BERTopic)     | 噪声文档
 
 ---------------------------------------------------------------------
 4. REPORTS, CHARTS, GRAPHS, AI & GENERAL UI
@@ -136,6 +154,9 @@ treemap                        | 矩形树图
 word cloud                     | 词云 (never 词汇云 / 文字云; supersedes 2026-12-07 draft)
 Character / Numeric (attr.)    | 字符型 / 数值型 (compact: 字符 / 数值; never 人物形象)
 File name filter               | 文件名筛选器
+creator (Zotero / ref.)        | 创作者 (aligned with Zotero zh-CN UI)
+library / My Library (Zotero)  | 文库 / 我的文库
+icicle / Sankey / radar chart  | 冰柱图 / 桑基图 / 雷达图
 
 ---------------------------------------------------------------------
 5. TYPOGRAPHY, STYLE & UNTRANSLATED LITERAL RULES
@@ -183,7 +204,7 @@ initial context unit     | 初始语境单位             | 初始语境单元
 partition variable       | 分区变量                 | 分组变量
 modality (CA/IRaMuTeQ)   | 模态                     | 类别取值
 stemming / light stem.   | 词干化 / 轻度词干化      | 词干提取 / 轻度词干提取
-over / under-represented | 过度呈现 / 呈现不足      | 显著超现 / 显著欠现
+over / under-represented | 过度呈现 / 呈现不足      | 显著超现 / 显著欠现 (无显著性检验用 超现 / 欠现)
 class profile            | 类特征                   | 类特征剖面
 top words (BERTopic)     | 顶级词 / 高频词          | 主题关键词
 Reverse range (charts)   | 反转范围                 | 反转配色
