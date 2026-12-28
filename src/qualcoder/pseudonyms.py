@@ -25,7 +25,9 @@ import logging
 import json
 from pathlib import Path
 import random
+import re
 import string
+import unicodedata
 from PyQt6 import QtCore, QtWidgets
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 
@@ -34,6 +36,114 @@ from .GUI.ui_dialog_pseudonyms import Ui_Dialog_pseudonyms
 from .helpers import Message
 
 logger = logging.getLogger(__name__)
+
+# Signs that word processors change while typing
+APOSTROPHES = "'\u2018\u2019\u02bc\u00b4\u2032`"
+HYPHENS = "-\u2010\u2011"
+
+
+def load_pseudonyms(app):
+    """ Load the pseudonyms.json list of the project.
+    Shows a message if the list cannot be used, so real names are not imported by mistake.
+    Returns:
+        List of dictionaries of 'original' and 'pseudonym', empty if there is no list. None if it cannot be used. """
+
+    filepath = Path(app.project_path) / "pseudonyms.json"
+    try:
+        with open(filepath, "r", encoding="utf-8-sig") as file_:
+            pseudonyms = json.load(file_)
+        for pair in pseudonyms:
+            if not pair['original'].strip() or not pair['pseudonym'].strip():
+                raise ValueError(_("An entry has no original or no pseudonym."))
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as err:
+        logger.warning(f"Cannot use {filepath}: {err}")
+        msg = _("The pseudonyms list cannot be used, so nothing was done.\n"
+                "Correct this file and save it as UTF-8, or remove it to work without pseudonyms:")
+        Message(app, _("Pseudonyms"), f"{msg}\n{filepath}\n{err}", "warning").exec()
+        return None
+    return pseudonyms
+
+
+def get_pseudonym_replacer(app):
+    """ Returns:
+        PseudonymReplacer with the list of the project, or None if the list cannot be used. """
+
+    pseudonyms = load_pseudonyms(app)
+    if pseudonyms is None:
+        return None
+    return PseudonymReplacer(pseudonyms)
+
+
+class PseudonymReplacer:
+    """ Replace names with their pseudonyms, in one pass and the longest name first.
+    A pseudonym that is also a name in the list is not replaced again.
+    Names are case sensitive, and are not replaced inside other words.
+    Extra spaces, one line break, accents stored apart and the type of apostrophe or hyphen make no difference. """
+
+    def __init__(self, pseudonyms):
+        """
+        Args:
+            pseudonyms: List of dictionaries of 'original' and 'pseudonym' """
+
+        self.pseudonyms = {}
+        # Names as written in the list go before their other forms
+        exact_names_first = sorted(pseudonyms, key=lambda pair: pair['original'] != pair['original'].strip())
+        for get_name in (str.strip, self._get_plain_name):
+            for pair in exact_names_first:
+                self.pseudonyms.setdefault(get_name(pair['original']), pair['pseudonym'].strip())
+        names = sorted(self.pseudonyms, key=lambda name: len(self._get_plain_name(name)), reverse=True)
+        letter_or_digit = r"(?:[^\W_]|[\u0300-\u036f])"  # Or an accent stored apart from its letter
+        not_inside_word = f"(?!(?<={letter_or_digit}){letter_or_digit})"
+        any_name = "|".join(self._get_name_regex(name) for name in names)
+        self._name_regex = re.compile(f"{not_inside_word}(?:{any_name}){not_inside_word}")
+        self._line_break_before_label_regex = re.compile(rf"\n(?=[^\S\n]*(?:{any_name})[^\S\n]*:)")
+
+    @staticmethod
+    def _get_plain_name(name):
+        """ The name with single spaces, joined accents and typed signs. """
+
+        name = unicodedata.normalize("NFC", name)
+        name = re.sub(f"[{APOSTROPHES}]", "'", name)
+        name = re.sub(f"[{HYPHENS}]", "-", name)
+        return " ".join(name.split())
+
+    @staticmethod
+    def _get_character_regex(char):
+        """ Regex that finds a character of a name in all its forms. """
+
+        if char == "'":
+            return f"[{APOSTROPHES}]"
+        if char == "-":
+            return f"[{HYPHENS}]"
+        accent_apart = unicodedata.normalize("NFD", char)
+        if accent_apart != char:
+            return f"(?:{re.escape(char)}|{re.escape(accent_apart)})"
+        return re.escape(char)
+
+    def _get_name_regex(self, name):
+        """ Regex that finds a name, also with extra spaces or split by one line break. """
+
+        words = ["".join(self._get_character_regex(char) for char in word) for word in name.split()]
+        return r"(?:[^\S\n]+|[^\S\n]*\n[^\S\n]*)".join(words)
+
+    def replace_names(self, text):
+        """ Returns:
+            Tuple of the text with the pseudonyms, and the number of names replaced """
+
+        if not self.pseudonyms:
+            return text, 0
+        # A name is never joined to the speaker label of the next line
+        parts = [self._name_regex.subn(self._get_pseudonym, part)
+                 for part in self._line_break_before_label_regex.split(text)]
+        return "\n".join(part[0] for part in parts), sum(part[1] for part in parts)
+
+    def _get_pseudonym(self, match):
+        """ Pseudonym of a name found in the text, in any of its forms. """
+
+        name = match.group()
+        return self.pseudonyms.get(name) or self.pseudonyms[self._get_plain_name(name)]
 
 
 class Pseudonyms(QtWidgets.QDialog):
@@ -68,11 +178,11 @@ class Pseudonyms(QtWidgets.QDialog):
         """ Add pseudonym to json.
         Ensure the pseudonym has not been previously used. """
 
-        original = self.ui.lineEdit_original.text()
+        original = self.ui.lineEdit_original.text().strip()
         if len(original) < 2:
             Message(self.app, _("Original"), _("Too short") + "        ").exec()
             return
-        pseudonym = self.ui.lineEdit_pseudonym.text()
+        pseudonym = self.ui.lineEdit_pseudonym.text().strip()
         if 0 < len(pseudonym) < 3:
             Message(self.app, _("Original"), _("Too short, need 3 or more characters.\nLeave blank for random generated.")).exec()
             return
@@ -117,12 +227,7 @@ class Pseudonyms(QtWidgets.QDialog):
         Loads into list of dictionaries of 'original', ;pseudonym' keys.
         """
 
-        self.data = []
-        try:
-            with open(self.pseudonyms_filepath, "r") as f:
-                self.data = json.load(f)
-        except FileNotFoundError as err:
-            print(err)
+        self.data = load_pseudonyms(self.app) or []
 
     def fill_table(self):
 

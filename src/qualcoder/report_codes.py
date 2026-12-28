@@ -50,10 +50,12 @@ from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_report_codings import Ui_Dialog_reportCodings
 from .helpers import Message, msecs_to_hours_mins_secs, DialogCodeInImage, DialogCodeInAV, DialogCodeInText, \
     ExportDirectoryPathDialog, init_persistent_tree_header, restore_persistent_tree_widths, \
-    doc_end_position, doc_position_from_index, select_file_to_save
+    doc_end_position, doc_position_from_index, select_file_to_save, set_splitter_sizes, hide_collapsed_last_pane, \
+    setup_search_shortcuts
 from .irastats.corpus import iramuteq_token as _iramuteq_token  # shared with the IRaMuTeQ export of irastats
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 from .ris import Ris
 from .select_items import DialogSelectItems
 from .select_linked_coded import SelectLinkedCodedSegment, delete_segment_links, get_linked_segment_keys, \
@@ -137,6 +139,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.attributes = []
         self.attribute_file_ids = []
         self.attribute_case_ids = []
+        self.attribute_or_file_ids = []  # With 'or', files that meet a file attribute by themselves
         self.attributes_msg = ""
         # Citation style, asked when the references checkbox is ticked
         self.reference_style = 'apa'
@@ -172,13 +175,20 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.ui.pushButton_attributeselect.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_search_next.setIcon(qta.icon('mdi6.arrow-right'))
         self.ui.pushButton_search_next.pressed.connect(self.search_results_next)
+        setup_search_shortcuts(
+            self.ui.lineEdit_search_results,
+            next_callback=self.search_results_next,
+            prev_callback=None,
+            parent_widget=self,
+            before_find_callback=lambda: self.ui.groupBox.setHidden(False)
+        )
         self.ui.checkBox_show_refs.toggled.connect(self.select_reference_style)
         self.ui.label_coders.setPixmap(qta.icon('mdi6.account-multiple').pixmap(26, 26))
         self.ui.label_text_limiter.setPixmap(qta.icon('mdi6.text-box-minus-outline').pixmap(26, 26))
         self.ui.label_search.setPixmap(qta.icon('mdi6.text-search').pixmap(26, 26))
         self.ui.label_variables.setPixmap(qta.icon('mdi6.variable').pixmap(26, 26))
         self.ui.label_matrix.setPixmap(qta.icon('mdi6.table').pixmap(26, 26))
-        self.ui.label_export_matrix.setPixmap(qta.icon('mdi6.export').pixmap(22, 22))
+        self.ui.pushButton_export_matrix.setIcon(qta.icon('mdi6.export', options=[{'scale_factor': 1.3}]))
         self.ui.label_sort.setPixmap(qta.icon('mdi6.sort').pixmap(26, 26))
         self.ui.label_text_context.setPixmap(qta.icon('mdi6.text-shadow').pixmap(26, 26))
         self.ui.label_important.setPixmap(qta.icon('mdi6.star-outline').pixmap(26, 26))
@@ -232,12 +242,13 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.ui.textEdit.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.textEdit.customContextMenuRequested.connect(self.text_edit_menu)
         self.ui.pushButton_export_matrix.clicked.connect(self.export_matrix)
-        self.ui.splitter.setSizes([100, 200, 0])
+        self.ribbon = RibbonBar(self.ui.groupBox)
+        set_splitter_sizes(self.ui.splitter, [100, 200, 0])
         try:
             s0 = int(self.app.settings['dialogreportcodes_splitter0'])
             s1 = int(self.app.settings['dialogreportcodes_splitter1'])
             if s0 > 10 and s1 > 10:
-                self.ui.splitter.setSizes([s0, s1, 0])
+                set_splitter_sizes(self.ui.splitter, [s0, s1, 0])
             v0 = int(self.app.settings['dialogreportcodes_splitter_v0'])
             if v0 < 10:
                 v0 = 10
@@ -251,6 +262,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         except KeyError:
             pass
         self.ui.splitter.splitterMoved.connect(self.splitter_sizes)
+        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_last_pane(self.ui.splitter))
         self.ui.splitter_vert.splitterMoved.connect(self.splitter_sizes)
         self.get_files_and_cases()
         self.ui.listWidget_files.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -973,9 +985,11 @@ class DialogReportCodes(QtWidgets.QDialog):
             return
 
         # Column headings
-        col_headings = [self.results[0]['file_or_case'], "Coder", "Coded", "Id", "Codename", "Coded_Memo"]
+        # With 'or' attributes, there can be results by case and results by file
+        has_case_results = any(data['file_or_case'] == 'Case' for data in self.results)
+        col_headings = ["Case" if has_case_results else "File", "Coder", "Coded", "Id", "Codename", "Coded_Memo"]
         inserted_col = 0
-        if self.results[0]['file_or_case'] == 'Case':
+        if has_case_results:
             inserted_col = 1
             col_headings.insert(1, "Filename")
 
@@ -999,7 +1013,7 @@ class DialogReportCodes(QtWidgets.QDialog):
                 col_headings.append("FileVar_" + var_heading[0])
                 file_variables.append(var_heading[0])
             # Number of case variables, for variable column headings, only if Case results (not File results) provided
-            if self.results[0]['file_or_case'] == "Case":
+            if has_case_results:
                 cur.execute("select name from attribute_type where caseOrFile='case' order by name")
                 result = cur.fetchall()
                 for var_heading in result:
@@ -1017,7 +1031,10 @@ class DialogReportCodes(QtWidgets.QDialog):
                 continue
             csv_data_row = [data['file_or_casename']]
             if inserted_col == 1:  # For Case results, insert the Filename data
-                csv_data_row.append(data['filename'])
+                if data['file_or_case'] == 'Case':
+                    csv_data_row.append(data['filename'])
+                else:  # A result by file has no case
+                    csv_data_row.insert(0, "")
             csv_data_row.append(data['coder'])
             coding_id = ""
             if data['result_type'] == 'text':
@@ -1091,9 +1108,11 @@ class DialogReportCodes(QtWidgets.QDialog):
         ws = wb.active
 
         # Column headings
-        col_headings = [self.results[0]['file_or_case'], "Coder", "Coded", "Id", "Codename", "Coded_Memo"]
+        # With 'or' attributes, there can be results by case and results by file
+        has_case_results = any(data['file_or_case'] == 'Case' for data in self.results)
+        col_headings = ["Case" if has_case_results else "File", "Coder", "Coded", "Id", "Codename", "Coded_Memo"]
         inserted_col = 0
-        if self.results[0]['file_or_case'] == 'Case':
+        if has_case_results:
             inserted_col = 1
             col_headings.insert(1, "Filename")
         # Number of categories, for category column headings
@@ -1116,7 +1135,7 @@ class DialogReportCodes(QtWidgets.QDialog):
                 col_headings.append("FileVar_" + var_heading[0])
                 file_variables.append(var_heading[0])
             # Number of case variables, for variable column headings, only if Case results (not File results) provided
-            if self.results[0]['file_or_case'] == "Case":
+            if has_case_results:
                 cur.execute("select name from attribute_type where caseOrFile='case' order by name")
                 result = cur.fetchall()
                 for var_heading in result:
@@ -1136,8 +1155,10 @@ class DialogReportCodes(QtWidgets.QDialog):
             if data['result_type'] == "deleted":  # unmarked in this report
                 continue
             row += 1
-            ws.cell(column=1, row=row + 2, value=_xlsx_safe(data['file_or_casename']))
-            if inserted_col == 1:  # For Case results, insert the Filename data
+            # A result by file has no case, its name goes under Filename
+            name_col = 2 if inserted_col == 1 and data['file_or_case'] == 'File' else 1
+            ws.cell(column=name_col, row=row + 2, value=_xlsx_safe(data['file_or_casename']))
+            if data['file_or_case'] == 'Case':  # For Case results, insert the Filename data
                 ws.cell(column=2, row=row + 2, value=_xlsx_safe(data['filename']))
             ws.cell(column=2 + inserted_col, row=row + 2, value=_xlsx_safe(data['coder']))
             ''' TODO 
@@ -1427,11 +1448,6 @@ class DialogReportCodes(QtWidgets.QDialog):
                                                self.ui.listWidget_cases.hasFocus()):
                 self.ui.groupBox.setHidden(not (self.ui.groupBox.isHidden()))
                 return True
-            # Ctrl + F jump to search box
-            if key == QtCore.Qt.Key.Key_F and mod == QtCore.Qt.KeyboardModifier.ControlModifier:
-                self.ui.lineEdit_search_results.setFocus()
-                self.ui.groupBox.setHidden(False)
-                return True
         return False
 
     def recursive_set_selected(self, item):
@@ -1472,7 +1488,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.ui.tableWidget.setRowCount(0)
         self.ui.checkBox_matrix_transpose.setChecked(False)
         self.ui.comboBox_matrix.setCurrentIndex(0)
-        self.ui.splitter.setSizes([200, 400, 0])
+        set_splitter_sizes(self.ui.splitter, [200, 400, 0])
         self.ui.listWidget_cases.clearSelection()
         self.ui.listWidget_files.clearSelection()
         self.ui.textEdit.clear()
@@ -1521,7 +1537,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.ui.tableWidget.setRowCount(0)
         self.ui.checkBox_matrix_transpose.setChecked(False)
         self.ui.comboBox_matrix.setCurrentIndex(0)
-        self.ui.splitter.setSizes([200, 400, 0])
+        set_splitter_sizes(self.ui.splitter, [200, 400, 0])
 
         # Get variables for search: search text, coders, codes, files,cases, attributes
         coder = self.ui.comboBox_coders.currentText()
@@ -1593,13 +1609,14 @@ class DialogReportCodes(QtWidgets.QDialog):
         """
 
         # Clear ui, keeping the previous selection in case of Cancel
-        previous_selection = (self.attribute_file_ids, self.attribute_case_ids, self.attributes_msg,
-                              self.ui.pushButton_attributeselect.toolTip())
+        previous_selection = (self.attribute_file_ids, self.attribute_case_ids, self.attribute_or_file_ids,
+                              self.attributes_msg, self.ui.pushButton_attributeselect.toolTip())
         self.attribute_file_ids = []
         self.attribute_case_ids = []
+        self.attribute_or_file_ids = []
         self.attributes_msg = ""
         self.ui.pushButton_attributeselect.setToolTip(_("Attributes"))
-        self.ui.splitter.setSizes([300, 300, 0])
+        set_splitter_sizes(self.ui.splitter, [300, 300, 0])
         # Remove any selected case or file ids
         self.file_ids_string = ""
         for i in range(self.ui.listWidget_files.count()):
@@ -1620,9 +1637,22 @@ class DialogReportCodes(QtWidgets.QDialog):
             if self.attributes:
                 self.ui.pushButton_attributeselect.setIcon(
                     qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
-                self.attribute_file_ids, self.attribute_case_ids, self.attributes_msg, tooltip = previous_selection
+                (self.attribute_file_ids, self.attribute_case_ids, self.attribute_or_file_ids,
+                 self.attributes_msg, tooltip) = previous_selection
                 self.ui.pushButton_attributeselect.setToolTip(tooltip)
             return
+        self._set_attribute_results(attr_ui)
+
+    def _set_attribute_results(self, attr_ui):
+        """ Keep the attributes, and the matching file and case ids, of the attribute selection dialog.
+        Args:
+            attr_ui : DialogSelectAttributeParameters
+        """
+
+        self.attribute_file_ids = []
+        self.attribute_case_ids = []
+        self.attribute_or_file_ids = []
+        self.attributes_msg = ""
         # As List containing (1) list of attributes, within (2) [List of attributes, boolean type]
         self.attributes = attr_ui.parameters
         if len(self.attributes) == 1:  # The and /or boolean operator only
@@ -1636,6 +1666,21 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Used ..?
         self.attribute_file_ids = attr_ui.result_file_ids
         self.attribute_case_ids = attr_ui.result_case_ids
+        if self.attributes[0][0] == "BOOLEAN_OR":
+            self.attribute_or_file_ids = attr_ui.select_attributes_file_ids()
+
+    def _update_attribute_results(self):
+        """ Match the selected attributes again, their values may have changed since the selection.
+        Called by: search """
+
+        names = [a[0] for a in self.attributes[1:]]
+        attr_ui = DialogSelectAttributeParameters(self.app)
+        attr_ui.match_parameters(self.attributes)
+        self._set_attribute_results(attr_ui)
+        current_names = [a[0] for a in self.attributes[1:]]
+        missing = [name for name in names if name not in current_names]
+        if missing:
+            Message(self.app, _("Attribute not found"), _("Not found") + f": {', '.join(missing)}\n", "warning").exec()
 
     def search(self):
         """ Search for selected codings.
@@ -1656,6 +1701,8 @@ class DialogReportCodes(QtWidgets.QDialog):
 
         # Get variables for search: codes, files,cases, attribute file ids
         self.get_selected_files_and_cases()
+        if self.attributes:
+            self._update_attribute_results()
 
         # Select all code items under selected categories
         self.recursive_set_selected(self.ui.treeWidget.invisibleRootItem())
@@ -1764,6 +1811,8 @@ class DialogReportCodes(QtWidgets.QDialog):
         # Default to all files if none are selected, otherwise limit to the selected files
         if self.case_ids_string != "":
             self.search_by_cases(code_ids_string)
+            if self.attribute_or_file_ids:
+                self._add_results_of_or_files(code_ids_string)
 
         QtCore.QCoreApplication.processEvents()
         prog_dialog.setValue(2)
@@ -1785,6 +1834,22 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.file_ids_string = ""
         self.case_ids_string = ""
         del prog_dialog
+
+    def _add_results_of_or_files(self, code_ids:str):
+        """ Add the codings of the files that meet a file attribute with 'or', unless already listed in a case.
+        Called by search() after search_by_cases
+        Args:
+            code_ids : String comma separated ids
+        """
+
+        case_results = self.results
+        listed_segments = {self._segment_link_key(r) for r in case_results}
+        all_file_ids_string = self.file_ids_string
+        self.file_ids_string = ",".join(str(fid) for fid in self.attribute_or_file_ids)
+        self.results = []
+        self.search_by_files(code_ids)
+        self.results = case_results + [r for r in self.results if self._segment_link_key(r) not in listed_segments]
+        self.file_ids_string = all_file_ids_string
 
     def search_by_files(self, code_ids:str):
         """ Search by files and if attributes file ids are selected.
@@ -2121,32 +2186,11 @@ class DialogReportCodes(QtWidgets.QDialog):
         for r in self.results:
             cur.execute(sql, [r['fid']])
             fulltext = cur.fetchone()
-            if fulltext is None:
+            if fulltext is None or fulltext[0] is None:
                 continue
-            # This is the easiest way to work with emojis in text
-            text_edit = QtWidgets.QPlainTextEdit(fulltext[0])
-            # Pre text
-            if r['pos0'] > self.app.settings['report_text_context_characters']:
-                pre_text_start = r['pos0'] - self.app.settings['report_text_context_characters']
-            else:
-                pre_text_start = 0
-                pre_text_length = r['pos0']
-            if pre_text_start < 0:
-                pre_text_start = 0
-            cursor = text_edit.textCursor()
-            cursor.setPosition(pre_text_start)
-            cursor.setPosition(r['pos0'], QtGui.QTextCursor.MoveMode.KeepAnchor)
-            r['pretext'] = cursor.selectedText()
-            # Post text
-            cursor = text_edit.textCursor()
-            cursor.setPosition(r['pos1'])
-            # Clamp to the document end, an out of range position does not move the cursor
-            post_text_end = min(r['pos1'] + self.app.settings['report_text_context_characters'],
-                                doc_end_position(text_edit))
-            r['posttext'] = ""
-            if r['pos1'] < post_text_end:
-                cursor.setPosition(post_text_end, QtGui.QTextCursor.MoveMode.KeepAnchor)
-                r['posttext'] = cursor.selectedText()
+            context_characters = self.app.settings['report_text_context_characters']
+            r['pretext'] = fulltext[0][max(0, r['pos0'] - context_characters):r['pos0']]
+            r['posttext'] = fulltext[0][r['pos1']:r['pos1'] + context_characters]
 
         # OLD - ERROR WITH EMOJIs
         '''for r in self.results:
@@ -2577,15 +2621,16 @@ class DialogReportCodes(QtWidgets.QDialog):
         matrix_key = self.ui.comboBox_matrix.currentData()  # canonical key, translation-safe
 
         if matrix_key in (None, ""):
-            self.ui.splitter.setSizes([200, 400, 0])
+            set_splitter_sizes(self.ui.splitter, [200, 400, 0])
             return
         # Categories by case, Top categories by case, Codes by case
+        case_results = [r for r in self.results if r['file_or_case'] == 'Case']
         if self.case_ids_string == "" and matrix_key in ("top_cat_case", "cat_case", "codes_case"):
             Message(self.app, _("No case matrix"), _("Cases not selected")).exec()
-            self.ui.splitter.setSizes([200, 400, 0])
+            set_splitter_sizes(self.ui.splitter, [200, 400, 0])
             return
         if self.case_ids_string != "" and matrix_key == "top_cat_case":
-            self.matrix_by_top_categories(self.results, self.case_ids_string, "case")
+            self.matrix_by_top_categories(case_results, self.case_ids_string, "case")
         if self.case_ids_string == "" and matrix_key == "top_cat_file":
             self.matrix_by_top_categories(self.results, self.file_ids_string)
         # Top categories BY FILE for SELECTED CASES
@@ -2593,7 +2638,7 @@ class DialogReportCodes(QtWidgets.QDialog):
             file_results, file_ids = self._case_results_as_file_results()
             self.matrix_by_top_categories(file_results, file_ids)
         if self.case_ids_string != "" and matrix_key == "cat_case":
-            self.matrix_by_categories(self.results, self.case_ids_string, "case")
+            self.matrix_by_categories(case_results, self.case_ids_string, "case")
         if self.case_ids_string == "" and matrix_key == "cat_file":
             self.matrix_by_categories(self.results, self.file_ids_string)
         # Categories BY FILE for SELECTED CASES
@@ -2602,14 +2647,14 @@ class DialogReportCodes(QtWidgets.QDialog):
             self.matrix_by_categories(file_results, file_ids)
 
         if self.case_ids_string != "" and matrix_key == "codes_case":
-            self.matrix_by_codes(self.results, self.case_ids_string, "case")
+            self.matrix_by_codes(case_results, self.case_ids_string, "case")
         if self.case_ids_string == "" and matrix_key == "codes_file":
             self.matrix_by_codes(self.results, self.file_ids_string)
         # Codes BY FILE for SELECTED CASES
         if self.case_ids_string != "" and matrix_key == "codes_file":
             file_results, file_ids = self._case_results_as_file_results()
             self.matrix_by_codes(file_results, file_ids)
-        self.ui.splitter.setSizes([100, 100, 500])
+        set_splitter_sizes(self.ui.splitter, [100, 100, 500])
 
     def _case_results_as_file_results(self) -> tuple[list[dict[str, Any]], str]:
         """ Copy of case results labelled by file, for the file matrices of selected cases.

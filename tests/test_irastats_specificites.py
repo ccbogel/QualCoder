@@ -4,11 +4,15 @@
 
 import unittest
 
+from scipy.stats import hypergeom
+
+from qualcoder.irastats.errors import AnalysisCancelled
 from qualcoder.irastats.lexicon import build_lexical_table
 from qualcoder.irastats.report_html import specificites_html
 from qualcoder.irastats.specificites import (
     chi2_statistic,
     format_p,
+    hypergeometric_p,
     modalities_of,
     specificities,
     specificity_rows,
@@ -102,6 +106,40 @@ class TestSpecificities(unittest.TestCase):
         html = specificites_html(specificities(self.table, "code", p_threshold=None), variable="code")
         self.assertIn('class="pos"', html)
         self.assertIn('class="neg"', html)
+
+
+class TestHypergeometricSpecificities(unittest.TestCase):
+
+    def test_p_value_matches_scipy(self):
+        # 6 of the 8 occurrences of a form fall in a part of 20 out of 100 occurrences
+        self.assertAlmostEqual(float(hypergeometric_p(6, 8, 20, 100)), float(hypergeom.sf(5, 100, 8, 20)))
+        self.assertAlmostEqual(float(hypergeometric_p(0, 8, 50, 100)), float(hypergeom.cdf(0, 100, 8, 50)))
+        # several counts at once, some of them repeated
+        many = hypergeometric_p([[6, 0], [6, 1]], [[8], [8]], [20, 50], 100)
+        self.assertAlmostEqual(many[0, 0], many[1, 0])
+        self.assertAlmostEqual(many[1, 1], float(hypergeom.cdf(1, 100, 8, 50)))
+
+    def test_signed_score(self):
+        rows = {(r["forme"], r["modalite"]): r
+                for r in specificities(make_table(), "code", p_threshold=None, method="hypergeometric")}
+        # pomme: 3 of its 3 occurrences in a part of 3 out of 6 -> p = 1/20
+        self.assertAlmostEqual(rows[("pomme", "a")]["p"], 1 / 20)
+        self.assertAlmostEqual(rows[("pomme", "a")]["valeur"], 1.30103, places=5)
+        self.assertAlmostEqual(rows[("pomme", "b")]["valeur"], -1.30103, places=5)
+
+    def test_words_said_once_are_not_significant(self):
+        # 12 texts of 20 words: chi2 takes every word said once as characteristic
+        segments = [{"text": " ".join(f"d{d}w{i}" for i in range(20)), "variables": {"document": f"doc{d:02d}"}}
+                    for d in range(12)]
+        table = build_lexical_table(segments, language="xx")
+        self.assertEqual(len(specificities(table, "document")), 240)
+        self.assertEqual(specificities(table, "document", method="hypergeometric"), [])
+
+    def test_unknown_method_and_cancel(self):
+        with self.assertRaises(ValueError):
+            specificities(make_table(), "code", method="other")
+        with self.assertRaises(AnalysisCancelled):
+            specificities(make_table(), "code", cancel_check=lambda: True)
 
 
 if __name__ == "__main__":

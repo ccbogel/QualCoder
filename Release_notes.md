@@ -168,67 +168,119 @@ Create a .Desktop file for launch, enter this command (adapt it according to the
 
 Overall, improved the user interface styling to give a modern look. Reduced the number of style options to three only, to make maintenance easier: native, original, dark.
 
-Using AI to identify hard to see bugs, with solutions to resolve them.
+Used AI to identify hard to see bugs, with fixes.
 
-## AI 
+## Interface languages
 
-Improve AI model access.
+Updated the French, Chinese, Japanese and Portuguese (Brazil) translations and added missing translation markers throughout the interface.
 
-## Code Text, Code A/V
+Thanks to fangconquerord on GitHub for updating the Chinese language translations and adding word segmentation for Chinese text in lexicometry. Chinese stopwords and CJK font fallback are also included for word clouds, image exports and charts.
 
-Added option to select multiple coded text segments and resize them, providing they are all in the exact same positions. Marker options now are: underline, marker (a strong coloured highlight of the coded text), marker light (a light coloured highlight of the coded text).
+Thanks to takahiroNS on GitHub for updating the Japanese language translations.
 
-Added Code Branch Filter to reduce tree clutter by showing only the select branch.
+Thanks to BetoNetu for the Portuguese (Brazil) translations.
 
-## Link coded segments of text or images
+## User interface
 
-These links allow for directionality, strength and additional memo notes. Links can be edited, deleted and reported.
+Tables now use alternating row colours without gridlines or numbered vertical headers. Code colours are displayed as swatch boxes. Project contents now includes recent activity and AI agent chats, with timestamped AI chat messages.
+
+## AI
+
+Improved AI model access and settings, including custom reasoning effort values, blank temperature and top-p settings, more reliable parameter retries and background model loading.
+
+Improved MCP tool schemas and call limits, long text analysis through multiple reads, and AI logging. AI communication is now independent of the interface language translations.
+
+Updated embeddings to use SentenceTransformer directly for E5 models and removed the legacy embeddings importer.
+
+## Code Text, Code A/V, Code PDF and Code Images
+
+Added option to select multiple coded text and A/V segments and resize them, providing they all have exactly the same positions. Marker options now are: underline, marker (a strong coloured highlight of the coded text), marker light (a light coloured highlight of the coded text). Marker light is also supported in PDF coding.
+
+Added Code Branch Filter to reduce tree clutter by showing only the selected branch.
+
+Added image sizing options and PDF page numbers in headers for image-coded PDFs.
+
+Ctrl+C now copies selected text.
+
+## Link coded segments of text, images or audio/video
+
+These links allow relation types, directionality, strength and additional memo notes. Links can be created from the coding windows, edited, deleted and exported to Excel. Coded segment links are also included when merging projects.
 
 ## Memo Manager
 
-Ability to report on memos and link them.
- 
+Redesigned the Memo Manager with search and filters, a formatted Markdown view, links between memos and navigation to coded segments. Dates, quotes and references can be inserted into memos. Memos can be exported to ODT individually, with their linked memos, or as a filtered list.
+
 ## Graph (Mind map)
 
-Radial option, now displays multiple radial graphs where there are multiple root nodes (root categories or codes).
+The radial option now displays multiple radial graphs where there are multiple root nodes (root categories or codes). Layout organisers also handle branches without a hierarchy.
 
 ## Report Codes
 
-More sort options: Image by filename / pdf page / y value ; Audio video timeline, by filename then start time value.
+More sort options: images by filename, PDF page and y value; audio/video timeline by case or filename, then start time value. Added descending code frequency sorting and fixed overlapping image detection to account for PDF page numbers.
+
+Added an Overlapping Text Codes query to the default SQL queries.
+
+## Coder comparisons
+
+File selection is now available for Kappa on a subcorpus.
+
+## Charts
+
+Sunburst and treemap charts now have optional word wrapping and high-resolution PNG export. Improved label wrapping and length limits for bar, pie, heatmap, hierarchy and cumulative charts.
+
+Improved case selection for bar, pie, sunburst and treemap charts when one text file has multiple case portions assigned.
+
+## File import
+
+Improved transcript name imports and matching of transcript files for selected audio and video sources.
+
+Added IRaMuTeQ format import through Manage Files > Import survey.
 
 ## REFI export / import
 
-Improvements to REFI QDPX Project export and import. Several issues identified. Thanks to improvement feeback from cybernative.ai.
+Improvements to REFI QDPX Project export and import. Several issues identified. Thanks to cybernative.ai for the improvement feedback.
+
 Duplicate code or category names were previously not well handled. Now duplicate names have a suffix added on import.
+
+Fixed coding positions when importing text with CRLF line endings and a BOM, improved newline handling on export, and removed the BOM from REFI text exports.
 
 ## References
 
-Option to manually add a new reference.
+Option to manually add a new reference. Improved reference editing and RIS export for authors and keywords.
 
 ## Text statistics (IRaMuTeQ methods)
 
-New "Text statistics (IRaMuTeQ methods)" submenu in the Reports menu: builds an analysable corpus (coded segments or whole documents, with codes, cases and attributes as variables) from the project, with tokenisation, stopwords (built-in FR/EN lists plus an editable custom file) and optional light stemming, and a sparse forms x segments lexical table (active vs supplementary forms). Computation engines live in the pure-Python `irastats` package and are unit-tested without a GUI.
-First analysis tab: descending text statistics (total occurrences, active/supplementary forms, decreasing frequency table, hapax, breakdown by partition variable), with CSV and HTML export.
+The lexicometry dialog has five tabs: Corpus, Statistics, Graphs, Reinert classification and Topics. The corpus can be built from whole documents or from the coded texts of selected codes.
 
-New 'Specificities' tab: chi-square specificities per form and per modality of a partition variable (signed value, two-sided p-value via scipy.stats.chi2, configurable probability threshold, default 0.05), sorted from most to least specific, with CSV/HTML export and over/under-representation highlighting.
-New 'Export IRaMuTeQ' button in the Corpus tab: writes the corpus (coded segments, plus whole documents when the checkbox is set) in the IRaMuTeQ text format, one '**** *code_<modality> *cas_<modality> *doc_<modality> ...' block per segment (native IRaMuTeQ variable format, restricted charset). The existing IRaMuTeQ export of the Report Codes dialog now shares the same token helper (irastats.corpus.iramuteq_token).
+Text statistics: builds a corpus with total occurrences, active/supplementary forms, frequency table, hapax and breakdown by partition variable. Chi-square specificities are calculated per form and per modality of a partition variable (signed value, two-sided p-value, configurable probability threshold, default 0.05), sorted from most to least specific, with over/under-representation highlighting. CSV, HTML and ODT export are available.
 
-New 'Similarity graph' tab: co-occurrence graph of forms within segments (networkx), association measure configurable (Jaccard by default, or chi2/phi-squared), adjustable edge threshold, Louvain community detection (nodes colored by community, communities listed), halo of a selected form, drawn in a non-blocking matplotlib window (node size proportional to frequency, edge width to similarity), with PNG export.
+Export to IRaMuTeQ: in the IRaMuTeQ text format.
 
-New 'Correspondence analysis' tab: CA of the lexical table (forms x modalities of a partition variable, or forms x segments) by SVD of the standardized residuals (numpy only), eigenvalues/inertia table, factor map on axes 1x2 in a non-blocking matplotlib window (point size proportional to frequency, most contributive forms annotated), coordinates exported to CSV, PNG export.
+Similarity graph: co-occurrence graph of forms within segments, association measure configurable (Jaccard, or chi2/phi-squared), adjustable edge threshold, Louvain community detection, halo of a selected form, with PNG export.
 
-New 'BERTopic' tab in the lexicometry dialog (proposal): BERT-based topic modeling of the corpus - sentence-transformers embeddings, clustering (HDBSCAN when available, else KMeans), c-TF-IDF topic words; unit of analysis selectable (coded segments / whole documents / UCI ~40 occurrences); topic table with representative segments, topic-size chart, distribution of topics by variable (code/case/document/attribute: table + stacked bar chart + CSV), and CSV export. Uses only dependencies already required by the AI features (scikit-learn is now declared explicitly).
+Correspondence analysis: CA of the lexical table (forms x modalities of a partition variable, or forms x segments) by SVD of the standardized residuals, eigenvalues/inertia table, factor map on axes 1x2. CSV, PNG export.
 
-Lexicometry dialog reorganized into 5 tabs (Corpus / Statistics / Graphs / Reinert classification / Topics): Statistics and Graphs each show two result panels with shared parameters (partition variable, minimum frequency), the BERTopic tab is renamed Topics, and all graphs (similarity, CA factor map, Reinert dendrogram and forms x classes CA, topic charts) are now embedded directly in the dialog via matplotlib canvases, with an optional 'open in separate window' button and PNG export.
+Topics tab (BERTopic): BERT-based topic modeling of the corpus - sentence-transformers embeddings, clustering (HDBSCAN when available, else KMeans), c-TF-IDF topic words; unit of analysis selectable (coded segments / whole documents / initial context units of about 40 occurrences); topic table with representative segments, topic-size chart, distribution of topics by variable. CSV export.
 
-New 'Reinert classification' tab: descending hierarchical classification (CHD, Reinert 1983/1990) of the corpus - UCI segmentation (~40 occurrences, bounded by punctuation), forms x UCI matrix of active forms (frequency >= 3), top-down binary splits maximizing the chi-square between classes (initialised from the first CA axis, refined by iterative reassignment, up to ~10 classes), with class profiles (signed chi-square specificities), most representative UCI per class, chi2/df summary, dendrogram of the classification tree (one color per class, most representative forms listed under each class) and CA of forms x classes (non-blocking matplotlib windows, PNG export), and CSV export. Defaults follow IRaMuTeQ and are adjustable in the dialog.
+Reinert classification tab: descending hierarchical classification (CHD, Reinert 1983/1990) of the corpus - initial context unit segmentation (about 40 occurrences), forms x initial context unit matrix of active forms, top-down binary splits maximizing the chi-square between classes (initialised from the first CA axis, refined by iterative reassignment, up to about 10 classes), with class profiles (signed chi-square specificities), most representative initial context units per class, chi2/df summary, dendrogram of the classification tree and CA of forms x classes. CSV export.
+
+KWIC concordance: search the corpus segments by whole words, phrases or regex, with case-sensitivity option, left/right word context, corpus-order or KWIC sorting, and CSV export.
+
+Crosstabs and tests: frequency tables and contingency tables of the partition variables (code, case, document, file/case attributes), with row/column/total percentages, Pearson chi-square test of independence without continuity correction (as in IRaMuTeQ), Cramer's V, and the McNemar test for paired 2x2 tables.
+
+MCA / AFCM: multiple correspondence analysis of selected categorical variables as the CA of the indicator matrix, factor map, and CSV/PNG export of modality coordinates.
+
+Keyness of Reinert classes: characteristic forms of each CHD class (or of any variable modality) with four measures - chi-square and log-likelihood ratio G² (two-sided p-values), raw frequency, and document-proportion difference - sign, top n terms per side, optional p-value threshold, CSV export.
 
 ## Bug fixes
 
 - macOS merge projects failed in 4.0. Fixed.
 
-- emojis in text document causing some report issues: (1) Code retrival with context surrounding text - incorrect surrounding text; (2) Resizing coded segment in these text documents stored incorrect text due to incorrectly identified positions. Work has been done to improve emoji containing text. A Special Function has been added to fix older projects where the incorrectly stored coded text can be updated to the correct text.
-- Improved REFI-QDA import accounts for several errors.
+- emojis in text documents caused report and coding issues: (1) Code retrieval with surrounding text returned incorrect context; (2) resizing coded segments stored incorrect text because positions were incorrectly identified. Text handling has been improved, and a Special Function can update incorrectly stored coded text in older projects.
+
+- Fixed a rare crash when an audio file is deleted.
+
+- Fixed startup exception reporting before QApplication exists and a NoneType error in table context menus.
 
 
 # Known issues

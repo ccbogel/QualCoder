@@ -17,6 +17,18 @@
    <string>Reports</string>
   </property>
   <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
    <item>
     <widget class="QGroupBox" name="groupBox">
      <property name="sizePolicy">
@@ -28,13 +40,13 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>98</height>
+       <height>102</height>
       </size>
      </property>
      <property name="maximumSize">
       <size>
        <width>16777215</width>
-       <height>98</height>
+       <height>102</height>
       </size>
      </property>
      <property name="title">
@@ -43,55 +55,75 @@
      <widget class="QLineEdit" name="lineEdit">
       <property name="geometry">
        <rect>
-        <x>38</x>
-        <y>36</y>
-        <width>150</width>
-        <height>26</height>
+        <x>208</x>
+        <y>4</y>
+        <width>130</width>
+        <height>24</height>
        </rect>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_run_report">
+     <widget class="QToolButton" name="pushButton_run_report">
       <property name="geometry">
        <rect>
-        <x>504</x>
-        <y>38</y>
-        <width>190</width>
-        <height>54</height>
+        <x>928</x>
+        <y>4</y>
+        <width>61</width>
+        <height>76</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Run report</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Run
+report</string>
       </property>
       <property name="iconSize">
        <size>
-        <width>24</width>
-        <height>24</height>
+        <width>28</width>
+        <height>28</height>
        </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_5">
+      <property name="geometry">
+       <rect>
+        <x>992</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
       </property>
      </widget>
      <widget class="QComboBox" name="comboBox_coders">
       <property name="geometry">
        <rect>
-        <x>38</x>
-        <y>6</y>
-        <width>150</width>
-        <height>26</height>
+        <x>34</x>
+        <y>4</y>
+        <width>130</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Select coder. Blank for all.</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_attributeselect">
+     <widget class="QToolButton" name="pushButton_attributeselect">
       <property name="geometry">
        <rect>
         <x>8</x>
-        <y>66</y>
-        <width>41</width>
-        <height>26</height>
+        <y>30</y>
+        <width>111</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -99,14 +131,60 @@
 Attribute selection will override files or cases selected in the left-hand-side lists.</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Attributes</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_select">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>82</y>
+        <width>156</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Select</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_1">
+      <property name="geometry">
+       <rect>
+        <x>167</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
       </property>
      </widget>
      <widget class="QLabel" name="label_exports">
       <property name="geometry">
        <rect>
-        <x>736</x>
-        <y>37</y>
+        <x>1171</x>
+        <y>4</y>
         <width>24</width>
         <height>24</height>
        </rect>
@@ -121,10 +199,10 @@ Attribute selection will override files or cases selected in the left-hand-side 
      <widget class="QComboBox" name="comboBox_export">
       <property name="geometry">
        <rect>
-        <x>766</x>
-        <y>36</y>
-        <width>91</width>
-        <height>26</height>
+        <x>1197</x>
+        <y>4</y>
+        <width>100</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -171,17 +249,11 @@ To also export variables, check the variables checkbox and select csv or xlsx fo
      <widget class="QComboBox" name="comboBox_matrix">
       <property name="geometry">
        <rect>
-        <x>504</x>
-        <y>6</y>
-        <width>190</width>
-        <height>26</height>
+        <x>760</x>
+        <y>4</y>
+        <width>150</width>
+        <height>24</height>
        </rect>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>16777215</width>
-        <height>31</height>
-       </size>
       </property>
       <property name="toolTip">
        <string>File and case matrix options</string>
@@ -190,26 +262,26 @@ To also export variables, check the variables checkbox and select csv or xlsx fo
      <widget class="QCheckBox" name="checkBox_important">
       <property name="geometry">
        <rect>
-        <x>88</x>
-        <y>66</y>
-        <width>24</width>
-        <height>26</height>
+        <x>208</x>
+        <y>30</y>
+        <width>103</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Filter results for those marked Important</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Important</string>
       </property>
      </widget>
      <widget class="QComboBox" name="comboBox_memos">
       <property name="geometry">
        <rect>
-        <x>236</x>
-        <y>36</y>
-        <width>220</width>
-        <height>26</height>
+        <x>382</x>
+        <y>30</y>
+        <width>170</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -219,8 +291,8 @@ To also export variables, check the variables checkbox and select csv or xlsx fo
      <widget class="QLabel" name="label_memos">
       <property name="geometry">
        <rect>
-        <x>206</x>
-        <y>37</y>
+        <x>356</x>
+        <y>30</y>
         <width>24</width>
         <height>24</height>
        </rect>
@@ -235,25 +307,25 @@ To also export variables, check the variables checkbox and select csv or xlsx fo
      <widget class="QCheckBox" name="checkBox_show_stats">
       <property name="geometry">
        <rect>
-        <x>282</x>
-        <y>66</y>
-        <width>24</width>
-        <height>26</height>
+        <x>607</x>
+        <y>4</y>
+        <width>92</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Display summary statistics</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Statistics</string>
       </property>
      </widget>
      <widget class="QCheckBox" name="checkBox_matrix_transpose">
       <property name="geometry">
        <rect>
-        <x>698</x>
-        <y>7</y>
-        <width>21</width>
+        <x>734</x>
+        <y>30</y>
+        <width>104</width>
         <height>24</height>
        </rect>
       </property>
@@ -261,16 +333,16 @@ To also export variables, check the variables checkbox and select csv or xlsx fo
        <string>Transpose matrix</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Transpose</string>
       </property>
      </widget>
      <widget class="QCheckBox" name="checkBox_text_context">
       <property name="geometry">
        <rect>
-        <x>232</x>
-        <y>66</y>
-        <width>24</width>
-        <height>26</height>
+        <x>382</x>
+        <y>56</y>
+        <width>85</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -278,45 +350,91 @@ To also export variables, check the variables checkbox and select csv or xlsx fo
 Change Settings for number of characters and display style.</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Context</string>
       </property>
      </widget>
      <widget class="QLineEdit" name="lineEdit_search_results">
       <property name="geometry">
        <rect>
-        <x>766</x>
-        <y>6</y>
-        <width>110</width>
-        <height>26</height>
+        <x>1033</x>
+        <y>4</y>
+        <width>120</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Search results for text</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_search_next">
+     <widget class="QToolButton" name="pushButton_search_next">
       <property name="geometry">
        <rect>
-        <x>880</x>
-        <y>5</y>
-        <width>28</width>
-        <height>28</height>
+        <x>1007</x>
+        <y>30</y>
+        <width>71</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Search for next occurrence in results</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Next</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_search">
+      <property name="geometry">
+       <rect>
+        <x>1007</x>
+        <y>82</y>
+        <width>146</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Search</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_6">
+      <property name="geometry">
+       <rect>
+        <x>1156</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
       </property>
      </widget>
      <widget class="QComboBox" name="comboBox_sort">
       <property name="geometry">
        <rect>
-        <x>236</x>
-        <y>6</y>
-        <width>220</width>
-        <height>26</height>
+        <x>382</x>
+        <y>4</y>
+        <width>170</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -371,55 +489,122 @@ AV timeline. Audio video codings shown first and ordered by their time positions
      <widget class="QCheckBox" name="checkBox_variables">
       <property name="geometry">
        <rect>
-        <x>888</x>
-        <y>39</y>
-        <width>21</width>
-        <height>20</height>
+        <x>1197</x>
+        <y>30</y>
+        <width>95</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Export file or case variables in columns for CSV or XLSX export</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Variables</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_export_matrix">
+     <widget class="QLabel" name="label_group_export">
       <property name="geometry">
        <rect>
-        <x>766</x>
-        <y>66</y>
-        <width>142</width>
-        <height>26</height>
+        <x>1171</x>
+        <y>82</y>
+        <width>126</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Export</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_export_matrix">
+      <property name="geometry">
+       <rect>
+        <x>734</x>
+        <y>56</y>
+        <width>138</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="text">
        <string>Export matrix</string>
       </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_matrix">
+      <property name="geometry">
+       <rect>
+        <x>734</x>
+        <y>82</y>
+        <width>176</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Matrix</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_4">
+      <property name="geometry">
+       <rect>
+        <x>913</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
      </widget>
      <widget class="QCheckBox" name="checkBox_show_refs">
       <property name="geometry">
        <rect>
-        <x>332</x>
-        <y>66</y>
-        <width>24</width>
-        <height>26</height>
+        <x>607</x>
+        <y>30</y>
+        <width>109</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Show references</string>
       </property>
       <property name="text">
-       <string/>
+       <string>References</string>
       </property>
      </widget>
      <widget class="QLabel" name="label_coders">
       <property name="geometry">
        <rect>
         <x>8</x>
-        <y>6</y>
-        <width>26</width>
-        <height>26</height>
+        <y>4</y>
+        <width>24</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -432,10 +617,10 @@ AV timeline. Audio video codings shown first and ordered by their time positions
      <widget class="QLabel" name="label_search">
       <property name="geometry">
        <rect>
-        <x>736</x>
-        <y>6</y>
-        <width>26</width>
-        <height>26</height>
+        <x>1007</x>
+        <y>4</y>
+        <width>24</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -448,10 +633,10 @@ AV timeline. Audio video codings shown first and ordered by their time positions
      <widget class="QLabel" name="label_text_limiter">
       <property name="geometry">
        <rect>
-        <x>8</x>
-        <y>36</y>
-        <width>26</width>
-        <height>26</height>
+        <x>182</x>
+        <y>4</y>
+        <width>24</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -464,10 +649,10 @@ AV timeline. Audio video codings shown first and ordered by their time positions
      <widget class="QLabel" name="label_matrix">
       <property name="geometry">
        <rect>
-        <x>474</x>
-        <y>6</y>
-        <width>26</width>
-        <height>26</height>
+        <x>734</x>
+        <y>4</y>
+        <width>24</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -477,29 +662,13 @@ AV timeline. Audio video codings shown first and ordered by their time positions
        <string/>
       </property>
      </widget>
-     <widget class="QLabel" name="label_export_matrix">
-      <property name="geometry">
-       <rect>
-        <x>736</x>
-        <y>67</y>
-        <width>24</width>
-        <height>24</height>
-       </rect>
-      </property>
-      <property name="toolTip">
-       <string>Export matrix</string>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
-     </widget>
      <widget class="QLabel" name="label_variables">
       <property name="geometry">
        <rect>
-        <x>860</x>
-        <y>35</y>
-        <width>28</width>
-        <height>28</height>
+        <x>1171</x>
+        <y>30</y>
+        <width>24</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -512,10 +681,10 @@ AV timeline. Audio video codings shown first and ordered by their time positions
      <widget class="QLabel" name="label_sort">
       <property name="geometry">
        <rect>
-        <x>206</x>
-        <y>6</y>
-        <width>26</width>
-        <height>26</height>
+        <x>356</x>
+        <y>4</y>
+        <width>24</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -528,8 +697,8 @@ AV timeline. Audio video codings shown first and ordered by their time positions
      <widget class="QLabel" name="label_text_context">
       <property name="geometry">
        <rect>
-        <x>206</x>
-        <y>67</y>
+        <x>356</x>
+        <y>56</y>
         <width>24</width>
         <height>24</height>
        </rect>
@@ -544,8 +713,8 @@ AV timeline. Audio video codings shown first and ordered by their time positions
      <widget class="QLabel" name="label_important">
       <property name="geometry">
        <rect>
-        <x>62</x>
-        <y>67</y>
+        <x>182</x>
+        <y>30</y>
         <width>24</width>
         <height>24</height>
        </rect>
@@ -560,8 +729,8 @@ AV timeline. Audio video codings shown first and ordered by their time positions
      <widget class="QLabel" name="label_statistics">
       <property name="geometry">
        <rect>
-        <x>256</x>
-        <y>67</y>
+        <x>581</x>
+        <y>4</y>
         <width>24</width>
         <height>24</height>
        </rect>
@@ -576,8 +745,8 @@ AV timeline. Audio video codings shown first and ordered by their time positions
      <widget class="QLabel" name="label_references">
       <property name="geometry">
        <rect>
-        <x>306</x>
-        <y>67</y>
+        <x>581</x>
+        <y>30</y>
         <width>24</width>
         <height>24</height>
        </rect>
@@ -592,10 +761,10 @@ AV timeline. Audio video codings shown first and ordered by their time positions
      <widget class="QCheckBox" name="checkBox_image_size">
       <property name="geometry">
        <rect>
-        <x>382</x>
-        <y>66</y>
-        <width>24</width>
-        <height>26</height>
+        <x>495</x>
+        <y>56</y>
+        <width>82</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -603,14 +772,14 @@ AV timeline. Audio video codings shown first and ordered by their time positions
 Unchecked. Maximum image width or height 400 pixels.</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Images</string>
       </property>
      </widget>
      <widget class="QLabel" name="label_image_size">
       <property name="geometry">
        <rect>
-        <x>356</x>
-        <y>67</y>
+        <x>469</x>
+        <y>56</y>
         <width>24</width>
         <height>24</height>
        </rect>
@@ -626,8 +795,8 @@ Unchecked. Maximum image width or height 400 pixels.</string>
      <widget class="QLabel" name="label_linked_only">
       <property name="geometry">
        <rect>
-        <x>118</x>
-        <y>67</y>
+        <x>182</x>
+        <y>56</y>
         <width>24</width>
         <height>24</height>
        </rect>
@@ -642,24 +811,58 @@ Unchecked. Maximum image width or height 400 pixels.</string>
      <widget class="QCheckBox" name="checkBox_linked_only">
       <property name="geometry">
        <rect>
-        <x>144</x>
-        <y>66</y>
-        <width>24</width>
-        <height>26</height>
+        <x>208</x>
+        <y>56</y>
+        <width>76</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Filter results for coded segments that have links</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Linked</string>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_filter">
+      <property name="geometry">
+       <rect>
+        <x>182</x>
+        <y>82</y>
+        <width>156</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Filter</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_2">
+      <property name="geometry">
+       <rect>
+        <x>341</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
       </property>
      </widget>
      <widget class="QLabel" name="label_show_links">
       <property name="geometry">
        <rect>
-        <x>406</x>
-        <y>67</y>
+        <x>581</x>
+        <y>56</y>
         <width>24</width>
         <height>24</height>
        </rect>
@@ -674,52 +877,47 @@ Unchecked. Maximum image width or height 400 pixels.</string>
      <widget class="QCheckBox" name="checkBox_show_links">
       <property name="geometry">
        <rect>
-        <x>432</x>
-        <y>66</y>
-        <width>24</width>
-        <height>26</height>
+        <x>607</x>
+        <y>56</y>
+        <width>65</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Show the links of each coded segment</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Links</string>
       </property>
      </widget>
-     <widget class="Line" name="line_filter">
+     <widget class="QLabel" name="label_group_show">
       <property name="geometry">
        <rect>
-        <x>192</x>
-        <y>6</y>
-        <width>8</width>
-        <height>86</height>
+        <x>356</x>
+        <y>82</y>
+        <width>360</width>
+        <height>18</height>
        </rect>
       </property>
-      <property name="orientation">
-       <enum>Qt::Orientation::Vertical</enum>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Show</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
       </property>
      </widget>
-     <widget class="Line" name="line_display">
+     <widget class="Line" name="line_ribbon_3">
       <property name="geometry">
        <rect>
-        <x>460</x>
+        <x>719</x>
         <y>6</y>
-        <width>8</width>
-        <height>86</height>
-       </rect>
-      </property>
-      <property name="orientation">
-       <enum>Qt::Orientation::Vertical</enum>
-      </property>
-     </widget>
-     <widget class="Line" name="line_matrix">
-      <property name="geometry">
-       <rect>
-        <x>722</x>
-        <y>6</y>
-        <width>8</width>
-        <height>86</height>
+        <width>12</width>
+        <height>92</height>
        </rect>
       </property>
       <property name="orientation">
@@ -734,11 +932,17 @@ Unchecked. Maximum image width or height 400 pixels.</string>
       <string/>
      </property>
      <layout class="QGridLayout" name="gridLayout">
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
       <property name="topMargin">
-       <number>5</number>
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
       </property>
       <property name="bottomMargin">
-       <number>2</number>
+       <number>0</number>
       </property>
       <item row="0" column="0">
        <widget class="QSplitter" name="splitter">
@@ -770,25 +974,25 @@ Unchecked. Maximum image width or height 400 pixels.</string>
  </widget>
  <tabstops>
   <tabstop>comboBox_coders</tabstop>
-  <tabstop>lineEdit</tabstop>
   <tabstop>pushButton_attributeselect</tabstop>
+  <tabstop>lineEdit</tabstop>
   <tabstop>checkBox_important</tabstop>
   <tabstop>checkBox_linked_only</tabstop>
   <tabstop>comboBox_sort</tabstop>
   <tabstop>comboBox_memos</tabstop>
   <tabstop>checkBox_text_context</tabstop>
+  <tabstop>checkBox_image_size</tabstop>
   <tabstop>checkBox_show_stats</tabstop>
   <tabstop>checkBox_show_refs</tabstop>
-  <tabstop>checkBox_image_size</tabstop>
   <tabstop>checkBox_show_links</tabstop>
   <tabstop>comboBox_matrix</tabstop>
   <tabstop>checkBox_matrix_transpose</tabstop>
+  <tabstop>pushButton_export_matrix</tabstop>
   <tabstop>pushButton_run_report</tabstop>
   <tabstop>lineEdit_search_results</tabstop>
   <tabstop>pushButton_search_next</tabstop>
   <tabstop>comboBox_export</tabstop>
   <tabstop>checkBox_variables</tabstop>
-  <tabstop>pushButton_export_matrix</tabstop>
   <tabstop>listWidget_files</tabstop>
   <tabstop>listWidget_cases</tabstop>
   <tabstop>treeWidget</tabstop>

@@ -26,13 +26,14 @@ from copy import copy
 # import difflib  # Use diff_match_patch as it is 20x faster. Keep this in case its needed later.
 import diff_match_patch
 import logging
-from pathlib import Path
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 import re
 import unicodedata
 
 from .GUI.ui_edit_text import Ui_Dialog_edit_text
-from .helpers import MarkdownHighlighter
+from .helpers import MarkdownHighlighter, setup_search_shortcuts
+from .text_positions import EditorPositionMap
+from .select_linked_coded import delete_orphan_segment_links
 
 logger = logging.getLogger(__name__)
 
@@ -71,6 +72,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
         self.code_deletions = []
         self.ui = Ui_Dialog_edit_text()
         self.ui.setupUi(self)
+        self.text_positions = EditorPositionMap(self.ui.plainTextEdit)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
         font = f'font: "{self.app.settings["font"]}" {self.app.settings["fontsize"]}pt;'
         self.setStyleSheet(font)
@@ -84,11 +86,18 @@ class DialogEditTextFile(QtWidgets.QDialog):
         self.ui.pushButton_previous.clicked.connect(lambda pressed: self.find("previous"))
         self.ui.label_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
         self.ui.checkBox_case_sensitive.stateChanged.connect(lambda : self.find("next"))
+        setup_search_shortcuts(
+            self.ui.lineEdit_search,
+            next_callback=lambda: self.find("next"),
+            prev_callback=lambda: self.find("previous"),
+            parent_widget=self
+        )
 
         self.get_cases_codings_annotations()
         if self.name[-3:].lower() == ".md":
             highlighter = MarkdownHighlighter(self.ui.plainTextEdit, self.app)
         self.ui.plainTextEdit.setPlainText(self.text)
+        self.text_positions.refresh()
         self.detect_text_direction()
         self.ui.plainTextEdit.setFocus()
         self.prev_text = copy(self.text)
@@ -115,17 +124,6 @@ class DialogEditTextFile(QtWidgets.QDialog):
                 option.setTextDirection(QtCore.Qt.LayoutDirection.RightToLeft)
                 option.setAlignment(QtCore.Qt.AlignmentFlag.AlignRight)
                 self.ui.plainTextEdit.document().setDefaultTextOption(option)
-                return
-
-    def keyPressEvent(self, event) -> None:
-        key = event.key()
-        mods = event.modifiers()
-        if self.ui.lineEdit_search.hasFocus():
-            if key == QtCore.Qt.Key.Key_Return and mods == QtCore.Qt.KeyboardModifier.ShiftModifier:
-                self.find("previous")
-                return
-            if key == QtCore.Qt.Key.Key_Return:
-                self.find("next")
                 return
 
     def get_cases_codings_annotations(self):
@@ -186,7 +184,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
         try:
             if direction == "next":
                 for match in pattern.finditer(self.text):
-                    if match.start() > cursor.position():
+                    if match.start() > self.text_positions.from_qt(cursor.position()):
                         result = match.start()
                         break
             else:  # previous
@@ -194,16 +192,16 @@ class DialogEditTextFile(QtWidgets.QDialog):
                 for match in pattern.finditer(self.text):
                     matches.insert(0, match.start())
                 for match in matches:
-                    if match + len(search_term) < cursor.position():
+                    if match + len(search_term) < self.text_positions.from_qt(cursor.position()):
                         result = match
                         break
         except re.error:
             logger.exception('Failed searching text for %s', search_term)
         if result is None:
             return
-        cursor.setPosition(result)
+        cursor.setPosition(self.text_positions.to_qt(result))
         self.ui.plainTextEdit.setTextCursor(cursor)
-        cursor.setPosition(cursor.position() + len(search_term), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(result + len(search_term)), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.plainTextEdit.setTextCursor(cursor)
 
     def update_positions(self):
@@ -224,8 +222,9 @@ class DialogEditTextFile(QtWidgets.QDialog):
             [(0, 'I '), (-1, 'really'), (0, " like ...")]
 
         """
-        self.has_changed = True # mark contents as beeing changed
-        
+        self.has_changed = True  # mark contents as being changed
+        self.text_positions.refresh()
+
         if self.no_codes_annotes_cases:
             return
         self.text = self.ui.plainTextEdit.toPlainText()
@@ -552,22 +551,22 @@ class DialogEditTextFile(QtWidgets.QDialog):
         cursor = self.ui.plainTextEdit.textCursor()
         for item in self.casetext:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.green)
                 cursor.setCharFormat(format_)
         for item in self.annotations:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.yellow)
                 cursor.setCharFormat(format_)
         for item in self.codetext:
             if item['newpos0'] is not None:
-                cursor.setPosition(int(item['newpos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['newpos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['newpos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.red)
                 cursor.setCharFormat(format_)
@@ -583,7 +582,8 @@ class DialogEditTextFile(QtWidgets.QDialog):
         format_.setFontPointSize(self.app.settings['docfontsize'])
         cursor = self.ui.plainTextEdit.textCursor()
         cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(len(self.ui.plainTextEdit.toPlainText()), QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.text_positions.to_qt(len(self.ui.plainTextEdit.toPlainText())),
+                           QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(format_)
         self.ui.plainTextEdit.blockSignals(False)
 
@@ -591,6 +591,9 @@ class DialogEditTextFile(QtWidgets.QDialog):
         """ Accepted button overridden method. """
 
         self.text = self.ui.plainTextEdit.toPlainText()
+        if not self.has_changed:
+            super(DialogEditTextFile, self).accept()
+            return
         try:
             cur = self.app.conn.cursor()
             cur.execute("update source set fulltext=? where id=?", (self.text, self.fid))
@@ -600,15 +603,16 @@ class DialogEditTextFile(QtWidgets.QDialog):
             self.update_codings()
             self.update_annotations()
             self.update_casetext()
+            deleted_links = delete_orphan_segment_links(cur)
             self.app.conn.commit()  # Commit all changes in one go to prevent database inconsistencies
         except Exception as e_:
             print(e_)
             self.app.conn.rollback()
             raise
-        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'])
+        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text'] +
+                                         (['coded_links'] if deleted_links else []))
         # update doc in vectorstore
-        if self.has_changed:
-            self.app.vectorstore_import_document(self.fid, self.name, self.text)
+        self.app.vectorstore_import_document(self.fid, self.name, self.text)
         super(DialogEditTextFile, self).accept()
 
     def _emit_project_table_changes(self, tables):
@@ -625,7 +629,8 @@ class DialogEditTextFile(QtWidgets.QDialog):
         for c in self.casetext:
             if c['newpos0'] is not None:
                 cur.execute(sql, [c['newpos0'], c['newpos1'], c['id'], c['newpos0'], c['newpos1']])
-            if c['newpos1'] >= len(self.text):
+
+            if c['newpos1'] > len(self.text):
                 cur.execute("delete from case_text where id=?", [c['id']])
 
     def update_annotations(self):
@@ -636,7 +641,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
         for a in self.annotations:
             if a['newpos0'] is not None:
                 cur.execute(sql, [a['newpos0'], a['newpos1'], a['anid'], a['newpos0'], a['newpos1']])
-            if a['newpos1'] >= len(self.text):
+            if a['newpos1'] > len(self.text):
                 cur.execute("delete from annotation where anid=?", [a['anid']])
 
     def update_codings(self):
@@ -648,7 +653,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
             if c['newpos0'] is not None:
                 seltext = self.text[c['newpos0']:c['newpos1']]
                 cur.execute(sql, [c['newpos0'], c['newpos1'], seltext, c['ctid']])
-            if c['newpos1'] >= len(self.text):
+            if c['newpos1'] > len(self.text):
                 cur.execute("delete from code_text where ctid=?", [c['ctid']])
 
     def textedit_menu(self, position):

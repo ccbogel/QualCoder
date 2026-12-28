@@ -431,9 +431,8 @@ class RefiImport:
         self.app.vectorstore_update()
         
         self.pd.close()
-        msg = _("REFI-QDA PROJECT IMPORT EXPERIMENTAL FUNCTION - NOT FULLY TESTED\n")
+        msg = _("REFI-QDA PROJECT IMPORT - NOT GUARANTEED TO IMPORT CORRECTLY\n")
         msg += _("Duplicate category or code names will have a suffix added during import.\n")
-        msg += _("Audio/video transcripts: transcript codings and synchpoints not tested.\n")
         msg += _("Set components may be imported as file attributes.\n")
         msg += _("Graphs not imported as QualCoder does not have this functionality.\n")
         msg += _("Boolean variables treated as character (text). Integer variables treated as floating point. \n")

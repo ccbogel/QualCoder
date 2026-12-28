@@ -21,7 +21,7 @@ https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
 
-from copy import copy, deepcopy
+from copy import copy
 import logging
 import openpyxl
 from PyQt6 import QtGui, QtWidgets, QtCore
@@ -35,6 +35,7 @@ from .GUI.ui_report_matching_segments import Ui_DialogMatchingTextSegments
 from .helpers import DialogCodeInText, Message, init_persistent_tree_header, restore_persistent_tree_widths, \
     select_file_to_save
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +60,8 @@ class DialogReportExactTextMatches(QtWidgets.QDialog):
         self.ui.pushButton_export.pressed.connect(self.export_excel_file)
         self.ui.pushButton_file_filter.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.label_coder.setPixmap(qta.icon('mdi6.account').pixmap(26, 28))
-        self.ui.label_include.setPixmap(qta.icon('mdi6.text-search').pixmap(26, 28))
+        self.ui.label_include.setPixmap(qta.icon('mdi6.text-box-minus-outline').pixmap(26, 28))
+        self.ribbon = RibbonBar(self.ui.groupBox)
 
         self.excluded_icon = qta.icon('mdi6.window-close')
         self.coder_names = []
@@ -68,8 +70,8 @@ class DialogReportExactTextMatches(QtWidgets.QDialog):
         self.coders = []
         self.files = []
         self.excluded_codes = []
-        self.excluded_icon = None
         self.attributes = []  # File selection by attributes
+        self.attribute_file_names = set()  # Files selected by the attributes
         self.get_data()
 
         try:
@@ -81,7 +83,6 @@ class DialogReportExactTextMatches(QtWidgets.QDialog):
             pass
         info_font = f'font: 10pt "{self.app.settings["font"]}";'
         self.ui.label_instructions.setStyleSheet(info_font)
-        self.ui.checkBox_any_matches.setStyleSheet(info_font)
         msg = _("Only matches where ALL codes are applied to the same text will be shown.")
         self.ui.label_instructions.setToolTip(msg)
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
@@ -102,6 +103,7 @@ class DialogReportExactTextMatches(QtWidgets.QDialog):
         self.ui.listWidget_files.customContextMenuRequested.connect(self.listwidget_files_menu)
         self.ui.pushButton_file_filter.pressed.connect(self.select_files_from_attributes)
         self.ui.pushButton_run.pressed.connect(self.get_exact_text_matches)
+        self.ui.lineEdit_include.returnPressed.connect(self.get_exact_text_matches)
         self.ui.tableWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget.customContextMenuRequested.connect(self.table_menu)
         self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
@@ -149,6 +151,8 @@ class DialogReportExactTextMatches(QtWidgets.QDialog):
         if source is self or not isinstance(tables, list):
             return
         tables = set(tables)
+        if self.attributes and not tables.isdisjoint({"attribute", "attribute_type", "case_text"}):
+            self._update_files_from_attributes()
         watched_tables = {"code_cat", "code_name", "code_text"}
         if watched_tables.isdisjoint(tables):
             return
@@ -253,42 +257,71 @@ class DialogReportExactTextMatches(QtWidgets.QDialog):
         first item is a Boolean AND or OR list item
         Followed by each attribute list item. """
 
-        # Clear ui
-        self.ui.pushButton_file_filter.setToolTip(_("Attributes"))
         ui = DialogSelectAttributeParameters(self.app)
         ui.fill_parameters(self.attributes)
-        temp_attributes = deepcopy(self.attributes)
-        self.attributes = []
         ok = ui.exec()
         if not ok:
-            self.attributes = temp_attributes
-            self.ui.pushButton_file_filter.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_filter.setToolTip(_("Attributes"))
-            if self.attributes:
-                self.ui.pushButton_file_filter.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
             return
-        self.attributes = ui.parameters
-        if len(self.attributes) == 1:  # Boolean parameter, no attributes
-            self.ui.pushButton_file_filter.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_filter.setToolTip(_("Attributes"))
+        if len(ui.parameters) == 1:  # Boolean parameter, no attributes
+            self._remove_attribute_selection()
             self.get_files_fill_list_widget()
             return
         if not ui.result_file_ids:
             Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
-            self.ui.pushButton_file_filter.setIcon(
-                qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-            self.ui.pushButton_file_filter.setToolTip(_("Attributes"))
             return
+        self._set_files_from_attributes(ui)
+
+    def _set_files_from_attributes(self, ui):
+        """ Select the text files that match the attributes.
+        Args:
+            ui : DialogSelectAttributeParameters
+        Returns:
+            List of file names
+        """
+
+        self.attributes = ui.parameters
+        result_file_ids = set(ui.result_file_ids)
+        file_names = [f['name'] for f in self.app.get_text_filenames() if f['id'] in result_file_ids]
+        self.attribute_file_names = set(file_names)
+        self._select_files_by_name(self.attribute_file_names)
         self.ui.pushButton_file_filter.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_file_filter.setToolTip(ui.tooltip_msg)
+        return file_names
+
+    def _remove_attribute_selection(self):
+        """ Without attributes, the files they selected are no longer selected. """
+
+        if self._get_selected_file_names() == self.attribute_file_names:
+            self._select_files_by_name(set())
+        self.attributes = []
+        self.attribute_file_names = set()
+        self.ui.pushButton_file_filter.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_file_filter.setToolTip(_("Attributes"))
+
+    def _update_files_from_attributes(self):
+        """ Match the attributes again, as their values changed. A selection adjusted by hand is kept.
+        Called by: _on_project_data_changed """
+
+        if self._get_selected_file_names() != self.attribute_file_names:
+            return
+        ui = DialogSelectAttributeParameters(self.app)
+        ui.match_parameters(self.attributes)
+        if len(ui.parameters) == 1:  # Boolean parameter, the attributes no longer exist
+            self._remove_attribute_selection()
+            return
+        self._set_files_from_attributes(ui)
+
+    def _get_selected_file_names(self):
+        """ Get the set of names of the files selected in the list widget. """
+
+        return {item.text() for item in self.ui.listWidget_files.selectedItems()}
+
+    def _select_files_by_name(self, file_names):
+        """ Select only these files in the list widget. """
 
         for i in range(self.ui.listWidget_files.count()):
             item = self.ui.listWidget_files.item(i)
-            for f in self.files:
-                if f['name'] == item.text() and f['id'] in ui.result_file_ids:
-                    item.setSelected(True)
+            item.setSelected(item.text() in file_names)
 
     def get_exact_text_matches(self):
         """ Use selected, coder, selected files and two or more codes.

@@ -61,7 +61,10 @@ BUILTIN_LANGUAGE_LABELS = [
     ("de", "Deutsch"),
     ("en", "English"),
     ("es", "Español"),
-    ("fr", "Français")
+    ("fr", "Français"),
+    ("ja", "日本語"),
+    ("pt", "Português"),
+    ("zh", "中国人")
 ]
 
 
@@ -995,7 +998,7 @@ class App(object):
                 'ai_model_upgrade_offer_pending',
                 'mcp_external_enabled', 'external_mcp_notice_acknowledged', 'mcp_external_port',
                 'ai_chat_sidebar_width',
-                'main_tabs_position', 'project_side_panel'
+                'main_tabs_position', 'project_side_panel', 'new_code_color_swatches'
                 ]
         for key in keys:
             if key not in settings_data:
@@ -1049,6 +1052,8 @@ class App(object):
                     settings_data[key] = 'top'
                 if key == 'project_side_panel':
                     settings_data[key] = 'True'
+                if key == 'new_code_color_swatches':
+                    settings_data[key] = ''
                 if key == 'dialogcodetext_coding_margin_width':
                     settings_data[key] = 100
                 if key == 'dialogcodepdf_coding_margin_width':
@@ -1098,6 +1103,27 @@ class App(object):
         # setPalette emits paletteChanged again; only write when colors differ.
         if updated_palette != palette:
             QtWidgets.QApplication.instance().setPalette(updated_palette)
+        self._set_application_style_sheet(self.settings)
+
+    def _set_application_style_sheet(self, settings: dict[str, Any]) -> None:
+        """Shared font sizes, borderless group boxes and table grid lines visible in light and dark palettes.
+
+        Args:
+            settings: Application settings containing font sizes.
+        """
+        application = QtWidgets.QApplication.instance()
+        text = application.palette().color(QtGui.QPalette.ColorRole.Text)
+        base = application.palette().color(QtGui.QPalette.ColorRole.Base)
+        grid = QtGui.QColor(*(round(0.2 * front + 0.8 * back) for front, back in (
+            (text.red(), base.red()), (text.green(), base.green()), (text.blue(), base.blue()))))
+        style_sheet = (
+            f"* {{font-size: {settings['fontsize']}pt;}}\n"
+            f"QTreeWidget {{font-size: {settings['treefontsize']}pt;}}\n"
+            'QGroupBox {border: none;}\n'
+            f"QTableView {{gridline-color: {grid.name()};}}"
+        )
+        if application.styleSheet() != style_sheet:
+            application.setStyleSheet(style_sheet)
 
     def apply_theme(self, settings: dict[str, Any]) -> None:
         """Apply a Fusion palette and shared typography.
@@ -1112,11 +1138,7 @@ class App(object):
             self._system_theme_palette = QtGui.QPalette(application.palette())
         application.setPalette(theme_palette(settings['stylesheet'], self._system_theme_palette))
         QtWidgets.QToolTip.setPalette(application.palette())
-        application.setStyleSheet(
-            f"* {{font-size: {settings['fontsize']}pt;}}\n"
-            f"QTreeWidget {{font-size: {settings['treefontsize']}pt;}}\n"
-            'QGroupBox {border: none;}'
-        )
+        self._set_application_style_sheet(settings)
         progress_palette = application.palette()
         if settings['stylesheet'] in ('original', 'dark'):
             # Fusion's busy stripes disappear with a black selection color.
@@ -1267,7 +1289,8 @@ class App(object):
             'ai_chat_sidebar': 'False',
             'ai_chat_sidebar_width': 320,
             'main_tabs_position': 'top',
-            'project_side_panel': 'True'
+            'project_side_panel': 'True',
+            'new_code_color_swatches': ''
         }
 
     def get_file_texts(self, file_ids: list[int] | None = None):

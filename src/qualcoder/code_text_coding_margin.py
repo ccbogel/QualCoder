@@ -295,8 +295,14 @@ class CodingMargin(QtWidgets.QWidget):
                      if c.get('fid') == current_fid and c.get('ctid') is not None
                      and coding_is_shown(self.dialog, c)]
         file_start = file_.get('start', 0)
+        positions = self.dialog.text_positions
+
+        def editor_position(stored_position):
+            # Qt position in the editor, plus the file start, to compare with the text blocks
+            return positions.to_qt(int(stored_position) - file_start) + file_start
+
         # Same test as the bold marks in the text: annotations inside the loaded part of the file
-        loaded_end = file_start + self.editor.document().characterCount() - 1
+        loaded_end = file_start + positions.from_qt(self.editor.document().characterCount() - 1)
         annotations = [n for n in getattr(self.dialog, 'annotations', None) or []
                        if n.get('fid') == file_.get('id') and n.get('pos0') is not None and n.get('pos1') is not None
                        and file_start <= int(n['pos0']) < int(n['pos1']) <= loaded_end]
@@ -307,18 +313,23 @@ class CodingMargin(QtWidgets.QWidget):
         # Only the codings that reach the laid out text, to keep long files fast
         laid_out_start = blocks[0][0].position() + file_start
         laid_out_end = blocks[-1][0].position() + blocks[-1][0].length() + file_start
-        codes = [c for c in codes if c['pos0'] < laid_out_end and c['pos1'] > laid_out_start]
+        stored_start = positions.from_qt(laid_out_start - file_start) + file_start
+        stored_end = positions.from_qt(laid_out_end - file_start) + file_start
+        codes = [(editor_position(c['pos0']), editor_position(c['pos1']), c) for c in codes
+                 if c['pos0'] < stored_end and c['pos1'] > stored_start]
+        annotations = [(editor_position(n['pos0']), n) for n in annotations
+                       if stored_start <= int(n['pos0']) < stored_end]
         pending_labels = []  # (wanted top, order in code_text, code, lane)
         for block, rect, on_screen in blocks:
             block_start = block.position() + file_start
             block_end = block_start + block.length()
             layout = block.layout()
-            for order, code in enumerate(codes):
-                if not (code['pos0'] < block_end and code['pos1'] > block_start):
+            for order, (pos0, pos1, code) in enumerate(codes):
+                if not (pos0 < block_end and pos1 > block_start):
                     continue
                 col_index = ctid_columns.get(code['ctid'], 0)
-                start_rel = max(code['pos0'], block_start) - block_start
-                end_rel = min(code['pos1'], block_end) - block_start
+                start_rel = max(pos0, block_start) - block_start
+                end_rel = min(pos1, block_end) - block_start
                 start_rel = max(0, min(start_rel, max(0, block.length() - 1)))
                 end_rel = max(start_rel + 1, min(end_rel, block.length()))
                 start_line = layout.lineForTextPosition(start_rel)
@@ -333,7 +344,7 @@ class CodingMargin(QtWidgets.QWidget):
                 elif on_screen:
                     stripes.append((QtCore.QRect(self._lane_x(col_index), int(rect.top()),
                                                  BAR_WIDTH, int(rect.height())), code))
-                if show_labels and code['pos0'] >= block_start:  # The segment starts in this block
+                if show_labels and pos0 >= block_start:  # The segment starts in this block
                     line_top = start_line.y() if start_line.isValid() else 0
                     pending_labels.append((int(rect.top() + line_top), order, code, col_index))
             if on_screen and annotations:
@@ -376,8 +387,7 @@ class CodingMargin(QtWidgets.QWidget):
 
         marks = {}
         x_pos = 0 if self.side == 'right' else self.width() - ANNOTATION_ICON_SIZE
-        for note in annotations:
-            pos0 = int(note['pos0'])
+        for pos0, note in annotations:
             if not block_start <= pos0 < block_end:
                 continue
             line = layout.lineForTextPosition(pos0 - block_start)
@@ -540,8 +550,8 @@ class CodingMargin(QtWidgets.QWidget):
         pos0 = max(0, min(pos0, text_len))
         pos1 = max(0, min(pos1, text_len))
         cursor = self.dialog.ui.plainTextEdit.textCursor()
-        cursor.setPosition(pos0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(pos1, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        cursor.setPosition(self.dialog.text_positions.to_qt(pos0), QtGui.QTextCursor.MoveMode.MoveAnchor)
+        cursor.setPosition(self.dialog.text_positions.to_qt(pos1), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.dialog.ui.plainTextEdit.setTextCursor(cursor)
         self.dialog.ui.plainTextEdit.setFocus(QtCore.Qt.FocusReason.MouseFocusReason)
         self.dialog.ui.plainTextEdit.ensureCursorVisible()

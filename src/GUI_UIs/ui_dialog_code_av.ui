@@ -14,6 +14,18 @@
    <string>Code Audio Video</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
    <item row="1" column="0">
     <widget class="QSplitter" name="splitter_2">
      <property name="orientation">
@@ -40,7 +52,7 @@
        <property name="title">
         <string/>
        </property>
-       <widget class="QPushButton" name="pushButton_latest">
+       <widget class="QToolButton" name="pushButton_latest">
         <property name="geometry">
          <rect>
           <x>30</x>
@@ -55,8 +67,17 @@
         <property name="text">
          <string/>
         </property>
+        <property name="iconSize">
+         <size>
+          <width>18</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
+        </property>
        </widget>
-       <widget class="QPushButton" name="pushButton_next_file">
+       <widget class="QToolButton" name="pushButton_next_file">
         <property name="geometry">
          <rect>
           <x>0</x>
@@ -71,11 +92,20 @@
         <property name="text">
          <string/>
         </property>
+        <property name="iconSize">
+         <size>
+          <width>18</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
+        </property>
        </widget>
-       <widget class="QPushButton" name="pushButton_document_memo">
+       <widget class="QToolButton" name="pushButton_document_memo">
         <property name="geometry">
          <rect>
-          <x>60</x>
+          <x>90</x>
           <y>0</y>
           <width>28</width>
           <height>28</height>
@@ -87,11 +117,20 @@
         <property name="text">
          <string/>
         </property>
+        <property name="iconSize">
+         <size>
+          <width>18</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
+        </property>
        </widget>
-       <widget class="QPushButton" name="pushButton_file_attributes">
+       <widget class="QToolButton" name="pushButton_file_attributes">
         <property name="geometry">
          <rect>
-          <x>90</x>
+          <x>120</x>
           <y>0</y>
           <width>28</width>
           <height>28</height>
@@ -103,11 +142,20 @@
         <property name="text">
          <string/>
         </property>
+        <property name="iconSize">
+         <size>
+          <width>18</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
+        </property>
        </widget>
-       <widget class="QPushButton" name="pushButton_clear_filter_file">
+       <widget class="QToolButton" name="pushButton_clear_filter_file">
         <property name="geometry">
          <rect>
-          <x>120</x>
+          <x>150</x>
           <y>0</y>
           <width>28</width>
           <height>28</height>
@@ -119,11 +167,20 @@
         <property name="text">
          <string/>
         </property>
+        <property name="iconSize">
+         <size>
+          <width>18</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
+        </property>
        </widget>
-       <widget class="QPushButton" name="pushButton_goto_bookmark">
+       <widget class="QToolButton" name="pushButton_goto_bookmark">
         <property name="geometry">
          <rect>
-          <x>150</x>
+          <x>60</x>
           <y>0</y>
           <width>28</width>
           <height>28</height>
@@ -135,6 +192,15 @@ To set a bookmark press B</string>
         </property>
         <property name="text">
          <string/>
+        </property>
+        <property name="iconSize">
+         <size>
+          <width>18</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
         </property>
        </widget>
       </widget>
@@ -161,7 +227,7 @@ To set a bookmark press B</string>
        <property name="title">
         <string/>
        </property>
-       <widget class="QPushButton" name="pushButton_clear_filter_code">
+       <widget class="QToolButton" name="pushButton_clear_filter_code">
         <property name="geometry">
          <rect>
           <x>60</x>
@@ -176,11 +242,20 @@ To set a bookmark press B</string>
         <property name="text">
          <string/>
         </property>
+        <property name="iconSize">
+         <size>
+          <width>18</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
+        </property>
        </widget>
        <widget class="QLineEdit" name="lineEdit_code_filter">
         <property name="geometry">
          <rect>
-          <x>90</x>
+          <x>92</x>
           <y>1</y>
           <width>161</width>
           <height>26</height>
@@ -190,7 +265,7 @@ To set a bookmark press B</string>
          <string>Code name filter</string>
         </property>
        </widget>
-       <widget class="QPushButton" name="pushButton_important">
+       <widget class="QToolButton" name="pushButton_important">
         <property name="geometry">
          <rect>
           <x>30</x>
@@ -199,26 +274,23 @@ To set a bookmark press B</string>
           <height>28</height>
          </rect>
         </property>
-        <property name="minimumSize">
-         <size>
-          <width>28</width>
-          <height>28</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>28</width>
-          <height>28</height>
-         </size>
-        </property>
         <property name="toolTip">
          <string>Show codings flagged important</string>
         </property>
         <property name="text">
          <string/>
         </property>
+        <property name="iconSize">
+         <size>
+          <width>18</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
+        </property>
        </widget>
-       <widget class="QPushButton" name="pushButton_find_code">
+       <widget class="QToolButton" name="pushButton_find_code">
         <property name="geometry">
          <rect>
           <x>0</x>
@@ -227,23 +299,20 @@ To set a bookmark press B</string>
           <height>28</height>
          </rect>
         </property>
-        <property name="minimumSize">
-         <size>
-          <width>28</width>
-          <height>28</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>28</width>
-          <height>28</height>
-         </size>
-        </property>
         <property name="toolTip">
          <string>Find code</string>
         </property>
         <property name="text">
          <string/>
+        </property>
+        <property name="iconSize">
+         <size>
+          <width>18</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
         </property>
        </widget>
       </widget>
@@ -358,7 +427,7 @@ To set a bookmark press B</string>
               <property name="title">
                <string/>
               </property>
-              <widget class="QPushButton" name="pushButton_play">
+              <widget class="QToolButton" name="pushButton_play">
                <property name="geometry">
                 <rect>
                  <x>8</x>
@@ -367,26 +436,23 @@ To set a bookmark press B</string>
                  <height>28</height>
                 </rect>
                </property>
-               <property name="minimumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
                <property name="toolTip">
                 <string>Ctrl P or Ctrl D Play/Pause</string>
                </property>
                <property name="text">
                 <string/>
                </property>
+               <property name="iconSize">
+                <size>
+                 <width>18</width>
+                 <height>18</height>
+                </size>
+               </property>
+               <property name="autoRaise">
+                <bool>true</bool>
+               </property>
               </widget>
-              <widget class="QPushButton" name="pushButton_rewind_5">
+              <widget class="QToolButton" name="pushButton_rewind_5">
                <property name="geometry">
                 <rect>
                  <x>40</x>
@@ -395,26 +461,23 @@ To set a bookmark press B</string>
                  <height>28</height>
                 </rect>
                </property>
-               <property name="minimumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
                <property name="toolTip">
                 <string>Rewind 5 seconds. Ctrl + R</string>
                </property>
                <property name="text">
                 <string/>
                </property>
+               <property name="iconSize">
+                <size>
+                 <width>18</width>
+                 <height>18</height>
+                </size>
+               </property>
+               <property name="autoRaise">
+                <bool>true</bool>
+               </property>
               </widget>
-              <widget class="QPushButton" name="pushButton_rewind_30">
+              <widget class="QToolButton" name="pushButton_rewind_30">
                <property name="geometry">
                 <rect>
                  <x>71</x>
@@ -423,26 +486,23 @@ To set a bookmark press B</string>
                  <height>28</height>
                 </rect>
                </property>
-               <property name="minimumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
                <property name="toolTip">
                 <string>Rewind 30 seconds. Alt + Minus</string>
                </property>
                <property name="text">
                 <string/>
                </property>
+               <property name="iconSize">
+                <size>
+                 <width>18</width>
+                 <height>18</height>
+                </size>
+               </property>
+               <property name="autoRaise">
+                <bool>true</bool>
+               </property>
               </widget>
-              <widget class="QPushButton" name="pushButton_forward_30">
+              <widget class="QToolButton" name="pushButton_forward_30">
                <property name="geometry">
                 <rect>
                  <x>101</x>
@@ -451,18 +511,6 @@ To set a bookmark press B</string>
                  <height>28</height>
                 </rect>
                </property>
-               <property name="minimumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
                <property name="toolTip">
                 <string>Forward 30 seconds. Alt + Plus
 Keypress 5 - Forward 5 seconds</string>
@@ -470,8 +518,17 @@ Keypress 5 - Forward 5 seconds</string>
                <property name="text">
                 <string/>
                </property>
+               <property name="iconSize">
+                <size>
+                 <width>18</width>
+                 <height>18</height>
+                </size>
+               </property>
+               <property name="autoRaise">
+                <bool>true</bool>
+               </property>
               </widget>
-              <widget class="QPushButton" name="pushButton_rate_down">
+              <widget class="QToolButton" name="pushButton_rate_down">
                <property name="geometry">
                 <rect>
                  <x>140</x>
@@ -480,23 +537,20 @@ Keypress 5 - Forward 5 seconds</string>
                  <height>28</height>
                 </rect>
                </property>
-               <property name="minimumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
                <property name="toolTip">
                 <string>Decrease play rate Key &lt;</string>
                </property>
                <property name="text">
                 <string/>
+               </property>
+               <property name="iconSize">
+                <size>
+                 <width>18</width>
+                 <height>18</height>
+                </size>
+               </property>
+               <property name="autoRaise">
+                <bool>true</bool>
                </property>
               </widget>
               <widget class="QLabel" name="label_rate">
@@ -518,7 +572,7 @@ Keypress 5 - Forward 5 seconds</string>
                 <set>Qt::AlignmentFlag::AlignCenter</set>
                </property>
               </widget>
-              <widget class="QPushButton" name="pushButton_rate_up">
+              <widget class="QToolButton" name="pushButton_rate_up">
                <property name="geometry">
                 <rect>
                  <x>222</x>
@@ -527,23 +581,20 @@ Keypress 5 - Forward 5 seconds</string>
                  <height>28</height>
                 </rect>
                </property>
-               <property name="minimumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
                <property name="toolTip">
                 <string>Increase play rate Key &gt;</string>
                </property>
                <property name="text">
                 <string/>
+               </property>
+               <property name="iconSize">
+                <size>
+                 <width>18</width>
+                 <height>18</height>
+                </size>
+               </property>
+               <property name="autoRaise">
+                <bool>true</bool>
                </property>
               </widget>
               <widget class="QComboBox" name="comboBox_tracks">
@@ -559,7 +610,7 @@ Keypress 5 - Forward 5 seconds</string>
                 <string>Change track, if multiple available.</string>
                </property>
               </widget>
-              <widget class="QPushButton" name="pushButton_detach">
+              <widget class="QToolButton" name="pushButton_detach">
                <property name="geometry">
                 <rect>
                  <x>350</x>
@@ -568,26 +619,23 @@ Keypress 5 - Forward 5 seconds</string>
                  <height>28</height>
                 </rect>
                </property>
-               <property name="minimumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
                <property name="toolTip">
                 <string>Detach the video into a floating window. Close the window to dock it back.</string>
                </property>
                <property name="text">
                 <string/>
                </property>
+               <property name="iconSize">
+                <size>
+                 <width>18</width>
+                 <height>18</height>
+                </size>
+               </property>
+               <property name="autoRaise">
+                <bool>true</bool>
+               </property>
               </widget>
-              <widget class="QPushButton" name="pushButton_volume">
+              <widget class="QToolButton" name="pushButton_volume">
                <property name="geometry">
                 <rect>
                  <x>255</x>
@@ -596,23 +644,20 @@ Keypress 5 - Forward 5 seconds</string>
                  <height>28</height>
                 </rect>
                </property>
-               <property name="minimumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>28</width>
-                 <height>28</height>
-                </size>
-               </property>
                <property name="toolTip">
                 <string>Volume</string>
                </property>
                <property name="text">
                 <string/>
+               </property>
+               <property name="iconSize">
+                <size>
+                 <width>18</width>
+                 <height>18</height>
+                </size>
+               </property>
+               <property name="autoRaise">
+                <bool>true</bool>
                </property>
               </widget>
              </widget>
@@ -770,13 +815,13 @@ Keypress 5 - Forward 5 seconds</string>
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>80</height>
+       <height>102</height>
       </size>
      </property>
      <property name="maximumSize">
       <size>
        <width>16777215</width>
-       <height>80</height>
+       <height>102</height>
       </size>
      </property>
      <property name="title">
@@ -785,10 +830,10 @@ Keypress 5 - Forward 5 seconds</string>
      <widget class="QWidget" name="widget_coder" native="true">
       <property name="geometry">
        <rect>
-        <x>9</x>
-        <y>0</y>
-        <width>231</width>
-        <height>28</height>
+        <x>8</x>
+        <y>4</y>
+        <width>176</width>
+        <height>24</height>
        </rect>
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_3">
@@ -818,14 +863,14 @@ Keypress 5 - Forward 5 seconds</string>
         <widget class="QLabel" name="label_coder_icon">
          <property name="minimumSize">
           <size>
-           <width>28</width>
-           <height>28</height>
+           <width>24</width>
+           <height>24</height>
           </size>
          </property>
          <property name="maximumSize">
           <size>
-           <width>28</width>
-           <height>28</height>
+           <width>24</width>
+           <height>24</height>
           </size>
          </property>
          <property name="toolTip">
@@ -863,7 +908,7 @@ Keypress 5 - Forward 5 seconds</string>
          <property name="minimumSize">
           <size>
            <width>0</width>
-           <height>28</height>
+           <height>24</height>
           </size>
          </property>
          <property name="readOnly">
@@ -881,14 +926,14 @@ Keypress 5 - Forward 5 seconds</string>
          </property>
          <property name="minimumSize">
           <size>
-           <width>28</width>
-           <height>28</height>
+           <width>24</width>
+           <height>24</height>
           </size>
          </property>
          <property name="maximumSize">
           <size>
-           <width>28</width>
-           <height>28</height>
+           <width>24</width>
+           <height>24</height>
           </size>
          </property>
          <property name="toolTip">
@@ -901,137 +946,193 @@ Keypress 5 - Forward 5 seconds</string>
        </item>
       </layout>
      </widget>
-     <widget class="QPushButton" name="pushButton_show_annotations">
+     <widget class="QToolButton" name="pushButton_show_annotations">
       <property name="geometry">
        <rect>
-        <x>250</x>
-        <y>0</y>
-        <width>28</width>
-        <height>28</height>
+        <x>450</x>
+        <y>4</y>
+        <width>171</width>
+        <height>24</height>
        </rect>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
       </property>
       <property name="toolTip">
        <string>Show annotations</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Show annotations</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_show_memos">
+     <widget class="QToolButton" name="pushButton_show_memos">
       <property name="geometry">
        <rect>
-        <x>280</x>
-        <y>0</y>
-        <width>28</width>
-        <height>28</height>
+        <x>450</x>
+        <y>30</y>
+        <width>137</width>
+        <height>24</height>
        </rect>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
       </property>
       <property name="toolTip">
        <string>Show memos</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Show memos</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="Line" name="line">
+     <widget class="QLabel" name="label_group_notes">
       <property name="geometry">
        <rect>
-        <x>334</x>
-        <y>28</y>
-        <width>70</width>
-        <height>8</height>
+        <x>450</x>
+        <y>82</y>
+        <width>171</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Annotations and memos</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_3">
+      <property name="geometry">
+       <rect>
+        <x>624</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
        </rect>
       </property>
       <property name="orientation">
-       <enum>Qt::Orientation::Horizontal</enum>
+       <enum>Qt::Orientation::Vertical</enum>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_auto_code">
+     <widget class="QToolButton" name="pushButton_auto_code">
       <property name="geometry">
        <rect>
-        <x>340</x>
-        <y>0</y>
-        <width>28</width>
-        <height>28</height>
+        <x>639</x>
+        <y>4</y>
+        <width>54</width>
+        <height>76</height>
        </rect>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
       </property>
       <property name="toolTip">
        <string>Auto code the transcript with exact text.
 Use | to code multiple texts.</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Exact
+text</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_auto_code_undo">
+     <widget class="QToolButton" name="pushButton_auto_code_undo">
       <property name="geometry">
        <rect>
-        <x>370</x>
-        <y>0</y>
-        <width>28</width>
-        <height>28</height>
+        <x>697</x>
+        <y>4</y>
+        <width>77</width>
+        <height>24</height>
        </rect>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
       </property>
       <property name="toolTip">
        <string>Undo auto coding</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Undo</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_autocode">
+      <property name="geometry">
+       <rect>
+        <x>639</x>
+        <y>82</y>
+        <width>135</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Autocode</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_4">
+      <property name="geometry">
+       <rect>
+        <x>777</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
       </property>
      </widget>
      <widget class="QLabel" name="label_search">
       <property name="geometry">
        <rect>
-        <x>9</x>
-        <y>41</y>
+        <x>792</x>
+        <y>4</y>
         <width>24</width>
         <height>24</height>
        </rect>
@@ -1046,10 +1147,10 @@ Use | to code multiple texts.</string>
      <widget class="QLineEdit" name="lineEdit_search">
       <property name="geometry">
        <rect>
-        <x>40</x>
-        <y>38</y>
-        <width>171</width>
-        <height>30</height>
+        <x>818</x>
+        <y>4</y>
+        <width>160</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -1060,55 +1161,27 @@ Check Case sensitive to match case.</string>
      <widget class="QCheckBox" name="checkBox_search_case">
       <property name="geometry">
        <rect>
-        <x>230</x>
-        <y>38</y>
-        <width>21</width>
-        <height>36</height>
+        <x>792</x>
+        <y>30</y>
+        <width>45</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>search case sensitive</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Aa</string>
       </property>
      </widget>
-     <widget class="QLabel" name="label_search_case_sensitive">
+     <widget class="QToolButton" name="pushButton_previous">
       <property name="geometry">
        <rect>
-        <x>250</x>
-        <y>41</y>
+        <x>792</x>
+        <y>56</y>
         <width>24</width>
         <height>24</height>
        </rect>
-      </property>
-      <property name="toolTip">
-       <string>Search text. Case sensitive</string>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
-     </widget>
-     <widget class="QPushButton" name="pushButton_previous">
-      <property name="geometry">
-       <rect>
-        <x>290</x>
-        <y>38</y>
-        <width>28</width>
-        <height>28</height>
-       </rect>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
       </property>
       <property name="toolTip">
        <string>Previous</string>
@@ -1116,27 +1189,27 @@ Check Case sensitive to match case.</string>
       <property name="text">
        <string/>
       </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_next">
+     <widget class="QToolButton" name="pushButton_next">
       <property name="geometry">
        <rect>
-        <x>320</x>
-        <y>38</y>
-        <width>28</width>
-        <height>28</height>
+        <x>818</x>
+        <y>56</y>
+        <width>24</width>
+        <height>24</height>
        </rect>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
       </property>
       <property name="toolTip">
        <string>Next</string>
@@ -1144,27 +1217,73 @@ Check Case sensitive to match case.</string>
       <property name="text">
        <string/>
       </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
      </widget>
      <widget class="QLabel" name="label_search_totals">
       <property name="geometry">
        <rect>
-        <x>350</x>
-        <y>38</y>
-        <width>58</width>
-        <height>22</height>
+        <x>844</x>
+        <y>56</y>
+        <width>90</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="text">
        <string>0 / 0</string>
       </property>
      </widget>
+     <widget class="QLabel" name="label_group_search">
+      <property name="geometry">
+       <rect>
+        <x>792</x>
+        <y>82</y>
+        <width>186</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Search</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_5">
+      <property name="geometry">
+       <rect>
+        <x>981</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
      <widget class="QPushButton" name="pushButton_coding">
       <property name="geometry">
        <rect>
-        <x>410</x>
-        <y>0</y>
-        <width>221</width>
-        <height>28</height>
+        <x>228</x>
+        <y>4</y>
+        <width>204</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -1175,26 +1294,14 @@ Open memo and apply segment to currently selected code. Key shortcut: G</string>
        <string>Start segment</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_segment_menu">
+     <widget class="QToolButton" name="pushButton_segment_menu">
       <property name="geometry">
        <rect>
-        <x>410</x>
-        <y>38</y>
-        <width>28</width>
-        <height>28</height>
+        <x>202</x>
+        <y>4</y>
+        <width>24</width>
+        <height>24</height>
        </rect>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
       </property>
       <property name="toolTip">
        <string>Button to select a segment.
@@ -1203,14 +1310,26 @@ Then a menu of options will open.</string>
       <property name="text">
        <string/>
       </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
      </widget>
      <widget class="QLabel" name="label_segment">
       <property name="geometry">
        <rect>
-        <x>440</x>
-        <y>38</y>
-        <width>221</width>
-        <height>28</height>
+        <x>202</x>
+        <y>30</y>
+        <width>230</width>
+        <height>50</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -1219,14 +1338,54 @@ Then a menu of options will open.</string>
       <property name="text">
        <string>Segment:</string>
       </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignTop</set>
+      </property>
+      <property name="wordWrap">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_segment">
+      <property name="geometry">
+       <rect>
+        <x>202</x>
+        <y>82</y>
+        <width>230</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Segment</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_2">
+      <property name="geometry">
+       <rect>
+        <x>435</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
      </widget>
      <widget class="QCheckBox" name="checkBox_scroll_transcript">
       <property name="geometry">
        <rect>
-        <x>740</x>
-        <y>38</y>
-        <width>151</width>
-        <height>28</height>
+        <x>996</x>
+        <y>30</y>
+        <width>144</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -1236,13 +1395,47 @@ Then a menu of options will open.</string>
        <string>Scroll transcript</string>
       </property>
      </widget>
+     <widget class="QLabel" name="label_group_transcript">
+      <property name="geometry">
+       <rect>
+        <x>996</x>
+        <y>82</y>
+        <width>146</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Transcript</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_6">
+      <property name="geometry">
+       <rect>
+        <x>1145</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
      <widget class="QCheckBox" name="checkBox_text_to_av">
       <property name="geometry">
        <rect>
-        <x>740</x>
-        <y>0</y>
-        <width>115</width>
-        <height>28</height>
+        <x>8</x>
+        <y>30</y>
+        <width>116</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -1252,97 +1445,152 @@ Then a menu of options will open.</string>
        <string>Sync coding</string>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_screensshot">
+     <widget class="QLabel" name="label_group_coding">
       <property name="geometry">
        <rect>
-        <x>670</x>
-        <y>38</y>
-        <width>28</width>
-        <height>28</height>
+        <x>8</x>
+        <y>82</y>
+        <width>176</width>
+        <height>18</height>
        </rect>
       </property>
-      <property name="minimumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
       </property>
-      <property name="maximumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
+      <property name="text">
+       <string>Coding</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_1">
+      <property name="geometry">
+       <rect>
+        <x>187</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Orientation::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_screensshot">
+      <property name="geometry">
+       <rect>
+        <x>1160</x>
+        <y>30</y>
+        <width>120</width>
+        <height>24</height>
+       </rect>
       </property>
       <property name="toolTip">
        <string>Screenshot</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Screenshot</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_add_image_to_project">
+     <widget class="QToolButton" name="pushButton_add_image_to_project">
       <property name="geometry">
        <rect>
-        <x>700</x>
-        <y>38</y>
-        <width>28</width>
-        <height>28</height>
+        <x>1160</x>
+        <y>56</y>
+        <width>117</width>
+        <height>24</height>
        </rect>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
       </property>
       <property name="toolTip">
        <string>Project image from screenshot</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Add image</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_mark_speakers">
+     <widget class="QLabel" name="label_group_video">
       <property name="geometry">
        <rect>
-        <x>310</x>
-        <y>0</y>
-        <width>28</width>
-        <height>28</height>
+        <x>1160</x>
+        <y>82</y>
+        <width>120</width>
+        <height>18</height>
        </rect>
       </property>
-      <property name="minimumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
       </property>
-      <property name="maximumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
+      <property name="text">
+       <string>Video</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_mark_speakers">
+      <property name="geometry">
+       <rect>
+        <x>996</x>
+        <y>4</y>
+        <width>146</width>
+        <height>24</height>
+       </rect>
       </property>
       <property name="toolTip">
        <string>Mark speakers in the transcript</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Mark speakers</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
      <widget class="QComboBox" name="comboBox_player">
       <property name="geometry">
        <rect>
-        <x>660</x>
-        <y>1</y>
-        <width>70</width>
-        <height>28</height>
+        <x>1160</x>
+        <y>4</y>
+        <width>110</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -1369,6 +1617,9 @@ Then a menu of options will open.</string>
  <tabstops>
   <tabstop>lineEdit_coder</tabstop>
   <tabstop>pushButton_coder</tabstop>
+  <tabstop>checkBox_text_to_av</tabstop>
+  <tabstop>pushButton_segment_menu</tabstop>
+  <tabstop>pushButton_coding</tabstop>
   <tabstop>pushButton_show_annotations</tabstop>
   <tabstop>pushButton_show_memos</tabstop>
   <tabstop>pushButton_auto_code</tabstop>
@@ -1377,16 +1628,19 @@ Then a menu of options will open.</string>
   <tabstop>checkBox_search_case</tabstop>
   <tabstop>pushButton_previous</tabstop>
   <tabstop>pushButton_next</tabstop>
+  <tabstop>pushButton_mark_speakers</tabstop>
+  <tabstop>checkBox_scroll_transcript</tabstop>
+  <tabstop>comboBox_player</tabstop>
+  <tabstop>pushButton_screensshot</tabstop>
+  <tabstop>pushButton_add_image_to_project</tabstop>
   <tabstop>pushButton_play</tabstop>
   <tabstop>pushButton_rewind_5</tabstop>
   <tabstop>pushButton_rewind_30</tabstop>
   <tabstop>pushButton_forward_30</tabstop>
-  <tabstop>pushButton_coding</tabstop>
   <tabstop>pushButton_rate_down</tabstop>
   <tabstop>pushButton_rate_up</tabstop>
   <tabstop>comboBox_tracks</tabstop>
   <tabstop>pushButton_important</tabstop>
-  <tabstop>checkBox_scroll_transcript</tabstop>
   <tabstop>horizontalSlider</tabstop>
   <tabstop>widget_seekbar</tabstop>
   <tabstop>listWidget</tabstop>

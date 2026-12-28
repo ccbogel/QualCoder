@@ -32,9 +32,10 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from .color_selector import TextColor
 from .helpers import msecs_to_mins_and_secs, DialogCodeInAV, DialogCodeInImage, DialogCodeInText, \
-    ExportDirectoryPathDialog, Message
+    ExportDirectoryPathDialog, Message, doc_end_position
 from .memo import DialogMemo
 from .select_items import DialogSelectItems
+from .select_linked_coded import delete_segment_links
 
 logger = logging.getLogger(__name__)
 
@@ -125,7 +126,7 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
         sql += " where code_name.cid=? "
         sql += " order by source.name, pos0"
         if self.case_or_file == "Case":
-            sql = "select code_name.name, color, cases.name, "
+            sql = "select distinct code_name.name, color, cases.name, "
             sql += "code_text_visible.pos0, code_text_visible.pos1, seltext, source.name, source.id, ctid, important," \
                    "code_text_visible.memo, code_text_visible.owner from code_text_visible "
             sql += " join code_name on code_name.cid = code_text_visible.cid "
@@ -154,23 +155,24 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
             self.te.insertHtml(hmsg)
         for row in self.text_results:
             row['file_or_case'] = self.case_or_file
-            row['textedit_start'] = len(self.te.toPlainText())
+            row['textedit_start'] = doc_end_position(self.te)
             self.insert_title(row)
-            row['textedit_end'] = len(self.te.toPlainText())
+            row['textedit_end'] = doc_end_position(self.te)
             self.te.append(f"{row['text']}\n")
             if row['memo']:
                 self.te.append(_("Memo: ") + row['memo'] + "\n")
 
         # Get coded image by file for this coder data
         sql = "select code_name.name, color, source.name, x1, y1, width, height,source.mediapath, source.id, "
-        sql += "pdf_page, code_image_visible.memo, imid, important, code_image_visible.owner, pdf_page "
+        sql += "pdf_page, code_image_visible.memo, imid, important, code_image_visible.owner, source.name "
         sql += "from code_image_visible join code_name "
         sql += "on code_name.cid = code_image_visible.cid join source on code_image_visible.id = source.id "
         sql += "where code_name.cid =? "
         sql += "order by source.name"
         if self.case_or_file == "Case":
-            sql = "select code_name.name, color, cases.name, x1, y1, width, height, source.mediapath,"
-            sql += "source.id, code_image_visible.memo,imid, important, code_image_visible.owner, pdf_page "
+            sql = "select distinct code_name.name, color, cases.name, x1, y1, width, height, source.mediapath,"
+            sql += "source.id, pdf_page, code_image_visible.memo, imid, important, code_image_visible.owner, "
+            sql += "source.name "
             sql += "from code_image_visible join code_name on code_name.cid = code_image_visible.cid "
             sql += "join (case_text join cases on cases.caseid = case_text.caseid) on "
             sql += "code_image_visible.id = case_text.fid "
@@ -178,7 +180,7 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
             sql += "where code_name.cid=? "
             sql += "order by cases.name, code_image_visible.owner "
         keys = 'codename', 'color', 'file_or_casename', 'x1', 'y1', 'width', 'height', 'mediapath', 'fid', 'pdf_page', \
-            'memo', 'imid', 'important', 'owner', 'pdf_page'
+            'memo', 'imid', 'important', 'owner', 'source_name'
         self.image_results = []
         for code in self.codes_list:
             cur.execute(sql, [code['cid']])
@@ -195,9 +197,9 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
             self.te.insertHtml(hmsg)
         for counter, row in enumerate(self.image_results):
             row['file_or_case'] = self.case_or_file
-            row['textedit_start'] = len(self.te.toPlainText())
+            row['textedit_start'] = doc_end_position(self.te)
             self.insert_title(row)
-            row['textedit_end'] = len(self.te.toPlainText())
+            row['textedit_end'] = doc_end_position(self.te)
             img = {'mediapath': row['mediapath'], 'x1': row['x1'], 'y1': row['y1'], 'width': row['width'],
                    'height': row['height'], 'pdf_page': row['pdf_page']}
             self.put_image_into_textedit(img, counter, self.te)
@@ -208,13 +210,14 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
 
         # Get coded A/V by file for this coder data
         sql = "select code_name.name, color, source.name, pos0, pos1, code_av_visible.memo, source.mediapath, "
-        sql += "source.id, avid, important, code_av_visible.owner from code_av_visible join code_name "
+        sql += "source.id, avid, important, code_av_visible.owner, source.name from code_av_visible join code_name "
         sql += "on code_name.cid = code_av_visible.cid join source on code_av_visible.id = source.id "
         sql += "where code_name.cid =? "
         sql += " order by source.name"
         if self.case_or_file == "Case":
-            sql = "select code_name.name, color, cases.name, code_av_visible.pos0, code_av_visible.pos1, "
-            sql += "code_av_visible.memo, source.mediapath, source.id, avid, important, code_av_visible.owner from "
+            sql = "select distinct code_name.name, color, cases.name, code_av_visible.pos0, code_av_visible.pos1, "
+            sql += "code_av_visible.memo, source.mediapath, source.id, avid, important, code_av_visible.owner, "
+            sql += "source.name from "
             sql += "code_av_visible join code_name on code_name.cid = code_av_visible.cid "
             sql += "join (case_text join cases on cases.caseid = case_text.caseid) on "
             sql += "code_av_visible.id = case_text.fid "
@@ -222,7 +225,7 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
             sql += "where code_name.cid=? "
             sql += " order by source.name, code_av_visible.owner "
         keys = 'codename', 'color', 'file_or_casename', 'pos0', 'pos1', 'memo', 'mediapath', 'fid', 'avid', \
-            'important', 'owner'
+            'important', 'owner', 'source_name'
         self.av_results = []
         for code in self.codes_list:
             cur.execute(sql, [code['cid']])
@@ -238,12 +241,12 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
             self.te.insertHtml(hmsg)
         for row in self.av_results:
             row['file_or_case'] = self.case_or_file
-            row['textedit_start'] = len(self.te.toPlainText())
+            row['textedit_start'] = doc_end_position(self.te)
             self.insert_title(row)
             start = msecs_to_mins_and_secs(row['pos0'])
             end = msecs_to_mins_and_secs(row['pos1'])
             self.te.insertHtml(f'<br />Time: [{start} - {end}] ')
-            row['textedit_end'] = len(self.te.toPlainText())
+            row['textedit_end'] = doc_end_position(self.te)
             if row['memo'] != "":
                 self.te.append(_("Memo: ") + row['memo'] + "\n")
             else:
@@ -420,6 +423,8 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
             return
         if action == action_unmark:
             cur = self.app.conn.cursor()
+            id_key = {'text': 'ctid', 'image': 'imid', 'av': 'avid'}[item['type']]
+            deleted_links = delete_segment_links(self.app, id_key, [item['res'][id_key]])
             if item['type'] == "text":
                 cur.execute("delete from code_text where ctid=?", [item['res']['ctid']])
                 self.app.conn.commit()
@@ -431,7 +436,8 @@ class DialogCodeInAllFiles(QtWidgets.QDialog):
                 self.app.conn.commit()
             self.get_coded_segments_all_files()
             self.app.delete_backup = False
-            self._emit_project_table_changes(self.CODED_TABLES.get(item['type'], []))
+            self._emit_project_table_changes(self.CODED_TABLES.get(item['type'], []) +
+                                             (['coded_links'] if deleted_links else []))
             return
         if action == action_memo:
             self.edit_memo(item)
@@ -652,9 +658,9 @@ class DialogCodedIds(QtWidgets.QDialog):
                 self.text_results.append(res_dict)
             # Text insertion into textEdit
             for row in self.text_results:
-                row['textedit_start'] = len(self.te.toPlainText())
+                row['textedit_start'] = doc_end_position(self.te)
                 self.insert_title(row)
-                row['textedit_end'] = len(self.te.toPlainText())
+                row['textedit_end'] = doc_end_position(self.te)
                 self.te.append(f"{row['text']}\n")
                 if row['memo']:
                     self.te.append(_("Memo: ") + row['memo'] + "\n")
@@ -675,9 +681,9 @@ class DialogCodedIds(QtWidgets.QDialog):
                     self.image_results.append(res_dict)
             # Image - textEdit insertion
             for counter, row in enumerate(self.image_results):
-                row['textedit_start'] = len(self.te.toPlainText())
+                row['textedit_start'] = doc_end_position(self.te)
                 self.insert_title(row)
-                row['textedit_end'] = len(self.te.toPlainText())
+                row['textedit_end'] = doc_end_position(self.te)
                 img = {'mediapath': row['mediapath'], 'x1': row['x1'], 'y1': row['y1'], 'width': row['width'],
                        'height': row['height'], 'pdf_page': row['pdf_page']}
                 self.put_image_into_textedit(img, counter, self.te)
@@ -703,12 +709,12 @@ class DialogCodedIds(QtWidgets.QDialog):
                     self.av_results.append(res_dict)
             # A/V - textEdit insertion
             for row in self.av_results:
-                row['textedit_start'] = len(self.te.toPlainText())
+                row['textedit_start'] = doc_end_position(self.te)
                 self.insert_title(row)
                 start = msecs_to_mins_and_secs(row['pos0'])
                 end = msecs_to_mins_and_secs(row['pos1'])
                 self.te.insertHtml(f'<br />Time: [{start} - {end}] ')
-                row['textedit_end'] = len(self.te.toPlainText())
+                row['textedit_end'] = doc_end_position(self.te)
                 if row['memo'] != "":
                     self.te.append(_("Memo: ") + row['memo'] + "\n")
                 else:

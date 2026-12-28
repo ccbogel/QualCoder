@@ -29,13 +29,13 @@
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>50</height>
+       <height>102</height>
       </size>
      </property>
      <property name="maximumSize">
       <size>
        <width>16777215</width>
-       <height>50</height>
+       <height>102</height>
       </size>
      </property>
      <property name="title">
@@ -44,10 +44,10 @@
      <widget class="QLabel" name="label_1">
       <property name="geometry">
        <rect>
-        <x>0</x>
-        <y>0</y>
-        <width>421</width>
-        <height>41</height>
+        <x>169</x>
+        <y>17</y>
+        <width>420</width>
+        <height>50</height>
        </rect>
       </property>
       <property name="text">
@@ -57,29 +57,42 @@
        <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_search_folders">
+     <widget class="QToolButton" name="pushButton_search_folders">
       <property name="geometry">
        <rect>
-        <x>430</x>
-        <y>0</y>
-        <width>171</width>
-        <height>28</height>
+        <x>8</x>
+        <y>4</y>
+        <width>66</width>
+        <height>76</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Automatic search through folders for the file</string>
       </property>
       <property name="text">
-       <string>Search folders</string>
+       <string>Search
+folders</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_bulk">
+     <widget class="QToolButton" name="pushButton_bulk">
       <property name="geometry">
        <rect>
-        <x>610</x>
-        <y>0</y>
-        <width>151</width>
-        <height>28</height>
+        <x>78</x>
+        <y>4</y>
+        <width>69</width>
+        <height>76</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -89,7 +102,54 @@ This is useful when you have a big change such as copying the project and extern
 e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</string>
       </property>
       <property name="text">
-       <string>Bulk change</string>
+       <string>Bulk
+change</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_links">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>82</y>
+        <width>139</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Links</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_1">
+      <property name="geometry">
+       <rect>
+        <x>150</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
       </property>
      </widget>
     </widget>

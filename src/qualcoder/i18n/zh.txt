@@ -191,15 +191,10 @@ Marker (highlight style) | 荧光笔                   | 高亮标记
 Coding summary           | 编码概要                 | 编码摘要
 
 ---------------------------------------------------------------------
-7. TECHNICAL RULES & CURRENT WORKAROUNDS
+7. TECHNICAL RULES
 ---------------------------------------------------------------------
 - Preserve all format placeholders verbatim, keeping exact order for
   positional printf (%s, %d, %.1f) and unnamed {} fields, and exact
   keys for named/indexed fields ({name}, {count}, {0}, %1).
 - Preserve leading/trailing newlines (\n) and significant concatenation
   spaces (e.g. "Label font size 8 ", " Files: ", " attribute: ").
-- Temporary workaround in zh.po: msgid "numeric" (used only at
-  src/qualcoder/attributes.py:232) is intentionally kept as "numeric"
-  until attributes.py:233 checks underlying valuetype == "numeric"
-  instead of comparing raw cell text against _("numeric"). Once fixed
-  upstream, change msgstr "numeric" -> "数值型".

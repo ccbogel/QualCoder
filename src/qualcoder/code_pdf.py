@@ -50,11 +50,12 @@ from .code_text_coding_margin import ANNOTATION_ICON_SIZE, LABEL_STEP, STRIPES_G
 from .confirm_delete import DialogConfirmDelete
 from .helpers import Message, init_persistent_tree_header, annotations_tooltip_html, segment_symbols, \
     single_line_text, DialogGetStartAndEndMarks, coding_is_shown, set_linked_filter_button_state, \
-    select_file_to_save, draw_margin_label, margin_label_width, segment_symbols_html, symbols_that_fit
+    select_file_to_save, draw_margin_label, margin_label_width, segment_symbols_html, symbols_that_fit, setup_search_shortcuts
 from .GUI.ui_dialog_code_pdf import Ui_Dialog_code_pdf
 from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 from .ris import Ris
 from .select_items import DialogSelectItems
 from .select_linked_coded import (SegmentLinkDrag, SelectLinkedCodedSegment, delete_links_of_removed_segments,
@@ -1691,6 +1692,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.files = []
         self.file_ = None
         self.attributes = []  # File filter by attributes.
+        self.filter_file_ids = []  # Files shown by the active file filter, empty for all files
+        self.filter_case_id = None  # Case of the active file filter, if any
         self._coding_nav_idx = -1  # Navigation between codings (buttons below the tree).
         self._pending_bookmark_pos = None  # Bookmark position to apply once the file text is ready.
         self._pending_selection = None  # Range to highlight once text is ready; for external references (AI chat, links).
@@ -1838,8 +1841,10 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.ui.pushButton_zoom_out.setIcon(qta.icon('mdi6.magnify-minus-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_zoom_in.setIcon(qta.icon('mdi6.magnify-plus-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_fit_width.setIcon(qta.icon('mdi6.fit-to-page-outline', options=[{'scale_factor': 1.3}]))
-        self.ui.pushButton_rotate_page.setIcon(qta.icon('mdi6.rotate-right', options=[{'scale_factor': 1.3}]))
-        self.ui.pushButton_rotate_page_ccw.setIcon(qta.icon('mdi6.rotate-left', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_rotate_page.setIcon(
+            qta.icon('mdi6.file-rotate-right-outline', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_rotate_page_ccw.setIcon(
+            qta.icon('mdi6.file-rotate-left-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_mode_text.setIcon(qta.icon('mdi6.cursor-text', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_mode_area.setIcon(qta.icon('mdi6.vector-square', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline', options=[{'scale_factor': 1.3}]))
@@ -1857,7 +1862,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.ui.pushButton_show_codings_prev.setIcon(qta.icon('mdi6.arrow-left'))
         self.ui.pushButton_show_codings_next.setIcon(qta.icon('mdi6.arrow-right'))
         self.ui.pushButton_find_code.setIcon(qta.icon('mdi6.card-search-outline', options=[{'scale_factor': 1.3}]))
-        self.ui.pushButton_clear_filter_code.setIcon(qta.icon('mdi6.filter-remove-outline', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_clear_filter_code.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_clear_filter_code.setToolTip(_("Clear code filter"))
 
         self.ui.lineEdit_search.setToolTip(_("Search text. 3 or more characters, or press Enter."))
@@ -1873,8 +1878,12 @@ class DialogCodePdf(QtWidgets.QWidget):
         # Conexiones: busqueda. Connections: search
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
         # Enter: if there are no matches yet, force the search (allows <3 chars); if there are, go to the next one.
-        self.ui.lineEdit_search.returnPressed.connect(
-            lambda: self.move_to_next_search_text() if self.search_indices else self.search_for_text(force=True))
+        setup_search_shortcuts(
+            self.ui.lineEdit_search,
+            next_callback=lambda: self.move_to_next_search_text() if self.search_indices else self.search_for_text(force=True),
+            prev_callback=self.move_to_previous_search_text,
+            parent_widget=self
+        )
         self.ui.checkBox_search_case.stateChanged.connect(lambda _s: self.search_for_text(force=True))
         self.ui.pushButton_previous.clicked.connect(self.move_to_previous_search_text)
         self.ui.pushButton_next.clicked.connect(self.move_to_next_search_text)
@@ -1951,6 +1960,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             self.ui.comboBox_exports.currentIndexChanged.connect(self.export_option_selected)
         except AttributeError:
             pass
+        self.ribbon = RibbonBar(self.ui.groupBox, (self.ui.groupBox_file_buttons, self.ui.groupBox_coding_buttons))
 
         # Connections: files and tree
         self.ui.listWidget.currentRowChanged.connect(self.file_selection_changed)
@@ -2054,20 +2064,26 @@ class DialogCodePdf(QtWidgets.QWidget):
             tt += f"\n{_('Memo:')} {file_['memo']}"
         return tt
 
-    def get_files(self, ids=None, sort: str = "name asc", preserve_current_file: bool = False):
+    def get_files(self, ids=None, sort: str = "name asc", preserve_current_file: bool = False,
+                  reload_current_file: bool = True):
         """        Populates the list of PDF files. Contract used by manage_files.
         Args:
-            ids: List of IDs to restrict, or None.
+            ids: List of IDs to restrict. Empty for all files, None to keep the active file filter.
             sort: name asc, name desc, date asc, date desc.
             preserve_current_file: Reload the currently displayed file after rebuilding
                 the list when it is still present in the filtered result set. Port of
                 upstream 11c7f05.
+            reload_current_file: False to leave the preserved file as it is, its text did not change.
         """
 
         if ids is None:
-            ids = []
+            ids = self.filter_file_ids
+        else:
+            self.filter_case_id = None
+        self.filter_file_ids = ids
         preserved_file_id = self.file_['id'] if preserve_current_file and self.file_ is not None else None
-        self.stop_workers()
+        if reload_current_file or preserved_file_id is None:
+            self.stop_workers()
         self.ui.listWidget.blockSignals(True)
         self.ui.listWidget.clear()
         self.files = self.app.get_pdf_filenames(ids)
@@ -2112,9 +2128,12 @@ class DialogCodePdf(QtWidgets.QWidget):
         if restored_row >= 0:
             self.ui.listWidget.setCurrentRow(restored_row)  # With signals blocked
         self.ui.listWidget.blockSignals(False)
-        if restored_row >= 0:
+        if restored_row >= 0 and not reload_current_file:
+            self.file_ = self.files[restored_row] = {**self.file_, **self.files[restored_row]}
+        elif restored_row >= 0:
             self.load_file(self.files[restored_row])
         else:
+            self.stop_workers()
             self.file_ = None
             self._clear_loaded_state()
 
@@ -2242,6 +2261,22 @@ class DialogCodePdf(QtWidgets.QWidget):
         if mediapath[:5] == "docs:":
             webbrowser.open(mediapath[5:])
 
+    def _show_only_files(self, file_ids, case_id=None):
+        """ Limit the file list to these files, in place of any other file filter.
+        Called by: show_case_files, show_files_like """
+
+        module_file_ids = {f['id'] for f in self.app.get_pdf_filenames()}
+        if module_file_ids.isdisjoint(file_ids):
+            Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
+            return
+        self.attributes = []
+        self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
+        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+        self.get_files(file_ids)
+        self.filter_case_id = case_id
+        self.ui.pushButton_clear_filter_file.setVisible(True)
+        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
+
     def show_case_files(self):
         """        Show files of specified case. Or show all files.
         """
@@ -2255,17 +2290,24 @@ class DialogCodePdf(QtWidgets.QWidget):
         if not selection:
             return
         if selection['id'] == -1:
-            self.get_files()
-            self.ui.pushButton_clear_filter_file.setVisible(False)
-            self.ui.pushButton_clear_filter_file.setStyleSheet("")
+            self.clear_file_filter()
             return
         cur = self.app.conn.cursor()
         cur.execute('select fid from case_text where caseid=?', [selection['id']])
         res = cur.fetchall()
         file_ids = [r[0] for r in res]
-        self.get_files(file_ids)
-        self.ui.pushButton_clear_filter_file.setVisible(True)
-        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
+        self._show_only_files(file_ids, selection['id'])
+
+    def _update_case_files(self):
+        """ The files linked to the case of the active file filter changed. """
+
+        case_id = self.filter_case_id
+        cur = self.app.conn.cursor()
+        cur.execute('select fid from case_text where caseid=?', [case_id])
+        file_ids = [r[0] for r in cur.fetchall()] or [-1]
+        if set(file_ids) != set(self.filter_file_ids):
+            self.get_files(file_ids, preserve_current_file=True, reload_current_file=False)
+            self.filter_case_id = case_id
 
     def show_files_like(self):
         """        Show files that contain specified filename text.
@@ -2282,9 +2324,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
         text_ = str(dialog.textValue())
         if text_ == "":
-            self.get_files()
-            self.ui.pushButton_clear_filter_file.setVisible(False)
-            self.ui.pushButton_clear_filter_file.setStyleSheet("")
+            self.clear_file_filter()
             return
         cur = self.app.conn.cursor()
         cur.execute("select id from source where name like ? and "
@@ -2292,9 +2332,7 @@ class DialogCodePdf(QtWidgets.QWidget):
                     ['%' + text_ + '%'])
         res = cur.fetchall()
         file_ids = [r[0] for r in res]
-        self.get_files(file_ids)
-        self.ui.pushButton_clear_filter_file.setVisible(True)
-        self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
+        self._show_only_files(file_ids)
 
     def file_memo(self, file_=None):
         """        View or edit the file memo.
@@ -3201,7 +3239,10 @@ class DialogCodePdf(QtWidgets.QWidget):
                 return
             new_cid = self.code_tree.add_code(catid=None, code_name=name)
         else:
-            new_cid = self.code_tree.add_code()
+            segment_text = ""
+            if self.selection is not None and self.extracted_ok:
+                segment_text = self.text[self.selection[0]:self.selection[1]]
+            new_cid = self.code_tree.add_code(allow_existing=segment_text != "", segment_text=segment_text)
         new_code = None
         for code_ in self.codes:
             if code_['cid'] == new_cid:
@@ -3213,7 +3254,9 @@ class DialogCodePdf(QtWidgets.QWidget):
                     new_code = code_
         if new_code is None:
             return
+        newest_ctid = self.code_tree.newest_coding_id()
         self._mark_with_code_id(new_code['cid'])
+        self.code_tree.save_segment_memo_on_new_codings(newest_ctid, new_code['cid'])
 
     def _mark_with_code_id(self, cid):
         """ Select the code with this id in the tree, then mark the selection with it.
@@ -3955,7 +3998,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         try:
             for i in undo['sql_list']:
                 cur.execute(i['sql'], [i['cid'], i['fid'], i['pos0'], i['pos1'], i['owner']])
-            delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
+            deleted_links = delete_links_of_removed_segments(self.app, 'ctid', links_without_segment)
             self.app.conn.commit()
         except Exception as e_:
             print(e_)
@@ -3964,6 +4007,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.autocode_history.remove(undo)
         self.parent_textEdit.append(_("Undo autocoding: ") + f"{undo['name']}\n")
         self._after_autocode_refresh()
+        if deleted_links:
+            self._emit_project_table_changes(['coded_links'])
 
     def show_important_coded(self):
         """ Toggles the filter to show only important codings. """
@@ -4014,7 +4059,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             return
         color = ui.get_color()
         if color is not None:
-            self.ui.pushButton_default_new_code_color.setStyleSheet(f'background-color: {color}')
+            self.ui.pushButton_default_new_code_color.setIcon(qta.icon('mdi6.square-rounded', color=color))
         self.default_new_code_color = color
 
     def show_annotations(self):
@@ -4167,7 +4212,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         if self.total_pages == 0:
             return
         self.ui.lineEdit_page.blockSignals(True)
-        if not self.ui.lineEdit_page.hasFocus():
+        # A number being typed is kept. One already used stays in step, as the bar buttons do not take the focus
+        if not (self.ui.lineEdit_page.hasFocus() and self.ui.lineEdit_page.isModified()):
             self.ui.lineEdit_page.setText(str(page_idx + 1))
         self.ui.lineEdit_page.blockSignals(False)
 
@@ -4179,6 +4225,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             page = int(self.ui.lineEdit_page.text()) - 1
         except ValueError:
             return
+        self.ui.lineEdit_page.setModified(False)
         self.view.goto_page(page)
 
     def change_page_view_mode(self, index):
@@ -4323,10 +4370,6 @@ class DialogCodePdf(QtWidgets.QWidget):
             return True
         if key == Qt.Key.Key_PageUp:
             self.previous_page()
-            return True
-        if key == Qt.Key.Key_F and mods == Qt.KeyboardModifier.ControlModifier:
-            self.ui.lineEdit_search.setFocus()
-            self.ui.lineEdit_search.selectAll()
             return True
         # Tree widget menu item keys F2 - F6, handled by the shared controller.
         if self.ui.treeWidget.hasFocus():
@@ -5066,9 +5109,11 @@ class DialogCodePdf(QtWidgets.QWidget):
         attr_filter_active = len(self.attributes) > 1
         attr_refresh_done = False
         # Attributes changed in another dialog: recompute the active filter. Port of upstream 0ce9817
-        if ("attribute" in tables or "attribute_type" in tables) and attr_filter_active:
-            self.get_files_from_attributes(refresh_only=True)
+        if tables.intersection({"attribute", "attribute_type", "case_text"}) and attr_filter_active:
+            self.get_files_from_attributes(refresh_only=True, reload_current_file="source" in tables)
             attr_refresh_done = True
+        if "case_text" in tables and self.filter_case_id is not None:
+            self._update_case_files()
         code_tree_changed = "code_cat" in tables or "code_name" in tables
         if code_tree_changed:
             self.get_codes_and_categories()
@@ -5080,7 +5125,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         if "source" in tables:
             if attr_filter_active:
                 if not attr_refresh_done:
-                    self.get_files_from_attributes(refresh_only=True)
+                    self.get_files_from_attributes(refresh_only=True, reload_current_file=True)
             else:
                 self.get_files(preserve_current_file=True)
             return
@@ -5125,14 +5170,14 @@ class DialogCodePdf(QtWidgets.QWidget):
             return True
         return super().eventFilter(object_, event)
 
-    def show_codes_branch(self):
+    def show_codes_branch(self, target_item=None):
         """  Show categories and codes of selected branch. """
 
-        target_item = self.ui.treeWidget.currentItem()
+        if target_item is None:
+            target_item = self.ui.treeWidget.currentItem()
         if target_item is None:
             return
-        self.show_codes_like_filter = ""
-        self.show_codes_colour_filter = ""
+        self.clear_code_filter()
         self.show_codes_branch_filter = target_item.text(1)
 
         # Hide all items initially
@@ -5186,17 +5231,16 @@ class DialogCodePdf(QtWidgets.QWidget):
             if not dialog.exec():
                 return
             text_ = str(dialog.textValue())
-            self.show_codes_branch_filter = ""
-            
             # Synchronize the lineEdit for visual consistency.
             self.ui.lineEdit_code_filter.blockSignals(True)
             self.ui.lineEdit_code_filter.setText(text_)
             self.ui.lineEdit_code_filter.blockSignals(False)
         else:
             text_ = str(filter_text)
-            self.show_codes_branch_filter = ""
-            
-        case_sensitive = False 
+        self.show_codes_like_filter = text_
+        self.show_codes_colour_filter = ""
+        self.show_codes_branch_filter = ""
+        case_sensitive = False
         root = self.ui.treeWidget.invisibleRootItem()
         self.recursive_traverse(root, "")  # Restore categories/codes hidden by branch filter
         root = self.ui.treeWidget.invisibleRootItem()
@@ -5220,9 +5264,10 @@ class DialogCodePdf(QtWidgets.QWidget):
         selected = ui.get_selected()
         if not selected:
             return
-        self.show_codes_branch_filter = ""
-        root = self.ui.treeWidget.invisibleRootItem()
-        self.recursive_traverse(root, "")  # Restore categories/codes hidden by branch filter
+        self.clear_code_filter()
+        if selected['name'] == "all":
+            return
+        self.show_codes_colour_filter = selected['name']
         show_codes_of_colour_range(self.app, self.ui.treeWidget, self.codes, selected)
         self.ui.pushButton_clear_filter_code.setVisible(True)
         self.ui.pushButton_clear_filter_code.setStyleSheet("background-color: #1e90ff; color: white;")
@@ -5245,6 +5290,11 @@ class DialogCodePdf(QtWidgets.QWidget):
     def closeEvent(self, event):
         """ Stops the rendering and extraction threads on close. """
 
+        if getattr(self.app, "project_events", None) is not None:  # A late change would start the threads again
+            try:
+                self.app.project_events.project_data_changed.disconnect(self._on_project_data_changed)
+            except (TypeError, RuntimeError):
+                pass
         self.stop_workers()
         event.accept()
 
@@ -5285,18 +5335,18 @@ class DialogCodePdf(QtWidgets.QWidget):
                 self.ui.listWidget.setCurrentRow(i)
                 break
 
-    def get_files_from_attributes(self, refresh_only:bool=False):
+    def get_files_from_attributes(self, refresh_only:bool=False, reload_current_file:bool=False):
         """ Filters the file list by attributes.
         The result of the dialog is: first item boolean AND/OR and then each attribute.
         Args:
             refresh_only: Recompute an already active attribute filter without reopening
                 the selection dialog, when another dialog changes attributes. Port of
                 upstream 0ce9817.
+            reload_current_file: Reload the open file, its text may have changed.
         """
 
         if refresh_only and len(self.attributes) <= 1:
             return
-        self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
         ui = DialogSelectAttributeParameters(self.app)
         previous_attributes = deepcopy(self.attributes)
         ui.fill_parameters(deepcopy(self.attributes))  # copy: the dialog must not mutate the state
@@ -5311,13 +5361,6 @@ class DialogCodePdf(QtWidgets.QWidget):
             ok = ui.exec()
             if not ok:
                 self.attributes = temp_attributes
-                try:
-                    self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-                    if self.attributes:
-                        self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable-box', options=[{'scale_factor': 1.3}]))
-                except Exception:
-                    pass
-                self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
                 return
         self.attributes = ui.parameters
         if len(self.attributes) == 1:  # Only the boolean, without attributes.
@@ -5334,11 +5377,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         if not ui.result_file_ids:
             if not refresh_only:
                 Message(self.app, _("Nothing found") + " " * 20, _("No matching files found")).exec()
-                try:
-                    self.ui.pushButton_file_attributes.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
-                except Exception:
-                    pass
-                self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
+                # The file list did not change, keep the previous attributes
+                self.attributes = temp_attributes
                 return  # It used to fall through; the flow is explicit now
             # refresh_only: the active filter no longer matches any file, empty the list
             self.stop_workers()
@@ -5346,6 +5386,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             self.ui.listWidget.clear()
             self.ui.listWidget.blockSignals(False)
             self.files = []
+            self.filter_file_ids = [-1]  # The filter is active and no file matches
             self.file_ = None
             self._clear_loaded_state()
             try:
@@ -5362,7 +5403,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         except Exception:
             pass
         self.ui.pushButton_file_attributes.setToolTip(ui.tooltip_msg)
-        self.get_files(ui.result_file_ids, preserve_current_file=True)  # Keeps the open file
+        self.get_files(ui.result_file_ids, preserve_current_file=True,  # Keeps the open file
+                       reload_current_file=reload_current_file or not refresh_only)
         self.ui.pushButton_clear_filter_file.setVisible(True)
         self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
 
@@ -5375,7 +5417,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         except Exception:
             pass
         self.ui.pushButton_file_attributes.setToolTip(_("Attributes"))
-        self.get_files()
+        self.get_files([])
         self.ui.pushButton_clear_filter_file.setVisible(False)
         self.ui.pushButton_clear_filter_file.setStyleSheet("")
 
@@ -6212,12 +6254,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             for code_item in code_items:
                 code_item['pos1'] = new_pos
 
-        # Get seltext from textEdit
-        plain_text_edit = QtWidgets.QPlainTextEdit(self.file_['fulltext'])
-        cursor = plain_text_edit.textCursor()
-        cursor.setPosition(code_items[0]['pos0'])
-        cursor.setPosition(code_items[0]['pos1'], QtGui.QTextCursor.MoveMode.KeepAnchor)
-        seltext = cursor.selectedText()
+        seltext = self.file_['fulltext'][code_items[0]['pos0']:code_items[0]['pos1']]
 
         cur = self.app.conn.cursor()
         saved = False

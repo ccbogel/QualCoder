@@ -32,6 +32,7 @@ from PyQt6.QtCore import Qt
 from .GUI.ui_case_file_manager import Ui_Dialog_case_file_manager
 from .confirm_delete import DialogConfirmDelete
 from .helpers import DialogGetStartAndEndMarks, Message
+from .text_positions import EditorPositionMap
 from .view_av import DialogViewAV
 from .view_image import DialogViewImage
 
@@ -61,6 +62,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_case_file_manager()
         self.ui.setupUi(self)
+        self.text_positions = EditorPositionMap(self.ui.textBrowser)
         try:
             w = int(self.app.settings['dialogcasefilemanager_w'])
             h = int(self.app.settings['dialogcasefilemanager_h'])
@@ -177,7 +179,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         The entire text of the selected files is then added to the selected case.
         """
 
-        index_list = self.ui.tableWidget.selectionModel().selectedIndexes()
+        index_list = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
         rows = []
         for i in index_list:
             rows.append(i.row())
@@ -190,6 +192,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         msg = ""
         for file_ in selected_files:
             msg += self.add_file_to_case(file_)
+        self._emit_project_table_changes(['case_text'])
         # Update messages and table widget
         self.get_files()
         self.show_or_hide_rows()
@@ -226,7 +229,6 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         cur.execute(sql, (link['caseid'], link['fid'], link['pos0'], link['pos1'],
                           link['owner'], link['date'], link['memo']))
         self.app.conn.commit()
-        self._emit_project_table_changes(['case_text'])
         msg = f'{file_[1]} {_("added to case.")}\n'
 
         # Update table entry assigned to Yes
@@ -242,7 +244,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
     def remove_files_from_case(self):
         """ Remove selected files from case. """
 
-        index_list = self.ui.tableWidget.selectionModel().selectedIndexes()
+        index_list = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
         rows = []
         for i in index_list:
             rows.append(i.row())
@@ -341,7 +343,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         """ Row selection changed.
         If first row is text, show the text in textEdit. """
 
-        index_list = self.ui.tableWidget.selectionModel().selectedIndexes()
+        index_list = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
         rows = []
         for i in index_list:
             rows.append(i.row())
@@ -357,6 +359,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         if self.allfiles[index][FULLTEXT] != "" and self.allfiles[index][FULLTEXT] is not None:
             self.selected_text_file = self.allfiles[index]
             self.ui.textBrowser.setText(self.allfiles[index][FULLTEXT])
+            self.text_positions.refresh()
             self.load_case_text()
             self.unlight()
             self.highlight()
@@ -367,7 +370,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
          Check media file link works, as media may have moved.
          Text files are displayed via row_selection_changed. """
 
-        index_list = self.ui.tableWidget.selectionModel().selectedIndexes()
+        index_list = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
         index = None
         if len(index_list) > 0:
             index = index_list[0].row()
@@ -454,7 +457,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         if selected_text != "":
             action_copy = menu.addAction(_("Copy"))
         for item in self.case_text:
-            if item['pos0'] <= cursor.position() <= item['pos1']:
+            if item['pos0'] <= self.text_positions.from_qt(cursor.position()) <= item['pos1']:
                 action_unmark = menu.addAction(_("Unmark"))
                 break
         action = menu.exec(self.ui.textBrowser.mapToGlobal(position))
@@ -472,8 +475,8 @@ class DialogCaseFileManager(QtWidgets.QDialog):
     def is_marked(self):
         """ Check current text selection and return False if not marked and True if marked. """
 
-        pos0 = self.ui.textBrowser.textCursor().selectionStart()
-        pos1 = self.ui.textBrowser.textCursor().selectionEnd()
+        pos0 = self.text_positions.from_qt(self.ui.textBrowser.textCursor().selectionStart())
+        pos1 = self.text_positions.from_qt(self.ui.textBrowser.textCursor().selectionEnd())
         for c in self.case_text:
             if c['pos0'] <= pos0 <= c['pos1']:
                 return True
@@ -497,7 +500,8 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         cursor = self.ui.textBrowser.textCursor()
         try:
             cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-            cursor.setPosition(len(self.selected_text_file[FULLTEXT]) - 1, QtGui.QTextCursor.MoveMode.KeepAnchor)
+            cursor.setPosition(self.text_positions.to_qt(len(self.selected_text_file[FULLTEXT]) - 1),
+                               QtGui.QTextCursor.MoveMode.KeepAnchor)
             cursor.setCharFormat(QtGui.QTextCharFormat())
         except Exception as e:
             logger.debug(f"{e}\n Unlight, text length: {len(self.ui.textBrowser.toPlainText())}")
@@ -515,8 +519,8 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         cursor = self.ui.textBrowser.textCursor()
         for item in self.case_text:
             try:
-                cursor.setPosition(int(item['pos0']), QtGui.QTextCursor.MoveMode.MoveAnchor)
-                cursor.setPosition(int(item['pos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['pos0'])), QtGui.QTextCursor.MoveMode.MoveAnchor)
+                cursor.setPosition(self.text_positions.to_qt(int(item['pos1'])), QtGui.QTextCursor.MoveMode.KeepAnchor)
                 format_.setFontUnderline(True)
                 format_.setUnderlineColor(QtCore.Qt.GlobalColor.red)
                 cursor.setCharFormat(format_)
@@ -531,8 +535,8 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         if self.selected_text_file is None:
             return
         # selectedText = self.textBrowser.textCursor().selectedText()
-        pos0 = self.ui.textBrowser.textCursor().selectionStart()
-        pos1 = self.ui.textBrowser.textCursor().selectionEnd()
+        pos0 = self.text_positions.from_qt(self.ui.textBrowser.textCursor().selectionStart())
+        pos1 = self.text_positions.from_qt(self.ui.textBrowser.textCursor().selectionEnd())
         if pos0 == pos1:
             return
         # Add new item to case_text list and database and update GUI
@@ -574,7 +578,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         cursor = self.ui.textBrowser.cursorForPosition(position)
         self.ui.textBrowser.setTextCursor(cursor)
 
-        location = self.ui.textBrowser.textCursor().selectionStart()
+        location = self.text_positions.from_qt(self.ui.textBrowser.textCursor().selectionStart())
         unmarked = None
         for item in self.case_text:
             if item['pos0'] <= location <= item['pos1']:
@@ -602,7 +606,7 @@ class DialogCaseFileManager(QtWidgets.QDialog):
         Each selected_file is a tuple of id, name,fulltext, mediapath, memo, owner, date
         """
 
-        index_list = self.ui.tableWidget.selectionModel().selectedIndexes()
+        index_list = self.ui.tableWidget.selectedIndexes()  # Hidden rows are left out
         rows = []
         for i in index_list:
             rows.append(i.row())
