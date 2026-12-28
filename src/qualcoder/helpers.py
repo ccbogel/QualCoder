@@ -40,6 +40,10 @@ Code resize handles for text coding
 
 import bisect
 import datetime
+from zipfile import BadZipFile
+
+import ebooklib
+from ebooklib import epub
 import html
 import pymupdf
 from io import BytesIO
@@ -48,14 +52,14 @@ import os
 from pathlib import Path
 from PIL import Image, ImageOps, ImageFilter
 import platform
-import qtawesome as qta
-import re
-
 from PyQt6 import QtCore, QtGui, QtWidgets, sip  # sip: detect deleted C++ objects in deferred callbacks
+import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
+import re
 
 from .color_selector import TextColor
 from .GUI.ui_dialog_code_context_image import Ui_Dialog_code_context_image
 from .GUI.ui_dialog_start_and_end_marks import Ui_Dialog_StartAndEndMarks
+from .html_parser import html_to_text
 from .text_positions import TextPositionMap
 
 # If VLC not installed, it will not crash
@@ -393,11 +397,11 @@ def extract_epub_fulltext(filepath):
         String fulltext
     """
 
-    import ebooklib
-    from ebooklib import epub
-    from .html_parser import html_to_text
-
-    book = epub.read_epub(filepath)
+    try:
+        book = epub.read_epub(filepath)
+    except epub.EpubException as err:
+        logger.warning(f"EPUB bad format or corrupted error: {err}\n{filepath}")
+        return ""
     documents = [d for d in book.get_items_of_type(ebooklib.ITEM_DOCUMENT)
                  if not isinstance(d, epub.EpubNav)]
     by_id = {}
@@ -573,7 +577,7 @@ def select_files_to_open(app, title, file_filter="", parent=None, directory=None
     filepaths, _selected_filter = QtWidgets.QFileDialog.getOpenFileNames(
         parent, title, _dialog_start_directory(start_directory), file_filter)
     if filepaths and directory is None:
-        app.last_import_directory = os.path.dirname(filepaths[0])
+        app.last_import_directory = str(Path(filepaths[0]).parent)
     return filepaths
 
 
@@ -651,7 +655,7 @@ def _unused_filename(directory, filename, file_filter):
 def _existing_file_can_be_replaced(filepath):
     """ False when an existing file cannot be written, e.g. it is read only or open in another program. """
 
-    if not os.path.isfile(filepath):
+    if not Path(filepath).is_file():
         return True
     try:
         with open(filepath, "ab"):
@@ -708,10 +712,10 @@ def select_file_to_save(app, suggested_filename, title="", file_filter="", paren
             parent, title, os.path.join(directory, suggested_filename), file_filter)
         if not filepath:
             return ""
-        directory = os.path.dirname(filepath)
+        directory = str(Path(filepath).parent)
         app.last_export_directory = directory
         completed_filepath = _filepath_with_extension(filepath, file_filter, selected_filter, default_extension)
-        suggested_filename = os.path.basename(completed_filepath)
+        suggested_filename = str(Path(completed_filepath).name)
         if not _existing_file_can_be_replaced(completed_filepath):
             msg = _("This file cannot be replaced. It may be open in another program.")
             Message(app, _("File exists"), f"{msg}\n{completed_filepath}", "warning").exec()

@@ -1288,6 +1288,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         if action == action_multiple_cells_value:
             self.multiple_cells_value()
 
+    # noinspection PyTypeChecker
     def multiple_cells_value(self):
         """ Assign a value to all selected cells.
          If column > CASE_COLUMN. """
@@ -3673,7 +3674,14 @@ class DialogManageFiles(QtWidgets.QDialog):
         Args:
             import_file: String """
 
-        odt_file = zipfile.ZipFile(import_file)
+        try:
+            odt_file = zipfile.ZipFile(import_file)
+        except BadZipFile:
+            logger.warning("ODT IMPORT ERROR - Bad Zip File")
+            Message(self.app, _("Cannot import"),
+                   f"{import_file}\n" + _("ODT has a bad zip file format."),
+                   "warning").exec()
+            return ""
         data = str(odt_file.read('content.xml'))  # bytes class to string
         # https://stackoverflow.com/questions/18488734/python3-unescaping-non-ascii-characters
         data = str(bytes([ord(char) for char in data.encode("utf_8").decode("unicode_escape")]), "utf_8")
