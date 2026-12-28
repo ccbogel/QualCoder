@@ -50,7 +50,7 @@ from .code_text_coding_margin import ANNOTATION_ICON_SIZE, LABEL_STEP, STRIPES_G
 from .confirm_delete import DialogConfirmDelete
 from .helpers import Message, init_persistent_tree_header, annotations_tooltip_html, segment_symbols, \
     single_line_text, DialogGetStartAndEndMarks, coding_is_shown, set_linked_filter_button_state, \
-    select_file_to_save, draw_margin_label, margin_label_width, segment_symbols_html, symbols_that_fit
+    select_file_to_save, draw_margin_label, margin_label_width, segment_symbols_html, symbols_that_fit, setup_search_shortcuts
 from .GUI.ui_dialog_code_pdf import Ui_Dialog_code_pdf
 from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
@@ -1878,8 +1878,12 @@ class DialogCodePdf(QtWidgets.QWidget):
         # Conexiones: busqueda. Connections: search
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
         # Enter: if there are no matches yet, force the search (allows <3 chars); if there are, go to the next one.
-        self.ui.lineEdit_search.returnPressed.connect(
-            lambda: self.move_to_next_search_text() if self.search_indices else self.search_for_text(force=True))
+        setup_search_shortcuts(
+            self.ui.lineEdit_search,
+            next_callback=lambda: self.move_to_next_search_text() if self.search_indices else self.search_for_text(force=True),
+            prev_callback=self.move_to_previous_search_text,
+            parent_widget=self
+        )
         self.ui.checkBox_search_case.stateChanged.connect(lambda _s: self.search_for_text(force=True))
         self.ui.pushButton_previous.clicked.connect(self.move_to_previous_search_text)
         self.ui.pushButton_next.clicked.connect(self.move_to_next_search_text)
@@ -4366,10 +4370,6 @@ class DialogCodePdf(QtWidgets.QWidget):
             return True
         if key == Qt.Key.Key_PageUp:
             self.previous_page()
-            return True
-        if key == Qt.Key.Key_F and mods == Qt.KeyboardModifier.ControlModifier:
-            self.ui.lineEdit_search.setFocus()
-            self.ui.lineEdit_search.selectAll()
             return True
         # Tree widget menu item keys F2 - F6, handled by the shared controller.
         if self.ui.treeWidget.hasFocus():

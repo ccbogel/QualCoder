@@ -32,7 +32,7 @@ from PyQt6 import QtCore, QtWidgets, QtGui
 import re
 
 from .GUI.ui_dialog_report_file_summary import Ui_Dialog_file_summary
-from .helpers import doc_end_position, file_typer, msecs_to_hours_mins_secs, Message
+from .helpers import doc_end_position, file_typer, msecs_to_hours_mins_secs, Message, setup_search_shortcuts
 from .report_attributes import DialogSelectAttributeParameters
 from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
@@ -85,6 +85,12 @@ class DialogReportFileSummary(QtWidgets.QDialog):
         self.ui.pushButton_search_next.pressed.connect(self.search_results_next)
         self.ui.lineEdit_search_results.returnPressed.connect(self.search_results_next)
         self.ribbon = RibbonBar(self.ui.groupBox)
+        setup_search_shortcuts(
+            self.ui.lineEdit_search_results,
+            next_callback=self.search_results_next,
+            prev_callback=None,
+            parent_widget=self
+        )
         self.ui.listWidget.setStyleSheet(treefont)
         self.ui.listWidget.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.SingleSelection)
         self.ui.listWidget.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)

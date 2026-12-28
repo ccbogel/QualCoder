@@ -31,7 +31,7 @@ import re
 import unicodedata
 
 from .GUI.ui_edit_text import Ui_Dialog_edit_text
-from .helpers import MarkdownHighlighter
+from .helpers import MarkdownHighlighter, setup_search_shortcuts
 from .text_positions import EditorPositionMap
 from .select_linked_coded import delete_orphan_segment_links
 
@@ -86,6 +86,12 @@ class DialogEditTextFile(QtWidgets.QDialog):
         self.ui.pushButton_previous.clicked.connect(lambda pressed: self.find("previous"))
         self.ui.label_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
         self.ui.checkBox_case_sensitive.stateChanged.connect(lambda : self.find("next"))
+        setup_search_shortcuts(
+            self.ui.lineEdit_search,
+            next_callback=lambda: self.find("next"),
+            prev_callback=lambda: self.find("previous"),
+            parent_widget=self
+        )
 
         self.get_cases_codings_annotations()
         if self.name[-3:].lower() == ".md":
@@ -118,17 +124,6 @@ class DialogEditTextFile(QtWidgets.QDialog):
                 option.setTextDirection(QtCore.Qt.LayoutDirection.RightToLeft)
                 option.setAlignment(QtCore.Qt.AlignmentFlag.AlignRight)
                 self.ui.plainTextEdit.document().setDefaultTextOption(option)
-                return
-
-    def keyPressEvent(self, event) -> None:
-        key = event.key()
-        mods = event.modifiers()
-        if self.ui.lineEdit_search.hasFocus():
-            if key == QtCore.Qt.Key.Key_Return and mods == QtCore.Qt.KeyboardModifier.ShiftModifier:
-                self.find("previous")
-                return
-            if key == QtCore.Qt.Key.Key_Return:
-                self.find("next")
                 return
 
     def get_cases_codings_annotations(self):

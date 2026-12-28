@@ -49,7 +49,7 @@ from .select_linked_coded import delete_orphan_segment_links, delete_segment_lin
     restore_segment_links
 from .context_help import open_module_help
 from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ToolTipEventFilter, CodeResizeHandle, \
-    init_persistent_tree_header, ExportDirectoryPathDialog, select_file_to_save
+    init_persistent_tree_header, ExportDirectoryPathDialog, select_file_to_save, setup_search_shortcuts
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ribbon_bar import RibbonBar
@@ -292,6 +292,12 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.pushButton_auto_code_undo.pressed.connect(self.undo_autocoding)
         self.ui.label_search.setPixmap(qta.icon('mdi6.magnify').pixmap(22, 22))
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
+        setup_search_shortcuts(
+            self.ui.lineEdit_search,
+            next_callback=self.move_to_next_search_text,
+            prev_callback=self.move_to_previous_search_text,
+            parent_widget=self
+        )
         self.ui.pushButton_previous.setIcon(qta.icon('mdi6.arrow-left', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_previous.setEnabled(False)
         self.ui.pushButton_previous.pressed.connect(self.move_to_previous_search_text)

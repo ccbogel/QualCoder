@@ -56,7 +56,7 @@ from .confirm_delete import DialogConfirmDelete
 from .context_help import open_module_help
 from .helpers import Message, DialogGetStartAndEndMarks, ExportDirectoryPathDialog, NumberBar, CodeResizeHandle, \
     ToolTipEventFilter, coding_is_shown, init_persistent_tree_header, segment_symbols_html, \
-    set_linked_filter_button_state, set_splitter_sizes, hide_collapsed_last_pane
+    set_splitter_sizes, hide_collapsed_last_pane, set_linked_filter_button_state, setup_search_shortcuts
 from .GUI.ui_dialog_code_text import Ui_Dialog_code_text
 from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
@@ -250,7 +250,10 @@ class DialogCodeText(QtWidgets.QWidget):
         self.search_threshold = 3  # 3 character threshold for text search
         self.ui.lineEdit_search.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.lineEdit_search.customContextMenuRequested.connect(self.lineedit_search_menu)
-        self.ui.lineEdit_search.returnPressed.connect(self.move_to_next_search_text)
+        setup_search_shortcuts(self.ui.lineEdit_search,
+                               next_callback=self.move_to_next_search_text,
+                               prev_callback=self.move_to_previous_search_text,
+                               parent_widget=self)
         self.ui.tabWidget.currentChanged.connect(self.tab_changed)
         self.ui.tabWidget.setCurrentIndex(0)  # Defaults to list of documents
 
@@ -1582,9 +1585,17 @@ class DialogCodeText(QtWidgets.QWidget):
             for row, file_ in enumerate(self.files):
                 if file_['id'] != preserved_file['id']:
                     continue
-                for key in ("start", "end", "start_line"):
-                    if key in preserved_file:
-                        file_[key] = preserved_file[key]
+                old_start = preserved_file.get("start", 0)
+                old_end = preserved_file.get("end")
+                old_len = preserved_file.get("characters")
+                new_len = file_["characters"]
+                was_full_file = old_start == 0 and (old_end is None or old_end == old_len)
+                if not was_full_file:
+                    file_["start"] = min(max(0, old_start), new_len)
+                    if old_end is not None:
+                        file_["end"] = min(max(file_["start"], old_end), new_len)
+                    if "start_line" in preserved_file and file_["start"] == old_start:
+                        file_["start_line"] = preserved_file["start_line"]
                 if reload_current_file:
                     self.load_file(file_)
                 else:
@@ -3201,10 +3212,6 @@ class DialogCodeText(QtWidgets.QWidget):
         key = event.key()
         mods = event.modifiers()
 
-        # Ctrl + F jump to search box
-        if key == QtCore.Qt.Key.Key_F and mods == QtCore.Qt.KeyboardModifier.ControlModifier:
-            self.ui.lineEdit_search.setFocus()
-            return
         # Ctrl Z undo last unmarked coding # TODO expand function
         if key == QtCore.Qt.Key.Key_Z and mods == QtCore.Qt.KeyboardModifier.ControlModifier:
             self.undo_last_unmarked_code()
