@@ -1051,6 +1051,23 @@ class TestChartSegments(TestCase):
                 self._draw(chart, "freq")
                 self.assertEqual("No data to display for the current selection.", ui.label_preview_message.text())
 
+    def test_code_with_a_colour_that_cannot_be_read_is_drawn_as_one_without_colour(self):
+        ui = self.charts.ui
+        for cid, stored in ((1, "#12"), (2, "red"), (3, None)):
+            self.conn.execute("update code_name set color=? where cid=?", (stored, cid))
+        for chart, data in CHARTS + [("timeline", "creations")]:
+            with self.subTest(chart=chart, data=data):
+                self.assertIsNotNone(self.charts.build_current_figure(chart, data))
+        for chart, data in (("wordcloud", "code_cloud"), ("bar", "freq")):
+            with self.subTest(chart=chart, data=data):
+                self._draw(chart, data)
+                self.assertIsNot(ui.page_preview_message, ui.stackedWidget_preview.currentWidget(),
+                                 ui.label_preview_message.text())
+        bars = self.charts.current_fig.data[0]
+        colours = dict(zip(bars.y, bars.marker.color))
+        self.assertEqual(colours["Home 1"], colours["Joy"])
+        self.assertEqual(("#ff0000", "#F2A200"), (colours["Fear & <b>doubt</b>"], colours["Garden"]))
+
     def test_change_while_loading_starts_again_with_the_latest(self):
         self._draw("bar", "freq")
         panel, source = self.charts.segments_panel, self.charts.segment_source
