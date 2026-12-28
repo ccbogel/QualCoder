@@ -2773,13 +2773,14 @@ Click "Yes" to start now.')
 
         self.ui.actionAI_Agent_Sidebar.setChecked(True)
 
-    def _ensure_widget_layout(self, widget):
-        """Ensure a widget has a layout so child widgets can be hosted in it."""
+    def _ensure_ai_chat_host_layout(self, widget: QtWidgets.QWidget) -> QtWidgets.QLayout:
+        """Create a host layout with the same padding as the other module tabs."""
 
         layout = widget.layout()
         if layout is None:
             layout = QtWidgets.QVBoxLayout()
-            layout.setContentsMargins(0, 0, 0, 0)
+            vertical_margin = 4 if widget is self.ui.tab_ai_agent else 0
+            layout.setContentsMargins(0, vertical_margin, 0, vertical_margin)
             widget.setLayout(layout)
         return layout
 
@@ -2798,7 +2799,7 @@ Click "Yes" to start now.')
             current_layout = current_parent.layout()
             if current_layout is not None:
                 current_layout.removeWidget(self.ai_chat_window)
-        target_layout = self._ensure_widget_layout(host_widget)
+        target_layout = self._ensure_ai_chat_host_layout(host_widget)
         if target_layout.indexOf(self.ai_chat_window) == -1:
             target_layout.addWidget(self.ai_chat_window)
         self.ai_chat_window.setParent(host_widget)

@@ -19,7 +19,7 @@ class Ui_Dialog_ai_chat(object):
         sizePolicy.setHeightForWidth(Dialog_ai_chat.sizePolicy().hasHeightForWidth())
         Dialog_ai_chat.setSizePolicy(sizePolicy)
         self.gridLayout = QtWidgets.QGridLayout(Dialog_ai_chat)
-        self.gridLayout.setContentsMargins(6, 6, 6, 6)
+        self.gridLayout.setContentsMargins(0, 0, 0, 0)
         self.gridLayout.setHorizontalSpacing(6)
         self.gridLayout.setObjectName("gridLayout")
         self.groupBox_ai_ribbon = QtWidgets.QGroupBox(parent=Dialog_ai_chat)

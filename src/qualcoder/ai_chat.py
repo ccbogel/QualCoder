@@ -2026,7 +2026,6 @@ class DialogAIChat(QtWidgets.QDialog):
             self._multi_chat_selection_active = False
             self._set_chat_list_current_row(target_row)
         if enabled:
-            self.ui.gridLayout.setContentsMargins(0, 0, 0, 0)
             self._move_chat_widget_to_sidebar()
             self._move_left_controls_to_chat()
             self._detach_widget_left_from_grid()
@@ -2039,7 +2038,6 @@ class DialogAIChat(QtWidgets.QDialog):
             self.ui.widget_left.setVisible(False)
             self.ui.widget_top.setVisible(True)
         else:
-            self.ui.gridLayout.setContentsMargins(6, 6, 6, 6)
             self._move_chat_widget_to_main()
             self._attach_widget_left_to_grid()
             self._move_left_controls_to_left()
