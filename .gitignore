@@ -75,6 +75,7 @@ debian/qualcoder
 *.deb
 
 # AppImage
+pylock.*
 *.AppDir/
 *.AppImage
 *.AppImage.zsync
