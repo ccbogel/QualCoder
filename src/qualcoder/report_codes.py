@@ -50,7 +50,7 @@ from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_report_codings import Ui_Dialog_reportCodings
 from .helpers import Message, msecs_to_hours_mins_secs, DialogCodeInImage, DialogCodeInAV, DialogCodeInText, \
     ExportDirectoryPathDialog, init_persistent_tree_header, restore_persistent_tree_widths, \
-    doc_end_position, doc_position_from_index, select_file_to_save, set_splitter_sizes, hide_collapsed_end_panes
+    doc_end_position, doc_position_from_index, select_file_to_save, set_splitter_sizes, hide_collapsed_last_pane
 from .irastats.corpus import iramuteq_token as _iramuteq_token  # shared with the IRaMuTeQ export of irastats
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
@@ -254,7 +254,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         except KeyError:
             pass
         self.ui.splitter.splitterMoved.connect(self.splitter_sizes)
-        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_end_panes(self.ui.splitter))
+        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_last_pane(self.ui.splitter))
         self.ui.splitter_vert.splitterMoved.connect(self.splitter_sizes)
         self.get_files_and_cases()
         self.ui.listWidget_files.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)

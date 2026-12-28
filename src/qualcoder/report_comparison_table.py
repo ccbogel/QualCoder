@@ -34,7 +34,7 @@ from sqlite3 import IntegrityError
 from .code_new import DialogNewCode
 from .GUI.ui_comparison_table import Ui_Dialog_Comparisons
 from .helpers import ExportDirectoryPathDialog, Message, DialogCodeInText, DialogCodeInImage, DialogCodeInAV, msecs_to_hours_mins_secs, \
-    hide_collapsed_end_panes, set_splitter_sizes
+    hide_collapsed_last_pane, set_splitter_sizes
 from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
 
@@ -91,7 +91,7 @@ class DialogReportComparisonTable(QtWidgets.QDialog):
         self.ui.tableWidget.setStyleSheet(tablefont)  # should be smaller
         self.ui.tableWidget.cellClicked.connect(self.cell_selected)
         set_splitter_sizes(self.ui.splitter, [500, 0])
-        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_end_panes(self.ui.splitter))
+        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_last_pane(self.ui.splitter))
 
         self.codes, self.categories = self.app.get_codes_categories()
         self.code_selection_mode = "all"

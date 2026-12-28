@@ -34,7 +34,7 @@ import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 
 from .code_new import DialogNewCode
 from .GUI.ui_dialog_cooccurrence import Ui_Dialog_Coocurrence
-from .helpers import ExportDirectoryPathDialog, Message, hide_collapsed_end_panes, set_splitter_sizes
+from .helpers import ExportDirectoryPathDialog, Message, hide_collapsed_last_pane, set_splitter_sizes
 from .report_attributes import DialogSelectAttributeParameters
 from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
@@ -121,7 +121,7 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
         self.ui.tableWidget.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget.customContextMenuRequested.connect(self.table_menu)
         set_splitter_sizes(self.ui.splitter, [500, 0])
-        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_end_panes(self.ui.splitter))
+        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_last_pane(self.ui.splitter))
 
         self.subtitle_files_selected = ""
         self.subtitle_codes_selected = ""

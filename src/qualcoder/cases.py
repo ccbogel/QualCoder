@@ -43,7 +43,7 @@ from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_cases import Ui_Dialog_cases
 from .context_help import open_module_help
 from .helpers import attribute_name_for_import, doc_end_position, Message, ExportDirectoryPathDialog, \
-    hide_collapsed_end_panes, select_file_to_open, set_splitter_sizes, TableRowFilter, xlsx_cell_to_text
+    hide_collapsed_last_pane, select_file_to_open, set_splitter_sizes, TableRowFilter, xlsx_cell_to_text
 
 from .memo import DialogMemo
 from .ribbon_bar import RibbonBar
@@ -130,7 +130,7 @@ class DialogCases(QtWidgets.QDialog):
         # Initial resize of table columns
         self.ui.tableWidget.resizeColumnsToContents()
         set_splitter_sizes(self.ui.splitter, [1, 0])
-        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_end_panes(self.ui.splitter))
+        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_last_pane(self.ui.splitter))
         self.eventFilterTT = ToolTipEventFilter()
         self.ui.textBrowser.installEventFilter(self.eventFilterTT)
         if getattr(self.app, "project_events", None) is not None:

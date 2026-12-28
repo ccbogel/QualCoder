@@ -4208,7 +4208,8 @@ class DialogCodePdf(QtWidgets.QWidget):
         if self.total_pages == 0:
             return
         self.ui.lineEdit_page.blockSignals(True)
-        if not self.ui.lineEdit_page.hasFocus():
+        # A number being typed is kept. One already used stays in step, as the bar buttons do not take the focus
+        if not (self.ui.lineEdit_page.hasFocus() and self.ui.lineEdit_page.isModified()):
             self.ui.lineEdit_page.setText(str(page_idx + 1))
         self.ui.lineEdit_page.blockSignals(False)
 
@@ -4220,6 +4221,7 @@ class DialogCodePdf(QtWidgets.QWidget):
             page = int(self.ui.lineEdit_page.text()) - 1
         except ValueError:
             return
+        self.ui.lineEdit_page.setModified(False)
         self.view.goto_page(page)
 
     def change_page_view_mode(self, index):

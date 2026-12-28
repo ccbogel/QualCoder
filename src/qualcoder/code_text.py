@@ -56,7 +56,7 @@ from .confirm_delete import DialogConfirmDelete
 from .context_help import open_module_help
 from .helpers import Message, DialogGetStartAndEndMarks, ExportDirectoryPathDialog, NumberBar, CodeResizeHandle, \
     ToolTipEventFilter, coding_is_shown, init_persistent_tree_header, segment_symbols_html, \
-    set_linked_filter_button_state, set_splitter_sizes, hide_collapsed_end_panes
+    set_linked_filter_button_state, set_splitter_sizes, hide_collapsed_last_pane
 from .GUI.ui_dialog_code_text import Ui_Dialog_code_text
 from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 from .memo import DialogMemo
@@ -407,7 +407,7 @@ class DialogCodeText(QtWidgets.QWidget):
         except KeyError:
             pass
         self.ui.splitter.splitterMoved.connect(self.update_sizes)
-        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_end_panes(self.ui.splitter))
+        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_last_pane(self.ui.splitter))
         self.ui.leftsplitter.splitterMoved.connect(self.update_sizes)
 
         # Add paragraph numbers widget
@@ -1355,16 +1355,19 @@ class DialogCodeText(QtWidgets.QWidget):
         Remembers the panel size before collapsing and restores it. """
 
         sizes = self.ui.splitter.sizes()
+        # The divider of the pane is hidden and shown with it
+        divider = self.ui.splitter.handleWidth()
         if sizes[2] > 5:
             # Remember current size before collapsing
             self.right_pane_size = sizes[2]
-            set_splitter_sizes(self.ui.splitter, [sizes[0], sizes[1] + sizes[2], 0])
+            set_splitter_sizes(self.ui.splitter, [sizes[0], sizes[1] + sizes[2] + divider, 0])
             self.ui.pushButton_right_side_pane.setIcon(
                 qta.icon('mdi6.arrow-expand-left', options=[{'scale_factor': 1.3}]))
         else:
             # Restore previous size
             new_right = self.right_pane_size
-            new_center = sizes[1] - new_right if sizes[1] > new_right else sizes[1]
+            center = sizes[1] - divider
+            new_center = center - new_right if center > new_right else center
             set_splitter_sizes(self.ui.splitter, [sizes[0], new_center, new_right])
             self.ui.pushButton_right_side_pane.setIcon(
                 qta.icon('mdi6.arrow-collapse-right', options=[{'scale_factor': 1.3}]))

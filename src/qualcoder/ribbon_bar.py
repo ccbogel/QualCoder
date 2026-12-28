@@ -349,6 +349,8 @@ class RibbonBar(QtCore.QObject):
         self._refit_timer.timeout.connect(self.fit)
         self._collect_groups()
         bar.installEventFilter(self)
+        for icon_bar in self.icon_bars:
+            icon_bar.installEventFilter(self)
         if bar.isVisible():
             self.fit()
 
@@ -783,6 +785,22 @@ class RibbonBar(QtCore.QObject):
             return True
         return max(label.fontMetrics().horizontalAdvance(line) for line in label.text().split("\n")) <= place.width()
 
+    @staticmethod
+    def _press_focused_button(container, event):
+        """Enter presses the tool button with the focus, as it does with a push button.
+
+        A QToolButton leaves the key to its container, where this picks it up. True when the key was used.
+        """
+
+        button = container.focusWidget()
+        plain = event.modifiers() in (QtCore.Qt.KeyboardModifier.NoModifier, QtCore.Qt.KeyboardModifier.KeypadModifier)
+        if not isinstance(button, QtWidgets.QToolButton) or button.parent() is not container or not plain \
+                or event.key() not in (QtCore.Qt.Key.Key_Return, QtCore.Qt.Key.Key_Enter):
+            return False
+        if not event.isAutoRepeat():
+            button.click()
+        return True
+
     def _release_pressed_buttons(self):
         """Let go of a button that opened a dialog from its pressed signal.
 
@@ -799,6 +817,10 @@ class RibbonBar(QtCore.QObject):
         """Refit when the bar is resized or restyled, or when a module shows or hides one of its widgets."""
 
         event_type = event.type()
+        if event_type == QtCore.QEvent.Type.KeyPress:
+            return self._press_focused_button(watched, event)
+        if watched in self.icon_bars:
+            return False
         if watched is self.bar:
             if event_type == QtCore.QEvent.Type.Resize and self.bar.width() != self._last_width:
                 self.fit()

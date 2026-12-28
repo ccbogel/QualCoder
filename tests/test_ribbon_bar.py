@@ -367,6 +367,23 @@ class TestRibbonBar(TestCase):
         self.assertGreater(self.bar.height(), 102)
         self.assertGreater(self.large.height(), 76)
 
+    def test_enter_presses_the_button_with_the_focus(self):
+        RibbonBar(self.bar)
+        self._show(1200)
+        presses = []
+        self.small[0].clicked.connect(lambda: presses.append("small"))
+        self.large.clicked.connect(lambda: presses.append("large"))
+        self.small[0].setFocus()
+        QTest.keyClick(self.small[0], QtCore.Qt.Key.Key_Return)
+        self.large.setFocus()
+        QTest.keyClick(self.large, QtCore.Qt.Key.Key_Enter)
+        self.assertEqual(["small", "large"], presses)
+        # Enter in the text field, or with Ctrl, is left to the module
+        QTest.keyClick(self.large, QtCore.Qt.Key.Key_Return, QtCore.Qt.KeyboardModifier.ControlModifier)
+        self.search.setFocus()
+        QTest.keyClick(self.search, QtCore.Qt.Key.Key_Return)
+        self.assertEqual(["small", "large"], presses)
+
     def test_bar_keeps_its_style_when_the_temporary_folder_has_an_apostrophe(self):
         messages = []
         previous = QtCore.qInstallMessageHandler(lambda mode, context, message: messages.append(message))

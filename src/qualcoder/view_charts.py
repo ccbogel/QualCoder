@@ -55,7 +55,7 @@ from .chart_segments import AttributeSource, ChartSegmentsPanel, ChartSegmentSou
     SegmentPairSource, WordSource
 from .exclude_list import EXCLUDED, ExcludeList, HIDDEN, read_words_file, single_word
 from .GUI.ui_dialog_charts import Ui_DialogCharts
-from .helpers import hide_collapsed_end_panes, Message, project_name_for_filenames, select_file_to_open, \
+from .helpers import hide_collapsed_last_pane, Message, project_name_for_filenames, select_file_to_open, \
     select_file_to_save, set_splitter_sizes
 from .report_attributes import DialogSelectAttributeParameters
 from .report_relations import code_relation_type
@@ -976,7 +976,7 @@ class ViewCharts(QDialog):
     def side_pane_resized(self):
         """ The divider was dragged: remember the width, or hide the pane when it has none left. """
 
-        hide_collapsed_end_panes(self.ui.splitter_preview)
+        hide_collapsed_last_pane(self.ui.splitter_preview)
         if not self.ui.widget_chart_segments.isHidden():
             self.side_pane_size = self.ui.splitter_preview.sizes()[1]
         self._update_side_pane_icon()
