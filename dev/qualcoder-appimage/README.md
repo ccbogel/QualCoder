@@ -30,7 +30,6 @@ Arguments:
 
 ```
   -h, --help                      show this help message and exit
-  -v VERSION, --version VERSION   the version to be passed to be renamed later by the buildscript
   -c, --container                 whether the AppImage would be built on a container or not
 ```
 
@@ -48,18 +47,17 @@ Arguments:
 When no `-c`/`--container` flag is passed, the utility runs the build directly on the host (if it is a linux). Ensure the build dependencies for the target AppImage are available on your system.
 
 ```bash
-cd dev
-cd qualcoder-appimage/build_appimage/     # Goes to the utility root
-python -m venv .venv                      # create a virtual environment
+cd dev/qualcoder-appimage               # Goes to the utility root
+python -m venv .venv                # create a virtual environment
 
 # Activate the virtual environment
-source .venv/bin/activate                 # Unix like (Mac, Linux, BSD, etc)
-.venv\Scripts\activate.bat                # Windows (cmd.exe)
-.venv\Scripts\activate.ps1                # Windows (PowerShell)
+source .venv/bin/activate           # Unix like (Mac, Linux, BSD, etc)
+.venv\Scripts\activate.bat          # Windows (cmd.exe)
+.venv\Scripts\activate.ps1          # Windows (PowerShell)
 
-pip install docker
-cd src                                    # goes into the src dir
-python -m build_appimage -v 1.2.3
+pip install docker version
+cd src                              # goes into the src dir
+python -m build_appimage -c
 ```
 
 ##### Running with uv:
@@ -67,16 +65,16 @@ python -m build_appimage -v 1.2.3
 If you use `uv`, you can run the utility without manually creating or activating a virtual environment. From the utility root:
 
 ```bash
-cd dev/qualcoder-appimage/build_appimage
-uv run build-appimage -v 1.2.3        # local build
-uv run build-appimage -v 1.2.3 -c     # containerized build
+cd dev/qualcoder-appimage
+uv run build-appimage        # local build
+uv run build-appimage -c     # containerized build
 ```
 
 Alternatively, pass the `--project` flag from the application root:
 
 ```bash
-uv run --project dev/qualcoder-appimage/build_appimage build-appimage -v 1.2.3
-uv run --project dev/qualcoder-appimage/build_appimage build-appimage -v 1.2.3 -c
+uv run --project dev/qualcoder-appimage build-appimage
+uv run --project dev/qualcoder-appimage build-appimage -c
 ```
 
 ##### Running with a container:
@@ -85,12 +83,5 @@ Passing `-c`/`--container` delegates the build to a container image, which is th
 
 ```bash
 cd dev/qualcoder-appimage/
-python -m build_appimage -v 1.2.3 -c
+python -m build_appimage -c
 ```
-
-> [!TIP]
-> The `--version` value is passed through to the buildscript, which is responsible
-> for renaming/embedding it in the final artifact.
->
-> e.g. `build-appimage -v 1.2.3` builds and names the output for version `1.2.3`,
-> while `build-appimage -v 1.2.3 -c` does the same inside a container.

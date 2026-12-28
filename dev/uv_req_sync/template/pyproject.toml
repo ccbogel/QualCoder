@@ -138,6 +138,6 @@ function-names = [
 update_info="gh-releases-zsync|ccbogel|QualCoder|latest|QualCoder-*-x86_64.AppImage.zsync"
 dist_dir="dist/AppImage"
 build_dir="build/AppImage"
-desktop="dev/qualcoder-appimage/build-appimage/org.qualcoder.QualCoder.desktop"
+desktop="dev/qualcoder-appimage/org.qualcoder.QualCoder.desktop"
 [tool.appimage.extra_files]
-"dev/qualcoder-appimage/build-appimage/org.qualcoder.QualCoder.appdata.xml" = "usr/share/metainfo/org.qualcoder.QualCoder.appdata.xml"
+"dev/qualcoder-appimage/org.qualcoder.QualCoder.appdata.xml" = "usr/share/metainfo/org.qualcoder.QualCoder.appdata.xml"

@@ -33,7 +33,16 @@
     <binary>QualCoder</binary>
   </provides>
   <releases>
-    <release version="4.0" date="2026-10-02">
+    <release version="4.1" date="2026-12-28">
+			<description>
+				<p>QualCoder Version 4.1</p>
+					<ul>
+						<li>Create memo managers <a href="https://github.com/ccbogel/QualCoder/issues/1263">#1263</a></li>
+						<li>Implanting folder structure for files <a href="https://github.com/ccbogel/QualCoder/issues/1584">#1584</a></li>
+					</ul>
+			</description>
+		</release>
+		<release version="4.0" date="2026-10-02">
       <description>
         <p>QualCoder 4.0 adds hierarchical sub-codes, restructures AI features into an agent with tiered access, and reorganizes menus with a new Analysis menu.</p>
         <ul>
@@ -49,8 +58,8 @@
           <li>A/V coding: bookmarks, restored time/text positions, and VLC or Qt Media Player support. Image coding areas can be resized.</li>
         </ul>
       </description>
-    </release>
-    <release version="3.8.2" date="2026-02-26">
+    	</release>
+    	<release version="3.8.2" date="2026-02-26">
       <description>
         <p>We recently identified bugs that may affect those who use the Auto-Code Exact Text feature (The left-most Auto-code button). The issues were selecting multiple files to auto-code, and the application of the Regex function.</p>
         <ul>
@@ -60,8 +69,8 @@
           <li>There is one new feature. There is an option to import from a Taguette.sqlite3 file.</li>
         </ul>
       </description>
-    </release>
-    <release version="3.8" date="2026-01-19">
+    	</release>
+    	<release version="3.8" date="2026-01-19">
       <description>
         <p>QualCoder 3.8 adds pseudonymisation of imported text, speaker marking, expanded coder name management, and new options for coding, reports and charts.</p>
         <ul>
@@ -79,8 +88,8 @@
           <li>Fixed: associated text files of audio and video files were incorrectly assigned when merging projects.</li>
         </ul>
       </description>
-    </release>
-    <release version="3.7" date="2025-07-22">
+    	</release>
+    	<release version="3.7" date="2025-07-22">
       <description>
         <p>QualCoder 3.7 adds new translations, more AI models, saved attribute selections, a code count by file or case report, and many improvements to the coding screens.</p>
         <ul>
@@ -99,6 +108,37 @@
           <li>Code co-occurrence: fixed code selection showing counts in the wrong columns and all code names instead of the selected ones. Added category selection to include their codes in the table.</li>
         </ul>
       </description>
-    </release>
+    	</release>
   </releases>
+
 </component>
+<!--
+The AppStream metadata for building QualCoder AppImage
+===
+This file is part of QualCoder.
+
+QualCoder is free software: you can redistribute it and/or modify it under the
+terms of the GNU Lesser General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+QualCoder is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License along with QualCoder.
+If not, see <https://www.gnu.org/licenses/>.
+
+Author: Alberto Antonio Rebonatto Neto (BetoNetu)
+https://github.com/ccbogel/QualCoder
+https://qualcoder-org.github.io
+https://qualcoder.wordpress.com/
+https://qualcoder.org/
+
+===
+Notes:
+a) The <id> tag MUST be a reverse DNS as per the AppImage specification
+b) The AppImage Specification notes that <id> MUST NOT HAVE ".desktop".
+However appimagetool (the backend which many tools that build appimage 
+use) is notoriously inconstant and during testing the build only did not fail 
+with id = desktop-id - Beto/Alberto
+-->

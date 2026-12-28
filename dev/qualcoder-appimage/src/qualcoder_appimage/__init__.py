@@ -34,7 +34,8 @@ from pathlib import Path
 
 import requests
 
-from build_appimage.logger import logger
+from qualcoder_appimage.logger import logger
+from qualcoder_appimage.metadata import create_new_version_on_metadata
 
 try:
     import docker
@@ -278,12 +279,6 @@ def cleanup(logger:logging.Logger=logger)->None:
 # ============================
 # Container
 # ============================
-def check_appimage_root()->bool:
-    for file in ROOT.iterdir():
-        if file.suffix == ".AppImage":
-            return True
-    return False
-
 def check_appimage_dist()->bool:
     dist=ROOT/"dist"/"AppImage"
     for file in dist.iterdir():
@@ -330,25 +325,33 @@ def docker_container_run(logger:logging.Logger=logger):
     container_PyBool:bool=args.container
 
     if container_PyBool is False:
-        container="false"
+        container_bash_bool="false"
     
     if container_PyBool is True:
-        container="true"
+        container_bash_bool="true"
 
     # Nuclear fallback option
     if sys.platform != 'linux' and container_PyBool is False:
         logger.warning("Host system is not a Linux machine, using the container option")
-        container="true"
+        container_bash_bool="true"
 
-    logger.info(f"Container: {container}")
-
-    bash_script_callup=f"bash /tmp/build_appimage.sh {container}"
+    logger.info(f"Container: {container_bash_bool}")
+    
+    bash_script_callup=f"bash /tmp/build_appimage.sh {container_bash_bool}"
     command=["bash","-c",
     f"cp src/build_appimage.sh /tmp/ && {bash_script_callup}"
     ]
     """
     the command to run the script
     """
+
+    logger.info("Updating metadata...")
+    if (metadata_returncode:=create_new_version_on_metadata(logger)) != 0:
+        logger.error("AppStream Metadata failed to be updated")
+        logger.info("Aborted") 
+    else:
+        logger.info(f"Metdata was updated: create_new_version_on_metadata returned {metadata_returncode}")
+    
     if container_PyBool is True:
         # Container
         ubuntu_ver=define_ubuntu_version(logger)
@@ -372,16 +375,16 @@ def docker_container_run(logger:logging.Logger=logger):
                 if line:
                     logger.info(line)
 
-            exit_code = container.wait()["StatusCode"]  
-            logger.info(f"Container Exit Code: {exit_code}")
-            if exit_code != 0:
+            container_exit_code = container.wait()["StatusCode"]  
+            logger.info(f"Container Exit Code: {container_exit_code}")
+            if container_exit_code != 0:
                 logger.info(f"AppImage Build failed! Check {(ROOT/'appimage.log')} for more info")
                 sys.exit(1)
         except DOCKER_ERR:
             logger.exception("Please install docker an verify it is running before trying agains")
             sys.exit(1)
     else:
-        local_cmd=["bash", f"{SCRIPT}", f"{container}"]
+        local_cmd=["bash", f"{SCRIPT}", f"{container_bash_bool}"]
         logger.info("--------------------------------")
         logger.info("Starting Build Script\n(locally)")
         logger.info("--------------------------------")
@@ -404,14 +407,14 @@ def docker_container_run(logger:logging.Logger=logger):
         sys.exit(1)
     
     logger.info("Finished: %s (returncode=%d)", local_cmd, proc.returncode)
-    
-    cleanup(logger)
 
-    if check_appimage_dist() is True or check_appimage_root() is True:
+
+    if check_appimage_dist() is True and (proc.returncode == 0 or container_exit_code == 0):
         logger.info("Build Done!")
+        cleanup(logger)
         sys.exit(0)
     else:
-        logger.warning("The AppImage is missing. The build failed can have failed. Please check the build log")
+        logger.warning("The AppImage is missing. The build failed have failed. Please check the build log")
         sys.exit(1)
 
 def main():

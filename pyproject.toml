@@ -123,6 +123,11 @@ torchaudio = [
     { index = "pytorch-cpu" },
 ]
 
+[tool.uv.workspace]
+members = [
+    "dev/qualcoder-appimage",
+]
+
 [tool.ruff]
 builtins = [
     "_",

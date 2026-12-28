@@ -51,6 +51,10 @@ WORK=""
 # would be cumbersome to fetch this version. 
 # Furthermore the .python-version file (read by uv) assures that the version is respected. 
 # FInally uv is faster to fetch the deps and install them then pip
+
+# tl;dr = uv is only needed at two specific points due to pip limitations, since it is NEEDED
+# not because I (Beto) want to I'll use it.
+
 [ -z "$(command -v uv 2&> /dev/null )" ] && printf "%b" "uv is Installed\nProceeding...\n" || {
     printf "%b" "uv is not installed, please install it to build an AppImage\nExitting...\n" ;
     exit 1 ;
