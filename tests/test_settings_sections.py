@@ -80,6 +80,20 @@ class TestSettingsSections(TestCase):
             dialog.ui.checkBox_AI_enable.setChecked(False)
             self.assertFalse(dialog.ui.pushButton_ai_new_profile.isEnabled())
 
+    def test_creating_an_ai_profile_opens_the_advanced_options(self):
+        dialog = self._dialog(section='AI')
+        with patch('qualcoder.settings.ai_runtime_ready', return_value=True), \
+                patch('qualcoder.settings.get_available_models', return_value=[]), \
+                patch.object(QtWidgets.QInputDialog, 'getText', return_value=('New profile', True)):
+            dialog.ui.checkBox_AI_enable.setChecked(True)
+            dialog.show()
+            self.assertFalse(dialog.ui.widget_AI_advanced_options.isVisible())
+            dialog.ui.pushButton_ai_new_profile.click()
+
+        self.assertEqual(dialog.ui.comboBox_ai_profile.currentText(), 'New profile')
+        self.assertTrue(dialog.ui.pushButton_advanced_AI_options.isChecked())
+        self.assertTrue(dialog.ui.widget_AI_advanced_options.isVisible())
+
     def test_long_check_box_texts_wrap_and_toggle_their_box(self):
         dialog = self._dialog()
         box = dialog.ui.checkBox_backup_AV_files
