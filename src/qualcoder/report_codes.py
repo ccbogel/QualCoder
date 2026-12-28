@@ -50,7 +50,7 @@ from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_report_codings import Ui_Dialog_reportCodings
 from .helpers import Message, msecs_to_hours_mins_secs, DialogCodeInImage, DialogCodeInAV, DialogCodeInText, \
     ExportDirectoryPathDialog, init_persistent_tree_header, restore_persistent_tree_widths, \
-    doc_end_position, doc_position_from_index, select_file_to_save
+    doc_end_position, doc_position_from_index, select_file_to_save, setup_search_shortcuts
 from .irastats.corpus import iramuteq_token as _iramuteq_token  # shared with the IRaMuTeQ export of irastats
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
@@ -173,6 +173,13 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.ui.pushButton_attributeselect.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_search_next.setIcon(qta.icon('mdi6.arrow-right'))
         self.ui.pushButton_search_next.pressed.connect(self.search_results_next)
+        setup_search_shortcuts(
+            self.ui.lineEdit_search_results,
+            next_callback=self.search_results_next,
+            prev_callback=None,
+            parent_widget=self,
+            before_find_callback=lambda: self.ui.groupBox.setHidden(False)
+        )
         self.ui.checkBox_show_refs.toggled.connect(self.select_reference_style)
         self.ui.label_coders.setPixmap(qta.icon('mdi6.account-multiple').pixmap(26, 26))
         self.ui.label_text_limiter.setPixmap(qta.icon('mdi6.text-box-minus-outline').pixmap(26, 26))
@@ -1436,11 +1443,6 @@ class DialogReportCodes(QtWidgets.QDialog):
                                                self.ui.listWidget_files.hasFocus() or
                                                self.ui.listWidget_cases.hasFocus()):
                 self.ui.groupBox.setHidden(not (self.ui.groupBox.isHidden()))
-                return True
-            # Ctrl + F jump to search box
-            if key == QtCore.Qt.Key.Key_F and mod == QtCore.Qt.KeyboardModifier.ControlModifier:
-                self.ui.lineEdit_search_results.setFocus()
-                self.ui.groupBox.setHidden(False)
                 return True
         return False
 
