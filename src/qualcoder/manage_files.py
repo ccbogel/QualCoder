@@ -3678,6 +3678,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         # https://stackoverflow.com/questions/18488734/python3-unescaping-non-ascii-characters
         data = str(bytes([ord(char) for char in data.encode("utf_8").decode("unicode_escape")]), "utf_8")
         data_start = data.find("</text:sequence-decls>")
+        if data_start == -1:  # pandoc created odt
+            data_start = data.find("<office:text>") - 22 + 14
         data_end = data.find("</office:text>")
         if data_start == -1 or data_end == -1:
             logger.warning("ODT IMPORT ERROR")
