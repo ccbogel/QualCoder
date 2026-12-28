@@ -28,12 +28,13 @@ import json
 import logging
 import subprocess
 import sys
-import xml.etree.ElementTree as ET
 from datetime import datetime
 from operator import itemgetter
 from pathlib import Path
 
 import requests
+
+from build_appimage.logger import logger
 
 try:
     import docker
@@ -51,13 +52,11 @@ TODAY=datetime.now()
 """Today's date"""
 ROOT=Path(__file__).parent.parent.parent.parent.parent.parent
 """Project root"""
-CACHE = ROOT/"$WORK/appimage-runtime-cache"
-"""x86_64 runtime dir"""
-RUNTIME = CACHE / "runtime-x86_64"
-"""Place where the runtime file will be downloaded"""
+BUILD = ROOT/"appimage-runtime-cache"
+"""build_dir"""
 METAINFO_XML=ROOT/"dev"/"qualcoder-appimage"/"usr"/"share"/"metainfo"/"io.github.ccbogel.qualcoder.appdata.xml"
 "io.github.ccbogel.qualcoder.appdata.xml's path"
-SCRIPT=ROOT/"dev"/"qualcoder-appimage"/"build-appimage"/"build_appimage.sh"
+SCRIPT=ROOT/"build_appimage.sh"
 """bash script the container runs"""
 
 
@@ -72,7 +71,7 @@ DOCKER_ERR:tuple=(
 # Version buildtime functions
 # ============================
 
-def _calculate_aprox_ubuntu_version(logger:logging.Logger) -> str:
+def _calculate_aprox_ubuntu_version(logger:logging.Logger=logger) -> str:
     """A less reliable way to detrmine the an
     approximate version based on current date.
     A fallback if the API version fails.
@@ -118,7 +117,7 @@ def _calculate_aprox_ubuntu_version(logger:logging.Logger) -> str:
     logger.info(f"Ubuntu Vesion: {ver}")
     return ver
 
-def define_ubuntu_version(logger:logging.Logger)-> str|None:
+def define_ubuntu_version(logger:logging.Logger=logger)-> str|None:
     """
     A way to decide with version fo ubuntu is 
     the latest LTS based on the date using an 
@@ -157,7 +156,7 @@ def define_ubuntu_version(logger:logging.Logger)-> str|None:
     else:
          _calculate_aprox_ubuntu_version(logger)
 
-def _define_python_version(logger:logging.Logger)->str:
+def _define_python_version(logger:logging.Logger=logger)->str:
     """
     Define the earliest maintained python version first by the API
     (respecting the minimal 3.12), if it fails, deafault to users version
@@ -191,7 +190,7 @@ def _define_python_version(logger:logging.Logger)->str:
     else:
         return f"{sys.version_info.major}.{sys.version_info.minor}"
 
-def check_python_version(logger:logging.Logger)->str:
+def check_python_version(logger:logging.Logger=logger)->str:
     """
     Check the "defined" version against the version in ROOT/.python-version.
     """
@@ -228,17 +227,11 @@ def argument_parser()->argparse.Namespace:
     Implemented
 
     -h | --help (builtin)
-    -v | -version
     -c | --container
     """
     parser= argparse.ArgumentParser(
         prog="build-appimage",
         description= "A system agnostic script to build AppImage",
-    )
-
-    parser.add_argument(
-        "-v","--version",default="latest",
-        help="the version to be passed to be renamed later by the buildscript"
     )
 
     parser.add_argument(
@@ -249,89 +242,19 @@ def argument_parser()->argparse.Namespace:
     args=parser.parse_args()
     return args
 
-def version_edit_xml(logger:logging.Logger,version:str):
-    tree = ET.parse(METAINFO_XML)
-    root = tree.getroot()
-    releases=root.find('releases')
-    if releases is None:
-        logger.error("Unable to change the XML version tag")
-        return
-    release=releases.find('release')
-    if release is None:
-        logger.error("Unable to change the XML version tag")
-        return
-    oldver=str(release.get("version"))
-    if version != oldver:
-        release.set("version", f"{version}")
-        release.set("date", f"{TODAY.strftime('%Y-%m-%d')}")
-        tree.write(METAINFO_XML, encoding="utf-8", xml_declaration=True)
-        logger.info(f"Version changed from {oldver} to {version}")
+def recursive_cleanup(dir:Path,logger:logging.Logger=logger):
+    for file in dir.iterdir():
+        if file.is_dir():
+            logger.info(f"{file} is a dir! Going inside...")
+            recursive_cleanup(file,logger)
+            if len(list(dir.iterdir())) > 0:
+                dir.rmdir()
+                logger.info(f"{file} removed!")
+        else:
+            file.unlink()
+            logger.info(f"{file} removed!")
 
-def resolve_update_info(version: str, logger: logging.Logger) -> str:
-    """Return the update-information string for a local AppImage build of `version`.
-    Checks the GitHub Releases URL for the corresponding .zsync; if reachable,
-    """
-    owner="ccbogel"
-    repo="QualCoder"
-    remote_url=f'\"gh-releases-zsync|{owner}|{repo}|latest|QualCoder-*-x86_64.AppImage.zsync\"'
-    logger.debug("Remote zsync candidate: %s", remote_url)
-    logger.info("Using remote update information for %s: %s", version, remote_url)
-    return f'{remote_url}'
-
-def setup_logger(name: str, logfile: str | Path, level: int = logging.INFO) -> logging.Logger:
-    """Logger that writes to both stderr and a file."""
-    logger = logging.getLogger(name)
-    logger.setLevel(level)
-
-    # Don't add handlers twice if this is called more than once
-    if logger.handlers:
-        return logger
-
-    fmt = logging.Formatter(
-        "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S",
-    )
-
-    fh = logging.FileHandler(logfile, encoding="utf-8")
-    fh.setFormatter(fmt)
-    logger.addHandler(fh)
-
-    sh = logging.StreamHandler(sys.stderr)
-    sh.setFormatter(fmt)
-    logger.addHandler(sh)
-
-    return logger
-
-def fetch_runtime(logger:logging.Logger)->Path:
-    """
-    The x86_64 AppImage Runtime was not being properly downloaded
-    inside the container, so its download was moved to before the
-    container starts then mount bind it to the container
-    """
-    RUNTIME_URL ="https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
-
-    CACHE.mkdir(parents=True, exist_ok=True)
-
-    curl_cmd:str="curl" if sys.platform != "win32" else "curl.exe" 
-    # 'curl' on windows is a wrapper to a Microsoft tool;
-    #  curl is  actually 'curl.exe'
-    try: 
-        subprocess.run(
-            [
-                curl_cmd,
-                "-fL",
-                "--retry", "5",
-                "--retry-delay", "2",
-                "-o", str(RUNTIME),
-                RUNTIME_URL,
-            ],
-            check=True,)
-        return CACHE
-    except subprocess.SubprocessError as err:
-        logger.info(f"Failed to download logger due to: \"{err}\"!\nThis file is required to build the AppImage\nAborting!") 
-        sys.exit()
-
-def cleanup(logger:logging.Logger)->None:
+def cleanup(logger:logging.Logger=logger)->None:
     """
     Cleanup build Artifacts
     """
@@ -340,9 +263,14 @@ def cleanup(logger:logging.Logger)->None:
     logger.info("--------------------------------")
     logger.info("Starting to Build QC AppImage")
     logger.info("Cleaning up cache")
-    RUNTIME.unlink(missing_ok=True)
-    if len(list(CACHE.iterdir())) > 0:
-        CACHE.rmdir() 
+    (ROOT/"pylock.toml").unlink(missing_ok=True)
+    (ROOT/"pylock.build.toml").unlink(missing_ok=True)
+    (ROOT/"uv.lock").unlink(missing_ok=True)
+    for file in BUILD.iterdir():
+        recursive_cleanup(file,logger)
+
+    if len(list(BUILD.iterdir())) > 0:
+        BUILD.rmdir()
     logger.info("-----------------------------")
     logger.info("Cleanup Done")
     logger.info("--------------------------------")
@@ -357,38 +285,28 @@ def check_appimage_root()->bool:
     return False
 
 def check_appimage_dist()->bool:
-    dist=ROOT/"dist"
+    dist=ROOT/"dist"/"AppImage"
     for file in dist.iterdir():
         if file.suffix == ".AppImage":
             return True
     return False
 
-def docker_container_run():
+def docker_container_run(logger:logging.Logger=logger):
     """
     Run the AppImage Build Container with docker
     """
 
     args=argument_parser()
     
-    log_dir=ROOT/"log"
-    log_dir.mkdir(exist_ok=True)
-
-    date_time=datetime.now().strftime("%Y-%m-%d.%H.%M.%S")
-    log_path=log_dir/f'appimage-{date_time}.log'
-    logger=setup_logger("qc-appimage-builder",log_path)
-    
     logger.info("-----------------------------")
     logger.info("Starting to Build QC AppImage")
     logger.info("--------------------------------")
     logger.info("Determining Python version")
     logger.info("--------------------------------")
+    
     # Checks the earliest maintained python version from 3.12
     py_ver=check_python_version(logger)
     logger.info(f"Python Version: {py_ver}")
-    logger.info("--------------------------------")
-    logger.info("Fetching x86_64 AppImage runtime")
-    logger.info("--------------------------------")
-    CACHE=fetch_runtime(logger)
 
     dist=ROOT/"dist"
     dist_AppImage=dist/"AppImage"
@@ -397,7 +315,6 @@ def docker_container_run():
     volumes_list: dict[str, dict[str, str]]={
         f"{ROOT}":{"bind":"/src","mode":"ro"},
         f"{dist_AppImage}":{"bind":"/out","mode":"rw"},
-        f"{CACHE}":{"bind":"/runtime","mode":"ro"},
     }
     """Each Volume follow the following schema:
     ```python
@@ -410,17 +327,7 @@ def docker_container_run():
     logger.info("Parsing args")
     logger.info("--------------------------------")
 
-    version:str|None=args.version
     container_PyBool:bool=args.container
-
-    if version is not None:
-        version_edit_xml(logger,version)
-
-    if version is None:
-        logger.warning("Version was not passed, passing \"lattest\" to the build script")
-        version="lattest" # just a dummy version label so the file is renamed at the end
-
-    logger.info(f"Version: {version}")
 
     if container_PyBool is False:
         container="false"
@@ -435,10 +342,9 @@ def docker_container_run():
 
     logger.info(f"Container: {container}")
 
-    zsync_str=resolve_update_info(version,logger)
-    bash_script_callup=f"bash /tmp/build_appimage.sh {version} {container} {zsync_str}"
+    bash_script_callup=f"bash /tmp/build_appimage.sh {container}"
     command=["bash","-c",
-    f"cp src/dev/qualcoder-appimage/build-appimage/build_appimage.sh /tmp/ && {bash_script_callup}"
+    f"cp src/build_appimage.sh /tmp/ && {bash_script_callup}"
     ]
     """
     the command to run the script
@@ -475,7 +381,7 @@ def docker_container_run():
             logger.exception("Please install docker an verify it is running before trying agains")
             sys.exit(1)
     else:
-        local_cmd=["bash", f"{SCRIPT}", f"{version}", f"{container}", f"{zsync_str}"]
+        local_cmd=["bash", f"{SCRIPT}", f"{container}"]
         logger.info("--------------------------------")
         logger.info("Starting Build Script\n(locally)")
         logger.info("--------------------------------")
@@ -493,7 +399,7 @@ def docker_container_run():
                     logger.warning("[subprocess] %s", line.rstrip())
         proc.wait()
     
-    if proc.returncode != 0:
+    if proc.returncode != 0 or container:
         logger.warning("The AppImage is missing. The build failed can have failed. Please check the build log")
         sys.exit(1)
     

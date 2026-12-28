@@ -23,7 +23,7 @@ name: AppImage
 
 on:
   workflow_dispatch:
-    inputs:
+      inputs:
       version:
         description: 'QualCoder version (matches the release tag, e.g. 4.0)'
         required: true
@@ -54,17 +54,27 @@ jobs:
           exit 1
         fi
 
-
     - name: checkout
       uses: actions/checkout@v4
       with:
         ref: ${{ inputs.version || github.ref_name }}
     
+    - name: All versions match
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: ${{ inputs.version || github.ref_name }}
+      run: |
+        VERSION="$(grep -oE '^version\s*=\s*"[0-9]+(\.[0-9]+)*"' pyproject.toml | grep -oE '[0-9]+(\.[0-9]+)*')"
+        if [[ "VERSION" != "TAG" ]]; then
+          printf "%b" "There's a version mismatch between the value provided to this workflow and pyproject.toml\n"
+          printf "%b" "Please verify if those files match as both are needed to properly build the AppImage here\n"
+        fi
+
     - name: Set up Python 3.12
       uses: actions/setup-python@v5
       with:
         python-version: "3.12"
-
+    
     - name: Install dependencies
       env:
         DEBIAN_FRONTEND: noninteractive
@@ -79,138 +89,58 @@ jobs:
           libfuse2 fuse3 squashfs-tools \
           python3-venv python3-dev \
           build-essential pkg-config \
-          git curl gnupg gh \
+          git curl gnupg \
+          curl -LsSf https://astral.sh/uv/install.sh | sh
+          echo "Sourcing uv to PATH"
+          source "$HOME/.local/bin/env"
+
+    - name: Run uv-req-sync
+      run: uv run --project dev/uv_req_sync force-req-sync
+
+    - name: Remove non Linux dependencies
+      run: uv remove pyinstaller pefile  
+
+    - name: Build AppImage (innit)
+      run: |
+        uv sync
+        .venv/bin/python -m appimage.ctl init
     
-    - name: Version XML edit
+    - name: Build AppImage (locks)
+      run: |
+        echo "Creating First lock..."
+        .venv/bin/python -m appimage.ctl lock
+        echo "First lock done"
+        echo "Regenerating locks with uv..."
+        uv export --no-emit-project --format pylock.toml --output-file pylock.toml 2> /dev/null
+        echo "Locks regenerated"
+    
+    - name: Build AppImage (check)
+      run: |
+        echo "A final Check"
+        .venv/bin/python -m appimage.ctl check
+    
+    - name: Build AppImage (build)
+      run: |
+        echo "Building..."
+        .venv/bin/python -m appimage.ctl build --reproducible --require-pylock --require-build-pylock
+
+    - name: Verify .zsync and .AppImage were generated
       env:
         VERSION: ${{ inputs.version || github.ref_name }}
       run: |
-        DATE=$(date -u +%F)
-        sed -i -E "s/(<release[^>]*version=\")[^\"]*(\"[^>]*date=\")[^\"]*(\")/\1${VERSION}\2${DATE}\3/" \
-          dev/qualcoder-appimage/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml
-
-    - name: Build standalone ELF binary
-      run: |
-        if [ -f requirements.txt ]; then
-          python -m venv .venv
-          source .venv/bin/activate
-          python -m pip install --upgrade pip
-          pip install -r requirements.txt
-          pip install pyinstaller
-          pyinstaller --clean --noconfirm qualcoder.spec
-          deactivate
-        else
-          echo "requirements.txt was not found\nAborting"
-          exit 1
-        fi        
-
-    - name: Verify PyInstaller output
-      run: |
-        ls -la dist/QualCoder/
-        test -f dist/QualCoder/QualCoder
-        test -d dist/QualCoder/_internal
+        [[ -f "dist/AppImage/qualcoder-x86_64.AppImage" &&\
+        -f "dist/AppImage/qualcoder-x86_64.AppImage.zsync" ]] || { 
+            printf "%b" "The build failed!!\nEither the AppImage or it's Zsync failed to generate" ; 
+            echo "Exiting..." ;
+            exit 1 ;
+            }
     
-    - name: Create and populate AppDir structure
+    - name: Rename .zsync and .AppImage
       env:
         VERSION: ${{ inputs.version || github.ref_name }}
       run: |
-        install -d -m 755 "QualCoder-${VERSION}-x86_64.AppDir"
-        cp -r dist/QualCoder/. "QualCoder-${VERSION}-x86_64.AppDir/"
-        
-        install -D -m 755 dev/qualcoder-appimage/AppRun \
-          "QualCoder-${VERSION}-x86_64.AppDir/AppRun"
-
-        install -D -m 644 dev/qualcoder-appimage/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml \
-          "QualCoder-${VERSION}-x86_64.AppDir/usr/share/metainfo/io.github.ccbogel.qualcoder.appdata.xml"
-
-        install -D -m 644 qualcoder.png \
-          "QualCoder-${VERSION}-x86_64.AppDir/qualcoder.png"    
-    
-    - name: Create desktop file
-      env:
-        VERSION: ${{ inputs.version || github.ref_name }}
-      run: |
-        install -D -m 644 /dev/stdin \
-            "QualCoder-${VERSION}-x86_64.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" << 'EOF'
-        [Desktop Entry]
-        Name=QualCoder
-        GenericName=QualCoder
-        Icon=qualcoder
-        Comment=Qualitative data analysis for text, images, audio, video.
-        Exec=QualCoder %F
-        Terminal=false
-        Type=Application
-        Categories=Science;
-        StartupWMClass=QualCoder
-        EOF
-
-        install -m 644 "QualCoder-${VERSION}-x86_64.AppDir/usr/share/applications/io.github.ccbogel.qualcoder.desktop" \
-          "QualCoder-${VERSION}-x86_64.AppDir/io.github.ccbogel.qualcoder.desktop"
-    
-    - name: Verify AppDir structure
-      env:
-        VERSION: ${{ inputs.version || github.ref_name }}
-      run: |
-        ls -lh "QualCoder-${VERSION}-x86_64.AppDir/"
-        ls -lh "QualCoder-${VERSION}-x86_64.AppDir/usr"
-    
-    - name: Download AppImage x86_64 runtime
-      run: |
-        echo "Downloading runtime file:"
-        curl -fL --retry 5 --retry-delay 2 -o /tmp/runtime-x86_64 \
-          "https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-x86_64"
-        [[ -f /tmp/runtime-x86_64 ]] || {
-          echo "Runtime File download Failed";
-          echo "Aborting";
-          exit 1;
-        }
-        chmod +x /tmp/runtime-x86_64
-
-    - name: Download Appimagetool
-      run: |
-        EXPECTED_SHA256="ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
-        curl -fL --retry 5 --retry-delay 2 -o /tmp/appimagetool \
-          "https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage"
-        [[ -f /tmp/appimagetool ]] || {
-          echo "Runtime File download Failed";
-          echo "Aborting";
-          exit 1;
-        }
-            ACTUAL_SHA256=$(sha256sum /tmp/appimagetool | awk '{print $1}')
-        if [[ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]]; then
-          echo "❌ SHA256 mismatch!"
-          echo "Expected: $EXPECTED_SHA256"
-          echo "Actual:   $ACTUAL_SHA256"
-          exit 1
-        fi
-        echo "✅ SHA256 matches. Binary is version 1.9.1."
-        chmod +x /tmp/appimagetool
-
-    - name: Build AppImage
-      env:
-        VERSION: ${{ inputs.version || github.ref_name }}
-      run: |
-        OWNER="ccbogel"
-        REPO="QualCoder"
-        UPDATE_INFO="gh-releases-zsync|${OWNER}|${REPO}|latest|QualCoder-*-x86_64.AppImage.zsync"
-        echo "Embedding update information: ${UPDATE_INFO}"
-
-        chmod +x /tmp/appimagetool
-        set -x
-        ARCH=x86_64 /tmp/appimagetool --updateinformation "${UPDATE_INFO}" --runtime-file /tmp/runtime-x86_64 "QualCoder-${VERSION}-x86_64.AppDir" "QualCoder-${VERSION}-x86_64.AppImage"
-    
-    - name: Verify .zsync sidecar was generated
-      env:
-        VERSION: ${{ inputs.version || github.ref_name }}
-      run: |
-        ZSYNC="QualCoder-${VERSION}-x86_64.AppImage.zsync"
-        if [ ! -f "${ZSYNC}" ]; then
-          echo "ERROR: ${ZSYNC} was not generated; delta updates will not work."
-          echo "Searching workspace for any .zsync files:"
-          find . -name '*.zsync' -ls || true
-          exit 1
-        fi
-        ls -la "${ZSYNC}"
+        mv dist/AppImage/qualcoder-x86_64.AppImage dist/AppImage/QualCoder-${VERSION}-x86_64.AppImage
+        mv dist/AppImage/qualcoder-x86_64.AppImage.zsync dist/AppImage/QualCoder-${VERSION}-x86_64.AppImage.zsync
 
     # - name: Import GPG signing key
     #   env:
@@ -248,8 +178,8 @@ jobs:
         # Check if a release already exists for this tag
         if gh release view "$TAG" --json id > /dev/null 2>&1; then
           gh release upload "$TAG" \
-            "QualCoder-${TAG}-x86_64.AppImage" \
-            "QualCoder-${TAG}-x86_64.AppImage.zsync" \
+            "dist/AppImage/QualCoder-${TAG}-x86_64.AppImage" \
+            "dist/AppImage/QualCoder-${TAG}-x86_64.AppImage.zsync" \
             --clobber
         else
           echo "Release for tag $TAG does not exist. Skipping upload."

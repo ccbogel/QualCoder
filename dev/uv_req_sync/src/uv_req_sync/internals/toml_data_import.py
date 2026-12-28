@@ -1,5 +1,8 @@
 """
+# Toml Data Import
+
 Import some data from TOML template so the script don't makes circular imports by importing them from `__main__.py`
+
 ---
 
 This file is part of QualCoder.
@@ -31,4 +34,6 @@ with open(_template,"rb") as _toml_file:
 
 _data=_template_data.copy()
 _project:dict=_data["project"]
+_template_tool=_data["tool"]
+template_appimage=_template_tool["appimage"]
 module_dependencies:list[str]=_project["dependencies"]

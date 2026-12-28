@@ -30,8 +30,8 @@ https://qualcoder.org/
   <name>QualCoder</name>
   <summary>The free, open source desktop software for qualitative data analysis</summary>
 
-  <developer id="io.github.qualcoder">
-    <name>QualCoder development team</name>
+  <developer id="io.github.ccbogel">
+    <name>Colin Curtain</name>
     <email>ccbogel@hotmail.com</email>
   </developer>
 
@@ -40,8 +40,6 @@ https://qualcoder.org/
   <description>
     <p>QualCoder can code text, images, audio and video, write journal notes and memos. You can organise codes in a tree-like categorisation scheme. Various reports can be generated. Most reports can be exported as html, open document text (ODT), plain text or Excel files.</p>
   </description>
-
-  
 
   <url type="homepage">https://qualcoder.wordpress.com/</url>
 

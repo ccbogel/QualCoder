@@ -199,13 +199,25 @@ def process(metadata:bool=False) -> None:
     # Since the only modules that require index are already configured
     # it is not needed to change the uv parsing logic
     
-    # tool=data["tool"]
+    tool=data["tool"]
 
     # uv= tool["uv"]
 
     # Ruff is already stabilized and does not require further parsing/stabilizing for now
     
     # ruff=tool["ruff"]
+
+    # appimage
+    from uv_req_sync.internals.toml_data_import import template_appimage
+    appimage=tool["appimage"]
+
+    print("Checking [tool.appimage]...")
+    if appimage != template_appimage:
+        print("Root pyproject.toml's and template's [tool.appimage] section diverge!\nRestroing...")
+        tool["appimage"]=template_appimage
+        print("[tool.appimage] restored to stock values!")
+    else:
+        print("Root pyproject.toml's and template's [tool.appimage] don't diverge!\nContinuing...")
     
 # -----------
 # Toml Write
@@ -241,7 +253,7 @@ def process(metadata:bool=False) -> None:
     
     header_comment=dedent(f"""\
     # ----------------------------------------------
-    # PyProject.toml - required for uv, ruff and ty
+    # pyproject.toml - required for uv, ruff, ty and appimage
     # ----------------------------------------------
     # This file is generated from dev/uv_req_sync/src/uv_req_sync/_init__.py.
     # Generated on {datetime.now(UTC)}
