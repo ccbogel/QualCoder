@@ -326,19 +326,11 @@ class DialogSettings(QtWidgets.QDialog):
         self.ui.pushButton_ai_new_profile.clicked.connect(self.new_ai_profile)
         
         # Move to AI settings if requested
-        if section is not None and (section == 'AI' or section == 'advanced AI'):
+        if section in ('AI', 'advanced AI'):
             if section == 'advanced AI':
                 self.ui.pushButton_advanced_AI_options.setChecked(True)
                 self.toggle_ai_advanced_options()
             self.ui.listWidget_sections.setCurrentRow(AI_SECTION)
-            # Use QTimers to briefly flash a yellow border around the AI settings
-            QtCore.QTimer.singleShot(200, lambda:self.ui.widget_ai.setStyleSheet('#widget_ai {\n'
-                                                                                  '   border: 3px solid yellow; \n'
-                                                                                  '   border-radius: 5px; \n'
-                                                                                  '}'))
-            QtCore.QTimer.singleShot(700, lambda: self.ui.widget_ai.setStyleSheet('#widget_ai { border: none; }'))
-        else:
-            self.ui.widget_ai.setStyleSheet('')
 
         self.load_ai_permissions()
 
@@ -1001,8 +993,7 @@ class DialogSettings(QtWidgets.QDialog):
             self.ui.widget_AI_advanced_options.hide()
             
     def new_ai_profile(self):
-        """Adds a new, empty AI profile and selects it.
-        """
+        """Create and select an empty AI profile and open the advanced options."""
         new_name, ok = QtWidgets.QInputDialog.getText(
             self,                                     # parent
             _('New AI profile'),                      # title
@@ -1024,6 +1015,9 @@ class DialogSettings(QtWidgets.QDialog):
             
             self.ai_models, self.settings['ai_model_index'] = add_new_ai_model(self.ai_models, new_name)
             self.load_ai_profiles()
+            if not self.ui.pushButton_advanced_AI_options.isChecked():
+                self.ui.pushButton_advanced_AI_options.setChecked(True)
+                self.toggle_ai_advanced_options()
 
     def _emit_project_table_changes(self, tables):
         """Notify other open dialogs about changed project tables."""
