@@ -637,6 +637,8 @@ class Ui_Dialog_code_text(object):
 "check Case sensitive for case sensitive search\n"
 "check All files for searching all files search\n"
 "\n"
+"When text is here, press Enter or Shift Enter to move through the document to find the text, or use the arrow keys.\n"
+"\n"
 "Right-click to change automatic searching options"))
         self.checkBox_search_case.setToolTip(_translate("Dialog_code_text", "search case sensitive"))
         self.checkBox_search_all_files.setToolTip(_translate("Dialog_code_text", "search all files"))

@@ -87,6 +87,8 @@ text</string>
 check Case sensitive for case sensitive search
 check All files for searching all files search
 
+When text is here, press Enter or Shift Enter to move through the document to find the text, or use the arrow keys.
+
 Right-click to change automatic searching options</string>
       </property>
      </widget>
