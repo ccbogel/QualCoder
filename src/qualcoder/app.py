@@ -893,23 +893,29 @@ class App(object):
             Message(self, _("Cannot load config.ini file"), msg).exec()
             return self.default_settings, get_default_ai_models()
 
-        if 'fontsize' in default:
-            result['fontsize'] = default.getint('fontsize')
-        if 'docfontsize' in default:
-            result['docfontsize'] = default.getint('docfontsize')
-        if 'treefontsize' in default:
-            result['treefontsize'] = default.getint('treefontsize')
-        if 'backup_num' in default:
-            result['backup_num'] = default.getint('backup_num')
-        if 'ai_permissions' in default:
-            result['ai_permissions'] = default.getint('ai_permissions')
-        if 'showids' in default:
-            if default['showids'] == "False":
-                result['showids'] = False
-            else:
-                result['showids'] = True
-        if 'report_text_context_characters' in default:
-            result['report_text_context_characters'] = default.getint('report_text_context_characters')
+        try:  # catch any other config.ini errors
+            if 'fontsize' in default:
+                result['fontsize'] = default.getint('fontsize')
+            if 'docfontsize' in default:
+                result['docfontsize'] = default.getint('docfontsize')
+            if 'treefontsize' in default:
+                result['treefontsize'] = default.getint('treefontsize')
+            if 'backup_num' in default:
+                result['backup_num'] = default.getint('backup_num')
+            if 'ai_permissions' in default:
+                result['ai_permissions'] = default.getint('ai_permissions')
+            if 'showids' in default:
+                if default['showids'] == "False":
+                    result['showids'] = False
+                else:
+                    result['showids'] = True
+            if 'report_text_context_characters' in default:
+                result['report_text_context_characters'] = default.getint('report_text_context_characters')
+        except Exception as err:
+            logger.warning(f"Read config.ini error\n{err}")
+            print(f"Read config.ini error.\n{err}\nUsing default settings.")
+            shutil.copy(self.configpath, self.configpath.replace(".ini", "_ERROR.ini"))
+            result = self.default_settings
 
         # load AI model list
         ai_models = []
@@ -938,6 +944,7 @@ class App(object):
             ai_models, result['ai_model_index'], self.pending_ai_model_upgrade_offer = update_ai_models(
                 ai_models, current_ai_model_index, result
             )
+
         return result, ai_models
 
     def check_and_add_additional_settings(self, settings_data, ai_models):
