@@ -85,9 +85,11 @@ from .ai_ui import (
 from .confirm_delete import DialogConfirmDelete
 from .error_dlg import qt_exception_hook
 from .GUI.ui_ai_chat import Ui_Dialog_ai_chat
+from .GUI.ui_ai_chat_search import Ui_Dialog_ai_chat_search
 from .helpers import Message, select_file_to_save
 from .html_parser import html_to_text
 from .information import ai_agent_tab_info, render_tab_info_markdown
+from .ribbon_bar import RibbonBar
 from .themes import AI_RESPONSE_COLORS, palette_is_dark
 
 path = os.path.abspath(os.path.dirname(__file__))
@@ -579,6 +581,7 @@ class DialogAIChat(QtWidgets.QDialog):
         composer_layout.addStretch()
         self._ai_link_tooltip = None
         self._new_chat_popup_menu = None
+        self._transcript_message_rows: dict[int, int] = {}
         self.setup_chat_selector_widget()
         self._setup_question_menus()
         self.ui.comboBox_ai_permissions.currentIndexChanged.connect(self.ai_permissions_changed)
@@ -641,6 +644,7 @@ class DialogAIChat(QtWidgets.QDialog):
         self._setup_prompt_completion()
         ai_chat_signal_emitter.promptLibraryChanged.connect(self._on_prompt_library_changed)
         self.init_styles()
+        self._setup_ribbon()
         self.ai_busy_timer = QtCore.QTimer(self)
         self.ai_busy_timer.timeout.connect(self.update_ai_busy)
         self.ai_busy_timer.start(100)
@@ -680,6 +684,34 @@ class DialogAIChat(QtWidgets.QDialog):
         if project_data_changed is not None and hasattr(project_data_changed, "connect"):
             project_data_changed.connect(self._on_project_data_changed)
         self._update_undo_button_state()
+
+    def _setup_ribbon(self) -> None:
+        """Connect the tab ribbon to the existing chat actions."""
+        ui = self.ui
+        new_buttons = (ui.toolButton_new_chat, ui.toolButton_new_topic, ui.toolButton_new_text, ui.toolButton_new_code)
+        for button, (target, label, tooltip) in zip(new_buttons, self._new_chat_menu_target_specs()):
+            button.setIcon(self._new_chat_menu_icon(target, highlighted=False))
+            button.setToolTip(tooltip)
+            if button is not ui.toolButton_new_chat:
+                button.setText(label)
+            button.clicked.connect(lambda checked=False, target_id=target: self._trigger_new_chat_menu_target(target_id))
+
+        ui.toolButton_rename_chat.setText(_('Edit Title'))
+        ui.toolButton_export_chat.setText(_('Export Chat'))
+        ui.toolButton_delete_chat.setText(_('Delete Chat'))
+        ui.toolButton_sidebar_view.setToolTip(_('Move AI Agent to sidebar view'))
+        for button, icon_name, callback in (
+            (ui.toolButton_search_chats, 'mdi6.magnify', self.search_chat),
+            (ui.toolButton_rename_chat, 'mdi6.pencil-outline', self.edit_title),
+            (ui.toolButton_export_chat, 'mdi6.export', self.export_chat),
+            (ui.toolButton_delete_chat, 'mdi6.delete-outline', self.delete_chat),
+            (ui.toolButton_undo_changes, 'mdi6.undo', self._undo_ai_changes_shortcut),
+            (ui.toolButton_prompt_library, 'mdi6.book-open-variant', lambda: self.main_window.ai_prompts()),
+            (ui.toolButton_sidebar_view, 'mdi6.dock-right', lambda: self.main_window.open_ai_chat_sidebar_from_tab_button()),
+        ):
+            button.setIcon(qta.icon(icon_name))
+            button.clicked.connect(callback)
+        self.ribbon = RibbonBar(ui.groupBox_ai_ribbon)
 
     def _setup_prompt_completion(self) -> None:
         """Create the prompt completion popup and initialize transient state."""
@@ -1890,8 +1922,9 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.plainTextEdit_question.clear()
         self.ui.progressBar_ai.setRange(0, 100)
         self.ui.progressBar_ai.setValue(0)
-        self.ui.pushButton_delete.setEnabled(False)
+        self._update_chat_management_buttons(0)
         self.ui.pushButton_undo.setEnabled(False)
+        self.ui.toolButton_undo_changes.setEnabled(False)
         self.update_chat_window(scroll_to_bottom=False)
         self._hide_transient_chat_overlays()
 
@@ -1917,6 +1950,7 @@ class DialogAIChat(QtWidgets.QDialog):
             except Exception:
                 enabled = False
         self.ui.pushButton_undo.setEnabled(enabled)
+        self.ui.toolButton_undo_changes.setEnabled(enabled)
 
     def _on_project_data_changed(self, tables, source):
         """Refresh Undo after project writes, including external MCP writes."""
@@ -1978,6 +2012,8 @@ class DialogAIChat(QtWidgets.QDialog):
     def set_sidebar_mode(self, enabled):
         """Switch dialog internals between main view and sidebar view."""
 
+        self.ui.groupBox_ai_ribbon.setVisible(not enabled)
+        self.ui.widget_left_buttons.setVisible(enabled)
         selected_rows = self._selected_chat_rows()
         self.ui.treeView_chat_list.setSelectionMode(
             QtWidgets.QAbstractItemView.SelectionMode.SingleSelection
@@ -2063,17 +2099,17 @@ class DialogAIChat(QtWidgets.QDialog):
             ),
         )
 
-    def _new_chat_menu_icon(self, target: str) -> QtGui.QIcon:
+    def _new_chat_menu_icon(self, target: str, *, highlighted: bool = True) -> QtGui.QIcon:
         """Return the icon for one New-menu target."""
 
         if target == 'new_general_chat':
-            return general_chat_icon(self.app)
+            return general_chat_icon(self.app, highlighted=highlighted)
         if target == 'new_topic_exploration':
-            return topic_exploration_icon(self.app)
+            return topic_exploration_icon(self.app, highlighted=highlighted)
         if target == 'new_text_analysis':
-            return text_analysis_icon(self.app)
+            return text_analysis_icon(self.app, highlighted=highlighted)
         if target == 'new_code_analysis':
-            return code_analysis_icon(self.app)
+            return code_analysis_icon(self.app, highlighted=highlighted)
         return QtGui.QIcon()
 
     def _create_new_chat_menu(self) -> tuple[QtWidgets.QMenu, dict[str, QtGui.QAction]]:
@@ -2094,9 +2130,13 @@ class DialogAIChat(QtWidgets.QDialog):
     def _new_chat_menu_global_pos(self) -> QtCore.QPoint:
         """Return the popup position for the New-session menu."""
 
-        button_rect = self.ui.pushButton_new_analysis.rect()
-        bottom_left_point = button_rect.bottomLeft()
-        return self.ui.pushButton_new_analysis.mapToGlobal(bottom_left_point)
+        if self.ui.groupBox_ai_ribbon.isHidden():
+            anchor = self.ui.pushButton_new_analysis
+        elif self.ui.toolButton_new_chat.isVisible():
+            anchor = self.ui.toolButton_new_chat
+        else:
+            anchor = self.ui.groupBox_ai_ribbon
+        return anchor.mapToGlobal(anchor.rect().bottomLeft())
 
     def _trigger_new_chat_menu_target(self, target: str) -> bool:
         """Execute one New-session target by its link/menu id."""
@@ -2178,7 +2218,9 @@ class DialogAIChat(QtWidgets.QDialog):
         try:
             if len(link_path) == 1 and link_path[0] == 'new':
                 if self._use_ai_agent_tab_menu_links_as_actions():
-                    raise ValueError(_('This menu is shown from the New button. Please use the New button at the bottom left.'))
+                    if self.ui.groupBox_ai_ribbon.isHidden():
+                        raise ValueError(_('This menu is shown from the New button. Please use the New button at the bottom left.'))
+                    raise ValueError(_('Choose an action in the New group on the ribbon.'))
                 self._popup_new_chat_menu()
                 return True
             if len(link_path) == 1 and link_path[0] == 'permissions':
@@ -5727,6 +5769,7 @@ data collected. This information will accompany every prompt sent to the AI, res
     def update_chat_window(self, scroll_to_bottom: bool = True, *, focus_input: bool = True,
                            stream_preview: Optional[str] = None) -> None:
         """Render the current conversation and refresh the chat controls."""
+        self._transcript_message_rows.clear()
         multi_selection = getattr(self, '_multi_chat_selection_active', False)
         self.ui.toolButton_add_to_question.setEnabled(not multi_selection and self._prompt_completion_enabled())
         self._follow_ai_output_layout = scroll_to_bottom and self.current_chat_idx >= 0 and not multi_selection
@@ -5842,6 +5885,9 @@ data collected. This information will accompany every prompt sent to the AI, res
                     # Only visible non-status message types flush the buffered status block.
                     if msg_type in ('user', 'ai', 'info'):
                         flush_agent_status_block()
+
+                    if msg_type in ('user', 'ai'):
+                        self._transcript_message_rows[msg[0]] = len(messages)
 
                     if msg_type == 'user':
                         txt = self._render_markdown_with_prompt_refs(msg[4])
@@ -6028,6 +6074,14 @@ data collected. This information will accompany every prompt sent to the AI, res
         else:
             self.ui.treeView_chat_list.setCurrentIndex(index)
 
+    def _update_chat_management_buttons(self, selection_count: int) -> None:
+        """Match the ribbon actions to the chat list context menu."""
+        self.ui.toolButton_search_chats.setEnabled(self.chat_history_conn is not None and bool(self.chat_list))
+        self.ui.toolButton_rename_chat.setEnabled(selection_count == 1)
+        self.ui.toolButton_export_chat.setEnabled(selection_count == 1)
+        self.ui.toolButton_delete_chat.setEnabled(selection_count > 0)
+        self.ui.pushButton_delete.setEnabled(selection_count > 0)
+
     def chat_list_selection_changed(self, selected=None, deselected=None, force_update=False):
         self._dismiss_prompt_completion(accept=False)
         previous_multi_selection = self._multi_chat_selection_active
@@ -6035,7 +6089,7 @@ data collected. This information will accompany every prompt sent to the AI, res
         current_row = selected_rows[0] if len(selected_rows) == 1 else -1
         with QtCore.QSignalBlocker(self.ui.comboBox_ai_chats):
             self.ui.comboBox_ai_chats.setCurrentIndex(current_row)
-        self.ui.pushButton_delete.setEnabled(len(selected_rows) > 0)
+        self._update_chat_management_buttons(len(selected_rows))
         self._multi_chat_selection_active = len(selected_rows) > 1
         if self._multi_chat_selection_active:
             self.chat_msg_list.clear()
@@ -6046,7 +6100,6 @@ data collected. This information will accompany every prompt sent to the AI, res
         if self._cancel_chat_scope(self.current_chat_idx, ask=True):
             # AI generation is either finished or canceled, we can change to another chat
             self.current_chat_idx = current_row
-            self.ui.pushButton_delete.setEnabled(self.current_chat_idx > -1)
             self.history_update_message_list()
             self.update_chat_window(scroll_to_bottom=False)
             if self.current_chat_idx > -1:
@@ -6100,11 +6153,6 @@ data collected. This information will accompany every prompt sent to the AI, res
                 context_menu.addAction(delete_action)
                 delete_action.triggered.connect(self.delete_chat)
 
-            # The search function will be implemented later:
-            # search_action = QAction("Search all Chats", self)
-            # context_menu.addAction(search_action)
-            # search_action.triggered.connect(self.search_chat)
-
         if len(context_menu.actions()) > 0:
             context_menu.exec(self.ui.treeView_chat_list.viewport().mapToGlobal(position))
 
@@ -6152,13 +6200,139 @@ data collected. This information will accompany every prompt sent to the AI, res
         with open(file_name, 'w', encoding='utf-8') as file:
             file.write(plain_text_content)        
     
-    """    
-    def search_chat(self):
-        # Fulll text search over all chats, will be implemented later
-        index = self.ui.treeView_chat_list.currentIndex()
-        if index.isValid():
-            print(f"Searching chat: {index.data()}")
-    """
+    def search_chat(self) -> None:
+        """Find text in saved chats and open the selected result."""
+        if self.chat_history_conn is None:
+            return
+
+        dialog = QtWidgets.QDialog(self)
+        ui = Ui_Dialog_ai_chat_search()
+        ui.setupUi(dialog)
+        dialog.setStyleSheet(self.font)
+        results = ui.treeWidget_results
+        results.header().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeMode.Interactive)
+        results.setColumnWidth(0, 205)
+        open_button = ui.buttonBox.button(QtWidgets.QDialogButtonBox.StandardButton.Open)
+        open_button.setEnabled(False)
+        open_button.setAutoDefault(False)
+        results.currentItemChanged.connect(lambda item, previous: open_button.setEnabled(item is not None))
+        ui.buttonBox.accepted.connect(dialog.accept)
+        ui.buttonBox.rejected.connect(dialog.reject)
+        results.itemActivated.connect(dialog.accept)
+        pattern: re.Pattern | None = None
+
+        def clear_results(query: str) -> None:
+            results.clear()
+            ui.label_status.clear()
+            ui.pushButton_search.setEnabled(bool(query.strip()))
+
+        def run_search() -> None:
+            nonlocal pattern
+            query = ui.lineEdit_query.text()
+            clear_results(query)
+            if not query.strip():
+                return
+            pattern = re.compile(r'\s+'.join(re.escape(word) for word in query.split()), re.IGNORECASE)
+            QtWidgets.QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            try:
+                matches = self._find_chat_matches(pattern)
+            except sqlite3.Error:
+                logger.exception("Could not search chat history")
+                ui.label_status.setText(_("Could not search chat history."))
+                return
+            finally:
+                QtWidgets.QApplication.restoreOverrideCursor()
+            items = []
+            for chat_id, message_id, title, excerpt in matches:
+                item = QtWidgets.QTreeWidgetItem([title, excerpt])
+                item.setData(0, Qt.ItemDataRole.UserRole, (chat_id, message_id))
+                item.setToolTip(0, f"<qt>{html_lib.escape(title)}</qt>")
+                item.setToolTip(1, f"<qt>{html_lib.escape(excerpt)}</qt>")
+                items.append(item)
+            results.addTopLevelItems(items)
+            if items:
+                results.setCurrentItem(items[0])
+                ui.label_status.setText(_("Matches found: {count}").format(count=len(items)))
+            else:
+                ui.label_status.setText(_("No matching chats or messages found."))
+
+        ui.lineEdit_query.textChanged.connect(clear_results)
+        ui.pushButton_search.clicked.connect(run_search)
+        ui.lineEdit_query.setFocus()
+        if dialog.exec() and results.currentItem() is not None and pattern is not None:
+            chat_id, message_id = results.currentItem().data(0, Qt.ItemDataRole.UserRole)
+            self._open_chat_match(chat_id, message_id, pattern)
+        dialog.deleteLater()
+
+    def _find_chat_matches(self, pattern: re.Pattern) -> list[tuple[int, int | None, str, str]]:
+        """Find one result per matching title or visible message."""
+        titles = {chat_id: self._display_chat_name(name, analysis_type)
+                  for chat_id, name, analysis_type, *_ in self.chat_list}
+        matches = [(chat_id, None, title, _("Chat title"))
+                   for chat_id, title in titles.items() if pattern.search(title)]
+        if self.chat_history_conn is None:
+            return matches
+
+        document = QtGui.QTextDocument()
+        rows = self.chat_history_conn.execute(
+            "SELECT m.chat_id, m.id, m.msg_type, m.msg_content "
+            "FROM chat_messages AS m JOIN chats AS c ON c.id = m.chat_id "
+            "WHERE m.msg_type IN ('user', 'ai') ORDER BY c.date DESC, c.id DESC, m.id"
+        )
+        for chat_id, message_id, role, content in rows:
+            title = titles.get(chat_id)
+            if title is None:
+                continue
+            document.setHtml(self._render_markdown_with_prompt_refs(content, style_role=role))
+            plain_text = document.toPlainText()
+            match = pattern.search(plain_text)
+            if match is None:
+                continue
+            start = max(0, match.start() - 45)
+            end = min(len(plain_text), max(match.end() + 65, start + 110))
+            excerpt = " ".join(plain_text[start:end].split())
+            if start > 0:
+                excerpt = "…" + excerpt
+            if end < len(plain_text):
+                excerpt += "…"
+            matches.append((chat_id, message_id, title, excerpt))
+        return matches
+
+    def _open_chat_match(self, chat_id: int, message_id: int | None, pattern: re.Pattern) -> None:
+        """Open a chat by ID and scroll to the matching message after layout."""
+        row = self.find_chat_idx(chat_id)
+        if row is None:
+            return
+        self._set_chat_list_current_row(row)
+        if self.current_chat_idx != row or self._multi_chat_selection_active:
+            return
+
+        def scroll_to_match() -> None:
+            if self._chat_id_for_index() != chat_id or self._multi_chat_selection_active:
+                return
+            self._follow_ai_output_layout = False
+            if message_id is None:
+                self.restore_ai_output_top_anchor({"mode": "top"})
+                return
+            message_row = self._transcript_message_rows.get(message_id)
+            if message_row is None or message_row >= len(self.transcript.labels):
+                return
+            # Refresh the scroll range when switching chats leaves the viewport size unchanged.
+            self.transcript.message_layout.activate()
+            self.ui.chat_output_layout.activate()
+            QtCore.QCoreApplication.sendEvent(
+                self.ui.scrollArea_ai_output, QtCore.QEvent(QtCore.QEvent.Type.LayoutRequest)
+            )
+            document = self.transcript.labels[message_row].text_document()
+            plain_text = document.toPlainText()
+            # Start after the author's heading, which is not part of the search.
+            match = pattern.search(plain_text, plain_text.find("\n") + 1)
+            char_pos = len(plain_text[:match.start()].encode("utf-16-le")) // 2 if match else 0
+            self.restore_ai_output_top_anchor(
+                {"mode": "message", "index": message_row, "char_pos": char_pos, "offset": -8}
+            )
+
+        QtCore.QTimer.singleShot(0, scroll_to_match)
 
     def button_new_clicked(self):
         """Open the shared New-session popup used by button and placeholder links."""

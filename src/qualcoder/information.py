@@ -746,7 +746,7 @@ These reports summarise patterns across the project rather than showing every co
 """)
 
 
-def ai_agent_tab_info(ai_enabled: bool = True):
+def ai_agent_tab_info(ai_enabled: bool = True) -> str:
     """Return translated Markdown for the AI Agent tab placeholder."""
 
     markdown_text = _("""# AI Agent
@@ -788,6 +788,14 @@ the AI Agent is allowed to do in your project.
 - Open the [AI menu](qualcoder://menu/ai) for more options, for example to edit predefined prompts in the
 [prompt library](qualcoder://menu/ai/ai_prompts), or start [AI assisted coding](qualcoder://menu/ai/ai_search_and_coding).
 """)
+
+    # Keep the existing Markdown translation available until the new instructions are translated.
+    markdown_text = markdown_text.replace(
+        'To begin, use the ["New" button](qualcoder://ai_agent_tab/new) at \n'
+        'the bottom left and choose one of the options described below.',
+        'To begin, choose one of the options below.',
+        1,
+    )
 
     warning_block = ""
     if not ai_enabled:
