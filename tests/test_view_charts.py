@@ -359,6 +359,16 @@ class TestChartInBrowser(TestCase):
         self.assertEqual((square + self.VERY_LONG[:100] + "\u2026",) + figure.layout.yaxis.ticktext[1:],
                          shown.layout.yaxis.ticktext)
 
+    def test_stored_code_colour_is_read_as_the_rest_of_the_program_reads_it(self):
+        readable = {"#F2A200": "#F2A200", "#f2a200": "#f2a200", "#abc": "#aabbcc", "red": "#ff0000",
+                    "#80F0E68C": "#f0e68c"}
+        for stored, colour in readable.items():
+            with self.subTest(stored=stored):
+                self.assertEqual(colour, ViewCharts._readable_code_colour(stored))
+        for stored in (None, "", "#12", "#F2A20", "notacolour", " #F2A200", 12):
+            with self.subTest(stored=stored):
+                self.assertEqual("", ViewCharts._readable_code_colour(stored))
+
     def test_very_long_names_are_cut_in_the_legend(self):
         shown = self.browser_figure(sample_figures(self.VERY_LONG)["stacked bar"])
         self.assertEqual([self.VERY_LONG[:100] + "\u2026", "Fear"], [trace.name for trace in shown.data])

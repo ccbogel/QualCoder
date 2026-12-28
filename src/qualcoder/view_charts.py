@@ -1621,6 +1621,7 @@ function downloadCsv() {{
         for code in self.codes:
             code['count'] = 0
             code['parentname'] = ""
+            code['color'] = self._readable_code_colour(code['color'])
         for cat in self.categories:
             cat['count'] = 0
             cat['parentname'] = ""
@@ -2810,6 +2811,18 @@ function downloadCsv() {{
             return '#000000'
         luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255
         return '#000000' if luminance > 0.5 else '#FFFFFF'
+
+    @staticmethod
+    def _readable_code_colour(stored):
+        """ Colour of a code as the rest of the program reads it. Empty when the stored text is not a colour,
+        so the code is drawn grey like one without colour. """
+
+        text = str(stored or "")
+        colour = QtGui.QColor(text)
+        if not colour.isValid():
+            return ""
+        # A name or a short form is written as #rrggbb, which every library that draws the charts reads
+        return text if re.fullmatch("#[0-9a-fA-F]{6}", text) else colour.name()
 
     def _code_colours(self):
         """ {code name: colour}. Grey when a code has no colour assigned. """
