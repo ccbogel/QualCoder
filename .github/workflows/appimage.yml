@@ -94,30 +94,30 @@ jobs:
           libxml2-dev libfyaml-dev libcurl4-openssl-dev libxmlb-dev \
           xsltproc docbook-xsl libzstd1 libzstd-dev zstd libwayland-client0 \
           libwayland-dev gperf libc-devtools gettext itstool cmake bash-completion \
-          docbook-xsl-ns
+          docbook-xsl-ns appstream
         curl -LsSf https://astral.sh/uv/install.sh | sh
         echo "Sourcing uv to PATH"
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
     
-    - name: Build AppStream from source (version 1.2.4)
-      run: |
-        APPSTREAM_VERSION=1.2.4
-
-        curl -LsSf "https://github.com/ximion/appstream/archive/refs/tags/v${APPSTREAM_VERSION}.tar.gz" \
-              -o /tmp/appstream.tar.gz || exit 1
-        tar -xzf /tmp/appstream.tar.gz -C /tmp || exit 1
-
-        (
-          cd "/tmp/appstream-${APPSTREAM_VERSION}" || exit 1
-          meson setup build \
-              --prefix="/usr/local" \
-              --buildtype=release \
-              -Dapidocs=false -Dstemming=false -Dsystemd=false \
-            || exit 1
-          sudo ninja -C build install || exit 1
-        ) || exit 1
-
-        command -v appstreamcli >/dev/null || exit 1
+    #- name: Build AppStream from source (version 1.2.4)
+    #  run: |
+    #    APPSTREAM_VERSION=1.2.4
+    #
+    #    curl -LsSf "https://github.com/ximion/appstream/archive/refs/tags/v${APPSTREAM_VERSION}.tar.gz" \
+    #          -o /tmp/appstream.tar.gz || exit 1
+    #    tar -xzf /tmp/appstream.tar.gz -C /tmp || exit 1
+    #
+    #    (
+    #      cd "/tmp/appstream-${APPSTREAM_VERSION}" || exit 1
+    #      meson setup build \
+    #          --prefix="/usr/local" \
+    #          --buildtype=release \
+    #          -Dapidocs=false -Dstemming=false -Dsystemd=false \
+    #        || exit 1
+    #      sudo ninja -C build install || exit 1
+    #    ) || exit 1
+    #
+    #    command -v appstreamcli >/dev/null || exit 1
 
     - name: Run uv-req-sync
       run: uv run --project dev/uv_req_sync force-req-sync  || exit 1
