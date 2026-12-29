@@ -95,7 +95,6 @@ jobs:
           xsltproc docbook-xsl libzstd1 libzstd-dev zstd libwayland-client0 \
           libwayland-dev gperf libc-devtools gettext itstool cmake bash-completion \
           docbook-xsl-ns
-        rm -rf /var/lib/apt/lists/*
         curl -LsSf https://astral.sh/uv/install.sh | sh
         echo "Sourcing uv to PATH"
         echo "$HOME/.local/bin" >> "$GITHUB_PATH"
