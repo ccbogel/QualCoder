@@ -75,7 +75,7 @@ if [ -z "${1:-}" ]; then
     printf "%b" "Usage: $0 <container>(bool)"
     exit 1
 fi
-CONTAINER="${1:-}"/bin
+CONTAINER="${1:-}"
 [[ "$CONTAINER" == true || "$CONTAINER" == false ]] || {
     echo "ERROR: $CONTAINER is not a boolean value recognized in bash" ;
     echo "Please either use \"true\" or \" false\" with lowercase and unquoted" ;

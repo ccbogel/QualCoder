@@ -1,10 +1,35 @@
+"""
+Unified place for the logger to come from
+
+---
+
+This file is part of QualCoder.
+
+QualCoder is free software: you can redistribute it and/or modify it under the
+terms of the GNU Lesser General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+QualCoder is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License along with QualCoder.
+If not, see <https://www.gnu.org/licenses/>.
+
+Author: Alberto Antonio Rebonatto Neto (BetoNetu)
+https://github.com/ccbogel/QualCoder
+https://qualcoder-org.github.io
+https://qualcoder.wordpress.com/
+https://qualcoder.org/
+"""
+
 import logging
 from datetime import datetime
 from pathlib import Path
 from sys import stderr
 
 _THIS_FILE=Path(__file__)
-ROOT=_THIS_FILE.parent.parent.parent.parent.parent.parent
+ROOT=_THIS_FILE.parent.parent.parent.parent.parent
 """Project root"""
 
 log_dir=ROOT/"log"

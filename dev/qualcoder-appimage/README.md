@@ -29,25 +29,27 @@ build-appimage [-h] [-v VERSION] [-c]
 Arguments:
 
 ```
-  -h, --help                      show this help message and exit
-  -c, --container                 whether the AppImage would be built on a container or not
+  -h, --help         show this help message and exit
+  -c, --container    weather the AppImage Would be built on a container or not
+  --clear-logs       pass this flag to clear the AppImage logs
+  -m, --metadata     only runs the AppImage metadata update
 ```
 
 ##### Running locally:
 
 >[!CAUTION]
-> Running the script directly thorught `bash dev/qualcoder-appimage/build-appimage/build_appimage.sh` is possible
-> but you'd need to pass the following args to the script: <version> (ex: 4.0) <container>(bool) "<zsync URI>" (zsync|<URL||file://path>)"
+> Running the script directly thorught `bash dev/qualcoder-appimage/build_appimage.sh` is possible
+> but you'd need to pass the following args to the script: <container>(bool)"
 > e.g.
 > ```bash
-> bash build_appimage.sh 1.0 true "gh-releases-zsync|ccbogek|QualCoder|latest|QualCoder-*-x86_64.AppImage.zsync"
+> bash build_appimage.sh true
 > ``` 
-> This is however not recomended and you'd run that at yout own risk
+> Be carefull you'd run that at yout own risk
 
 When no `-c`/`--container` flag is passed, the utility runs the build directly on the host (if it is a linux). Ensure the build dependencies for the target AppImage are available on your system.
 
 ```bash
-cd dev/qualcoder-appimage               # Goes to the utility root
+cd dev/qualcoder-appimage           # Goes to the utility root
 python -m venv .venv                # create a virtual environment
 
 # Activate the virtual environment
@@ -58,6 +60,7 @@ source .venv/bin/activate           # Unix like (Mac, Linux, BSD, etc)
 pip install docker version
 cd src                              # goes into the src dir
 python -m build_appimage -c
+python -m build_appimage.metadata   # only generates the metadata for the AppImage
 ```
 
 ##### Running with uv:
@@ -65,16 +68,17 @@ python -m build_appimage -c
 If you use `uv`, you can run the utility without manually creating or activating a virtual environment. From the utility root:
 
 ```bash
-cd dev/qualcoder-appimage
+cd dev/qualcoder-appimage    # Goes to the utility root
 uv run build-appimage        # local build
 uv run build-appimage -c     # containerized build
+uv run generate-metadata     # only generates the metadata AppImage
 ```
 
 Alternatively, pass the `--project` flag from the application root:
 
 ```bash
 uv run --project dev/qualcoder-appimage build-appimage
-uv run --project dev/qualcoder-appimage build-appimage -c
+uv run --project dev/qualcoder-appimage metadata-generate # same as -m
 ```
 
 ##### Running with a container:

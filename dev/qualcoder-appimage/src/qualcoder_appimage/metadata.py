@@ -1,3 +1,28 @@
+"""
+Metadata update/addition inside the appimage
+
+---
+
+This file is part of QualCoder.
+
+QualCoder is free software: you can redistribute it and/or modify it under the
+terms of the GNU Lesser General Public License as published by the Free Software
+Foundation, either version 3 of the License, or (at your option) any later version.
+
+QualCoder is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+See the GNU General Public License for more details.
+
+You should have received a copy of the GNU Lesser General Public License along with QualCoder.
+If not, see <https://www.gnu.org/licenses/>.
+
+Author: Alberto Antonio Rebonatto Neto (BetoNetu)
+https://github.com/ccbogel/QualCoder
+https://qualcoder-org.github.io
+https://qualcoder.wordpress.com/
+https://qualcoder.org/
+"""
+
 import logging
 import re
 import sys
@@ -185,7 +210,10 @@ def fomrat_metadata_file(_METADATA_FILE:Path,_ver:str,_TODAY:str,logger:logging.
             b) The AppImage Specification notes that <id> MUST NOT HAVE ".desktop".
             However appimagetool (the backend which many tools that build appimage 
             use) is notoriously inconstant and during testing the build only did not fail 
-            with id = desktop-id - Beto/Alberto
+            with id = desktop-id
+            c) The pedantic error it might happen is because I have QualCoder instead of QualCoder
+            in the id (org.qualcoder.QualCoder) 
+             - Beto/Alberto
             -->"""))
 
     with open(_METADATA_FILE,"w") as w:
@@ -227,7 +255,9 @@ def fetch_items_from_road_map(section: str) -> list[str]|None:
 
 def _print_or_log(
     object:str,
-    value:None|Literal["warning","info","error"]=None, logger:logging.Logger|None=None)->None:
+    value:None|Literal["warning","info","error"]=None, 
+    logger:logging.Logger|None=None
+)->None:
     """print or logs depending on the value"""
     if value is not None and logger is not None:
         match value:

@@ -22,7 +22,6 @@ https://qualcoder-org.github.io
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
-
 import argparse
 import json
 import logging
@@ -31,10 +30,10 @@ import sys
 from datetime import datetime
 from operator import itemgetter
 from pathlib import Path
+from typing import Any
 
 import requests
 
-from qualcoder_appimage.logger import logger
 from qualcoder_appimage.metadata import create_new_version_on_metadata
 
 try:
@@ -51,9 +50,9 @@ except (ModuleNotFoundError, FileNotFoundError, TypeError, ImportError, ImportWa
 
 TODAY=datetime.now()
 """Today's date"""
-ROOT=Path(__file__).parent.parent.parent.parent.parent.parent
+ROOT=Path(__file__).parent.parent.parent.parent.parent
 """Project root"""
-BUILD = ROOT/"appimage-runtime-cache"
+BUILD = ROOT/"build/AppImage"
 """build_dir"""
 METAINFO_XML=ROOT/"dev"/"qualcoder-appimage"/"usr"/"share"/"metainfo"/"io.github.ccbogel.qualcoder.appdata.xml"
 "io.github.ccbogel.qualcoder.appdata.xml's path"
@@ -68,11 +67,158 @@ DOCKER_ERR:tuple=(
     docker.errors.NotFound
 )
 
+
+def docker_container_run():
+    """
+    Run the AppImage Build Container with docker
+    """
+
+    args: argparse.Namespace=_intermediate_arg_parse()
+
+    from qualcoder_appimage.logger import logger
+
+    logger.info("-----------------------------")
+    logger.info("Starting to Build QC AppImage")
+    logger.info("--------------------------------")
+    logger.info("Determining Python version")
+    logger.info("--------------------------------")
+    
+    # Checks the earliest maintained python version from 3.12
+    py_ver=check_python_version(logger)
+    logger.info(f"Python Version: {py_ver}")
+
+    dist=ROOT/"dist"
+    dist_AppImage=dist/"AppImage"
+    dist_AppImage.mkdir(exist_ok=True,parents=True)
+
+    volumes_list: dict[str, dict[str, str]]={
+        f"{ROOT}":{"bind":"/src","mode":"ro"},
+        f"{dist_AppImage}":{"bind":"/out","mode":"rw"},
+    }
+    """Each Volume follow the following schema:
+    ```python
+    volume:dict[str, dict[str, str]]]={
+        "host/volume/path" : {
+            "bind" : "container/volume/path",
+            "mode" : "mode"}}"""
+    
+    logger.info("--------------------------------")
+    logger.info("Parsing args")
+    logger.info("--------------------------------")
+
+    container_PyBool:bool=args.container
+
+    if container_PyBool is False:
+        container_bash_bool="false"
+    
+    if container_PyBool is True:
+        container_bash_bool="true"
+
+    # Nuclear fallback option
+    if sys.platform != 'linux' and container_PyBool is False:
+        logger.warning("Host system is not a Linux machine, using the container option")
+        container_bash_bool="true"
+        container_PyBool=True
+
+    logger.info(f"Container: {container_bash_bool}")
+    
+    bash_script_callup=f"bash /tmp/build_appimage.sh {container_bash_bool}"
+    command=["bash","-c",
+    f"cp src/build_appimage.sh /tmp/ && {bash_script_callup}"
+    ]
+    """
+    the command to run the script
+    """
+
+    logger.info("Updating metadata...")
+    if (metadata_returncode:=create_new_version_on_metadata(logger)) != 0:
+        logger.error("AppStream Metadata failed to be updated")
+        logger.info("Aborted") 
+    else:
+        logger.info(f"Metdata was updated: create_new_version_on_metadata returned {metadata_returncode}")
+
+    #Make pre-pacakge hook executable
+    _hook_cmd=["chmod", "+x", f"{ROOT}/dev/qualcoder-appimage/prepackage_hook.sh"]
+    subprocess.run(_hook_cmd, check=False,)
+    
+    
+    if container_PyBool is True:
+        logger.name="Container"
+        # Container
+        ubuntu_ver=define_ubuntu_version(logger)
+        logger.info("--------------------------------")
+        logger.info(f"Starting Ubuntu {ubuntu_ver} Container")
+        logger.info(f"Running: {bash_script_callup}")
+
+        try:
+            client:docker.client.DockerClient=docker.from_env()
+            container:docker.models.containers.Container=client.containers.run(
+                image=f"ubuntu:{ubuntu_ver}",
+                remove=True, # Make it a throwaway container
+                tmpfs={"/work": "rw,exec,mode=0755,size=10g"},
+                volumes=volumes_list,
+                #mounts=mounts,
+                detach=True,
+                command=command,
+            )
+            for chunk in container.logs(stream=True, follow=True, stdout=True, stderr=True):
+                line = chunk.decode(errors="replace").rstrip("\n")
+                if line:
+                    logger.info(line)
+
+            exit_code:int = container.wait().get("StatusCode",1)  
+            logger.info(f"Container Exit Code: {exit_code}")
+        except DOCKER_ERR:
+            logger.exception("Please install docker an verify it is running before trying agains")
+            sys.exit(1)
+    else:
+        import threading
+        logger.name="bash"
+        def _pump(stream, log_fn):
+            """Drain one pipe in its own thread, logging each line."""
+            for line in stream:
+                log_fn("[subprocess] %s", line.rstrip())
+
+        local_cmd = ["bash", f"{SCRIPT}", f"{container_bash_bool}"]
+        logger.info("--------------------------------")
+        logger.info("Starting Build Script (locally)")
+        logger.info("--------------------------------")
+
+        with subprocess.Popen(
+            local_cmd,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            bufsize=1,  # Line-buffered
+        ) as proc:
+            t_out = threading.Thread(
+                target=_pump, args=(proc.stdout, logger.info), daemon=True
+            )
+            t_err = threading.Thread(
+                target=_pump, args=(proc.stderr, logger.warning), daemon=True
+            )
+            t_out.start()
+            t_err.start()
+            t_out.join()
+            t_err.join()
+        
+        exit_code: int | Any=proc.returncode
+        logger.info("Finished (returncode=%d)", exit_code)
+
+    logger.name="qc-build-appimage"
+    if check_appimagedist_appimage() is True and exit_code == 0:
+        logger.info("Build Done!")
+        sys.exit(0)
+    else:
+        logger.warning("The AppImage is missing. The build may have failed. Please check the build log")
+        sys.exit(1)
+
+
 # ============================
 # Version buildtime functions
 # ============================
 
-def _calculate_aprox_ubuntu_version(logger:logging.Logger=logger) -> str:
+def _calculate_aprox_ubuntu_version(logger:logging.Logger) -> str:
     """A less reliable way to detrmine the an
     approximate version based on current date.
     A fallback if the API version fails.
@@ -118,7 +264,7 @@ def _calculate_aprox_ubuntu_version(logger:logging.Logger=logger) -> str:
     logger.info(f"Ubuntu Vesion: {ver}")
     return ver
 
-def define_ubuntu_version(logger:logging.Logger=logger)-> str|None:
+def define_ubuntu_version(logger:logging.Logger)-> str|None:
     """
     A way to decide with version fo ubuntu is 
     the latest LTS based on the date using an 
@@ -157,7 +303,7 @@ def define_ubuntu_version(logger:logging.Logger=logger)-> str|None:
     else:
          _calculate_aprox_ubuntu_version(logger)
 
-def _define_python_version(logger:logging.Logger=logger)->str:
+def _define_python_version(logger:logging.Logger)->str:
     """
     Define the earliest maintained python version first by the API
     (respecting the minimal 3.12), if it fails, deafault to users version
@@ -191,7 +337,7 @@ def _define_python_version(logger:logging.Logger=logger)->str:
     else:
         return f"{sys.version_info.major}.{sys.version_info.minor}"
 
-def check_python_version(logger:logging.Logger=logger)->str:
+def check_python_version(logger:logging.Logger)->str:
     """
     Check the "defined" version against the version in ROOT/.python-version.
     """
@@ -227,8 +373,9 @@ def argument_parser()->argparse.Namespace:
 
     Implemented
 
-    -h | --help (builtin)
-    -c | --container
+    -h, --help         show this help message and exit
+    -c, --container    weather the AppImage Would be built on a container or not
+    --clear-logs       pass this flag to clear the AppImage logs
     """
     parser= argparse.ArgumentParser(
         prog="build-appimage",
@@ -240,187 +387,69 @@ def argument_parser()->argparse.Namespace:
         help="weather the AppImage Would be built on a container or not"   
     )
 
+    parser.add_argument(
+        "--clear-logs",action="store_true",
+        help="pass this flag to clear the AppImage logs"
+    )
+
+    parser.add_argument(
+        "-m","--metadata",action="store_true",
+        help="only runs the AppImage metadata update"
+    )
+
     args=parser.parse_args()
     return args
 
-def recursive_cleanup(dir:Path,logger:logging.Logger=logger):
-    for file in dir.iterdir():
-        if file.is_dir():
-            logger.info(f"{file} is a dir! Going inside...")
-            recursive_cleanup(file,logger)
-            if len(list(dir.iterdir())) > 0:
-                dir.rmdir()
-                logger.info(f"{file} removed!")
+# ============================
+# Cleanups
+# ============================
+
+def cleanup_logs()->None:
+    """
+    clean log/ for appimage-*.log
+    """
+    if (ROOT/"log").exists():
+        for file in (ROOT/"log").iterdir():
+            if file.suffix != ".log" or not file.name.startswith("appimage"):
+                continue
+            file.unlink(missing_ok=True)
+        if len(list((ROOT/"log").iterdir())) > 0:
+            print(f"{(ROOT/"log")} is not empty. Keeping it")
         else:
-            file.unlink()
-            logger.info(f"{file} removed!")
-
-def cleanup(logger:logging.Logger=logger)->None:
-    """
-    Cleanup build Artifacts
-    """
-    logger.info("-----------------------------")
-    logger.info("Starting to Build QC AppImage")
-    logger.info("--------------------------------")
-    logger.info("Starting to Build QC AppImage")
-    logger.info("Cleaning up cache")
-    (ROOT/"pylock.toml").unlink(missing_ok=True)
-    (ROOT/"pylock.build.toml").unlink(missing_ok=True)
-    (ROOT/"uv.lock").unlink(missing_ok=True)
-    for file in BUILD.iterdir():
-        recursive_cleanup(file,logger)
-
-    if len(list(BUILD.iterdir())) > 0:
-        BUILD.rmdir()
-    logger.info("-----------------------------")
-    logger.info("Cleanup Done")
-    logger.info("--------------------------------")
+            (ROOT/"log").rmdir()
+    else:
+        print(f"{(ROOT/"log")} don't Exist")
+        sys.exit(1)
 
 # ============================
 # Container
 # ============================
-def check_appimage_dist()->bool:
+def check_appimagedist_appimage()->bool:
     dist=ROOT/"dist"/"AppImage"
     for file in dist.iterdir():
         if file.suffix == ".AppImage":
             return True
     return False
 
-def docker_container_run(logger:logging.Logger=logger):
+def _intermediate_arg_parse()-> argparse.Namespace:
     """
-    Run the AppImage Build Container with docker
+    Run the clear and metadata step so they dont
+    create a logger
     """
-
-    args=argument_parser()
+    args: argparse.Namespace=argument_parser()
     
-    logger.info("-----------------------------")
-    logger.info("Starting to Build QC AppImage")
-    logger.info("--------------------------------")
-    logger.info("Determining Python version")
-    logger.info("--------------------------------")
-    
-    # Checks the earliest maintained python version from 3.12
-    py_ver=check_python_version(logger)
-    logger.info(f"Python Version: {py_ver}")
-
-    dist=ROOT/"dist"
-    dist_AppImage=dist/"AppImage"
-    dist_AppImage.mkdir(exist_ok=True,parents=True)
-
-    volumes_list: dict[str, dict[str, str]]={
-        f"{ROOT}":{"bind":"/src","mode":"ro"},
-        f"{dist_AppImage}":{"bind":"/out","mode":"rw"},
-    }
-    """Each Volume follow the following schema:
-    ```python
-    volume:dict[str, dict[str, str]]]={
-        "host/volume/path" : {
-            "bind" : "container/volume/path",
-            "mode" : "mode"}}"""
-    
-    logger.info("--------------------------------")
-    logger.info("Parsing args")
-    logger.info("--------------------------------")
-
-    container_PyBool:bool=args.container
-
-    if container_PyBool is False:
-        container_bash_bool="false"
-    
-    if container_PyBool is True:
-        container_bash_bool="true"
-
-    # Nuclear fallback option
-    if sys.platform != 'linux' and container_PyBool is False:
-        logger.warning("Host system is not a Linux machine, using the container option")
-        container_bash_bool="true"
-
-    logger.info(f"Container: {container_bash_bool}")
-    
-    bash_script_callup=f"bash /tmp/build_appimage.sh {container_bash_bool}"
-    command=["bash","-c",
-    f"cp src/build_appimage.sh /tmp/ && {bash_script_callup}"
+    # Clear and solo metadata
+    args_test:list[bool]=[
+        args.clear_logs,
+        args.metadata
     ]
-    """
-    the command to run the script
-    """
-
-    logger.info("Updating metadata...")
-    if (metadata_returncode:=create_new_version_on_metadata(logger)) != 0:
-        logger.error("AppStream Metadata failed to be updated")
-        logger.info("Aborted") 
-    else:
-        logger.info(f"Metdata was updated: create_new_version_on_metadata returned {metadata_returncode}")
-
-    #Make pre-pacakge hook executable
-    _hook_cmd=["chmod", "+x", f"{ROOT}/dev/qualcoder-appimage/prepackage_hook.sh"]
-    subprocess.run(_hook_cmd, check=False,)
-    
-
-    if container_PyBool is True:
-        # Container
-        ubuntu_ver=define_ubuntu_version(logger)
-        logger.info("--------------------------------")
-        logger.info(f"Starting Ubuntu {ubuntu_ver} Container")
-        logger.info(f"Running: {bash_script_callup}")
-
-        try:
-            client:docker.client.DockerClient=docker.from_env()
-            container:docker.models.containers.Container=client.containers.run(
-                image=f"ubuntu:{ubuntu_ver}",
-                remove=True, # Make it a throwaway container
-                tmpfs={"/work": "rw,exec,mode=0755,size=10g"},
-                volumes=volumes_list,
-                #mounts=mounts,
-                detach=True,
-                command=command,
-            )
-            for chunk in container.logs(stream=True, follow=True, stdout=True, stderr=True):
-                line = chunk.decode(errors="replace").rstrip("\n")
-                if line:
-                    logger.info(line)
-
-            container_exit_code = container.wait()["StatusCode"]  
-            logger.info(f"Container Exit Code: {container_exit_code}")
-            if container_exit_code != 0:
-                logger.info(f"AppImage Build failed! Check {(ROOT/'appimage.log')} for more info")
-                sys.exit(1)
-        except DOCKER_ERR:
-            logger.exception("Please install docker an verify it is running before trying agains")
-            sys.exit(1)
-    else:
-        local_cmd=["bash", f"{SCRIPT}", f"{container_bash_bool}"]
-        logger.info("--------------------------------")
-        logger.info("Starting Build Script\n(locally)")
-        logger.info("--------------------------------")
-        with subprocess.Popen(
-            local_cmd,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True,
-            bufsize=1,  # Line-buffered
-        ) as proc:
-            if proc.stdout is not None and proc.stderr is not None:
-                for line in proc.stdout:
-                    logger.info("[subprocess] %s", line.rstrip())
-                for line in proc.stderr:
-                    logger.warning("[subprocess] %s", line.rstrip())
-        proc.wait()
-    
-    if proc.returncode != 0 or container:
-        logger.warning("The AppImage is missing. The build failed can have failed. Please check the build log")
-        sys.exit(1)
-    
-    logger.info("Finished: %s (returncode=%d)", local_cmd, proc.returncode)
-
-
-    if check_appimage_dist() is True and (proc.returncode == 0 or container_exit_code == 0):
-        logger.info("Build Done!")
-        cleanup(logger)
+    if any(args_test):
+        if args.metadata is True:
+            create_new_version_on_metadata()    
+        if args.clear_logs is True:
+            cleanup_logs() 
         sys.exit(0)
-    else:
-        logger.warning("The AppImage is missing. The build failed have failed. Please check the build log")
-        sys.exit(1)
+    else: return args
 
 def main():
     docker_container_run()
