@@ -156,7 +156,7 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
         libxml2-dev libfyaml-dev libcurl4-openssl-dev libxmlb-dev \
         xsltproc docbook-xsl libzstd1 libzstd-dev zstd libwayland-client0\
         libwayland-dev gperf libc-devtools gettext itstool cmake bash-completion \
-        docbook-xsl-ns
+        docbook-xsl-ns, appstream
     apt-get clean
     rm -rf /var/lib/apt/lists/*
     pretty_echo "apt cache cleaned" false
@@ -164,7 +164,7 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     curl -LsSf https://astral.sh/uv/install.sh | sh
     pretty_echo "Sourcing uv to PATH" false
     source "$HOME/.local/bin/env"
-    appstreamcli_build
+    #appstreamcli_build
 else
     pretty_echo "Starting to Build QC AppImage (no container)" false
     printf "%b\n" "Warning: You're running this script as a test not in an ubuntu container"
@@ -189,27 +189,27 @@ else
 fi
 echo "Done"
 
-if [[ -z "$(command -v appstreamcli)" || "$(appstreamcli --version)" != *"1.2.4"* ]]; then
-    printf "%b\n" "Warning: You do not have Appstream CLI or it is not the version 1.2.4"
-    echo "which is a known good version. This utility/version is required to properly build the appimage"
-    echo "This utility can be quickly installed now and it'll be installed at ~/.local/bin"
-    echo "Would you like to install it?"
-    echo "(Y)es or (N)o?"
-    read -p "" check
-        case "$check" in
-            y|Y) appstreamcli_build ;;
-            n|N)
-            echo "As the tool is needed, the build process will be aborted."
-            echo "Exiting..."
-            exit 0
-            ;;
-            *)
-            echo "Unrecognized option"
-            echo "Aborting!"
-            exit 1
-            ;;
-        esac
-fi
+#if [[ -z "$(command -v appstreamcli)" || "$(appstreamcli --version)" != *"1.2.4"* ]]; then
+#    printf "%b\n" "Warning: You do not have Appstream CLI or it is not the version 1.2.4"
+#    echo "which is a known good version. This utility/version is required to properly build the appimage"
+#    echo "This utility can be quickly installed now and it'll be installed at ~/.local/bin"
+#    echo "Would you like to install it?"
+#    echo "(Y)es or (N)o?"
+#    read -p "" check
+#        case "$check" in
+#            y|Y) appstreamcli_build ;;
+#            n|N)
+#            echo "As the tool is needed, the build process will be aborted."
+#            echo "Exiting..."
+#            exit 0
+#            ;;
+#            *)
+#            echo "Unrecognized option"
+#            echo "Aborting!"
+#            exit 1
+#            ;;
+#        esac
+#fi
 
 # --------------------
 # Build AppImage
