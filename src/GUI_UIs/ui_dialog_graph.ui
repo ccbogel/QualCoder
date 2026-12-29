@@ -256,11 +256,39 @@
        <bool>true</bool>
       </property>
      </widget>
+     <widget class="QToolButton" name="pushButton_appearance">
+      <property name="geometry">
+       <rect>
+        <x>10</x>
+        <y>290</y>
+        <width>28</width>
+        <height>28</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Appearance</string>
+      </property>
+      <property name="accessibleName">
+       <string>Appearance</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
      <widget class="QToolButton" name="pushButton_remove_nodes">
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>360</y>
+        <y>390</y>
         <width>28</width>
         <height>28</height>
        </rect>
@@ -285,7 +313,7 @@
       <property name="geometry">
        <rect>
         <x>10</x>
-        <y>310</y>
+        <y>340</y>
         <width>28</width>
         <height>28</height>
        </rect>
@@ -328,7 +356,7 @@
      <widget class="QToolButton" name="pushButton_export">
       <property name="geometry">
        <rect>
-        <x>902</x>
+        <x>829</x>
         <y>4</y>
         <width>63</width>
         <height>76</height>
@@ -357,7 +385,7 @@ image</string>
      <widget class="QLabel" name="label_zoom">
       <property name="geometry">
        <rect>
-        <x>1099</x>
+        <x>1146</x>
         <y>30</y>
         <width>24</width>
         <height>24</height>
@@ -373,7 +401,7 @@ image</string>
      <widget class="QToolButton" name="pushButton_reveal">
       <property name="geometry">
        <rect>
-        <x>479</x>
+        <x>485</x>
         <y>30</y>
         <width>136</width>
         <height>24</height>
@@ -401,7 +429,7 @@ image</string>
      <widget class="QLabel" name="label_group_show">
       <property name="geometry">
        <rect>
-        <x>332</x>
+        <x>338</x>
         <y>82</y>
         <width>297</width>
         <height>18</height>
@@ -422,7 +450,7 @@ image</string>
      <widget class="Line" name="line_ribbon_2">
       <property name="geometry">
        <rect>
-        <x>632</x>
+        <x>638</x>
         <y>6</y>
         <width>12</width>
         <height>92</height>
@@ -435,7 +463,7 @@ image</string>
      <widget class="QToolButton" name="pushButton_savegraph">
       <property name="geometry">
        <rect>
-        <x>720</x>
+        <x>726</x>
         <y>4</y>
         <width>71</width>
         <height>24</height>
@@ -463,7 +491,7 @@ image</string>
      <widget class="QToolButton" name="pushButton_loadgraph">
       <property name="geometry">
        <rect>
-        <x>720</x>
+        <x>726</x>
         <y>30</y>
         <width>73</width>
         <height>24</height>
@@ -492,7 +520,7 @@ Right-click for options</string>
      <widget class="QToolButton" name="pushButton_deletegraph">
       <property name="geometry">
        <rect>
-        <x>720</x>
+        <x>726</x>
         <y>56</y>
         <width>85</width>
         <height>24</height>
@@ -629,12 +657,28 @@ Right-click for options</string>
        <bool>true</bool>
       </property>
      </widget>
+     <widget class="QCheckBox" name="checkBox_quick_relations">
+      <property name="geometry">
+       <rect>
+        <x>185</x>
+        <y>30</y>
+        <width>135</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Quick relations</string>
+      </property>
+      <property name="text">
+       <string>Quick Relations</string>
+      </property>
+     </widget>
      <widget class="QLabel" name="label_group_add">
       <property name="geometry">
        <rect>
         <x>8</x>
         <y>82</y>
-        <width>306</width>
+        <width>312</width>
         <height>18</height>
        </rect>
       </property>
@@ -653,7 +697,7 @@ Right-click for options</string>
      <widget class="Line" name="line_ribbon_1">
       <property name="geometry">
        <rect>
-        <x>317</x>
+        <x>323</x>
         <y>6</y>
         <width>12</width>
         <height>92</height>
@@ -695,8 +739,8 @@ branch</string>
      <widget class="QToolButton" name="pushButton_clear">
       <property name="geometry">
        <rect>
-        <x>809</x>
-        <y>4</y>
+        <x>485</x>
+        <y>56</y>
         <width>75</width>
         <height>24</height>
        </rect>
@@ -723,9 +767,9 @@ branch</string>
      <widget class="QLabel" name="label_group_graph">
       <property name="geometry">
        <rect>
-        <x>647</x>
+        <x>653</x>
         <y>82</y>
-        <width>237</width>
+        <width>158</width>
         <height>18</height>
        </rect>
       </property>
@@ -744,7 +788,7 @@ branch</string>
      <widget class="Line" name="line_ribbon_3">
       <property name="geometry">
        <rect>
-        <x>887</x>
+        <x>814</x>
         <y>6</y>
         <width>12</width>
         <height>92</height>
@@ -757,7 +801,7 @@ branch</string>
      <widget class="QToolButton" name="pushButton_codes_of_text">
       <property name="geometry">
        <rect>
-        <x>332</x>
+        <x>338</x>
         <y>4</y>
         <width>118</width>
         <height>24</height>
@@ -785,7 +829,7 @@ branch</string>
      <widget class="QToolButton" name="pushButton_memos_of_file">
       <property name="geometry">
        <rect>
-        <x>479</x>
+        <x>485</x>
         <y>4</y>
         <width>150</width>
         <height>24</height>
@@ -813,7 +857,7 @@ branch</string>
      <widget class="QToolButton" name="pushButton_codes_of_images">
       <property name="geometry">
        <rect>
-        <x>332</x>
+        <x>338</x>
         <y>30</y>
         <width>143</width>
         <height>24</height>
@@ -841,7 +885,7 @@ branch</string>
      <widget class="QToolButton" name="pushButton_codes_of_av">
       <property name="geometry">
        <rect>
-        <x>332</x>
+        <x>338</x>
         <y>56</y>
         <width>115</width>
         <height>24</height>
@@ -869,7 +913,7 @@ branch</string>
      <widget class="QToolButton" name="pushButton_export_pdf">
       <property name="geometry">
        <rect>
-        <x>969</x>
+        <x>896</x>
         <y>4</y>
         <width>66</width>
         <height>24</height>
@@ -897,7 +941,7 @@ branch</string>
      <widget class="QToolButton" name="pushButton_export_drawio">
       <property name="geometry">
        <rect>
-        <x>969</x>
+        <x>896</x>
         <y>30</y>
         <width>94</width>
         <height>24</height>
@@ -928,7 +972,7 @@ branch</string>
      <widget class="QToolButton" name="pushButton_graph_models">
       <property name="geometry">
        <rect>
-        <x>647</x>
+        <x>653</x>
         <y>4</y>
         <width>69</width>
         <height>76</height>
@@ -957,7 +1001,7 @@ models</string>
      <widget class="QToolButton" name="pushButton_export_graph_summary">
       <property name="geometry">
        <rect>
-        <x>969</x>
+        <x>896</x>
         <y>56</y>
         <width>108</width>
         <height>24</height>
@@ -985,12 +1029,40 @@ models</string>
        <iconset theme="QIcon::ThemeIcon::WeatherClear"/>
       </property>
      </widget>
+     <widget class="QToolButton" name="pushButton_copy_image">
+      <property name="geometry">
+       <rect>
+        <x>1008</x>
+        <y>4</y>
+        <width>116</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Copy the graph to the clipboard as an image</string>
+      </property>
+      <property name="text">
+       <string>Copy image</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
      <widget class="QLabel" name="label_group_export">
       <property name="geometry">
        <rect>
-        <x>902</x>
+        <x>829</x>
         <y>82</y>
-        <width>175</width>
+        <width>295</width>
         <height>18</height>
        </rect>
       </property>
@@ -1009,7 +1081,7 @@ models</string>
      <widget class="Line" name="line_ribbon_4">
       <property name="geometry">
        <rect>
-        <x>1080</x>
+        <x>1127</x>
         <y>6</y>
         <width>12</width>
         <height>92</height>
@@ -1022,7 +1094,7 @@ models</string>
      <widget class="QLabel" name="label_loaded_graph">
       <property name="geometry">
        <rect>
-        <x>1127</x>
+        <x>1174</x>
         <y>4</y>
         <width>400</width>
         <height>76</height>
@@ -1048,20 +1120,22 @@ models</string>
   <tabstop>pushButton_addcase</tabstop>
   <tabstop>pushButton_addfile</tabstop>
   <tabstop>pushButton_addline</tabstop>
+  <tabstop>checkBox_quick_relations</tabstop>
   <tabstop>pushButton_codes_of_text</tabstop>
   <tabstop>pushButton_codes_of_images</tabstop>
   <tabstop>pushButton_codes_of_av</tabstop>
   <tabstop>pushButton_memos_of_file</tabstop>
   <tabstop>pushButton_reveal</tabstop>
+  <tabstop>pushButton_clear</tabstop>
   <tabstop>pushButton_graph_models</tabstop>
   <tabstop>pushButton_savegraph</tabstop>
   <tabstop>pushButton_loadgraph</tabstop>
   <tabstop>pushButton_deletegraph</tabstop>
-  <tabstop>pushButton_clear</tabstop>
   <tabstop>pushButton_export</tabstop>
   <tabstop>pushButton_export_pdf</tabstop>
   <tabstop>pushButton_export_drawio</tabstop>
   <tabstop>pushButton_export_graph_summary</tabstop>
+  <tabstop>pushButton_copy_image</tabstop>
   <tabstop>graphicsView</tabstop>
  </tabstops>
  <resources/>

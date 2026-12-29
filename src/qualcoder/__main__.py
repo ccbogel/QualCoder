@@ -3293,6 +3293,8 @@ Click "Yes" to start now.')
         v19 has coded_links.direction text added: forward, both or none
         v20 memo_links - links between memos of project, files, cases, codes, categories, attributes and coded segments
         v21 text positions count characters as Python and SQLite do. Emojis no longer shift coded text
+        v22 graph appearance columns (node shape, size and line width modes, item widths), hidden kinds of link
+            and gr_pinned_relation
         An open project is only closed after the new project name is entered.
         Returns:
             True if the project was created and opened
@@ -3395,22 +3397,28 @@ Click "Yes" to start now.')
                     "unique(name))")
         cur.execute("CREATE TABLE stored_sql (title text, description text, grouper text, ssql text, unique(title))")
         # Tables to store graph. sqlite 0 is False 1 is True
+        # Database version v22. Graph appearance columns and hidden kinds of link
         cur.execute("CREATE TABLE graph (grid integer primary key, name text, description text, "
-                    "date text, scene_width integer, scene_height integer, unique(name));")
+                    "date text, scene_width integer, scene_height integer, node_shape text, node_size_mode text, "
+                    "line_width_mode text, hidden_link_kinds text, unique(name));")
         cur.execute("CREATE TABLE gr_cdct_text_item (gtextid integer primary key, grid integer, x integer, y integer, "
                     "supercatid integer, catid integer, cid integer, font_size integer, bold integer, "
-                    "isvisible integer, displaytext text);")
+                    "isvisible integer, displaytext text, shape text, size_mode text, text_width real);")
         cur.execute("CREATE TABLE gr_case_text_item (gcaseid integer primary key, grid integer, x integer, "
-                    "y integer, caseid integer, font_size integer, bold integer, color text, displaytext text);")
+                    "y integer, caseid integer, font_size integer, bold integer, color text, displaytext text, "
+                    "text_width real);")
         cur.execute("CREATE TABLE gr_file_text_item (gfileid integer primary key, grid integer, x integer, "
-                    "y integer, fid integer, font_size integer, bold integer, color text, displaytext text);")
+                    "y integer, fid integer, font_size integer, bold integer, color text, displaytext text, "
+                    "text_width real);")
         cur.execute("CREATE TABLE gr_free_text_item (gfreeid integer primary key, grid integer, freetextid integer,"
                     "x integer, y integer, free_text text, font_size integer, bold integer, color text,"
-                    "tooltip text, ctid integer,memo_ctid integer, memo_imid integer, memo_avid integer);")
+                    "tooltip text, ctid integer,memo_ctid integer, memo_imid integer, memo_avid integer, "
+                    "text_width real);")
         # Database version v17. Label and arrow_mode columns on line items
         cur.execute("CREATE TABLE gr_cdct_line_item (glineid integer primary key, grid integer, "
                     "fromcatid integer, fromcid integer, tocatid integer, tocid integer, color text, "
-                    "linewidth real, linetype text, isvisible integer, label text, arrow_mode text);")
+                    "linewidth real, linetype text, isvisible integer, label text, arrow_mode text, "
+                    "width_mode text);")
         cur.execute("CREATE TABLE gr_free_line_item (gflineid integer primary key, grid integer, "
                     "fromfreetextid integer, fromcatid integer, fromcid integer, fromcaseid integer,"
                     "fromfileid integer, fromimid integer, fromavid integer, tofreetextid integer, tocatid integer, "
@@ -3419,12 +3427,14 @@ Click "Yes" to start now.')
         # Database version v17. Memo nodes on graphs
         cur.execute("CREATE TABLE gr_memo_item (gmemoid integer primary key, grid integer, "
                     "memo_source_type text, memo_source_id integer, x integer, y integer, "
-                    "color text, font_size integer);")
+                    "color text, font_size integer, text_width real);")
         cur.execute("CREATE TABLE gr_pix_item (grpixid integer primary key, grid integer, imid integer,"
                     "x integer, y integer, px integer, py integer, w integer, h integer, filepath text,"
-                    "tooltip text, pdf_page integer);")
+                    "tooltip text, pdf_page integer, display_width real);")
         cur.execute("CREATE TABLE gr_av_item (gr_avid integer primary key, grid integer, avid integer,"
                     "x integer, y integer, pos0 integer, pos1 integer, filepath text, tooltip text, color text);")
+        cur.execute("CREATE TABLE gr_pinned_relation (framework text, relation text, position integer, "
+                    "unique(framework, relation));")
         cur.execute("CREATE TABLE ris (risid integer, tag text, longtag text, value text);")
         cur.execute("CREATE TABLE manage_files_display (mfid integer primary key, name text, tblrows text, tblcolumns text, owner text);")
         cur.execute("CREATE TABLE files_filter (filterid integer primary key, name text, filter text, owner text);")
@@ -3435,7 +3445,7 @@ Click "Yes" to start now.')
 
         self.app.update_coder_names()  # Create table coder_names, add current coder, create views, etc.
         cur.execute("INSERT INTO project VALUES(?,?,?,?,?,?,?,?,null,null,null)",
-                    ('v21', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
+                    ('v22', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
                      0, self.app.settings['codername'], ""))
         self.app.conn.commit()
         try:
@@ -4079,6 +4089,32 @@ Click "Yes" to start now.')
         if uses_legacy_positions(cur.fetchone()[0]) and not self._update_text_positions_to_v21(cur):
             self.close_project()
             return
+        # Database version v22. Graph appearance: node shape, size and line width modes, resized item widths.
+        # Kinds of link (between coded segments, between memos) hidden in a graph
+        graph_columns_v22 = (("graph", "node_shape", "text"), ("graph", "node_size_mode", "text"),
+                             ("graph", "line_width_mode", "text"), ("graph", "hidden_link_kinds", "text"),
+                             ("gr_cdct_text_item", "shape", "text"), ("gr_cdct_text_item", "size_mode", "text"),
+                             ("gr_cdct_text_item", "text_width", "real"),
+                             ("gr_cdct_line_item", "width_mode", "text"),
+                             ("gr_case_text_item", "text_width", "real"), ("gr_file_text_item", "text_width", "real"),
+                             ("gr_free_text_item", "text_width", "real"), ("gr_memo_item", "text_width", "real"),
+                             ("gr_pix_item", "display_width", "real"))
+        db22_update = False
+        for table_name, column_name, column_type in graph_columns_v22:
+            cur.execute(f"pragma table_info({table_name})")
+            if column_name not in [row[1] for row in cur.fetchall()]:
+                cur.execute(f"alter table {table_name} add {column_name} {column_type}")
+                db22_update = True
+        # Relations pinned to the top of the graph quick relations menu
+        cur.execute("select name from sqlite_master where type='table' and name='gr_pinned_relation'")
+        if cur.fetchone() is None:
+            cur.execute("CREATE TABLE gr_pinned_relation (framework text, relation text, position integer, "
+                        "unique(framework, relation));")
+            db22_update = True
+        if db22_update:
+            cur.execute('update project set databaseversion="v22", about=?', [self.app.version])
+            self.app.conn.commit()
+            self.ui.textEdit.append(_("Updating database to version") + " v22")
 
         # Delete codings (fid, id) that do not have a matching source id
         sql = "select fid from code_text where fid not in (select source.id from source)"
