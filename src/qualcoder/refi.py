@@ -28,16 +28,16 @@ import logging
 from operator import itemgetter
 import os
 from pathlib import Path
+from PyQt6 import QtWidgets, QtCore
 from random import randint
 import re
 import shutil
 import sqlite3
+import tempfile
 from typing import Any
 import uuid
 import xml.etree.ElementTree as etree
 import zipfile
-
-from PyQt6 import QtWidgets, QtCore
 
 from .color_selector import colors, color_matcher
 # from .xsd import xsd_codebook, xsd_project  # Not used
@@ -387,13 +387,16 @@ class RefiImport:
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Sources":
                 count = self.parse_sources(c)
                 self.parent_textedit.append(_("Parsing sources. Loaded: ") + str(count))
+                break
 
         # Parse Notes after sources. Notes contain journals and also text annotations
+        children = list(root)  # root.getchildren()
         for c in children:
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Notes":
                 # Parse for journals AND annotations. Multiple ways annotations ca nbe stored
                 journal_count = self.parse_notes(c)
                 self.parent_textedit.append(_("Parsing Notes. Journals loaded: ") + str(journal_count))
+                break
 
         # Fill attributes table for File variables drawn fom Cases.Case tags
         # After Sources are loaded
@@ -1516,6 +1519,9 @@ class RefiImport:
 
         name, creating_user, create_date, source_path, path_type, rich_text_path = \
             self.name_creating_user_create_date_source_path_helper(element)
+        if name is None:
+            print(element, "\nName:", name, "Creating user:", creating_user, "Source path:", source_path, "Path type:", path_type)
+            return
         for s in self.sources:
             if name == s['name']:
                 logger.warning(f"source name duplicated. Adding prefix: {name}")
@@ -1580,9 +1586,6 @@ class RefiImport:
                 if fulltext is not None and add_ending and "QualCoder" not in self.software_name:
                     fulltext = fulltext.replace('\n', '\n ')
                 source['fulltext'] = fulltext
-                # Adding split()- DOnt know why ?? - Removed
-                # OLD CODE: name + "." + source_path.split('.')[-1]
-                # NEW CODE: name
                 cur.execute("insert into source(name,fulltext,mediapath,memo,owner,date) values(?,?,?,?,?,?)",
                             (name, fulltext, source['mediapath'], memo,
                              creating_user, create_date))
@@ -1591,10 +1594,15 @@ class RefiImport:
                 id_ = cur.fetchone()[0]
                 source['id'] = id_
                 self.sources.append(source)
+        except sqlite3.IntegrityError as err:
+            print("Text source: ",name , err)
+            logger.warning(str(err))
+            self.parent_textedit.append(_("Duplicated TextSource: ") + f"{source_path}\n{err}")
+            return
         except Exception as err:
-            print("Error text source", err)
             logger.warning(str(err))
             self.parent_textedit.append(_("Cannot read from TextSource: ") + f"{source_path}\n{err}")
+            return
 
         if path_type == "relative":
             media_path = f"/docs/{name}"  # Note not used
@@ -2103,14 +2111,8 @@ class RefiExport(QtWidgets.QDialog):
         #TODO put file variables inside Cases.Case elements as with Quirkos
         """
 
-        project_name = self.app.project_name[:-4]
-        prep_path = os.path.join(os.path.expanduser('~'), '.qualcoder', project_name)
+        prep_path = tempfile.mkdtemp()
         try:
-            shutil.rmtree(prep_path)
-        except FileNotFoundError:
-            pass
-        try:
-            os.mkdir(prep_path)
             # REFI-QDA standard (section 8.1) requires the sources folder to be named
             # "sources" (lowercase). ZIP entries are case-sensitive, so other software
             # (e.g. ATLAS.ti) rejects the project if the folder is capitalised.
