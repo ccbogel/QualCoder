@@ -36,7 +36,9 @@ class DialogSaveSql(QtWidgets.QDialog):
          report_sql.save_query
     """
 
-    def __init__(self, app_, parent=None):
+    def __init__(self, app_, parent=None, names_in_use=None):
+        """ names_in_use: names that cannot be chosen, compared without the spaces around them.
+        With them, OK waits for a name that is new and not blank. """
 
         QtWidgets.QDialog.__init__(self)
         self.ui = Ui_DialogSaveQuery()
@@ -47,6 +49,21 @@ class DialogSaveSql(QtWidgets.QDialog):
         self.name = ""
         self.grouper = ""
         self.description = ""
+        self.names_in_use = None
+        self.ui.label_name_in_use.hide()
+        if names_in_use is not None:
+            self.names_in_use = {name.strip() for name in names_in_use if name}
+            self.ui.lineEdit_name.textChanged.connect(self._check_name_is_available)
+            self._check_name_is_available(self.ui.lineEdit_name.text())
+
+    def _check_name_is_available(self, name):
+        """ Show the notice for a name already in use, and enable OK only for a name that can be saved. """
+
+        name = name.strip()
+        in_use = name in self.names_in_use
+        self.ui.label_name_in_use.setVisible(in_use)
+        ok_button = self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.StandardButton.Ok)
+        ok_button.setEnabled(name != "" and not in_use)
 
     def accept(self):
         """ Accept button overridden method """
