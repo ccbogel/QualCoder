@@ -127,7 +127,7 @@ jobs:
 
     - name: Update AppImage Metadata
       run: |
-        if ! uv run --project dev/qualcoder-appimage generate-metadata;then
+        if ! uv run --project dev/qualcoder-appimage metadata-generate;then
           echo "Failed to update metadata"
           exit 1
         fi
