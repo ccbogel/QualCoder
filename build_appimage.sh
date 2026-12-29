@@ -167,8 +167,8 @@ uv run --project dev/uv_req_sync force-req-sync
 
 # We do not need pyinstaller as of now because I found a way to build
 # native AppImage which is WAY less cumbersome then manually building it
-# Also pefile is a Windows thing...
-uv remove pyinstaller pefile
+# Also pefile is a Windows thing so it was configured only for that...
+uv remove pyinstaller
 
 # Build
 "${VENV_PYTHON}" -m appimage.ctl init

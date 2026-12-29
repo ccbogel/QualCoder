@@ -97,8 +97,11 @@ jobs:
     - name: Run uv-req-sync
       run: uv run --project dev/uv_req_sync force-req-sync
 
-    - name: Remove non Linux dependencies
-      run: uv remove pyinstaller pefile  
+    - name: Remove pyinstaller
+      run: uv remove pyinstaller  
+
+    - name: Update AppImage Metadata
+      run: uv run --project dev/qualcoder-appimage generate-metadata
 
     - name: Build AppImage (innit)
       run: |
@@ -111,7 +114,7 @@ jobs:
         .venv/bin/python -m appimage.ctl lock
         echo "First lock done"
         echo "Regenerating locks with uv..."
-        uv export --no-emit-project --format pylock.toml --output-file pylock.toml 2> /dev/null
+        uv export --no-emit-project --no-dev --format pylock.toml --output-file pylock.toml 2> /dev/null
         echo "Locks regenerated"
     
     - name: Build AppImage (check)
