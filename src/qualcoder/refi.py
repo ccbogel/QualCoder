@@ -2644,7 +2644,6 @@ class RefiExport(QtWidgets.QDialog):
                     if a['fid'] == s['id']:
                         a['NoteRef_guid'] = self.create_guid()
                         xml += f'<NoteRef targetGUID="{a["NoteRef_guid"]}" />\n'
-                        break
                 xml += self.source_variables_xml(s['id'])
                 xml += '</TextSource>\n'
             # PDF document
