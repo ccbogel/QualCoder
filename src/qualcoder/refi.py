@@ -2901,7 +2901,6 @@ class RefiExport(QtWidgets.QDialog):
     def transcript_xml(self, source: dict[str,Any]) -> str:
         """ Find any transcript of media source.
         Need to add timestamp synchpoints.
-
         Either PlainTextContent or plainTextPath MUST be filled, not both
 
         <Transcript>
@@ -2919,8 +2918,14 @@ class RefiExport(QtWidgets.QDialog):
         """
 
         xml = ""
+        if source['av_text_id'] is None:
+            return xml
+        #print("Source", source['name'], source['id'], source['av_text_id'])
         for t in self.sources:
-            if t['name'] == source['name'] + '.transcribed':
+            if t['id'] == source['id']:
+                continue
+            if source['av_text_id'] == t['id']:
+                #print("MATCHES Transcript:", t['name'], t['id'])
                 # Internal filename is a guid identifier
                 xml = '<Transcript plainTextPath="internal://'
                 xml += html.escape(t['plaintext_filename']) + '" '
@@ -3129,22 +3134,29 @@ class RefiExport(QtWidgets.QDialog):
             except KeyError:
                 pass
 
-        # Get the end of text postiiton to match to end of media, requires media lenth
+        # Get the end of text position to match to end of media, requires media length
         media_length = 0
         cur = self.app.conn.cursor()
-        media_name = media['name'][0:-12]
-        cur.execute("select mediapath from source where name=?", (media_name,))
-        media_path_list = cur.fetchone()
+        cur.execute("select mediapath from source where av_text_id=?", (media['id'],))
+        # TODO what if linked media
+        res = cur.fetchone()
+        if not res:
+            logger.warning(f"{media} mediapath not found for linked media")
+            return time_pos
+        media_path = res[0]
+        if not(media_path.startswith("video:") or media_path.startswith("audio:")):
+            media_path = self.app.project_path + media_path
         if vlc:
             try:
                 instance = vlc.Instance()
-                vlc_media = instance.media_new(self.app.project_path + media_path_list[0])
+                vlc_media = instance.media_new(media_path)
                 vlc_media.parse()
                 media_length = vlc_media.get_duration() - 1
                 if media_length == -1:
                     media_length = 0
             except Exception as err:
-                msg_ = f"{err}\n{media_name}"
+                # Error: None type object is not subscriptable
+                msg_ = f"{err}\nMedia: {media}\nMedia path: {media_path}"
                 Message(self.app, _("A/V Media not found"), msg_, "warning").exec()
                 logger.warning(msg_)
         else:
@@ -3179,7 +3191,7 @@ class RefiExport(QtWidgets.QDialog):
 
         self.sources = []
         cur = self.app.conn.cursor()
-        cur.execute("SELECT id, name, fulltext, mediapath, ifnull(memo,''), owner, date FROM source")
+        cur.execute("SELECT id, name, fulltext, mediapath, ifnull(memo,''), owner, date, av_text_id FROM source")
         results = cur.fetchall()
         for r in results:
             guid = self.create_guid()
@@ -3189,7 +3201,7 @@ class RefiExport(QtWidgets.QDialog):
             else:
                 if '.' in r[1]:
                     suffix = r[1].split('.')[-1]
-            if suffix == 'transcribed':
+            if suffix == 'transcribed':  # Legacy
                 suffix = 'txt'
             filename = guid + '.' + suffix
 
@@ -3197,7 +3209,7 @@ class RefiExport(QtWidgets.QDialog):
             if r[2] is not None:
                 plaintext_filename = self.create_guid() + ".txt"
             source = {'id': r[0], 'name': r[1], 'fulltext': r[2], 'mediapath': r[3],
-                      'memo': r[4], 'owner': r[5], 'date': r[6], 'guid': guid,
+                      'memo': r[4], 'owner': r[5], 'date': r[6], 'av_text_id': r[7], 'guid': guid,
                       'filename': filename, 'plaintext_filename': plaintext_filename,
                       'external': None}
             # external is an absolute path
