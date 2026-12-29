@@ -1614,9 +1614,11 @@ class App(object):
 
         lang = self.settings['language']
         try:
-            urllib.request.urlopen(f"https://qualcoder.org/doc/{lang}/{page_path}")
+            urllib.request.urlopen(f"https://qualcoder.org/doc/{lang}/{page_path}", timeout=5)
         except urllib_err.HTTPError as err:
             logger.warning(f"App.help_wiki:\nhttps://qualcoder.org/doc/{lang}/{page_path}\n{err}")
             if err.code == 404:
                 lang = "en"
+        except OSError as err:  # No connection: the browser reports it
+            logger.warning(f"App.help_wiki:\nhttps://qualcoder.org/doc/{lang}/{page_path}\n{err}")
         webbrowser.open(f"https://qualcoder.org/doc/{lang}/{page_path}")

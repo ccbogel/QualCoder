@@ -199,7 +199,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.pushButton_screensshot.setIcon(qta.icon('mdi6.image-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_screensshot.pressed.connect(self.save_screenshot)
         self.ui.pushButton_screensshot.setEnabled(False)
-        self.ui.pushButton_find_code.setIcon(qta.icon('mdi6.card-search-outline', options=[{'scale-factor': 1.2}]))
+        self.ui.pushButton_find_code.setIcon(qta.icon('mdi6.card-search-outline', options=[{'scale_factor': 1.2}]))
         self.ui.pushButton_find_code.pressed.connect(self.find_code_in_tree)
         self.ui.label_coder_icon.setPixmap(qta.icon('mdi6.account').pixmap(26, 26))
         # The coder icon replaces the "Coder:" text label.
@@ -292,6 +292,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.pushButton_auto_code_undo.pressed.connect(self.undo_autocoding)
         self.ui.label_search.setPixmap(qta.icon('mdi6.magnify').pixmap(22, 22))
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
+        self.ui.checkBox_search_case.stateChanged.connect(self.search_for_text)
         setup_search_shortcuts(
             self.ui.lineEdit_search,
             next_callback=self.move_to_next_search_text,
@@ -1332,34 +1333,11 @@ class DialogCodeAV(QtWidgets.QDialog):
         if action == memo_action:
             self.file_memo(file_)
         if action == action_next:
-            if self.file_ is None:
-                self.file_ = self.files[0]
-                self.load_media()
-                self.load_segments()
-                self.fill_code_counts_in_tree()
-                return
-            for i in range(0, len(self.files) - 1):
-                if self.file_ == self.files[i]:
-                    found = self.files[i + 1]
-                    self.file_ = found
-                    self.load_media()
-                    self.load_segments()
-                    self.fill_code_counts_in_tree()
-                    return
+            self.go_to_next_file()
+            return
         if action == action_latest:
-            sql = "select id from code_av where owner=? order by date desc limit 1"
-            cur = self.app.conn.cursor()
-            cur.execute(sql, [self.app.settings['codername'], ])
-            result = cur.fetchone()
-            if result is None:
-                return
-            for f in self.files:
-                if f['id'] == result[0]:
-                    self.file_ = f
-                    self.load_media()
-                    self.load_segments()
-                    self.fill_code_counts_in_tree()
-                    return
+            self.go_to_latest_coded_file()
+            return
         if action == action_show_files_like:
             self.show_files_like()
         if action == action_show_case_files:
@@ -1480,9 +1458,35 @@ class DialogCodeAV(QtWidgets.QDialog):
         cur = self.app.conn.cursor()
         cur.execute("update source set memo=? where id=?", (memo, file_['id']))
         self.app.conn.commit()
-        self.get_files()
+        self._update_file_memo_tooltip(file_['id'], memo)
         self.app.delete_backup = False
         self._emit_project_table_changes(['source'])
+
+    def _update_file_memo_tooltip(self, file_id, memo):
+        """ Show the edited memo in the file list tooltip without rebuilding the list. """
+
+        for row, file_ in enumerate(self.files):
+            if file_['id'] != file_id:
+                continue
+            file_['memo'] = memo
+            tt = _("Date: ") + file_['date'].split()[0]
+            if file_['case']:
+                tt += "\n" + _("Case: ") + file_['case']
+            tt += f"\n{memo}"
+            file_['tooltip'] = tt
+            self.ui.listWidget.item(row).setToolTip(tt)
+            return
+
+    def _open_file_in_row(self, row):
+        """ Select this row of the file list and load its file once. """
+
+        if self.ui.listWidget.currentRow() != row:
+            self.ui.listWidget.setCurrentRow(row)  # file_selection_changed loads it
+        elif self.file_ is None or self.file_['id'] != self.files[row]['id']:
+            self.file_ = self.files[row]
+            self.load_media()
+            self.load_segments()
+            self.fill_code_counts_in_tree()
 
     def go_to_latest_coded_file(self):
         """ Vertical splitter button activates this """
@@ -1495,9 +1499,7 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         for i, f in enumerate(self.files):
             if f['id'] == result[0]:
-                self.file_ = f
-                self.ui.listWidget.setCurrentRow(i)
-                self.load_media()
+                self._open_file_in_row(i)
                 break
 
     def go_to_next_file(self):
@@ -1508,16 +1510,11 @@ class DialogCodeAV(QtWidgets.QDialog):
         if not self.files:  # The file filter matches no file
             return
         if self.file_ is None:
-            self.file_ = self.files[0]
-            self.load_media()
-            self.ui.listWidget.setCurrentRow(0)
+            self._open_file_in_row(0)
             return
         for i in range(0, len(self.files) - 1):
-            if self.file_ == self.files[i]:
-                found = self.files[i + 1]
-                self.file_ = found
-                self.ui.listWidget.setCurrentRow(i + 1)
-                self.load_media()
+            if self.file_['id'] == self.files[i]['id']:
+                self._open_file_in_row(i + 1)
                 return
 
     def file_selection_changed(self):
@@ -1582,9 +1579,11 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Resaltar los segmentos codificados como bandas de color sobre la barra
         self.ui.widget_seekbar.set_duration(self.media.get_duration())
         self.ui.widget_tracks.set_duration(self.media.get_duration())
-        self.ui.widget_seekbar.set_segments(self.segments)
+        shown_segments = [s for s in self.segments if s['important'] == 1] if self.important else self.segments
+        self.ui.widget_seekbar.show_ids = self.ui.widget_tracks.show_ids = self.app.settings['showids']
+        self.ui.widget_seekbar.set_segments(shown_segments)
         self.ui.widget_tracks.set_code_structure(self.codes, self.categories)
-        self.ui.widget_tracks.set_segments(self.segments)
+        self.ui.widget_tracks.set_segments(shown_segments)
 
     def _reset_segment_state(self):
         """ Drop any marked segment: the dict, not the drawn selection, is what
@@ -1618,6 +1617,20 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.pushButton_add_image_to_project.setEnabled(False)
         self.ui.pushButton_screensshot.setEnabled(False)
         self.ui.frame_video.setVisible(False)
+        # Nothing of the closed file stays on screen or in memory
+        self.segments = []
+        self.code_text = []
+        self.annotations = []
+        self.time_positions = []
+        self.ui.widget_seekbar.set_segments([])
+        self.ui.widget_tracks.set_segments([])
+        self.media_duration_text = ""
+        self.ui.label_time.setText("")
+        self.ui.listWidget.setCurrentRow(-1)
+        iterator = QtWidgets.QTreeWidgetItemIterator(self.ui.treeWidget)
+        while iterator.value():
+            iterator.value().setText(3, "")
+            iterator += 1
 
 
     def change_player_backend(self, index):
@@ -1695,6 +1708,12 @@ class DialogCodeAV(QtWidgets.QDialog):
                     "warning").exec()
             self.clear_file()
             return
+        media_path = self.file_['mediapath'][6:] if self.file_['mediapath'][0:6] in ('audio:', 'video:') \
+            else self.app.project_path + self.file_['mediapath']
+        if not Path(media_path).is_file():
+            Message(self.app, _('Media not found'), media_path, "warning").exec()
+            self.clear_file()
+            return
 
         self._reset_segment_state()  # nothing from the previous file survives
 
@@ -1743,6 +1762,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Onda opcional (solo Windows/macOS; ffmpeg puede fallar en algunas distros Linux)
         if platform.system() in ("Windows", "Darwin"):
             self.get_waveform()
+        self.timer.stop()  # The timer of the previous file must not keep updating
+        self.timer.deleteLater()
         self.timer = QtCore.QTimer(self)
         self.timer.setInterval(100)
         self.timer.timeout.connect(self._update_ui_safe)
@@ -1764,8 +1785,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         for track in tracks:
             if track[0] >= 0:
                 good_tracks.append(track)
-        if len(good_tracks) < 2:
-            self.ui.comboBox_tracks.setEnabled(False)
+        self.ui.comboBox_tracks.setEnabled(len(good_tracks) > 1)
         self.mediaplayer.pause()
         # Track probing muted then restored the volume: apply the user's level,
         # not a hardcoded 100 (setValue alone will not fire when unchanged)
@@ -1774,14 +1794,16 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.transcription = None
         cur = self.app.conn.cursor()
         if self.file_['av_text_id'] is not None:
-            cur.execute("select id, fulltext, name from source where id=?", [self.file_['av_text_id']])
+            cur.execute("select id, fulltext, name, ifnull(mediapath,'') from source where id=?",
+                        [self.file_['av_text_id']])
             self.transcription = cur.fetchone()
             if self.transcription is not None and \
-                    not (self.transcription[2].endswith(".txt")
-                         or self.transcription[2].endswith(".transcribed")):
-                # Stale link after id reuse pointed at a non-transcript file
+                    self.transcription[3][0:6] in ('/audio', 'audio:', '/video', 'video:', '/image', 'images'):
+                # Stale link after id reuse pointed at a media file, not a text
                 self.transcription = None
                 self.file_['av_text_id'] = None
+            if self.transcription is not None:
+                self.transcription = self.transcription[0:3]
             if self.transcription is not None and self.transcription[1] is None:
                 # Old projects can hold NULL fulltext; normalise so setPlainText/regex do not crash
                 self.transcription = (self.transcription[0], "", self.transcription[2])
@@ -1826,14 +1848,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.sync_no_timestamps_warned = False  # each loaded file may warn once
 
         # Get text annotations
-        cur = self.app.conn.cursor()
-        cur.execute(
-            "select anid, fid, pos0, pos1, ifnull(memo,''), owner, date from annotation where owner=? and fid=?",
-            [self.app.settings['codername'], self.transcription[0]])
-        result = cur.fetchall()
-        keys = 'anid', 'fid', 'pos0', 'pos1', 'memo', 'owner', 'date'
-        for row in result:
-            self.annotations.append(dict(zip(keys, row)))
+        self.annotations = self.app.get_annotations()
         self.get_coded_text_update_eventfilter_tooltips()
 
     def _visible_coders(self):
@@ -2107,6 +2122,9 @@ class DialogCodeAV(QtWidgets.QDialog):
         avid = item.get('avid')
         if avid:
             cur = self.app.conn.cursor()
+            cur.execute("select count(*) from code_text where avid=?", [avid])
+            if cur.fetchone()[0] > 0:
+                return False  # Another text coding still mirrors this segment
             # Capture the row first so Ctrl+Z can restore the band together with the text code
             cur.execute("select id, pos0, pos1, cid, memo, date, owner, important "
                         "from code_av where avid=?", [avid])
@@ -2152,20 +2170,13 @@ class DialogCodeAV(QtWidgets.QDialog):
             for row_ in cur.fetchall():
                 self.undo_deleted_av_mirrors.append({'text_key': text_key, 'avid': row_[0], 'row': row_[1:]})
 
-        # First try exact range match (un-resized mirror segment)
-        exact_where = "id=? and cid=? and pos0=? and pos1=? and owner=?"
+        # Exact range match only, and never a segment that another text coding mirrors
+        exact_where = "id=? and cid=? and pos0=? and pos1=? and owner=? " \
+                      "and avid not in (select avid from code_text where avid is not null)"
         exact_params = [self.file_['id'], cid, int(ms0), int(ms1), owner]
         _capture(exact_where, exact_params)
         cur.execute("delete from code_av where " + exact_where, exact_params)
         deleted = cur.rowcount
-        if not deleted:
-            # The band may have been resized: remove the segment of this code that overlaps
-            # the timestamp range of the text coding.
-            overlap_where = "id=? and cid=? and owner=? and pos0 < ? and pos1 > ?"
-            overlap_params = [self.file_['id'], cid, owner, int(ms1), int(ms0)]
-            _capture(overlap_where, overlap_params)
-            cur.execute("delete from code_av where " + overlap_where, overlap_params)
-            deleted = cur.rowcount
         self.undo_deleted_links += delete_orphan_segment_links(cur)
         self.app.conn.commit()
         if deleted:
@@ -2257,7 +2268,6 @@ class DialogCodeAV(QtWidgets.QDialog):
             self.app.delete_backup = False
         except Exception as e_:
             logger.debug(str(e_))
-            print(e_)
             return
         self.get_coded_text_update_eventfilter_tooltips()
         self.fill_code_counts_in_tree()
@@ -2410,6 +2420,10 @@ class DialogCodeAV(QtWidgets.QDialog):
         click a code in the tree) works. """
 
         if end_ms - start_ms < 50:  # clic / selección nula
+            if self.segment['start_msecs'] is not None and self.segment['end_msecs'] is None:
+                # Start segment was pressed: the click only moves the playhead
+                self.ui.widget_seekbar.set_selection(self.segment['start_msecs'], self.segment['start_msecs'])
+                return
             self.segment['start'] = None
             self.segment['start_msecs'] = None
             self.segment['end'] = None
@@ -2456,7 +2470,8 @@ class DialogCodeAV(QtWidgets.QDialog):
                 menu.addSeparator()
             act_play_seg = menu.addAction(_("Play segment"))
             act_memo = menu.addAction(_("Memo for segment"))
-            act_important = menu.addAction(_("Important mark"))
+            act_important = menu.addAction(_("Remove important mark") if segment.get('important') == 1
+                                           else _("Add important mark"))
             act_add_code = menu.addAction(_("Add code to segment"))
             act_add_additional = menu.addAction(_("Add additional code"))
             act_replace_code = menu.addAction(_("Change code"))
@@ -2688,6 +2703,9 @@ class DialogCodeAV(QtWidgets.QDialog):
             self.is_paused = True
             self.timer.stop()
         else:
+            media = self.mediaplayer.get_media()
+            if self.file_ is None or media is None or media.get_duration() <= 0:
+                return
             if self.mediaplayer.play() == -1:
                 return
 
@@ -2718,6 +2736,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.mediaplayer.stop()
         self.ui.pushButton_play.setIcon(qta.icon('mdi6.play', options=[{'scale_factor': 1.4}]))
         self.timer.stop()
+        if self.media_duration_text:
+            self.ui.label_time.setText("0.00" + self.media_duration_text)
         self.ui.widget_seekbar.set_position(0)
         self.ui.widget_tracks.set_position(0)
         self.ui.horizontalSlider.blockSignals(True)
@@ -2848,12 +2868,27 @@ class DialogCodeAV(QtWidgets.QDialog):
             # This fixes that "bug".
             if not self.is_paused:
                 self.stop()
+                self._hold_vlc_paused_at_start()
 
         # If only playing a segment, need to pause at end of segment
         if self.play_segment_end is not None:
             if self.play_segment_end < msecs:
                 self.play_segment_end = None
                 self.play_pause()
+
+    def _hold_vlc_paused_at_start(self):
+        """ A stopped vlc player ignores seeks and reports -1 as its time: leave it paused at the start. """
+
+        if type(self.mediaplayer).__module__.endswith('media_player_qt') or self.mediaplayer.get_media() is None:
+            return
+        if self.mediaplayer.play() == -1:
+            return
+        self.mediaplayer.audio_set_volume(0)
+        time.sleep(0.2)
+        self.mediaplayer.pause()
+        self.mediaplayer.set_position(0)
+        self.mediaplayer.audio_set_volume(self.volume_slider.value())
+        self.is_paused = True
 
     def closeEvent(self, event):
         """ Stop the vlc player on close. """
@@ -2904,9 +2939,11 @@ class DialogCodeAV(QtWidgets.QDialog):
             self.clear_segment()
             self.fill_code_counts_in_tree()
             return
+        if self.file_ is None:
+            return
         time_ = self.ui.label_time.text()
         time_ = time_.split(" / ")[0]
-        time_msecs = self.mediaplayer.get_time()
+        time_msecs = max(0, self.mediaplayer.get_time())
         if self.segment['start'] is None:
             self.segment['start'] = time_
             self.segment['start_msecs'] = time_msecs
@@ -2919,6 +2956,8 @@ class DialogCodeAV(QtWidgets.QDialog):
             self.ui.widget_seekbar.set_selection(time_msecs, time_msecs)
             return
         if self.segment['start'] is not None and self.segment['end'] is None:
+            if time_msecs == self.segment['start_msecs']:
+                return  # Start and end at the same point is not a segment
             self.segment['end'] = time_
             self.segment['end_msecs'] = time_msecs
             self.ui.pushButton_coding.setText(_("Clear segment"))
@@ -3156,6 +3195,30 @@ class DialogCodeAV(QtWidgets.QDialog):
 
         self._emit_project_table_changes(tables)
 
+    def _reload_edited_transcript(self):
+        """ Show the transcript again when another dialog changed its text. """
+
+        if self.file_ is None or self.transcription is None:
+            return
+        cur = self.app.conn.cursor()
+        cur.execute("select ifnull(fulltext,''), name from source where id=?", [self.transcription[0]])
+        row = cur.fetchone()
+        if row is None:  # The transcript was deleted
+            self.clear_file()
+            return
+        text_changed = row[0] != self.transcription[1]
+        self.transcription = (self.transcription[0], row[0], row[1])
+        if not text_changed:
+            return
+        self.hide_resize_handles()
+        self.ui.plainTextEdit.setPlainText(row[0])
+        self.text_positions.refresh()
+        self.reset_search_state()
+        self.get_timestamps_from_transcription()
+        self.annotations = self.app.get_annotations()
+        self.get_coded_text_update_eventfilter_tooltips()
+        self.load_segments()
+
     def _on_project_data_changed(self, tables, source):
         """Handle project change events from other dialogs.
 
@@ -3167,10 +3230,16 @@ class DialogCodeAV(QtWidgets.QDialog):
         if source is self or not isinstance(tables, list):
             return
         tables = set(tables)
-        if tables.intersection({"attribute", "attribute_type", "case_text"}) and len(self.attributes) > 1:
+        if tables.intersection({"attribute", "attribute_type", "case_text", "source"}) and len(self.attributes) > 1:
             self.get_files_from_attributes(refresh_only=True)
         if "case_text" in tables and self.filter_case_id is not None:
             self._update_case_files()
+
+        if "source" in tables:
+            # Files added, renamed or deleted elsewhere: rebuild the list, the open file stays open
+            if len(self.attributes) <= 1:
+                self.get_files(preserve_current_file=True)
+            self._reload_edited_transcript()
 
         code_tree_changed = "code_cat" in tables or "code_name" in tables
 
@@ -3246,12 +3315,7 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         # Set bookmark
         if key == QtCore.Qt.Key.Key_B:
-            if self.file_ is None:
-                return
-            cur = self.app.conn.cursor()
-            cursor_pos = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position())
-            cur.execute("update project set avbookmarkfile=?, avbookmarkmsec=?, avbookmarktextpos=?", [self.file_['id'], self.mediaplayer.get_time(), cursor_pos])
-            self.app.conn.commit()
+            self._set_bookmark(self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position()))
             return
         # New category. Not with Ctrl, Alt or Cmd: Ctrl+C is the copy key
         if key == QtCore.Qt.Key.Key_C and not mods & (
@@ -3274,17 +3338,15 @@ class DialogCodeAV(QtWidgets.QDialog):
             self.assign_segment_to_code(self.ui.treeWidget.currentItem())
             return
         # Forward 5 seconds
-        if key == QtCore.Qt.Key.Key_5:
+        if key == QtCore.Qt.Key.Key_5 and not mods & QtCore.Qt.KeyboardModifier.ControlModifier:
             self.forward_5_seconds()
             return
-        # Increase play rate  Ctrl + Shift + >
-        if key == QtCore.Qt.Key.Key_Greater and (mods and QtCore.Qt.KeyboardModifier.ShiftModifier) and \
-                (mods and QtCore.Qt.KeyboardModifier.ControlModifier):
+        # Increase play rate  Ctrl + >  (Shift only where the keyboard needs it for the character)
+        if key == QtCore.Qt.Key.Key_Greater and mods & QtCore.Qt.KeyboardModifier.ControlModifier:
             self.increase_play_rate()
             return
-        # Decrease play rate  Ctrl + Shift + <
-        if key == QtCore.Qt.Key.Key_Less and (mods and QtCore.Qt.KeyboardModifier.ShiftModifier) and \
-                (mods and QtCore.Qt.KeyboardModifier.ControlModifier):
+        # Decrease play rate  Ctrl + <
+        if key == QtCore.Qt.Key.Key_Less and mods & QtCore.Qt.KeyboardModifier.ControlModifier:
             self.decrease_play_rate()
             return
         # Advance 30 seconds Alt F
@@ -3344,6 +3406,13 @@ class DialogCodeAV(QtWidgets.QDialog):
                     self.restore_unmarked_text_codes()
                 return
         if not self.ui.plainTextEdit.hasFocus():
+            # Quick mark or recent codes for the wave selection
+            if self.segment.get('start_msecs') is not None and self.segment.get('end_msecs') is not None:
+                if key == QtCore.Qt.Key.Key_Q:
+                    self._mark_wave_selection()
+                elif key == QtCore.Qt.Key.Key_R:
+                    sb = self.ui.widget_seekbar
+                    self._wave_recent_codes_menu(sb.mapToGlobal(sb.rect().center()))
             return
         '''# Ignore all other key events if edit mode is active  # Edit mode not used here yet
         if self.edit_mode:
@@ -3373,6 +3442,10 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Memo for current code
         if key == QtCore.Qt.Key.Key_M:
             self.coded_text_memo(cursor_pos)
+            return
+        # Unmark
+        if key == QtCore.Qt.Key.Key_U:
+            self.unmark(cursor_pos)
             return
         # Overlapping codes cycle
         now = datetime.datetime.now()
@@ -3436,37 +3509,47 @@ class DialogCodeAV(QtWidgets.QDialog):
             n += 1
             name = f"{stem}_{n}.png"
 
+    def _set_bookmark(self, text_position):
+        """ Store the open file, the media time and this transcript position as the bookmark. """
+
+        if self.file_ is None:
+            return
+        cur = self.app.conn.cursor()
+        cur.execute("update project set avbookmarkfile=?, avbookmarkmsec=?, avbookmarktextpos=?",
+                    [self.file_['id'], max(0, self.mediaplayer.get_time()), text_position])
+        self.app.conn.commit()
+
     def go_to_bookmark(self):
         """ B or button. """
 
         cur = self.app.conn.cursor()
         cur.execute("select avbookmarkfile, avbookmarkmsec, avbookmarktextpos from project")
         result = cur.fetchone()
-        self.file_ = None
-        for i, f in enumerate(self.files):
-            if f['id'] == result[0]:
-                self.file_ = f
-                self.ui.listWidget.setCurrentItem(
-                    self.ui.listWidget.findItems(self.file_['name'], QtCore.Qt.MatchFlag.MatchExactly)[0])
-                self.load_media()
-                self.load_segments()
-                self.fill_code_counts_in_tree()
-                break
-        if self.file_ is None:
+        if result is None:
             return
-        self.mediaplayer.set_time(result[1])
+        row = next((i for i, f in enumerate(self.files) if f['id'] == result[0]), None)
+        if row is None:  # No bookmark, or its file is not in the list: the open file stays as it is
+            return
+        self._open_file_in_row(row)
+        if self.file_ is None or self.file_['id'] != result[0]:
+            return
+        msecs = max(0, result[1] or 0)
+        self.mediaplayer.set_time(msecs)
         self.mediaplayer.play()
         # Playback must be active to set_time(). Also add a small sleep to give vlc time to load the media.
         time.sleep(0.2)
-        self.mediaplayer.set_time(result[1])
-        self.ui.widget_seekbar.set_position(result[1])  # the bar works in absolute msecs
-        self.ui.widget_tracks.set_position(result[1])
+        self.mediaplayer.set_time(msecs)
+        self.ui.widget_seekbar.set_position(msecs)  # the bar works in absolute msecs
+        self.ui.widget_tracks.set_position(msecs)
         if self.media is not None:
-            self.sync_position_slider(result[1], self.media.get_duration())
+            self.sync_position_slider(msecs, self.media.get_duration())
+            self.ui.label_time.setText(msecs_to_hours_mins_secs(msecs) + self.media_duration_text)
         self.mediaplayer.pause()
+        self.is_paused = True
+        text_position = min(result[2] or 0, len(self.transcription[1])) if self.transcription else 0
         cursor = self.ui.plainTextEdit.textCursor()
-        cursor.setPosition(self.text_positions.to_qt(result[2]))
-        endpos = result[2] - 1
+        cursor.setPosition(self.text_positions.to_qt(text_position))
+        endpos = text_position - 1
         if endpos < 0:
             endpos = 0
         cursor.setPosition(self.text_positions.to_qt(endpos), QtGui.QTextCursor.MoveMode.KeepAnchor)
@@ -3651,6 +3734,8 @@ class DialogCodeAV(QtWidgets.QDialog):
 
         pos = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position())
         codes_here = [c for c in self.code_text if c['pos0'] <= pos <= c['pos1']]
+        if len(codes_here) < 2:
+            return
         self.overlap_code_index += 1
         if self.overlap_code_index >= len(codes_here):
             self.overlap_code_index = 0
@@ -3672,65 +3757,36 @@ class DialogCodeAV(QtWidgets.QDialog):
         cursor.setCharFormat(fmt)
         self.apply_underline_to_overlaps()
 
+    def _seek_from_current_position(self, msecs):
+        """ Move the playhead forward (or back, with a negative value) from where it is. """
+
+        if self.file_ is None or self.media is None or self.mediaplayer.get_media() is None:
+            return
+        duration = self.media.get_duration()
+        if duration <= 0:
+            return
+        current = self._vlc_display_ms(max(0, self.mediaplayer.get_time()))
+        self.seek_to_ms(min(current + msecs, duration - 1))
+
     def rewind_30_seconds(self):
         """ Rewind AV by 30 seconds. Alt + R """
 
-        if self.mediaplayer.get_media() is None:
-            return
-        time_msecs = self.mediaplayer.get_time() - 30000
-        if time_msecs < 0:
-            time_msecs = 0
-        pos = time_msecs / self.mediaplayer.get_media().get_duration()
-        self.mediaplayer.set_position(pos)
-        # Update timer display
-        msecs = self.mediaplayer.get_time()
-        self.ui.label_time.setText(msecs_to_hours_mins_secs(msecs) + self.media_duration_text)
-        self.update_ui()
+        self._seek_from_current_position(-30000)
 
     def rewind_5_seconds(self):
         """ Rewind AV by 30 seconds. Ctrl + R """
 
-        if self.mediaplayer.get_media() is None:
-            return
-        time_msecs = self.mediaplayer.get_time() - 5000
-        if time_msecs < 0:
-            time_msecs = 0
-        pos = time_msecs / self.mediaplayer.get_media().get_duration()
-        self.mediaplayer.set_position(pos)
-        # Update timer display
-        msecs = self.mediaplayer.get_time()
-        self.ui.label_time.setText(msecs_to_hours_mins_secs(msecs) + self.media_duration_text)
-        self.update_ui()
+        self._seek_from_current_position(-5000)
 
     def forward_30_seconds(self):
         """ Forward AV 30 seconds. Alt + F """
 
-        if self.mediaplayer.get_media() is None or self.media is None:
-            return
-        time_msecs = self.mediaplayer.get_time() + 30000
-        if time_msecs > self.media.get_duration():
-            time_msecs = self.media.get_duration() - 1
-        pos = time_msecs / self.mediaplayer.get_media().get_duration()
-        self.mediaplayer.set_position(pos)
-        # Update timer display
-        msecs = self.mediaplayer.get_time()
-        self.ui.label_time.setText(msecs_to_hours_mins_secs(msecs) + self.media_duration_text)
-        self.update_ui()
+        self._seek_from_current_position(30000)
 
     def forward_5_seconds(self):
         """ Forward AV 5 seconds. Key 5. """
 
-        if self.mediaplayer.get_media() is None:
-            return
-        time_msecs = self.mediaplayer.get_time() + 5000
-        if time_msecs > self.media.get_duration():
-            time_msecs = self.media.get_duration() - 1
-        pos = time_msecs / self.mediaplayer.get_media().get_duration()
-        self.mediaplayer.set_position(pos)
-        # Update timer display
-        msecs = self.mediaplayer.get_time()
-        self.ui.label_time.setText(msecs_to_hours_mins_secs(msecs) + self.media_duration_text)
-        self.update_ui()
+        self._seek_from_current_position(5000)
 
     def extend_left(self, code_):
         """ Extend left to coded text. Shift left arrow """
@@ -3863,18 +3919,26 @@ class DialogCodeAV(QtWidgets.QDialog):
         if self.file_ is None or self.segment['start_msecs'] is None or self.segment['end_msecs'] is None:
             self.clear_segment()
             return
+        cur = self.app.conn.cursor()
+        # Avoid an exact duplicate coding (same code, file, span, coder)
+        cur.execute("select 1 from code_av where id=? and pos0=? and pos1=? and cid=? and owner=?",
+                    [self.file_['id'], self.segment['start_msecs'], self.segment['end_msecs'], cid,
+                     self.app.settings['codername']])
+        if cur.fetchone() is not None:
+            Message(self.app, _("Duplicate"), _("This segment is already coded with this code.")).exec()
+            self.clear_segment()
+            return
         sql = "insert into code_av (id, pos0, pos1, cid, memo, date, owner, important) values(?,?,?,?,?,?,?, null)"
         values = [self.file_['id'], self.segment['start_msecs'],
                   self.segment['end_msecs'], cid, self.segment['memo'],
                   datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"),
                   self.app.settings['codername']]
-        cur = self.app.conn.cursor()
         cur.execute(sql, values)
         self.app.conn.commit()
-        self.load_segments()
         # Reverse mirror: also code the transcript text spanning this segment's times
         mirrored = self._create_text_code_from_av_segment(cid, self.segment['start_msecs'],
                                                           self.segment['end_msecs'])
+        self.load_segments()  # After the mirror, which adds the text to the segment memo
         self.clear_segment()
         self.app.delete_backup = False
         self.fill_code_counts_in_tree()
@@ -3901,7 +3965,7 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         cursor = self.ui.plainTextEdit.textCursor()
         cursor.setPosition(0, QtGui.QTextCursor.MoveMode.MoveAnchor)
-        cursor.setPosition(self.text_positions.to_qt(len(self.transcription[1]) - 1),
+        cursor.setPosition(self.text_positions.to_qt(len(self.transcription[1])),
                            QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(QtGui.QTextCharFormat())
 
@@ -4158,10 +4222,7 @@ class DialogCodeAV(QtWidgets.QDialog):
             self.set_highlight_style('underline')
             return
         if action_set_bookmark is not None and action == action_set_bookmark:
-            cur = self.app.conn.cursor()
-            cur.execute("update project set bookmarkfile=?, bookmarkpos=?",
-                        [self.transcription[0], self.text_positions.from_qt(cursor.position())])
-            self.app.conn.commit()
+            self._set_bookmark(self.text_positions.from_qt(cursor.position()))
             return
         if selected_text != "" and self.ui.treeWidget.currentItem() is not None and action == action_mark:
             self.mark()
@@ -4476,9 +4537,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         timestamp = next((ts for ts in self.time_positions if ts[0] <= position <= ts[1]), None)
         if not timestamp:
             return
-        self.timer.stop()
-        self.mediaplayer.set_position(timestamp[2] / self.media.get_duration())
-        self.timer.start()
+        self.seek_to_ms(timestamp[2])
 
     def copy_selected_text_to_clipboard(self, metadata=False):
         """ Copy text to clipboard, optionally with metadata (file, positions, codes
@@ -4941,7 +5000,7 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         for s in self.segments:
             s['name'] = f"{msecs_to_hours_mins_secs(s['pos0'])}-{msecs_to_hours_mins_secs(s['pos1'])}: {s['codename']}"
-        ui = DialogSelectItems(self.app, self.segments, ("Select a segment"), "single")
+        ui = DialogSelectItems(self.app, self.segments, _("Select a segment"), "single")
         ok = ui.exec()
         if not ok:
             return
@@ -4953,7 +5012,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         action_memo = menu.addAction(_('Memo for segment'))
         action_delete = menu.addAction(_('Delete segment'))
         action_play = menu.addAction(_('Play segment'))
-        action_important = menu.addAction(_('Important mark'))
+        action_important = menu.addAction(_("Remove important mark") if segment.get('important') == 1
+                                          else _("Add important mark"))
         action_add_code = menu.addAction(_('Add code to segment'))
         action_replace_code = menu.addAction(_('Change code'))
         action_change_start_pos = menu.addAction(_('Edit start position'))
@@ -4977,7 +5037,7 @@ class DialogCodeAV(QtWidgets.QDialog):
             self.segment_add_code_from_tree(segment)
             return
         if action == action_replace_code:
-            self.segment_replace_code_from_tree(segment)
+            self.change_segment_code(segment)
             return
         if action == action_change_start_pos:
             self.edit_segment_start(segment)
@@ -5030,6 +5090,12 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         cid = replacement_code['cid']
         cur = self.app.conn.cursor()
+        # Avoid an exact duplicate coding (same code, file, span, coder)
+        cur.execute("select 1 from code_av where id=? and pos0=? and pos1=? and cid=? and owner=?",
+                    [segment['id'], segment['pos0'], segment['pos1'], cid, segment['owner']])
+        if cur.fetchone() is not None:
+            Message(self.app, _("Duplicate"), _("This segment is already coded with this code.")).exec()
+            return
         cur.execute("update code_av set cid=?, date=? where avid=?",
                     [cid, datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"),
                      segment['avid']])
@@ -5131,6 +5197,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.get_coded_text_update_eventfilter_tooltips()
         self.app.delete_backup = False
         self.load_segments()
+        self.fill_code_counts_in_tree()
         self._emit_project_table_changes(['code_av', 'code_text'] +
                                          (['coded_links'] if self.undo_deleted_links else []))
 
@@ -5139,11 +5206,9 @@ class DialogCodeAV(QtWidgets.QDialog):
 
         i, ok_pressed = QtWidgets.QInputDialog.getInt(self, _("Segment start in mseconds"),
                                                       _("Edit time in milliseconds\n1000 msecs = 1 second:"),
-                                                      segment['pos0'], 1,
+                                                      segment['pos0'], 0,
                                                       segment['pos1'] - 1, 5)
         if not ok_pressed:
-            return
-        if i < 1:
             return
         segment['pos0'] = i
         sql = "update code_av set pos0=? where avid=?"
@@ -5211,6 +5276,8 @@ class DialogCodeAV(QtWidgets.QDialog):
             if ui.exec():
                 codes_to_handle = ui.get_selected()
             else:
+                return
+            if not codes_to_handle:
                 return
         # Ensure all codes have same segment length
         pos0 = codes_to_handle[0]['pos0']
