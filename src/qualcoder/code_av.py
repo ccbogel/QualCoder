@@ -4623,7 +4623,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         if item.text(1).split(':')[0] == 'catid':  # must be a code
             return
         cid = int(item.text(1).split(':')[1])
-        selected_text = self.ui.plainTextEdit.textCursor().selectedText()
+        selected_text = self.ui.plainTextEdit.textCursor().selectedText().replace("\u2029", "\n")
         pos0 = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionStart())
         pos1 = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionEnd())
         if pos0 == pos1:  # Something quirky happened
@@ -5308,7 +5308,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         cursor = self.ui.plainTextEdit.textCursor()
         cursor.setPosition(self.text_positions.to_qt(code_items[0]['pos0']))
         cursor.setPosition(self.text_positions.to_qt(code_items[0]['pos1']), QtGui.QTextCursor.MoveMode.KeepAnchor)
-        seltext = cursor.selectedText()
+        seltext = cursor.selectedText().replace("\u2029", "\n")
 
         ''' OLD 
         for code_item in code_items:
@@ -5417,7 +5417,8 @@ class SegmentGraphicsItem(QtWidgets.QGraphicsLineItem):
         """ Using alternative menu to the standard context menu.
         As the standard context menu does not work with pyinstaller. """
 
-        seltext = self.code_av_dialog.ui.plainTextEdit.textCursor().selectedText()
+        # replace Qt line break u2029, which breaks exports
+        seltext = self.code_av_dialog.ui.plainTextEdit.textCursor().selectedText().replace("\u2029", "\n")
         items = [{'name': 'Memo for segment'},
                  {'name': 'Delete segment'},
                  {'name': 'Play segment'},
@@ -5480,7 +5481,8 @@ class SegmentGraphicsItem(QtWidgets.QGraphicsLineItem):
         ThisMenu now does not work when packed with pyinstaller. So alternative menu method above.
         """
 
-        seltext = self.code_av_dialog.ui.plainTextEdit.textCursor().selectedText()
+        # Replace Qt u2029 line break, which breaks exports
+        seltext = self.code_av_dialog.ui.plainTextEdit.textCursor().selectedText().replace("\u2029", "\n")
         menu = QtWidgets.QMenu()
         menu.setStyleSheet("QMenu {font-size:" + str(self.app.settings['fontsize']) + "pt} ")
         action_memo = menu.addAction(_('Memo for segment'))
@@ -5644,7 +5646,7 @@ class SegmentGraphicsItem(QtWidgets.QGraphicsLineItem):
         cursor = self.code_av_dialog.ui.plainTextEdit.textCursor()
         seg['pos0'] = self.code_av_dialog.text_positions.from_qt(cursor.selectionStart())
         seg['pos1'] = self.code_av_dialog.text_positions.from_qt(cursor.selectionEnd())
-        seg['seltext'] = cursor.selectedText()
+        seg['seltext'] = cursor.selectedText().replace("\u2029", "\n") # Replace Qt u2029 line break, which breaks exports
         self.segment['seltext'] = seg['seltext']
         seg['cid'] = self.segment['cid']
         seg['fid'] = self.code_av_dialog.transcription[0]

@@ -5424,7 +5424,7 @@ class DialogCodeText(QtWidgets.QWidget):
         if item.text(1).split(':')[0] == 'catid':  # Cannot mark with category
             return
         cid = int(item.text(1).split(':')[1])
-        selected_text = self.ui.plainTextEdit.textCursor().selectedText()
+        selected_text = self.ui.plainTextEdit.textCursor().selectedText().replace("\u2029", "\n")
         pos0 = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionStart()) + self.file_['start']
         pos1 = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().selectionEnd()) + self.file_['start']
         if pos0 == pos1:
@@ -7342,8 +7342,7 @@ class DialogCodeText(QtWidgets.QWidget):
         cursor.setPosition(self.text_positions.to_qt(code_items[0]['pos0'] - self.file_['start']))
         cursor.setPosition(self.text_positions.to_qt(code_items[0]['pos1'] - self.file_['start']),
                            QtGui.QTextCursor.MoveMode.KeepAnchor)
-        seltext = cursor.selectedText()
-
+        seltext = cursor.selectedText().replace("\u2029", "\n") # Replace Qt u2029 line break, which breaks exports
         sql = "update code_text set pos0=?, pos1=?, seltext=? where ctid=?"
         cur = self.app.conn.cursor()
         for code_item in code_items:
