@@ -2087,6 +2087,8 @@ class RefiExport(QtWidgets.QDialog):
         self.sources = []
         self.get_sources()
         self.annotations = self.app.get_annotations()  # List of Dictionaries of anid, fid, pos0, pos1, memo, owner, date
+        for a in self.annotations:
+            a['memo'] = html.escape(a['memo'])
         if self.export_type == "codebook":
             self.codebook_exchange_xml()
             self.xml_validation("codebook")
