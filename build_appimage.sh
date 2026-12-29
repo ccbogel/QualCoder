@@ -38,6 +38,8 @@ pretty_echo(){
     return 0
 }
 
+# appstreamcli_build
+# Builds AppStream CLI on the correct version
 appstreamcli_build(){
     pretty_echo "Building AppStream cli 1.2.4" false
     local APPSTREAM_VERSION=1.2.4
