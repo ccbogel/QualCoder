@@ -40,6 +40,10 @@ Code resize handles for text coding
 
 import bisect
 import datetime
+from zipfile import BadZipFile
+
+import ebooklib
+from ebooklib import epub
 import html
 import pymupdf
 from io import BytesIO
@@ -48,14 +52,14 @@ import os
 from pathlib import Path
 from PIL import Image, ImageOps, ImageFilter
 import platform
-import qtawesome as qta
-import re
-
 from PyQt6 import QtCore, QtGui, QtWidgets, sip  # sip: detect deleted C++ objects in deferred callbacks
+import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
+import re
 
 from .color_selector import TextColor
 from .GUI.ui_dialog_code_context_image import Ui_Dialog_code_context_image
 from .GUI.ui_dialog_start_and_end_marks import Ui_Dialog_StartAndEndMarks
+from .html_parser import html_to_text
 from .text_positions import TextPositionMap
 
 # If VLC not installed, it will not crash
@@ -393,11 +397,11 @@ def extract_epub_fulltext(filepath):
         String fulltext
     """
 
-    import ebooklib
-    from ebooklib import epub
-    from .html_parser import html_to_text
-
-    book = epub.read_epub(filepath)
+    try:
+        book = epub.read_epub(filepath)
+    except epub.EpubException as err:
+        logger.warning(f"EPUB bad format or corrupted error: {err}\n{filepath}")
+        return ""
     documents = [d for d in book.get_items_of_type(ebooklib.ITEM_DOCUMENT)
                  if not isinstance(d, epub.EpubNav)]
     by_id = {}
@@ -423,6 +427,28 @@ def extract_epub_fulltext(filepath):
     if text_ and text_[0] == "\ufeff":
         text_ = text_[1:]
     return text_
+
+
+def set_splitter_sizes(splitter, sizes):
+    """ Set the sizes of a splitter. The last pane given no size is hidden, so its divider does not
+    stay at the edge of the window. A size shows the pane again.
+    Args:
+        splitter : QSplitter
+        sizes : List of Integer sizes, one for each pane """
+
+    last = splitter.count() - 1
+    if last < len(sizes):
+        splitter.widget(last).setVisible(sizes[last] > 0)
+    splitter.setSizes(sizes)
+
+
+def hide_collapsed_last_pane(splitter):
+    """ Hide the last pane of a splitter once it is dragged to no size. Connected to splitterMoved.
+    The other panes keep their divider, to be dragged back. """
+
+    last = splitter.widget(splitter.count() - 1)
+    if splitter.sizes()[-1] == 0 and last.isVisible():
+        last.hide()
 
 
 class ComboWheelGuard(QtCore.QObject):
@@ -551,7 +577,7 @@ def select_files_to_open(app, title, file_filter="", parent=None, directory=None
     filepaths, _selected_filter = QtWidgets.QFileDialog.getOpenFileNames(
         parent, title, _dialog_start_directory(start_directory), file_filter)
     if filepaths and directory is None:
-        app.last_import_directory = os.path.dirname(filepaths[0])
+        app.last_import_directory = str(Path(filepaths[0]).parent)
     return filepaths
 
 
@@ -629,7 +655,7 @@ def _unused_filename(directory, filename, file_filter):
 def _existing_file_can_be_replaced(filepath):
     """ False when an existing file cannot be written, e.g. it is read only or open in another program. """
 
-    if not os.path.isfile(filepath):
+    if not Path(filepath).is_file():
         return True
     try:
         with open(filepath, "ab"):
@@ -686,10 +712,10 @@ def select_file_to_save(app, suggested_filename, title="", file_filter="", paren
             parent, title, os.path.join(directory, suggested_filename), file_filter)
         if not filepath:
             return ""
-        directory = os.path.dirname(filepath)
+        directory = str(Path(filepath).parent)
         app.last_export_directory = directory
         completed_filepath = _filepath_with_extension(filepath, file_filter, selected_filter, default_extension)
-        suggested_filename = os.path.basename(completed_filepath)
+        suggested_filename = str(Path(completed_filepath).name)
         if not _existing_file_can_be_replaced(completed_filepath):
             msg = _("This file cannot be replaced. It may be open in another program.")
             Message(app, _("File exists"), f"{msg}\n{completed_filepath}", "warning").exec()
@@ -2055,4 +2081,72 @@ class ToolTipEventFilter(QtCore.QObject):
                 receiver.setToolTip(text_)
         # Call Base Class Method to Continue Normal Event Processing
         return super(ToolTipEventFilter, self).eventFilter(receiver, event)
+
+
+class SearchShortcutsEventFilter(QtCore.QObject):
+    """Event filter for search QLineEdit widgets providing keyboard shortcuts.
+
+    - Enter / Return: triggers next_callback
+    - Shift + Enter / Shift + Return: triggers prev_callback (or safe no-op if None)
+    """
+
+    def __init__(self, line_edit, next_callback=None, prev_callback=None, parent=None):
+        super().__init__(parent or line_edit)
+        self.line_edit = line_edit
+        self.next_callback = next_callback
+        self.prev_callback = prev_callback
+
+    def eventFilter(self, watched, event):
+        if watched == self.line_edit and event.type() == QtCore.QEvent.Type.KeyPress:
+            key = event.key()
+            modifiers = event.modifiers()
+
+            # Enter / Return handling
+            if key in (QtCore.Qt.Key.Key_Return, QtCore.Qt.Key.Key_Enter):
+                if modifiers & QtCore.Qt.KeyboardModifier.ShiftModifier:
+                    if callable(self.prev_callback):
+                        self.prev_callback()
+                    return True
+                elif modifiers in (QtCore.Qt.KeyboardModifier.NoModifier, QtCore.Qt.KeyboardModifier.KeypadModifier):
+                    if callable(self.next_callback):
+                        self.next_callback()
+                    return True
+
+        return super().eventFilter(watched, event)
+
+
+def setup_search_shortcuts(line_edit, next_callback=None, prev_callback=None, *, parent_widget,
+                           before_find_callback=None):
+    """Configure search box shortcuts for next/previous navigation and Ctrl+F.
+
+    Ctrl+F is handled solely by a QShortcut on parent_widget with WidgetWithChildrenShortcut
+    context, so it only fires while the focus is inside parent_widget (e.g. the dialog or
+    an embedded tab). This replaces the former per-module keyPressEvent handlers.
+
+    Args:
+        line_edit: QtWidgets.QLineEdit search box.
+        next_callback: Callable triggered on Enter / Return.
+        prev_callback: Callable triggered on Shift+Enter / Shift+Return (if available).
+        parent_widget: QWidget (e.g. QDialog) that owns the Ctrl+F shortcut. Required.
+        before_find_callback: Optional callable run before the search box receives focus,
+            e.g. to unhide a container that was deliberately hidden (as report_codes does
+            with its groupBox). Modules whose search box can be deliberately hidden and
+            whose former Ctrl+F handler did not unhide it must not use this.
+    """
+    event_filter = SearchShortcutsEventFilter(line_edit, next_callback, prev_callback, parent=line_edit)
+    line_edit.installEventFilter(event_filter)
+    line_edit._search_event_filter = event_filter
+
+    def _on_find_shortcut():
+        if callable(before_find_callback):
+            before_find_callback()
+        line_edit.setFocus()
+        line_edit.selectAll()
+
+    shortcut = QtGui.QShortcut(QtGui.QKeySequence.StandardKey.Find, parent_widget)
+    shortcut.setContext(QtCore.Qt.ShortcutContext.WidgetWithChildrenShortcut)
+    shortcut.activated.connect(_on_find_shortcut)
+    line_edit._find_shortcut = shortcut
+
+    return event_filter
 

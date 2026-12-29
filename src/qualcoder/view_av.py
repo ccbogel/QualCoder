@@ -40,7 +40,7 @@ from PyQt6.QtGui import QColor
 
 from .GUI.ui_dialog_view_av import Ui_Dialog_view_av
 from .context_help import open_module_help
-from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ExportDirectoryPathDialog, select_file_to_open
+from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ExportDirectoryPathDialog, select_file_to_open, setup_search_shortcuts
 from .html_parser import html_to_text  # Homologate transcript formats with Manage files
 from .pseudonyms import get_pseudonym_replacer
 from .select_items import DialogSelectItems
@@ -269,6 +269,12 @@ class DialogViewAV(QtWidgets.QDialog):
         self.ui.pushButton_next.pressed.connect(self.move_to_next_search_text)
         self.ui.pushButton_next.setEnabled(False)
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
+        setup_search_shortcuts(
+            self.ui.lineEdit_search,
+            next_callback=self.move_to_next_search_text,
+            prev_callback=self.move_to_previous_search_text,
+            parent_widget=self
+        )
         self.ui.checkBox_case_sensitive.stateChanged.connect(self.search_for_text)
         # Transcription buttons
         self.ui.pushButton_new_speaker.setIcon(qta.icon('mdi6.account-plus-outline'))
@@ -2183,7 +2189,7 @@ class DialogViewAV(QtWidgets.QDialog):
         for c in self.casetext:
             if c['newpos0'] is not None:
                 cur.execute(sql, [c['newpos0'], c['newpos1'], c['id'], c['newpos0'], c['newpos1']])
-            if c['newpos1'] >= len(self.text):
+            if c['newpos1'] > len(self.text):
                 cur.execute("delete from case_text where id=?", [c['id']])
 
     def update_annotations(self):
@@ -2194,7 +2200,7 @@ class DialogViewAV(QtWidgets.QDialog):
         for a in self.annotations:
             if a['newpos0'] is not None and a['newpos0'] >= 0:
                 cur.execute(sql, [a['newpos0'], a['newpos1'], a['anid'], a['newpos0'], a['newpos1']])
-            if a['newpos1'] >= len(self.text):
+            if a['newpos1'] > len(self.text):
                 cur.execute("delete from annotation where anid=?", [a['anid']])
 
     def update_codings(self):
@@ -2206,7 +2212,7 @@ class DialogViewAV(QtWidgets.QDialog):
             if c['newpos0'] is not None and c['newpos0'] >= 0:
                 seltext = self.text[c['newpos0']:c['newpos1']]
                 cur.execute(sql, [c['newpos0'], c['newpos1'], seltext, c['ctid']])
-            if c['newpos1'] >= len(self.text):
+            if c['newpos1'] > len(self.text):
                 cur.execute("delete from code_text where ctid=?", [c['ctid']])
 
     def highlight(self):

@@ -34,8 +34,9 @@ import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 
 from .code_new import DialogNewCode
 from .GUI.ui_dialog_cooccurrence import Ui_Dialog_Coocurrence
-from .helpers import ExportDirectoryPathDialog, Message
+from .helpers import ExportDirectoryPathDialog, Message, hide_collapsed_last_pane, set_splitter_sizes
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
 
 logger = logging.getLogger(__name__)
@@ -115,10 +116,12 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             self.ui.pushButton_export_cluster_graph.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
             self.ui.pushButton_export_cluster_graph.customContextMenuRequested.connect(self.cluster_graph_menu)
             self.ui.pushButton_export_cluster_graph.pressed.connect(self.view_cluster_graph)
+        self.ribbon = RibbonBar(self.ui.groupBox)
 
         self.ui.tableWidget.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget.customContextMenuRequested.connect(self.table_menu)
-        self.ui.splitter.setSizes([500, 0])
+        set_splitter_sizes(self.ui.splitter, [500, 0])
+        self.ui.splitter.splitterMoved.connect(lambda: hide_collapsed_last_pane(self.ui.splitter))
 
         self.subtitle_files_selected = ""
         self.subtitle_codes_selected = ""
@@ -506,7 +509,7 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
         areas on PDF pages) are both included. """
 
         self.ui.checkBox_hide_blanks.setChecked(False)
-        self.ui.splitter.setSizes([500, 0])
+        set_splitter_sizes(self.ui.splitter, [500, 0])
         # Keep names/ids strings aligned with selected_codes order
         self._rebuild_selected_code_strings()
         self.result_relations = []
@@ -1064,7 +1067,7 @@ class DialogReportCooccurrence(QtWidgets.QDialog):
             msg = "========"
             self.ui.textEdit.append(msg)
 
-        self.ui.splitter.setSizes([300, 200])
+        set_splitter_sizes(self.ui.splitter, [300, 200])
 
     @staticmethod
     def _qt_text_length(text):

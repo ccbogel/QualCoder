@@ -40,6 +40,7 @@ from .GUI.ui_dialog_report_code_frequencies import Ui_Dialog_reportCodeFrequenci
 from .helpers import Message, ExportDirectoryPathDialog, init_persistent_tree_header, restore_persistent_tree_widths
 from .information import DialogInformation
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
 
 logger = logging.getLogger(__name__)
@@ -103,6 +104,7 @@ class DialogReportCodeFrequencies(QtWidgets.QDialog):
         tree_header = self.ui.treeWidget.header()
         tree_header.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         tree_header.customContextMenuRequested.connect(self._header_menu)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
 
     def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
@@ -1176,6 +1178,7 @@ class DialogReportCoderComparisons(QtWidgets.QDialog):
         # These signals after the tree is filled the first time
         self.ui.treeWidget.itemCollapsed.connect(self.get_collapsed)
         self.ui.treeWidget.itemExpanded.connect(self.get_collapsed)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
 
     def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:

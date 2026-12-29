@@ -40,6 +40,7 @@ from .manage_files import FilterHeaderView, HeaderFilterPopup
 from .helpers import DialogCodeInAV, DialogCodeInImage, DialogCodeInText, ExportDirectoryPathDialog, Message, \
     msecs_to_mins_and_secs
 from .memo import DialogMemo
+from .ribbon_bar import RibbonBar
 from .select_linked_coded import LINK_DIRECTION_ICONS, LINK_DIRECTIONS, SEGMENT_KINDS, fill_direction_combobox, \
     fill_relation_combobox, link_direction_label, link_direction_symbol, load_coded_segments, \
     normalized_link_direction, segment_context_data
@@ -174,8 +175,8 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         )
         for button, icon_name, slot in buttons:
             button.setIcon(qta.icon(icon_name, options=[{'scale_factor': 1.4}]))
-            button.setAutoDefault(False)  # Enter in the search fields or the table must not press a button
             button.clicked.connect(slot)
+        self.ribbon = RibbonBar(self.ui.groupBox, (self.ui.widget_links,))
 
     def _setup_relations_tree(self):
         """ Relation list on the left, used as a filter for the table. """
@@ -197,7 +198,6 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         self.ui.lineEdit_search_links.setPlaceholderText(_("Search links"))
         self.ui.lineEdit_search_links.textChanged.connect(self._apply_link_filter)
         self.ui.pushButton_clear_filter.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
-        self.ui.pushButton_clear_filter.setAutoDefault(False)
         self.ui.pushButton_clear_filter.clicked.connect(self.clear_filters)
         retain = self.ui.pushButton_clear_filter.sizePolicy()
         retain.setRetainSizeWhenHidden(True)  # The search box does not jump when the button shows

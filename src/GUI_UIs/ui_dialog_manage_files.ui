@@ -14,141 +14,98 @@
    <string>Files</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
-   <item row="3" column="0">
-    <widget class="QGroupBox" name="groupBox_2">
-     <property name="minimumSize">
-      <size>
-       <width>0</width>
-       <height>32</height>
-      </size>
-     </property>
-     <property name="title">
-      <string/>
-     </property>
-     <widget class="QLineEdit" name="lineEdit_search_files">
-      <property name="geometry">
-       <rect>
-        <x>0</x>
-        <y>0</y>
-        <width>260</width>
-        <height>28</height>
-       </rect>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>180</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>260</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="toolTip">
-       <string>File name filter</string>
-      </property>
-     </widget>
-     <widget class="QPushButton" name="pushButton_clear_filter">
-      <property name="geometry">
-       <rect>
-        <x>270</x>
-        <y>0</y>
-        <width>28</width>
-        <height>28</height>
-       </rect>
-      </property>
-      <property name="minimumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="maximumSize">
-       <size>
-        <width>28</width>
-        <height>28</height>
-       </size>
-      </property>
-      <property name="toolTip">
-       <string>Clear filter</string>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
-     </widget>
-     <widget class="QLabel" name="label_file">
-      <property name="geometry">
-       <rect>
-        <x>310</x>
-        <y>0</y>
-        <width>551</width>
-        <height>28</height>
-       </rect>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
-     </widget>
-    </widget>
-   </item>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
    <item row="1" column="0">
     <widget class="QGroupBox" name="groupBox">
      <property name="minimumSize">
       <size>
        <width>0</width>
-       <height>38</height>
+       <height>102</height>
       </size>
      </property>
      <property name="maximumSize">
       <size>
        <width>16777215</width>
-       <height>38</height>
+       <height>102</height>
       </size>
      </property>
      <property name="title">
       <string/>
      </property>
-     <widget class="QPushButton" name="pushButton_view">
+     <widget class="QToolButton" name="pushButton_view">
       <property name="geometry">
        <rect>
-        <x>150</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>444</x>
+        <y>4</y>
+        <width>49</width>
+        <height>76</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>View file</string>
       </property>
       <property name="text">
-       <string/>
+       <string>View</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_create">
+     <widget class="QToolButton" name="pushButton_create">
       <property name="geometry">
        <rect>
-        <x>60</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>266</x>
+        <y>4</y>
+        <width>145</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Create a text file</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Create text file</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_export">
+     <widget class="QToolButton" name="pushButton_export">
       <property name="geometry">
        <rect>
-        <x>360</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>497</x>
+        <y>4</y>
+        <width>85</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -157,96 +114,292 @@ Text files (from any source) are exported from the text stored in the database a
 (You can open the project folder and copy/paste the original text file if preferred.)</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Export</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_delete">
+     <widget class="QToolButton" name="pushButton_delete">
       <property name="geometry">
        <rect>
-        <x>590</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>1293</x>
+        <y>4</y>
+        <width>63</width>
+        <height>76</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Select files for deletion</string>
       </property>
       <property name="text">
+       <string>Delete</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLineEdit" name="lineEdit_search_files">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>4</y>
+        <width>170</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>File name filter</string>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_clear_filter">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>30</y>
+        <width>114</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Clear filter</string>
+      </property>
+      <property name="text">
+       <string>Clear filter</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_file">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>56</y>
+        <width>170</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="text">
        <string/>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_import">
+     <widget class="QLabel" name="label_group_filter">
       <property name="geometry">
        <rect>
-        <x>0</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>8</x>
+        <y>82</y>
+        <width>170</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Filter</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_1">
+      <property name="geometry">
+       <rect>
+        <x>181</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_import">
+      <property name="geometry">
+       <rect>
+        <x>196</x>
+        <y>4</y>
+        <width>66</width>
+        <height>76</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Import file into project folder</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Import
+files</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_add_attribute">
+     <widget class="QToolButton" name="pushButton_add_attribute">
       <property name="geometry">
        <rect>
-        <x>240</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>671</x>
+        <y>4</y>
+        <width>80</width>
+        <height>76</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Add attribute</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Add
+attribute</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_link">
+     <widget class="QToolButton" name="pushButton_link">
       <property name="geometry">
        <rect>
-        <x>90</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>266</x>
+        <y>30</y>
+        <width>160</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Link to a file that is outside the project folder</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Link external file</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_import_from_linked">
+     <widget class="QToolButton" name="pushButton_import_from_linked">
       <property name="geometry">
        <rect>
-        <x>180</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>497</x>
+        <y>56</y>
+        <width>138</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Import linked file into project folder</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Import linked</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_export_to_linked">
+     <widget class="QLabel" name="label_group_file">
       <property name="geometry">
        <rect>
-        <x>210</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>444</x>
+        <y>82</y>
+        <width>209</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>File</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_3">
+      <property name="geometry">
+       <rect>
+        <x>656</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_export_to_linked">
+      <property name="geometry">
+       <rect>
+        <x>497</x>
+        <y>30</y>
+        <width>156</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -254,51 +407,156 @@ Text files (from any source) are exported from the text stored in the database a
 Cannot export text transcription file associated with an audio or video as a linked file.</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Export as linked</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_export_attributes">
+     <widget class="QToolButton" name="pushButton_export_attributes">
       <property name="geometry">
        <rect>
-        <x>330</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>755</x>
+        <y>4</y>
+        <width>87</width>
+        <height>76</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Export attributes to file</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Export
+attributes</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>28</width>
+        <height>28</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextUnderIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_undo">
+     <widget class="QLabel" name="label_group_attributes">
+      <property name="geometry">
+       <rect>
+        <x>671</x>
+        <y>82</y>
+        <width>171</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Attributes</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_4">
+      <property name="geometry">
+       <rect>
+        <x>845</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_undo">
       <property name="enabled">
        <bool>false</bool>
       </property>
       <property name="geometry">
        <rect>
-        <x>560</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>994</x>
+        <y>56</y>
+        <width>140</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Undo file rename</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Undo rename</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_bulk_rename">
+     <widget class="QLabel" name="label_group_prepare">
       <property name="geometry">
        <rect>
-        <x>530</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>860</x>
+        <y>82</y>
+        <width>274</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Prepare</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_5">
+      <property name="geometry">
+       <rect>
+        <x>1137</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_bulk_rename">
+      <property name="geometry">
+       <rect>
+        <x>860</x>
+        <y>56</y>
+        <width>132</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -308,16 +566,28 @@ Renamed as: User chosen prefix and numbered suffix _nnn.
 e.g. interview_001</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Bulk rename</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_display_save">
+     <widget class="QToolButton" name="pushButton_display_save">
       <property name="geometry">
        <rect>
-        <x>450</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>1152</x>
+        <y>4</y>
+        <width>109</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -325,16 +595,28 @@ e.g. interview_001</string>
 (Hidden rows and columns and column sizing)</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Save view</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_display_load">
+     <widget class="QToolButton" name="pushButton_display_load">
       <property name="geometry">
        <rect>
-        <x>420</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>1152</x>
+        <y>30</y>
+        <width>111</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -342,32 +624,90 @@ e.g. interview_001</string>
 (Hidden rows and columns and column sizing)</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Load view</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_display_delete">
+     <widget class="QToolButton" name="pushButton_display_delete">
       <property name="geometry">
        <rect>
-        <x>480</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>1152</x>
+        <y>56</y>
+        <width>123</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
        <string>Delete saved table display settings. </string>
       </property>
       <property name="text">
-       <string/>
+       <string>Delete view</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_pseudonyms">
+     <widget class="QLabel" name="label_group_table_view">
       <property name="geometry">
        <rect>
-        <x>120</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>1152</x>
+        <y>82</y>
+        <width>123</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Table view</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_6">
+      <property name="geometry">
+       <rect>
+        <x>1278</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_pseudonyms">
+      <property name="geometry">
+       <rect>
+        <x>860</x>
+        <y>4</y>
+        <width>133</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -384,16 +724,28 @@ After all text files are imported, remove this file from the project folder and 
 </string>
       </property>
       <property name="text">
-       <string/>
+       <string>Pseudonyms</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_mark_speakers">
+     <widget class="QToolButton" name="pushButton_mark_speakers">
       <property name="geometry">
        <rect>
-        <x>270</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>860</x>
+        <y>30</y>
+        <width>146</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -403,16 +755,28 @@ Formatted like below for name detection.
 &quot;Name:&quot;, &quot;{Name} or &quot;[Name]&quot;</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Mark speakers</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
       </property>
      </widget>
-     <widget class="QPushButton" name="pushButton_import_survey">
+     <widget class="QToolButton" name="pushButton_import_survey">
       <property name="geometry">
        <rect>
-        <x>30</x>
-        <y>3</y>
-        <width>30</width>
-        <height>30</height>
+        <x>266</x>
+        <y>56</y>
+        <width>142</width>
+        <height>24</height>
        </rect>
       </property>
       <property name="toolTip">
@@ -423,7 +787,53 @@ For csv and tsv files, please avoid using the following in the column names:  , 
 Surveys with many entries (e.g. more than 1,000) please wait, as importation will be slow.</string>
       </property>
       <property name="text">
-       <string/>
+       <string>Import survey</string>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_group_add">
+      <property name="geometry">
+       <rect>
+        <x>196</x>
+        <y>82</y>
+        <width>230</width>
+        <height>18</height>
+       </rect>
+      </property>
+      <property name="font">
+       <font>
+        <pointsize>10</pointsize>
+       </font>
+      </property>
+      <property name="text">
+       <string>Add</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignmentFlag::AlignCenter</set>
+      </property>
+     </widget>
+     <widget class="Line" name="line_ribbon_2">
+      <property name="geometry">
+       <rect>
+        <x>429</x>
+        <y>6</y>
+        <width>12</width>
+        <height>92</height>
+       </rect>
+      </property>
+      <property name="orientation">
+       <enum>Qt::Vertical</enum>
       </property>
      </widget>
     </widget>

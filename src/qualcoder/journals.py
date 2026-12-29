@@ -21,25 +21,26 @@ https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
-from PyQt6 import QtCore, QtWidgets, QtGui
 import datetime
-from pathlib import Path
-import re
 import logging
-import sqlite3
-# from spellchecker import SpellChecker
-import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 from odf.opendocument import OpenDocumentText  # For ODT export
 from odf.text import P as OdfParagraph  # For ODT export
+from pathlib import Path
+from PyQt6 import QtCore, QtWidgets, QtGui
+import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
+import re
+import sqlite3
 import webbrowser
+
 from .add_item_name import DialogAddItemName
 from .add_attribute import DialogAddAttribute
+from .context_help import open_module_help
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_journals import Ui_Dialog_journals
-from .context_help import open_module_help
-from .helpers import Message, ExportDirectoryPathDialog, MarkdownHighlighter, TableRowFilter
+from .helpers import Message, ExportDirectoryPathDialog, MarkdownHighlighter, TableRowFilter, setup_search_shortcuts
 from .memo import DialogMemo, DialogSelectQuote, DialogSelectReference, SegmentLinksInEditor, go_to_segment_link, \
     setup_markdown_format_buttons, text_without_broken_characters
+from .ribbon_bar import RibbonBar
 
 logger = logging.getLogger(__name__)
 
@@ -128,7 +129,14 @@ class DialogJournals(QtWidgets.QDialog):
         self.ui.pushButton_next.setEnabled(False)
         self.ui.pushButton_next.pressed.connect(self.move_to_next_search_text)
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
+        setup_search_shortcuts(
+            self.ui.lineEdit_search,
+            next_callback=self.move_to_next_search_text,
+            prev_callback=self.move_to_previous_search_text,
+            parent_widget=self
+        )
         self.ui.checkBox_search_all_journals.stateChanged.connect(self.search_for_text)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.ui.textEdit.textChanged.connect(self.text_changed)
         #self.ui.textEdit.installEventFilter(self)
         self.ui.textEdit.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
@@ -363,10 +371,6 @@ class DialogJournals(QtWidgets.QDialog):
         key = event.key()
         mods = QtWidgets.QApplication.keyboardModifiers()
 
-        # Ctrl + F jump to search box
-        if key == QtCore.Qt.Key.Key_F and mods == QtCore.Qt.KeyboardModifier.ControlModifier:
-            self.ui.lineEdit_search.setFocus()
-            return
         # Ctrl 0 to 4
         if mods & QtCore.Qt.KeyboardModifier.ControlModifier:
             if key == QtCore.Qt.Key.Key_1:

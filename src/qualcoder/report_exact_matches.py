@@ -35,6 +35,7 @@ from .GUI.ui_report_matching_segments import Ui_DialogMatchingTextSegments
 from .helpers import DialogCodeInText, Message, init_persistent_tree_header, restore_persistent_tree_widths, \
     select_file_to_save
 from .report_attributes import DialogSelectAttributeParameters
+from .ribbon_bar import RibbonBar
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +60,8 @@ class DialogReportExactTextMatches(QtWidgets.QDialog):
         self.ui.pushButton_export.pressed.connect(self.export_excel_file)
         self.ui.pushButton_file_filter.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.label_coder.setPixmap(qta.icon('mdi6.account').pixmap(26, 28))
-        self.ui.label_include.setPixmap(qta.icon('mdi6.text-search').pixmap(26, 28))
+        self.ui.label_include.setPixmap(qta.icon('mdi6.text-box-minus-outline').pixmap(26, 28))
+        self.ribbon = RibbonBar(self.ui.groupBox)
 
         self.excluded_icon = qta.icon('mdi6.window-close')
         self.coder_names = []
@@ -81,7 +83,6 @@ class DialogReportExactTextMatches(QtWidgets.QDialog):
             pass
         info_font = f'font: 10pt "{self.app.settings["font"]}";'
         self.ui.label_instructions.setStyleSheet(info_font)
-        self.ui.checkBox_any_matches.setStyleSheet(info_font)
         msg = _("Only matches where ALL codes are applied to the same text will be shown.")
         self.ui.label_instructions.setToolTip(msg)
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
@@ -102,6 +103,7 @@ class DialogReportExactTextMatches(QtWidgets.QDialog):
         self.ui.listWidget_files.customContextMenuRequested.connect(self.listwidget_files_menu)
         self.ui.pushButton_file_filter.pressed.connect(self.select_files_from_attributes)
         self.ui.pushButton_run.pressed.connect(self.get_exact_text_matches)
+        self.ui.lineEdit_include.returnPressed.connect(self.get_exact_text_matches)
         self.ui.tableWidget.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget.customContextMenuRequested.connect(self.table_menu)
         self.app.project_events.project_data_changed.connect(self._on_project_data_changed)

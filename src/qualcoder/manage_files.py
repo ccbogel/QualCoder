@@ -67,6 +67,7 @@ from .memo import DialogMemo
 from .pdf_preview import DialogPdfPagesToImages, DialogPdfPreview
 from .pseudonyms import get_pseudonym_replacer, load_pseudonyms, PseudonymReplacer, Pseudonyms
 from .report_codes import DialogReportCodes  # for isInstance()
+from .ribbon_bar import RibbonBar
 from .ris import Ris
 from .select_items import DialogSelectItems
 from .text_positions_check import DialogTextPositionsCheck
@@ -333,6 +334,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.ui.lineEdit_search_files.setToolTip(_("File name filter"))
         self.ui.lineEdit_search_files.setPlaceholderText(_("Search files"))
         self.ui.lineEdit_search_files.textChanged.connect(self.apply_file_filter)
+        self.ribbon = RibbonBar(self.ui.groupBox)
         self.setup_header_filters()
         self.ui.tableWidget.setTabKeyNavigation(False)
         self.ui.tableWidget.itemChanged.connect(self.cell_modified)
@@ -1286,6 +1288,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         if action == action_multiple_cells_value:
             self.multiple_cells_value()
 
+    # noinspection PyTypeChecker
     def multiple_cells_value(self):
         """ Assign a value to all selected cells.
          If column > CASE_COLUMN. """
@@ -3671,11 +3674,20 @@ class DialogManageFiles(QtWidgets.QDialog):
         Args:
             import_file: String """
 
-        odt_file = zipfile.ZipFile(import_file)
+        try:
+            odt_file = zipfile.ZipFile(import_file)
+        except BadZipFile:
+            logger.warning("ODT IMPORT ERROR - Bad Zip File")
+            Message(self.app, _("Cannot import"),
+                   f"{import_file}\n" + _("ODT has a bad zip file format."),
+                   "warning").exec()
+            return ""
         data = str(odt_file.read('content.xml'))  # bytes class to string
         # https://stackoverflow.com/questions/18488734/python3-unescaping-non-ascii-characters
         data = str(bytes([ord(char) for char in data.encode("utf_8").decode("unicode_escape")]), "utf_8")
         data_start = data.find("</text:sequence-decls>")
+        if data_start == -1:  # pandoc created odt
+            data_start = data.find("<office:text>") - 22 + 14
         data_end = data.find("</office:text>")
         if data_start == -1 or data_end == -1:
             logger.warning("ODT IMPORT ERROR")

@@ -36,6 +36,7 @@ from .helpers import ExportDirectoryPathDialog, MarkdownHighlighter, Message, ms
 from .memo import DialogSelectQuote, DialogSelectReference, MARKDOWN_FORMAT_BUTTONS, SegmentLinksInEditor, \
     add_memo_text_to_odt, go_to_segment_link, new_memo_odt, parse_segment_link_url, save_memo_odt, \
     segment_links_as_markdown, setup_markdown_format_buttons, text_without_broken_characters
+from .ribbon_bar import RibbonBar
 from .segment_navigation import go_to_coded_segment
 from .select_items import DialogSelectItems
 from .select_linked_coded import link_direction_symbol, load_coded_segments
@@ -71,7 +72,6 @@ MANY_MEMO_TYPES = frozenset(SEGMENT_TYPES) | {'annotation', 'segment_link'}
 SEGMENT_LINK_ID_RE = re.compile(r'^(ctid|imid|avid):(\d+):(ctid|imid|avid):(\d+)$')
 SEGMENT_LINK_ID_SQL = "coded_links.fromtype || ':' || coded_links.fromid || ':' || coded_links.totype || ':' || " \
                       "coded_links.toid"
-EXPORT_KEYS = ("", "memo", "memo_trail", "listed")  # Items of comboBox_export, in .ui order
 WATCHED_TABLES = {'project', 'source', 'cases', 'code_name', 'code_cat', 'attribute_type', 'code_text', 'code_image',
                   'code_av', 'annotation', 'coded_links', 'memo_links'}
 
@@ -466,6 +466,7 @@ class DialogManageMemos(QtWidgets.QDialog):
         self._setup_toolbars()
         self._setup_memo_table()
         self._setup_editor()
+        self.ribbon = RibbonBar(self.ui.groupBox_toolbar)
         self._restore_layout()
         self.load_memos()
         self.ui.tableWidget_memos.setFocus()
@@ -477,19 +478,22 @@ class DialogManageMemos(QtWidgets.QDialog):
     def _setup_toolbars(self):
         """ Icons and connections of the window and editor button bars. """
 
-        self.ui.label_exports.setPixmap(qta.icon('mdi6.export').pixmap(22, 22))
-        # Canonical keys for .ui-defined items, labels may be translated
-        for index, key in enumerate(EXPORT_KEYS):
-            self.ui.comboBox_export.setItemData(index, key)
-        self.ui.comboBox_export.currentIndexChanged.connect(self.export_option_selected)
-        buttons = (
+        ribbon_buttons = (
             (self.ui.pushButton_refresh, 'mdi6.refresh', self.reload_memos),
+            (self.ui.pushButton_add_link, 'mdi6.link-variant-plus', self.add_links),
+            (self.ui.pushButton_remove_link, 'mdi6.link-variant-off', self.remove_selected_links),
+            (self.ui.pushButton_export_memo, 'mdi6.export', self.export_memo),
+            (self.ui.pushButton_export_trail, 'mdi6.export-variant', self.export_memo_trail),
+            (self.ui.pushButton_export_listed, 'mdi6.format-list-text', self.export_listed_memos),
+        )
+        for button, icon_name, slot in ribbon_buttons:
+            button.setIcon(qta.icon(icon_name, options=[{'scale_factor': 1.4}]))
+            button.clicked.connect(slot)
+        buttons = (
             (self.ui.pushButton_insert_datetime, 'mdi6.clock-outline', self.insert_date),
             (self.ui.pushButton_insert_coded_segment, 'mdi6.format-quote-close', self.insert_quote),
             (self.ui.pushButton_insert_reference, 'mdi6.book-open-variant', self.insert_reference),
             (self.ui.pushButton_go_to_segment, 'mdi6.arrow-right-bold-box-outline', self.go_to_current_segment),
-            (self.ui.pushButton_add_link, 'mdi6.link-variant-plus', self.add_links),
-            (self.ui.pushButton_remove_link, 'mdi6.link-variant-off', self.remove_selected_links),
         )
         for button, icon_name, slot in buttons:
             button.setIcon(qta.icon(icon_name, options=[{'scale_factor': 1.4}]))
@@ -517,11 +521,7 @@ class DialogManageMemos(QtWidgets.QDialog):
         self.ui.lineEdit_search.textChanged.connect(self.search_text_changed)
         clear_filter = self.ui.pushButton_clear_filter
         clear_filter.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
-        clear_filter.setAutoDefault(False)
         clear_filter.clicked.connect(self.clear_filters)
-        size_policy = clear_filter.sizePolicy()
-        size_policy.setRetainSizeWhenHidden(True)  # The search field keeps its width
-        clear_filter.setSizePolicy(size_policy)
         clear_filter.setVisible(False)  # Shown while a filter is active, as in Manage Files
         table = self.ui.tableWidget_memos
         table.setColumnCount(4)
@@ -856,8 +856,8 @@ class DialogManageMemos(QtWidgets.QDialog):
         self.ui.pushButton_go_to_segment.setVisible(has_memo and self.current_key[0] in GO_TO_TYPES)
         self.ui.pushButton_go_to_segment.setEnabled(self.main_window is not None)
         self.ui.pushButton_add_link.setEnabled(has_memo)
-        for key in ("memo", "memo_trail"):  # The listed memos can be exported without a selection
-            self.ui.comboBox_export.model().item(EXPORT_KEYS.index(key)).setEnabled(has_memo)
+        for button in (self.ui.pushButton_export_memo, self.ui.pushButton_export_trail):
+            button.setEnabled(has_memo)  # The listed memos can be exported without a selection
         self.ui.pushButton_remove_link.setEnabled(bool(self.ui.tableWidget_linked.selectionModel().selectedRows()))
 
     def insert_date(self):
@@ -1089,22 +1089,6 @@ class DialogManageMemos(QtWidgets.QDialog):
         go_to_coded_segment(self.app, self.main_window, segment)
 
     # --- export ---
-
-    def export_option_selected(self):
-        """ Export option chosen in the combobox, routed by its canonical key. """
-
-        key = self.ui.comboBox_export.currentData()  # canonical key, translation-safe
-        if key in (None, ""):
-            return
-        try:
-            if key == "memo":
-                self.export_memo()
-            elif key == "memo_trail":
-                self.export_memo_trail()
-            elif key == "listed":
-                self.export_listed_memos()
-        finally:
-            self.ui.comboBox_export.setCurrentIndex(0)  # The same option can be chosen again
 
     def _export_path(self, name):
         """ Ask for the export file path, or None. """

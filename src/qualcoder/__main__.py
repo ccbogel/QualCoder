@@ -594,7 +594,7 @@ Click "Yes" to start now.')
                 layout = tab_widget.layout()
                 if layout is None:
                     layout = QtWidgets.QVBoxLayout(tab_widget)
-                    layout.setContentsMargins(9, 9, 9, 9)
+                    layout.setContentsMargins(0, 4, 0, 4)  # Same as the module pages
                 if layout.indexOf(placeholder) == -1:
                     layout.addWidget(placeholder)
             placeholder.setOpenExternalLinks(False)
@@ -3000,7 +3000,8 @@ Click "Yes" to start now.')
         contents = tab_widget.layout()
         if contents is None:
             contents = QtWidgets.QVBoxLayout(tab_widget)
-            contents.setContentsMargins(9, 9, 9, 9)
+            # Space under the tabs and above the status bar only, the window gives the side margin
+            contents.setContentsMargins(0, 4, 0, 4)
         self.clear_tab_widgets(tab_widget, show_placeholder=ui is None)
         if ui is not None:
             contents.addWidget(ui)

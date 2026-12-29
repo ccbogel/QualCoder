@@ -42,6 +42,7 @@ from .GUI.ui_dialog_organiser import Ui_DialogOrganiser
 from .helpers import ExportDirectoryPathDialog, Message, select_file_to_open
 from .manage_memos import rename_memo_links
 from .memo import DialogMemo
+from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
 from .select_linked_coded import delete_orphan_segment_links
 
@@ -93,6 +94,7 @@ class CodeOrganiser(QDialog):
         self.ui.pushButton_selectbranch.pressed.connect(self.select_tree_branch)
         self.ui.pushButton_create_category.setIcon(qta.icon('mdi6.pencil-plus-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_create_category.pressed.connect(self.create_category)
+        self.ui.pushButton_apply.setIcon(qta.icon('mdi6.check-bold', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_apply.setEnabled(False)
         self.ui.pushButton_apply.pressed.connect(self.apply_model_changes)
         # free code creation and codebook import (model-first: nothing
@@ -101,6 +103,7 @@ class CodeOrganiser(QDialog):
         self.ui.pushButton_create_code.pressed.connect(self.create_code)
         self.ui.pushButton_import_codebook.setIcon(qta.icon('mdi6.book-arrow-down-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_import_codebook.pressed.connect(self.import_codebook)
+        self.ribbon = RibbonBar(self.ui.groupBox_header)
         self.show_frequencies = False  # [n] coding frequency labels
 
         # Set the scene

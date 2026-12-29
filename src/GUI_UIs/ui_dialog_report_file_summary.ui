@@ -14,20 +14,38 @@
    <string>File summary</string>
   </property>
   <layout class="QGridLayout" name="gridLayout">
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
    <item row="1" column="1">
     <widget class="QGroupBox" name="groupBox_2">
      <property name="title">
       <string/>
      </property>
      <layout class="QGridLayout" name="gridLayout_2">
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
       <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
        <number>0</number>
       </property>
       <property name="bottomMargin">
        <number>0</number>
       </property>
       <property name="verticalSpacing">
-       <number>2</number>
+       <number>6</number>
       </property>
       <item row="1" column="0">
        <widget class="QSplitter" name="splitter">
@@ -43,13 +61,13 @@
         <property name="minimumSize">
          <size>
           <width>0</width>
-          <height>36</height>
+          <height>102</height>
          </size>
         </property>
         <property name="maximumSize">
          <size>
           <width>16777215</width>
-          <height>36</height>
+          <height>102</height>
          </size>
         </property>
         <property name="title">
@@ -58,87 +76,174 @@
         <widget class="QLabel" name="label_search_results">
          <property name="geometry">
           <rect>
-           <x>290</x>
-           <y>0</y>
-           <width>111</width>
-           <height>28</height>
+           <x>196</x>
+           <y>4</y>
+           <width>150</width>
+           <height>24</height>
           </rect>
          </property>
          <property name="text">
           <string>Search:</string>
          </property>
-         <property name="alignment">
-          <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-         </property>
-         <property name="wordWrap">
-          <bool>true</bool>
-         </property>
         </widget>
         <widget class="QLineEdit" name="lineEdit_search_results">
          <property name="geometry">
           <rect>
-           <x>410</x>
-           <y>0</y>
-           <width>151</width>
-           <height>28</height>
+           <x>196</x>
+           <y>30</y>
+           <width>150</width>
+           <height>24</height>
           </rect>
          </property>
          <property name="toolTip">
           <string>Search results for text</string>
          </property>
         </widget>
-        <widget class="QPushButton" name="pushButton_search_next">
+        <widget class="QToolButton" name="pushButton_search_next">
          <property name="geometry">
           <rect>
-           <x>570</x>
-           <y>0</y>
-           <width>28</width>
-           <height>28</height>
+           <x>196</x>
+           <y>56</y>
+           <width>71</width>
+           <height>24</height>
           </rect>
          </property>
          <property name="toolTip">
           <string>Search for next occurrence in results</string>
          </property>
          <property name="text">
-          <string/>
+          <string>Next</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>18</width>
+           <height>18</height>
+          </size>
+         </property>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
+         </property>
+        </widget>
+        <widget class="QLabel" name="label_group_search">
+         <property name="geometry">
+          <rect>
+           <x>196</x>
+           <y>82</y>
+           <width>150</width>
+           <height>18</height>
+          </rect>
+         </property>
+         <property name="font">
+          <font>
+           <pointsize>10</pointsize>
+          </font>
+         </property>
+         <property name="text">
+          <string>Search</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
+         </property>
+        </widget>
+        <widget class="Line" name="line_ribbon_2">
+         <property name="geometry">
+          <rect>
+           <x>349</x>
+           <y>6</y>
+           <width>12</width>
+           <height>92</height>
+          </rect>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
          </property>
         </widget>
         <widget class="QLabel" name="label_files">
          <property name="geometry">
           <rect>
-           <x>0</x>
-           <y>0</y>
-           <width>281</width>
-           <height>28</height>
+           <x>368</x>
+           <y>4</y>
+           <width>360</width>
+           <height>76</height>
           </rect>
          </property>
-         <property name="minimumSize">
-          <size>
-           <width>0</width>
-           <height>28</height>
-          </size>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>16777215</width>
-           <height>28</height>
-          </size>
+         <property name="role" stdset="0">
+          <string notr="true">status_title</string>
          </property>
          <property name="text">
           <string>File summary report</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
+         </property>
+         <property name="wordWrap">
+          <bool>true</bool>
          </property>
         </widget>
         <widget class="QComboBox" name="comboBox_stopwords">
          <property name="geometry">
           <rect>
-           <x>620</x>
-           <y>0</y>
-           <width>181</width>
-           <height>28</height>
+           <x>8</x>
+           <y>30</y>
+           <width>170</width>
+           <height>24</height>
           </rect>
          </property>
          <property name="toolTip">
           <string>Select stopwords list by language</string>
+         </property>
+        </widget>
+        <widget class="QLabel" name="label_group_options">
+         <property name="geometry">
+          <rect>
+           <x>8</x>
+           <y>82</y>
+           <width>170</width>
+           <height>18</height>
+          </rect>
+         </property>
+         <property name="font">
+          <font>
+           <pointsize>10</pointsize>
+          </font>
+         </property>
+         <property name="text">
+          <string>Options</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
+         </property>
+        </widget>
+        <widget class="Line" name="line_ribbon_1">
+         <property name="geometry">
+          <rect>
+           <x>181</x>
+           <y>6</y>
+           <width>12</width>
+           <height>92</height>
+          </rect>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+        </widget>
+        <widget class="QLabel" name="label_stopwords">
+         <property name="geometry">
+          <rect>
+           <x>8</x>
+           <y>4</y>
+           <width>170</width>
+           <height>24</height>
+          </rect>
+         </property>
+         <property name="text">
+          <string>Stop words:</string>
+         </property>
+         <property name="buddy">
+          <cstring>comboBox_stopwords</cstring>
          </property>
         </widget>
        </widget>
@@ -149,6 +254,9 @@
   </layout>
  </widget>
  <tabstops>
+  <tabstop>comboBox_stopwords</tabstop>
+  <tabstop>lineEdit_search_results</tabstop>
+  <tabstop>pushButton_search_next</tabstop>
   <tabstop>listWidget</tabstop>
   <tabstop>textEdit</tabstop>
  </tabstops>

@@ -83,6 +83,7 @@ from .irastats.report_html import specificites_html, statistics_html
 from .irastats.report_odt import descstats_odt
 from .irastats.specificites import format_p
 from .irastats.text import stemming_available
+from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
 from .themes import palette_is_dark
 from .topic_model import (
@@ -205,11 +206,10 @@ class DialogTextStats(QtWidgets.QDialog):
         self._init_combos()
         self._fill_export_lists()
         self._connect_signals()
-        # parameters on the left, results on the right
-        for key in ("corpus",) + ANALYSIS_TABS:
-            splitter = getattr(self, f"splitter_{key}_main")
-            splitter.setSizes([270, 1000])
-            splitter.setStretchFactor(1, 1)
+        self.ribbons = [RibbonBar(getattr(self, f"groupBox_{key}")) for key in ("corpus",) + ANALYSIS_TABS]
+        # variables on the left, results on the right
+        self.splitter_mca_main.setSizes([270, 1000])
+        self.splitter_mca_main.setStretchFactor(1, 1)
         self.splitter_reinert.setSizes([350, 550])
         self.splitter_bertopic_dist.setSizes([200, 400])
         self._show_distribution_hint()
@@ -375,9 +375,6 @@ class DialogTextStats(QtWidgets.QDialog):
         self.pushButton_info.clicked.connect(self.analysis_information)
         for key in ANALYSIS_TABS:
             getattr(self, f"pushButton_help_{key}").clicked.connect(self.analysis_information)
-        # Enter searches in the concordance, it must not press the first button of the window
-        for button in self.findChildren(QtWidgets.QPushButton):
-            button.setAutoDefault(False)
 
     def _fill_export_lists(self):
         """ Export list of each tab, next to its export icon (as in Code Retrieval):

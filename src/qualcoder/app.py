@@ -64,7 +64,7 @@ BUILTIN_LANGUAGE_LABELS = [
     ("fr", "Français"),
     ("ja", "日本語"),
     ("pt", "Português"),
-    ("zh", "中国人")
+    ("zh", "中文")
 ]
 
 
@@ -893,23 +893,29 @@ class App(object):
             Message(self, _("Cannot load config.ini file"), msg).exec()
             return self.default_settings, get_default_ai_models()
 
-        if 'fontsize' in default:
-            result['fontsize'] = default.getint('fontsize')
-        if 'docfontsize' in default:
-            result['docfontsize'] = default.getint('docfontsize')
-        if 'treefontsize' in default:
-            result['treefontsize'] = default.getint('treefontsize')
-        if 'backup_num' in default:
-            result['backup_num'] = default.getint('backup_num')
-        if 'ai_permissions' in default:
-            result['ai_permissions'] = default.getint('ai_permissions')
-        if 'showids' in default:
-            if default['showids'] == "False":
-                result['showids'] = False
-            else:
-                result['showids'] = True
-        if 'report_text_context_characters' in default:
-            result['report_text_context_characters'] = default.getint('report_text_context_characters')
+        try:  # catch any other config.ini errors
+            if 'fontsize' in default:
+                result['fontsize'] = default.getint('fontsize')
+            if 'docfontsize' in default:
+                result['docfontsize'] = default.getint('docfontsize')
+            if 'treefontsize' in default:
+                result['treefontsize'] = default.getint('treefontsize')
+            if 'backup_num' in default:
+                result['backup_num'] = default.getint('backup_num')
+            if 'ai_permissions' in default:
+                result['ai_permissions'] = default.getint('ai_permissions')
+            if 'showids' in default:
+                if default['showids'] == "False":
+                    result['showids'] = False
+                else:
+                    result['showids'] = True
+            if 'report_text_context_characters' in default:
+                result['report_text_context_characters'] = default.getint('report_text_context_characters')
+        except Exception as err:
+            logger.warning(f"Read config.ini error\n{err}")
+            print(f"Read config.ini error.\n{err}\nUsing default settings.")
+            shutil.copy(self.configpath, self.configpath.replace(".ini", "_ERROR.ini"))
+            result = self.default_settings
 
         # load AI model list
         ai_models = []
@@ -938,6 +944,7 @@ class App(object):
             ai_models, result['ai_model_index'], self.pending_ai_model_upgrade_offer = update_ai_models(
                 ai_models, current_ai_model_index, result
             )
+
         return result, ai_models
 
     def check_and_add_additional_settings(self, settings_data, ai_models):
@@ -1105,6 +1112,27 @@ class App(object):
         # setPalette emits paletteChanged again; only write when colors differ.
         if updated_palette != palette:
             QtWidgets.QApplication.instance().setPalette(updated_palette)
+        self._set_application_style_sheet(self.settings)
+
+    def _set_application_style_sheet(self, settings: dict[str, Any]) -> None:
+        """Shared font sizes, borderless group boxes and table grid lines visible in light and dark palettes.
+
+        Args:
+            settings: Application settings containing font sizes.
+        """
+        application = QtWidgets.QApplication.instance()
+        text = application.palette().color(QtGui.QPalette.ColorRole.Text)
+        base = application.palette().color(QtGui.QPalette.ColorRole.Base)
+        grid = QtGui.QColor(*(round(0.2 * front + 0.8 * back) for front, back in (
+            (text.red(), base.red()), (text.green(), base.green()), (text.blue(), base.blue()))))
+        style_sheet = (
+            f"* {{font-size: {settings['fontsize']}pt;}}\n"
+            f"QTreeWidget {{font-size: {settings['treefontsize']}pt;}}\n"
+            'QGroupBox {border: none;}\n'
+            f"QTableView {{gridline-color: {grid.name()};}}"
+        )
+        if application.styleSheet() != style_sheet:
+            application.setStyleSheet(style_sheet)
 
     def apply_theme(self, settings: dict[str, Any]) -> None:
         """Apply a Fusion palette and shared typography.
@@ -1119,11 +1147,7 @@ class App(object):
             self._system_theme_palette = QtGui.QPalette(application.palette())
         application.setPalette(theme_palette(settings['stylesheet'], self._system_theme_palette))
         QtWidgets.QToolTip.setPalette(application.palette())
-        application.setStyleSheet(
-            f"* {{font-size: {settings['fontsize']}pt;}}\n"
-            f"QTreeWidget {{font-size: {settings['treefontsize']}pt;}}\n"
-            'QGroupBox {border: none;}'
-        )
+        self._set_application_style_sheet(settings)
         progress_palette = application.palette()
         if settings['stylesheet'] in ('original', 'dark'):
             # Fusion's busy stripes disappear with a black selection color.

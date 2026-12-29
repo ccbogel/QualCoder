@@ -35,6 +35,7 @@ import qtawesome as qta
 from .GUI.ui_dialog_SQL import Ui_Dialog_sql
 from .helpers import ExportDirectoryPathDialog, Message
 from .highlighter import Highlighter
+from .ribbon_bar import RibbonBar
 from .save_sql_query import DialogSaveSql
 from .themes import palette_is_dark
 
@@ -92,10 +93,11 @@ class DialogSQL(QtWidgets.QDialog):
         # qtawsome see: https://pictogrammers.com/library/mdi/
         self.ui.pushButton_runSQL.setIcon(qta.icon('mdi6.play', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_runSQL.clicked.connect(self.run_sql)
-        self.ui.pushButton_csv.setIcon(qta.icon('mdi6.export', options=[{'scale_factor': 1.4}]))
+        self.ui.pushButton_csv.setIcon(qta.icon('mdi6.file-delimited-outline', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_csv.clicked.connect(self.export_csv_file)
-        self.ui.pushButton_excel.setIcon(qta.icon('mdi6.export', options=[{'scale_factor': 1.4}]))
+        self.ui.pushButton_excel.setIcon(qta.icon('mdi6.microsoft-excel', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_excel.clicked.connect(self.export_excel_file)
+        self.ribbon = RibbonBar(self.ui.groupBox)
 
         self.ui.splitter.setSizes([20, 180])
         try:
@@ -375,14 +377,13 @@ class DialogSQL(QtWidgets.QDialog):
             top_item.setText(0, table_name)
             result = cur.execute(f"SELECT type FROM sqlite_master WHERE name='{table_name}' ")
             table_or_view = result.fetchone()[0]
+            # Views show only the codings of visible coders
+            top_item.setIcon(0, qta.icon('mdi6.table-eye' if table_or_view == "view" else 'mdi6.table'))
             if table_or_view == "view":
-                top_item.setBackground(0, QtGui.QBrush(Qt.GlobalColor.yellow, Qt.BrushStyle.Dense6Pattern))
                 top_item.setToolTip(0, _("Table view\nBased on coder_names visibility"))
             self.ui.treeWidget.addTopLevelItem(top_item)
             for field in self.schema[table_name]:
                 field_item = QtWidgets.QTreeWidgetItem()
-                if table_or_view == "view":
-                    field_item.setBackground(0, QtGui.QBrush(Qt.GlobalColor.yellow, Qt.BrushStyle.Dense7Pattern))
                 if field[5] > 0:  # Primary key
                     field_item.setForeground(0, QtGui.QBrush(Qt.GlobalColor.red))
                 field_item.setText(0, field[1])  # Name
