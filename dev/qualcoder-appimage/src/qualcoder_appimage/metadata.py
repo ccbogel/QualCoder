@@ -107,7 +107,7 @@ def create_new_version_on_metadata(logger:logging.Logger|None=None) -> int:
         xml_declaration=True,
         method="xml")
     _print_or_log(f"""The following block:
-<release version:"{_ver}" date="">
+<release version:"{_ver}" date="{_TODAY}">
   <description>
     <p>{paragraph.text}</p>
       <ul>
@@ -123,17 +123,11 @@ logger=logger
     fomrat_metadata_file(_METADATA_FILE,_ver,_TODAY,logger)
     return 0
 
-def _format_li_items_str(li_items: list[str]) -> str:
-    """
-    Format to _print_or_log
-    """
-    _str="\n"
-    for item in li_items:
-        if item==li_items[0]:
-            _str = _str.join(f"\n<li>{item}</li>")
-        else:
-            _str =_str.join(f"\t  <li>{item}</li>")
-    return _str
+def _format_li_items_str(li_items:list[str]) -> str:
+    return "\n".join(
+        f"    <li>{item}</li>"
+        for item in li_items
+    )
 
 def fomrat_metadata_file(_METADATA_FILE:Path,_ver:str,_TODAY:str,logger:logging.Logger|None)->None:
     """
@@ -162,8 +156,7 @@ def fomrat_metadata_file(_METADATA_FILE:Path,_ver:str,_TODAY:str,logger:logging.
     file_str=file_str.replace(
         "<?xml version='1.0' encoding='utf_8'?>",
         dedent(
-            """
-            <?xml version='1.0' encoding='utf_8'?>
+            """<?xml version='1.0' encoding='utf_8'?>
             <!--
             The AppStream metadata for building QualCoder AppImage
             ===
@@ -200,30 +193,13 @@ def fomrat_metadata_file(_METADATA_FILE:Path,_ver:str,_TODAY:str,logger:logging.
     _print_or_log("XML Formated!",value="info",logger=logger)
 
 def markdown_to_xml(parent: ET.Element, text: str) -> None:
-    """Convert basic Markdown inline links into XML elements."""
+    """Convert Markdown links into plain text for AppStream."""
 
-    pattern = re.compile(r"\[([^\]]+)\]\((https?://[^)]+)\)")
-    last_end = 0
+    pattern = re.compile(r"\[([^\]]+)\]\(https?://[^)]+\)")
 
-    for match in pattern.finditer(text):
-        # Text preceding the link
-        preceding = text[last_end:match.start()]
+    text = pattern.sub(r"\1", text)
 
-        if parent.text is None:
-            parent.text = preceding
-        else:
-            # Append to the previous child's tail
-            parent[-1].tail = (parent[-1].tail or "") + preceding
-        # Create hyperlink
-        link = ET.SubElement(parent, "a", {"href": match.group(2)})
-        link.text = match.group(1)
-        last_end = match.end()
-    # Remaining text
-    remaining = text[last_end:]
-    if len(parent):
-        parent[-1].tail = (parent[-1].tail or "") + remaining
-    else:
-        parent.text = (parent.text or "") + remaining
+    parent.text = text
 
 # ROADMAP was the only reliable file that I found that had any info
 # about the "RELEASE notes" thats easily parsable. Maybe another one can

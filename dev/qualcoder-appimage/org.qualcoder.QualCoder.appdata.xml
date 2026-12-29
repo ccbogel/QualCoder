@@ -1,4 +1,34 @@
 <?xml version='1.0' encoding='utf_8'?>
+            <!--
+            The AppStream metadata for building QualCoder AppImage
+            ===
+            This file is part of QualCoder.
+
+            QualCoder is free software: you can redistribute it and/or modify it under the
+            terms of the GNU Lesser General Public License as published by the Free Software
+            Foundation, either version 3 of the License, or (at your option) any later version.
+
+            QualCoder is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+            without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+            See the GNU General Public License for more details.
+
+            You should have received a copy of the GNU Lesser General Public License along with QualCoder.
+            If not, see <https://www.gnu.org/licenses/>.
+
+            Author: Alberto Antonio Rebonatto Neto (BetoNetu)
+            https://github.com/ccbogel/QualCoder
+            https://qualcoder-org.github.io
+            https://qualcoder.wordpress.com/
+            https://qualcoder.org/
+
+            ===
+            Notes (here because stdlib.xmltree throws away all comments):
+            a) The <id> tag MUST be a reverse DNS as per the AppImage specification
+            b) The AppImage Specification notes that <id> MUST NOT HAVE ".desktop".
+            However appimagetool (the backend which many tools that build appimage 
+            use) is notoriously inconstant and during testing the build only did not fail 
+            with id = desktop-id - Beto/Alberto
+            -->
 <component type="desktop-application">
   <id>org.qualcoder.QualCoder.desktop</id>
   <metadata_license>MIT</metadata_license>
@@ -37,8 +67,8 @@
 			<description>
 				<p>QualCoder Version 4.1</p>
 					<ul>
-						<li>Create memo managers <a href="https://github.com/ccbogel/QualCoder/issues/1263">#1263</a></li>
-						<li>Implanting folder structure for files <a href="https://github.com/ccbogel/QualCoder/issues/1584">#1584</a></li>
+						<li>Create memo managers #1263</li>
+						<li>Implanting folder structure for files #1584</li>
 					</ul>
 			</description>
 		</release>
@@ -74,7 +104,7 @@
       <description>
         <p>QualCoder 3.8 adds pseudonymisation of imported text, speaker marking, expanded coder name management, and new options for coding, reports and charts.</p>
         <ul>
-          <li>Help: all help links now redirect to the new website, https://qualcoder-org.github.io/, which will allow additional pages in other languages to be added gradually.</li>
+          <li>Help: all help links now redirect to the new website, qualcoder-org.github.io/, which will allow additional pages in other languages to be added gradually.</li>
           <li>General: improved shutdown process and AI model access. The default project directory is now the location for automatic backups.</li>
           <li>Coder names: a button beside the current coder name in Settings to add, rename and merge coders (including merging into an existing name) and show or hide other coders. All coding screens except A/V coding have a button to set coder visibility and add new coders.</li>
           <li>Coding screens: sort files by name, import date or case name, in ascending or descending order.</li>
@@ -110,35 +140,4 @@
       </description>
     	</release>
   </releases>
-
 </component>
-<!--
-The AppStream metadata for building QualCoder AppImage
-===
-This file is part of QualCoder.
-
-QualCoder is free software: you can redistribute it and/or modify it under the
-terms of the GNU Lesser General Public License as published by the Free Software
-Foundation, either version 3 of the License, or (at your option) any later version.
-
-QualCoder is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
-without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
-See the GNU General Public License for more details.
-
-You should have received a copy of the GNU Lesser General Public License along with QualCoder.
-If not, see <https://www.gnu.org/licenses/>.
-
-Author: Alberto Antonio Rebonatto Neto (BetoNetu)
-https://github.com/ccbogel/QualCoder
-https://qualcoder-org.github.io
-https://qualcoder.wordpress.com/
-https://qualcoder.org/
-
-===
-Notes:
-a) The <id> tag MUST be a reverse DNS as per the AppImage specification
-b) The AppImage Specification notes that <id> MUST NOT HAVE ".desktop".
-However appimagetool (the backend which many tools that build appimage 
-use) is notoriously inconstant and during testing the build only did not fail 
-with id = desktop-id - Beto/Alberto
--->

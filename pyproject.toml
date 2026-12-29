@@ -2,7 +2,7 @@
 # pyproject.toml - required for uv, ruff, ty and appimage
 # ----------------------------------------------
 # This file is generated from dev/uv_req_sync/src/uv_req_sync/_init__.py.
-# Generated on 2026-12-28 01:00:31.721415+00:00
+# Generated on 2026-12-29 00:02:10.081867+00:00
 # ----------------------------------------------
 # This file is part of QualCoder.
 # 
@@ -58,12 +58,11 @@ dependencies = [
     "openpyxl",
     "pandas",
     "pdfminer-six",
-    # The bootloader in the most recent version of pyinstaller is often falsely detected as malware
-    # by anti virus software, so, it's safer to use a version that has been released a few months ago.
-    # see: https://github.com/pyinstaller/pyinstaller/issues/8832#issuecomment-2413203254
+    "pefile<2024.8.26; sys_platform == 'win32'",
     "pillow",
     "plotly",
     "ply",
+    "pyinstaller<=6.15",
     "pylatexenc>=2.10,<3",
     "pymupdf",
     "pyqt6>=6.5",
@@ -123,11 +122,6 @@ torchaudio = [
     { index = "pytorch-cpu" },
 ]
 
-[tool.uv.workspace]
-members = [
-    "dev/qualcoder-appimage",
-]
-
 [tool.ruff]
 builtins = [
     "_",
@@ -139,24 +133,10 @@ function-names = [
 ]
 
 [tool.appimage]
-build_pylock = "pylock.build.toml"
-
-pylock = "pylock.toml"
-
-app = "qualcoder"
-entry_point = "qualcoder"
-python = "3.12"
-icon = "qualcoder.png"
-desktop = "qualcoder.desktop"
-python_date = "20261215"
-python_sha256 = "482ab7e324d42b0701f9ae88a8a86e9591b84a9a89d69e91d760796474609aad"
-appimage_version = "4.1.1"
-appimage_sha256 = "b224cbeeb1be06285928342d08e4e9bb67ff77b66365a381a54eca8cad1747cc"
-appimagetool_version = "appimagetool, continuous build (git version 8c8c91f), build 296 built on 2025-12-04 17:55:56 UTC"
-appimagetool_sha256 = "ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0"
-runtime_sha256 = "2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d"
-runtime_version = "20251108"
-appimagectl_version = "4.1.1"
 update_info = "gh-releases-zsync|ccbogel|QualCoder|latest|QualCoder-*-x86_64.AppImage.zsync"
 dist_dir = "dist/AppImage"
 build_dir = "build/AppImage"
+desktop = "dev/qualcoder-appimage/org.qualcoder.QualCoder.desktop"
+
+[tool.appimage.hooks]
+pre_package = "dev/qualcoder-appimage/prepackage_hook.sh"

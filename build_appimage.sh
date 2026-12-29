@@ -24,21 +24,37 @@
 
 set -euo pipefail
 
+# Do a pretty print (surrounded by ---------- lines)
+# S1 - text to be printeded
+# $2 - a bool to print --------- at the end or not
+pretty_echo(){
+    local text=${1:-}
+    local endline=${2:-}
+    echo "-----------------------------"
+    printf "%b\n" "$text"
+    if [[ "$endline" == true ]]; then
+        echo "-----------------------------"
+    fi
+    return 0
+}
+
 # -------------------
 # Setup & Validation
 # -------------------
+pretty_echo "Verifying inputs" false
+
 if [ -z "${1:-}" ]; then
     printf "%b" "Usage: $0 <container>(bool)"
     exit 1
 fi
-
+CONTAINER="${1:-}"
 [[ "$CONTAINER" == true || "$CONTAINER" == false ]] || {
     echo "ERROR: $CONTAINER is not a boolean value recognized in bash" ;
     echo "Please either use \"true\" or \" false\" with lowercase and unquoted" ;
     exit 1 ;
 }
 
-CONTAINER="${1:-}"
+pretty_echo "Inputs verified"
 WORK=""
 
 # uv is required beacause of just two steps
@@ -55,23 +71,13 @@ WORK=""
 # tl;dr = uv is only needed at two specific points due to pip limitations, since it is NEEDED
 # not because I (Beto) want to I'll use it.
 
+pretty_echo "Veryfing if uv is isnatlled" false
 [ -z "$(command -v uv 2&> /dev/null )" ] && printf "%b" "uv is Installed\nProceeding...\n" || {
     printf "%b" "uv is not installed, please install it to build an AppImage\nExitting...\n" ;
     exit 1 ;
 }
 
 DISTRO="$(. /etc/os-release && echo "$ID")"
-
-pretty_echo(){
-    local text=${1:-}
-    local endline=${2:-}
-    echo "-----------------------------"
-    printf "%b\n" "$text"
-    if [[ "$endline" == true ]]; then
-        echo "-----------------------------"
-    fi
-    return 0
-}
 
 WORK="$PWD"
 
@@ -131,7 +137,6 @@ echo "Done"
 # Build AppImage
 # --------------------
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
-    if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     WORK="/work" #For container. It was defined earlier for local build
     pretty_echo "Copying /src to $WORK" true
     cp -a /src/* "$WORK"/
@@ -174,7 +179,7 @@ echo "Creating First lock..."
 "${VENV_PYTHON}" -m appimage.ctl lock
 echo "First lock done"
 echo "Regenerating locks with uv..."
-uv export --no-emit-project --format pylock.toml --output-file pylock.toml 2> /dev/null
+uv export --no-emit-project --no-dev --format pylock.toml --output-file pylock.toml 2> /dev/null
 echo "Locks regenerated"
 
 echo "A final Check"
@@ -202,7 +207,7 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
 fi
 
 VERSION="$(grep -oE '^version\s*=\s*"[0-9]+(\.[0-9]+)*"' pyproject.toml | grep -oE '[0-9]+(\.[0-9]+)*')"
-mv "$WORK/dist/appimage/qualcoder-x86_64.AppImage" "${OUTDIR}/QualCoder-${VERSION}-x86_64.AppImage"
-mv "$WORK/dist/appimage/qualcoder-x86_64.AppImage" "${OUTDIR}/QualCoder-${VERSION}-x86_64.AppImage"
+mv "$WORK/dist/AppImage/qualcoder-x86_64.AppImage" "${OUTDIR}/QualCoder-${VERSION}-x86_64.AppImage"
+mv "$WORK/dist/AppImage/qualcoder-x86_64.AppImage.zsync" "${OUTDIR}/QualCoder-${VERSION}-x86_64.AppImage.zsync"
 
 pretty_echo "AppImage build Done" true

@@ -351,7 +351,12 @@ def docker_container_run(logger:logging.Logger=logger):
         logger.info("Aborted") 
     else:
         logger.info(f"Metdata was updated: create_new_version_on_metadata returned {metadata_returncode}")
+
+    #Make pre-pacakge hook executable
+    _hook_cmd=["chmod", "+x", f"{ROOT}/dev/qualcoder-appimage/prepackage_hook.sh"]
+    subprocess.run(_hook_cmd, check=False,)
     
+
     if container_PyBool is True:
         # Container
         ubuntu_ver=define_ubuntu_version(logger)

@@ -146,10 +146,21 @@ def _check_versionated_or_new(line_list:list[str], toml_deps:list[str])->tuple[l
   """
   versionated_or_new=[]
   for idx, line in enumerate(line_list):
-    line = line.replace("_","-").replace("pdfminer.six","pdfminer-six").strip().lower()
+    line = (line
+      .replace("_","-")
+      .replace("pdfminer.six","pdfminer-six")
+      .replace(
+        "pefile<2024.8.26",
+        "pefile<2024.8.26; sys_platform == 'win32'"
+      )
+      .strip()
+      .lower()
+    )
     # needed .lower() because requirements.txt use, sometimes CamelCase (Pillow -> pillow; Bio -> bio)
     # json-repair vs json_repair ->.replace
     # pdfminer.six -> .replace
+    # add contextual import to pefile 
+    # (windows only)
     line_list[idx] = line
     if line in toml_deps:
       continue
