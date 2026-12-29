@@ -224,6 +224,7 @@ class DialogColorSelect(QtWidgets.QDialog):
         cur.execute("select color, name from code_name order by name")
         self.used_colors = cur.fetchall()
         self.fill_table()
+        self.ui.tableWidget.cellClicked.connect(self.color_selected)
         # Preset with the current colour
         if code_['color']:
             fg_color = TextColor(code_['color']).recommendation
@@ -252,12 +253,11 @@ class DialogColorSelect(QtWidgets.QDialog):
         if self.ui.radioButton_green_blind.isChecked():
             self.fill_table("green_blind")
 
-    def color_selected(self):
-        """ Get colour selection from table widget. """
+    def color_selected(self, row, col):
+        """ Get colour selection from the clicked table widget cell. """
 
-        x = self.ui.tableWidget.currentRow()
-        y = self.ui.tableWidget.currentColumn()
-        self.selected_color = colors[x * COLS + y]
+        self.selected_color = colors[row * COLS + col]
+        self._mark_ticked_colors()
         fg_color = TextColor(self.selected_color).recommendation
         style = "QLabel {background-color :" + self.selected_color + "; color : " + fg_color + ";}"
         self.ui.label_colour_new.setStyleSheet(style)
@@ -274,6 +274,22 @@ class DialogColorSelect(QtWidgets.QDialog):
 
         super(DialogColorSelect, self).accept()
 
+    def _ticked_colors(self):
+        """ Colours shown with a tick. """
+
+        return [self.selected_color.upper()] if self.selected_color else []
+
+    def _mark_ticked_colors(self):
+        """ Tick the selected colour, keeping the '*' of colours already used by codes. """
+
+        ticked = self._ticked_colors()
+        used = {c[0] for c in self.used_colors}
+        for row in range(ROWS):
+            for col in range(COLS):
+                color = colors[row * COLS + col]
+                text = ("✔" if color in ticked else "") + ("*" if color in used else "")
+                self.ui.tableWidget.item(row, col).setText(text)
+
     def fill_table(self, color_range="normal"):
         """ Twelve rows of ten columns of colours.
         normal, red weak, red blind, green weak, green blind
@@ -281,7 +297,7 @@ class DialogColorSelect(QtWidgets.QDialog):
         color_range: String
         """
 
-        self.ui.tableWidget.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.SingleSelection)
+        self.ui.tableWidget.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.NoSelection)
         for r in range(self.ui.tableWidget.rowCount()):
             self.ui.tableWidget.removeRow(0)
         self.ui.tableWidget.setColumnCount(COLS)
@@ -291,13 +307,11 @@ class DialogColorSelect(QtWidgets.QDialog):
         for row in range(0, ROWS):
             for col in range(0, COLS):
                 code_color = colors[row * COLS + col]
-                text = ""
                 ttip = ""
                 for c in self.used_colors:
                     if code_color == c[0]:
-                        text = "*"
                         ttip += f"{c[1]}\n"
-                item = QtWidgets.QTableWidgetItem(text)
+                item = QtWidgets.QTableWidgetItem()
                 item.setToolTip(ttip)
                 if color_range == "normal":
                     item.setBackground(QtGui.QBrush(QtGui.QColor(code_color)))
@@ -315,4 +329,4 @@ class DialogColorSelect(QtWidgets.QDialog):
                 self.ui.tableWidget.setItem(row, col, item)
                 self.ui.tableWidget.setColumnWidth(col, 38)
             self.ui.tableWidget.setRowHeight(row, 22)
-        self.ui.tableWidget.cellClicked.connect(self.color_selected)
+        self._mark_ticked_colors()

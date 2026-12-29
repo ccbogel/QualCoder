@@ -96,26 +96,8 @@ class DialogQuickColors(DialogColorSelect):
         self.ui.label_colour_new.hide()
         self.ui.tableWidget.setToolTip(_("Click a color to add it to the quick list or remove it."))
 
-    def fill_table(self, color_range="normal"):
-        super().fill_table(color_range)
-        table = self.ui.tableWidget
-        table.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.NoSelection)
-        # The parent connects cellClicked on every fill; a second connection would toggle a color twice
-        table.cellClicked.disconnect()
-        table.cellClicked.connect(self.color_selected)
-        self._mark_chosen()
-
-    def _mark_chosen(self):
-        """ Tick the chosen colours, keeping the '*' of colours already used by codes. """
-
-        table = self.ui.tableWidget
-        used = {c[0] for c in self.used_colors}
-        for row in range(table.rowCount()):
-            for col in range(table.columnCount()):
-                item = table.item(row, col)
-                color = colors[row * COLS + col]
-                text = ("✔" if color.upper() in getattr(self, 'chosen', []) else "") + ("*" if color in used else "")
-                item.setText(text)
+    def _ticked_colors(self):
+        return self.chosen
 
     def _show_count_in_title(self):
         self.setWindowTitle(_("Quick colors") + f" ({len(self.chosen)}/{MAX_QUICK_COLORS})")
@@ -135,7 +117,7 @@ class DialogQuickColors(DialogColorSelect):
             return
         else:
             self.chosen.append(color)
-        self._mark_chosen()
+        self._mark_ticked_colors()
         self._show_count_in_title()
 
     def accept(self):
