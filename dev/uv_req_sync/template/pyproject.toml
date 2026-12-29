@@ -103,7 +103,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "appimage",
+    "appimage; sys_platform == 'linux'",
     "ty",
     "uv",
 ]
@@ -135,10 +135,11 @@ function-names = [
   "_",
 ]
 
+[tool.appimage.hooks]
+pre_package="dev/qualcoder-appimage/prepackage_hook.sh"
+
 [tool.appimage]
 update_info="gh-releases-zsync|ccbogel|QualCoder|latest|QualCoder-*-x86_64.AppImage.zsync"
 dist_dir="dist/AppImage"
 build_dir="build/AppImage"
 desktop="dev/qualcoder-appimage/org.qualcoder.QualCoder.desktop"
-[tool.appimage.hooks]
-pre_package="dev/qualcoder-appimage/prepackage_hook.sh"

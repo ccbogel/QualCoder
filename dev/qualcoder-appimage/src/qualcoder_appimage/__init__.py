@@ -180,7 +180,7 @@ def docker_container_run():
     
     # Checks the earliest maintained python version from 3.12
     py_ver=check_python_version(logger)
-    logger.info(f"Python Version: {py_ver}")
+    logger.info(f"Python Version: {py_ver}".strip())
 
     dist=ROOT/"dist"
     dist_AppImage=dist/"AppImage"
@@ -238,30 +238,32 @@ def docker_container_run():
     
     
     if container_PyBool is True:
-        logger.name="Container"
-        # Container
         ubuntu_ver=define_ubuntu_version(logger)
+        
+        # Container
+        logger.name="Container"
         logger.info("--------------------------------")
         logger.info(f"Starting Ubuntu {ubuntu_ver} Container")
         logger.info(f"Running: {bash_script_callup}")
 
         try:
             client:docker.client.DockerClient=docker.from_env()
-            container:docker.models.containers.Container=client.containers.run(
+            build_container:docker.models.containers.Container=client.containers.run(
                 image=f"ubuntu:{ubuntu_ver}",
                 remove=True, # Make it a throwaway container
                 tmpfs={"/work": "rw,exec,mode=0755,size=10g"},
                 volumes=volumes_list,
                 #mounts=mounts,
+                #devices=["/dev/fuse:/dev/fuse:rwm"],
                 detach=True,
                 command=command,
             )
-            for chunk in container.logs(stream=True, follow=True, stdout=True, stderr=True):
+            for chunk in build_container.logs(stream=True, follow=True, stdout=True, stderr=True):
                 line = chunk.decode(errors="replace").rstrip("\n")
                 if line:
                     logger.info(line)
 
-            exit_code:int = container.wait().get("StatusCode",1)  
+            exit_code:int = build_container.wait().get("StatusCode",1)  
             logger.info(f"Container Exit Code: {exit_code}")
         except DOCKER_ERR:
             logger.exception("Please install docker an verify it is running before trying agains")
@@ -390,7 +392,7 @@ def define_ubuntu_version(logger:logging.Logger)-> str|None:
        delta=(date_earliest-TODAY).days
        returned:str=possible_versions[0]["version"]
        if delta < 365: # If the version has less then 1 year support left skip it for the next
-        logger.info(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
+        logger.warning(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
         returned:str=possible_versions[1]["version"] # Just so ruff don't complain about wrong type on the function
        logger.info(f"Ubuntu Vesion: {returned}")
        return returned
@@ -424,9 +426,8 @@ def _define_python_version(logger:logging.Logger)->str:
        delta=(date_earliest-TODAY).days
        returned:str=possible_versions[0]["version"]
        if delta < 365: # If the version has less then 1 year support left skip it
-        logger.info(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
+        logger.warning(f"{possible_versions[0]["version"]} has less then 1 year of support left, skipping it for {possible_versions[1]["version"]}")
         returned:str=possible_versions[1]["version"] # Just so ruff don't complain about wrong type on the function
-       logger.info(f"Ubuntu Vesion: {returned}")
        return returned
     else:
         return f"{sys.version_info.major}.{sys.version_info.minor}"

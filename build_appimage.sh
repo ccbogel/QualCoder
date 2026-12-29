@@ -38,11 +38,28 @@ pretty_echo(){
     return 0
 }
 
+# setup_prefix_str 
+# setsup appstreamcli_build meson prefix
+# based on $CONTAINER
+setup_prefix_str(){
+    if [[ "${CONTAINER:-false}" == false ]]; then
+        echo "$HOME/.local"
+    else
+        echo "/usr/local"
+    fi
+}
+
 # appstreamcli_build
 # Builds AppStream CLI on the correct version
 appstreamcli_build(){
     pretty_echo "Building AppStream cli 1.2.4" false
     local APPSTREAM_VERSION=1.2.4
+    local PREFIX_STR="$(setup_prefix_str)"
+
+    local MESON_EXTRA_ARGS=()
+    if [[ "$PREFIX_STR" == "$HOME/.local" ]]; then
+        MESON_EXTRA_ARGS+=("-Dc_link_args=-Wl,-rpath,$HOME/.local/lib/x86_64-linux-gnu:$HOME/.local/lib")
+    fi
 
     curl -LsSf "https://github.com/ximion/appstream/archive/refs/tags/v${APPSTREAM_VERSION}.tar.gz" \
           -o /tmp/appstream.tar.gz || return 1
@@ -52,19 +69,26 @@ appstreamcli_build(){
     (
       cd "/tmp/appstream-${APPSTREAM_VERSION}" || exit 1
       meson setup build \
-          --prefix="$HOME/.local" \
+          --prefix="$PREFIX_STR" \
           --buildtype=release \
           -Dapidocs=false -Dstemming=false -Dsystemd=false \
+          "${MESON_EXTRA_ARGS[@]}" \
         || exit 1
       ninja -C build && ninja -C build install
     ) || return 1
 
     rm -rf /tmp/appstream*
 
-    export PATH="$HOME/.local/bin:$PATH"
+    if [[ "$PREFIX_STR" == "/usr/local" ]]; then
+        ldconfig
+    else
+        export PATH="$HOME/.local/bin:$PATH"
+    fi
+
     command -v appstreamcli >/dev/null || return 1
     pretty_echo "AppStream cli $(appstreamcli --version)" false
 }
+
 
 # -------------------
 # Setup & Validation
@@ -81,13 +105,15 @@ CONTAINER="${1:-}"
     echo "Please either use \"true\" or \" false\" with lowercase and unquoted" ;
     exit 1 ;
 }
-
+DISTRO="$(. /etc/os-release && echo "$ID")"
 pretty_echo "Inputs verified"
 WORK=""
 
 # uv is required beacause of just two steps
-# a) downloading the python runtime to be embedded
-# b) Help with making the lock, because pip lock (wrapped by appimage.ctl lock) is unreliable 
+# a) downloading the python runtime to be embedded - don't know why upstream tool development
+# don't just use curl/wget/requests or whatever
+# b) Help with making the lock, because pip lock (wrapped by appimage.ctl lock) is unreliable -
+# PSF problemm, not mine
 # for generating the pylock.toml, but is fine when creating pylock.buil.toml. 
 # So we run pip lock once, then use uv to regen a good pylock.toml
 # uv is also better for assuring python version without depending on distro support
@@ -96,15 +122,15 @@ WORK=""
 # Furthermore the .python-version file (read by uv) assures that the version is respected. 
 # Finally uv is faster to fetch the deps and install them then pip
 
-# tl;dr = uv is only needed at two specific points due to pip limitations, since it is NEEDED
+# tl;dr = uv is only needed at two specific points due to pip/appimage 
+# (a Py Module called just that) limitations, since it is NEEDED
 # (unless it won't build) not because I (Beto) want to I'll use it if pip lock ever becomes
 # reliable it can be used.
-
-pretty_echo "Veryfing if uv is isnatlled" false
-command -v uv >/dev/null 2>&1 || { echo "uv not installed"; exit 1; }
-pretty_echo "uv is installed"
-DISTRO="$(. /etc/os-release && echo "$ID")"
-
+if [[ "$CONTAINER" == false ]]; then
+    pretty_echo "Veryfing if uv is isnatlled" false
+    command -v uv >/dev/null 2>&1 || { echo "uv not installed"; exit 1; }
+    pretty_echo "uv is installed"
+fi
 WORK="$PWD"
 
 # ------
@@ -112,7 +138,7 @@ WORK="$PWD"
 # ------
 if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
     # Get dependencies
-    pretty_echo "Starting to Build QC AppImage\n(container side)" false
+    pretty_echo "Starting to Build QC AppImage (container side)" false
     pretty_echo "Downloading ubuntu deps from apt" true
     apt-get clean
     rm -rf /var/lib/apt/lists/*
@@ -128,18 +154,20 @@ if [[ "$DISTRO" == "ubuntu" && "$CONTAINER" == true ]]; then
         libgl1 libegl1 \
         libglib2.0-dev libgirepository1.0-dev \
         libxml2-dev libfyaml-dev libcurl4-openssl-dev libxmlb-dev \
-        xsltproc docbook-xsl
+        xsltproc docbook-xsl libzstd1 libzstd-dev zstd libwayland-client0\
+        libwayland-dev gperf libc-devtools gettext itstool cmake bash-completion \
+        docbook-xsl-ns
     apt-get clean
     rm -rf /var/lib/apt/lists/*
     pretty_echo "apt cache cleaned" false
     pretty_echo "Downloading uv" true
     curl -LsSf https://astral.sh/uv/install.sh | sh
-    pretty_echo "Sourcing uv to PATH" true
+    pretty_echo "Sourcing uv to PATH" false
     source "$HOME/.local/bin/env"
     appstreamcli_build
 else
-    pretty_echo "Starting to Build QC AppImage\n(no container)" false
-    printf "%b" "Warning:\nYou're running this script as a test not in an ubuntu container\n"
+    pretty_echo "Starting to Build QC AppImage (no container)" false
+    printf "%b\n" "Warning: You're running this script as a test not in an ubuntu container"
     echo "Please assure you have all the build deps installed. Specially AppStream CLI."
     echo "Also, this will delete your current .venv folder and generate a new one."
     echo "Would you like to continue?"
@@ -162,7 +190,7 @@ fi
 echo "Done"
 
 if [[ -z "$(command -v appstreamcli)" || "$(appstreamcli --version)" != *"1.2.4"* ]]; then
-    printf "%b" "Warning:\nYou do not have Appstream CLI or it is not the version 1.2.4,\n"
+    printf "%b\n" "Warning: You do not have Appstream CLI or it is not the version 1.2.4"
     echo "which is a known good version. This utility/version is required to properly build the appimage"
     echo "This utility can be quickly installed now and it'll be installed at ~/.local/bin"
     echo "Would you like to install it?"
@@ -206,26 +234,37 @@ cd "$WORK"
 uv sync
 
 VENV_PYTHON="$WORK"/.venv/bin/python
-
+export APPIMAGE_EXTRACT_AND_RUN=1
 # Get the correct indexes mirroring requirements
-# Even thought is "unorthodox"
+# Even thought QC ordering is "unorthodox"
 export PIP_INDEX_URL="https://download.pytorch.org/whl/cpu"
 export PIP_EXTRA_INDEX_URL="https://pypi.org/simple"
-
+sed -n '142p' pyproject.toml | cat -A
 # uv_req_sync -> check if everything is allright
 uv run --project dev/uv_req_sync force-req-sync
-
 # We do not need pyinstaller as of now because I found a way to build
 # native AppImage which is WAY less cumbersome then manually building it
 # Also pefile is a Windows thing so it was configured only for that...
 uv remove pyinstaller
-
+echo "Before innit"
 # Build
 "${VENV_PYTHON}" -m appimage.ctl init
-
 # appimage.ctl command lock gives an error so uv is the way
 # to make the proper build
+echo "Before Lock 1"
 echo "Creating First lock..."
+"${VENV_PYTHON}" - <<'PY'
+import tomllib
+from pathlib import Path
+
+for path in Path(".").rglob("*.toml"):
+    try:
+        with path.open("rb") as f:
+            tomllib.load(f)
+    except Exception as e:
+        print(f"\nINVALID: {path}")
+        print(e)
+PY
 "${VENV_PYTHON}" -m appimage.ctl lock
 echo "First lock done"
 echo "Regenerating locks with uv..."
@@ -242,7 +281,7 @@ echo "Building..."
 OUTDIR="$WORK"/dist/AppImage
 [[ -f "$OUTDIR/qualcoder-x86_64.AppImage" &&\
  -f "$OUTDIR/qualcoder-x86_64.AppImage.zsync" ]] || { 
-    printf "%b" "The build failed!!\nEither the AppImage or it's Zsync failed to generate" ; 
+    printf "%b\n" "The build failed!! Either the AppImage or it's Zsync failed to generate" ; 
     echo "Exiting..." ;
     exit 1 ;
     } 

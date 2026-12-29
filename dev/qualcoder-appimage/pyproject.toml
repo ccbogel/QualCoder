@@ -29,6 +29,7 @@ requires-python = ">=3.12"
 dependencies = [
     "docker",
     "packaging",
+    "appimage",
 ]
 
 [tool.ty.environment]

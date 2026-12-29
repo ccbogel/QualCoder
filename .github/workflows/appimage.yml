@@ -68,6 +68,7 @@ jobs:
         if [[ "$VERSION" != "$TAG" ]]; then
           printf "%b" "There's a version mismatch between the value provided to this workflow and pyproject.toml\n"
           printf "%b" "Please verify if those files match as both are needed to properly build the AppImage here\n"
+          exit 1
         fi
 
     - name: Set up Python 3.12
@@ -90,7 +91,9 @@ jobs:
           libgl1 libegl1 \
           libglib2.0-dev libgirepository1.0-dev \
           libxml2-dev libfyaml-dev libcurl4-openssl-dev libxmlb-dev \
-          xsltproc docbook-xsl
+          xsltproc docbook-xsl libzstd1 libzstd-dev zstd libwayland-client0 \
+          libwayland-dev gperf libc-devtools gettext itstool cmake bash-completion \
+          docbook-xsl-ns
         rm -rf /var/lib/apt/lists/*
         curl -LsSf https://astral.sh/uv/install.sh | sh
         echo "Sourcing uv to PATH"
@@ -101,25 +104,25 @@ jobs:
         APPSTREAM_VERSION=1.2.4
 
         curl -LsSf "https://github.com/ximion/appstream/archive/refs/tags/v${APPSTREAM_VERSION}.tar.gz" \
-              -o /tmp/appstream.tar.gz || return 1
+              -o /tmp/appstream.tar.gz || exit 1
         rm -rf "/tmp/appstream-${APPSTREAM_VERSION}"
-        tar -xzf /tmp/appstream.tar.gz -C /tmp || return 1
+        tar -xzf /tmp/appstream.tar.gz -C /tmp || exit 1
 
         (
           cd "/tmp/appstream-${APPSTREAM_VERSION}" || exit 1
           meson setup build \
-              --prefix="/usr" \
+              --prefix="/usr/local" \
               --buildtype=release \
               -Dapidocs=false -Dstemming=false -Dsystemd=false \
             || exit 1
-          sudo ninja -C build && sudo ninja -C build install
-        ) || return 1
+          sudo ninja -C build install || exit 1
+        ) || exit 1
 
-        rm -rf /tmp/appstream*
-        command -v appstreamcli >/dev/null || return 1
+        rm -rf "/tmp/appstream-${APPSTREAM_VERSION}" /tmp/appstream.tar.gz
+        command -v appstreamcli >/dev/null || exit 1
 
     - name: Run uv-req-sync
-      run: uv run --project dev/uv_req_sync force-req-sync  || return 1
+      run: uv run --project dev/uv_req_sync force-req-sync  || exit 1
 
     - name: Remove pyinstaller
       run: uv remove pyinstaller  
@@ -133,27 +136,31 @@ jobs:
 
     - name: Build AppImage (innit)
       run: |
-        uv sync  || return 1
-        .venv/bin/python -m appimage.ctl init || return 1
+        uv sync  || exit 1
+        export APPIMAGE_EXTRACT_AND_RUN=1
+        .venv/bin/python -m appimage.ctl init || exit 1
     
     - name: Build AppImage (locks)
       run: |
+        export APPIMAGE_EXTRACT_AND_RUN=1
         echo "Creating First lock..."
-        .venv/bin/python -m appimage.ctl lock || return 1
+        .venv/bin/python -m appimage.ctl lock || exit 1
         echo "First lock done"
         echo "Regenerating locks with uv..."
-        uv export --no-emit-project --no-dev --format pylock.toml --output-file pylock.toml 2> /dev/null || return 1
+        uv export --no-emit-project --no-dev --format pylock.toml --output-file pylock.toml 2> /dev/null || exit 1
         echo "Locks regenerated"
     
     - name: Build AppImage (check)
       run: |
+        export APPIMAGE_EXTRACT_AND_RUN=1
         echo "A final Check"
-        .venv/bin/python -m appimage.ctl check || return 1
+        .venv/bin/python -m appimage.ctl check || exit 1
     
     - name: Build AppImage (build)
       run: |
+        export APPIMAGE_EXTRACT_AND_RUN=1
         echo "Building..."
-        .venv/bin/python -m appimage.ctl build --reproducible --require-pylock --require-build-pylock || return 1
+        .venv/bin/python -m appimage.ctl build --reproducible --require-pylock --require-build-pylock || exit 1
 
     - name: Verify .zsync and .AppImage were generated
       env:
@@ -170,8 +177,8 @@ jobs:
       env:
         VERSION: ${{ inputs.version || github.ref_name }}
       run: |
-        mv dist/AppImage/qualcoder-x86_64.AppImage dist/AppImage/QualCoder-${VERSION}-x86_64.AppImage || return 1
-        mv dist/AppImage/qualcoder-x86_64.AppImage.zsync dist/AppImage/QualCoder-${VERSION}-x86_64.AppImage.zsync || return 1
+        mv dist/AppImage/qualcoder-x86_64.AppImage dist/AppImage/QualCoder-${VERSION}-x86_64.AppImage || exit 1
+        mv dist/AppImage/qualcoder-x86_64.AppImage.zsync dist/AppImage/QualCoder-${VERSION}-x86_64.AppImage.zsync || exit 1
 
     # - name: Import GPG signing key
     #   env:
@@ -216,4 +223,35 @@ jobs:
           echo "Release for tag $TAG does not exist. Skipping upload."
         fi
 
-    
+    - name: Verify release assets
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: ${{ inputs.version || github.ref_name }}
+      run: |
+        EXPECTED_APPIMAGE="QualCoder-${TAG}-x86_64.AppImage"
+        EXPECTED_ZSYNC="QualCoder-${TAG}-x86_64.AppImage.zsync"
+
+        echo "Checking release assets for ${TAG}..."
+
+        ASSETS="$(gh release view "$TAG" --json assets --jq '.assets[].name')" || {
+          echo "::error::Could not retrieve release assets for ${TAG}"
+          exit 1
+        }
+
+        MISSING=0
+
+        for ASSET in "$EXPECTED_APPIMAGE" "$EXPECTED_ZSYNC"; do
+          if grep -Fxq "$ASSET" <<< "$ASSETS"; then
+            echo "✓ Found: $ASSET"
+          else
+            echo "::error::Missing release asset: $ASSET"
+            MISSING=1
+          fi
+        done
+
+        if [[ "$MISSING" -ne 0 ]]; then
+          echo "::error::Release asset verification failed."
+          exit 1
+        fi
+
+        echo "All expected release assets verified successfully."
