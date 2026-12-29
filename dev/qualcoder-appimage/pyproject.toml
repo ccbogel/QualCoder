@@ -41,6 +41,9 @@ include = ["src"]
 [project.scripts]
 build-appimage = "qualcoder_appimage:main"
 metadata-generate = "qualcoder_appimage.metadata:_main"
+clear-logs="qualcoder_appimage:clear_logs"
+clear-artifacts="qualcoder_appimage:clear_artifacts"
+clear-all="qualcoder_appimage:clear_all"
 
 [build-system]
 requires = ["uv_build>=0.13.12,<0.14.0"]

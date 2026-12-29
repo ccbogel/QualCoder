@@ -43,17 +43,12 @@ def create_new_version_on_metadata(logger:logging.Logger|None=None) -> int:
     """Update AppStream metadata with the current project version."""
     _TODAY=datetime.now().strftime("%Y-%m-%d")
     """Today's date"""
-
-    if logger is not None:
-        print("Using logger")
-    else:
-        print("Printing only")
-
     _METADATA_FILE=_THIS_FILE.parent.parent.parent/"org.qualcoder.QualCoder.appdata.xml"
     _print_or_log("Starting metdata Update","info",logger)
     _print_or_log("Finding pyproject.toml","info",logger)
     pyproject=_ROOT/"pyproject.toml"
     if pyproject.exists():
+        _print_or_log("pyproject.toml found!","info",logger)
         with open(pyproject,"rb") as toml_file:
                 pyptoject_data: dict[str, Any]= tomllib.load(toml_file,parse_float=str)
 

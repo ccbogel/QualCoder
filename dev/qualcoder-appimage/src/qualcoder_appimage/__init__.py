@@ -25,8 +25,12 @@ https://qualcoder.org/
 import argparse
 import json
 import logging
+import os
+import shutil
+import stat
 import subprocess
 import sys
+from collections.abc import Generator
 from datetime import datetime
 from operator import itemgetter
 from pathlib import Path
@@ -52,7 +56,7 @@ TODAY=datetime.now()
 """Today's date"""
 ROOT=Path(__file__).parent.parent.parent.parent.parent
 """Project root"""
-BUILD = ROOT/"build/AppImage"
+BUILD_APPIMAGE = ROOT/"build/AppImage"
 """build_dir"""
 METAINFO_XML=ROOT/"dev"/"qualcoder-appimage"/"usr"/"share"/"metainfo"/"io.github.ccbogel.qualcoder.appdata.xml"
 "io.github.ccbogel.qualcoder.appdata.xml's path"
@@ -67,6 +71,97 @@ DOCKER_ERR:tuple=(
     docker.errors.NotFound
 )
 
+# ============================
+# Setup functions
+# ============================
+
+def argument_parser()->argparse.Namespace:
+    """
+    Argparsser
+
+    Implemented
+
+    -h, --help         show this help message and exit
+    -c, --container    weather the AppImage Would be built on a container or not
+    --clear-logs       pass this flag to clear the AppImage build logs
+    --clear-artifacts  pass this flag to clear the AppImage build and dist artifacts
+    -C, --clear-all    pass this flag to clear the AppImage build logs, build and dist artifacts
+    -m, --metadata     only runs the AppImage metadata update
+    """
+    parser= argparse.ArgumentParser(
+        prog="build-appimage",
+        description= "A system agnostic script to build AppImage",
+    )
+
+    parser.add_argument(
+        "-c","--container",action="store_true",
+        help="weather the AppImage Would be built on a container or not"   
+    )
+
+    parser.add_argument(
+        "--clear-logs",action="store_true",
+        help="pass this flag to clear the AppImage build logs"
+    )
+
+    parser.add_argument(
+        "--clear-artifacts", action="store_true",
+        help="pass this flag to clear the AppImage build and dist artifacts",
+    )
+
+    parser.add_argument(
+        "-C", "--clear-all", action="store_true",
+        help="pass this flag to clear the AppImage build logs, build and dist artifacts",
+    )
+
+    parser.add_argument(
+        "-m","--metadata",action="store_true",
+        help="only runs the AppImage metadata update"
+    )
+
+    args=parser.parse_args()
+    return args
+
+# ============================
+# Container
+# ============================
+def check_appimagedist_appimage()->bool:
+    dist=ROOT/"dist"/"AppImage"
+    for file in dist.iterdir():
+        if file.suffix == ".AppImage":
+            return True
+    return False
+
+def _intermediate_arg_parse()-> argparse.Namespace:
+    """
+    Run the clear and metadata step so they dont
+    create a logger
+    """
+    args: argparse.Namespace=argument_parser()
+    
+    # Clear and solo metadata
+    args_test:list[bool]=[
+        args.clear_logs,
+        args.clear_artifacts,
+        args.clear_all,
+        args.metadata
+    ]
+    metadata_code, all_code, log_code,art_code = (0,0,0,0)
+    if any(args_test):
+        if args.metadata is True:
+            metadata_code=create_new_version_on_metadata()    
+        if args.clear_all is True:
+            all_code=clear_all()
+        else:
+            if args.clear_logs is True:
+                log_code=clear_logs()
+            if args.clear_artifacts is True:
+                art_code=clear_artifacts() 
+        if 1 not in [metadata_code, all_code, log_code,art_code]:
+            print("Done!")
+        else:
+            print("Error")
+        sys.exit(1 if 1 in [metadata_code, all_code, log_code,art_code] else 0)
+    else: return args
 
 def docker_container_run():
     """
@@ -212,7 +307,6 @@ def docker_container_run():
     else:
         logger.warning("The AppImage is missing. The build may have failed. Please check the build log")
         sys.exit(1)
-
 
 # ============================
 # Version buildtime functions
@@ -364,93 +458,82 @@ def check_python_version(logger:logging.Logger)->str:
         return assumed_pyver.strip()
 
 # ============================
-# Setup functions
-# ============================
-
-def argument_parser()->argparse.Namespace:
-    """
-    Argparsser
-
-    Implemented
-
-    -h, --help         show this help message and exit
-    -c, --container    weather the AppImage Would be built on a container or not
-    --clear-logs       pass this flag to clear the AppImage logs
-    """
-    parser= argparse.ArgumentParser(
-        prog="build-appimage",
-        description= "A system agnostic script to build AppImage",
-    )
-
-    parser.add_argument(
-        "-c","--container",action="store_true",
-        help="weather the AppImage Would be built on a container or not"   
-    )
-
-    parser.add_argument(
-        "--clear-logs",action="store_true",
-        help="pass this flag to clear the AppImage logs"
-    )
-
-    parser.add_argument(
-        "-m","--metadata",action="store_true",
-        help="only runs the AppImage metadata update"
-    )
-
-    args=parser.parse_args()
-    return args
-
-# ============================
 # Cleanups
 # ============================
+def _on_rm_error(func, path, exc_info)->None:
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
 
-def cleanup_logs()->None:
+def clear_artifacts() -> int:
+    """
+    Clean up build/dist
+    """
+    dist_appimage=ROOT/"dist"/"AppImage"
+    targets = (BUILD_APPIMAGE,dist_appimage)
+    _del=0
+    for leaf in targets:
+        
+        if leaf.exists():
+            print("-----------------------------")
+            print(f"Trying to delete {leaf}...")
+            print("-----------------------------")
+            shutil.rmtree(leaf, onexc=_on_rm_error)
+            print(f"{leaf} deleted")
+            _del+=1
+        else:
+            print(f"{leaf} does not exist, skipping")
+
+        parent = leaf.parent
+        if parent.is_dir():
+            try:
+                parent.rmdir()
+                print(f"{parent} deleted (was empty)")
+                _del+=1
+            except OSError:
+                print(f"{parent} not empty, kept")
+    if _del == 0:
+        return 1
+    return 0
+
+def clear_logs()->int:
     """
     clean log/ for appimage-*.log
     """
+    log_iterator: Generator[Path, None, None]=(ROOT/"log").iterdir()
+    __once=0
     if (ROOT/"log").exists():
-        for file in (ROOT/"log").iterdir():
+        for file in log_iterator:
             if file.suffix != ".log" or not file.name.startswith("appimage"):
                 continue
+            if __once !=1:
+                print("-----------------------------")
+                print("Cleaning up AppImage build Logs")
+                print("-----------------------------")
+                __once += 1
             file.unlink(missing_ok=True)
         if len(list((ROOT/"log").iterdir())) > 0:
             print(f"{(ROOT/"log")} is not empty. Keeping it")
+            return 1
         else:
             (ROOT/"log").rmdir()
+        print("Done!")
     else:
         print(f"{(ROOT/"log")} don't Exist")
-        sys.exit(1)
+        return 1
+    return 0
+
+def clear_all()->int:
+    """
+    clear_logs + clear_artifacts
+    """
+    exit_code_b=clear_artifacts()
+    exit_code_a=clear_logs()
+    return 1 if 1 in [exit_code_a,exit_code_b] else 0
+
 
 # ============================
-# Container
+# main
 # ============================
-def check_appimagedist_appimage()->bool:
-    dist=ROOT/"dist"/"AppImage"
-    for file in dist.iterdir():
-        if file.suffix == ".AppImage":
-            return True
-    return False
-
-def _intermediate_arg_parse()-> argparse.Namespace:
-    """
-    Run the clear and metadata step so they dont
-    create a logger
-    """
-    args: argparse.Namespace=argument_parser()
-    
-    # Clear and solo metadata
-    args_test:list[bool]=[
-        args.clear_logs,
-        args.metadata
-    ]
-    if any(args_test):
-        if args.metadata is True:
-            create_new_version_on_metadata()    
-        if args.clear_logs is True:
-            cleanup_logs() 
-        sys.exit(0)
-    else: return args
-
 def main():
     docker_container_run()
 
