@@ -12,6 +12,7 @@ from qualcoder.ai_agent_prompts import AgentPromptRecord
 from qualcoder.ai_chat import DialogAIChat
 from qualcoder.ai_llm import CHATGPT_OAUTH_API_BASE, NO_API_KEY_NEEDED
 from qualcoder.GUI.ui_main import Ui_MainWindow
+from qualcoder.themes import theme_palette
 
 
 class TestAiChatInput(TestCase):
@@ -73,22 +74,34 @@ class TestAiChatInput(TestCase):
 
     def test_chat_list_splitter_remembers_width_and_can_reopen_after_collapse(self):
         splitter = self.chat.chat_splitter
+        toggle = self.chat.ui.checkBox_show_chat_list
         app = self.chat.app
+        self.assertTrue(toggle.isChecked())
         splitter.moveSplitter(330, 1)
         self.assertEqual(splitter.sizes()[0], 330)
         self.assertEqual(app.settings["ai_chat_list_width"], 330)
+        self.assertEqual(app.settings["ai_chat_list_expanded_width"], 330)
         self.wait_for_layout(lambda: app.write_config_ini.called)
         app.write_config_ini.assert_called_once_with(app.settings, app.ai_models)
 
         splitter.moveSplitter(splitter.getRange(1)[0], 1)
         self.assertEqual(app.settings["ai_chat_list_width"], 0)
+        self.assertFalse(toggle.isChecked())
         self.chat.set_sidebar_mode(True)
         self.assertFalse(splitter.isVisible())
         self.chat.set_sidebar_mode(False)
         self.assertEqual(splitter.sizes()[0], 0)
         self.assertTrue(splitter.handle(1).isVisible())
 
+        QTest.mouseClick(toggle, QtCore.Qt.MouseButton.LeftButton)
+        self.assertTrue(toggle.isChecked())
+        self.assertEqual(splitter.sizes()[0], 330)
+        QTest.mouseClick(toggle, QtCore.Qt.MouseButton.LeftButton)
+        self.assertFalse(toggle.isChecked())
+        self.assertEqual(splitter.sizes()[0], 0)
+
         splitter.moveSplitter(260, 1)
+        self.assertTrue(toggle.isChecked())
         self.assertEqual(splitter.sizes()[0], 260)
         self.assertEqual(app.settings["ai_chat_list_width"], 260)
 
@@ -162,6 +175,56 @@ class TestAiChatInput(TestCase):
                     header = self.chat.transcript.labels[0]
                     self.assertEqual(self.composer.mapTo(self.chat, origin).x(), header.mapTo(self.chat, origin).x())
                     self.assertEqual(self.composer.width(), header.width())
+
+    def test_chat_background_matches_theme_with_application_stylesheet(self):
+        palette = self.qt_app.palette()
+        self.addCleanup(self.qt_app.setPalette, palette)
+        self.addCleanup(self.qt_app.setStyleSheet, self.qt_app.styleSheet())
+        self.qt_app.setStyleSheet("* { font-size: 10pt; }")
+        self.chat.chat_msg_list = [(1, 1, "ai", "Local model", "A sample response.")]
+        viewport = self.chat.ui.scrollArea_ai_output.viewport()
+        for theme, color in (("original", "#ffffff"), ("dark", "#222222")):
+            with self.subTest(theme=theme):
+                self.qt_app.setPalette(theme_palette(theme, palette))
+                self.chat.app.settings["stylesheet"] = theme
+                self.chat.init_styles()
+                self.qt_app.processEvents()
+                image = self.chat.grab().toImage()
+                top_padding = viewport.mapTo(self.chat, QtCore.QPoint(3, 3))
+                answer = self.chat.transcript.labels[1]
+                beside_answer = answer.mapTo(self.chat, QtCore.QPoint(answer.width() - 3, 9))
+                composer_background = self.composer.mapTo(
+                    self.chat, QtCore.QPoint(self.composer.width() // 2, self.composer.height() - 10)
+                )
+                self.assertEqual(color, image.pixelColor(top_padding).name())
+                self.assertEqual(color, image.pixelColor(beside_answer).name())
+                self.assertEqual(color, image.pixelColor(composer_background).name())
+
+    def test_native_chat_list_uses_the_same_background_as_the_ribbon(self):
+        palette = self.qt_app.palette()
+        self.addCleanup(self.qt_app.setPalette, palette)
+        self.addCleanup(self.qt_app.setStyleSheet, self.qt_app.styleSheet())
+        self.qt_app.setStyleSheet("* { font-size: 10pt; }")
+        self.chat.app.settings["stylesheet"] = "native"
+        ui = self.chat.ui
+        for window_color, base_color in (("#1e1e1e", "#2b2b2b"), ("#efefef", "#ffffff")):
+            with self.subTest(window_color=window_color):
+                native_palette = QtGui.QPalette(palette)
+                native_palette.setColor(QtGui.QPalette.ColorRole.Window, QtGui.QColor(window_color))
+                native_palette.setColor(QtGui.QPalette.ColorRole.Base, QtGui.QColor(base_color))
+                self.qt_app.setPalette(native_palette)
+                self.chat.init_styles()
+                self.chat.ribbon.fit()
+                self.qt_app.processEvents()
+                image = self.chat.grab().toImage()
+                ribbon = ui.groupBox_ai_ribbon
+                ribbon_background = ribbon.mapTo(self.chat, QtCore.QPoint(ribbon.width() - 12, 12))
+                heading = ui.label_chat_list
+                heading_background = heading.mapTo(self.chat, QtCore.QPoint(heading.width() - 4, 4))
+                list_background = ui.listView_chats.viewport().mapTo(self.chat, QtCore.QPoint(4, 4))
+                self.assertEqual(base_color, image.pixelColor(ribbon_background).name())
+                self.assertEqual(base_color, image.pixelColor(heading_background).name())
+                self.assertEqual(base_color, image.pixelColor(list_background).name())
 
     def test_chat_header_shows_localized_date_then_type_and_summary(self):
         self.chat.app.settings["language"] = "de"

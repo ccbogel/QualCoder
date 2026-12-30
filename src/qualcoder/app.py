@@ -1058,8 +1058,8 @@ class App:
                 'ai_permissions', 'ai_extended_logging', 'ai_model_upgrade_offers_seen',
                 'ai_model_upgrade_offer_pending',
                 'mcp_external_enabled', 'external_mcp_notice_acknowledged', 'mcp_external_port',
-                'ai_chat_sidebar_width', 'ai_chat_splitter_output_bottom',
-                'main_tabs_position', 'project_side_panel', 'new_code_color_swatches', 'new_code_color_swatches'
+                'ai_chat_sidebar_width', 'ai_chat_list_width', 'ai_chat_list_expanded_width',
+                'main_tabs_position', 'project_side_panel', 'new_code_color_swatches'
                 ]
 
         _new_keys_default = {
@@ -1362,6 +1362,7 @@ class App:
             'ai_chat_sidebar': 'False',
             'ai_chat_sidebar_width': 320,
             'ai_chat_list_width': 260,
+            'ai_chat_list_expanded_width': 260,
             'main_tabs_position': 'top',
             'project_side_panel': 'True',
             'new_code_color_swatches': ''
