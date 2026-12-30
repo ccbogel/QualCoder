@@ -1456,26 +1456,35 @@ class DialogAIChat(QtWidgets.QDialog):
             rendered_html = rendered_html.replace(placeholder, replacement)
         return rendered_html
 
-    def _render_chat_summary(self, summary: str, analysis_type: str) -> str:
-        """Render a chat summary and emphasize topic exploration labels."""
+    def _render_chat_header(
+        self, name: str, analysis_type: str, summary: str, date_text: str, analysis_prompt: str
+    ) -> str:
+        """Render the chat title and compact metadata in the application language."""
+        date_text = str(date_text or "").strip()
+        try:
+            chat_date = datetime.fromisoformat(date_text).date()
+        except ValueError:
+            pass
+        else:
+            locale = QtCore.QLocale(self.app.settings.get("language", "en"))
+            date_format = locale.dateFormat(QtCore.QLocale.FormatType.LongFormat)
+            date_format = re.sub(r"^d{3,4}[ ,،]*|[ ,،]*d{3,4}$", "", date_format)
+            if "ddd" in date_format:
+                date_format = locale.dateFormat(QtCore.QLocale.FormatType.ShortFormat)
+            date_text = locale.toString(QtCore.QDate(chat_date.year, chat_date.month, chat_date.day), date_format)
 
-        if str(analysis_type).strip().lower() != 'topic_exploration':
-            return self._render_plain_text_with_prompt_refs(summary, style_role="info")
-
-        labels = set()
-        for translation_key in ('\nDescription:', '\nPrompt:', '\nMaterial:'):
-            labels.add(translation_key.removeprefix('\n'))
-            labels.add(_(translation_key).removeprefix('\n'))
-
-        rendered_lines = []
-        for line in str(summary if summary is not None else '').split('\n'):
-            label = next((item for item in labels if item != '' and line.startswith(item)), None)
-            if label is None:
-                rendered_lines.append(self._render_plain_text_with_prompt_refs(line, style_role="info"))
-                continue
-            rendered_value = self._render_plain_text_with_prompt_refs(line[len(label):], style_role="info")
-            rendered_lines.append(f'<b>{html_lib.escape(label)}</b>{rendered_value}')
-        return '<br />'.join(rendered_lines)
+        title = html_lib.escape(self._display_chat_name(name, analysis_type))
+        title_size = self.app.settings["docfontsize"] + 3
+        heading = f'<h1 style="font-size: {title_size}pt; margin: 0 0 6px;">{title}</h1>'
+        display_type = self._display_chat_type_label(analysis_type, preserve_legacy_general=True)
+        metadata = " · ".join(html_lib.escape(value) for value in (date_text, display_type) if value)
+        summary_html = self._render_plain_text_with_prompt_refs(str(summary or "").strip(), style_role="info")
+        lines = [line for line in (metadata, summary_html) if line]
+        if analysis_prompt and not self._is_agent_chat_type(analysis_type):
+            prompt = self._render_plain_text_with_prompt_refs(analysis_prompt, style_role="info")
+            lines.append(f"{_('Prompt:')} {prompt}")
+        details = "<br />".join(lines)
+        return f'<div>{heading}<div style={self.ai_status_style}>{details}</div></div>'
 
     def _open_prompt_record_in_library(self, prompt: AgentPromptRecord):
         """Open one prompt record in the prompt library dialog."""
@@ -2678,13 +2687,16 @@ class DialogAIChat(QtWidgets.QDialog):
         self._clear_stream_preview_buffers()
         return success
 
-    def new_chat(self, name, analysis_type, summary, analysis_prompt):
+    def new_chat(self, name: str, analysis_type: str, summary: str, analysis_prompt: str) -> None:
         if self.chat_history_conn is None:
             if self.app.project_path == "":
                 Message(self.app, _('AI Agent'), _('No project open.'), "warning").exec()
                 return
             self.init_ai_chat()
         self._clear_stream_preview_buffers()
+        if analysis_type in ("text_analysis", "topic_exploration", "code_analysis"):
+            # Store a single paragraph for new analyses. Existing summaries keep their original structure.
+            summary = " ".join(line.strip() for line in summary.splitlines() if line.strip())
         date = datetime.now()
         date_text = date.strftime('%Y-%m-%d %H:%M:%S')
         cursor = self.chat_history_conn.cursor()
@@ -4908,7 +4920,9 @@ class DialogAIChat(QtWidgets.QDialog):
             summary = _('Analyzing the data coded as "{}" ({} matching segments in scope.)').format(code_name, segment_count)
             prompt_label = self._analysis_prompt_display_name_and_scope(prompt_record, 'code_analysis')
             summary += _('\nPrompt:') + f' {prompt_label}'
-            summary += _('\nMaterial:') + ' ' + self._code_analysis_filter_summary(file_ids, coder_names, filter_info)
+            summary += ' · ' + _('\nMaterial:').lstrip() + ' ' + self._code_analysis_filter_summary(
+                file_ids, coder_names, filter_info
+            )
             logger.debug('New code analysis chat.')
             self.new_chat(_('Code analysis') + f' "{code_name}"', 'code_analysis', summary, prompt_label)
             # warn if project memo empty 
@@ -4978,7 +4992,9 @@ data collected. This information will accompany every prompt sent to the AI, res
                 summary += _('\nDescription:') + f' {topic_description}'
             prompt_label = self._analysis_prompt_display_name_and_scope(prompt_record, 'topic_exploration')
             summary += _('\nPrompt:') + f' {prompt_label}'
-            summary += _('\nMaterial:') + ' ' + self._topic_exploration_filter_summary(file_ids, filter_info)
+            summary += ' · ' + _('\nMaterial:').lstrip() + ' ' + self._topic_exploration_filter_summary(
+                file_ids, filter_info
+            )
             logger.debug('New topic exploration chat.')
             self.new_chat(_('Topic exploration') + f' "{topic_name}"', 'topic_exploration', summary, prompt_label)
             # warn if project memo empty 
@@ -5904,21 +5920,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                     self.ai_text_doc_name = None
                     self.ai_text_text = ''
 
-                # Show title
-                title = html_lib.escape(self._display_chat_name(name, analysis_type))
-                title_size = self.app.settings["docfontsize"] + 3
-                heading_html = f'<h1 style="font-size: {title_size}pt; margin: 0 0 6px;">{title}</h1>'
-                summary_br = self._render_chat_summary(summary, analysis_type)
-                display_type = self._display_chat_type_label(analysis_type, preserve_legacy_general=True)
-                if not self._is_agent_chat_type(analysis_type):
-                    heading_html += (
-                        f"<p style={self.ai_info_style}><b>{_('Type:')}</b> {display_type}<br /><b>{_('Summary:')}</b> {summary_br}<br /><b>{_('Date:')}</b> {date}<br /><b>{_('Prompt:')}</b> {self._render_plain_text_with_prompt_refs(analysis_prompt, style_role='info')}</p>"
-                    )
-                else:
-                    heading_html += (
-                        f"<p style={self.ai_info_style}><b>{_('Type:')}</b> {display_type}<br /><b>{_('Summary:')}</b> {summary_br}<br /><b>{_('Date:')}</b> {date}</p>"
-                    )
-                messages.append(("header", heading_html))
+                messages.append(("header", self._render_chat_header(name, analysis_type, summary, date, analysis_prompt)))
                 # Show chat messages.
                 agent_work: dict[int, AgentWork] = {}
                 agent_status_lines: list[str] = []

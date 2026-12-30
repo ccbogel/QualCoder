@@ -5,7 +5,7 @@ from typing import Callable
 from unittest import TestCase
 from unittest.mock import Mock, patch
 
-from PyQt6 import QtCore, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtTest import QTest
 
 from qualcoder.ai_agent_prompts import AgentPromptRecord
@@ -162,6 +162,63 @@ class TestAiChatInput(TestCase):
                     header = self.chat.transcript.labels[0]
                     self.assertEqual(self.composer.mapTo(self.chat, origin).x(), header.mapTo(self.chat, origin).x())
                     self.assertEqual(self.composer.width(), header.width())
+
+    def test_chat_header_shows_localized_date_then_type_and_summary(self):
+        self.chat.app.settings["language"] = "de"
+        self.chat.chat_list = [(
+            1, "Bilder in QualCoder importieren", "agent chat",
+            "Anleitung zum Importieren von Bildern in QualCoder.", "2026-12-30 11:15:47", "",
+        )]
+        with patch("builtins._", lambda text: {"AI Agent Chat": "KI-Agenten-Chat"}.get(text, text)):
+            self.chat.update_chat_window()
+
+        header = self.chat.transcript.labels[0].text_document().toPlainText()
+        self.assertEqual(
+            "Bilder in QualCoder importieren\n"
+            "30. Dezember 2026 · KI-Agenten-Chat\n"
+            "Anleitung zum Importieren von Bildern in QualCoder.",
+            header,
+        )
+
+    def test_new_analysis_summaries_are_compact_and_existing_summaries_keep_their_format(self):
+        project_dir = self.enterContext(TemporaryDirectory())
+        self.addCleanup(self.chat._close_chat_history_connection)
+        self.chat.app.project_path = project_dir
+        self.chat.init_ai_chat()
+        history = self.chat.chat_history_conn
+        entries = (
+            ("text_analysis", 'Analyzing <a href="quote:1_0_4">Clare</a>.\nPrompt: /Guided-Coding (project)'),
+            ("topic_exploration",
+             "Explore this topic.\nDescription: Context.\nPrompt: /topic-summary (system)\nMaterial: Whole project."),
+            ("code_analysis", "Analyze this code.\nPrompt: /summary (system)\nMaterial: Three documents."),
+        )
+        for analysis_type, summary in entries:
+            with self.subTest(analysis_type=analysis_type):
+                history.execute(
+                    "INSERT INTO chats(name, analysis_type, summary, date, analysis_prompt) VALUES (?, ?, ?, ?, ?)",
+                    ("Existing analysis", analysis_type, summary, "2024-01-01 08:00:00", ""),
+                )
+                history.commit()
+                self.chat.new_chat("New analysis", analysis_type, summary, "")
+                self.assertEqual("New analysis", self.chat.chat_list[self.chat.current_chat_idx][1])
+                self.chat.update_chat_window()
+                header = self.chat.transcript.labels[0]
+                expected = QtGui.QTextDocumentFragment.fromHtml(summary.replace("\n", " ")).toPlainText()
+                self.assertEqual(expected, header.text_document().toPlainText().splitlines()[-1])
+                self.assertNotIn("<b>Prompt:</b>", header.text())
+                if analysis_type == "text_analysis":
+                    self.assertIn('href="quote:1_0_4"', header.text())
+
+                existing_row = next(
+                    row for row, chat in enumerate(self.chat.chat_list)
+                    if chat[1] == "Existing analysis" and chat[2] == analysis_type
+                )
+                self.chat._set_chat_list_current_row(existing_row)
+                existing_header = self.chat.transcript.labels[0]
+                expected = QtGui.QTextDocumentFragment.fromHtml(summary.replace("\n", "<br />")).toPlainText()
+                self.assertTrue(existing_header.text_document().toPlainText().endswith(expected))
+                self.assertNotIn("<b>", existing_header.text())
+                self.assertEqual(summary, self.chat.chat_list[existing_row][3])
 
     def test_send_button_and_enter_send_while_shift_enter_adds_a_line(self):
         with patch.object(self.chat, "send_user_question") as send_prompt:
