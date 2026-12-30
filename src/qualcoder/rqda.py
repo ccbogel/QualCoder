@@ -164,7 +164,7 @@ class RqdaImport:
         # Get catids for each code cid
         r_cur.execute("select cid, catid from treecode")
         treecodes = r_cur.fetchall()
-        r_cur.execute("select id, name, ifnull(memo.''), color, owner, date from freecode")
+        r_cur.execute("select id, name, ifnull(memo,''), color, owner, date from freecode")
         res = r_cur.fetchall()
         i = 0
         for r in res:
