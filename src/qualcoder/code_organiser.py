@@ -45,6 +45,7 @@ from .memo import DialogMemo
 from .ribbon_bar import RibbonBar
 from .select_items import DialogSelectItems
 from .select_linked_coded import delete_orphan_segment_links
+from .text_positions import report_journal_name
 from .view_graph_appearance import NODE_CORNER_RADIUS, CodeColorMixin, NodeLayoutMixin
 
 path = os.path.abspath(os.path.dirname(__file__))
@@ -1777,11 +1778,11 @@ class CodeOrganiser(NodeLayoutMixin, CodeColorMixin, QDialog):
                     node = code_parent[node]
 
             # write the applied operations to the project journal (audit trail)
-            now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+            now = datetime.datetime.now().astimezone()
             jentry = _("Code organiser - applied changes:") + "\n" + "\n".join(changes)
             cur.execute("insert into journal (name, jentry, owner, date) values (?,?,?,?)",
-                        [_("Code organiser ") + now_date, jentry,
-                         self.app.settings['codername'], now_date])
+                        [report_journal_name(cur, _("Code organiser"), now), jentry,
+                         self.app.settings['codername'], now.strftime("%Y-%m-%d %H:%M:%S")])
 
             self.app.conn.commit()  # single transaction commit
         except Exception as e_:
