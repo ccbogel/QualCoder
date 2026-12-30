@@ -89,7 +89,7 @@ Notes
 
 # Canonical values of the numeric combos in Settings, in the SAME order as the items defined in the .ui. The logic uses these values by INDEX, so
 # the translated label (e.g. '۱۰', '十' or even a corrupt label) is presentation only and never alters the stored value.
-FONT_SIZES = [8, 10, 12, 14, 16, 18]        # comboBox_fontsize / codetree / docfontsize  
+FONT_SIZES = [8, 9, 10, 11, 12, 13, 14, 16, 18]  # Font size combos
 BACKUP_COUNTS = [0, 1, 2, 3, 4, 5]          # comboBox_backups  
 CONTEXT_CHARS = [100, 200, 300]             # comboBox_surrounding_chars  
 HIGHLIGHT_STYLE_OPTIONS = ["marker", "marker light", "underline"]
