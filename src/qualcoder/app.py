@@ -239,7 +239,7 @@ class App(object):
         # Add paths that exist
         interim_result = []
         for p in previous:
-            splt = p.split("|")
+            splt = p.split("|", maxsplit=1)
             proj_path = ""
             if len(splt) == 1:
                 proj_path = splt[0]
