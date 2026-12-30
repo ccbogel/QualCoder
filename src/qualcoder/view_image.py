@@ -2825,12 +2825,19 @@ class DialogViewImage(QtWidgets.QDialog):
             return
         self.ui.horizontalSlider.setValue(v)
 
+
+
     def eventFilter(self, object_, event):
         """ Using this event filter to apply key events.
         Key events on scene
         + and- keys
         L and R rotation
         """
+
+        if event.type() != QtCore.QEvent.Type.KeyPress:
+            # ShortcutOverride and KeyRelease are QKeyEvent too, so one keystroke
+            # ran the action three times (Delete showed the dialog again on cancel)
+            return False
 
         # Hide / unHide top groupbox
         if type(event) == QtGui.QKeyEvent:
