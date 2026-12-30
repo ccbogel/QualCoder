@@ -87,7 +87,6 @@ from qualcoder.GUI.base64_droidsansmono_helper import DroidSansMono
 from qualcoder.GUI.base64_notosans_helper import NotoSans
 from qualcoder.GUI.ui_main import Ui_MainWindow
 from qualcoder.helpers import ComboWheelGuard, ElidedLabel, get_default_user_directory, Message
-from qualcoder.import_survey import DialogImportSurvey
 from qualcoder.information import DialogInformation, menu_shortcuts_display, coding_shortcuts_display
 from qualcoder.information import project_tab_info, manage_tab_info, coding_tab_info, reports_tab_info, render_tab_info_markdown
 from qualcoder.journals import DialogJournals, JID_COLUMN
@@ -944,8 +943,6 @@ Click "Yes" to start now.')
         self.ui.actionManage_cases.setShortcut('Alt+C')
         self.ui.actionManage_attributes.triggered.connect(self.manage_attributes)
         self.ui.actionManage_attributes.setShortcut('Alt+A')
-        self.ui.actionImport_survey_2.triggered.connect(self.import_survey)
-        self.ui.actionImport_survey_2.setShortcut('Ctrl+I')
         self.ui.actionManage_bad_links_to_files.triggered.connect(self.manage_bad_file_links)
         self.ui.actionManage_references.setShortcut('Alt+R')
         self.ui.actionManage_references.triggered.connect(self.manage_references)
@@ -1984,7 +1981,6 @@ Click "Yes" to start now.')
         self.ui.actionManage_memos.setEnabled(False)
         self.ui.actionManage_cases.setEnabled(False)
         self.ui.actionManage_attributes.setEnabled(False)
-        self.ui.actionImport_survey_2.setEnabled(False)
         self.ui.actionManage_bad_links_to_files.setEnabled(False)
         self.ui.actionManage_references.setEnabled(False)
         # Coding menu
@@ -2038,7 +2034,6 @@ Click "Yes" to start now.')
         self.ui.actionManage_memos.setEnabled(True)
         self.ui.actionManage_cases.setEnabled(True)
         self.ui.actionManage_attributes.setEnabled(True)
-        self.ui.actionImport_survey_2.setEnabled(True)
         self.ui.actionManage_references.setEnabled(True)
         # Coding menu
         self.ui.actionCodes.setEnabled(True)
@@ -2292,16 +2287,6 @@ Click "Yes" to start now.')
         """
 
         ImportPlainTextCodes(self.app, self.ui.textEdit)
-
-    def import_survey(self):
-        """ Import survey flat sheet: csv file or xlsx.
-        Create cases and assign attributes to cases.
-        Identify qualitative questions and assign these data to the source table for
-        coding and review. Modal dialog. """
-
-        self.ui.textBrowser_manage.hide()
-        ui = DialogImportSurvey(self.app, self.ui.textEdit)
-        self.tab_layout_helper(self.ui.tab_manage, ui)
 
     def manage_cases(self):
         """ Create, edit, delete, rename cases, add cases to files or parts of
