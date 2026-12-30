@@ -1,3 +1,5 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from typing import Callable
 from unittest import TestCase
@@ -170,6 +172,46 @@ class TestAiChatInput(TestCase):
             self.assertEqual(send_prompt.call_count, 1)
             QTest.mouseClick(self.chat.ui.pushButton_question, QtCore.Qt.MouseButton.LeftButton)
             self.assertEqual(send_prompt.call_count, 2)
+
+    def test_submitting_the_first_question_creates_and_selects_an_agent_chat(self):
+        project_dir = Path(self.enterContext(TemporaryDirectory()))
+        self.addCleanup(self.chat._close_chat_history_connection)
+        app = self.chat.app
+        app.project_name = "Test project"
+        app.settings.update(ai_enable="True", codername="Tester")
+        app.get_ai_status = Mock(return_value="ready")
+        app.ai = SimpleNamespace(start_query=Mock())
+        self.enterContext(patch.object(self.chat, "_collect_agent_base_prompt_context", return_value=("Base prompt", set())))
+        for submit_with_enter in (True, False):
+            with self.subTest(submit_with_enter=submit_with_enter):
+                app.project_path = str(project_dir / str(submit_with_enter))
+                Path(app.project_path).mkdir()
+                self.chat.init_ai_chat()
+                history = self.chat.chat_history_conn
+                app.ai.start_query.reset_mock()
+                self.assertEqual(-1, self.chat.current_chat_idx)
+                self.assertTrue(self.editor.isEnabled())
+                QTest.mouseClick(self.editor.viewport(), QtCore.Qt.MouseButton.LeftButton)
+                QTest.keyClick(self.editor, QtCore.Qt.Key.Key_Return)
+                QTest.keyClicks(self.editor, "What themes recur?")
+                self.assertEqual(0, history.execute("SELECT COUNT(*) FROM chats").fetchone()[0])
+
+                if submit_with_enter:
+                    QTest.keyClick(self.editor, QtCore.Qt.Key.Key_Return)
+                else:
+                    QTest.mouseClick(self.chat.ui.pushButton_question, QtCore.Qt.MouseButton.LeftButton)
+
+                self.assertEqual([(1, "agent chat")], history.execute("SELECT id, analysis_type FROM chats").fetchall())
+                self.assertEqual(0, self.chat.current_chat_idx)
+                self.assertEqual([0], self.chat._selected_chat_rows())
+                self.assertEqual("", self.editor.toPlainText())
+                self.assertEqual(
+                    [(1, "user", "What themes recur?")],
+                    history.execute("SELECT chat_id, msg_type, msg_content FROM chat_messages").fetchall(),
+                )
+                response_job = app.ai.start_query.call_args
+                self.assertEqual("chat", response_job.kwargs["scope_type"])
+                self.assertEqual("What themes recur?", response_job.args[2][-1].content)
 
     def test_prompt_suggestions_stay_above_the_composer_in_the_sidebar(self):
         single_line_height = self.composer.height()
