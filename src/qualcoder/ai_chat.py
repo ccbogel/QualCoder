@@ -89,7 +89,7 @@ from .GUI.ui_ai_chat_search import Ui_Dialog_ai_chat_search
 from .helpers import Message, select_file_to_save
 from .html_parser import html_to_text
 from .information import ai_agent_tab_info, render_tab_info_markdown
-from .ribbon_bar import RibbonBar
+from .ribbon_bar import RibbonBar, card_colours
 from .themes import AI_RESPONSE_COLORS, blend_colors, palette_is_dark
 
 path = os.path.abspath(os.path.dirname(__file__))
@@ -591,7 +591,11 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.plainTextEdit_question.viewport().installEventFilter(self)
         self.ui.widget_chat.installEventFilter(self)
         self.ui.widget_chat_composer.installEventFilter(self)
-        self.ui.scrollArea_ai_output.viewport().installEventFilter(self)
+        output_viewport = self.ui.scrollArea_ai_output.viewport()
+        output_viewport.setObjectName("chat_output_viewport")
+        output_viewport.installEventFilter(self)
+        for surface in (output_viewport, self.ui.scrollArea_ai_output_contents):
+            surface.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.ui.pushButton_question.pressed.connect(self.button_question_clicked)
         self.ui.progressBar_ai.setMaximum(100)
         self.ui.plainTextEdit_question.setPlaceholderText(_('<your question>'))
@@ -713,6 +717,7 @@ class DialogAIChat(QtWidgets.QDialog):
         ):
             button.setIcon(qta.icon(icon_name))
             button.clicked.connect(callback)
+        ui.checkBox_show_chat_list.clicked.connect(self._set_chat_list_visible)
         self.ribbon = RibbonBar(ui.groupBox_ai_ribbon)
 
     def _setup_prompt_completion(self) -> None:
@@ -1536,7 +1541,7 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ai_info_style = f'"{doc_font}"'
         self.ai_status_style = f'"{doc_font} color: {self.ai_status_color};"'
         self.ai_actions_style = f'"{doc_font}"'
-        default_bg_color = self.palette().color(QPalette.ColorRole.Base)
+        default_bg_color = self._chat_base_color()
         accent = QtGui.QColor(highlight_color)
         composer_color = default_bg_color
         composer_border = blend_colors(text_color, composer_color, 0.25).name()
@@ -1613,28 +1618,32 @@ class DialogAIChat(QtWidgets.QDialog):
                 padding: 8px 14px;
             }}
         """)
-        self._style_chat_list(accent)
+        self._style_chat_views(accent)
         self._update_chat_surface(self.ui.groupBox_ai_ribbon.isHidden())
         tree_font = QtGui.QFont(self.app.settings["font"], self.app.settings["treefontsize"], QtGui.QFont.Weight.Normal)
         self.ui.comboBox_ai_chats.view().setFont(tree_font)
         self.update_chat_window()
 
-    def _style_chat_list(self, accent: QtGui.QColor) -> None:
-        """Style the main-tab chat list with the current theme and accent."""
+    def _style_chat_views(self, accent: QtGui.QColor) -> None:
+        """Style the chat list and both vertical scrollbars."""
         palette = self.palette()
         background = palette.color(QPalette.ColorRole.Window)
+        if self.app.settings.get("stylesheet") == "native":
+            background = QtGui.QColor(card_colours()["card"])
         text_color = palette.color(QPalette.ColorRole.WindowText)
-        divider = blend_colors(text_color, background, 0.18).name()
+        scrollbar_thumb = blend_colors(text_color, background, 0.18).name()
         hover = blend_colors(text_color, background, 0.05).name()
         selected = blend_colors(accent, background, 0.16).name()
         self.ui.widget_left.setStyleSheet(f"""
+            QWidget#widget_left {{ background-color: {background.name()}; }}
             QLabel#label_chat_list {{
+                background: transparent;
                 color: palette(window-text);
                 font-weight: bold;
                 padding-left: 8px;
             }}
             QListView#listView_chats {{
-                background: palette(window);
+                background-color: {background.name()};
                 outline: none;
                 color: palette(window-text);
                 selection-color: palette(window-text);
@@ -1648,42 +1657,49 @@ class DialogAIChat(QtWidgets.QDialog):
             QListView#listView_chats::item:hover {{ background: {hover}; }}
             QListView#listView_chats::item:selected {{ background: {selected}; }}
             QListView#listView_chats::item:focus {{ border-color: {accent.name()}; }}
-            QListView#listView_chats QScrollBar:vertical {{
+        """)
+        scrollbar_style = f"""
+            QScrollBar:vertical {{
                 background: transparent;
                 width: 7px;
                 margin-left: 2px;
             }}
-            QListView#listView_chats QScrollBar::handle:vertical {{
-                background: {divider};
+            QScrollBar::handle:vertical {{
+                background: {scrollbar_thumb};
                 border-radius: 2px;
                 min-height: 24px;
             }}
-            QListView#listView_chats QScrollBar::handle:vertical:hover {{
+            QScrollBar::handle:vertical:hover {{
                 background: palette(mid);
             }}
-            QListView#listView_chats QScrollBar::add-line:vertical,
-            QListView#listView_chats QScrollBar::sub-line:vertical {{ height: 0px; }}
-            QListView#listView_chats QScrollBar::add-page:vertical,
-            QListView#listView_chats QScrollBar::sub-page:vertical {{ background: transparent; }}
-        """)
+            QScrollBar::add-line:vertical,
+            QScrollBar::sub-line:vertical {{ height: 0px; }}
+            QScrollBar::add-page:vertical,
+            QScrollBar::sub-page:vertical {{ background: transparent; }}
+        """
+        self.ui.listView_chats.verticalScrollBar().setStyleSheet(scrollbar_style)
+        self.ui.scrollArea_ai_output.verticalScrollBar().setStyleSheet(scrollbar_style)
+
+    def _chat_base_color(self) -> QtGui.QColor:
+        """Return the chat's reading and editing background color."""
+        if self.app.settings.get("stylesheet") == "original":
+            return QtGui.QColor(Qt.GlobalColor.white)
+        return self.palette().color(QPalette.ColorRole.Base)
 
     def _update_chat_surface(self, sidebar_mode: bool) -> None:
-        """Match the tab background while keeping the docked chat surface."""
-        palette = self.palette()
-        role = QPalette.ColorRole.Base if sidebar_mode else QPalette.ColorRole.Window
-        background = palette.color(role)
-        self.ui.widget_chat.setStyleSheet(
-            f"QWidget#widget_chat {{ background-color: {background.name()}; }}"
-        )
-        for background_role in (QPalette.ColorRole.Base, QPalette.ColorRole.Window):
-            palette.setColor(background_role, background)
-        for widget in (
-                self.ui.scrollArea_ai_output,
-                self.ui.scrollArea_ai_output.viewport(),
-                self.ui.scrollArea_ai_output_contents,
-        ):
-            widget.setAutoFillBackground(True)
-            widget.setPalette(palette)
+        """Apply the reading background to the full conversation pane."""
+        if sidebar_mode or self.app.settings.get("stylesheet") in ("original", "dark"):
+            background = self._chat_base_color()
+        else:
+            background = self.palette().color(QPalette.ColorRole.Window)
+        self.ui.widget_chat.setStyleSheet(f"""
+            QWidget#widget_chat,
+            QScrollArea#scrollArea_ai_output,
+            QWidget#chat_output_viewport,
+            QWidget#scrollArea_ai_output_contents {{
+                background-color: {background.name()};
+            }}
+        """)
 
     def refresh_placeholder_if_visible(self) -> None:
         """Re-render the startup placeholder when no chat is selected and the widget is visible."""
@@ -2061,6 +2077,7 @@ class DialogAIChat(QtWidgets.QDialog):
         self.chat_splitter.setHandleWidth(8)
         self.ui.gridLayout.removeWidget(self.ui.widget_left)
         self.chat_splitter.addWidget(self.ui.widget_left)
+        self.ui.widget_left.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.ui.widget_left.setSizePolicy(
             QtWidgets.QSizePolicy.Policy.Preferred, QtWidgets.QSizePolicy.Policy.Expanding
         )
@@ -2078,15 +2095,33 @@ class DialogAIChat(QtWidgets.QDialog):
 
     def _restore_chat_list_width(self) -> None:
         """Restore the saved width, including a fully collapsed list."""
+        self._apply_chat_list_width(self._configured_chat_list_width("ai_chat_list_width"))
+
+    def _configured_chat_list_width(self, setting: str) -> int:
+        """Read a chat list width from config, using the default for invalid values."""
         try:
-            width = max(0, int(self.app.settings.get("ai_chat_list_width", 260)))
+            return max(0, int(self.app.settings.get(setting, 260)))
         except (TypeError, ValueError):
-            width = 260
+            return 260
+
+    def _apply_chat_list_width(self, width: int) -> None:
         self.chat_splitter.setSizes([min(width, self.chat_splitter.maximumWidth()), 1])
+        self.ui.checkBox_show_chat_list.setChecked(self.chat_splitter.sizes()[0] > 0)
+
+    def _set_chat_list_visible(self, visible: bool) -> None:
+        """Switch between the collapsed list and its last visible width."""
+        width = (self._configured_chat_list_width("ai_chat_list_expanded_width") or 260) if visible else 0
+        self._apply_chat_list_width(width)
+        self._remember_chat_list_width()
 
     def _remember_chat_list_width(self) -> None:
-        """Track the list width immediately and defer disk writes during dragging."""
-        self.app.settings["ai_chat_list_width"] = self.chat_splitter.sizes()[0]
+        """Sync the ribbon checkbox and remember both collapsed and expanded widths."""
+        width = self.chat_splitter.sizes()[0]
+        expanded_width = width or self._configured_chat_list_width("ai_chat_list_width")
+        if expanded_width > 0:
+            self.app.settings["ai_chat_list_expanded_width"] = expanded_width
+        self.app.settings["ai_chat_list_width"] = width
+        self.ui.checkBox_show_chat_list.setChecked(width > 0)
         self._chat_splitter_save_timer.start()
 
     def _save_chat_list_width(self) -> None:

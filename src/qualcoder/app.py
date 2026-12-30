@@ -997,7 +997,7 @@ class App(object):
                 'ai_permissions', 'ai_extended_logging', 'ai_model_upgrade_offers_seen',
                 'ai_model_upgrade_offer_pending',
                 'mcp_external_enabled', 'external_mcp_notice_acknowledged', 'mcp_external_port',
-                'ai_chat_sidebar_width', 'ai_chat_list_width',
+                'ai_chat_sidebar_width', 'ai_chat_list_width', 'ai_chat_list_expanded_width',
                 'main_tabs_position', 'project_side_panel', 'new_code_color_swatches'
                 ]
         for key in keys:
@@ -1048,7 +1048,7 @@ class App(object):
                     settings_data[key] = 'False'
                 if key == 'ai_chat_sidebar_width':
                     settings_data[key] = 320
-                if key == 'ai_chat_list_width':
+                if key in ('ai_chat_list_width', 'ai_chat_list_expanded_width'):
                     settings_data[key] = 260
                 if key == 'main_tabs_position':
                     settings_data[key] = 'top'
@@ -1291,6 +1291,7 @@ class App(object):
             'ai_chat_sidebar': 'False',
             'ai_chat_sidebar_width': 320,
             'ai_chat_list_width': 260,
+            'ai_chat_list_expanded_width': 260,
             'main_tabs_position': 'top',
             'project_side_panel': 'True',
             'new_code_color_swatches': ''

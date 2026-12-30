@@ -490,12 +490,28 @@
        <bool>true</bool>
       </property>
      </widget>
+     <widget class="QCheckBox" name="checkBox_show_chat_list">
+      <property name="geometry">
+       <rect>
+        <x>822</x>
+        <y>4</y>
+        <width>118</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Show or hide the chat list</string>
+      </property>
+      <property name="text">
+       <string>Show chat list</string>
+      </property>
+     </widget>
      <widget class="QLabel" name="label_group_view">
       <property name="geometry">
        <rect>
         <x>728</x>
         <y>82</y>
-        <width>90</width>
+        <width>212</width>
         <height>18</height>
        </rect>
       </property>
@@ -955,6 +971,7 @@
   <tabstop>toolButton_undo_changes</tabstop>
   <tabstop>toolButton_prompt_library</tabstop>
   <tabstop>toolButton_sidebar_view</tabstop>
+  <tabstop>checkBox_show_chat_list</tabstop>
   <tabstop>listView_chats</tabstop>
   <tabstop>pushButton_new_analysis</tabstop>
   <tabstop>pushButton_delete</tabstop>
