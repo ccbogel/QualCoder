@@ -98,6 +98,7 @@ class WaveformSeekBar(QtWidgets.QWidget):
         self._left_inset = 0           # left offset to align with an external tracks widget
         self._right_inset = 0          # right gutter (e.g. the tracks list scrollbar width)
 
+        self.show_ids = False  # Segment ids in the tooltips (Show IDs setting)
         self.setMouseTracking(True)
         self.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding,
                            QtWidgets.QSizePolicy.Policy.Fixed)
@@ -497,7 +498,11 @@ class WaveformSeekBar(QtWidgets.QWidget):
             if seg is not None:
                 name = str(seg.get('codename', '') or '')
                 rng = f"{self._fmt(seg.get('pos0', 0))} - {self._fmt(seg.get('pos1', 0))}"
+                if self.show_ids and seg.get('avid') is not None:
+                    rng += f" [avid:{seg['avid']}]"
                 tip = f"{name}\n{rng}" if name else rng
+                if seg.get('important') == 1:
+                    tip += "\n" + _("IMPORTANT")
                 memo = str(seg.get('memo', '') or '').strip()
                 if memo:
                     if len(memo) > 600:
@@ -757,6 +762,7 @@ class SegmentTracksView(QtWidgets.QWidget):
         self._codes_struct = []
         self._cats_struct = []
         self._collapsed_cats = set()   # catids drawn as one combined row
+        self.show_ids = False  # Segment ids in the tooltips (Show IDs setting)
         self.setMouseTracking(True)
         self.setSizePolicy(QtWidgets.QSizePolicy.Policy.Expanding,
                            QtWidgets.QSizePolicy.Policy.Fixed)
@@ -1039,7 +1045,11 @@ class SegmentTracksView(QtWidgets.QWidget):
             name = str(seg.get('codename', '') or '')
             rng = (msecs_to_hours_mins_secs(seg.get('pos0', 0)) + " - " +
                    msecs_to_hours_mins_secs(seg.get('pos1', 0)))
+            if self.show_ids and seg.get('avid') is not None:
+                rng += f" [avid:{seg['avid']}]"
             tip = f"{name}\n{rng}" if name else rng
+            if seg.get('important') == 1:
+                tip += "\n" + _("IMPORTANT")
             memo = str(seg.get('memo', '') or '').strip()
             if memo:
                 tip += "\n" + memo
