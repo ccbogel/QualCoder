@@ -503,6 +503,8 @@ class WaveformSeekBar(QtWidgets.QWidget):
                 tip = f"{name}\n{rng}" if name else rng
                 if seg.get('important') == 1:
                     tip += "\n" + _("IMPORTANT")
+                if seg.get('linked'):
+                    tip += "\n" + _("LINKED")
                 memo = str(seg.get('memo', '') or '').strip()
                 if memo:
                     if len(memo) > 600:
@@ -1050,6 +1052,8 @@ class SegmentTracksView(QtWidgets.QWidget):
             tip = f"{name}\n{rng}" if name else rng
             if seg.get('important') == 1:
                 tip += "\n" + _("IMPORTANT")
+            if seg.get('linked'):
+                tip += "\n" + _("LINKED")
             memo = str(seg.get('memo', '') or '').strip()
             if memo:
                 tip += "\n" + memo
