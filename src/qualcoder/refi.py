@@ -1218,7 +1218,7 @@ class RefiImport:
         text = ""
         try:
             # Can get UnicodeDecode Error on Windows so using error handler
-            with open(destination, "r", encoding="utf-8", errors="backslashreplace") as sourcefile:
+            with open(destination, "r", encoding="utf-8-sig", errors="backslashreplace") as sourcefile:
                 while 1:
                     line = sourcefile.readline()
                     if not line:

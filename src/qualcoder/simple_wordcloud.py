@@ -135,7 +135,7 @@ class Wordcloud:
 
         self.stopwords = []
         try:
-            with open(stopwords_file_path, "r", encoding="utf-8", errors="backslashreplace") as stopwords_file:
+            with open(stopwords_file_path, "r", encoding="utf-8-sig", errors="backslashreplace") as stopwords_file:
                 while True:
                     stopword = stopwords_file.readline()
                     if not stopword:
