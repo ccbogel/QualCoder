@@ -90,7 +90,7 @@ from .helpers import Message, select_file_to_save
 from .html_parser import html_to_text
 from .information import ai_agent_tab_info, render_tab_info_markdown
 from .ribbon_bar import RibbonBar
-from .themes import AI_RESPONSE_COLORS, palette_is_dark
+from .themes import AI_RESPONSE_COLORS, blend_colors, palette_is_dark
 
 path = os.path.abspath(os.path.dirname(__file__))
 logger = logging.getLogger(__name__)
@@ -568,6 +568,7 @@ class DialogAIChat(QtWidgets.QDialog):
         QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_ai_chat()
         self.ui.setupUi(self)
+        self._setup_chat_splitter()
         self.transcript = ChatTranscript(
             self.ui.scrollArea_ai_output_contents, scroll_area=self.ui.scrollArea_ai_output
         )
@@ -597,24 +598,24 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.pushButton_new_analysis.clicked.connect(self.button_new_clicked)
         self.ui.pushButton_delete.clicked.connect(self.delete_chat)
         self.chat_list_model = QStandardItemModel(self)
-        self.ui.treeView_chat_list.setModel(self.chat_list_model)
-        self.ui.treeView_chat_list.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
-        self.ui.treeView_chat_list.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
-        self.shortcut_delete_chat = QShortcut(QKeySequence("Delete"), self.ui.treeView_chat_list)
+        self.ui.listView_chats.setModel(self.chat_list_model)
+        self.ui.listView_chats.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.ui.listView_chats.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
+        self.shortcut_delete_chat = QShortcut(QKeySequence("Delete"), self.ui.listView_chats)
         self.shortcut_delete_chat.setContext(QtCore.Qt.ShortcutContext.WidgetShortcut)
         self.shortcut_delete_chat.activated.connect(self.delete_chat)
-        self.shortcut_select_all_chats = QShortcut(QKeySequence("Ctrl+A"), self.ui.treeView_chat_list)
+        self.shortcut_select_all_chats = QShortcut(QKeySequence("Ctrl+A"), self.ui.listView_chats)
         self.shortcut_select_all_chats.setContext(QtCore.Qt.ShortcutContext.WidgetShortcut)
         self.shortcut_select_all_chats.activated.connect(self.select_all_chats)
         # Enable editing of items on double click and when pressing F2
-        self.ui.treeView_chat_list.setEditTriggers(
+        self.ui.listView_chats.setEditTriggers(
             QtWidgets.QAbstractItemView.EditTrigger.DoubleClicked |
             QtWidgets.QAbstractItemView.EditTrigger.EditKeyPressed
         )
-        self.ui.treeView_chat_list.selectionModel().selectionChanged.connect(self.chat_list_selection_changed)
+        self.ui.listView_chats.selectionModel().selectionChanged.connect(self.chat_list_selection_changed)
         self.chat_list_model.itemChanged.connect(self.chat_list_item_changed)
-        self.ui.treeView_chat_list.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
-        self.ui.treeView_chat_list.customContextMenuRequested.connect(self.open_context_menu)
+        self.ui.listView_chats.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
+        self.ui.listView_chats.customContextMenuRequested.connect(self.open_context_menu)
         self.ui.comboBox_ai_chats.setModel(self.chat_list_model)
         self.ui.comboBox_ai_chats.setModelColumn(0)
         self.ui.comboBox_ai_chats.setMinimumContentsLength(1)
@@ -1579,24 +1580,12 @@ class DialogAIChat(QtWidgets.QDialog):
                 background-color: palette(window);
             }}
         """)
-        self.ui.widget_chat.setStyleSheet(
-            f"QWidget#widget_chat {{background-color: {default_bg_color.name()};}}"
-        )
         accent = QtGui.QColor(highlight_color)
         bubble_color = self._blend_colors(text_color, default_bg_color, 0.09)
         self._update_prompt_reference_styles(accent, text_color, composer_color, bubble_color)
         divider_color = self._blend_colors(text_color, default_bg_color, 0.22).name()
         selection_background = self.palette().color(QPalette.ColorGroup.Active, QPalette.ColorRole.Highlight).name()
         selection_text = self.palette().color(QPalette.ColorGroup.Active, QPalette.ColorRole.HighlightedText).name()
-        for role in (QPalette.ColorRole.Base, QPalette.ColorRole.Window):
-            output_palette.setColor(role, default_bg_color)
-        for widget in (
-                self.ui.scrollArea_ai_output,
-                self.ui.scrollArea_ai_output.viewport(),
-                self.ui.scrollArea_ai_output_contents,
-        ):
-            widget.setAutoFillBackground(True)
-            widget.setPalette(output_palette)
         self.transcript.setStyleSheet(f"""
             QFrame#chatHeaderDivider {{
                 background-color: {divider_color};
@@ -1614,13 +1603,77 @@ class DialogAIChat(QtWidgets.QDialog):
                 padding: 8px 14px;
             }}
         """)
-        output_background_style = f"background-color: {default_bg_color.name()};"
-        self.ui.scrollArea_ai_output.setStyleSheet(f"QScrollArea#scrollArea_ai_output {{ {output_background_style} }}")
-        self.ui.scrollArea_ai_output.viewport().setStyleSheet(output_background_style)
-        self.ui.scrollArea_ai_output_contents.setStyleSheet(output_background_style)
+        self._style_chat_list(accent)
+        self._update_chat_surface(self.ui.groupBox_ai_ribbon.isHidden())
         tree_font = QtGui.QFont(self.app.settings["font"], self.app.settings["treefontsize"], QtGui.QFont.Weight.Normal)
         self.ui.comboBox_ai_chats.view().setFont(tree_font)
         self.update_chat_window()
+
+    def _style_chat_list(self, accent: QtGui.QColor) -> None:
+        """Style the main-tab chat list with the current theme and accent."""
+        palette = self.palette()
+        background = palette.color(QPalette.ColorRole.Window)
+        text_color = palette.color(QPalette.ColorRole.WindowText)
+        divider = blend_colors(text_color, background, 0.18).name()
+        hover = blend_colors(text_color, background, 0.05).name()
+        selected = blend_colors(accent, background, 0.16).name()
+        self.ui.widget_left.setStyleSheet(f"""
+            QLabel#label_chat_list {{
+                color: palette(window-text);
+                font-weight: bold;
+                padding-left: 8px;
+            }}
+            QListView#listView_chats {{
+                background: palette(window);
+                outline: none;
+                color: palette(window-text);
+                selection-color: palette(window-text);
+            }}
+            QListView#listView_chats::item {{
+                padding: 5px 7px;
+                border: 1px solid transparent;
+                border-radius: 6px;
+                margin-bottom: 2px;
+            }}
+            QListView#listView_chats::item:hover {{ background: {hover}; }}
+            QListView#listView_chats::item:selected {{ background: {selected}; }}
+            QListView#listView_chats::item:focus {{ border-color: {accent.name()}; }}
+            QListView#listView_chats QScrollBar:vertical {{
+                background: transparent;
+                width: 7px;
+                margin-left: 2px;
+            }}
+            QListView#listView_chats QScrollBar::handle:vertical {{
+                background: {divider};
+                border-radius: 2px;
+                min-height: 24px;
+            }}
+            QListView#listView_chats QScrollBar::handle:vertical:hover {{
+                background: palette(mid);
+            }}
+            QListView#listView_chats QScrollBar::add-line:vertical,
+            QListView#listView_chats QScrollBar::sub-line:vertical {{ height: 0px; }}
+            QListView#listView_chats QScrollBar::add-page:vertical,
+            QListView#listView_chats QScrollBar::sub-page:vertical {{ background: transparent; }}
+        """)
+
+    def _update_chat_surface(self, sidebar_mode: bool) -> None:
+        """Match the tab background while keeping the docked chat surface."""
+        palette = self.palette()
+        role = QPalette.ColorRole.Base if sidebar_mode else QPalette.ColorRole.Window
+        background = palette.color(role)
+        self.ui.widget_chat.setStyleSheet(
+            f"QWidget#widget_chat {{ background-color: {background.name()}; }}"
+        )
+        for background_role in (QPalette.ColorRole.Base, QPalette.ColorRole.Window):
+            palette.setColor(background_role, background)
+        for widget in (
+                self.ui.scrollArea_ai_output,
+                self.ui.scrollArea_ai_output.viewport(),
+                self.ui.scrollArea_ai_output_contents,
+        ):
+            widget.setAutoFillBackground(True)
+            widget.setPalette(palette)
 
     def refresh_placeholder_if_visible(self) -> None:
         """Re-render the startup placeholder when no chat is selected and the widget is visible."""
@@ -1908,13 +1961,13 @@ class DialogAIChat(QtWidgets.QDialog):
         self._chat_ai_profile_snapshots.clear()
         self._multi_chat_selection_active = False
 
-        selection_model = self.ui.treeView_chat_list.selectionModel()
+        selection_model = self.ui.listView_chats.selectionModel()
         blockers = [QtCore.QSignalBlocker(self.ui.comboBox_ai_chats)]
         if selection_model is not None:
             blockers.append(QtCore.QSignalBlocker(selection_model))
         try:
             self.chat_list_model.clear()
-            self.ui.treeView_chat_list.setCurrentIndex(QtCore.QModelIndex())
+            self.ui.listView_chats.setCurrentIndex(QtCore.QModelIndex())
             self.ui.comboBox_ai_chats.setCurrentIndex(-1)
         finally:
             del blockers
@@ -1980,42 +2033,60 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.verticalLayout_4.addWidget(self.ui.widget_left_buttons)
 
     def _move_left_controls_to_left(self):
-        """Restore the left controls widget under the tree view."""
+        """Restore the left controls widget under the chat list."""
 
         self.ui.verticalLayout_4.removeWidget(self.ui.widget_left_buttons)
-        self.ui.verticalLayout_2.insertWidget(1, self.ui.widget_left_buttons)
+        self.ui.verticalLayout_2.addWidget(self.ui.widget_left_buttons)
 
-    def _move_chat_widget_to_sidebar(self):
-        """Use full width below the top bar in sidebar mode."""
+    def _setup_chat_splitter(self) -> None:
+        """Put the chat list and transcript in a resizable horizontal layout."""
+        self.chat_splitter = QtWidgets.QSplitter(Qt.Orientation.Horizontal, self)
+        self.chat_splitter.setObjectName("chat_splitter")
+        self.chat_splitter.setHandleWidth(8)
+        self.ui.gridLayout.removeWidget(self.ui.widget_left)
+        self.chat_splitter.addWidget(self.ui.widget_left)
+        self.ui.widget_left.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Preferred, QtWidgets.QSizePolicy.Policy.Expanding
+        )
+        self.chat_splitter.setStyleSheet("""
+            QSplitter#chat_splitter::handle { background: transparent; }
+            QSplitter#chat_splitter::handle:hover,
+            QSplitter#chat_splitter::handle:pressed { background: palette(mid); }
+        """)
 
-        self.ui.gridLayout.removeWidget(self.ui.widget_chat)
-        self.ui.gridLayout.addWidget(self.ui.widget_chat, 3, 0, 1, 2)
+        self._chat_splitter_save_timer = QtCore.QTimer(self)
+        self._chat_splitter_save_timer.setSingleShot(True)
+        self._chat_splitter_save_timer.setInterval(400)
+        self._chat_splitter_save_timer.timeout.connect(self._save_chat_list_width)
+        self.chat_splitter.splitterMoved.connect(self._remember_chat_list_width)
 
-    def _move_chat_widget_to_main(self):
-        """Restore split layout with chat on the right side."""
+    def _restore_chat_list_width(self) -> None:
+        """Restore the saved width, including a fully collapsed list."""
+        try:
+            width = max(0, int(self.app.settings.get("ai_chat_list_width", 260)))
+        except (TypeError, ValueError):
+            width = 260
+        self.chat_splitter.setSizes([min(width, self.chat_splitter.maximumWidth()), 1])
 
-        self.ui.gridLayout.removeWidget(self.ui.widget_chat)
-        self.ui.gridLayout.addWidget(self.ui.widget_chat, 3, 1, 1, 1)
+    def _remember_chat_list_width(self) -> None:
+        """Track the list width immediately and defer disk writes during dragging."""
+        self.app.settings["ai_chat_list_width"] = self.chat_splitter.sizes()[0]
+        self._chat_splitter_save_timer.start()
 
-    def _detach_widget_left_from_grid(self):
-        """Remove left panel from outer grid so it contributes no minimum width."""
+    def _save_chat_list_width(self) -> None:
+        """Write the last chat list width to config.ini."""
+        try:
+            self.app.write_config_ini(self.app.settings, self.app.ai_models)
+        except OSError:
+            logger.debug("Could not save chat list width", exc_info=True)
 
-        if self.ui.gridLayout.indexOf(self.ui.widget_left) != -1:
-            self.ui.gridLayout.removeWidget(self.ui.widget_left)
-
-    def _attach_widget_left_to_grid(self):
-        """Insert left panel back into outer grid in main view."""
-
-        if self.ui.gridLayout.indexOf(self.ui.widget_left) == -1:
-            self.ui.gridLayout.addWidget(self.ui.widget_left, 3, 0, 1, 1)
-
-    def set_sidebar_mode(self, enabled):
+    def set_sidebar_mode(self, enabled: bool) -> None:
         """Switch dialog internals between main view and sidebar view."""
 
         self.ui.groupBox_ai_ribbon.setVisible(not enabled)
         self.ui.widget_left_buttons.setVisible(enabled)
         selected_rows = self._selected_chat_rows()
-        self.ui.treeView_chat_list.setSelectionMode(
+        self.ui.listView_chats.setSelectionMode(
             QtWidgets.QAbstractItemView.SelectionMode.SingleSelection
             if enabled else QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection
         )
@@ -2025,25 +2096,30 @@ class DialogAIChat(QtWidgets.QDialog):
                 target_row = selected_rows[0]
             self._multi_chat_selection_active = False
             self._set_chat_list_current_row(target_row)
-        if enabled:
-            self._move_chat_widget_to_sidebar()
+            self.chat_splitter.hide()
+            self.ui.gridLayout.removeWidget(self.chat_splitter)
+            self.ui.gridLayout.addWidget(self.ui.widget_chat, 3, 0, 1, 2)
+            self.ui.widget_chat.show()
             self._move_left_controls_to_chat()
-            self._detach_widget_left_from_grid()
             self.setMinimumWidth(0)
             self.ui.widget_chat.setMinimumWidth(0)
             self.ui.widget_top.setMinimumWidth(0)
             self.ui.comboBox_ai_chats.setMinimumWidth(0)
-            self.ui.widget_left.setMinimumWidth(0)
-            self.ui.widget_left.setMaximumWidth(0)
-            self.ui.widget_left.setVisible(False)
             self.ui.widget_top.setVisible(True)
         else:
-            self._move_chat_widget_to_main()
-            self._attach_widget_left_to_grid()
             self._move_left_controls_to_left()
-            self.ui.widget_left.setMaximumWidth(16777215)
-            self.ui.widget_left.setVisible(True)
+            if self.chat_splitter.indexOf(self.ui.widget_chat) == -1:
+                self.ui.gridLayout.removeWidget(self.ui.widget_chat)
+                self.chat_splitter.addWidget(self.ui.widget_chat)
+                self.chat_splitter.setCollapsible(1, False)
+                self.chat_splitter.setStretchFactor(1, 1)
+                self.chat_splitter.handle(1).setToolTip(_("Drag to resize the chat list"))
+                self.ui.gridLayout.addWidget(self.chat_splitter, 3, 0, 1, 2)
+            self.chat_splitter.show()
+            self.ui.widget_chat.show()
+            self._restore_chat_list_width()
             self.ui.widget_top.setVisible(False)
+        self._update_chat_surface(enabled)
         self._hide_transient_chat_overlays()
         self.ui.gridLayout.invalidate()
         self.updateGeometry()
@@ -2354,21 +2430,20 @@ class DialogAIChat(QtWidgets.QDialog):
             id_, name, analysis_type, summary, date, analysis_prompt = chat
             tooltip_text = self._chat_tooltip_text(chat)
 
-            # Creating a new QListWidgetItem
             if str(analysis_type).strip().lower() == 'code_analysis':
-                icon = code_analysis_icon(self.app)
+                icon = code_analysis_icon(self.app, highlighted=False)
             elif str(analysis_type).strip().lower() == 'text_analysis':
-                icon = text_analysis_icon(self.app)
+                icon = text_analysis_icon(self.app, highlighted=False)
             elif str(analysis_type).strip().lower() == 'topic_exploration':
-                icon = topic_exploration_icon(self.app)
+                icon = topic_exploration_icon(self.app, highlighted=False)
             elif self._is_agent_chat_type(analysis_type):
-                icon = general_chat_icon(self.app)
+                icon = general_chat_icon(self.app, highlighted=False)
             elif analysis_type == 'topic chat':
-                icon = topic_exploration_icon(self.app)
+                icon = topic_exploration_icon(self.app, highlighted=False)
             elif analysis_type == 'text chat':
-                icon = text_analysis_icon(self.app)
+                icon = text_analysis_icon(self.app, highlighted=False)
             elif analysis_type == 'code chat':
-                icon = code_analysis_icon(self.app)
+                icon = code_analysis_icon(self.app, highlighted=False)
             else: # unknown type, ignore this chat altogether
                 continue
 
@@ -2376,8 +2451,6 @@ class DialogAIChat(QtWidgets.QDialog):
             item.setToolTip(tooltip_text)
             item.setEditable(True)
             self.chat_list_model.appendRow(item)
-            #if i == self.current_chat_idx:
-            #    item.setSelected(True)
         if self.current_chat_idx >= len(self.chat_list):
             self.current_chat_idx = len(self.chat_list) - 1
         self._set_chat_list_current_row(self.current_chat_idx)
@@ -2413,8 +2486,8 @@ class DialogAIChat(QtWidgets.QDialog):
     def _refresh_chat_name_views(self):
         """Force visible chat-title widgets to repaint after a model update."""
 
-        self.ui.treeView_chat_list.viewport().update()
-        self.ui.treeView_chat_list.update()
+        self.ui.listView_chats.viewport().update()
+        self.ui.listView_chats.update()
         self.ui.comboBox_ai_chats.view().viewport().update()
         self.ui.comboBox_ai_chats.view().update()
         self.ui.comboBox_ai_chats.update()
@@ -6020,7 +6093,7 @@ data collected. This information will accompany every prompt sent to the AI, res
         )
 
     def _chat_list_current_row(self):
-        index = self.ui.treeView_chat_list.currentIndex()
+        index = self.ui.listView_chats.currentIndex()
         if index.isValid():
             return index.row()
         return -1
@@ -6028,7 +6101,7 @@ data collected. This information will accompany every prompt sent to the AI, res
     def _selected_chat_rows(self) -> list[int]:
         """Return sorted selected chat rows from the left chat list."""
 
-        selection_model = self.ui.treeView_chat_list.selectionModel()
+        selection_model = self.ui.listView_chats.selectionModel()
         if selection_model is None:
             return []
         rows = {
@@ -6041,14 +6114,14 @@ data collected. This information will accompany every prompt sent to the AI, res
     def select_all_chats(self) -> None:
         """Select all chats in the full tab chat list."""
 
-        if self.ui.treeView_chat_list.selectionMode() != QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection:
+        if self.ui.listView_chats.selectionMode() != QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection:
             return
         if self.chat_list_model.rowCount() == 0:
             return
-        self.ui.treeView_chat_list.selectAll()
+        self.ui.listView_chats.selectAll()
 
     def _set_chat_list_current_row(self, row):
-        selection_model = self.ui.treeView_chat_list.selectionModel()
+        selection_model = self.ui.listView_chats.selectionModel()
         if row is None or row < 0 or row >= self.chat_list_model.rowCount():
             with QtCore.QSignalBlocker(self.ui.comboBox_ai_chats):
                 self.ui.comboBox_ai_chats.setCurrentIndex(-1)
@@ -6058,7 +6131,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                     QtCore.QModelIndex(),
                     QtCore.QItemSelectionModel.SelectionFlag.NoUpdate
                 )
-            self.ui.treeView_chat_list.setCurrentIndex(QtCore.QModelIndex())
+            self.ui.listView_chats.setCurrentIndex(QtCore.QModelIndex())
             return
         with QtCore.QSignalBlocker(self.ui.comboBox_ai_chats):
             self.ui.comboBox_ai_chats.setCurrentIndex(row)
@@ -6070,7 +6143,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                 | QtCore.QItemSelectionModel.SelectionFlag.Rows
             )
         else:
-            self.ui.treeView_chat_list.setCurrentIndex(index)
+            self.ui.listView_chats.setCurrentIndex(index)
 
     def _update_chat_management_buttons(self, selection_count: int) -> None:
         """Match the ribbon actions to the chat list context menu."""
@@ -6124,7 +6197,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             self._refresh_chat_name_views()
 
     def open_context_menu(self, position):
-        index = self.ui.treeView_chat_list.indexAt(position)
+        index = self.ui.listView_chats.indexAt(position)
         if index.isValid() and index.row() not in self._selected_chat_rows():
             self._set_chat_list_current_row(index.row())
         context_menu = QtWidgets.QMenu(self)
@@ -6152,7 +6225,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                 delete_action.triggered.connect(self.delete_chat)
 
         if len(context_menu.actions()) > 0:
-            context_menu.exec(self.ui.treeView_chat_list.viewport().mapToGlobal(position))
+            context_menu.exec(self.ui.listView_chats.viewport().mapToGlobal(position))
 
     def edit_title(self):
         """Edit the title of the current chat"""

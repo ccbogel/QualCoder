@@ -523,28 +523,47 @@
      </property>
      <layout class="QVBoxLayout" name="verticalLayout_2">
       <property name="spacing">
-       <number>0</number>
+       <number>6</number>
       </property>
       <property name="leftMargin">
-       <number>0</number>
+       <number>4</number>
       </property>
       <property name="topMargin">
-       <number>0</number>
+       <number>8</number>
       </property>
       <property name="rightMargin">
-       <number>0</number>
+       <number>8</number>
       </property>
       <property name="bottomMargin">
        <number>0</number>
       </property>
       <item>
-       <widget class="QTreeView" name="treeView_chat_list">
-        <property name="rootIsDecorated">
-         <bool>false</bool>
+       <widget class="QLabel" name="label_chat_list">
+        <property name="text">
+         <string>Chats</string>
         </property>
-        <attribute name="headerVisible">
-         <bool>false</bool>
-        </attribute>
+        <property name="buddy">
+         <cstring>listView_chats</cstring>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QListView" name="listView_chats">
+        <property name="frameShape">
+         <enum>QFrame::Shape::NoFrame</enum>
+        </property>
+        <property name="horizontalScrollBarPolicy">
+         <enum>Qt::ScrollBarPolicy::ScrollBarAlwaysOff</enum>
+        </property>
+        <property name="verticalScrollMode">
+         <enum>QAbstractItemView::ScrollMode::ScrollPerPixel</enum>
+        </property>
+        <property name="resizeMode">
+         <enum>QListView::ResizeMode::Adjust</enum>
+        </property>
+        <property name="uniformItemSizes">
+         <bool>true</bool>
+        </property>
        </widget>
       </item>
       <item>
@@ -939,7 +958,7 @@
   <tabstop>toolButton_undo_changes</tabstop>
   <tabstop>toolButton_prompt_library</tabstop>
   <tabstop>toolButton_sidebar_view</tabstop>
-  <tabstop>treeView_chat_list</tabstop>
+  <tabstop>listView_chats</tabstop>
   <tabstop>pushButton_new_analysis</tabstop>
   <tabstop>pushButton_delete</tabstop>
   <tabstop>pushButton_undo</tabstop>

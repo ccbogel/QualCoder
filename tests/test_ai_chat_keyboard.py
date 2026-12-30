@@ -56,7 +56,7 @@ class TestAiChatKeyboard(TestCase):
 
     def test_escape_from_chat_list_keeps_chat_visible(self):
         self.chat.show()
-        QTest.keyClick(self.chat.ui.treeView_chat_list, QtCore.Qt.Key.Key_Escape)
+        QTest.keyClick(self.chat.ui.listView_chats, QtCore.Qt.Key.Key_Escape)
 
         self.assertTrue(self.chat.isVisible())
         self.assertEqual(0, len(self.rejected))
