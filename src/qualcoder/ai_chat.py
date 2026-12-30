@@ -589,7 +589,6 @@ class DialogAIChat(QtWidgets.QDialog):
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
         self.ui.plainTextEdit_question.installEventFilter(self)
         self.ui.plainTextEdit_question.viewport().installEventFilter(self)
-        self.ui.widget_question.installEventFilter(self)
         self.ui.widget_chat.installEventFilter(self)
         self.ui.widget_chat_composer.installEventFilter(self)
         self.ui.scrollArea_ai_output.viewport().installEventFilter(self)
@@ -1018,12 +1017,6 @@ class DialogAIChat(QtWidgets.QDialog):
         if not self.ui.plainTextEdit_question.isEnabled():
             return
         self.ui.plainTextEdit_question.setFocus(Qt.FocusReason.OtherFocusReason)
-
-    def _show_start_new_chat_message(self) -> None:
-        """Tell the user how to enable the question box when no chat is active."""
-
-        msg = _('Start a new chat with the AI Agent first with the "New" button on the left.')
-        Message(self.app, _('AI Agent'), msg, icon='warning').exec()
 
     def _discard_inline_prompt_completion(self) -> bool:
         """Remove the transient inline completion suffix if it is still present."""
@@ -6026,8 +6019,9 @@ data collected. This information will accompany every prompt sent to the AI, res
                 self.is_updating_chat_window = False
         else:
             self.transcript.set_messages(None, [("placeholder", self._render_ai_agent_placeholder_html())])
-            self.ui.plainTextEdit_question.setEnabled(False)
-            self.ui.pushButton_question.setEnabled(False)
+            history_open = self.chat_history_conn is not None
+            self.ui.plainTextEdit_question.setEnabled(history_open)
+            self.ui.pushButton_question.setEnabled(history_open)
             self.ui.scrollArea_ai_output.verticalScrollBar().setValue(0)
             if hasattr(self, "_prompt_reference_highlighter"):
                 self._prompt_reference_highlighter.rehighlight()
@@ -7079,20 +7073,30 @@ data collected. This information will accompany every prompt sent to the AI, res
         else:
             self.send_user_question()
                     
-    def send_user_question(self):
+    def send_user_question(self) -> None:
+        """Send the draft, creating a general chat when none is selected."""
+        if self._multi_chat_selection_active:
+            return
+        self._dismiss_prompt_completion(accept=False)
+        question = self.ui.plainTextEdit_question.toPlainText()
+        if not question.strip():
+            return
         if self.app.get_ai_status() == 'busy':
             msg = _('The AI is busy generating a response. Click on the button on the right to stop.')
             Message(self.app, _('AI busy'), msg, "warning").exec()
             return
-        if not ensure_ai_ready(self.app, _("AI Agent")):
+        if self.current_chat_idx < 0:
+            if not self._can_start_general_chat():
+                return
+            chat_idx = self._start_general_chat_session()
+            if chat_idx is None or chat_idx < 0:
+                return
+        elif not ensure_ai_ready(self.app, _("AI Agent")):
             return
         self.ai_output_autoscroll = True
-        self._dismiss_prompt_completion(accept=False)
-        q = self.ui.plainTextEdit_question.toPlainText()
-        if q != '':
-            if self.process_message('user', q):
-                self.ui.plainTextEdit_question.clear()
-                QtWidgets.QApplication.processEvents()
+        if self.process_message('user', question):
+            self.ui.plainTextEdit_question.clear()
+            QtWidgets.QApplication.processEvents()
                         
     def process_message(self, msg_type, msg_content, chat_idx=None, db_conn=None, refresh_history=True, commit_history=True) -> bool:
         #if not self.app.ai.is_ready():
@@ -9527,7 +9531,6 @@ data collected. This information will accompany every prompt sent to the AI, res
     def eventFilter(self, source, event):
         editor = self.ui.plainTextEdit_question
         editor_viewport = editor.viewport()
-        question_widget = self.ui.widget_question
         popup_menu = getattr(self, "_new_chat_popup_menu", None)
 
         output = self.ui.scrollArea_ai_output
@@ -9561,16 +9564,6 @@ data collected. This information will accompany every prompt sent to the AI, res
             if event.key() == Qt.Key.Key_Escape and popup_menu is not None:
                 popup_menu.close()
                 return True
-
-        if source is question_widget and event.type() == QEvent.Type.MouseButtonPress:
-            if self.current_chat_idx < 0:
-                try:
-                    click_pos = event.position().toPoint()
-                except Exception:
-                    click_pos = None
-                if click_pos is not None and editor.geometry().contains(click_pos):
-                    self._show_start_new_chat_message()
-                    return True
 
         if source in (editor, editor_viewport) and event.type() == QEvent.Type.ContextMenu:
             context_pos = event.pos()
