@@ -6630,7 +6630,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         # Valid journal name: only letters, digits, underscore, hyphen and space (no dots or
         # colons), and unique (the journal table requires it).
         base = Path(self.file_['name']).name  # os.path.splitext(self.file_['name'])[0]
-        name = re.sub(r"[^\w -]", "_", f"Restructure {base} {now.strftime('%Y-%m-%d %H%M%S')}")
+        name = re.sub(r"[^\w -]", "_", f"_Restructure {base} {now.strftime('%Y-%m-%d %H%M%S')}")
         cur = self.app.conn.cursor()
         intento = name
         suffix = 2

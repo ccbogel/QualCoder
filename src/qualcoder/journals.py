@@ -178,6 +178,8 @@ class DialogJournals(QtWidgets.QDialog):
         cur = self.app.conn.cursor()
         if not att_ordering:
             sql = "select name, date, jentry, owner, jid from journal order by "
+            if order in ("name asc", "name desc"):  # Journals named with a leading underscore are kept together
+                sql += f"name glob '_*' {order[5:]}, "
             sql += order
             cur.execute(sql)
             result = cur.fetchall()
