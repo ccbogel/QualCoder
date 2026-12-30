@@ -856,7 +856,7 @@ class App(object):
         Called by qualcoder.App.load_settings, qualcoder.MainWindow.open_project, settings.DialogSettings
         """
 
-        config = configparser.ConfigParser()
+        config = configparser.ConfigParser(interpolation=None)
         config['DEFAULT'] = settings
         # add AI models
         if len(ai_models) == 0:
@@ -880,7 +880,7 @@ class App(object):
     def _load_config_ini(self):
         """ load config settings, and convert some to Integer or Boolean. """
 
-        config = configparser.ConfigParser()
+        config = configparser.ConfigParser(interpolation=None)
         try:
             config.read(self.configpath, 'utf-8')
             default = config['DEFAULT']
