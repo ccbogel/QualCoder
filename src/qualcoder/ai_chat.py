@@ -576,7 +576,7 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.widget_chat_composer.setMaximumWidth(self.transcript.column_maximum_width)
         composer_layout = self.ui.chat_composer_layout
         margin = self.transcript.column_margin
-        composer_layout.setContentsMargins(margin, 0, margin, 0)
+        composer_layout.setContentsMargins(margin, 8, margin, 0)
         composer_layout.insertStretch(0)
         composer_layout.setStretch(1, 1)
         composer_layout.addStretch()
@@ -592,6 +592,7 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.widget_question.installEventFilter(self)
         self.ui.widget_chat.installEventFilter(self)
         self.ui.widget_chat_composer.installEventFilter(self)
+        self.ui.scrollArea_ai_output.viewport().installEventFilter(self)
         self.ui.pushButton_question.pressed.connect(self.button_question_clicked)
         self.ui.progressBar_ai.setMaximum(100)
         self.ui.plainTextEdit_question.setPlaceholderText(_('<your question>'))
@@ -1516,6 +1517,12 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.toolButton_close_sidebar.setIconSize(QtCore.QSize(16, 16))
         self.ui.toolButton_edit_title.setIcon(qta.icon('mdi6.pencil-outline'))
         self.ui.toolButton_edit_title.setIconSize(QtCore.QSize(16, 16))
+        menu_palette = self.ui.toolButton_add_to_question.palette()
+        self.ui.toolButton_add_to_question.setIcon(qta.icon(
+            'mdi6.menu',
+            color=menu_palette.color(QPalette.ColorGroup.Active, QPalette.ColorRole.ButtonText),
+            color_disabled=menu_palette.color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText),
+        ))
         doc_font = f'font: {self.app.settings["docfontsize"]}pt \'{self.app.settings["font"]}\';'
         use_dark_colors = palette_is_dark(self.palette())
         self.ai_response_color = AI_RESPONSE_COLORS[1 if use_dark_colors else 0]
@@ -1527,19 +1534,22 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ai_status_style = f'"{doc_font} color: {self.ai_status_color};"'
         self.ai_actions_style = f'"{doc_font}"'
         default_bg_color = self.palette().color(QPalette.ColorRole.Base)
-        composer_color = self._blend_colors(text_color, default_bg_color, 0.075)
+        accent = QtGui.QColor(highlight_color)
+        composer_color = default_bg_color
+        composer_border = blend_colors(text_color, composer_color, 0.25).name()
+        send_background = blend_colors(accent, composer_color, 0.10).name()
+        send_hover = blend_colors(accent, composer_color, 0.18).name()
+        send_pressed = blend_colors(accent, composer_color, 0.26).name()
         self.ui.widget_question.setStyleSheet(f"""
             QFrame#widget_question {{
                 background-color: {composer_color.name()};
-                border-radius: 19px;
+                border: 1px solid {composer_border};
+                border-radius: 8px;
             }}
             QPlainTextEdit#plainTextEdit_question {{
                 {doc_font}
                 background: transparent;
                 border: none;
-            }}
-            QToolButton#toolButton_add_to_question {{
-                font-size: 16pt;
             }}
             QToolButton#toolButton_add_to_question::menu-indicator,
             QToolButton#toolButton_ai_profile::menu-indicator {{
@@ -1563,24 +1573,21 @@ class DialogAIChat(QtWidgets.QDialog):
                 image: none;
             }}
             QPushButton#pushButton_question {{
-                background-color: palette(button);
-                border: 1px solid palette(mid);
-                border-radius: 18px;
+                background-color: {send_background};
+                border: none;
+                border-radius: 6px;
             }}
-            QPushButton#pushButton_question:hover {{
-                background-color: palette(midlight);
+            QPushButton#pushButton_question:hover,
+            QPushButton#pushButton_question:focus {{
+                background-color: {send_hover};
             }}
             QPushButton#pushButton_question:pressed {{
-                background-color: palette(mid);
-            }}
-            QPushButton#pushButton_question:focus {{
-                border-color: {highlight_color};
+                background-color: {send_pressed};
             }}
             QPushButton#pushButton_question:disabled {{
-                background-color: palette(window);
+                background-color: transparent;
             }}
         """)
-        accent = QtGui.QColor(highlight_color)
         bubble_color = self._blend_colors(text_color, default_bg_color, 0.09)
         self._update_prompt_reference_styles(accent, text_color, composer_color, bubble_color)
         divider_color = self._blend_colors(text_color, default_bg_color, 0.22).name()
@@ -1688,6 +1695,7 @@ class DialogAIChat(QtWidgets.QDialog):
         add_button = self.ui.toolButton_add_to_question
         add_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         add_button.setFixedWidth(30)
+        add_button.setIconSize(QtCore.QSize(18, 18))
         add_button.setAccessibleName(_('Add to question'))
         add_button.setToolTip(add_button.accessibleName())
         add_menu = QtWidgets.QMenu(add_button)
@@ -2014,16 +2022,21 @@ class DialogAIChat(QtWidgets.QDialog):
         """Leave room for the transcript in both the main chat and sidebar."""
         ui = self.ui
         layout_spacing = ui.verticalLayout_4.spacing()
-        reserved_height = layout_spacing + ui.chat_composer_contents_layout.spacing() + ui.progressBar_ai.minimumHeight()
+        composer_gap = ui.chat_composer_layout.contentsMargins().top()
+        reserved_height = (
+            layout_spacing + composer_gap
+            + ui.chat_composer_contents_layout.spacing() + ui.progressBar_ai.minimumHeight()
+        )
         if ui.widget_left_buttons.parentWidget() is ui.widget_chat:
             reserved_height += layout_spacing + ui.widget_left_buttons.sizeHint().height()
         available_height = ui.widget_chat.height() - reserved_height
         screen_limit = self.screen().availableGeometry().height() // 3
         composer_height = min(screen_limit, available_height // 2)
         padding = ui.question_layout.contentsMargins()
+        frame = ui.widget_question.contentsMargins()
         controls_height = ui.question_controls_layout.sizeHint().height() + ui.question_layout.spacing()
         self.ui.plainTextEdit_question.set_height_limit(
-            composer_height - padding.top() - padding.bottom() - controls_height
+            composer_height - padding.top() - padding.bottom() - frame.top() - frame.bottom() - controls_height
         )
 
     def _move_left_controls_to_chat(self):
@@ -9501,6 +9514,17 @@ data collected. This information will accompany every prompt sent to the AI, res
         editor_viewport = editor.viewport()
         question_widget = self.ui.widget_question
         popup_menu = getattr(self, "_new_chat_popup_menu", None)
+
+        output = self.ui.scrollArea_ai_output
+        if source is output.viewport() and event.type() in (QEvent.Type.Resize, QEvent.Type.Move):
+            # The transcript is centered inside the viewport, which excludes the scrollbar.
+            viewport = source.geometry()
+            margin = self.transcript.column_margin
+            composer_layout = self.ui.chat_composer_layout
+            gap = composer_layout.contentsMargins().top()
+            left = viewport.x()
+            right = output.width() - left - viewport.width()
+            composer_layout.setContentsMargins(margin + left, gap, margin + right, 0)
 
         if source is self.ui.widget_chat and event.type() in (QEvent.Type.Resize, QEvent.Type.Show, QEvent.Type.LayoutRequest):
             self._update_prompt_height_limit()

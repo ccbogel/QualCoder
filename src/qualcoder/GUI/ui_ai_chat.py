@@ -273,7 +273,6 @@ class Ui_Dialog_ai_chat(object):
         self.question_controls_layout.setSpacing(6)
         self.question_controls_layout.setObjectName("question_controls_layout")
         self.toolButton_add_to_question = QtWidgets.QToolButton(parent=self.widget_question)
-        self.toolButton_add_to_question.setText("+")
         self.toolButton_add_to_question.setPopupMode(QtWidgets.QToolButton.ToolButtonPopupMode.InstantPopup)
         self.toolButton_add_to_question.setAutoRaise(True)
         self.toolButton_add_to_question.setObjectName("toolButton_add_to_question")

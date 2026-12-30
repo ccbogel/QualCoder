@@ -124,6 +124,7 @@ class TestAiChatInput(TestCase):
         ui = self.chat.ui
         available_height = ui.widget_chat.height() - ui.progressBar_ai.height()
         available_height -= ui.verticalLayout_4.spacing() + ui.chat_composer_contents_layout.spacing()
+        available_height -= ui.chat_composer_layout.contentsMargins().top()
         wide_limit = min(screen_limit, available_height // 2)
 
         self.wait_for_layout(lambda: wide_limit - 1 <= self.composer.height() <= wide_limit)
@@ -139,6 +140,26 @@ class TestAiChatInput(TestCase):
         self.assertTrue(self.editor.verticalScrollBar().isVisible())
         self.editor.clear()
         self.wait_for_layout(lambda: self.composer.height() == single_line_height)
+
+    def test_composer_aligns_with_chat_column_when_scrollbar_appears(self):
+        output = self.chat.ui.scrollArea_ai_output
+        origin = QtCore.QPoint()
+
+        for sidebar_mode, width in ((False, 1200), (True, 340)):
+            self.chat.set_sidebar_mode(sidebar_mode)
+            self.chat.resize(width, 620)
+            for scrolls in (False, True, False):
+                with self.subTest(sidebar_mode=sidebar_mode, scrolls=scrolls):
+                    self.chat.chat_msg_list = (
+                        [(index, 1, "ai", "Local model", "A sample response.") for index in range(25)]
+                        if scrolls else []
+                    )
+                    self.chat.update_chat_window(scroll_to_bottom=False)
+                    self.wait_for_layout(lambda: output.verticalScrollBar().isVisible() == scrolls)
+                    self.qt_app.processEvents()
+                    header = self.chat.transcript.labels[0]
+                    self.assertEqual(self.composer.mapTo(self.chat, origin).x(), header.mapTo(self.chat, origin).x())
+                    self.assertEqual(self.composer.width(), header.width())
 
     def test_send_button_and_enter_send_while_shift_enter_adds_a_line(self):
         with patch.object(self.chat, "send_user_question") as send_prompt:

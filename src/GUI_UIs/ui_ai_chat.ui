@@ -815,9 +815,6 @@
                 </property>
                 <item>
                  <widget class="QToolButton" name="toolButton_add_to_question">
-                  <property name="text">
-                   <string notr="true">+</string>
-                  </property>
                   <property name="popupMode">
                    <enum>QToolButton::ToolButtonPopupMode::InstantPopup</enum>
                   </property>
