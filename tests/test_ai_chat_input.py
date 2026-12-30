@@ -21,8 +21,10 @@ class TestAiChatInput(TestCase):
         self.enterContext(patch("builtins._", lambda text: text, create=True))
         app = SimpleNamespace(
             ai_mcp_server=None,
+            ai_models=[],
             settings={"font": "Sans Serif", "fontsize": 10, "docfontsize": 11, "treefontsize": 10},
             highlight_color=lambda: "#365eab",
+            write_config_ini=Mock(),
         )
         self.main_window = QtWidgets.QMainWindow()
         self.chat = DialogAIChat(app, QtWidgets.QTextEdit(self.main_window), self.main_window)
@@ -67,6 +69,27 @@ class TestAiChatInput(TestCase):
         self.assertLess(ui.sidebar.width(), ui.sidebar.sizeHint().width())
         self.assertEqual(self.main_window.width(), 1024)
 
+    def test_chat_list_splitter_remembers_width_and_can_reopen_after_collapse(self):
+        splitter = self.chat.chat_splitter
+        app = self.chat.app
+        splitter.moveSplitter(330, 1)
+        self.assertEqual(splitter.sizes()[0], 330)
+        self.assertEqual(app.settings["ai_chat_list_width"], 330)
+        self.wait_for_layout(lambda: app.write_config_ini.called)
+        app.write_config_ini.assert_called_once_with(app.settings, app.ai_models)
+
+        splitter.moveSplitter(splitter.getRange(1)[0], 1)
+        self.assertEqual(app.settings["ai_chat_list_width"], 0)
+        self.chat.set_sidebar_mode(True)
+        self.assertFalse(splitter.isVisible())
+        self.chat.set_sidebar_mode(False)
+        self.assertEqual(splitter.sizes()[0], 0)
+        self.assertTrue(splitter.handle(1).isVisible())
+
+        splitter.moveSplitter(260, 1)
+        self.assertEqual(splitter.sizes()[0], 260)
+        self.assertEqual(app.settings["ai_chat_list_width"], 260)
+
     def test_short_prompt_bubble_has_a_minimum_width_in_both_chat_views(self):
         self.chat.chat_msg_list = [
             (1, 1, "user", "Kai", "OK"),
@@ -91,7 +114,7 @@ class TestAiChatInput(TestCase):
     def test_composer_grows_with_wrapped_text_and_shrinks_after_clearing(self):
         single_line_height = self.composer.height()
         self.assertEqual(self.chat.transcript.column_maximum_width, self.composer.width())
-        self.assertFalse(self.chat.findChildren(QtWidgets.QSplitter))
+        self.assertFalse(self.chat.ui.widget_chat.findChildren(QtWidgets.QSplitter))
         self.editor.setPlainText("A prompt that wraps across several lines. " * 7)
         self.wait_for_layout(lambda: self.composer.height() > single_line_height)
         self.assertFalse(self.editor.verticalScrollBar().isVisible())
