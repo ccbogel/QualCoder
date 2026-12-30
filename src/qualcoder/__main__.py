@@ -167,7 +167,10 @@ BUILTIN_LANGUAGE_LABELS = [
     ("de", "Deutsch"),
     ("en", "English"),
     ("es", "Español"),
-    ("fr", "Français")
+    ("fr", "Français"),
+    ("ja", "日本語"),
+    ("pt", "Português"),
+    ("zh", "中文")
 ]
 
 
@@ -4564,38 +4567,6 @@ Click "Yes" to start now.')
             Message(self.app, _('Rebuild AI Memory'), msg).exec() 
             return
         self.text_coding(task='ai_search')
-
-    '''def get_latest_github_release(self):
-        """Show a compact version header."""
-
-        self.ui.textEdit.append(
-            f'<p><b>{html.escape(self.app.version)}</b> &middot; '
-            f'<a href="qualcoder://action/about">{html.escape(_("About"))}</a></p>')
-        if "beta" in self.app.version.lower():
-            return
-        try:
-            _json = json.loads(urllib.request.urlopen(urllib.request.Request(
-                'https://api.github.com/repos/ccbogel/QualCoder/releases/latest',
-                headers={'Accept': 'application/vnd.github.v3+json'},
-            )).read())
-            release_version_number = _json['name'].split()[1]
-            tmp_release_num = release_version_number.split('.', 1)
-            release_num = float(tmp_release_num[0] + '.' + tmp_release_num[1].replace('.', ''))
-            temp_this_version = self.app.version.replace("QualCoder", "")
-            tmp_this_version_num = temp_this_version.split('.', 1)
-            this_version_num = float(tmp_this_version_num[0] + '.' + tmp_this_version_num[1].replace('.', ''))
-            release_link = (f'<a href="{html.escape(_json["html_url"])}">'
-                            f'{html.escape(_json["name"])}</a>')
-            if release_num > this_version_num:
-                html_string = '<span style="color:red">' + html.escape(_("Newer release available: "))
-                self.ui.textEdit.append(html_string + release_link + '</span>')
-            elif str(release_num) == str(this_version_num):
-                self.ui.textEdit.append(html.escape(_("Latest Release: ")) + release_link)
-            else:
-                self.ui.textEdit.append(_("This version may be a pre-release version."))
-        except Exception as err:
-            print(err)
-            logger.warning(str(err))'''
 
 def gui():
     # print("Qt version: " + str(QtCore.qVersion()))
