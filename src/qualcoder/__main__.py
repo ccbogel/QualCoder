@@ -3377,6 +3377,7 @@ Click "Yes" to start now.')
             "CREATE TABLE code_text (ctid integer primary key, cid integer, fid integer,seltext text, pos0 integer, "
             "pos1 integer, owner text, date text, memo text, avid integer, important integer, "
             "unique(cid,fid,pos0,pos1, owner))")
+        cur.execute("CREATE INDEX idx_code_text ON code_text (fid, pos0)")
         cur.execute(
             "CREATE TABLE code_name (cid integer primary key, name text, memo text, catid integer, owner text,"
             "date text, color text, supercid integer, unique(name))")  # supercid: sub-code (parent code)
@@ -4118,6 +4119,9 @@ Click "Yes" to start now.')
             cur.execute('update project set databaseversion="v22", about=?', [self.app.version])
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v22")
+
+        # Add index to speed up queries
+        cur.execute("create index if not exists idx_code_text ON code_text (fid, pos0)")
 
         # Delete codings (fid, id) that do not have a matching source id
         sql = "select fid from code_text where fid not in (select source.id from source)"
