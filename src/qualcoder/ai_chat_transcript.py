@@ -1,5 +1,7 @@
 """Native Qt widgets for the AI chat transcript."""
 
+from dataclasses import dataclass
+from html import escape
 import math
 
 from PyQt6 import QtCore, QtGui, QtWidgets
@@ -22,6 +24,17 @@ _CURSOR_KEYS = (
     (Key.MoveToStartOfDocument, Key.SelectStartOfDocument, Move.Start),
     (Key.MoveToEndOfDocument, Key.SelectEndOfDocument, Move.End),
 )
+
+
+@dataclass(frozen=True)
+class AgentWork:
+    """Work steps and their heading for one agent response."""
+
+    message_id: int
+    heading_html: str
+    caption: str
+    caption_color: str
+    running: bool
 
 
 class ChatMessageLabel(QtWidgets.QLabel):
@@ -88,6 +101,7 @@ class ChatTranscript(QtWidgets.QWidget):
 
     link_activated = QtCore.pyqtSignal(str)
     link_hovered = QtCore.pyqtSignal(str)
+    work_toggled = QtCore.pyqtSignal()
     column_maximum_width = 860
     column_margin = 12
 
@@ -95,9 +109,12 @@ class ChatTranscript(QtWidgets.QWidget):
         super().__init__(parent)
         self.message_layout = QtWidgets.QVBoxLayout(self)
         self.message_layout.setContentsMargins(0, 0, 0, 0)
-        self.message_layout.setSpacing(14)
+        self.message_layout.setSpacing(0)
         self.message_layout.addStretch()
         self.labels: list[ChatMessageLabel] = []
+        self._agent_work: dict[int, AgentWork] = {}
+        self._work_html: dict[int, str] = {}
+        self._work_expanded: dict[int, bool] = {}
         self._chat_id: int | None = None
         self._selection: tuple[TextPosition, TextPosition] | None = None
         self._anchor: TextPosition | None = None
@@ -111,30 +128,83 @@ class ChatTranscript(QtWidgets.QWidget):
         self._scroll_timer.setInterval(30)
         self._scroll_timer.timeout.connect(self._scroll_selection)
 
-    def set_messages(self, chat_id: int | None, messages: list[tuple[str, str]]) -> None:
+    def set_messages(
+        self, chat_id: int | None, messages: list[tuple[str, str]], *,
+        agent_work: dict[int, AgentWork] | None = None,
+    ) -> None:
         """Display ordered (role, HTML) messages, reusing labels in the same chat.
 
         Args:
             chat_id: Database ID of the chat, or None for the empty view.
             messages: Visible messages and other transcript entries in display order.
+            agent_work: Work step metadata keyed by transcript row.
         """
         if chat_id != self._chat_id:
             self._remove_rows(0)
+            self._work_expanded.clear()
             self._chat_id = chat_id
+        self._agent_work = agent_work or {}
+        self._work_html.clear()
         self._remove_rows(len(messages))
         for index, (role, html_string) in enumerate(messages):
             if index < len(self.labels) and self.labels[index].property("chatRole") != role:
                 self._remove_rows(index)
             if index == len(self.labels):
                 self._add_message(role)
-            label = self.labels[index]
-            if label.text() != html_string:
-                label.setText(html_string)
-                self._apply_label_selection(index)
+            if index in self._agent_work:
+                work = self._agent_work[index]
+                self._work_html[index] = html_string
+                if not work.running:
+                    self._work_expanded.setdefault(work.message_id, False)
+                self._render_work_steps(index)
+            else:
+                self._set_label_html(index, html_string)
+
+            row_layout = self.message_layout.itemAt(index).widget().layout()
+            joins_work = role == "ai" and index - 1 in self._agent_work
+            spacing = 10 if joins_work else 14 if index else 0
+            row_layout.setContentsMargins(self.column_margin, spacing, self.column_margin, 0)
 
     def html_content(self) -> str:
         """Return the combined rich text for chat export."""
-        return "".join(label.text() for label in self.labels)
+        return "".join(
+            self._agent_work[index].heading_html + self._work_html[index]
+            if index in self._agent_work else label.text()
+            for index, label in enumerate(self.labels)
+        )
+
+    def _set_label_html(self, index: int, html_string: str) -> None:
+        label = self.labels[index]
+        if label.text() != html_string:
+            label.setText(html_string)
+            self._apply_label_selection(index)
+
+    def _render_work_steps(self, index: int) -> None:
+        work = self._agent_work[index]
+        expanded = self._work_expanded.get(work.message_id, True)
+        arrow = "↓" if expanded else "›"
+        color = work.caption_color
+        caption = f"{arrow} {escape(work.caption)}"
+        if work.message_id in self._work_expanded:
+            caption = (f'<a href="chat-work:{work.message_id}" '
+                       f'style="color: {color}; text-decoration: none;">{caption}</a>')
+        steps = self._work_html[index] if expanded else ""
+        self._set_label_html(
+            index,
+            f'{work.heading_html}<p style="margin: 6px 0; color: {color};">{caption}</p>{steps}',
+        )
+
+    def _activate_link(self, link: str) -> None:
+        if not link.startswith("chat-work:"):
+            self.link_activated.emit(link)
+            return
+        for index, work in self._agent_work.items():
+            if link == f"chat-work:{work.message_id}" and work.message_id in self._work_expanded:
+                self.work_toggled.emit()
+                self._clear_selection()
+                self._work_expanded[work.message_id] = not self._work_expanded[work.message_id]
+                self._render_work_steps(index)
+                return
 
     def _remove_rows(self, first: int) -> None:
         if first < len(self.labels) and (
@@ -154,7 +224,6 @@ class ChatTranscript(QtWidgets.QWidget):
         column = QtWidgets.QWidget(row)
         column.setMaximumWidth(self.column_maximum_width)
         centered_layout = QtWidgets.QHBoxLayout(row)
-        centered_layout.setContentsMargins(self.column_margin, 0, self.column_margin, 0)
         centered_layout.setSpacing(0)
         centered_layout.addStretch()
         centered_layout.addWidget(column, 1)
@@ -177,7 +246,7 @@ class ChatTranscript(QtWidgets.QWidget):
             QtCore.Qt.TextInteractionFlag.TextBrowserInteraction
             | QtCore.Qt.TextInteractionFlag.TextSelectableByKeyboard
         )
-        label.linkActivated.connect(self.link_activated)
+        label.linkActivated.connect(self._activate_link)
         label.linkHovered.connect(self.link_hovered)
         label.installEventFilter(self)
         if role == "user":
@@ -251,9 +320,10 @@ class ChatTranscript(QtWidgets.QWidget):
         point = event.pos() - label.text_origin()
         link = label.text_document().documentLayout().anchorAt(QtCore.QPointF(point))
         if link:
-            menu.addAction(translate("QWidgetTextControl", "Open Link"), lambda: self.link_activated.emit(link))
-            menu.addAction(translate("QWidgetTextControl", "Copy Link Location"),
-                           lambda: QtWidgets.QApplication.clipboard().setText(link))
+            menu.addAction(translate("QWidgetTextControl", "Open Link"), lambda: self._activate_link(link))
+            if not link.startswith("chat-work:"):
+                menu.addAction(translate("QWidgetTextControl", "Copy Link Location"),
+                               lambda: QtWidgets.QApplication.clipboard().setText(link))
             menu.addSeparator()
         copy = menu.addAction(translate("QWidgetTextControl", "&Copy"), lambda: self._copy_selection(label))
         copy.setShortcut(QtGui.QKeySequence(Key.Copy))

@@ -411,3 +411,68 @@ class TestAiChatTranscript(TestCase):
             candidates.assert_called_once()
             ai_chat_signal_emitter.promptLibraryChanged.emit()
             catalog.assert_called_once()
+
+    def test_agent_work_folds_when_answer_starts_and_stays_open_after_a_click(self):
+        self.enterContext(patch("builtins._", lambda text: text, create=True))
+        app = SimpleNamespace(
+            ai=SimpleNamespace(has_active_runs=lambda *_args: True),
+            ai_mcp_server=None,
+            settings={"font": "Sans Serif", "fontsize": 10, "docfontsize": 11, "treefontsize": 10},
+            highlight_color=lambda: "#365eab",
+        )
+        main_window = QtWidgets.QMainWindow()
+        chat = DialogAIChat(app, QtWidgets.QTextEdit(main_window), main_window)
+        self.addCleanup(chat.deleteLater)
+        self.addCleanup(chat.hide)
+        chat.ai_busy_timer.stop()
+        chat.current_chat_idx = 0
+        chat.chat_list = [(1, "Interview themes", "agent chat", "", "", "")]
+        chat.chat_msg_list = [
+            (1, 1, "agent_status", "Agent", "Collecting evidence"),
+            (2, 1, "prompt", "Agent", "An internal prompt"),
+            (3, 1, "agent_status", "Agent", '{"text": "Checking sources"}'),
+        ]
+        chat.resize(1000, 620)
+        chat.show()
+        chat.update_chat_window(stream_preview="Thinking...", focus_input=False)
+        transcript = chat.transcript
+        work = transcript.labels[1]
+        self.assertIn("Collecting evidence", work.text())
+        self.assertIn("Checking sources", work.text())
+        self.assertNotIn("chat-work:", work.text())
+
+        chat.update_chat_window(stream_preview="The sources", focus_input=False)
+        self.assertIs(work, transcript.labels[1])
+        self.assertNotIn("Collecting evidence", work.text())
+        self.assertIn("Work steps (2)", work.text())
+        self.assertNotIn("AI Agent", transcript.labels[2].text())
+        self.assertIn("Collecting evidence", transcript.html_content())
+        self.qt_app.processEvents()
+
+        marker = work.text_document().find("Work steps")
+        hit = transcript._point_for_caret((1, marker.selectionStart() + 2))
+        QTest.mouseClick(work, QtCore.Qt.MouseButton.LeftButton, pos=work.mapFromGlobal(hit))
+        self.assertIn("Collecting evidence", work.text())
+        chat.update_chat_window(stream_preview="The sources agree.", focus_input=False)
+        self.assertIn("Collecting evidence", work.text())
+
+        chat.chat_msg_list.append((4, 1, "ai", "Agent", "The sources agree."))
+        chat.update_chat_window(stream_preview="", focus_input=False)
+        self.assertIn("Collecting evidence", work.text())
+        self.assertEqual(2, chat._transcript_message_rows[4])
+        self.assertNotIn("AI Agent", transcript.labels[2].text())
+        self.assertEqual(1, transcript.html_content().count("AI Agent ("))
+
+        chat.current_chat_idx = -1
+        chat.update_chat_window(focus_input=False)
+        chat.current_chat_idx = 0
+        chat.update_chat_window(stream_preview="", focus_input=False)
+        self.assertNotIn("Collecting evidence", transcript.labels[1].text())
+
+        chat.chat_msg_list.extend([
+            (5, 1, "agent_status", "Agent", "Checking the next source"),
+            (6, 1, "info", "", "Analysis interrupted"),
+        ])
+        chat.update_chat_window(stream_preview="", focus_input=False)
+        self.assertNotIn("Checking the next source", transcript.labels[3].text())
+        self.assertIn("Analysis interrupted", transcript.labels[4].text())
