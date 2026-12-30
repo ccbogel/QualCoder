@@ -22,8 +22,6 @@ https://qualcoder.org/
 """
 from collections import defaultdict
 import datetime
-from zipfile import BadZipFile
-
 import pymupdf
 import openpyxl
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
@@ -41,10 +39,10 @@ import time
 from typing import Any
 from shutil import copyfile, move
 from striprtf.striprtf import rtf_to_text
+import unicodedata
 import webbrowser
 import zipfile
 
-# from .__main__ import App
 from .add_attribute import DialogAddAttribute
 from .add_item_name import DialogAddItemName
 from .code_pdf import DialogCodePdf
@@ -3471,7 +3469,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 document = opendocx(import_file)
                 list_ = getdocumenttext(document)
                 text_ = "\n\n".join(list_)  # add line to paragraph spacing for visual format
-            except BadZipFile as err:
+            except zipfile.BadZipFile as err:
                 logger.warning(f"DOCX import error: {import_file} {err}")
                 Message(self.app, _("Cannot import DOCX"),
                         _("unreadable DOCX not imported") + f":\n{Path(import_file).name}\n{err}",
@@ -3591,6 +3589,11 @@ class DialogManageFiles(QtWidgets.QDialog):
             text_ = text_.replace("\r\n", "\n").replace("\r", "\n")
             if text_ and text_[0] == "\ufeff":
                 text_ = text_[1:]
+
+        # Normalize text to NFC (Normalization Form C)
+        # An accented letter can be é or as the letter plus an accent (e plus ´), and both look the same.
+        text_ = unicodedata.normalize("NFC", text_)
+
         # Name and duplicate were already checked at the start, before extracting.
 
         # Apply pseudonym text replacement
@@ -3676,7 +3679,7 @@ class DialogManageFiles(QtWidgets.QDialog):
 
         try:
             odt_file = zipfile.ZipFile(import_file)
-        except BadZipFile:
+        except zipfile.BadZipFile:
             logger.warning("ODT IMPORT ERROR - Bad Zip File")
             Message(self.app, _("Cannot import"),
                    f"{import_file}\n" + _("ODT has a bad zip file format."),
