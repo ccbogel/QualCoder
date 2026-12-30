@@ -54,7 +54,7 @@ from .ai_agent_prompts import (
     prompt_name_and_scope,
     prompt_name_key,
 )
-from .ai_chat_transcript import ChatTranscript
+from .ai_chat_transcript import AgentWork, ChatTranscript
 from .ai_llm import (
     AICancelled,
     ai_quote_search,
@@ -634,6 +634,7 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.toolButton_edit_title.pressed.connect(self.edit_title)
         self.transcript.link_hovered.connect(self.on_linkHovered)
         self.transcript.link_activated.connect(self.on_linkActivated)
+        self.transcript.work_toggled.connect(self._pause_ai_output_follow)
         self.ui.pushButton_undo.pressed.connect(self._undo_ai_changes_shortcut)
         self.shortcut_undo_ai_changes = QShortcut(QKeySequence("Ctrl+Shift+U"), self)
         self.shortcut_undo_ai_changes.activated.connect(self._undo_ai_changes_shortcut)
@@ -5785,6 +5786,10 @@ data collected. This information will accompany every prompt sent to the AI, res
             scrollbar = self.ui.scrollArea_ai_output.verticalScrollBar()
             scrollbar.setValue(scrollbar.maximum())
 
+    def _pause_ai_output_follow(self) -> None:
+        """Keep the disclosure in place when work steps are opened or closed."""
+        self._follow_ai_output_layout = False
+
     def _document_y_for_char_position(self, doc: QtGui.QTextDocument, char_pos: int) -> float:
         """Return vertical y-coordinate for a character position in a QTextDocument."""
 
@@ -5922,53 +5927,53 @@ data collected. This information will accompany every prompt sent to the AI, res
                     )
                 messages.append(("header", heading_html))
                 # Show chat messages.
-                agent_status_lines = []
+                agent_work: dict[int, AgentWork] = {}
+                agent_status_lines: list[str] = []
+                first_status_id = 0
                 agent_status_author = ''
 
-                def flush_agent_status_block():
-                    nonlocal agent_status_lines, agent_status_author
-                    if len(agent_status_lines) == 0:
-                        return
-                    # body = '<br />'.join(agent_status_lines)
+                def flush_agent_status_block(*, running: bool = False, answer_author: str | None = None) -> bool:
+                    if not agent_status_lines:
+                        return False
+                    heading = self._ai_agent_heading_html(
+                        answer_author or agent_status_author, chat_idx=self.current_chat_idx
+                    )
+                    agent_work[len(messages)] = AgentWork(
+                        message_id=first_status_id,
+                        heading_html=f'<div style={self.ai_message_style}>{heading}</div>',
+                        caption=_("Work steps ({count})").format(count=len(agent_status_lines)),
+                        caption_color=self.ai_status_color,
+                        running=running,
+                    )
                     body = "".join(agent_status_lines)
-                    block = f'{self._ai_agent_heading_html(agent_status_author, chat_idx=self.current_chat_idx)}<ul>{body}</ul>'
-                    messages.append(("status", f'<div style={self.ai_status_style}>{block}</div>'))
-                    agent_status_lines = []
-                    agent_status_author = ''
+                    messages.append(("status", f'<div style={self.ai_status_style}><ul>{body}</ul></div>'))
+                    agent_status_lines.clear()
+                    return True
 
                 for msg in self.chat_msg_list:
                     msg_type = str(msg[2])
                     if msg_type == 'agent_status':
                         raw_status = str(msg[4] if msg[4] is not None else '')
-                        status_kind = ''
                         status_text = raw_status
                         try:
                             status_payload = json.loads(raw_status)
-                        except Exception:
+                        except ValueError:
                             status_payload = None
                         if isinstance(status_payload, dict):
-                            status_kind = str(status_payload.get("kind", "")).strip().lower()
                             status_text = str(status_payload.get("text", "")).strip()
                         status_line = self._render_plain_text_with_prompt_refs(status_text, include_prompt_labels=True, style_role="status")
                         if status_line.strip() == '':
                             continue
-                        if status_kind in ('planning', 'reflection'):
-                            status_line = f'<li>{status_line}</li>'
-                        else:
-                            status_line = f'<li>{status_line}</li>'
-                        status_author = str(msg[3] if msg[3] is not None else '').strip()
-                        if status_author == '':
-                            status_author = 'unknown'
-                        if len(agent_status_lines) > 0 and status_author != agent_status_author:
-                            flush_agent_status_block()
-                        if agent_status_author == '':
-                            agent_status_author = status_author
-                        agent_status_lines.append(status_line)
+                        if not agent_status_lines:
+                            first_status_id = msg[0]
+                            agent_status_author = str(msg[3] or '').strip() or 'unknown'
+                        agent_status_lines.append(f'<li>{status_line}</li>')
                         continue
 
                     # Only visible non-status message types flush the buffered status block.
+                    joins_work = False
                     if msg_type in ('user', 'ai', 'info'):
-                        flush_agent_status_block()
+                        joins_work = flush_agent_status_block(answer_author=msg[3] if msg_type == 'ai' else None)
 
                     if msg_type in ('user', 'ai'):
                         self._transcript_message_rows[msg[0]] = len(messages)
@@ -5980,22 +5985,27 @@ data collected. This information will accompany every prompt sent to the AI, res
                         messages.append(("user", f'<div style={self.ai_message_style}>{heading}{txt}</div>'))
                     elif msg_type == 'ai':
                         txt = self._render_markdown_with_prompt_refs(msg[4], style_role="ai")
-                        author = msg[3]
-                        txt = f'{self._ai_agent_heading_html(author, chat_idx=self.current_chat_idx)}{txt}'
+                        if not joins_work:
+                            txt = self._ai_agent_heading_html(msg[3], chat_idx=self.current_chat_idx) + txt
                         messages.append(("ai", f'<div style={self.ai_message_style}>{txt}</div>'))
                     elif msg_type == 'info':
                         txt = self._message_heading_html(_("Info:"))
                         txt += self._render_markdown_with_prompt_refs(msg[4], style_role="info")
                         messages.append(("info", f'<div style={self.ai_info_style}>{txt}</div>'))
-                flush_agent_status_block()
                 # add partially streamed ai response if needed
                 if stream_preview is None:
                     stream_preview = self._stream_preview_text()
-                if stream_preview:
+                scope_active = self._chat_scope_active(self.current_chat_idx)
+                thinking_preview = stream_preview == _('Thinking...')
+                joins_work = flush_agent_status_block(
+                    running=(scope_active or thinking_preview) and (not stream_preview or thinking_preview)
+                )
+                if stream_preview and not (joins_work and thinking_preview):
                     txt = self._render_markdown_with_prompt_refs(stream_preview, style_role="ai")
-                    txt = f'{self._ai_agent_heading_html(chat_idx=self.current_chat_idx, fallback_to_current=True)}{txt}'
+                    if not joins_work:
+                        txt = self._ai_agent_heading_html(chat_idx=self.current_chat_idx, fallback_to_current=True) + txt
                     messages.append(("ai", f'<div style={self.ai_message_style}>{txt}</div>'))
-                elif not self._chat_scope_active(self.current_chat_idx): # streaming finished, add actions
+                elif not stream_preview and not scope_active: # streaming finished, add actions
                     actions_list = []
                     if analysis_type == 'topic chat':
                         actions_list.extend(self.topic_chat_get_actions())                        
@@ -6006,7 +6016,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                             actions_html += f'<td style="background-color: {button_color}">{action}</td>'
                         actions_html += '</tr></table>' 
                         messages.append(("actions", f'<div style={self.ai_actions_style}>{actions_html}</div>'))
-                self.transcript.set_messages(id_, messages)
+                self.transcript.set_messages(id_, messages, agent_work=agent_work)
                 self._rendered_stream_preview = stream_preview
             finally:
                 if scroll_to_bottom:
@@ -6407,10 +6417,15 @@ data collected. This information will accompany every prompt sent to the AI, res
             QtCore.QCoreApplication.sendEvent(
                 self.ui.scrollArea_ai_output, QtCore.QEvent(QtCore.QEvent.Type.LayoutRequest)
             )
-            document = self.transcript.labels[message_row].text_document()
+            label = self.transcript.labels[message_row]
+            document = label.text_document()
             plain_text = document.toPlainText()
             # Start after the author's heading, which is not part of the search.
-            match = pattern.search(plain_text, plain_text.find("\n") + 1)
+            joins_work = (
+                message_row > 0 and label.property("chatRole") == "ai"
+                and self.transcript.labels[message_row - 1].property("chatRole") == "status"
+            )
+            match = pattern.search(plain_text, 0 if joins_work else plain_text.find("\n") + 1)
             char_pos = len(plain_text[:match.start()].encode("utf-16-le")) // 2 if match else 0
             self.restore_ai_output_top_anchor(
                 {"mode": "message", "index": message_row, "char_pos": char_pos, "offset": -8}
