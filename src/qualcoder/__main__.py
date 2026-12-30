@@ -4680,6 +4680,9 @@ def gui():
     if startup_language_error is not None:
         Message(qual_app, "Translation error", startup_language_error, "warning").exec()
 
+    # Override Qt6 limit for memory for reading one image of default 256MB.
+    QtGui.QImageReader.setAllocationLimit(0)
+
     ex = MainWindow(qual_app)
     try:
         if project_path:
