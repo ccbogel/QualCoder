@@ -39,17 +39,18 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QBrush, QColor
 
 from .code_in_all_files import DialogCodeInAllFiles
+from .code_text_coding_margin import CodingMargin, DEFAULT_CODING_MARGIN_WIDTH, MINIMUM_CODING_MARGIN_WIDTH
 from .code_tree import CodeTreeController
 from .coder_names import DialogCoderNames
 from .color_selector import TextColor, colour_ranges, show_codes_of_colour_range
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_code_av import Ui_Dialog_code_av
-from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
-from .select_linked_coded import delete_orphan_segment_links, delete_segment_links, prepare_link_dialog, \
-    restore_segment_links
+from .select_linked_coded import delete_orphan_segment_links, delete_segment_links, get_linked_segment_keys, \
+    restore_segment_links, save_segment_link
 from .context_help import open_module_help
 from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ToolTipEventFilter, CodeResizeHandle, \
-    init_persistent_tree_header, ExportDirectoryPathDialog, select_file_to_save, setup_search_shortcuts
+    init_persistent_tree_header, ExportDirectoryPathDialog, select_file_to_save, setup_search_shortcuts, \
+    coding_is_shown, segment_symbols_html, set_linked_filter_button_state
 from .memo import DialogMemo
 from .report_attributes import DialogSelectAttributeParameters
 from .ribbon_bar import RibbonBar
@@ -105,6 +106,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Transcribed time positions as list of [text_pos0, text_pos1, milliseconds]
         self.time_positions = []
         self.important = False  # Flag to show or hide important coded text and segments
+        self.linked_segment_keys = set()  # Coded text and segments with links, as (type, id)
+        self.linked_only = False  # Show only the coded text and segments that have links
         self.code_resize_timer = datetime.datetime.now()
         self.overlap_timer = datetime.datetime.now()
         self.overlap_code_index = 0  # Overlapping codes in text index
@@ -192,6 +195,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.pushButton_mark_speakers.pressed.connect(self.mark_speakers)
         self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_important.pressed.connect(self.show_important_coded)
+        set_linked_filter_button_state(self.ui.pushButton_linked, False)
+        self.ui.pushButton_linked.pressed.connect(self.show_linked_coded)
         self.ui.pushButton_add_image_to_project.setIcon(
             qta.icon('mdi6.image-plus-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_add_image_to_project.pressed.connect(self.import_screenshot_into_project)
@@ -264,6 +269,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         _ln_layout = QtWidgets.QVBoxLayout(self.ui.lineNumbers)
         _ln_layout.setContentsMargins(0, 0, 0, 0)
         _ln_layout.addWidget(self.number_bar)
+        self._setup_coding_margin()
         self.ui.plainTextEdit.customContextMenuRequested.connect(self.textedit_menu)
         self.ui.plainTextEdit.verticalScrollBar().valueChanged.connect(self.hide_resize_handles)
         self.ui.plainTextEdit.cursorPositionChanged.connect(self.hide_handles_if_cursor_outside)
@@ -1139,6 +1145,250 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.pushButton_clear_filter_file.setVisible(True)  # for clear filter file
         self.ui.pushButton_clear_filter_file.setStyleSheet("background-color: #1e90ff; color: white;")
 
+    # --- Code stripes margin ---
+    def _setup_coding_margin(self):
+        """ Code stripes margin beside the transcript, in the splitter of the .ui so its width can be changed.
+        Visibility and side are the preferences shared with the text, PDF and image coding dialogs. """
+
+        saved_visibility = self.app.settings.get('codetext_show_margin_stripes', 'True')
+        if isinstance(saved_visibility, bool):
+            self.show_margin_stripes = saved_visibility
+        else:
+            self.show_margin_stripes = str(saved_visibility).lower() == 'true'
+        self.margin_side = self.app.settings.get('codetext_margin_side', 'left')
+        if self.margin_side not in ('left', 'right'):
+            self.margin_side = 'left'
+        try:
+            saved_width = int(self.app.settings.get('dialogcodeav_coding_margin_width', DEFAULT_CODING_MARGIN_WIDTH))
+        except (TypeError, ValueError):
+            saved_width = DEFAULT_CODING_MARGIN_WIDTH
+        self.coding_margin_width = max(MINIMUM_CODING_MARGIN_WIDTH, saved_width)
+        self._coding_margin_width_attempts = 0
+        self.coding_margin = TranscriptCodingMargin(self.ui.plainTextEdit, self, side=self.margin_side)
+        self.ui.verticalLayout_code_margin.addWidget(self.coding_margin)  # Fills the place kept for it in the .ui
+        self._place_coding_margin()
+        self.ui.splitter_code_margin.splitterMoved.connect(self._coding_margin_splitter_moved)
+        # The margin follows the text when it is scrolled or wrapped again
+        self.ui.plainTextEdit.updateRequest.connect(lambda rect, dy: self.coding_margin.update())
+        self.ui.widget_code_margin.setVisible(self.show_margin_stripes)
+        QtCore.QTimer.singleShot(0, self._apply_coding_margin_width)
+
+    def _place_coding_margin(self):
+        """ Put the margin on its side of the transcript. """
+
+        widgets = [self.ui.widget_code_margin, self.ui.plainTextEdit]
+        if self.margin_side == 'right':
+            widgets.reverse()
+        for index, widget in enumerate(widgets):
+            self.ui.splitter_code_margin.insertWidget(index, widget)
+            self.ui.splitter_code_margin.setStretchFactor(index, 0 if widget is self.ui.widget_code_margin else 1)
+        self.coding_margin.side = self.margin_side
+
+    def _apply_coding_margin_width(self):
+        """ Give the margin its stored width once the splitter has been laid out. """
+
+        if not self.show_margin_stripes:
+            return
+        total_width = self.ui.splitter_code_margin.width()
+        if total_width < self.coding_margin_width + 100:
+            if self._coding_margin_width_attempts < 20:
+                self._coding_margin_width_attempts += 1
+                QtCore.QTimer.singleShot(30, self._apply_coding_margin_width)
+            return
+        sizes = [self.coding_margin_width, total_width - self.coding_margin_width]
+        if self.margin_side == 'right':
+            sizes.reverse()
+        self.ui.splitter_code_margin.setSizes(sizes)
+
+    def _coding_margin_splitter_moved(self, pos=None, index=None):
+        """ Remember the margin width chosen by the user. """
+
+        width = self.coding_margin.width()
+        if self.show_margin_stripes and width >= MINIMUM_CODING_MARGIN_WIDTH:
+            self.coding_margin_width = width
+            self.app.settings['dialogcodeav_coding_margin_width'] = width
+
+    def apply_margin_stripe_setting(self, show_margin_stripes: bool | None = None):
+        """ Apply and persist the code stripe margin visibility, shared with the other coding dialogs. """
+
+        if show_margin_stripes is None:
+            saved_visibility = self.app.settings.get('codetext_show_margin_stripes', True)
+            if isinstance(saved_visibility, bool):
+                show_margin_stripes = saved_visibility
+            else:
+                show_margin_stripes = str(saved_visibility).lower() == 'true'
+        self.show_margin_stripes = show_margin_stripes
+        self.app.settings['codetext_show_margin_stripes'] = 'True' if show_margin_stripes else 'False'
+        self.ui.widget_code_margin.setVisible(show_margin_stripes)
+        if show_margin_stripes:
+            self._coding_margin_width_attempts = 0
+            QtCore.QTimer.singleShot(0, self._apply_coding_margin_width)
+
+    def _set_margin_side(self, side):
+        """ Move the margin to the requested side and persist the shared preference. """
+
+        if side not in ('left', 'right') or side == self.margin_side:
+            return
+        self.margin_side = side
+        self.app.settings['codetext_margin_side'] = side
+        self._place_coding_margin()
+        self._coding_margin_width_attempts = 0
+        self._apply_coding_margin_width()
+        self.coding_margin.update()
+
+    def coding_margin_context_menu(self, position, source_widget):
+        """ Right-click on the margin: the actions of the coded text or the annotation under the pointer,
+        otherwise the margin options. """
+
+        global_pos = source_widget.mapToGlobal(position)
+        code, annotations = None, []
+        if self.transcription is not None:
+            try:
+                code = source_widget._code_at_position(position)
+                if code is None:
+                    annotations = source_widget._annotations_at_position(position)
+            except Exception as err:
+                logger.debug(f"Code margin menu hit-test: {err}")
+        if code is not None:
+            self._coding_margin_code_actions_menu(code, global_pos)
+            return
+        if annotations:
+            self._coding_margin_annotation_menu(annotations, global_pos)
+            return
+        menu = QtWidgets.QMenu()
+        menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
+        action_hide = menu.addAction(_("Hide code stripes margin"))
+        menu.addSeparator()
+        action_move_left = None
+        action_move_right = None
+        if self.margin_side == 'right':
+            action_move_left = menu.addAction(_("Move margin to the left"))
+        else:
+            action_move_right = menu.addAction(_("Move margin to the right"))
+        action = menu.exec(global_pos)
+        if action is None:
+            return
+        if action == action_hide:
+            self.apply_margin_stripe_setting(False)
+        if action == action_move_left:
+            self._set_margin_side('left')
+        if action == action_move_right:
+            self._set_margin_side('right')
+
+    def _coding_margin_code_actions_menu(self, code, global_pos):
+        """ Context menu of the coded text clicked in the margin. The actions affect only that coded segment. """
+
+        menu = QtWidgets.QMenu()
+        menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
+        action_unmark = menu.addAction(_("Unmark (U)"))
+        action_code_memo = menu.addAction(_("Memo coded text (M)"))
+        action_resize = menu.addAction(_("Resize"))
+        action_annotate = menu.addAction(_("Annotate (A)"))
+        action_change_code = menu.addAction(_("Change code"))
+        action_copy = menu.addAction(_("Copy to clipboard"))
+        action_copy_metadata = menu.addAction(_("Copy with metadata"))
+        menu.addSeparator()
+        action_link = menu.addAction(_("Start link. Coded item") if self.app.link_coded['fromtype'] is None
+                                     else _("End link. Coded item"))
+        action = menu.exec(global_pos)
+        if action is None:
+            return
+        cursor = self.ui.plainTextEdit.textCursor()
+        cursor.setPosition(self.text_positions.to_qt(code['pos0']))
+        self.ui.plainTextEdit.setTextCursor(cursor)
+        if action == action_unmark:
+            self.unmark(code['pos0'], code['ctid'])
+        elif action == action_code_memo:
+            self.coded_text_memo(code['pos0'], code['ctid'])
+        elif action == action_resize:
+            self.display_handles_for_code(code['pos0'], code['ctid'])
+        elif action == action_change_code:
+            self.change_code_to_another_code(code['pos0'], code['ctid'])
+        elif action == action_link:
+            self._start_or_end_link('ctid', code['ctid'])
+        elif action == action_annotate:  # Annotate and copy use the selected text
+            self.coding_margin._select_segment_in_editor(code)
+            self.annotate(code['pos0'])
+        elif action in (action_copy, action_copy_metadata):
+            self.coding_margin._select_segment_in_editor(code)
+            self.copy_selected_text_to_clipboard(action == action_copy_metadata)
+
+    def _coding_margin_annotation_menu(self, annotations, global_pos):
+        """ Context menu of an annotation icon in the margin. Asks which annotation when several start there. """
+
+        menu = QtWidgets.QMenu()
+        menu.setStyleSheet(f"QMenu {{font-size:{self.app.settings['fontsize']}pt}} ")
+        action_edit = menu.addAction(_("Edit annotation"))
+        action_delete = menu.addAction(_("Delete annotation"))
+        action = menu.exec(global_pos)
+        if action is None:
+            return
+        annotation = annotations[0]
+        if len(annotations) > 1:
+            entries = [{'name': (note.get('memo', '') or '')[:40], 'ref': note} for note in annotations]
+            title = _("Select annotation to edit") if action == action_edit else _("Select annotation to delete")
+            ui = DialogSelectItems(self.app, entries, title, "single")
+            if not ui.exec():
+                return
+            selected = ui.get_selected()
+            if not selected:
+                return
+            annotation = selected['ref']
+        self._edit_or_delete_annotation(annotation, action == action_delete)
+
+    def _edit_or_delete_annotation(self, annotation, delete=False):
+        """ Edit exactly this annotation, also when it overlaps others, or delete it after the user confirms.
+        An empty memo deletes it. """
+
+        memo = annotation.get('memo', '') or ''
+        if delete:
+            summary = " ".join(memo.split())
+            ui = DialogConfirmDelete(self.app, _("Annotation: ") + (summary[:80] + "..." if len(summary) > 80
+                                                                 else summary), _("Delete annotation"))
+            if not ui.exec():
+                return
+            new_memo = ""
+        else:
+            ui = DialogMemo(self.app, _("Annotation: ") + f"{annotation.get('owner', '')} {annotation.get('date', '')}",
+                            memo)
+            ui.exec()
+            new_memo = ui.memo
+            if new_memo == memo:
+                return
+        cur = self.app.conn.cursor()
+        if new_memo == "":
+            cur.execute("delete from annotation where anid=?", (annotation['anid'],))
+            self.parent_textEdit.append(_("Annotation removed from position ")
+                                        + str(annotation['pos0']) + _(" for: ") + self.transcription[2])
+        else:
+            now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+            cur.execute("update annotation set memo=?, date=? where anid=?", (new_memo, now_date, annotation['anid']))
+        self.app.conn.commit()
+        self.app.delete_backup = False
+        self.annotations = self.app.get_annotations()
+        self.get_coded_text_update_eventfilter_tooltips()
+        self._emit_project_table_changes(['annotation'])
+
+    def _build_code_tooltip_html(self, code):
+        """ Tooltip of the coded text hovered in the margin, as the tooltip shown over the text. """
+
+        seltext = " ".join(str(code.get('seltext') or "").split())
+        if len(seltext) > 90:  # Cut between words
+            seltext = seltext[:40].rsplit(' ', 1)[0] + " ... " + seltext[-40:].split(' ', 1)[-1]
+        color = code.get('color', '#cccccc')
+        text_ = f'<p style="background-color:{color}; color:{TextColor(color).recommendation}"><em>'
+        text_ += segment_symbols_html(code, self.linked_segment_keys, with_memo=False)
+        text_ += code.get('name', '') + "</em>"
+        if self.app.settings['showids']:
+            text_ += f" [ctid:{code.get('ctid', '')}]"
+        text_ += f" ({code.get('owner', '')})<br />{seltext}"
+        memo = code.get('memo') or ""
+        if memo:
+            text_ += "<br /><em>" + _("MEMO: ") + (memo[:150] + "..." if len(memo) > 150 else memo) + "</em>"
+        if code.get('important') == 1:
+            text_ += "<br /><em>" + _("IMPORTANT") + "</em>"
+        return text_ + "</p>"
+
     def show_important_coded(self):
         """ Show codes flagged as important.
          Hide the remaining coded text and segments. """
@@ -1147,22 +1397,53 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         self.important = not self.important
         if self.important:
+            self.linked_only = False  # One filter at a time
+        self._update_filter_buttons()
+        self.get_coded_text_update_eventfilter_tooltips()
+        self._show_segments()
+
+    def show_linked_coded(self):
+        """ Show only the coded text and segments that have links to other coded segments. """
+
+        if self.media is None:
+            return
+        self.linked_only = not self.linked_only
+        if self.linked_only:
+            self.important = False  # One filter at a time
+        self._update_filter_buttons()
+        self.get_coded_text_update_eventfilter_tooltips()
+        self._show_segments()
+
+    def _update_filter_buttons(self):
+        """ Icons and tooltips of the important and linked buttons, for the filter that is on. """
+
+        if self.important:
             self.ui.pushButton_important.setToolTip(_("Showing important codings"))
             self.ui.pushButton_important.setIcon(qta.icon('mdi6.star'))
         else:
             self.ui.pushButton_important.setToolTip(_("Show codings flagged important"))
             self.ui.pushButton_important.setIcon(qta.icon('mdi6.star-outline'))
-        self.get_coded_text_update_eventfilter_tooltips()
+        set_linked_filter_button_state(self.ui.pushButton_linked, self.linked_only)
 
-        # Resaltar segmentos en la barra (filtrando por 'importante' si procede)
+    def _show_segments(self):
+        """ Put the coded segments on the waveform: all of them, or those of the filter that is on. """
+
+        shown_segments = self.segments
         if self.important:
-            self.ui.widget_seekbar.set_segments([s for s in self.segments if s['important'] == 1])
-            self.ui.widget_tracks.set_code_structure(self.codes, self.categories)
-            self.ui.widget_tracks.set_segments([s for s in self.segments if s['important'] == 1])
-        else:
-            self.ui.widget_seekbar.set_segments(self.segments)
-            self.ui.widget_tracks.set_code_structure(self.codes, self.categories)
-            self.ui.widget_tracks.set_segments(self.segments)
+            shown_segments = [s for s in self.segments if s['important'] == 1]
+        elif self.linked_only:
+            shown_segments = [s for s in self.segments if s['linked']]
+        self.ui.widget_seekbar.set_segments(shown_segments)
+        self.ui.widget_tracks.set_code_structure(self.codes, self.categories)
+        self.ui.widget_tracks.set_segments(shown_segments)
+
+    def _load_linked_segment_keys(self):
+        """ Coded text and segments with links, for the link symbols, the tooltips and the linked filter. """
+
+        self.linked_segment_keys = get_linked_segment_keys(self.app)
+        self.eventFilterTT.linked_segment_keys = self.linked_segment_keys
+        for segment in self.segments:
+            segment['linked'] = ('avid', segment['avid']) in self.linked_segment_keys
 
     def fill_code_counts_in_tree(self):
         """ Calculate the frequency of each code and category for this coder and the selected file.
@@ -1579,11 +1860,9 @@ class DialogCodeAV(QtWidgets.QDialog):
         # Resaltar los segmentos codificados como bandas de color sobre la barra
         self.ui.widget_seekbar.set_duration(self.media.get_duration())
         self.ui.widget_tracks.set_duration(self.media.get_duration())
-        shown_segments = [s for s in self.segments if s['important'] == 1] if self.important else self.segments
         self.ui.widget_seekbar.show_ids = self.ui.widget_tracks.show_ids = self.app.settings['showids']
-        self.ui.widget_seekbar.set_segments(shown_segments)
-        self.ui.widget_tracks.set_code_structure(self.codes, self.categories)
-        self.ui.widget_tracks.set_segments(shown_segments)
+        self._load_linked_segment_keys()
+        self._show_segments()
 
     def _reset_segment_state(self):
         """ Drop any marked segment: the dict, not the drawn selection, is what
@@ -1624,6 +1903,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.time_positions = []
         self.ui.widget_seekbar.set_segments([])
         self.ui.widget_tracks.set_segments([])
+        self.coding_margin.update()
         self.media_duration_text = ""
         self.ui.label_time.setText("")
         self.ui.listWidget.setCurrentRow(-1)
@@ -1869,6 +2149,7 @@ class DialogCodeAV(QtWidgets.QDialog):
 
         if self.transcription is None:
             return
+        self._load_linked_segment_keys()
         # Coded text for all VISIBLE coders (code_text_visible view), as in code_text.
         values = [self.transcription[0]]
         cur = self.app.conn.cursor()
@@ -1890,16 +2171,12 @@ class DialogCodeAV(QtWidgets.QDialog):
             self.code_text.append(item)
         # Update filter for tooltip and redo formatting
         transcript_id_and_offset = {"id": self.transcription[0], "start":0}
-        if self.important:
-            imp_coded = []
-            for c in self.code_text:
-                if c['important'] == 1:
-                    imp_coded.append(c)
-            self.eventFilterTT.set_codes_and_annotations(self.app, imp_coded, self.codes, self.annotations, transcript_id_and_offset)
-        else:
-            self.eventFilterTT.set_codes_and_annotations(self.app, self.code_text, self.codes, self.annotations, transcript_id_and_offset)
+        shown_coded = [c for c in self.code_text if coding_is_shown(self, c)]
+        self.eventFilterTT.set_codes_and_annotations(self.app, shown_coded, self.codes, self.annotations,
+                                                     transcript_id_and_offset)
         self.unlight()
         self.highlight()
+        self.coding_margin.update()
 
     def get_timestamps_from_transcription(self):
         """ Get a list of starting/ending characterpositions and time in milliseconds
@@ -2454,7 +2731,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         act_play_sel = act_clear = act_mark = None
         recent_actions = {}  # QAction -> cid, for the "recent code" submenu
         act_play_seg = act_memo = act_important = act_start = act_end = act_delete = act_resize = None
-        act_add_code = act_replace_code = act_new_code = act_add_additional = None
+        act_add_code = act_replace_code = act_new_code = act_add_additional = act_link = None
         if self.segment['start_msecs'] is not None and self.segment['end_msecs'] is not None:
             act_play_sel = menu.addAction(_("Play selection"))
             act_mark = menu.addAction(_("Mark (Q)"))
@@ -2479,6 +2756,9 @@ class DialogCodeAV(QtWidgets.QDialog):
             act_start = menu.addAction(_("Edit start position"))
             act_end = menu.addAction(_("Edit end position"))
             act_delete = menu.addAction(_("Delete segment"))
+            menu.addSeparator()
+            act_link = menu.addAction(_("Start link. Coded item") if self.app.link_coded['fromtype'] is None
+                                      else _("End link. Coded item"))
         if menu.isEmpty():
             return
         action = menu.exec(global_pos)
@@ -2516,6 +2796,8 @@ class DialogCodeAV(QtWidgets.QDialog):
             self.edit_segment_end(segment)
         elif action == act_delete:
             self.delete_segment(segment)
+        elif action == act_link:
+            self._start_or_end_link('avid', segment['avid'])
 
     def _mark_wave_selection(self):
         """ Mark the current wave selection with the code selected in the tree (the 'Mark (Q)'
@@ -3227,6 +3509,16 @@ class DialogCodeAV(QtWidgets.QDialog):
             source: Event emitter, ignored when it is this dialog.
         """
 
+        if isinstance(tables, list) and "coded_links" in tables:  # Also the links made in this dialog
+            try:
+                self._load_linked_segment_keys()
+                if self.media is not None:
+                    if self.linked_only:  # Which codings are shown depends on the links
+                        self.get_coded_text_update_eventfilter_tooltips()
+                    self._show_segments()  # The segments carry their linked state
+                self.coding_margin.update()
+            except RuntimeError:  # Dialog already closed
+                return
         if source is self or not isinstance(tables, list):
             return
         tables = set(tables)
@@ -4030,11 +4322,8 @@ class DialogCodeAV(QtWidgets.QDialog):
             # Bold important codes
             if item['important']:
                 fmt.setFontWeight(QtGui.QFont.Weight.Bold)
-            # Use important flag for ONLY showing important codes (button selected)
-            if self.important and item['important'] == 1:
-                cursor.setCharFormat(fmt)
-            # Show all codes, as important button not selected
-            if not self.important:
+            # The important and linked buttons show only those codings
+            if coding_is_shown(self, item):
                 cursor.setCharFormat(fmt)
         # Add annotation marks - these are in bold
         for note in self.annotations:
@@ -4050,6 +4339,8 @@ class DialogCodeAV(QtWidgets.QDialog):
     def apply_underline_to_overlaps(self):
         """ Apply underline format to coded text sections which are overlapping. """
 
+        if self.important or self.linked_only:  # The hidden codings would leave their overlaps marked
+            return
         overlaps = []
         for i in self.code_text:
             for j in self.code_text:
@@ -4185,6 +4476,8 @@ class DialogCodeAV(QtWidgets.QDialog):
             action_style_marker = style_menu.addAction(_("Marker"))
         if self.highlight_style != 'underline':
             action_style_underline = style_menu.addAction(_("Underline"))
+        action_margin_visibility = menu.addAction(_("Hide code stripes margin") if self.show_margin_stripes
+                                                  else _("Show code stripes margin"))
         if action_play_text:
             menu.addSeparator()
             menu.addAction(action_play_text)
@@ -4220,6 +4513,9 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         if action_style_underline is not None and action == action_style_underline:
             self.set_highlight_style('underline')
+            return
+        if action == action_margin_visibility:
+            self.apply_margin_stripe_setting(not self.show_margin_stripes)
             return
         if action_set_bookmark is not None and action == action_set_bookmark:
             self._set_bookmark(self.text_positions.from_qt(cursor.position()))
@@ -4313,55 +4609,40 @@ class DialogCodeAV(QtWidgets.QDialog):
                 text_item = ui.get_selected()
             if not text_item:
                 return
-            if self.app.link_coded['fromtype'] is None:
-                self.app.link_coded['fromtype'], self.app.link_coded['fromid'] = "ctid", text_item['ctid']
-                return
-            # Cannot link to same coded segment
-            if self.app.link_coded['fromtype'] =='ctid' and self.app.link_coded['fromid'] == text_item['ctid']:
-                self.app.link_coded['fromtype'] = None
-                self.app.link_coded['fromid'] = None
-                Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
-                return
-            cur = self.app.conn.cursor()
-            # Existing relations for the drop-down list
-            cur.execute("select distinct reltype from coded_links order by reltype")
-            reltypes = [row[0] for row in cur.fetchall()]
-            dialog = QtWidgets.QDialog()
-            ui_link = Ui_Dialog_link_coded()
-            ui_link.setupUi(dialog)
-            prepare_link_dialog(ui_link, reltypes)
-            ui_link.checkBox.hide()
-            if dialog.exec() != QtWidgets.QDialog.DialogCode.Accepted:
-                return
-            reltype = ui_link.comboBox_reltype.currentText().strip()
-            if reltype == "":
-                Message(self.app, _("Relatoinship error"), _("Define the relationship using a word or phrase.")).exec()
-                return
-            relstrength = ui_link.horizontalSlider.value() / 10
-            memo = ui_link.textEdit.toPlainText()
-            now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
-            sql = ("insert into coded_links (fromtype, fromid, totype, toid, reltype, "
-                   "relstrength, memo, date, owner, direction) values (?,?,'ctid',?,?,?,?,?,?,?)")
-            try:
-                cur.execute(sql, [self.app.link_coded['fromtype'], self.app.link_coded['fromid'], text_item['ctid'],
-                                  reltype,relstrength,memo,now_date, self.app.settings['codername'],
-                                  ui_link.comboBox_direction.currentData()])
-                self.app.conn.commit()
-                self._emit_project_table_changes(["coded_links"])
-            except sqlite3.IntegrityError:
-                Message(self.app, _("Link exists"), _("Link already exists.")).exec()
-            self.app.link_coded['fromtype'] = None
-            self.app.link_coded['fromid'] = None
+            self._start_or_end_link('ctid', text_item['ctid'])
 
-    def change_code_to_another_code(self, position):
-        """ Change code to another code """
+    def _start_or_end_link(self, segment_type, segment_id):
+        """ Start a link on this coded segment, or end the pending link on it.
+        Args:
+            segment_type : 'ctid' for coded text, 'avid' for a coded A/V segment
+            segment_id : id of the coded segment
+        """
+
+        link = self.app.link_coded
+        if link['fromtype'] is None:
+            link['fromtype'], link['fromid'] = segment_type, segment_id
+            return
+        fromtype, fromid = link['fromtype'], link['fromid']
+        if (fromtype, fromid) == (segment_type, segment_id):
+            link['fromtype'], link['fromid'] = None, None
+            Message(self.app, _("Linking Error"), _("Cannot link to same coded segment. Clearing the link.")).exec()
+            return
+        save_segment_link(self.app, fromtype, fromid, segment_type, segment_id)
+        cur = self.app.conn.cursor()
+        cur.execute("select 1 from coded_links where fromtype=? and fromid=? and totype=? and toid=?",
+                    [fromtype, fromid, segment_type, segment_id])
+        if cur.fetchone() is not None:  # Saved or already linked; a cancelled dialog keeps the start
+            link['fromtype'], link['fromid'] = None, None
+
+    def change_code_to_another_code(self, position, ctid=None):
+        """ Change code to another code. With ctid, only that coded segment is changed. """
 
         # Get coded segments at this position
         if self.transcription is None:
             return
         coded_text_list = []
         for item in self.code_text:
-            if item['pos0'] <= position <= item['pos1']:
+            if item['pos0'] <= position <= item['pos1'] and ctid in (None, item.get('ctid')):
                 coded_text_list.append(item)
         if not coded_text_list:
             return
@@ -4469,17 +4750,18 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.get_coded_text_update_eventfilter_tooltips()
         self._emit_project_table_changes(['code_text'])
 
-    def coded_text_memo(self, position=None):
+    def coded_text_memo(self, position=None, ctid=None):
         """ Add or edit a memo for this coded text.
         Called by: textEdit context menu option
         param:
-            position : textEdit cursor position """
+            position : textEdit cursor position
+            ctid : only this coded segment """
 
         if self.transcription is None:
             return
         coded_text_list = []
         for item in self.code_text:
-            if item['pos0'] <= position <= item['pos1']:
+            if item['pos0'] <= position <= item['pos1'] and ctid in (None, item.get('ctid')):
                 coded_text_list.append(item)
         if not coded_text_list:
             return
@@ -4858,18 +5140,19 @@ class DialogCodeAV(QtWidgets.QDialog):
         self._emit_project_table_changes((['code_av', 'code_text'] if av_restored else ['code_text']) +
                                          (['coded_links'] if restored_links else []))
 
-    def unmark(self, location):
+    def unmark(self, location, ctid=None):
         """ Remove code marking by this coder from selected text in current file.
         Keep a record for ctrl Z restore.
         param:
-            location: integer """
+            location: integer
+            ctid: only this coded segment """
 
         if self.transcription is None or self.ui.plainTextEdit.toPlainText() == "":
             return
         unmarked_list = []
         # All visible codings (e.g. Mark speakers), as in code_text.
         for item in self.code_text:
-            if item['pos0'] <= location <= item['pos1']:
+            if item['pos0'] <= location <= item['pos1'] and ctid in (None, item.get('ctid')):
                 unmarked_list.append(item)
         if not unmarked_list:
             return
@@ -5018,6 +5301,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         action_replace_code = menu.addAction(_('Change code'))
         action_change_start_pos = menu.addAction(_('Edit start position'))
         action_change_end_pos = menu.addAction(_('Edit end position'))
+        action_link = menu.addAction(_("Start link. Coded item") if self.app.link_coded['fromtype'] is None
+                                     else _("End link. Coded item"))
         action = menu.exec(QtGui.QCursor.pos())
         if action is None:
             return
@@ -5045,6 +5330,8 @@ class DialogCodeAV(QtWidgets.QDialog):
         if action == action_change_end_pos:
             self.edit_segment_end(segment)
             return
+        if action == action_link:
+            self._start_or_end_link('avid', segment['avid'])
 
     def segment_add_code_from_tree(self, segment):
         """ Add another code (the one selected in the tree) to this segment's time span.
@@ -5257,8 +5544,9 @@ class DialogCodeAV(QtWidgets.QDialog):
         self._emit_project_table_changes(['code_av'])
 
     # --- handles experimental
-    def display_handles_for_code(self, position):
-        """ Display interactive drag handles to resize a code's boundaries. """
+    def display_handles_for_code(self, position, ctid=None):
+        """ Display interactive drag handles to resize a code's boundaries.
+        With ctid, only for that coded segment. """
 
         if self.file_ is None:
             return
@@ -5266,7 +5554,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.text = self.ui.plainTextEdit.toPlainText()  # Needed for helpers class CodeResizeHandle
         coded_text_list = []
         for item in self.code_text:
-            if item['pos0'] <= position <= item['pos1']:
+            if item['pos0'] <= position <= item['pos1'] and ctid in (None, item.get('ctid')):
                 coded_text_list.append(item)
         if not coded_text_list:
             return
@@ -5323,8 +5611,8 @@ class DialogCodeAV(QtWidgets.QDialog):
             return
         pos = self.text_positions.from_qt(self.ui.plainTextEdit.textCursor().position())
         for h in self.active_handles:
-            item = getattr(h, 'code_item', None)
-            if item and item['pos0'] <= pos <= item['pos1']:
+            item = h.code_items[0]  # The coded segments of a handle share their positions
+            if item['pos0'] <= pos <= item['pos1']:
                 return  # caret still inside the coded segment -> keep handles
         self.hide_resize_handles()
 
@@ -5334,11 +5622,12 @@ class DialogCodeAV(QtWidgets.QDialog):
         if not getattr(self, 'active_handles', []):
             return
         for h in self.active_handles:
-            fresh = next((c for c in self.code_text if c.get('ctid') == h.code_items[0].get('ctid')), None)
-            if fresh is not None:
-                h.code_item = fresh
-                h.orig_pos0 = fresh['pos0']
-                h.orig_pos1 = fresh['pos1']
+            ctids = {c.get('ctid') for c in h.code_items}
+            fresh = [c for c in self.code_text if c.get('ctid') in ctids]
+            if fresh:
+                h.code_items = fresh
+                h.orig_pos0 = fresh[0]['pos0']
+                h.orig_pos1 = fresh[0]['pos1']
             anchor = h.code_items[0]['pos0'] if h.is_start else h.code_items[0]['pos1']
             cursor = self.ui.plainTextEdit.textCursor()
             cursor.setPosition(self.text_positions.to_qt(max(0, min(len(self.ui.plainTextEdit.toPlainText()), anchor))))
@@ -5411,6 +5700,16 @@ class DialogCodeAV(QtWidgets.QDialog):
         # adjust the other end without re-triggering the action
         self.get_coded_text_update_eventfilter_tooltips()
         self.reposition_resize_handles()
+
+
+class TranscriptCodingMargin(CodingMargin):
+    """ Code stripes margin of the transcript. The coded text belongs to the transcript, not to the media file. """
+
+    def _text_file(self):
+        transcription = self.dialog.transcription
+        if transcription is None:
+            return None
+        return {'id': transcription[0], 'start': 0}
 
 
 class GraphicsScene(QtWidgets.QGraphicsScene):
