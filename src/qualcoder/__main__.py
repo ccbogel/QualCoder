@@ -4047,14 +4047,29 @@ Click "Yes" to start now.')
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v16")
         # Database version v17. Graph memo nodes and relation line label/arrow persistence
+        v17 = False
         try:
-            cur.execute("select label, arrow_mode from gr_cdct_line_item")
+            cur.execute("select label from gr_cdct_line_item")
         except sqlite3.OperationalError:
             cur.execute("alter table gr_cdct_line_item add label text")
+            v17 = True
+        try:
+            cur.execute("select arrow_mode from gr_cdct_line_item")
+        except sqlite3.OperationalError:
             cur.execute("alter table gr_cdct_line_item add arrow_mode text")
+            v17 = True
+        try:
+            cur.execute("select label from gr_cdct_line_item")
+        except sqlite3.OperationalError:
             cur.execute("alter table gr_free_line_item add label text")
+            v17 = True
+        try:
+            cur.execute("select arrow_mode from gr_cdct_line_item")
+        except sqlite3.OperationalError:
             cur.execute("alter table gr_free_line_item add arrow_mode text")
-            cur.execute("CREATE TABLE IF NOT EXISTS gr_memo_item (gmemoid integer primary key, grid integer, "
+            v17 = True
+        if v17:
+            cur.execute("create table if not exists gr_memo_item (gmemoid integer primary key, grid integer, "
                         "memo_source_type text, memo_source_id integer, x integer, y integer, "
                         "color text, font_size integer);")
             cur.execute('update project set databaseversion="v17", about=?', [self.app.version])
