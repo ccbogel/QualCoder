@@ -582,66 +582,6 @@
         </property>
        </widget>
       </item>
-      <item>
-       <widget class="QWidget" name="widget_left_buttons" native="true">
-        <layout class="QGridLayout" name="gridLayout_2">
-         <property name="leftMargin">
-          <number>0</number>
-         </property>
-         <property name="topMargin">
-          <number>6</number>
-         </property>
-         <property name="rightMargin">
-          <number>0</number>
-         </property>
-         <property name="bottomMargin">
-          <number>0</number>
-         </property>
-         <item row="0" column="1">
-          <widget class="QPushButton" name="pushButton_delete">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="toolTip">
-            <string>Delete the selected chat</string>
-           </property>
-           <property name="text">
-            <string>Delete</string>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="2">
-          <widget class="QPushButton" name="pushButton_undo">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="sizePolicy">
-            <sizepolicy hsizetype="Fixed" vsizetype="Fixed">
-             <horstretch>0</horstretch>
-             <verstretch>0</verstretch>
-            </sizepolicy>
-           </property>
-           <property name="toolTip">
-            <string>Selectively undo AI induced changes</string>
-           </property>
-           <property name="text">
-            <string/>
-           </property>
-          </widget>
-         </item>
-         <item row="0" column="0">
-          <widget class="QPushButton" name="pushButton_new_analysis">
-           <property name="toolTip">
-            <string>Create a new chat</string>
-           </property>
-           <property name="text">
-            <string>New</string>
-           </property>
-          </widget>
-         </item>
-        </layout>
-       </widget>
-      </item>
      </layout>
     </widget>
    </item>
@@ -656,7 +596,7 @@
        <height>0</height>
       </size>
      </property>
-     <layout class="QGridLayout" name="gridLayout_3">
+     <layout class="QGridLayout" name="gridLayout_3" columnstretch="1,0,0,0">
       <property name="leftMargin">
        <number>0</number>
       </property>
@@ -669,7 +609,7 @@
       <property name="bottomMargin">
        <number>0</number>
       </property>
-      <item row="0" column="2">
+      <item row="0" column="3">
        <widget class="QToolButton" name="toolButton_close_sidebar">
         <property name="toolTip">
          <string>Enlarge AI Agent</string>
@@ -684,9 +624,12 @@
         <property name="text">
          <string>AI Agent</string>
         </property>
+        <property name="indent">
+         <number>6</number>
+        </property>
        </widget>
       </item>
-      <item row="1" column="0" colspan="2">
+      <item row="1" column="0">
        <widget class="QComboBox" name="comboBox_ai_chats">
         <property name="styleSheet">
          <string notr="true">background-color: palette(window);</string>
@@ -696,10 +639,16 @@
         </property>
        </widget>
       </item>
+      <item row="1" column="1">
+       <widget class="QToolButton" name="toolButton_new_analysis"/>
+      </item>
       <item row="1" column="2">
-       <widget class="QToolButton" name="toolButton_edit_title">
-        <property name="text">
-         <string>...</string>
+       <widget class="QToolButton" name="toolButton_edit_title"/>
+      </item>
+      <item row="1" column="3">
+       <widget class="QToolButton" name="toolButton_sidebar_undo">
+        <property name="enabled">
+         <bool>false</bool>
         </property>
        </widget>
       </item>
@@ -973,12 +922,11 @@
   <tabstop>toolButton_sidebar_view</tabstop>
   <tabstop>checkBox_show_chat_list</tabstop>
   <tabstop>listView_chats</tabstop>
-  <tabstop>pushButton_new_analysis</tabstop>
-  <tabstop>pushButton_delete</tabstop>
-  <tabstop>pushButton_undo</tabstop>
   <tabstop>toolButton_close_sidebar</tabstop>
   <tabstop>comboBox_ai_chats</tabstop>
+  <tabstop>toolButton_new_analysis</tabstop>
   <tabstop>toolButton_edit_title</tabstop>
+  <tabstop>toolButton_sidebar_undo</tabstop>
   <tabstop>plainTextEdit_question</tabstop>
   <tabstop>toolButton_add_to_question</tabstop>
   <tabstop>comboBox_ai_permissions</tabstop>
