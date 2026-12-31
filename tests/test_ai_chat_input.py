@@ -200,15 +200,19 @@ class TestAiChatInput(TestCase):
                 self.assertEqual(color, image.pixelColor(beside_answer).name())
                 self.assertEqual(color, image.pixelColor(composer_background).name())
 
-    def test_native_chat_list_uses_the_same_background_as_the_ribbon(self):
+    def test_native_chat_pane_backgrounds_follow_the_light_and_dark_palettes(self):
         palette = self.qt_app.palette()
         self.addCleanup(self.qt_app.setPalette, palette)
         self.addCleanup(self.qt_app.setStyleSheet, self.qt_app.styleSheet())
         self.qt_app.setStyleSheet("* { font-size: 10pt; }")
         self.chat.app.settings["stylesheet"] = "native"
+        self.chat.chat_msg_list = [(1, 1, "ai", "Local model", "A sample response.")]
         ui = self.chat.ui
-        for window_color, base_color in (("#1e1e1e", "#2b2b2b"), ("#efefef", "#ffffff")):
-            with self.subTest(window_color=window_color):
+        for dark_mode, window_color, base_color in (
+            (False, "#efefef", "#ffffff"),
+            (True, "#1e1e1e", "#2b2b2b"),
+        ):
+            with self.subTest(dark_mode=dark_mode):
                 native_palette = QtGui.QPalette(palette)
                 native_palette.setColor(QtGui.QPalette.ColorRole.Window, QtGui.QColor(window_color))
                 native_palette.setColor(QtGui.QPalette.ColorRole.Base, QtGui.QColor(base_color))
@@ -222,9 +226,14 @@ class TestAiChatInput(TestCase):
                 heading = ui.label_chat_list
                 heading_background = heading.mapTo(self.chat, QtCore.QPoint(heading.width() - 4, 4))
                 list_background = ui.listView_chats.viewport().mapTo(self.chat, QtCore.QPoint(4, 4))
+                viewport_background = ui.scrollArea_ai_output.viewport().mapTo(self.chat, QtCore.QPoint(3, 3))
+                answer = self.chat.transcript.labels[1]
+                beside_answer = answer.mapTo(self.chat, QtCore.QPoint(answer.width() - 3, 9))
                 self.assertEqual(base_color, image.pixelColor(ribbon_background).name())
-                self.assertEqual(base_color, image.pixelColor(heading_background).name())
-                self.assertEqual(base_color, image.pixelColor(list_background).name())
+                self.assertEqual(base_color if dark_mode else window_color, image.pixelColor(heading_background).name())
+                self.assertEqual(base_color if dark_mode else window_color, image.pixelColor(list_background).name())
+                self.assertEqual(window_color if dark_mode else base_color, image.pixelColor(viewport_background).name())
+                self.assertEqual(window_color if dark_mode else base_color, image.pixelColor(beside_answer).name())
 
     def test_chat_header_shows_localized_date_then_type_and_summary(self):
         self.chat.app.settings["language"] = "de"
