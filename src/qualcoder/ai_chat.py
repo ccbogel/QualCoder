@@ -599,8 +599,6 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.pushButton_question.pressed.connect(self.button_question_clicked)
         self.ui.progressBar_ai.setMaximum(100)
         self.ui.plainTextEdit_question.setPlaceholderText(_('<your question>'))
-        self.ui.pushButton_new_analysis.clicked.connect(self.button_new_clicked)
-        self.ui.pushButton_delete.clicked.connect(self.delete_chat)
         self.chat_list_model = QStandardItemModel(self)
         self.ui.listView_chats.setModel(self.chat_list_model)
         self.ui.listView_chats.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
@@ -634,11 +632,12 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.comboBox_ai_chats.view().setHeaderHidden(True)
         self.ui.comboBox_ai_chats.currentIndexChanged.connect(self.combo_chat_selection_changed)
         self.ui.toolButton_close_sidebar.pressed.connect(self.close_sidebar_view)
+        self.ui.toolButton_new_analysis.clicked.connect(self.button_new_clicked)
         self.ui.toolButton_edit_title.pressed.connect(self.edit_title)
+        self.ui.toolButton_sidebar_undo.clicked.connect(self._undo_ai_changes_shortcut)
         self.transcript.link_hovered.connect(self.on_linkHovered)
         self.transcript.link_activated.connect(self.on_linkActivated)
         self.transcript.work_toggled.connect(self._pause_ai_output_follow)
-        self.ui.pushButton_undo.pressed.connect(self._undo_ai_changes_shortcut)
         self.shortcut_undo_ai_changes = QShortcut(QKeySequence("Ctrl+Shift+U"), self)
         self.shortcut_undo_ai_changes.activated.connect(self._undo_ai_changes_shortcut)
         ai_chat_signal_emitter.newTextChatSignal.connect(self.new_text_chat)
@@ -1505,6 +1504,8 @@ class DialogAIChat(QtWidgets.QDialog):
         self._update_ai_profile_button()
         self.font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(self.font)
+        sidebar_title_size = self.app.settings["fontsize"] + 2
+        self.ui.label.setStyleSheet(f"font-size: {sidebar_title_size}pt; font-weight: bold;")
         highlight_color = self.app.highlight_color()
         # Set progressBar color to default highlight color
         self.ui.progressBar_ai.setStyleSheet(f"""
@@ -1518,13 +1519,18 @@ class DialogAIChat(QtWidgets.QDialog):
             }}
         """)
         self._prompt_completion_popup.setFont(self.ui.plainTextEdit_question.font())
-        self.ui.pushButton_undo.setIcon(qta.icon('mdi6.undo'))
-        self.ui.pushButton_undo.setFixedHeight(self.ui.pushButton_delete.height())
-        self.ui.pushButton_undo.setFixedWidth(self.ui.pushButton_undo.height())
         self.ui.toolButton_close_sidebar.setIcon(qta.icon('mdi6.arrow-left-bold-outline'))
         self.ui.toolButton_close_sidebar.setIconSize(QtCore.QSize(16, 16))
-        self.ui.toolButton_edit_title.setIcon(qta.icon('mdi6.pencil-outline'))
-        self.ui.toolButton_edit_title.setIconSize(QtCore.QSize(16, 16))
+        sidebar_actions = (
+            (self.ui.toolButton_new_analysis, 'mdi6.plus', _('New')),
+            (self.ui.toolButton_edit_title, 'mdi6.pencil-outline', _('Edit Title')),
+            (self.ui.toolButton_sidebar_undo, 'mdi6.undo', _('Undo AI changes')),
+        )
+        for button, icon_name, label in sidebar_actions:
+            button.setIcon(qta.icon(icon_name))
+            button.setIconSize(QtCore.QSize(16, 16))
+            button.setText(label)
+            button.setToolTip(label)
         menu_palette = self.ui.toolButton_add_to_question.palette()
         self.ui.toolButton_add_to_question.setIcon(qta.icon(
             'mdi6.menu',
@@ -2003,7 +2009,7 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.progressBar_ai.setRange(0, 100)
         self.ui.progressBar_ai.setValue(0)
         self._update_chat_management_buttons(0)
-        self.ui.pushButton_undo.setEnabled(False)
+        self.ui.toolButton_sidebar_undo.setEnabled(False)
         self.ui.toolButton_undo_changes.setEnabled(False)
         self.update_chat_window(scroll_to_bottom=False)
         self._hide_transient_chat_overlays()
@@ -2029,7 +2035,7 @@ class DialogAIChat(QtWidgets.QDialog):
                 enabled = bool(ai.has_undoable_ai_changes())
             except Exception:
                 enabled = False
-        self.ui.pushButton_undo.setEnabled(enabled)
+        self.ui.toolButton_sidebar_undo.setEnabled(enabled)
         self.ui.toolButton_undo_changes.setEnabled(enabled)
 
     def _on_project_data_changed(self, tables, source):
@@ -2046,8 +2052,6 @@ class DialogAIChat(QtWidgets.QDialog):
             layout_spacing + composer_gap
             + ui.chat_composer_contents_layout.spacing() + ui.progressBar_ai.minimumHeight()
         )
-        if ui.widget_left_buttons.parentWidget() is ui.widget_chat:
-            reserved_height += layout_spacing + ui.widget_left_buttons.sizeHint().height()
         available_height = ui.widget_chat.height() - reserved_height
         screen_limit = self.screen().availableGeometry().height() // 3
         composer_height = min(screen_limit, available_height // 2)
@@ -2057,18 +2061,6 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.plainTextEdit_question.set_height_limit(
             composer_height - padding.top() - padding.bottom() - frame.top() - frame.bottom() - controls_height
         )
-
-    def _move_left_controls_to_chat(self):
-        """Place the left controls widget at the bottom of the chat area."""
-
-        self.ui.verticalLayout_2.removeWidget(self.ui.widget_left_buttons)
-        self.ui.verticalLayout_4.addWidget(self.ui.widget_left_buttons)
-
-    def _move_left_controls_to_left(self):
-        """Restore the left controls widget under the chat list."""
-
-        self.ui.verticalLayout_4.removeWidget(self.ui.widget_left_buttons)
-        self.ui.verticalLayout_2.addWidget(self.ui.widget_left_buttons)
 
     def _setup_chat_splitter(self) -> None:
         """Put the chat list and transcript in a resizable horizontal layout."""
@@ -2135,7 +2127,6 @@ class DialogAIChat(QtWidgets.QDialog):
         """Switch dialog internals between main view and sidebar view."""
 
         self.ui.groupBox_ai_ribbon.setVisible(not enabled)
-        self.ui.widget_left_buttons.setVisible(enabled)
         selected_rows = self._selected_chat_rows()
         self.ui.listView_chats.setSelectionMode(
             QtWidgets.QAbstractItemView.SelectionMode.SingleSelection
@@ -2151,14 +2142,12 @@ class DialogAIChat(QtWidgets.QDialog):
             self.ui.gridLayout.removeWidget(self.chat_splitter)
             self.ui.gridLayout.addWidget(self.ui.widget_chat, 3, 0, 1, 2)
             self.ui.widget_chat.show()
-            self._move_left_controls_to_chat()
             self.setMinimumWidth(0)
             self.ui.widget_chat.setMinimumWidth(0)
             self.ui.widget_top.setMinimumWidth(0)
             self.ui.comboBox_ai_chats.setMinimumWidth(0)
             self.ui.widget_top.setVisible(True)
         else:
-            self._move_left_controls_to_left()
             if self.chat_splitter.indexOf(self.ui.widget_chat) == -1:
                 self.ui.gridLayout.removeWidget(self.ui.widget_chat)
                 self.chat_splitter.addWidget(self.ui.widget_chat)
@@ -2256,7 +2245,7 @@ class DialogAIChat(QtWidgets.QDialog):
         """Return the popup position for the New-session menu."""
 
         if self.ui.groupBox_ai_ribbon.isHidden():
-            anchor = self.ui.pushButton_new_analysis
+            anchor = self.ui.toolButton_new_analysis
         elif self.ui.toolButton_new_chat.isVisible():
             anchor = self.ui.toolButton_new_chat
         else:
@@ -5755,9 +5744,7 @@ data collected. This information will accompany every prompt sent to the AI, res
         self._start_mcp_agent_worker(messages, chat_idx, self._mcp_text_analysis_worker, bootstrap_spec)
         
     def delete_chat(self):
-        """Deletes the currently selected chat, connected to the button
-           'pushButton_delete'
-        """
+        """Delete the selected chats after confirmation."""
         selected_rows = self._selected_chat_rows()
         if len(selected_rows) == 0:
             return
@@ -6205,7 +6192,6 @@ data collected. This information will accompany every prompt sent to the AI, res
         self.ui.toolButton_rename_chat.setEnabled(selection_count == 1)
         self.ui.toolButton_export_chat.setEnabled(selection_count == 1)
         self.ui.toolButton_delete_chat.setEnabled(selection_count > 0)
-        self.ui.pushButton_delete.setEnabled(selection_count > 0)
 
     def chat_list_selection_changed(self, selected=None, deselected=None, force_update=False):
         self._dismiss_prompt_completion(accept=False)
