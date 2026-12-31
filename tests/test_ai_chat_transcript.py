@@ -1,4 +1,5 @@
 from collections import Counter
+import sqlite3
 from types import SimpleNamespace
 from unittest import TestCase
 from unittest.mock import patch
@@ -263,6 +264,103 @@ class TestAiChatTranscript(TestCase):
 
         transcript.set_messages(2, [history])
         self.assertIsNot(transcript.labels[0], prompt)
+
+    def test_chat_search_filters_results_and_reveals_the_selected_occurrence(self):
+        app = SimpleNamespace(
+            ai=None,
+            ai_mcp_server=None,
+            settings={"font": "Sans Serif", "fontsize": 10, "docfontsize": 11, "treefontsize": 10},
+            highlight_color=lambda: "#365eab",
+        )
+        self.enterContext(patch("builtins._", lambda text: text, create=True))
+        main_window = QtWidgets.QMainWindow()
+        chat = DialogAIChat(app, QtWidgets.QTextEdit(main_window), main_window)
+        self.addCleanup(chat.deleteLater)
+        self.addCleanup(chat.hide)
+        chat.ai_busy_timer.stop()
+        chat.chat_history_conn = sqlite3.connect(":memory:")
+        self.addCleanup(chat.chat_history_conn.close)
+        chat.chat_history_conn.executescript(
+            "CREATE TABLE chats (id, name, analysis_type, summary, date, analysis_prompt);"
+            "INSERT INTO chats VALUES (1, 'Word', 'general chat', '', '2026-01-03', ''),"
+            " (2, 'A word', 'general chat', '', '2026-01-02', ''),"
+            " (3, 'Elsewhere', 'general chat', '', '2026-01-01', '');"
+            "CREATE TABLE chat_messages (id, chat_id, msg_type, msg_author, msg_content);"
+        )
+        message = "Word words word.\n\n" + "A line with context.\n\n" * 50 + "😀 **word** here."
+        chat.chat_history_conn.executemany("INSERT INTO chat_messages VALUES (?, ?, ?, ?, ?)", [
+            (1, 1, "user", "User", message),
+            (2, 1, "ai", "Agent", "Another word."),
+            (3, 3, "user", "User", "word in another chat"),
+        ])
+        chat.fill_chat_list()
+        chat._set_chat_list_current_row(0)
+        chat.resize(620, 420)
+        chat.show()
+        self.qt_app.processEvents()
+        scrollbar = chat.ui.scrollArea_ai_output.verticalScrollBar()
+        scrollbar.setValue(0)
+        original_html = chat.transcript.html_content()
+        title_matches = []
+
+        def use_search_dialog(dialog):
+            dialog.show()
+            results = dialog.findChild(QtWidgets.QTreeWidget, "treeWidget_results")
+            dialog.findChild(QtWidgets.QLineEdit, "lineEdit_query").setText("word")
+            search_button = dialog.findChild(QtWidgets.QPushButton, "pushButton_search")
+            search_button.click()
+            self.assertEqual(results.topLevelItemCount(), 6)
+            self.assertEqual([results.topLevelItem(i).text(0) for i in range(6)], ["Word", "", "", "", "", ""])
+            title_matches.append(results.topLevelItem(0).data(0, QtCore.Qt.ItemDataRole.UserRole))
+            dialog.findChild(QtWidgets.QCheckBox, "checkBox_whole_words").setChecked(True)
+            self.assertEqual(results.topLevelItemCount(), 5)
+            dialog.findChild(QtWidgets.QCheckBox, "checkBox_match_case").setChecked(True)
+            self.assertEqual(results.topLevelItemCount(), 3)
+            all_chats = dialog.findChild(QtWidgets.QCheckBox, "checkBox_all_chats")
+            all_chats.setChecked(True)
+            self.assertEqual(results.topLevelItemCount(), 5)
+            self.assertEqual([results.topLevelItem(i).text(0) for i in range(5)], ["Word", "", "", "A word", "Elsewhere"])
+            self.assertIn("<b>word</b>", results.topLevelItem(0).toolTip(1))
+            self.assertTrue(results.topLevelItem(3).text(1).startswith("Chat title"))
+            title_matches.append(results.topLevelItem(3).data(0, QtCore.Qt.ItemDataRole.UserRole))
+            self.assertEqual(results.topLevelItem(0).icon(0).cacheKey(),
+                             chat.chat_list_model.item(0).icon().cacheKey())
+            self.assertTrue(results.topLevelItem(1).icon(0).isNull())
+            match_case = dialog.findChild(QtWidgets.QCheckBox, "checkBox_match_case")
+            match_case.setChecked(False)
+            self.assertEqual(results.topLevelItemCount(), 7)
+            self.assertTrue(results.topLevelItem(0).text(1).startswith("Chat title"))
+            self.assertEqual(results.topLevelItem(1).text(0), "")
+            results.grab()  # Exercise the rich-text delegate.
+
+            match_case.setChecked(True)
+            all_chats.setChecked(False)
+            results.setCurrentItem(results.topLevelItem(1))
+            return QtWidgets.QDialog.DialogCode.Accepted
+
+        with patch.object(QtWidgets.QDialog, "exec", new=use_search_dialog):
+            chat.search_chat()
+        self.qt_app.processEvents()
+
+        self.assertGreater(scrollbar.value(), 0)
+        document = chat.transcript.labels[chat._transcript_message_rows[1]].text_document()
+        first_hit = document.find("word", 0, QtGui.QTextDocument.FindFlag.FindCaseSensitively
+                                  | QtGui.QTextDocument.FindFlag.FindWholeWords)
+        last_hit = document.find("word", first_hit)
+        self.assertEqual(first_hit.charFormat().background().style(), QtCore.Qt.BrushStyle.NoBrush)
+        self.assertEqual(last_hit.charFormat().background().color(),
+                         chat.transcript.palette().color(QtGui.QPalette.ColorRole.Highlight))
+        self.assertEqual(chat.transcript.html_content(), original_html)
+        position = scrollbar.value()
+        chat._open_chat_match(title_matches[0])
+        self.qt_app.processEvents()
+        self.assertEqual(scrollbar.value(), position)
+        document = chat.transcript.labels[chat._transcript_message_rows[1]].text_document()
+        self.assertEqual(document.find("word", first_hit.position()).charFormat().background().style(),
+                         QtCore.Qt.BrushStyle.NoBrush)
+        chat._open_chat_match(title_matches[1])
+        self.assertEqual(chat.current_chat_idx, 1)
+        self.assertNotIn("here.", chat.transcript.html_content())
 
     def test_narrow_transcript_wraps_long_prompt_in_a_right_aligned_bubble(self):
         host = QtWidgets.QWidget()
