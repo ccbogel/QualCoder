@@ -169,8 +169,9 @@ class TreePopupComboBox(QtWidgets.QWidget):
     currentIndexChanged = pyqtSignal(int)
     currentModelIndexChanged = pyqtSignal(QtCore.QModelIndex)
 
-    def __init__(self, parent: Optional[QtWidgets.QWidget] = None):
+    def __init__(self, parent: Optional[QtWidgets.QWidget] = None, *, placeholder_text: str = ""):
         super().__init__(parent)
+        self._placeholder_text = placeholder_text
         self._model = None
         self._model_column = 0
         self._current_index = -1
@@ -476,7 +477,7 @@ class TreePopupComboBox(QtWidgets.QWidget):
         option.initFrom(self)
         option.editable = False
         option.frame = True
-        option.currentText = self._current_text()
+        option.currentText = self._placeholder_text if self.currentIndex() < 0 else self._current_text()
         option.currentIcon = self._current_icon()
         option.iconSize = QtCore.QSize(16, 16)
         if self.hasFocus():
@@ -1634,7 +1635,7 @@ class DialogAIChat(QtWidgets.QDialog):
         """Style the chat list and both vertical scrollbars."""
         palette = self.palette()
         background = palette.color(QPalette.ColorRole.Window)
-        if self.app.settings.get("stylesheet") == "native":
+        if self.app.settings.get("stylesheet") == "native" and palette_is_dark(palette):
             background = QtGui.QColor(card_colours()["card"])
         text_color = palette.color(QPalette.ColorRole.WindowText)
         scrollbar_thumb = blend_colors(text_color, background, 0.18).name()
@@ -1694,7 +1695,9 @@ class DialogAIChat(QtWidgets.QDialog):
 
     def _update_chat_surface(self, sidebar_mode: bool) -> None:
         """Apply the reading background to the full conversation pane."""
-        if sidebar_mode or self.app.settings.get("stylesheet") in ("original", "dark"):
+        theme = self.app.settings.get("stylesheet")
+        native_light = theme == "native" and not palette_is_dark(self.palette())
+        if sidebar_mode or theme in ("original", "dark") or native_light:
             background = self._chat_base_color()
         else:
             background = self.palette().color(QPalette.ColorRole.Window)
@@ -1853,7 +1856,7 @@ class DialogAIChat(QtWidgets.QDialog):
         """Replace the Designer combobox with a combo-like widget backed by a tree popup."""
 
         old_combo = self.ui.comboBox_ai_chats
-        new_combo = TreePopupComboBox(old_combo.parentWidget())
+        new_combo = TreePopupComboBox(old_combo.parentWidget(), placeholder_text=old_combo.placeholderText())
         new_combo.setObjectName(old_combo.objectName())
         new_combo.setEnabled(old_combo.isEnabled())
         new_combo.setToolTip(old_combo.toolTip())
