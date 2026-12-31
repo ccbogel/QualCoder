@@ -1545,6 +1545,49 @@ Wenn deaktiviert: Jede qualitative Antwort wird als einzelne Textdatei in der Da
     </message>
 </context>
 <context>
+    <name>Dialog_ai_chat_search</name>
+    <message>
+        <location filename="../../GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+        <source>Search Chats</source>
+        <translation>Chats durchsuchen</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+        <source>Search chat titles and messages</source>
+        <translation>In Chat-Titeln und Nachrichten suchen</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+        <source>Search</source>
+        <translation>Suchen</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+        <source>Match case</source>
+        <translation>Groß-/Kleinschreibung beachten</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+        <source>Whole words</source>
+        <translation>Nur ganze Wörter</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+        <source>Search all chats</source>
+        <translation>Alle Chats durchsuchen</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+        <source>Chat</source>
+        <translation>Chat</translation>
+    </message>
+    <message>
+        <location filename="../../GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+        <source>Match</source>
+        <translation>Treffer</translation>
+    </message>
+</context>
+<context>
     <name>Dialog_assignAttribute</name>
     <message>
         <location filename="../../GUI_UIs/ui_dialog_assign_attribute.ui" line="0"/>

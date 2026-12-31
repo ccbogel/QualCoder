@@ -20,6 +20,7 @@ https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
 
+from dataclasses import dataclass
 from datetime import datetime
 import html as html_lib
 import json
@@ -529,6 +530,67 @@ class PromptSlashReferenceHighlighter(QtGui.QSyntaxHighlighter):
             valid_style = styles.get("valid", {})
             fmt.setBackground(QtGui.QBrush(valid_style.get("background", QtGui.QColor())))
             self.setFormat(match.start(), match.end() - match.start(), fmt)
+
+
+@dataclass(frozen=True)
+class ChatSearchMatch:
+    chat_id: int
+    message_id: int | None
+    text: str
+    start: int
+    end: int
+
+    def excerpt(self) -> tuple[str, str, str]:
+        """Return the text before, inside, and after the highlighted match."""
+        start = max(0, self.start - 32)
+        end = min(len(self.text), self.end + 65)
+        before = re.sub(r"\s+", " ", self.text[start:self.start])
+        after = re.sub(r"\s+", " ", self.text[self.end:end])
+        if start > 0:
+            before = "…" + before
+        if self.message_id is None:
+            before = _("Chat title") + " · " + before
+        if end < len(self.text):
+            after += "…"
+        return before, re.sub(r"\s+", " ", self.text[self.start:self.end]), after
+
+
+class ChatSearchExcerptDelegate(QtWidgets.QStyledItemDelegate):
+    """Draw the matched span in bold using the result row's palette."""
+
+    def paint(self, painter, option, index) -> None:
+        item_option = QtWidgets.QStyleOptionViewItem(option)
+        self.initStyleOption(item_option, index)
+        widget = item_option.widget
+        style = widget.style()
+        text_rect = style.subElementRect(QtWidgets.QStyle.SubElement.SE_ItemViewItemText, item_option, widget)
+        layout = QtGui.QTextLayout(item_option.text, item_option.font)
+        text_option = QtGui.QTextOption()
+        text_option.setWrapMode(QtGui.QTextOption.WrapMode.NoWrap)
+        layout.setTextOption(text_option)
+        start, length = index.data(Qt.ItemDataRole.UserRole)
+        match_format = QtGui.QTextLayout.FormatRange()
+        match_format.start = start
+        match_format.length = length
+        char_format = QtGui.QTextCharFormat()
+        char_format.setFontWeight(QtGui.QFont.Weight.Bold)
+        match_format.format = char_format
+        layout.setFormats([match_format])
+        layout.beginLayout()
+        line = layout.createLine()
+        line.setLineWidth(max(1, text_rect.width()))
+        layout.endLayout()
+        item_option.text = ""
+        style.drawControl(QtWidgets.QStyle.ControlElement.CE_ItemViewItem, item_option, painter, widget)
+        color_role = (QPalette.ColorRole.HighlightedText if item_option.state & QtWidgets.QStyle.StateFlag.State_Selected
+                      else QPalette.ColorRole.Text)
+        painter.save()
+        painter.setClipRect(text_rect, Qt.ClipOperation.IntersectClip)
+        painter.setPen(item_option.palette.color(color_role))
+        layout.draw(painter, QtCore.QPointF(
+            text_rect.left() + 3, text_rect.top() + (text_rect.height() - line.height()) / 2
+        ))
+        painter.restore()
 
 
 class DialogAIChat(QtWidgets.QDialog):
@@ -2473,21 +2535,8 @@ class DialogAIChat(QtWidgets.QDialog):
             id_, name, analysis_type, summary, date, analysis_prompt = chat
             tooltip_text = self._chat_tooltip_text(chat)
 
-            if str(analysis_type).strip().lower() == 'code_analysis':
-                icon = code_analysis_icon(self.app, highlighted=False)
-            elif str(analysis_type).strip().lower() == 'text_analysis':
-                icon = text_analysis_icon(self.app, highlighted=False)
-            elif str(analysis_type).strip().lower() == 'topic_exploration':
-                icon = topic_exploration_icon(self.app, highlighted=False)
-            elif self._is_agent_chat_type(analysis_type):
-                icon = general_chat_icon(self.app, highlighted=False)
-            elif analysis_type == 'topic chat':
-                icon = topic_exploration_icon(self.app, highlighted=False)
-            elif analysis_type == 'text chat':
-                icon = text_analysis_icon(self.app, highlighted=False)
-            elif analysis_type == 'code chat':
-                icon = code_analysis_icon(self.app, highlighted=False)
-            else: # unknown type, ignore this chat altogether
+            icon = self._chat_list_icon(analysis_type)
+            if icon is None:
                 continue
 
             item = QStandardItem(icon, self._display_chat_name(name, analysis_type))
@@ -2498,6 +2547,19 @@ class DialogAIChat(QtWidgets.QDialog):
             self.current_chat_idx = len(self.chat_list) - 1
         self._set_chat_list_current_row(self.current_chat_idx)
         self.chat_list_selection_changed(force_update=True)
+
+    def _chat_list_icon(self, analysis_type: str | None) -> QtGui.QIcon | None:
+        """Return the chat icon for a current or legacy analysis type."""
+        normalized_type = str(analysis_type).strip().lower()
+        if normalized_type == 'code_analysis' or analysis_type == 'code chat':
+            return code_analysis_icon(self.app, highlighted=False)
+        if normalized_type == 'text_analysis' or analysis_type == 'text chat':
+            return text_analysis_icon(self.app, highlighted=False)
+        if normalized_type == 'topic_exploration' or analysis_type == 'topic chat':
+            return topic_exploration_icon(self.app, highlighted=False)
+        if self._is_agent_chat_type(analysis_type):
+            return general_chat_icon(self.app, highlighted=False)
+        return None
 
     def _chat_tooltip_text(self, chat):
         """Build tooltip text for a chat list item."""
@@ -6326,6 +6388,11 @@ data collected. This information will accompany every prompt sent to the AI, res
         results = ui.treeWidget_results
         results.header().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeMode.Interactive)
         results.setColumnWidth(0, 205)
+        results.setItemDelegateForColumn(1, ChatSearchExcerptDelegate(results))
+        current_chat_id = None if self._multi_chat_selection_active else self._chat_id_for_index()
+        if current_chat_id is None:
+            ui.checkBox_all_chats.setChecked(True)
+            ui.checkBox_all_chats.setEnabled(False)
         open_button = ui.buttonBox.button(QtWidgets.QDialogButtonBox.StandardButton.Open)
         open_button.setEnabled(False)
         open_button.setAutoDefault(False)
@@ -6333,36 +6400,55 @@ data collected. This information will accompany every prompt sent to the AI, res
         ui.buttonBox.accepted.connect(dialog.accept)
         ui.buttonBox.rejected.connect(dialog.reject)
         results.itemActivated.connect(dialog.accept)
-        pattern: re.Pattern | None = None
 
-        def clear_results(query: str) -> None:
+        def clear_results() -> None:
             results.clear()
             ui.label_status.clear()
-            ui.pushButton_search.setEnabled(bool(query.strip()))
+            ui.pushButton_search.setEnabled(bool(ui.lineEdit_query.text().strip()))
 
         def run_search() -> None:
-            nonlocal pattern
-            query = ui.lineEdit_query.text()
-            clear_results(query)
-            if not query.strip():
+            clear_results()
+            words = ui.lineEdit_query.text().split()
+            if not words:
                 return
-            pattern = re.compile(r'\s+'.join(re.escape(word) for word in query.split()), re.IGNORECASE)
+            expression = r'\s+'.join(re.escape(word) for word in words)
+            if ui.checkBox_whole_words.isChecked():
+                expression = rf'(?<!\w){expression}(?!\w)'
+            flags = 0 if ui.checkBox_match_case.isChecked() else re.IGNORECASE
+            pattern = re.compile(expression, flags)
+            chat_id_filter = None if ui.checkBox_all_chats.isChecked() else current_chat_id
             QtWidgets.QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
             try:
-                matches = self._find_chat_matches(pattern)
+                matches = self._find_chat_matches(pattern, chat_id_filter)
             except sqlite3.Error:
                 logger.exception("Could not search chat history")
                 ui.label_status.setText(_("Could not search chat history."))
                 return
             finally:
                 QtWidgets.QApplication.restoreOverrideCursor()
+            chats = {chat_id: (self._display_chat_name(name, analysis_type), analysis_type)
+                     for chat_id, name, analysis_type, *_ in self.chat_list}
             items = []
-            for chat_id, message_id, title, excerpt in matches:
-                item = QtWidgets.QTreeWidgetItem([title, excerpt])
-                item.setData(0, Qt.ItemDataRole.UserRole, (chat_id, message_id))
+            previous_chat_id = None
+            for match in matches:
+                title, analysis_type = chats[match.chat_id]
+                first_in_chat = match.chat_id != previous_chat_id
+                before, matched_text, after = match.excerpt()
+                item = QtWidgets.QTreeWidgetItem([title if first_in_chat else "", before + matched_text + after])
+                item.setData(0, Qt.ItemDataRole.UserRole, match)
+                # Qt's text layout uses UTF-16 offsets.
+                item.setData(1, Qt.ItemDataRole.UserRole, (
+                    len(before.encode("utf-16-le")) // 2, len(matched_text.encode("utf-16-le")) // 2
+                ))
+                if first_in_chat:
+                    icon = self._chat_list_icon(analysis_type)
+                    if icon is not None:
+                        item.setIcon(0, icon)
                 item.setToolTip(0, f"<qt>{html_lib.escape(title)}</qt>")
-                item.setToolTip(1, f"<qt>{html_lib.escape(excerpt)}</qt>")
+                item.setToolTip(1, f"<qt>{html_lib.escape(before)}<b>{html_lib.escape(matched_text)}</b>"
+                                   f"{html_lib.escape(after)}</qt>")
                 items.append(item)
+                previous_chat_id = match.chat_id
             results.addTopLevelItems(items)
             if items:
                 results.setCurrentItem(items[0])
@@ -6371,84 +6457,81 @@ data collected. This information will accompany every prompt sent to the AI, res
                 ui.label_status.setText(_("No matching chats or messages found."))
 
         ui.lineEdit_query.textChanged.connect(clear_results)
+        for checkbox in (ui.checkBox_match_case, ui.checkBox_whole_words, ui.checkBox_all_chats):
+            checkbox.toggled.connect(run_search)
         ui.pushButton_search.clicked.connect(run_search)
         ui.lineEdit_query.setFocus()
-        if dialog.exec() and results.currentItem() is not None and pattern is not None:
-            chat_id, message_id = results.currentItem().data(0, Qt.ItemDataRole.UserRole)
-            self._open_chat_match(chat_id, message_id, pattern)
+        if dialog.exec() and results.currentItem() is not None:
+            self._open_chat_match(results.currentItem().data(0, Qt.ItemDataRole.UserRole))
         dialog.deleteLater()
 
-    def _find_chat_matches(self, pattern: re.Pattern) -> list[tuple[int, int | None, str, str]]:
-        """Find one result per matching title or visible message."""
+    def _find_chat_matches(self, pattern: re.Pattern[str], current_chat_id: int | None) -> list[ChatSearchMatch]:
+        """Find every title and message occurrence, grouped in chat list order."""
         titles = {chat_id: self._display_chat_name(name, analysis_type)
-                  for chat_id, name, analysis_type, *_ in self.chat_list}
-        matches = [(chat_id, None, title, _("Chat title"))
-                   for chat_id, title in titles.items() if pattern.search(title)]
-        if self.chat_history_conn is None:
-            return matches
-
+                  for chat_id, name, analysis_type, *_ in self.chat_list
+                  if current_chat_id is None or chat_id == current_chat_id}
+        message_matches: dict[int, list[ChatSearchMatch]] = {}
         document = QtGui.QTextDocument()
-        rows = self.chat_history_conn.execute(
-            "SELECT m.chat_id, m.id, m.msg_type, m.msg_content "
-            "FROM chat_messages AS m JOIN chats AS c ON c.id = m.chat_id "
-            "WHERE m.msg_type IN ('user', 'ai') ORDER BY c.date DESC, c.id DESC, m.id"
-        )
+        sql = "SELECT chat_id, id, msg_type, msg_content FROM chat_messages WHERE msg_type IN ('user', 'ai')"
+        params = ()
+        if current_chat_id is not None:
+            sql += " AND chat_id = ?"
+            params = (current_chat_id,)
+        rows = self.chat_history_conn.execute(sql + " ORDER BY id", params)
         for chat_id, message_id, role, content in rows:
-            title = titles.get(chat_id)
-            if title is None:
+            if chat_id not in titles:
                 continue
             document.setHtml(self._render_markdown_with_prompt_refs(content, style_role=role))
-            plain_text = document.toPlainText()
-            match = pattern.search(plain_text)
-            if match is None:
-                continue
-            start = max(0, match.start() - 45)
-            end = min(len(plain_text), max(match.end() + 65, start + 110))
-            excerpt = " ".join(plain_text[start:end].split())
-            if start > 0:
-                excerpt = "…" + excerpt
-            if end < len(plain_text):
-                excerpt += "…"
-            matches.append((chat_id, message_id, title, excerpt))
+            plain_text = document.toPlainText().strip()
+            for match in pattern.finditer(plain_text):
+                message_matches.setdefault(chat_id, []).append(
+                    ChatSearchMatch(chat_id, message_id, plain_text, *match.span())
+                )
+
+        matches = []
+        for chat_id, title in titles.items():
+            for match in pattern.finditer(title):
+                matches.append(ChatSearchMatch(chat_id, None, title, *match.span()))
+            matches.extend(message_matches.get(chat_id, []))
         return matches
 
-    def _open_chat_match(self, chat_id: int, message_id: int | None, pattern: re.Pattern) -> None:
-        """Open a chat by ID and scroll to the matching message after layout."""
-        row = self.find_chat_idx(chat_id)
+    def _open_chat_match(self, match: ChatSearchMatch) -> None:
+        """Open a chat and reveal the exact matching span after layout."""
+        row = self.find_chat_idx(match.chat_id)
         if row is None:
             return
         self._set_chat_list_current_row(row)
         if self.current_chat_idx != row or self._multi_chat_selection_active:
             return
+        self.transcript.clear_search_highlight()
+        if match.message_id is None:
+            return
 
         def scroll_to_match() -> None:
-            if self._chat_id_for_index() != chat_id or self._multi_chat_selection_active:
+            if self._chat_id_for_index() != match.chat_id or self._multi_chat_selection_active:
                 return
-            self._follow_ai_output_layout = False
-            if message_id is None:
-                self.restore_ai_output_top_anchor({"mode": "top"})
-                return
-            message_row = self._transcript_message_rows.get(message_id)
+            message_row = self._transcript_message_rows.get(match.message_id)
             if message_row is None or message_row >= len(self.transcript.labels):
                 return
+            label = self.transcript.labels[message_row]
+            plain_text = label.text_document().toPlainText()
+            # The rendered label may prepend the author's heading to the searchable body.
+            body_start = plain_text.rfind(match.text)
+            if body_start < 0:
+                return
+            start = len(plain_text[:body_start + match.start].encode("utf-16-le")) // 2
+            end = start + len(match.text[match.start:match.end].encode("utf-16-le")) // 2
+            self._follow_ai_output_layout = False
+            self.transcript.highlight_search_match(message_row, start, end)
             # Refresh the scroll range when switching chats leaves the viewport size unchanged.
             self.transcript.message_layout.activate()
             self.ui.chat_output_layout.activate()
             QtCore.QCoreApplication.sendEvent(
                 self.ui.scrollArea_ai_output, QtCore.QEvent(QtCore.QEvent.Type.LayoutRequest)
             )
-            label = self.transcript.labels[message_row]
-            document = label.text_document()
-            plain_text = document.toPlainText()
-            # Start after the author's heading, which is not part of the search.
-            joins_work = (
-                message_row > 0 and label.property("chatRole") == "ai"
-                and self.transcript.labels[message_row - 1].property("chatRole") == "status"
-            )
-            match = pattern.search(plain_text, 0 if joins_work else plain_text.find("\n") + 1)
-            char_pos = len(plain_text[:match.start()].encode("utf-16-le")) // 2 if match else 0
+            context = min(36, self.ui.scrollArea_ai_output.viewport().height() // 5)
             self.restore_ai_output_top_anchor(
-                {"mode": "message", "index": message_row, "char_pos": char_pos, "offset": -8}
+                {"mode": "message", "index": message_row, "char_pos": start, "offset": -context}
             )
 
         QtCore.QTimer.singleShot(0, scroll_to_match)

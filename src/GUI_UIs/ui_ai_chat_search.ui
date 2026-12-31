@@ -45,6 +45,31 @@
     </layout>
    </item>
    <item>
+    <layout class="QHBoxLayout" name="optionsLayout">
+     <item>
+      <widget class="QCheckBox" name="checkBox_match_case">
+       <property name="text">
+        <string>Match case</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="checkBox_whole_words">
+       <property name="text">
+        <string>Whole words</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QCheckBox" name="checkBox_all_chats">
+       <property name="text">
+        <string>Search all chats</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
     <widget class="QTreeWidget" name="treeWidget_results">
      <property name="rootIsDecorated">
       <bool>false</bool>
@@ -76,6 +101,9 @@
  <tabstops>
   <tabstop>lineEdit_query</tabstop>
   <tabstop>pushButton_search</tabstop>
+  <tabstop>checkBox_match_case</tabstop>
+  <tabstop>checkBox_whole_words</tabstop>
+  <tabstop>checkBox_all_chats</tabstop>
   <tabstop>treeWidget_results</tabstop>
  </tabstops>
  <resources/>

@@ -17481,5 +17481,21 @@ msgstr "Keine Prompts verfügbar"
 msgid "No configured AI profiles"
 msgstr "Keine eingerichteten KI-Profile"
 
+#: src/qualcoder/ai_chat.py
+msgid "Chat title"
+msgstr "Chat-Titel"
+
+#: src/qualcoder/ai_chat.py
+msgid "Could not search chat history."
+msgstr "Der Chat-Verlauf konnte nicht durchsucht werden."
+
+#: src/qualcoder/ai_chat.py
+msgid "Matches found: {count}"
+msgstr "Treffer: {count}"
+
+#: src/qualcoder/ai_chat.py
+msgid "No matching chats or messages found."
+msgstr "Keine passenden Chats oder Nachrichten gefunden."
+
 #~ msgid "AI provider"
 #~ msgstr "KI-Anbieter"

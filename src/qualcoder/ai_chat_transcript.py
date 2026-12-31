@@ -116,6 +116,7 @@ class ChatTranscript(QtWidgets.QWidget):
         self._work_html: dict[int, str] = {}
         self._work_expanded: dict[int, bool] = {}
         self._chat_id: int | None = None
+        self._search_highlight: tuple[int, str] | None = None
         self._selection: tuple[TextPosition, TextPosition] | None = None
         self._anchor: TextPosition | None = None
         self._caret: TextPosition | None = None
@@ -167,13 +168,51 @@ class ChatTranscript(QtWidgets.QWidget):
 
     def html_content(self) -> str:
         """Return the combined rich text for chat export."""
-        return "".join(
+        parts = [
             self._agent_work[index].heading_html + self._work_html[index]
             if index in self._agent_work else label.text()
             for index, label in enumerate(self.labels)
-        )
+        ]
+        if self._search_highlight is not None:
+            index, original_html = self._search_highlight
+            parts[index] = original_html
+        return "".join(parts)
+
+    def highlight_search_match(self, index: int, start: int, end: int) -> None:
+        """Mark a search result independently of the user's text selection.
+
+        Args:
+            index: Row of the message containing the match.
+            start: Start of the match in Qt UTF-16 document positions.
+            end: Exclusive end of the match in the same positions.
+        """
+        self.clear_search_highlight()
+        label = self.labels[index]
+        document = label.text_document().clone()
+        cursor = QtGui.QTextCursor(document)
+        cursor.setPosition(start)
+        cursor.setPosition(end, QtGui.QTextCursor.MoveMode.KeepAnchor)
+        match_format = QtGui.QTextCharFormat()
+        palette = label.palette()
+        match_format.setBackground(palette.brush(QtGui.QPalette.ColorRole.Highlight))
+        match_format.setForeground(palette.brush(QtGui.QPalette.ColorRole.HighlightedText))
+        cursor.mergeCharFormat(match_format)
+        self._search_highlight = (index, label.text())
+        label.setText(document.toHtml())
+        self._apply_label_selection(index)
+
+    def clear_search_highlight(self) -> None:
+        """Restore the original rich text for the marked message."""
+        if self._search_highlight is not None:
+            index, original_html = self._search_highlight
+            self._search_highlight = None
+            self._set_label_html(index, original_html)
 
     def _set_label_html(self, index: int, html_string: str) -> None:
+        if self._search_highlight is not None and self._search_highlight[0] == index:
+            if self._search_highlight[1] == html_string:
+                return
+            self._search_highlight = None
         label = self.labels[index]
         if label.text() != html_string:
             label.setText(html_string)
@@ -207,6 +246,8 @@ class ChatTranscript(QtWidgets.QWidget):
                 return
 
     def _remove_rows(self, first: int) -> None:
+        if self._search_highlight is not None and self._search_highlight[0] >= first:
+            self._search_highlight = None
         if first < len(self.labels) and (
             self._pressed_at is not None
             or any(point is not None and point[0] >= first for point in (self._anchor, self._caret))
