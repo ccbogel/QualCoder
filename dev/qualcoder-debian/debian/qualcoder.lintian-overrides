@@ -1,0 +1,6 @@
+# PyInstaller distributes prebuilt third-party libraries.
+# Security updates for these copies are delivered with QualCoder releases.
+qualcoder binary: embedded-library * [usr/lib/qualcoder/_internal/*]
+
+# Preserve prebuilt wheel binaries because strip and dwz cannot process them reliably.
+qualcoder binary: unstripped-binary-or-object [usr/lib/qualcoder/_internal/*]
