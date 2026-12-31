@@ -28,6 +28,7 @@ import pymupdf
 import logging
 import math
 from pathlib import Path
+import re
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 import sqlite3
 
@@ -54,7 +55,7 @@ from .view_graph_appearance import (GraphAppearanceMixin, GraphLayoutMixin, NODE
                                     paint_text_halo)
 from .view_graph_links import (GraphLinksMixin, add_memo_link_actions, add_segment_link_actions,
                                assign_parallel_line_shifts, code_has_linked_segments, drop_outdated_hidden_kinds,
-                               hidden_link_kinds, hide_link_kind, label_line_ends, line_may_show, link_kind,
+                               hidden_link_kinds, hide_link_kind, label_line_ends, line_may_show,
                                loaded_memo_source_id, memo_has_links, memo_headings, memo_nodes_joined_to_their_item,
                                memo_owner_caption, move_memo_off_other_nodes, saved_hidden_link_kinds,
                                shifted_line_ends, show_nodes_hidden_with_links, stored_memo_source_id)
@@ -86,6 +87,8 @@ _MEMO_LINE_ID_OFFSET = 1_000_000_000
 # Limits of the graph image copied to the clipboard. A larger graph is scaled down to fit
 CLIPBOARD_IMAGE_MAX_SIDE = 12_000
 CLIPBOARD_IMAGE_MAX_PIXELS = 24_000_000
+# Not allowed in XML, e.g. the page breaks in the text of a pdf
+CONTROL_CHARACTERS = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]")
 
 
 def table_has_columns(conn, table, columns):
@@ -418,9 +421,66 @@ def show_segment_context(app, segment, kind, coding_id, dialog):
     dialog.exec()
 
 
+def show_code_segments(scene, cids, show):
+    """ Show or hide the coded segments of these codes, which follow their code node. """
+    for item in scene.items():
+        if isinstance(item, (FreeTextGraphicsItem, PixmapGraphicsItem, AVGraphicsItem)) \
+                and item.code_or_cat.get('cid') is not None and item.code_or_cat['cid'] in cids \
+                and not (show and getattr(item, 'hidden_with_links', None)):
+            item.setVisible(show)
+
+
+# isvisible value of a code saved collapsed, with its own coded segments hidden
+COLLAPSED_CODE = 2
+
+
+def visibility_to_save(node):
+    """ isvisible value of a code or category node: 0 hidden, 1 shown, or COLLAPSED_CODE. """
+    cid = node.code_or_cat.get('cid')
+    if cid is not None and node.is_collapsed and node.isVisible():
+        for item in node.scene().items():
+            if isinstance(item, (FreeTextGraphicsItem, PixmapGraphicsItem, AVGraphicsItem)) \
+                    and item.code_or_cat.get('cid') == cid and not item.isVisible() \
+                    and not getattr(item, 'hidden_with_links', None):
+                return COLLAPSED_CODE
+    return int(node.isVisible())
+
+
+def is_membership_line(line):
+    """ A line the graph adds by itself from a case or file to the codes and categories used in it,
+    not a relation drawn by the user. The comparison models label it with a number. """
+    if line.label:
+        return line.label.isdigit()
+    return line.line_type == QtCore.Qt.PenStyle.DotLine and line.color in ("orange", "blue")
+
+
+def is_segment_cooccurrence_line(line):
+    """ Blue dotted line without arrow between a coded segment and the node of another code. """
+    if line.label or line.color != "blue" or line.arrow_mode != "none" \
+            or line.line_type != QtCore.Qt.PenStyle.DotLine:
+        return False
+    for segment, node in ((line.from_widget, line.to_widget), (line.to_widget, line.from_widget)):
+        if isinstance(segment, (FreeTextGraphicsItem, PixmapGraphicsItem, AVGraphicsItem)) \
+                and isinstance(node, TextGraphicsItem) and node.code_or_cat.get('cid') is not None:
+            return segment.code_or_cat.get('cid') not in (None, node.code_or_cat['cid'])
+    return False
+
+
+def take_shown_attributes(node):
+    """ The text saved for a case or file node has its attributes when they were shown.
+    Set them apart, so they can be hidden. """
+    shown = node.get_attributes().replace("<br>", "\n")
+    if shown and node.text.endswith(shown):
+        node.text = node.text[:-len(shown)]
+        node.show_attributes = True
+
+
 # shared by ViewGraph.load_graph and the graph picker preview
 def apply_saved_graph_visibility(scene):
-    """ Restore collapsed state and hide segments whose code node is hidden. """
+    """ Restore collapsed state and hide segments whose code node is hidden or collapsed. """
+    collapsed_cids = [item.code_or_cat['cid'] for item in scene.items()
+                      if isinstance(item, TextGraphicsItem) and item.is_collapsed]
+    show_code_segments(scene, collapsed_cids, False)
     for item in scene.items():
         if type(item).__name__ == "TextGraphicsItem":
             children_names = item.code_or_cat.get('child_names', [])
@@ -442,6 +502,10 @@ def apply_saved_graph_visibility(scene):
                                         and node.code_or_cat.get('cid') == item_cid), None)
                     if parent_node and not parent_node.isVisible():
                         item.hide()
+    for line in scene.items():
+        if isinstance(line, (LinkGraphicsItem, FreeLineGraphicsItem)) \
+                and not (line.from_widget.isVisible() and line.to_widget.isVisible()):
+            line.hide()
 
 
 # DialogMemo doubles as QualCoder's generic plain-text editor; the graph
@@ -669,35 +733,40 @@ def position_line_label(line_item, p1, p2):
 
 # shared handle-sync logic for every node class with per-item handles.
 def sync_handles_with_selection(node):
-    """ Show ConnectionHandle + ResizeHandle on `node` only if it is the SOLE selected item.
+    """ Show ConnectionHandle + ResizeHandle on the SOLE selected node only.
     Idempotent and tolerant against C++ object destruction. """
-    scene = node.scene()
-    if scene is None:
-        return
     try:
-        should_show = node.isSelected() and len(scene.selectedItems()) == 1
+        scene = node.scene()
     except RuntimeError:
         return
-    if should_show:
-        if not hasattr(node, '_conn_handle') or node._conn_handle is None:
-            node._conn_handle = ConnectionHandleItem(node)
-        if not hasattr(node, '_resize_handle') or node._resize_handle is None:
-            node._resize_handle = ResizeHandleItem(node, "bottom_right")
+    if scene is None:
         return
-    if hasattr(node, '_conn_handle') and node._conn_handle is not None:
+    selected = scene.selectedItems()
+    sole_node = selected[0] if len(selected) == 1 else None
+    previous_node = getattr(scene, '_node_with_handles', None)
+    if previous_node is not None and previous_node is not sole_node:
+        remove_handles(previous_node)
+    if sole_node is not None:
+        if getattr(sole_node, '_conn_handle', None) is None:
+            sole_node._conn_handle = ConnectionHandleItem(sole_node)
+        if getattr(sole_node, '_resize_handle', None) is None:
+            sole_node._resize_handle = ResizeHandleItem(sole_node, "bottom_right")
+    scene._node_with_handles = sole_node
+
+
+def remove_handles(node):
+    """ Take the handles off a node, also when the node is out of the scene waiting for an undo. """
+    for name in ('_conn_handle', '_resize_handle'):
+        handle = getattr(node, name, None)
+        if handle is None:
+            continue
         try:
-            if node._conn_handle.scene() == scene:
-                scene.removeItem(node._conn_handle)
+            handle.setParentItem(None)
+            if handle.scene() is not None:
+                handle.scene().removeItem(handle)
         except RuntimeError:
-            pass
-        node._conn_handle = None
-    if hasattr(node, '_resize_handle') and node._resize_handle is not None:
-        try:
-            if node._resize_handle.scene() == scene:
-                scene.removeItem(node._resize_handle)
-        except RuntimeError:
-            pass
-        node._resize_handle = None
+            pass  # already destroyed with its node
+        setattr(node, name, None)
 
 
 # shared add_linked_categories logic for Case and File items.
@@ -822,9 +891,9 @@ class GraphSynchronizer:
         self._pending_full = False
         self._syncing = False
         self._detached = False
-        # Per-run flags consumed by the pipeline
-        self._code_tree_changed = True
+        # Per-run data consumed by the pipeline
         self._coding_changed = True
+        self._code_names = {}  # names by cid, with the qdpx workaround
         self._timer = QtCore.QTimer()
         self._timer.setSingleShot(True)
         self._timer.setInterval(200)
@@ -886,10 +955,8 @@ class GraphSynchronizer:
         self._syncing = True
         try:
             if tables_set is None:
-                self._code_tree_changed = True
                 self._coding_changed = True
             else:
-                self._code_tree_changed = bool({"code_cat", "code_name"} & tables_set)
                 self._coding_changed = bool({"code_text", "code_image", "code_av"}
                                             & tables_set)
             self._reload_codes_and_categories()
@@ -917,6 +984,7 @@ class GraphSynchronizer:
             for cat in self.vg.categories:
                 if code['name'] == cat['name']:
                     code['name'] = code['name'] + " "
+        self._code_names = {code['cid']: code['name'] for code in self.vg.codes}
 
     # ----- PHASE 1: DB metadata sync (saved-graph tables only) -----
     def _sync_saved_graph_metadata(self):
@@ -1060,24 +1128,15 @@ class GraphSynchronizer:
             res = cur.fetchone()
             if not res:
                 return False
-            item.code_or_cat['name'] = res[0]
+            base_name = self._code_names.get(cid, res[0])
+            item.code_or_cat['name'] = base_name
             item.code_or_cat['color'] = res[1]
             item.code_or_cat['memo'] = res[2]
             item.code_or_cat['catid'] = res[3]
             item.code_or_cat['supercid'] = res[4]  # (sub-codes)
             item.setDefaultTextColor(QtGui.QColor(TextColor(res[1]).recommendation))
             item.setToolTip(_("Code") + ": " + res[2])
-            base_name = res[0]
             new_memo = res[2]
-            if self._code_tree_changed:
-                for c in self.vg.codes:
-                    if c['cid'] == cid:
-                        item.code_or_cat['color'] = c['color']
-                        item.code_or_cat['name'] = c['name']
-                        item.code_or_cat['supercid'] = c.get('supercid')  # (sub-codes)
-                        item.setDefaultTextColor(QtGui.QColor(TextColor(c['color']).recommendation))
-                        base_name = c['name']
-                        break
             item.update()
         elif catid is not None:
             cur.execute("select name, ifnull(memo,''), supercatid from code_cat where catid=?", [catid])
@@ -1091,12 +1150,6 @@ class GraphSynchronizer:
             item.setToolTip(_("Category") + ": " + res[1])
             base_name = res[0]
             new_memo = res[1]
-            if self._code_tree_changed:
-                for cat in self.vg.categories:
-                    if cat['catid'] == catid:
-                        item.code_or_cat['name'] = cat['name']
-                        base_name = cat['name']
-                        break
             item.update()
         if base_name:
             if "\nMEMO:" in item.text:
@@ -1339,7 +1392,8 @@ class GraphSynchronizer:
                 is_seg_tw = type(tw).__name__ in segment_types
                 is_code_fw = type(fw).__name__ == "TextGraphicsItem" and fw.code_or_cat.get('cid') is not None
                 if (is_seg_fw and is_code_tw) or (is_seg_tw and is_code_fw):
-                    if (getattr(line, 'label', '') or '') != '':
+                    # Lines drawn by the user stay, the automatic ones are dotted
+                    if line.label or line.line_type == QtCore.Qt.PenStyle.SolidLine:
                         continue
                     seg = fw if is_seg_fw else tw
                     code = tw if is_code_tw else fw
@@ -1357,12 +1411,14 @@ class GraphSynchronizer:
                                 if cur_c.fetchone()[0] > 0:
                                     keep_line = True
                         elif type(seg).__name__ == "PixmapGraphicsItem" and getattr(seg, 'imid', -1) > 0:
-                            cur_c.execute("select id, x1, y1, width, height from code_image where imid=?", [seg.imid])
+                            cur_c.execute("select id, x1, y1, width, height, ifnull(pdf_page, -1) from code_image "
+                                          "where imid=?", [seg.imid])
                             seg_info = cur_c.fetchone()
                             if seg_info:
                                 cur_c.execute("select count(*) from code_image where id=? and cid=? "
+                                              "and ifnull(pdf_page, -1) = ? "
                                               "and x1 < ? and (x1+width) > ? and y1 < ? and (y1+height) > ?",
-                                              [seg_info[0], code_cid,
+                                              [seg_info[0], code_cid, seg_info[5],
                                                seg_info[1] + seg_info[3], seg_info[1],
                                                seg_info[2] + seg_info[4], seg_info[2]])
                                 if cur_c.fetchone()[0] > 0:
@@ -1409,66 +1465,27 @@ class GraphSynchronizer:
     def _sync_case_and_file_links(self):
         """ Auto-link Case/File nodes to code nodes (and category nodes) based on coded contents.
         Removes obsolete connections and adds missing ones. """
-        cur = self.vg.app.conn.cursor()
         case_nodes = [n for n in self.vg.scene.items() if type(n).__name__ == "CaseTextGraphicsItem"]
         file_nodes = [n for n in self.vg.scene.items() if type(n).__name__ == "FileTextGraphicsItem"]
         code_nodes = [n for n in self.vg.scene.items()
                       if type(n).__name__ == "TextGraphicsItem" and n.code_or_cat.get('cid') is not None]
-        # Remove obsolete Case/File <-> Code lines
+        coded_cids = {node: self._coded_cids(node) for node in case_nodes + file_nodes}
+        coded_catids = {node: {code['catid'] for code in self.vg.codes if code['cid'] in cids}
+                        for node, cids in coded_cids.items()}
+        # Remove obsolete Case/File lines to codes and categories
         for line in list(self.vg.scene.items()):
-            if type(line).__name__ == "FreeLineGraphicsItem":
-                fw = getattr(line, 'from_widget', None)
-                tw = getattr(line, 'to_widget', None)
-                if not (fw and tw):
-                    continue
-                is_case_fw = type(fw).__name__ == "CaseTextGraphicsItem"
-                is_code_tw = type(tw).__name__ == "TextGraphicsItem" and tw.code_or_cat.get('cid') is not None
-                is_case_tw = type(tw).__name__ == "CaseTextGraphicsItem"
-                is_code_fw = type(fw).__name__ == "TextGraphicsItem" and fw.code_or_cat.get('cid') is not None
-                if (is_case_fw and is_code_tw) or (is_case_tw and is_code_fw):
-                    case_node = fw if is_case_fw else tw
-                    code_node = tw if is_code_tw else fw
-                    sql = ("select sum(c) from ("
-                           "select count(ct.cid) as c from code_text ct "
-                           "join case_text cas on cas.fid=ct.fid "
-                           "and ct.pos0 >= cas.pos0 and ct.pos1 <= cas.pos1 "
-                           "where cas.caseid=? and ct.cid=? "
-                           "union all select count(ci.cid) as c from code_image ci "
-                           "join case_text cas on cas.fid=ci.id where cas.caseid=? and ci.cid=? "
-                           "union all select count(cav.cid) as c from code_av cav "
-                           "join case_text cas on cas.fid=cav.id where cas.caseid=? and cav.cid=? )")
-                    caseid = case_node.case_id
-                    cid = code_node.code_or_cat.get('cid')
-                    cur.execute(sql, [caseid, cid, caseid, cid, caseid, cid])
-                    res = cur.fetchone()
-                    if not res or res[0] is None or res[0] == 0:
+            if type(line).__name__ != "FreeLineGraphicsItem" or not is_membership_line(line):
+                continue
+            for owner, node in ((line.from_widget, line.to_widget), (line.to_widget, line.from_widget)):
+                if owner in coded_cids and type(node).__name__ == "TextGraphicsItem":
+                    cid = node.code_or_cat.get('cid')
+                    if (cid is not None and cid not in coded_cids[owner]) or \
+                            (cid is None and node.code_or_cat.get('catid') not in coded_catids[owner]):
                         self.vg.scene.removeItem(line)
-                is_file_fw = type(fw).__name__ == "FileTextGraphicsItem"
-                is_file_tw = type(tw).__name__ == "FileTextGraphicsItem"
-                if (is_file_fw and is_code_tw) or (is_file_tw and is_code_fw):
-                    file_node = fw if is_file_fw else tw
-                    code_node = tw if is_code_tw else fw
-                    sql_files = ("select sum(c) from ("
-                                 "select count(cid) as c from code_text where fid=? and cid=? "
-                                 "union all select count(cid) as c from code_image where id=? and cid=? "
-                                 "union all select count(cid) as c from code_av where id=? and cid=? )")
-                    fid = file_node.file_id
-                    cid = code_node.code_or_cat.get('cid')
-                    cur.execute(sql_files, [fid, cid, fid, cid, fid, cid])
-                    res = cur.fetchone()
-                    if not res or res[0] is None or res[0] == 0:
-                        self.vg.scene.removeItem(line)
-        # Cases -> Codes. Same three tables as the prune above
+                    break
+        # Cases -> Codes
         for case_node in case_nodes:
-            cur.execute("select distinct ct.cid from code_text ct "
-                        "join case_text cas on cas.fid=ct.fid "
-                        "and ct.pos0 >= cas.pos0 and ct.pos1 <= cas.pos1 where cas.caseid=? "
-                        "union select distinct ci.cid from code_image ci "
-                        "join case_text cas on cas.fid=ci.id where cas.caseid=? "
-                        "union select distinct cav.cid from code_av cav "
-                        "join case_text cas on cas.fid=cav.id where cas.caseid=?",
-                        [case_node.case_id, case_node.case_id, case_node.case_id])
-            case_cids = {r[0] for r in cur.fetchall()}
+            case_cids = coded_cids[case_node]
             for code_node in code_nodes:
                 cid = code_node.code_or_cat.get('cid')
                 if cid in case_cids:
@@ -1484,11 +1501,7 @@ class GraphSynchronizer:
                         self.vg.scene.addItem(line)
         # Files -> Codes
         for file_node in file_nodes:
-            cur.execute("select distinct cid from code_text where fid=? "
-                        "union select distinct cid from code_image where id=? "
-                        "union select distinct cid from code_av where id=?",
-                        [file_node.file_id, file_node.file_id, file_node.file_id])
-            file_cids = {r[0] for r in cur.fetchall()}
+            file_cids = coded_cids[file_node]
             for code_node in code_nodes:
                 cid = code_node.code_or_cat.get('cid')
                 if cid in file_cids:
@@ -1508,17 +1521,7 @@ class GraphSynchronizer:
                      and n.code_or_cat.get('cid') is None
                      and n.code_or_cat.get('catid') is not None]
         for case_node in case_nodes:
-            # Same three tables as Cases -> Codes above
-            cur.execute("select distinct cn.catid from code_name cn where cn.catid is not null and cn.cid in "
-                        "(select distinct ct.cid from code_text ct "
-                        "join case_text cas on cas.fid=ct.fid "
-                        "and ct.pos0 >= cas.pos0 and ct.pos1 <= cas.pos1 where cas.caseid=? "
-                        "union select distinct ci.cid from code_image ci "
-                        "join case_text cas on cas.fid=ci.id where cas.caseid=? "
-                        "union select distinct cav.cid from code_av cav "
-                        "join case_text cas on cas.fid=cav.id where cas.caseid=?)",
-                        [case_node.case_id, case_node.case_id, case_node.case_id])
-            case_catids = {r[0] for r in cur.fetchall()}
+            case_catids = coded_catids[case_node]
             for cat_node in cat_nodes:
                 if cat_node.code_or_cat.get('catid') in case_catids:
                     line_exists = any(type(item).__name__ == "FreeLineGraphicsItem" and
@@ -1533,12 +1536,7 @@ class GraphSynchronizer:
                             line.hide()
                         self.vg.scene.addItem(line)
         for file_node in file_nodes:
-            cur.execute("select distinct cn.catid from code_name cn where cn.catid is not null and cn.cid in "
-                        "(select distinct cid from code_text where fid=? "
-                        "union select distinct cid from code_image where id=? "
-                        "union select distinct cid from code_av where id=?)",
-                        [file_node.file_id, file_node.file_id, file_node.file_id])
-            file_catids = {r[0] for r in cur.fetchall()}
+            file_catids = coded_catids[file_node]
             for cat_node in cat_nodes:
                 if cat_node.code_or_cat.get('catid') in file_catids:
                     line_exists = any(type(item).__name__ == "FreeLineGraphicsItem" and
@@ -1552,6 +1550,21 @@ class GraphSynchronizer:
                         if not cat_node.isVisible():
                             line.hide()
                         self.vg.scene.addItem(line)
+
+    def _coded_cids(self, node):
+        """ Codes used in the text, images and A/V of a case or file node. """
+        cur = self.vg.app.conn.cursor()
+        if type(node).__name__ == "CaseTextGraphicsItem":
+            cur.execute("select ct.cid from code_text ct join case_text cas on cas.fid=ct.fid "
+                        "and ct.pos0 >= cas.pos0 and ct.pos1 <= cas.pos1 where cas.caseid=? "
+                        "union select ci.cid from code_image ci "
+                        "join case_text cas on cas.fid=ci.id where cas.caseid=? "
+                        "union select cav.cid from code_av cav "
+                        "join case_text cas on cas.fid=cav.id where cas.caseid=?", [node.case_id] * 3)
+        else:
+            cur.execute("select cid from code_text where fid=? union select cid from code_image where id=? "
+                        "union select cid from code_av where id=?", [node.file_id] * 3)
+        return {r[0] for r in cur.fetchall()}
 
     def _sync_line_visibility(self):
         """ Update line visibility based on endpoint visibility, and redraw if coding changed.
@@ -1593,7 +1606,7 @@ class DialogSelectCodedSegments(QDialog):
         """
         super().__init__(parent)
         self.app = app
-        self.setWindowTitle(f"Import coded segments: {code_name}")
+        self.setWindowTitle(_("Import coded segments") + f": {code_name}")
         self.setMinimumSize(700, 520)
         self.text_codings = text_codings
         self.image_codings = image_codings
@@ -1609,7 +1622,7 @@ class DialogSelectCodedSegments(QDialog):
         layout = QtWidgets.QVBoxLayout(self)
 
         # --- TEXT section
-        label_text = QtWidgets.QLabel(f"Text segments ({len(text_codings)})")
+        label_text = QtWidgets.QLabel(_("Text segments") + f" ({len(text_codings)})")
         label_text.setStyleSheet("font-weight: bold; margin-top: 4px;")
         layout.addWidget(label_text)
         self.list_text = QtWidgets.QListWidget()
@@ -1623,7 +1636,7 @@ class DialogSelectCodedSegments(QDialog):
                 display = f"{tc['codename']}: {display}"
             display += self._cooc_suffix(tc)
             item = QtWidgets.QListWidgetItem(display)
-            item.setToolTip(f"Code: {tc['codename']}\nFile: {tc['filename']}\n{tc['name'][:300]}"
+            item.setToolTip(_("Code: ") + f"{tc['codename']}\n" + _("File: ") + f"{tc['filename']}\n{tc['name'][:300]}"
                             + self._cooc_tooltip(tc))
             self.list_text.addItem(item)
         layout.addWidget(self.list_text, stretch=3)
@@ -1633,7 +1646,7 @@ class DialogSelectCodedSegments(QDialog):
 
         # --- IMAGE sub-section
         v_img = QtWidgets.QVBoxLayout()
-        label_img = QtWidgets.QLabel(f"Image segments ({len(image_codings)})")
+        label_img = QtWidgets.QLabel(_("Image segments") + f" ({len(image_codings)})")
         label_img.setStyleSheet("font-weight: bold; margin-top: 4px;")
         v_img.addWidget(label_img)
         self.list_image = QtWidgets.QListWidget()
@@ -1675,22 +1688,22 @@ class DialogSelectCodedSegments(QDialog):
         # --- Select All / Import / Cancel buttons
         btn_layout = QtWidgets.QHBoxLayout()
 
-        self.btn_select_all = QtWidgets.QPushButton("Select All")
+        self.btn_select_all = QtWidgets.QPushButton(_("Select all"))
         self.btn_select_all.clicked.connect(self.select_all)
         btn_layout.addWidget(self.btn_select_all)
 
-        self.btn_deselect_all = QtWidgets.QPushButton("Deselect All")
+        self.btn_deselect_all = QtWidgets.QPushButton(_("Deselect all"))
         self.btn_deselect_all.clicked.connect(self.deselect_all)
         btn_layout.addWidget(self.btn_deselect_all)
 
         btn_layout.addStretch()
 
-        self.btn_import = QtWidgets.QPushButton("Import selected")
+        self.btn_import = QtWidgets.QPushButton(_("Import selected"))
         self.btn_import.setDefault(True)
         self.btn_import.clicked.connect(self.do_import)
         btn_layout.addWidget(self.btn_import)
 
-        self.btn_cancel = QtWidgets.QPushButton("Cancel")
+        self.btn_cancel = QtWidgets.QPushButton(_("Cancel"))
         self.btn_cancel.clicked.connect(self.reject)
         btn_layout.addWidget(self.btn_cancel)
 
@@ -1892,7 +1905,10 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         if not ok:
             return
         self._save_undo_state()  # snapshot before clearing
-        self.scene.clear()
+        # scene.clear() destroys the items, so undo could not bring them back
+        for item in list(self.scene.items()):
+            if item.parentItem() is None and item.scene() is self.scene:
+                self.scene.removeItem(item)
         self.hidden_link_kinds = set()
         self.scene.set_width(990)
         self.scene.set_height(650)
@@ -1900,6 +1916,13 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         self.ui.label_loaded_graph.setToolTip("")
         # clear loaded_graph so Phase 1 of the synchronizer skips DB sync
         self.loaded_graph = None
+
+    def _show_loaded_graph_name(self):
+        """ Name and description of the loaded graph, beside its buttons. """
+
+        self.ui.label_loaded_graph.setText(
+            _("Changing to another report will lose unsaved graph.") + "\n" + self.loaded_graph['name'])
+        self.ui.label_loaded_graph.setToolTip(self.loaded_graph['description'])
 
     def remove_selected_nodes(self):
         """ Remove every selected node and its connected lines, with undo snapshot.
@@ -1944,7 +1967,8 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
 
         snapshot = {'nodes': [], 'lines': [],
                     'graph_style': (self.graph_node_shape, self.graph_size_mode, self.graph_line_mode),
-                    'hidden_link_kinds': set(self.hidden_link_kinds)}
+                    'hidden_link_kinds': set(self.hidden_link_kinds),
+                    'show_frequencies': self.show_frequencies, 'loaded_graph': self.loaded_graph}
         for item in self.scene.items():
             cls_name = type(item).__name__
             # Nodes
@@ -1994,7 +2018,7 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
                         'in_scene': item.scene() == self.scene,
                     }
                     for attr in ('color', 'line_width', 'line_type', 'arrow_mode',
-                                 'label', '_is_cooc_line', 'width_mode'):
+                                 'label', '_is_cooc_line', 'width_mode', 'hidden_by_user'):
                         if hasattr(item, attr):
                             try:
                                 line_data[attr] = getattr(item, attr)
@@ -2050,6 +2074,10 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         if snapshot.get('graph_style'):
             self.graph_node_shape, self.graph_size_mode, self.graph_line_mode = snapshot['graph_style']
         self.hidden_link_kinds = set(snapshot.get('hidden_link_kinds', ()))
+        self.show_frequencies = snapshot['show_frequencies']
+        if self.loaded_graph is None and snapshot['loaded_graph'] is not None:  # undo of Clear
+            self.loaded_graph = snapshot['loaded_graph']
+            self._show_loaded_graph_name()
 
         def _is_alive(_it):
             if _it is None:
@@ -2127,7 +2155,10 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
                         pass
                     if 'text' in node_data:
                         try:
-                            item.setPlainText(node_data['text'])
+                            if node_data.get('show_attributes', False):
+                                item.setHtml(item.text + item.get_attributes())
+                            else:
+                                item.setPlainText(node_data['text'])
                         except Exception:
                             pass
                     if 'text_width' in node_data:
@@ -2199,6 +2230,8 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
                     item._is_cooc_line = line_data['_is_cooc_line']
                 if 'width_mode' in line_data:
                     item.width_mode = line_data['width_mode']
+                if 'hidden_by_user' in line_data:
+                    item.hidden_by_user = line_data['hidden_by_user']
                 if hasattr(item, 'redraw'):
                     item.redraw()
             except RuntimeError:
@@ -2370,6 +2403,8 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
                     cooc_line.arrow_mode = "none"
                     cooc_line._is_cooc_line = True  # mark for future detection/removal
                     self.scene.addItem(cooc_line)
+                    if not line_may_show(cooc_line, ()):
+                        cooc_line.hide()
                     added += 1
         return added
 
@@ -2709,9 +2744,10 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
             add_to_scene = True
             for scene_item in self.scene.items():
                 if isinstance(scene_item, TextGraphicsItem):
-                    if scene_item.code_or_cat['name'] == code_or_category['name'] and \
-                            scene_item.code_or_cat['catid'] == code_or_category['catid'] and \
-                            scene_item.code_or_cat['cid'] == code_or_category['cid']:
+                    # By id only, as the code may have been renamed or moved to another category
+                    if scene_item.code_or_cat['cid'] == code_or_category['cid'] and \
+                            (code_or_category['cid'] is not None or
+                             scene_item.code_or_cat['catid'] == code_or_category['catid']):
                         add_to_scene = False
             if add_to_scene:
                 self.scene.addItem(TextGraphicsItem(self.app, code_or_category))
@@ -2783,8 +2819,13 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         if not ok:
             return
         selected = ui.get_selected()
+        self._save_undo_state()
         for s in selected:
             s['item'].show()
+            if isinstance(s['item'], LinkGraphicsItem):
+                s['item'].hidden_by_user = False
+            elif s['item'].code_or_cat['cid'] is not None:
+                show_code_segments(self.scene, [s['item'].code_or_cat['cid']], True)
         # centralized hook also syncs tooltips/data, lines and minimap
         self.finalize_graph_operation(fit_view=False)
 
@@ -3033,16 +3074,18 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
             return
         if action in link_toggle_actions:
             self._toggle_link_display(link_toggle_actions[action])
+        # new items go where the menu was opened, also when the view is zoomed or scrolled
+        scene_position = self.ui.graphicsView.mapToScene(position).toPoint()
         if action == action_add_text_item:
-            self.add_text_item_to_graph(position.x(), position.y())
+            self.add_text_item_to_graph(scene_position.x(), scene_position.y())
         if action == action_add_coded_text:
-            self.add_coded_text_of_text_files(position.x(), position.y())
+            self.add_coded_text_of_text_files(scene_position.x(), scene_position.y())
         if action == action_add_coded_image:
-            self.add_codes_of_image_files(position.x(), position.y())
+            self.add_codes_of_image_files(scene_position.x(), scene_position.y())
         if action == action_add_coded_av:
-            self.add_codes_of_av_files(position.x(), position.y())
+            self.add_codes_of_av_files(scene_position.x(), scene_position.y())
         if action == action_memos:
-            self.add_memos_of_coded(position.x(), position.y())
+            self.add_memos_of_coded(scene_position.x(), scene_position.y())
         if action == action_add_line:
             self.add_lines_to_graph()
         if action == action_organize_graph:
@@ -3124,7 +3167,7 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         nodes_by_cid = {n.code_or_cat['cid']: n for n in code_nodes}
         rows = code_cooccurrences(self.app.conn, cids=list(nodes_by_cid.keys()))
         if not rows:
-            Message(self.app, _("No co-ocurrences"),
+            Message(self.app, _("No co-occurrences"),
                     _("The selected codes have no overlapping segments.")).exec()
             return
         keep = {cid: {'text': set(), 'image': set(), 'av': set()} for cid in nodes_by_cid}
@@ -3735,19 +3778,9 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         selected = ui.get_selected()
         if not selected:
             return
-        text_from = selected['name']
-        from_item = None
-        for item in self.scene.items():
-            if isinstance(item, TextGraphicsItem) or isinstance(item, FreeTextGraphicsItem) or \
-                    isinstance(item, FileTextGraphicsItem) or isinstance(item, CaseTextGraphicsItem) or \
-                    isinstance(item, PixmapGraphicsItem) or isinstance(item, AVGraphicsItem):
-                if item.text == text_from:
-                    from_item = item
-        # To Items selection, remove the from item, and remove matching text items
-        texts_and_groups.remove(selected)
-        for i in texts_and_groups[:]:
-            if i['name'] == text_from:
-                texts_and_groups.remove(i)
+        from_item = selected['item']
+        # To Items selection, without the from item
+        texts_and_groups = [t for t in texts_and_groups if t['item'] is not from_item]
         ui = DialogSelectItems(self.app, texts_and_groups, _("Line end item(s)"), "multi")
         ok = ui.exec()
         if not ok:
@@ -3766,25 +3799,16 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         # Create Free Item lines, one per selected target, replacing any existing
         # line between the same pair (mirrors the drag-to-connect behaviour)
         for s in selected:
-            text_to = s['name']
-            to_item = None
-            for item in self.scene.items():
-                if isinstance(item, TextGraphicsItem) or isinstance(item, FreeTextGraphicsItem) or \
-                        isinstance(item, FileTextGraphicsItem) or isinstance(item, CaseTextGraphicsItem) or \
-                        isinstance(item, PixmapGraphicsItem) or isinstance(item, AVGraphicsItem):
-                    # Cannot link same text items
-                    if item.text == text_to:
-                        to_item = item
-            if from_item != to_item and not (from_item is None or to_item is None):
-                for existing in list(self.scene.items()):
-                    if isinstance(existing, FreeLineGraphicsItem):
-                        if (existing.from_widget == from_item and existing.to_widget == to_item) or \
-                           (existing.from_widget == to_item and existing.to_widget == from_item):
-                            self.scene.removeItem(existing)
-                line_item = FreeLineGraphicsItem(from_item, to_item, color,
-                                                 line_type=line_type_str, label=label)
-                line_item.arrow_mode = arrow_mode_str
-                self.scene.addItem(line_item)
+            to_item = s['item']
+            for existing in list(self.scene.items()):
+                if isinstance(existing, FreeLineGraphicsItem):
+                    if (existing.from_widget == from_item and existing.to_widget == to_item) or \
+                       (existing.from_widget == to_item and existing.to_widget == from_item):
+                        self.scene.removeItem(existing)
+            line_item = FreeLineGraphicsItem(from_item, to_item, color,
+                                             line_type=line_type_str, label=label)
+            line_item.arrow_mode = arrow_mode_str
+            self.scene.addItem(line_item)
         # refresh after batch line creation
         self.finalize_graph_operation(fit_view=False)
 
@@ -3945,8 +3969,8 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
                                              line_type=line_type_str, label=label)
             line_item.arrow_mode = arrow_mode_str
             self.scene.addItem(line_item)
-            # a link drawn while its kind is hidden shows that kind again
-            if link_kind(line_item) in self.hidden_link_kinds:
+            # a relation drawn over a hidden link shows that kind of link again
+            if self.hidden_link_kinds:
                 self.finalize_graph_operation(fit_view=False)
 
     def add_text_item_to_graph(self, x=20, y=20):
@@ -3982,61 +4006,41 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         Use to show text in a dialog, to allow links between these items.
         Called by: add_lines_to_graph, add_text_item_to_graph
 
-        return: names_groups : List of Dictionaries of Name Strings, Group strings
+        return: names_groups : List of Dictionaries of Name Strings, Group strings and the graph item
         """
 
+        code_names = {code['cid']: code['name'] for code in self.codes}
         names_and_groups = []
-        cur = self.app.conn.cursor()
-
-        # By code
         for item in self.scene.items():
-            if isinstance(item, FreeTextGraphicsItem) and item.ctid > -1:
-                cur.execute(
-                    "select code_name.name from code_name join code_text on code_text.cid=code_name.cid where ctid=?",
-                    [item.ctid])
-                res = cur.fetchone()[0]
-                names_and_groups.append({'name': item.text, 'group': res})
-            if isinstance(item, FreeTextGraphicsItem) and item.ctid == -1 and item.memo_ctid is not None:
-                cur.execute(
-                    "select code_name.name from code_name join code_text on code_text.cid=code_name.cid where ctid=?",
-                    [item.memo_ctid])
-                res = cur.fetchone()[0]
-                names_and_groups.append({'name': item.text, 'group': res})
-            if isinstance(item, FreeTextGraphicsItem) and item.ctid == -1 and item.memo_imid is not None:
-                cur.execute(
-                    "select code_name.name from code_name join code_image on code_image.cid=code_name.cid where imid=?",
-                    [item.memo_imid])
-                res = cur.fetchone()[0]
-                names_and_groups.append({'name': item.text, 'group': res})
-            if isinstance(item, FreeTextGraphicsItem) and item.ctid == -1 and item.memo_avid is not None:
-                cur.execute(
-                    "select code_name.name from code_name join code_av on code_av.cid=code_name.cid where avid=?",
-                    [item.memo_avid])
-                res = cur.fetchone()[0]
-                names_and_groups.append({'name': item.text, 'group': res})
-            if isinstance(item, PixmapGraphicsItem):
-                cur.execute(
-                    "select code_name.name from code_name join code_image on code_image.cid=code_name.cid where imid=?",
-                    [item.imid])
-                res = cur.fetchone()[0]
-                names_and_groups.append({'name': item.text, 'group': res})
-            if isinstance(item, AVGraphicsItem):
-                cur.execute(
-                    "select code_name.name from code_name join code_av on code_av.cid=code_name.cid where avid=?",
-                    [item.avid])
-                res = cur.fetchone()[0]
-                names_and_groups.append({'name': item.text, 'group': res})
-            if isinstance(item, TextGraphicsItem):
-                names_and_groups.append({'name': item.text, 'group': item.text})
-            if isinstance(item, FreeTextGraphicsItem) and item.ctid == -1 and item.memo_ctid is None and \
-                    item.memo_imid is None and item.memo_avid is None:
-                names_and_groups.append({'name': item.text, 'group': _('Free text item')})
-            if isinstance(item, CaseTextGraphicsItem):
-                names_and_groups.append({'name': item.text, 'group': _('Case item')})
-            if isinstance(item, FileTextGraphicsItem):
-                names_and_groups.append({'name': item.text, 'group': _('File item')})
+            if isinstance(item, FreeTextGraphicsItem):
+                group = self._memo_code_name(item) if item.ctid == -1 else code_names.get(item.code_or_cat['cid'])
+                group = group or _('Free text item')
+            elif isinstance(item, (PixmapGraphicsItem, AVGraphicsItem)):
+                group = code_names.get(item.code_or_cat['cid'], item.text)
+            elif isinstance(item, TextGraphicsItem):
+                group = item.text
+            elif isinstance(item, CaseTextGraphicsItem):
+                group = _('Case item')
+            elif isinstance(item, FileTextGraphicsItem):
+                group = _('File item')
+            else:
+                continue
+            names_and_groups.append({'name': item.text, 'group': group, 'item': item})
         sorted_names_and_groups = sorted(names_and_groups, key=lambda d: d['name'])
         return sorted_names_and_groups
+
+    def _memo_code_name(self, item):
+        """ Name of the code of the coding whose memo a text item shows, or None. """
+
+        cur = self.app.conn.cursor()
+        for table, id_column, coding_id in (("code_text", "ctid", item.memo_ctid), ("code_image", "imid", item.memo_imid),
+                                            ("code_av", "avid", item.memo_avid)):
+            if coding_id is not None:
+                cur.execute(f"select code_name.name from code_name join {table} on {table}.cid=code_name.cid "
+                            f"where {id_column}=?", [coding_id])
+                res = cur.fetchone()
+                return res[0] if res else None
+        return None
 
     def add_files_to_graph(self):
         """ Add Text file items to graph. """
@@ -4238,7 +4242,8 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
                     label = item.toPlainText()
                 elif hasattr(item, 'text'):
                     label = item.text
-                label = str(label).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;').replace("'", '&apos;')
+                label = CONTROL_CHARACTERS.sub(" ", str(label))
+                label = label.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;').replace('"', '&quot;').replace("'", '&apos;')
                 label = label.replace('\n', '&lt;br&gt;')
                 # Sanitiza cualquier nombre de color a hex; mxGraph requiere #RRGGBB.
                 # Sanitize any color name to hex; mxGraph requires #RRGGBB.
@@ -4662,7 +4667,7 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         add_heading(_("Node counts by type"))
         add_table_with_headers(
             headers=[_("Type"), _("Count")],
-            rows=[(label, count) for label, count in node_counts.items() if count > 0],
+            rows=[(_(label), count) for label, count in node_counts.items() if count > 0],
         )
 
         # 7. Category lookup for the hierarchy + frequencies tables
@@ -5126,12 +5131,9 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
             ui_save.ui.label_name.setText(_("Graph name"))
             ui_save.ui.label.hide()
             ui_save.ui.lineEdit_group.hide()
-            ui_save.exec()
-            name = ui_save.name
-            if name == "":
-                msg = _("Must have a name")
-                Message(self.app, _("Cannot save"), msg).exec()
+            if not ui_save.exec():
                 return
+            name = ui_save.name
             description = ui_save.description
 
         cur = self.app.conn.cursor()
@@ -5163,7 +5165,8 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
                           "displaytext) values (?,?,?,?,?,?,?,?,?,?)"
                     cur.execute(sql,
                                 [grid, i.pos().x(), i.pos().y(), i.code_or_cat['supercatid'], i.code_or_cat['catid'],
-                                 i.code_or_cat['cid'], i.font_size, i.bold, i.isVisible(), i.toPlainText()])
+                                 i.code_or_cat['cid'], i.font_size, i.bold, visibility_to_save(i),
+                                 i.toPlainText()])
                     save_added_columns(cur, "gr_cdct_text_item",
                                        {'shape': i.node_shape, 'size_mode': i.size_mode,
                                         'text_width': positive_width_or_none(i.textWidth())}, added_columns)
@@ -5346,9 +5349,7 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         # offers Update/New again (the loop is closed).
         self.loaded_graph = {'name': name, 'grid': grid, 'description': description,
                              'width': width, 'height': height}
-        self.ui.label_loaded_graph.setText(
-            _("Changing to another report will lose unsaved graph.") + "\n" + name)
-        self.ui.label_loaded_graph.setToolTip(description)
+        self._show_loaded_graph_name()
         # Re-center after save so the user sees the canonical persisted layout
         self.finalize_graph_operation(fit_view=True)
         self._mark_graph_saved()
@@ -5375,14 +5376,14 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         if action is None:
             return
         if action == alphabet_asc_action:
-            self.load_graph_menu_option = _("Alphabet ascending")
+            self.load_graph_menu_option = "Alphabet ascending"
         if action == alphabet_desc_action:
-            self.load_graph_menu_option = _("Alphabet descending")
+            self.load_graph_menu_option = "Alphabet descending"
         if action == date_asc_action:
-            self.load_graph_menu_option = _("Oldest to newest")
+            self.load_graph_menu_option = "Oldest to newest"
         if action == date_desc_action:
-            self.load_graph_menu_option = _("Newest to oldest")
-        self.ui.pushButton_loadgraph.setToolTip(_("Load graph") + "\n" + self.load_graph_menu_option)
+            self.load_graph_menu_option = "Newest to oldest"
+        self.ui.pushButton_loadgraph.setToolTip(_("Load graph") + "\n" + _(self.load_graph_menu_option))
 
     def remove_expired_graph_items(self):
         """ Some items may no longer exist in the database and need to be removed from the saved graph objects.
@@ -5646,9 +5647,7 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
         self._load_link_display(grid)
         if err_msg != "":
             Message(self.app, _("Load graph errors"), err_msg).exec()
-        label = _("Changing to another report will lose unsaved graph.") + "\n" + graph['name']
-        self.ui.label_loaded_graph.setText(label)
-        self.ui.label_loaded_graph.setToolTip(graph['description'])
+        self._show_loaded_graph_name()
         # single consolidated refresh (sync + fit view + minimap)
         self.finalize_graph_operation(fit_view=True)
         self._mark_graph_saved()
@@ -5692,6 +5691,8 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
                 # restore arrow_mode (not a ctor kwarg in LinkGraphicsItem)
                 if line['arrow_mode']:
                     item.arrow_mode = line['arrow_mode']
+                item._is_cooc_line = line['label'].isdigit()  # only co-occurrences label these lines
+                item.hidden_by_user = line['isvisible'] == 0 and from_item.isVisible() and to_item.isVisible()
                 self.scene.addItem(item)
             else:
                 cur.execute("delete from gr_cdct_line_item where glineid=?", [line['glineid']])
@@ -5786,6 +5787,7 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
                 if line['arrow_mode']:
                     line_item.arrow_mode = line['arrow_mode']
                     line_item.redraw()  # apply new arrow_mode visually
+                line_item._is_cooc_line = is_segment_cooccurrence_line(line_item)
                 self.scene.addItem(line_item)
             else:
                 cur.execute("delete from gr_free_line_item where gflineid=?", [line['gflineid']])
@@ -5810,6 +5812,7 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
             res_name = cur.fetchone()
             if res_name is not None:
                 item = CaseTextGraphicsItem(self.app, res_name[0], i[2], i[0], i[1], i[3], i[4], i[5], i[6])
+                take_shown_attributes(item)
                 if positive_width_or_none(i[7]) is not None:
                     item.setTextWidth(i[7])
                 self.scene.addItem(item)
@@ -5835,6 +5838,7 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
             res_name = cur.fetchone()
             if res_name is not None:
                 item = FileTextGraphicsItem(self.app, res_name[0], i[2], i[0], i[1], i[3], i[4], i[5], i[6])
+                take_shown_attributes(item)
                 if positive_width_or_none(i[7]) is not None:
                     item.setTextWidth(i[7])
                 self.scene.addItem(item)
@@ -5990,15 +5994,19 @@ class ViewGraph(GraphAppearanceMixin, GraphLayoutMixin, GraphLinksMixin, QDialog
                 cdct = {'name': name, 'supercatid': i[2], 'catid': i[3], 'cid': i[4], 'x': i[0], 'y': i[1],
                         'color': color, 'displaytext': i[8], 'supercid': supercid}
                 cdct['child_names'] = self.named_children_of_node(cdct)
-                self.scene.addItem(TextGraphicsItem(self.app, cdct, i[5], i[6], i[7],
-                                                    shape=i[9], size_mode=i[10], text_width=i[11]))
+                # A displayed memo is kept. Names and frequencies are current ones
+                shown_text = i[8] if "\nMEMO:" in (i[8] or "") else ""
+                node = TextGraphicsItem(self.app, cdct, i[5], i[6], i[7], shown_text,
+                                        shape=i[9], size_mode=i[10], text_width=i[11])
+                node.is_collapsed = i[7] == COLLAPSED_CODE
+                self.scene.addItem(node)
             else:
                 # Code or category has been deleted
                 cdcat = _("Category")
                 if i[4] is not None:
                     cdcat = _("Code")
                 err_msg += cdcat + _(" does not exist: ") + f"{i[3]} {i[4]} "
-                cur.execute("delete from gr_cdct_text_item where grid=? and supercatid=? and catid=? and cid=?",
+                cur.execute("delete from gr_cdct_text_item where grid=? and supercatid is ? and catid is ? and cid is ?",
                             [grid, i[2], i[3], i[4]])
                 self.app.conn.commit()
         return err_msg
@@ -6470,80 +6478,12 @@ class GraphicsScene(QtWidgets.QGraphicsScene):
                 item.redraw()
         self.update()
 
-    # build a complete pre-drag snapshot using start_positions for tracked
-    # nodes and current pos for the rest. Pushes directly onto parent._undo_stack.
-    # Mirrors _save_undo_state structurally; kept separate because the positional data
-    # must come from the pre-drag dict, not item.pos() (already post-drag here).
     def _save_drag_undo(self, start_positions):
-        if self.parent is None:
-            return
-        snapshot = {'nodes': [], 'lines': [],
-                    'graph_style': (getattr(self.parent, 'graph_node_shape', "rectangle"),
-                                    getattr(self.parent, 'graph_size_mode', "none"),
-                                    getattr(self.parent, 'graph_line_mode', "none")),
-                    'hidden_link_kinds': set(hidden_link_kinds(self))}
-        for item in self.items():
-            try:
-                cls_name = type(item).__name__
-                if cls_name not in ("TextGraphicsItem", "FreeTextGraphicsItem",
-                                    "CaseTextGraphicsItem", "FileTextGraphicsItem",
-                                    "PixmapGraphicsItem", "AVGraphicsItem",
-                                    "MemoGraphicsItem"):
-                    continue
-                if item.scene() is not self:
-                    continue
-                # use pre-drag pos if tracked, otherwise current
-                px, py = start_positions.get(item, (item.pos().x(), item.pos().y()))
-                node_data = {
-                    'class': cls_name, 'item_ref': item,
-                    'pos': (px, py), 'visible': item.isVisible(), 'in_scene': True,
-                    'hidden_with_links': getattr(item, 'hidden_with_links', None),
-                }
-                if hasattr(item, 'code_or_cat') and item.code_or_cat is not None:
-                    node_data['code_or_cat'] = deepcopy(item.code_or_cat)
-                for attr in ('text', 'color', 'font_size', 'bold', 'node_shape', 'size_mode',
-                             'is_collapsed', 'show_attributes'):
-                    if hasattr(item, attr):
-                        try:
-                            node_data[attr] = getattr(item, attr)
-                        except Exception:
-                            pass
-                if hasattr(item, 'textWidth'):
-                    try:
-                        node_data['text_width'] = item.textWidth()
-                    except Exception:
-                        pass
-                if cls_name in ("PixmapGraphicsItem", "AVGraphicsItem"):
-                    try:
-                        if hasattr(item, 'pixmap') and item.pixmap() is not None:
-                            # Logical size, independent of the device pixel ratio
-                            size = item.pixmap().deviceIndependentSize()
-                            node_data['pixmap_size'] = (size.width(), size.height())
-                    except Exception:
-                        pass
-                snapshot['nodes'].append(node_data)
-            except RuntimeError:
-                continue
-        for line in self.items():
-            cls_name = type(line).__name__
-            if cls_name in ("LinkGraphicsItem", "FreeLineGraphicsItem"):
-                if hasattr(line, 'from_widget') and hasattr(line, 'to_widget'):
-                    line_data = {
-                        'class': cls_name, 'item_ref': line,
-                        'from_widget': line.from_widget, 'to_widget': line.to_widget,
-                        'visible': line.isVisible(), 'in_scene': line.scene() == self,
-                    }
-                    for attr in ('color', 'line_width', 'line_type', 'arrow_mode',
-                                 'label', '_is_cooc_line', 'width_mode'):
-                        if hasattr(line, attr):
-                            try:
-                                line_data[attr] = getattr(line, attr)
-                            except Exception:
-                                pass
-                    snapshot['lines'].append(line_data)
-        self.parent._undo_stack.append(snapshot)
-        if len(self.parent._undo_stack) > self.parent._undo_max_depth:
-            self.parent._undo_stack.pop(0)
+        """ Undo snapshot with the positions the dragged nodes had before the drag. """
+        snapshot = self.parent._build_undo_snapshot()
+        for node_data in snapshot['nodes']:
+            node_data['pos'] = start_positions.get(node_data['item_ref'], node_data['pos'])
+        self.parent._push_undo_snapshot(snapshot)
 
     def adjust_for_negative_positions(self):
         """ Move all items if negative positions. """
@@ -7124,11 +7064,14 @@ class CaseTextGraphicsItem(QtWidgets.QGraphicsTextItem):
     # delegates to module helper, parametrized for the Case SQL + orange lines
     def add_linked_categories(self):
         sql = ("select distinct cn.catid from code_name cn where cn.catid is not null and cn.cid in "
-               "(select distinct ct.cid from code_text ct "
+               "(select ct.cid from code_text ct "
                "join case_text cas on cas.fid = ct.fid "
-               "and ct.pos0 >= cas.pos0 and ct.pos1 <= cas.pos1 "
-               "where cas.caseid=?)")
-        add_linked_categories_to_node(self, sql, [self.case_id], "orange")
+               "and ct.pos0 >= cas.pos0 and ct.pos1 <= cas.pos1 where cas.caseid=? "
+               "union select ci.cid from code_image ci "
+               "join case_text cas on cas.fid = ci.id where cas.caseid=? "
+               "union select cav.cid from code_av cav "
+               "join case_text cas on cas.fid = cav.id where cas.caseid=?)")
+        add_linked_categories_to_node(self, sql, [self.case_id] * 3, "orange")
 
     # distinctive Case look, orange border + rounded rectangle
     def paint(self, painter, option, widget):
@@ -7154,7 +7097,7 @@ class CaseTextGraphicsItem(QtWidgets.QGraphicsTextItem):
         bold_action = menu.addAction(_("Bold toggle"))
         menu.addSeparator()
         # Submenu for font size
-        font_size_menu = menu.addMenu("Font size")
+        font_size_menu = menu.addMenu(_("Font size"))
         font_size_actions = {}
         for size in [8, 10, 12, 14, 16, 18]:
             act = font_size_menu.addAction(str(size))
@@ -7400,7 +7343,7 @@ class FileTextGraphicsItem(QtWidgets.QGraphicsTextItem):
         bold_action = menu.addAction(_("Bold toggle"))
         menu.addSeparator()
         # Submenu for font size
-        font_size_menu = menu.addMenu("Font size")
+        font_size_menu = menu.addMenu(_("Font size"))
         font_size_actions = {}
         for size in [8, 10, 12, 14, 16, 18]:
             act = font_size_menu.addAction(str(size))
@@ -7491,8 +7434,12 @@ class FileTextGraphicsItem(QtWidgets.QGraphicsTextItem):
             ui = DialogConfirmDelete(self.app, _("Remove this item from the graph?"))
             if not ui.exec():
                 return
-            self.remove = True
+            # snapshot before removing
             scene = self.scene()
+            if scene is not None and getattr(scene, 'parent', None) is not None:
+                if hasattr(scene.parent, '_save_undo_state'):
+                    scene.parent._save_undo_state()
+            self.remove = True
             for item in scene.items():
                 if type(item).__name__ in ("LinkGraphicsItem", "FreeLineGraphicsItem"):
                     if hasattr(item, 'from_widget') and hasattr(item, 'to_widget'):
@@ -7688,7 +7635,7 @@ class FreeTextGraphicsItem(QtWidgets.QGraphicsTextItem):
         menu.addSeparator()
         bold_action = menu.addAction(_("Bold toggle"))
         # Submenu for font size
-        font_size_menu = menu.addMenu("Font size")
+        font_size_menu = menu.addMenu(_("Font size"))
         font_size_actions = {}
         for size in [8, 10, 12, 14, 16, 18, 20]:
             act = font_size_menu.addAction(str(size))
@@ -7900,6 +7847,7 @@ class FreeLineGraphicsItem(QtWidgets.QGraphicsPolygonItem):
         self.line_width = line_width
         self.remove = False
         self.parallel_shift = 0  # sideways offset when another line joins the same two nodes
+        self.project_link = None  # kind of project link it shows, "segment" or "memo"
         # Bloquear selección y hacer que ignore el clic izquierdo (pero permita el derecho para el menú)
         # Lock selection and make it ignore left clicks (but allow right clicks for the menu)
         self.setFlag(QtWidgets.QGraphicsItem.GraphicsItemFlag.ItemIsSelectable, False)
@@ -8673,10 +8621,12 @@ class TextGraphicsItem(NodeShapeMixin, QtWidgets.QGraphicsTextItem):
                     return item
         return None
 
-    # show a hidden node again, plus any lines whose endpoints are both visible
+    # show a hidden node again with its segments, plus any lines whose endpoints are both visible
     def _recover_hidden_node(self, node):
         node.show()
         scene = self.scene()
+        if node.code_or_cat['cid'] is not None:
+            show_code_segments(scene, [node.code_or_cat['cid']], True)
         hidden_kinds = hidden_link_kinds(scene)
         for item in scene.items():
             if type(item).__name__ in ("LinkGraphicsItem", "FreeLineGraphicsItem"):
@@ -8857,6 +8807,8 @@ class TextGraphicsItem(NodeShapeMixin, QtWidgets.QGraphicsTextItem):
                 if hasattr(scene.parent, '_save_undo_state'):
                     scene.parent._save_undo_state()
             self.hide()
+            if self.code_or_cat['cid'] is not None:
+                show_code_segments(scene, [self.code_or_cat['cid']], False)
             for item in self.scene().items():
                 if type(item).__name__ in ("LinkGraphicsItem", "FreeLineGraphicsItem"):
                     if hasattr(item, 'from_widget') and hasattr(item, 'to_widget'):
@@ -9082,9 +9034,9 @@ class TextGraphicsItem(NodeShapeMixin, QtWidgets.QGraphicsTextItem):
                 if isinstance(item, FreeTextGraphicsItem) and item.freetextid >= freetextid:
                     freetextid = item.freetextid + 1
             item = FreeTextGraphicsItem(self.app, freetextid, x, y, s['name'], 9, "black", False, s['ctid'])
-            msg = f"File: {s['filename']}\nCode: {s['codename']}"
+            msg = _("File: ") + f"{s['filename']}\n" + _("Code: ") + s['codename']
             if s['memo']:
-                msg += f"\nMemo: {s['memo']}"
+                msg += "\n" + _("Memo: ") + s['memo']
             item.setToolTip(msg)
             item.code_or_cat['cid'] = cid
             scene.addItem(item)
@@ -9147,7 +9099,7 @@ class TextGraphicsItem(NodeShapeMixin, QtWidgets.QGraphicsTextItem):
         for _cid_a, cid_b, _kind, _id_a, _id_b in code_cooccurrences(self.app.conn, cid=self.code_or_cat['cid']):
             counts[cid_b] = counts.get(cid_b, 0) + 1
         if not counts:
-            Message(self.app, _("No co-ocurrences"), _("No overlapping codes for this code.")).exec()
+            Message(self.app, _("No co-occurrences"), _("No overlapping codes for this code.")).exec()
             return
         cur = self.app.conn.cursor()
         cooc_list = []
@@ -9156,10 +9108,10 @@ class TextGraphicsItem(NodeShapeMixin, QtWidgets.QGraphicsTextItem):
             row = cur.fetchone()
             if row is None:
                 continue
-            cooc_list.append({'cid': other_cid, 'name': f"{row[0]} (Co-occ freq: {count})",
+            cooc_list.append({'cid': other_cid, 'name': f"{row[0]} (" + _("Co-occurrences") + f": {count})",
                               'raw_name': row[0], 'color': row[1], 'count': count})
         cooc_list.sort(key=lambda c: (-c['count'], c['raw_name'].lower()))
-        ui = DialogSelectItems(self.app, cooc_list, "Select codes", "multi")
+        ui = DialogSelectItems(self.app, cooc_list, _("Select codes"), "multi")
         if not ui.exec():
             return
         selected = ui.get_selected()
@@ -9185,7 +9137,10 @@ class TextGraphicsItem(NodeShapeMixin, QtWidgets.QGraphicsTextItem):
                              'x': cx, 'y': cy, 'color': s['color'], 'memo': "", 'child_names': []}
                 target_node = TextGraphicsItem(self.app, code_data)
                 self.scene().addItem(target_node)
+            elif not target_node.isVisible():
+                self._recover_hidden_node(target_node)
             add_cooccurrence_line(self.scene(), self, target_node, s['count'])
+        invoke_graph_method(self, 'finalize_graph_operation', fit_view=False)
 
     def add_edit_memo(self):
         """ Add or edit memos for codes and categories. """
@@ -9245,14 +9200,7 @@ class TextGraphicsItem(NodeShapeMixin, QtWidgets.QGraphicsTextItem):
                         item.is_collapsed = False  # Reinicia el estado de los hijos para evitar errores lógicos. Reset the state of the children to prevent logical errors
 
         # 3. Ocultar/Mostrar los segmentos (texto, imagen, a/v) vinculados a los códigos colapsados. Hide/Show the segments (text, image, A/V) linked to the collapsed codes
-        for item in self.scene().items():
-            if type(item).__name__ in ("FreeTextGraphicsItem", "PixmapGraphicsItem", "AVGraphicsItem"):
-                if hasattr(item, 'code_or_cat') and item.code_or_cat is not None:
-                    if item.code_or_cat.get('cid') in child_cids:
-                        if self.is_collapsed:
-                            item.hide()
-                        else:
-                            item.show()
+        show_code_segments(self.scene(), child_cids, not self.is_collapsed)
 
         # 4. Refrescar las líneas (Ocultar las que queden sueltas). Refresh lines (Hide any loose ones)
         hidden_kinds = hidden_link_kinds(self.scene())
@@ -9313,6 +9261,7 @@ class LinkGraphicsItem(QtWidgets.QGraphicsLineItem):
         # persisted in v17 (gr_cdct_line_item.arrow_mode). Hierarchy links stay
         # arrow-less by default; the loader may assign it after construction.
         self.arrow_mode = "none"
+        self.hidden_by_user = False  # hidden from its menu, not because of its nodes
         self.calculate_points_and_draw()
         if not isvisible:
             self.hide()
@@ -9411,6 +9360,7 @@ class LinkGraphicsItem(QtWidgets.QGraphicsLineItem):
             if scene is not None and getattr(scene, 'parent', None) is not None:
                 if hasattr(scene.parent, '_save_undo_state'):
                     scene.parent._save_undo_state()
+            self.hidden_by_user = True
             self.hide()
         self.redraw()
 
