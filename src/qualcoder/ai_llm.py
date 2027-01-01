@@ -25,10 +25,10 @@ from __future__ import annotations
 
 import asyncio
 import configparser
-import json
-import logging
 from dataclasses import dataclass, field
 from datetime import datetime
+import json
+import logging
 from logging.handlers import RotatingFileHandler
 import os
 import re
@@ -153,6 +153,7 @@ logger.setLevel(logging.DEBUG)
 
 CHATGPT_OAUTH_API_BASE = 'ChatGPT_OAuth'
 NO_API_KEY_NEEDED = '<no API key needed>'
+OPTIONAL_AI_PROFILE_FIELDS = ('fast_reasoning_effort', 'temperature', 'top_p')
 
 
 class AICancelled(Exception):
@@ -314,13 +315,21 @@ def _chatgpt_oauth_reauth_message() -> str:
     """Return a user-facing re-authentication instruction."""
 
     return _('ChatGPT authentication expired or could not be renewed. '
-             'Open the settings dialog and click "Renew" to authenticate again.')
+             'Open the settings dialog and click "Authenticate..." to authenticate again.')
 
 
     return extract_public_ai_memo(memo)
     
-def get_available_models(app, api_base: str, api_key: str) -> list:
-    """Queries the API and returns a list of all AI models available from this provider."""
+def get_available_models(app, api_base: str, api_key: str,
+                         context_windows: dict[str, int] | None = None) -> list[str]:
+    """Return available model IDs and optionally collect reported context windows.
+
+    Args:
+        app: Application for displaying progress, or None.
+        api_base: Provider endpoint.
+        api_key: Credential for the provider.
+        context_windows: Optional destination for positive max_model_len values by model ID.
+    """
     load_ai_runtime_dependencies()
     if is_chatgpt_oauth_api_base(api_base):
         return []
@@ -333,10 +342,15 @@ def get_available_models(app, api_base: str, api_key: str) -> list:
     try:        
         if api_base == '':
             api_base = None
-        client = OpenAI(api_key=api_key, base_url=api_base)
-        response = client.models.list(timeout=4.0)
-        model_dict = response.model_dump().get('data', [])
-        model_list = sorted([model['id'] for model in model_dict])
+        with OpenAI(api_key=api_key, base_url=api_base) as client:
+            response = client.models.list(timeout=4.0)
+        models = response.model_dump().get('data', [])
+        if context_windows is not None:
+            for model in models:
+                context_window = model.get('max_model_len')
+                if isinstance(context_window, int) and context_window > 0:
+                    context_windows[model['id']] = context_window
+        model_list = sorted(model['id'] for model in models)
     finally:
         if msg is not None:
             msg.deleteLater()
@@ -372,11 +386,200 @@ def _parse_ai_models_ini(ini_string: str) -> list[dict[str, str]]:
             'api_base': config[section].get('api_base', ''),
             'api_key': config[section].get('api_key', '')
         }
+        model.update({field: config[section][field] for field in OPTIONAL_AI_PROFILE_FIELDS
+                      if field in config[section]})
         ai_models.append(model)
     return ai_models
 
 
 def get_default_ai_models() -> list[dict[str, str]]:
+    ini_string = """
+[ai_model_OpenAI GPT-6.3 Astra]
+desc = GPT-6.3 Astra, the flagship model.
+	You need an API-key from OpenAI and have paid for credits in your account.
+	OpenAI will charge a small amount for every use.
+access_info_url = https://platform.openai.com/api-keys
+large_model = gpt-6.3-astra
+large_model_context_window = 272000
+fast_model = gpt-6-luna
+fast_model_context_window = 272000
+reasoning_effort = medium
+fast_reasoning_effort = none
+api_base =
+api_key =
+
+[ai_model_OpenAI GPT-6.2 Sol]
+desc = GPT-6.2 Sol, a balanced model for general use.
+	You need an API-key from OpenAI and have paid for credits in your account.
+	OpenAI will charge a small amount for every use.
+access_info_url = https://platform.openai.com/api-keys
+large_model = gpt-6.2-sol
+large_model_context_window = 272000
+fast_model = gpt-6-luna
+fast_model_context_window = 272000
+reasoning_effort = medium
+fast_reasoning_effort = none
+api_base =
+api_key =
+
+[ai_model_OpenAI_ChatGPT_Login GPT-6.3 Astra]
+desc = Lets you use your ChatGPT Plus, Pro, or Team account with QualCoder.
+	The "Authenticate..." button will open a browser window to authenticate
+    with your ChatGPT account.
+access_info_url = https://chatgpt.com/
+large_model = gpt-6.3-astra
+large_model_context_window = 272000
+fast_model = gpt-6-luna
+fast_model_context_window = 128000
+reasoning_effort = medium
+fast_reasoning_effort = low
+api_base = ChatGPT_OAuth
+api_key = <no API key needed>
+
+[ai_model_Blablador]
+desc = Free and open weight models, excellent privacy, but not as powerful
+	as the commercial offerings. Blablador runs on a server of the Helmholtz
+	Society, a large non-profit research organization in Germany. To gain
+	access and get an API-key, you have to identify yourself once with your
+	university, ORCID, GitHub, or Google account.
+access_info_url = https://sdlaml.pages.jsc.fz-juelich.de/ai/guides/blablador_api_access/
+large_model = alias-large
+large_model_context_window = 128000
+fast_model = alias-fast
+fast_model_context_window = 32000
+reasoning_effort = default
+api_base = https://api.helmholtz-blablador.fz-juelich.de/v1/
+api_key =
+
+[ai_model_Anthropic Claude Opus 5.6]
+desc = Claude is a family of high quality models from Anthropic.
+	You need an API-key from Anthropic and credits in your account.
+	Anthropic will charge a small amount for every use.
+access_info_url = https://console.anthropic.com/settings/keys
+large_model = claude-opus-5-6
+large_model_context_window = 1000000
+fast_model = claude-haiku-5-5
+fast_model_context_window = 1000000
+reasoning_effort = default
+api_base = https://api.anthropic.com/v1/
+api_key =
+
+[ai_model_Anthropic Claude Sonnet 5.6]
+desc = Claude is a family of high quality models from Anthropic.
+	You need an API-key from Anthropic and credits in your account.
+	Anthropic will charge a small amount for every use.
+access_info_url = https://console.anthropic.com/settings/keys
+large_model = claude-sonnet-5-6
+large_model_context_window = 1000000
+fast_model = claude-haiku-5-5
+fast_model_context_window = 1000000
+reasoning_effort = default
+api_base = https://api.anthropic.com/v1/
+api_key =
+
+[ai_model_Anthropic Claude Fable 5.2]
+desc = Claude is a family of high quality models from Anthropic.
+	You need an API-key from Anthropic and credits in your account.
+	Anthropic will charge a small amount for every use.
+access_info_url = https://console.anthropic.com/settings/keys
+large_model = claude-fable-5-2
+large_model_context_window = 1000000
+fast_model = claude-haiku-5-5
+fast_model_context_window = 1000000
+reasoning_effort = default
+api_base = https://api.anthropic.com/v1/
+api_key =
+
+[ai_model_Google Gemini Carbon]
+desc = Gemini Carbon is a flagship model from Google.
+    It requires a paid Gemini API project.
+access_info_url = https://aistudio.google.com/docs/pricing#gemini-4-carbon
+large_model = gemini-4-carbon
+large_model_context_window = 1048576
+fast_model = gemini-helium
+fast_model_context_window = 1048576
+reasoning_effort = medium
+fast_reasoning_effort = low
+api_base = https://generativelanguage.googleapis.com/v1beta/openai/
+api_key =
+
+[ai_model_DeepSeek V4 Pro]
+desc = DeepSeek V4 Pro for analysis and DeepSeek V4.1 Flash for quick tasks.
+	Requires a DeepSeek API key and credits.
+access_info_url = https://platform.deepseek.com/api_keys
+large_model = deepseek-v4-pro
+large_model_context_window = 1000000
+fast_model = deepseek-flash
+fast_model_context_window = 1000000
+reasoning_effort = high
+fast_reasoning_effort = low
+api_base = https://api.deepseek.com
+api_key =
+
+[ai_model_Mistral Large 4]
+desc = Mistral AI offers its own AI models alongside third-party open-weight
+    models, all hosted on infrastructure managed by Mistral.
+access_info_url = https://mistral.ai
+large_model = mistral-large-4-0
+large_model_context_window = 1000000
+fast_model = mistral-small-2603
+fast_model_context_window = 256000
+reasoning_effort = medium
+fast_reasoning_effort = none
+api_base = https://api.mistral.ai/v1
+api_key =
+
+[ai_model_OpenRouter]
+desc = OpenRouter offers a unified interface to access many different AI language
+    models, both free and paid.
+	This profile routes to free models. The available context window depends on the selected model.
+	You need an OpenRouter API key.
+access_info_url = https://openrouter.ai/openrouter/free
+large_model = openrouter/free
+large_model_context_window = 128000
+fast_model = openrouter/free
+fast_model_context_window = 128000
+reasoning_effort = default
+api_base = https://openrouter.ai/api/v1
+api_key =
+
+[ai_model_Ragarenn]
+desc = France only, a service offered by the University of Rennes.
+	It is free for academic use and runs on local infrastructure from Eskemm Data.
+access_info_url = https://www.ilaas.fr/demande-de-cles-individuelles-ragarenn/
+large_model = ilaas/gemma-4-31b
+large_model_context_window = 128000
+fast_model = ilaas/mistral-small-4-119b
+fast_model_context_window = 128000
+reasoning_effort = default
+api_base = https://ragarenn.univ-rennes.fr/gateway/v1
+api_key =
+
+[ai_model_Ollama local AI]
+desc = Ollama is an open source server that lets you run LLMs locally on
+	your computer. To use it in QualCoder, you must have Ollama set up and
+	running first. Use the Advanced AI Options below to select between your
+	locally installed models.
+access_info_url = https://ollama.com
+large_model =
+large_model_context_window = 128000
+fast_model =
+fast_model_context_window = 128000
+reasoning_effort = default
+api_base = http://localhost:11434/v1/
+api_key = <no API key needed>
+    """
+
+    models = _parse_ai_models_ini(ini_string)
+    for model in models:
+        for field in OPTIONAL_AI_PROFILE_FIELDS:
+            model.setdefault(field, 'none')
+    return models
+
+
+def get_obsolete_ai_models() -> list[dict[str, str]]:
+    """Return historical defaults for identifying retired profiles."""
+
     ini_string = """
 [ai_model_OpenAI GPT5.6 reasoning]
 desc = Powerful model from OpenAI, with internal reasoning, for complex tasks.
@@ -388,8 +591,8 @@ large_model_context_window = 272000
 fast_model = gpt-5.6-terra
 fast_model_context_window = 272000
 reasoning_effort = medium
-api_base = 
-api_key = 
+api_base =
+api_key =
 
 [ai_model_OpenAI GPT5.6 no reasoning]
 desc = Powerful model from OpenAI, no reasoning, faster and cheaper.
@@ -401,13 +604,13 @@ large_model_context_window = 272000
 fast_model = gpt-5.6-terra
 fast_model_context_window = 272000
 reasoning_effort = low
-api_base = 
-api_key = 
+api_base =
+api_key =
 
 [ai_model_OpenAI_ChatGPT_Login GPT5.6]
 desc = Lets you use your ChatGPT Plus, Pro, or Team account with QualCoder.
 	No API key, no extra cost. Use the "Renew" button to authenticate your account.
-    Note that this is experimental, availability may vary. 
+    Note that this is experimental, availability may vary.
 access_info_url = https://chatgpt.com/
 large_model = gpt-5.6-sol
 large_model_context_window = 272000
@@ -416,21 +619,6 @@ fast_model_context_window = 272000
 reasoning_effort = medium
 api_base = ChatGPT_OAuth
 api_key = <no API key needed>
-
-[ai_model_Blablador]
-desc = Free and open source models, excellent privacy, but not as powerful 
-	as the commercial offerings. Blablador runs on a server of the Helmholtz 
-	Society, a large non-profit research organization in Germany. To gain 
-	access and get an API-key, you have to identify yourself once with your
-	university, ORCID, GitHub, or Google account.
-access_info_url = https://sdlaml.pages.jsc.fz-juelich.de/ai/guides/blablador_api_access/
-large_model = alias-large
-large_model_context_window = 128000
-fast_model = alias-fast
-fast_model_context_window = 32000
-reasoning_effort = default
-api_base = https://api.helmholtz-blablador.fz-juelich.de/v1/
-api_key =  
 
 [ai_model_Anthropic Claude Opus 5]
 desc = Claude is a family of high quality models from Anthropic.
@@ -443,7 +631,7 @@ fast_model = claude-haiku-4-5-20251001
 fast_model_context_window = 200000
 reasoning_effort = medium
 api_base = https://api.anthropic.com/v1/
-api_key = 
+api_key =
 
 [ai_model_Anthropic Claude Sonnet 5]
 desc = Claude is a family of high quality models from Anthropic.
@@ -456,7 +644,7 @@ fast_model = claude-haiku-4-5-20251001
 fast_model_context_window = 200000
 reasoning_effort = medium
 api_base = https://api.anthropic.com/v1/
-api_key = 
+api_key =
 
 [ai_model_Google Gemini 3.6 Flash]
 desc = Google offers several free and paid models on their servers.
@@ -469,7 +657,7 @@ fast_model = gemini-3.1-flash-lite
 fast_model_context_window = 1000000
 reasoning_effort = default
 api_base = https://generativelanguage.googleapis.com/v1beta/openai/
-api_key = 
+api_key =
 
 [ai_model_Deepseek Chat V4]
 desc = Deepseek is a high quality Chinese chat model.
@@ -482,10 +670,10 @@ fast_model = deepseek-v4-flash
 fast_model_context_window = 64000
 reasoning_effort = default
 api_base = https://api.deepseek.com
-api_key = 
+api_key =
 
 [ai_model_Mistral]
-desc = Mistral AI offers high-performance, open-source and proprietary language models, 
+desc = Mistral AI offers high-performance, open-source and proprietary language models,
     prioritizing transparency, privacy, and ethical AI for researchers and developers.
 access_info_url = https://mistral.ai
 large_model = mistral-large-latest
@@ -507,45 +695,8 @@ fast_model = deepseek/deepseek-chat:free
 fast_model_context_window = 64000
 reasoning_effort = default
 api_base = https://openrouter.ai/api/v1
-api_key = 
+api_key =
 
-[ai_model_Ragarenn]
-desc = France only: The University of Rennes is testing generative AI ("RAGaRenn")
-	since March 2024 to co-create usage guidelines with its staff. Using a 
-	local infrastructure on Eskemm Data, it aims to assess resource needs,
-	carbon impact, and professional use cases. 
-access_info_url = https://ragarenn.eskemm-numerique.fr/sso/ch@t/app
-large_model = ilaas/gemma-4-31b
-large_model_context_window = 32000
-fast_model = ilaas/mistral-small-4-119b
-fast_model_context_window = 32000
-reasoning_effort = default
-api_base = https://ragarenn.eskemm-numerique.fr/sso/ch@t/api
-api_key = 
-
-[ai_model_Ollama local AI]
-desc = Ollama is an open source server that lets you run LLMs locally on
-	your computer. To use it in QualCoder, you must have Ollama set up and
-	running first. Use the Advanced AI Options below to select between your
-	locally installed models.
-access_info_url = https://ollama.com
-large_model = 
-large_model_context_window = 32000
-fast_model = 
-fast_model_context_window = 32000
-reasoning_effort = default
-api_base = http://localhost:11434/v1/
-api_key = <no API key needed>
-
-    """
-
-    return _parse_ai_models_ini(ini_string)
-
-
-def get_obsolete_ai_models() -> list[dict[str, str]]:
-    """Return historical default profiles that may be removed safely when unchanged."""
-
-    ini_string = """
 [ai_model_OpenAI GPT5.5 reasoning]
 desc = Powerful model from OpenAI, with internal reasoning, for complex tasks.
 	You need an API-key from OpenAI and have paid for credits in your account.
@@ -1164,6 +1315,7 @@ def add_new_ai_model(current_models: list, new_name: str) -> tuple[list, int]:
         'api_base': '',
         'api_key': ''
     }
+    new_model.update(dict.fromkeys(OPTIONAL_AI_PROFILE_FIELDS, 'none'))
     current_models.append(new_model)
     return current_models, len(current_models) - 1
 
@@ -1217,26 +1369,120 @@ def _find_ai_model_index_by_name(models: list, model_name: str) -> int:
     return -1
 
 
-def _remove_obsolete_ai_models(current_models: list[dict[str, str]],
-                               current_model_index: int) -> tuple[list[dict[str, str]], int]:
-    """Remove unchanged obsolete profiles except for the selected profile.
+# Sources are ordered from the newest profile in each model family to the oldest.
+AI_PROFILE_PREDECESSORS = {
+    'OpenAI GPT-6.3 Astra': (
+        'OpenAI GPT5.6 reasoning', 'OpenAI GPT5.6 no reasoning',
+        'OpenAI GPT5.5 reasoning', 'OpenAI GPT5.5 no reasoning',
+        'OpenAI GPT5.2 reasoning', 'OpenAI GPT5.2 no reasoning',
+        'OpenAI GPT5.1 reasoning', 'OpenAI GPT5.1 no reasoning',
+        'OpenAI GPT4.1', 'OpenAI_GPT4o', 'OpenAI_GPT4-turbo', 'GPT-4-turbo', 'OpenAI_GPT4',
+    ),
+    'OpenAI_ChatGPT_Login GPT-6.3 Astra': (
+        'OpenAI_ChatGPT_Login GPT5.6', 'OpenAI_ChatGPT_Login GPT5.5', 'OpenAI ChatGPT Login',
+    ),
+    'Anthropic Claude Opus 5.6': (
+        'Anthropic Claude Opus 5', 'Anthropic Claude Opus 4.8', 'Anthropic Claude Opus 4.1',
+        'Anthropic Claude',
+    ),
+    'Anthropic Claude Sonnet 5.6': ('Anthropic Claude Sonnet 5', 'Anthropic Claude Sonnet 4.5'),
+    'Google Gemini Carbon': ('Google Gemini 3.6 Flash', 'Google Gemini 3.5 Flash', 'Google Gemini'),
+    'DeepSeek V4 Pro': ('Deepseek Chat V4', 'Deepseek Chat V3'),
+    'Mistral Large 4': ('Mistral',),
+}
 
-    Args:
-        current_models: AI profiles loaded from config.ini.
-        current_model_index: Index of the currently selected profile.
-    """
 
-    obsolete_models = get_obsolete_ai_models()
-    retained_models = []
-    adjusted_current_index = 0
-    for model_index, model in enumerate(current_models):
-        if model_index == current_model_index:
-            adjusted_current_index = len(retained_models)
-            retained_models.append(model)
-        elif model not in obsolete_models:
-            retained_models.append(model)
-    current_models[:] = retained_models
-    return current_models, adjusted_current_index
+def _ai_profile_endpoint(model: dict[str, str]) -> str:
+    endpoint = str(model.get('api_base') or '').strip()
+    if not endpoint:
+        endpoint = os.environ.get('OPENAI_BASE_URL') or 'https://api.openai.com/v1'
+    return endpoint.rstrip('/')
+
+
+def _ai_profile_api_key(model: dict[str, str]) -> str:
+    key = str(model.get('api_key') or '').strip()
+    if is_chatgpt_oauth_profile(model) or key == NO_API_KEY_NEEDED:
+        return ''
+    return key
+
+
+def _ai_sampling_value(field: str, value: str) -> float | None:
+    value = value.strip().lower()
+    if value in ('', 'none'):
+        return None
+    try:
+        number = float(value.replace(',', '.'))
+    except ValueError:
+        return None
+    maximum = 2.0 if field == 'temperature' else 1.0
+    return number if 0.0 <= number <= maximum else None
+
+
+def _ai_sampling_params(profile: dict[str, str], model_name: str,
+                        reasoning_effort: str) -> dict[str, float]:
+    """Return explicit sampling overrides that the selected model can use."""
+    model_name = model_name.lower()
+    if is_chatgpt_oauth_profile(profile) or model_name.startswith(
+            ('gpt-6.3-astra', 'claude-5', 'claude-fable-', 'claude-opus-5', 'claude-sonnet-5',
+             'claude-haiku-5', 'claude-opus-4-7', 'claude-opus-4-8', 'gemini-4-', 'gemini-helium',
+             'gemini-3.6-', 'gemini-3.7-', 'gemini-3.8-', 'gemini-3.5-flash-lite',
+             'deepseek-v4-pro', 'openrouter/free')):
+        return {}
+    if model_name.startswith(('gpt-5', 'gpt-6')) and reasoning_effort not in ('', 'default', 'none'):
+        return {}
+    params = {}
+    for field in ('temperature', 'top_p'):
+        number = _ai_sampling_value(field, profile.get(field, ''))
+        if number is not None:
+            params[field] = number
+    if model_name.startswith('claude-') and 'temperature' in params:
+        params.pop('top_p', None)
+    if model_name.startswith(('deepseek-flash', 'deepseek-v4-flash')):
+        params.pop('temperature', None)
+    return params
+
+
+def _ai_profile_upgrade_target(model: dict[str, str], defaults_by_name: dict[str, dict[str, str]]) -> str:
+    for target, predecessors in AI_PROFILE_PREDECESSORS.items():
+        if model.get('name') in predecessors and _ai_profile_endpoint(model) == _ai_profile_endpoint(
+                defaults_by_name[target]):
+            return target
+    return ''
+
+
+def _prefill_ai_profile_api_key(model: dict[str, str], previous_models: list[dict[str, str]],
+                                sources_by_name: dict[str, dict[str, str]],
+                                selected_model: dict[str, str] | None) -> None:
+    if is_chatgpt_oauth_profile(model) or model['api_key']:
+        return
+    endpoint = _ai_profile_endpoint(model)
+    # Sol is a second OpenAI API profile and shares Astra's credential sources.
+    source_profile = 'OpenAI GPT-6.3 Astra' if model['name'] == 'OpenAI GPT-6.2 Sol' else model['name']
+    predecessors = AI_PROFILE_PREDECESSORS.get(source_profile, ())
+    preferred_sources = [sources_by_name[name] for name in predecessors if name in sources_by_name]
+    if selected_model is not None and selected_model['name'] in predecessors:
+        preferred_sources.insert(0, selected_model)
+    group = get_ai_profile_group_key(model)
+    same_provider = [previous for previous in previous_models if get_ai_profile_group_key(previous) == group]
+    for previous in preferred_sources + same_provider:
+        key = _ai_profile_api_key(previous)
+        if key and _ai_profile_endpoint(previous) == endpoint:
+            model['api_key'] = key
+            return
+
+
+def _migrate_legacy_sampling(models: list[dict[str, str]], settings: dict | None) -> None:
+    if settings is None:
+        return
+    for field in ('temperature', 'top_p'):
+        value = _ai_sampling_value(field, str(settings.pop('ai_' + field, '')))
+        if value is not None and value != 1.0:
+            for model in models:
+                proposed = {**model, field: str(value)}
+                if any(field in _ai_sampling_params(proposed, model[name], model.get(effort, ''))
+                       for name, effort in (('large_model', 'reasoning_effort'),
+                                            ('fast_model', 'fast_reasoning_effort'))):
+                    model.setdefault(field, str(value))
 
 
 def _parse_seen_ai_model_upgrade_offers(settings: dict | None) -> set[str]:
@@ -1311,68 +1557,68 @@ def _queue_ai_profile_upgrade_offer(current_models: list, current_model_name: st
     }
 
 
-def update_ai_models(current_models: list, current_model_index: int,
-                     settings: dict | None = None) -> tuple[list, int, dict | None]:
-    """Update the AI model definitions, and add new models from the default set
+def update_ai_models(current_models: list[dict[str, str]], current_model_index: int,
+                     settings: dict | None = None) -> tuple[list[dict[str, str]], int, dict | None]:
+    """Update the configured profiles and queue an offer for the active profile.
 
     Args:
-        current_models (list): the current list from config.ini
-        current_model_index (int): the index of the currently selected model
-        settings (dict | None): config settings used for one-time upgrade prompts
-
-    Returns:
-        tuple[list, int, dict | None]: updated list, current model index, queued upgrade offer
+        current_models: AI profiles loaded from config.ini.
+        current_model_index: Index of the selected profile, or -1 for no selection.
+        settings: Configuration used to migrate legacy values and persist the offer.
     """
-    if current_model_index < 0 or current_model_index > (len(current_models) - 1):
-        current_model_index = 0
-
-    current_models, current_model_index = _remove_obsolete_ai_models(
-        current_models, current_model_index
-    )
-    current_model_name = str(current_models[current_model_index].get('name', '')).strip()
-    current_group_key = get_ai_profile_group_key(current_models[current_model_index])
-
-    # add new models from the default model list, keeping provider groups together
     default_models = get_default_ai_models()
-    current_models_names = {model['name'] for model in current_models}
-    missing_models_by_group = {}
-    missing_group_order = []
-    for model in default_models:
-        if model['name'] not in current_models_names:
-            group_key = get_ai_profile_group_key(model)
-            if group_key not in missing_models_by_group:
-                missing_models_by_group[group_key] = []
-                missing_group_order.append(group_key)
-            missing_models_by_group[group_key].append(model)
-            current_models_names.add(model['name'])
+    defaults_by_name = {model['name']: model for model in default_models}
+    retired_profiles = {
+        (model['name'], _ai_profile_endpoint(model)) for model in get_obsolete_ai_models()
+        if model['name'] not in defaults_by_name
+    }
+    previous_models = current_models.copy()
+    selected_model = previous_models[current_model_index] if 0 <= current_model_index < len(previous_models) else None
+    _migrate_legacy_sampling(previous_models, settings)
+    current_models[:] = []
+    current_model_index = -1
+    has_saved_oauth = None
+    for model in previous_models:
+        if (model['name'], _ai_profile_endpoint(model)) in retired_profiles:
+            if is_chatgpt_oauth_profile(model):
+                if has_saved_oauth is None:
+                    has_saved_oauth = is_ai_profile_configured(model)
+                if not has_saved_oauth:
+                    continue
+            elif not _ai_profile_api_key(model):
+                continue
+        if model is selected_model:
+            current_model_index = len(current_models)
+        current_models.append(model)
 
-    newest_inserted_by_group = {}
-    for group_key in missing_group_order:
-        group_models = missing_models_by_group.get(group_key, [])
-        if len(group_models) == 0:
-            continue
-        first_group_index = _find_first_ai_group_index(current_models, group_key)
-        if first_group_index > -1:
-            insertion_index = first_group_index
-        else:
-            anchor_group_key = _get_ai_profile_insertion_anchor_key(group_models[0])
-            if anchor_group_key == group_key:
-                insertion_index = -1
-            else:
-                last_anchor_index = _find_last_ai_group_index(current_models, anchor_group_key)
-                insertion_index = -1 if last_anchor_index < 0 else last_anchor_index + 1
+    sources_by_name = {model['name']: model for model in previous_models}
+    current_names = {model['name'] for model in current_models}
+    added_names = set()
+    missing_models_by_group = {}
+    for model in default_models:
+        if model['name'] not in current_names:
+            group_key = get_ai_profile_group_key(model)
+            missing_models_by_group.setdefault(group_key, []).append(model)
+
+    for group_key, group_models in missing_models_by_group.items():
+        insertion_index = _find_first_ai_group_index(current_models, group_key)
         if insertion_index < 0:
-            insertion_index = len(current_models)
+            anchor = _get_ai_profile_insertion_anchor_key(group_models[0])
+            insertion_index = _find_last_ai_group_index(current_models, anchor) + 1
+            if insertion_index == 0:
+                insertion_index = len(current_models)
         for offset, model in enumerate(group_models):
+            _prefill_ai_profile_api_key(model, previous_models, sources_by_name, selected_model)
             insert_at = insertion_index + offset
             current_models.insert(insert_at, model)
+            added_names.add(model['name'])
             if current_model_index >= insert_at:
                 current_model_index += 1
-        newest_inserted_by_group[group_key] = str(group_models[0].get('name', '')).strip()
-                
+
     # Blablador: update config (api base, model alias)
-    curr_model = current_models[current_model_index]
-    if curr_model['api_base'] == 'https://helmholtz-blablador.fz-juelich.de:8000/v1' and curr_model['large_model'] != 'alias-large':
+    curr_model = current_models[current_model_index] if current_model_index >= 0 else None
+    if curr_model and curr_model['api_base'] == 'https://helmholtz-blablador.fz-juelich.de:8000/v1' \
+            and curr_model['large_model'] != 'alias-large':
         msg = _('You are using the "Blablador" service on an old server that will soon be disabled. '
                 'Your configuration will be updated automatically. Please test if the AI access still works as expected. '
                 'You might need to change to a different AI model in the settings dialog under "Advanced AI Settings".')
@@ -1387,9 +1633,32 @@ def update_ai_models(current_models: list, current_model_index: int,
             model['large_model'] = 'alias-huge'
         if model['fast_model'] == 'alias-llama3-huge':
             model['fast_model'] = 'alias-huge'
-    
+
+        # Refresh the existing default profiles without creating a second provider entry.
+        if model['name'] == 'OpenRouter' and not _ai_profile_api_key(model) \
+                and _ai_profile_endpoint(model) == 'https://openrouter.ai/api/v1' \
+                and model['large_model'] == model['fast_model'] == 'deepseek/deepseek-chat:free':
+            default = defaults_by_name['OpenRouter']
+            for field in ('desc', 'access_info_url', 'large_model', 'fast_model'):
+                model[field] = default[field]
+            for field in ('large_model_context_window', 'fast_model_context_window'):
+                if model[field] == '64000':
+                    model[field] = default[field]
+        if model['name'] == 'Ragarenn' and not _ai_profile_api_key(model) and _ai_profile_endpoint(model) == \
+                'https://ragarenn.eskemm-numerique.fr/sso/ch@t/api':
+            default = defaults_by_name['Ragarenn']
+            for field in ('api_base', 'access_info_url', 'desc'):
+                model[field] = default[field]
+            for role in ('large', 'fast'):
+                model_field = role + '_model'
+                context_field = model_field + '_context_window'
+                if model[model_field] == default[model_field] and model[context_field] == '32000':
+                    model[context_field] = default[context_field]
+
     # add parameter "reasoning_effort"    
     for model in current_models:
+        for field in OPTIONAL_AI_PROFILE_FIELDS:
+            model.setdefault(field, 'none')
         if model['reasoning_effort'] == '':
             if model['large_model'].lower().find('gpt-5') > -1 or \
                     model['large_model'].lower().find('o4') > -1 or \
@@ -1409,19 +1678,14 @@ def update_ai_models(current_models: list, current_model_index: int,
             model['reasoning_effort'] = 'default'
 
     pending_upgrade_offer = None
-    suggested_model_name = newest_inserted_by_group.get(current_group_key, '')
-    if current_model_name != '' and suggested_model_name != '':
-        pending_upgrade_offer = _queue_ai_profile_upgrade_offer(
-            current_models, current_model_name, suggested_model_name, settings
-        )
-    elif current_model_name != '':
+    if curr_model:
+        current_model_name = curr_model['name']
+        target_name = _ai_profile_upgrade_target(curr_model, defaults_by_name)
         stored_offer = _parse_pending_ai_model_upgrade_offer(settings)
-        if stored_offer is not None and stored_offer['current_model_name'] == current_model_name:
+        if target_name in added_names or stored_offer == {
+                'current_model_name': current_model_name, 'suggested_model_name': target_name}:
             pending_upgrade_offer = _queue_ai_profile_upgrade_offer(
-                current_models,
-                stored_offer['current_model_name'],
-                stored_offer['suggested_model_name'],
-                settings,
+                current_models, current_model_name, target_name, settings
             )
     _store_pending_ai_model_upgrade_offer(settings, pending_upgrade_offer)
     
@@ -2004,6 +2268,7 @@ class AiLLM():
             'low': 2.0,
             'medium': 3.0,
             'high': 4.0,
+            'xhigh': 6.0,
         }
         if reasoning in reasoning_factors:
             read_timeout = max(read_timeout, reasoning_factors[reasoning] * base_timeout)
@@ -4876,11 +5141,6 @@ class AiLLM():
                         # Success, models were selected. But since the "change_settings" function will start 
                         # a new "init_llm" anyways, we are going to quit here
                         return
-                sampling_params = {}
-                for setting_name, param_name in (('ai_temperature', 'temperature'), ('ai_top_p', 'top_p')):
-                    setting_value = str(self.app.settings.get(setting_name, '1.0')).strip()
-                    if setting_value != '' and (param_name != 'top_p' or not is_chatgpt_oauth):
-                        sampling_params[param_name] = float(setting_value)
                 timeout = float(self.app.settings.get('ai_timeout', '30.0'))
                 self.app.settings['ai_timeout'] = str(timeout)
                 if api_base.find('azure.com') != -1:  # using Microsoft Azure
@@ -4890,7 +5150,6 @@ class AiLLM():
                         'azure_deployment': large_model,    
                         'api_version': '2024-12-01-preview',
                         'api_key': api_key,
-                        **sampling_params,
                         'max_tokens': None,
                         'timeout': timeout,
                         'max_retries': 2,
@@ -4904,7 +5163,6 @@ class AiLLM():
                     large_llm_params = {
                         'model': large_model,
                         'cache': False,
-                        **sampling_params,
                         'timeout': timeout,
                     }
                     fast_llm_params = large_llm_params.copy()
@@ -4917,24 +5175,23 @@ class AiLLM():
                         # None preserves the client's default URL for blank profiles.
                         'openai_api_base': api_base or None,
                         'cache': False,
-                        **sampling_params,
                         'streaming': True,
                         'timeout': timeout,
                     }   
                     fast_llm_params = large_llm_params.copy()
                     fast_llm_params['model'] = fast_model
                     
-                reasoning_effort = str(curr_model.get('reasoning_effort') or '').strip()
-                if reasoning_effort not in ('', 'default'):
-                    large_llm_params['reasoning_effort'] = reasoning_effort
-                
-                if large_model.lower().find('claude') != -1:  # Anthropic
-                    # omitting top_p, since Antrhopic does not accept temperature and top_p at the same time
-                    try:
-                        large_llm_params.pop('top_p')
-                        fast_llm_params.pop('top_p')
-                    except:
-                        pass
+                self._large_reasoning_effort = str(curr_model.get('reasoning_effort') or '').strip().lower()
+                self._fast_reasoning_effort = str(curr_model.get('fast_reasoning_effort') or '').strip().lower()
+                # Most models use their provider default for an unset fast-model effort.
+                # These profiles deliberately send the API value "none" for their fast model.
+                if self._fast_reasoning_effort == 'none' and fast_model not in ('gpt-6-luna', 'mistral-small-2603'):
+                    self._fast_reasoning_effort = 'default'
+                for params, effort in ((large_llm_params, self._large_reasoning_effort),
+                                       (fast_llm_params, self._fast_reasoning_effort)):
+                    if effort not in ('', 'default'):
+                        params['reasoning_effort'] = effort
+                    params.update(_ai_sampling_params(curr_model, params['model'], effort))
 
                 self._large_llm_params = dict(large_llm_params)
                 self._fast_llm_params = dict(fast_llm_params)
@@ -4947,8 +5204,6 @@ class AiLLM():
                 else:
                     self._large_llm_factory = ChatOpenAI
                     self._fast_llm_factory = ChatOpenAI
-                self._large_reasoning_effort = str(curr_model.get('reasoning_effort', '')).strip().lower()
-                self._fast_reasoning_effort = ''
                 
                 self.app.settings['ai_enable'] = 'True'
                 
