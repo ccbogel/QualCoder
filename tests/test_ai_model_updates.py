@@ -113,7 +113,7 @@ class TestAiModelUpdates(TestCase):
         for model, api_key in zip(profiles[:3], ('high-key', 'low-key', 'gemini-key')):
             model['api_key'] = api_key
         settings = {}
-        with patch('qualcoder.ai_llm.is_ai_profile_configured', return_value=True):
+        with patch('qualcoder.ai_llm._has_saved_chatgpt_login', return_value=True):
             models, index, offer = update_ai_models(profiles, 3, settings)
             self.assertEqual(names[3], models[index]['name'])
             self.assertEqual('OpenAI_ChatGPT_Login GPT-6.3 Astra', offer['suggested_model_name'])
@@ -129,6 +129,35 @@ class TestAiModelUpdates(TestCase):
             old_google = next(i for i, model in enumerate(models) if model['name'] == names[2])
             _, _, later_offer = update_ai_models(models, old_google, settings)
             self.assertIsNone(later_offer)
+
+    def test_loading_retired_oauth_profile_does_not_load_ai_runtime(self):
+        previous = _find_model(self.obsolete_models, 'OpenAI_ChatGPT_Login GPT5.6')
+        with TemporaryDirectory() as directory:
+            config_home = Path(directory)
+            app = App.__new__(App)
+            app.confighome = directory
+            app.configpath = config_home / 'config.ini'
+            settings = app.default_settings
+            settings.update(ai_enable='False', ai_model_index=0)
+
+            with patch('qualcoder.ai_llm.Path.home', return_value=config_home), \
+                    patch('qualcoder.ai_llm.load_ai_runtime_dependencies') as load_dependencies:
+                app.write_config_ini(settings, [previous])
+                loaded_settings, models = app.load_settings()
+                self.assertIsNone(_find_model(models, previous['name']))
+                self.assertEqual(-1, loaded_settings['ai_model_index'])
+
+                store_path = config_home / '.langchain' / 'chatgpt-auth.json'
+                store_path.parent.mkdir()
+                store_path.touch()
+                app.write_config_ini(settings, [previous])
+                loaded_settings, models = app.load_settings()
+                self.assertEqual(previous['name'], models[loaded_settings['ai_model_index']]['name'])
+                self.assertEqual(
+                    'OpenAI_ChatGPT_Login GPT-6.3 Astra',
+                    app.pending_ai_model_upgrade_offer['suggested_model_name'],
+                )
+                load_dependencies.assert_not_called()
 
     def test_provider_credentials_are_not_copied_from_custom_endpoint(self):
         old_profile = copy.deepcopy(_find_model(self.obsolete_models, 'OpenAI GPT5.6 reasoning'))
