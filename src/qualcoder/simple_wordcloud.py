@@ -22,13 +22,35 @@ https://qualcoder.org/
 
 import webbrowser
 from copy import deepcopy
+from functools import lru_cache
 import logging
 from pathlib import Path
+import re
 import unicodedata
 from PIL import ImageFont
 from wordcloud import WordCloud
 
 logger = logging.getLogger(__name__)
+
+HAN_RUN_RE = re.compile("([\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+)")
+KANA_RE = re.compile("[\u3040-\u30ff\u31f0-\u31ff\uff66-\uff9f]")
+
+
+@lru_cache(maxsize=1)
+def _chinese_word_segmenter():
+    """Function that splits a run of Chinese characters into words, None when the segmenter cannot be used."""
+
+    try:
+        from .irastats.text import tokenize
+
+        def words_of_run(run):
+            return tokenize(run, lowercase=False, drop_numbers=False, language="zh")
+
+        words_of_run("\u4e2d\u6587")
+    except (ImportError, OSError) as err:
+        logger.warning(err)
+        return None
+    return words_of_run
 
 
 color_ranges = [
@@ -152,7 +174,7 @@ class Wordcloud:
 
         # ---- TEXT PREPROCESSING + NGRAMS ----
         # 1) Clean text (letters + apostrophes, lowercased) 2) Tokenize
-        tokens_of_texts = [self.clean_text(text).split() for text in texts]
+        tokens_of_texts = [self.words_of_text(text) for text in texts]
 
         # 3) Build n-grams before applying stopwords,
         #    then drop n-grams that are entirely stopwords.
@@ -254,6 +276,28 @@ class Wordcloud:
             else:
                 chars.append(" ")
         return "".join(chars).lower()
+
+    @staticmethod
+    def words_of_text(text: str) -> list:
+        """Words of a text as the cloud counts them.
+        Chinese is written without spaces, its runs of characters are segmented into words.
+        A text with kana is taken as Japanese and left as it is."""
+
+        cleaned = Wordcloud.clean_text(text)
+        tokens = cleaned.split()
+        if not HAN_RUN_RE.search(cleaned) or KANA_RE.search(cleaned):
+            return tokens
+        words_of_run = _chinese_word_segmenter()
+        if words_of_run is None:
+            return tokens
+        words = []
+        for token in tokens:
+            for piece in HAN_RUN_RE.split(token):
+                if HAN_RUN_RE.fullmatch(piece):
+                    words += words_of_run(piece)
+                elif any(character.isalpha() for character in piece):
+                    words.append(piece)
+        return words
 
     def make_ngrams(self, tokens, number_of_words):
         """ Create trigrams from words list. """

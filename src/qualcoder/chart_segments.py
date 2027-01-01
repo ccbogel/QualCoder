@@ -265,7 +265,7 @@ class WordSource(ChartSegmentSource):
         phrase = f" {names[0]} "
 
         def has_phrase(text):
-            return phrase in f" {' '.join(Wordcloud.clean_text(text or '').split())} "
+            return phrase in f" {' '.join(Wordcloud.words_of_text(text or ''))} "
 
         blocks = []
         for heading, named_texts in self.notes:
@@ -396,6 +396,7 @@ class ChartSegmentsPanel(DialogCodeInAllFiles):
         self.te.insertHtml(f"<h3>{html.escape(block.heading)}</h3><br />")
         if block.text:
             self.te.append(f"{block.text}\n")
+            self.te.append("")
         if not block.segments:
             self.shown_rows.append((block.heading, None, block.text))
 
@@ -430,7 +431,8 @@ class ChartSegmentsPanel(DialogCodeInAllFiles):
         if row["memo"]:
             self.te.append(_("Memo: ") + row["memo"] + "\n")
         elif row["result_type"] != "text":
-            self.te.append("\n")
+            self.te.append("")
+        self.te.append("")  # Empty line before the heading of the next segment
         results.append(row)
 
     def show_context_of_clicked_heading(self):

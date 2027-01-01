@@ -1312,3 +1312,59 @@ class TestChartSegments(TestCase):
                     patch("qualcoder.view_charts.Message") as message:
                 ui.pushButton_export_exclude_list.click()
                 self.assertEqual(messages, message.call_count)
+
+    def test_empty_line_between_a_segment_and_the_heading_of_the_next_one(self):
+        document = self.charts.segments_panel.te.document()
+        self._draw("bar", "freq")
+        self._click_first_mark()
+        rows = self._shown_segments()
+        self.assertEqual({"text", "image", "av"}, {row["result_type"] for row in rows})
+        self.assertTrue(any(row["memo"] for row in rows) and not all(row["memo"] for row in rows))
+        for row in rows:
+            before = document.findBlock(row["textedit_start"]).previous().text()
+            self.assertIn(before, ("", "Coded text", "Coded images", "Coded audio / video"), row)
+        self._draw("wordcloud", "all_memos")
+        self._click(self._mark_points()[("garden", "")])
+        paragraphs = self.charts.segments_panel.te.toPlainText().split("\n")
+        for heading in ("Code: Joy", "Annotation: Ana.txt", "Journal: Diary", "Coded text"):
+            self.assertEqual("", paragraphs[paragraphs.index(heading) - 1], heading)
+
+    def test_chinese_words_are_counted_excluded_and_found_in_their_segments(self):
+        ui = self.charts.ui
+        sentence = "社区支持移民的家庭，移民的家庭需要支持。"
+        self.conn.execute("delete from code_text")
+        insert(self.conn, "source", id=5, name="访谈.txt", fulltext=sentence * 2, mediapath=None, memo="", owner="Ana",
+               date="")
+        for pos0 in (0, len(sentence)):
+            insert(self.conn, "code_text", cid=1, fid=5, seltext=sentence, pos0=pos0, pos1=pos0 + len(sentence),
+                   owner="Ana", date="2026-02-01 10:00:00", memo="")
+        insert(self.conn, "code_text", cid=1, fid=1, seltext="Home", pos0=0, pos1=4, owner="Ana",
+               date="2026-02-01 10:00:00", memo="")
+        ui.comboBox_stopwords.setCurrentIndex(0)
+        self._draw("wordcloud", "coded_text")
+        self.assertEqual({"支持": 4, "移民": 4, "的": 4, "家庭": 4, "社区": 2, "需要": 2, "home": 1},
+                         dict(self.charts.current_wordcloud_words))
+
+        self._click(self._mark_points()[("家庭", "")])
+        self.assertEqual([sentence, sentence], [segment["text"] for segment in self._shown_segments()])
+
+        ui.comboBox_stopwords.setCurrentIndex(ui.comboBox_stopwords.findData("zh"))
+        self._draw("wordcloud", "coded_text")
+        self.assertEqual({"支持", "移民", "家庭", "社区", "home"}, set(dict(self.charts.current_wordcloud_words)))
+
+        self._word_menu("移民", "Exclude")
+        self.assertEqual({"移民": EXCLUDED}, self._saved_exclude_list())
+        self.assertEqual([("移民", "Excluded")], self._exclude_list_rows())
+        self.assertNotIn("移民", dict(self.charts.current_wordcloud_words))
+        for typed, rows in (("移民 家庭", 1), ("社区", 2)):
+            with self.subTest(typed=typed), patch("qualcoder.view_charts.Message") as message, \
+                    patch("qualcoder.view_charts.QtWidgets.QInputDialog.getText", return_value=(typed, True)):
+                ui.pushButton_add_word.click()
+                self.assertEqual(2 - rows, message.call_count)
+                self.assertEqual(rows, ui.tableWidget_exclude_list.rowCount())
+        self.assertEqual({"支持", "家庭", "home"}, set(dict(self.charts.current_wordcloud_words)))
+        exported = Path(self.folder.name) / "exported.txt"
+        with patch("qualcoder.view_charts.select_file_to_save", return_value=str(exported)), \
+                patch("qualcoder.view_charts.Message"):
+            ui.pushButton_export_exclude_list.click()
+        self.assertEqual((["社区", "移民"], 0), read_words_file(exported))

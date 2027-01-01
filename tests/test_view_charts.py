@@ -5,6 +5,7 @@ import builtins
 from itertools import product
 import os
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from unittest import TestCase
@@ -24,6 +25,7 @@ from PyQt6 import QtWidgets
 from qualcoder.chart_preview import figure_tables, image_figure, matplotlib_figure, preferred_size
 from qualcoder.GUI.base64_droidsansmono_helper import DroidSansMono
 from qualcoder.report_relations import code_relation_type, DialogReportRelations
+from qualcoder import simple_wordcloud
 from qualcoder.simple_wordcloud import Wordcloud
 from qualcoder.view_charts import ViewCharts
 
@@ -282,6 +284,24 @@ class TestChartDataTables(TestCase):
                     fonts[name] = Wordcloud(None, "", width=200, height=150, frequencies={name: 2},
                                             save_filepath=str(home / "cloud.png"), open_in_browser=False).font_path
         self.assertEqual({"Joy": str(default_font), "家庭": str(chinese_font)}, fonts)
+
+    def test_chinese_text_is_counted_by_word(self):
+        self.assertEqual(["qualcoder", "分析", "访谈", "it's", "home"], Wordcloud.words_of_text("QualCoder分析访谈。It's home"))
+        self.assertEqual(["home", "niño"], Wordcloud.words_of_text("Home, niño!"))
+        self.assertEqual(["分析", "访谈"], Wordcloud.words_of_text("'分析访谈'"))
+        for japanese in ("私は学生です", "ｶﾞｸｾｲ東京大学"):
+            self.assertEqual([japanese], Wordcloud.words_of_text(japanese + "。"))
+
+    def test_chinese_text_is_counted_by_run_when_the_segmenter_cannot_be_used(self):
+        self.addCleanup(simple_wordcloud._chinese_word_segmenter.cache_clear)
+        failures = {"not installed": patch.dict(sys.modules, {"qualcoder.irastats.text": None}),
+                    "dictionary missing": patch("qualcoder.irastats.text.tokenize", side_effect=FileNotFoundError)}
+        for name, failure in failures.items():
+            with self.subTest(failure=name), failure, self.assertLogs("qualcoder.simple_wordcloud", "WARNING") as logs:
+                simple_wordcloud._chinese_word_segmenter.cache_clear()
+                self.assertEqual(["分析访谈", "home"], Wordcloud.words_of_text("分析访谈。Home"))
+                self.assertEqual(["分析访谈"], Wordcloud.words_of_text("分析访谈"))
+                self.assertEqual(1, len(logs.records))
 
     def test_grey_picture_is_drawn_in_greys(self):
         with TemporaryDirectory() as temp:
