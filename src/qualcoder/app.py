@@ -15,13 +15,13 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU Lesser General Public License along with QualCoder.
 If not, see <https://www.gnu.org/licenses/>.
 
-Author: Colin Curtain C, Kai Dröge, Justin Missaghieh--Poncet, Lorenzo Salomón
+Author: Colin Curtain C, Kai Dröge, Justin Missaghieh--Poncet, Lorenzo Salomón,
+Alberto Antonio Rebonatto Neto,
 https://github.com/ccbogel/QualCoder
 https://qualcoder-org.github.io
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
-
 import configparser
 import datetime
 import locale as py_locale
@@ -36,12 +36,12 @@ import webbrowser
 import zipfile
 from copy import copy
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from PyQt6 import QtCore, QtGui, QtWidgets
 
-from qualcoder.ai_mcp_server import AiMcpServer
 from qualcoder.ai_llm import get_default_ai_models, update_ai_models
+from qualcoder.ai_mcp_server import AiMcpServer
 from qualcoder.ai_runtime import (
     AI_DISABLED,
     AI_INITIALIZING,
@@ -51,11 +51,13 @@ from qualcoder.ai_runtime import (
     VECTORSTORE_UNLOADED,
     vectorstore_required,
 )
-from qualcoder.helpers import get_default_user_directory, Message
+from qualcoder.helpers import Message, get_default_user_directory
 from qualcoder.speakers import speaker_coder_name
+
 from .themes import AI_RESPONSE_COLORS, normalize_theme, palette_is_dark, theme_palette
 
 qc_config_folder = Path('~').expanduser() / '.qualcoder'
+
 logger = logging.getLogger(__name__)
 BUILTIN_LANGUAGE_LABELS = [
     ("de", "Deutsch"),
@@ -114,7 +116,7 @@ class ProjectEventBus(QtCore.QObject):
 
 
 
-class App(object):
+class App:
     """ General methods for loading settings and recent project stored in .qualcoder folder.
     Savable settings does not contain project name, project path or db connection.
     """
@@ -136,9 +138,37 @@ class App(object):
         self.confighome = str(qc_config_folder)
         self.configpath = str(qc_config_folder / 'config.ini')
         self.persist_path = str(qc_config_folder / 'recent_projects.txt')
+        
+         # Linux Only device Class
+        self.linux_device=None
+        """
+        ```python
+        linux_device = None:
+        if sys.platform == "linux":
+            linux_device=LinuxDevice()
+        ```
+        """
+        self.vlc_disabled_env_var_is_true=False
+        """
+        ```python
+        vlc_disabled_env_var_is_true = False:
+        if sys.platform == "linux":
+            # Only here it CAN be true
+            vlc_disabled_env_var_is_true = check()
+        ```
+        """
+        if sys.platform == "linux":
+            from .linux.linux_device import LinuxDevice
+
+            self.linux_device = LinuxDevice()
+            self.vlc_disabled_env_var_is_true=os.environ.get("QC_DISABLE_VLC", "").lower() in {"1", "true"}
+        
+        
         self.pending_ai_model_upgrade_offer = None
         self.ai_runtime_error = ""
-        self.settings, self.ai_models = self.load_settings()
+        _load_settings_out_tuple=self.load_settings()
+        self.settings: dict[str, Any]=_load_settings_out_tuple[0]
+        self.ai_models: list[dict[str, str]] = _load_settings_out_tuple[1]
         self.ai_runtime_state = (
             AI_UNLOADED if self.settings['ai_enable'] == 'True' else AI_DISABLED
         )
@@ -158,6 +188,30 @@ class App(object):
         self.project_events = ProjectEventBus()
         self.ai_mcp_server = AiMcpServer(self)
 
+        # Linux Only device Class
+        self.linux_device=None
+        """
+        ```python
+        linux_device = None:
+        if sys.platform == "linux":
+            linux_device=LinuxDevice()
+        ```
+        """
+        self.vlc_disabled_env_var_is_true=False
+        """
+        ```python
+        vlc_disabled_env_var_is_true = False:
+        if sys.platform == "linux":
+            # Only here it CAN be true
+            vlc_disabled_env_var_is_true = check()
+        ```
+        """
+        if sys.platform == "linux":
+            from .linux.linux_device import LinuxDevice
+
+            self.linux_device = LinuxDevice()
+            self.vlc_disabled_env_var_is_true=os.environ.get("QC_DISABLE_VLC", "").lower() in {"1", "true"}
+
     def get_ai_status(self) -> str:
         """Return one status covering both runtime loading and AI operation."""
 
@@ -167,7 +221,7 @@ class App(object):
             return AI_INITIALIZING
         return self.ai.get_status()
 
-    def _active_vectorstore(self) -> Optional[Any]:
+    def _active_vectorstore(self) -> Any | None:
         """Return the shared vectorstore when a configured consumer needs it."""
 
         if not vectorstore_required(self):
@@ -175,7 +229,7 @@ class App(object):
         return self.vectorstore
 
     def vectorstore_import_document(
-            self, source_id: int, source_name: str, text: Optional[str]) -> None:
+            self, source_id: int, source_name: str, text: str | None) -> None:
         """Queue one changed source document for indexing when search is active.
 
         Args:
@@ -357,20 +411,20 @@ class App(object):
             for entry in QtCore.QLocale.system().uiLanguages():
                 if entry:
                     candidates.append(entry)
-        except Exception:
-            pass
+        except Exception as err:
+            logger.error(err)
         try:
             locale_name = QtCore.QLocale.system().name()
             if locale_name:
                 candidates.append(locale_name)
-        except Exception:
-            pass
+        except Exception as err:
+            logger.error(err)
         try:
             default_locale = py_locale.getdefaultlocale()[0]
             if default_locale:
                 candidates.append(default_locale)
-        except Exception:
-            pass
+        except Exception as err:
+            logger.error(err)
 
         seen = set()
         for candidate in candidates:
@@ -799,7 +853,7 @@ class App(object):
             List of dictionaries of Categories catid, name, memo, date, supercatid, owner
         """
 
-        cur = self.conn.cursor()
+        cur = self.conn.cursor()  
         categories = []
         cur.execute("select name, catid, owner, date, ifnull(memo,''), supercatid from code_cat order by lower(name)")
         result = cur.fetchall()
@@ -807,7 +861,7 @@ class App(object):
         for row in result:
             categories.append(dict(zip(keys, row)))
         codes = []
-        cur = self.conn.cursor()
+        cur = self.conn.cursor()  
         cur.execute(
             "select name, ifnull(memo,''), owner, date, cid, catid, color, supercid from code_name order by lower(name)")
         result = cur.fetchall()
@@ -851,7 +905,7 @@ class App(object):
                 bad_links.append({'name': r[1], 'mediapath': r[2], 'id': r[0]})
         return bad_links
 
-    def write_config_ini(self, settings, ai_models):
+    def write_config_ini(self, settings:dict[str,Any], ai_models:list[dict[str,str]])->None:
         """ Stores settings for fonts, current coder, directory, and window sizes in .qualcoder folder
         Called by qualcoder.App.load_settings, qualcoder.MainWindow.open_project, settings.DialogSettings
         """
@@ -877,18 +931,18 @@ class App(object):
         with open(self.configpath, 'w', encoding='utf-8') as configfile:
             config.write(configfile)
 
-    def _load_config_ini(self):
+    def _load_config_ini(self)->tuple[dict[str,Any],list[dict[str,str]]]:
         """ load config settings, and convert some to Integer or Boolean. """
 
         config = configparser.ConfigParser(interpolation=None)
         try:
             config.read(self.configpath, 'utf-8')
-            default = config['DEFAULT']
-            result = dict(default)
+            default: configparser.SectionProxy = config['DEFAULT']
+            result: dict[str, Any] = dict(default)
         except UnicodeDecodeError as err:
             logger.warning(f"_load_config_init, character decoding error: {err}")
             print(f"Could not load config.ini\n{err}")
-            msg = _("Cannot load config.ini.\nCharacter decoding error.\nUsing QualCoder default settings.")
+            msg: str = _("Cannot load config.ini.\nCharacter decoding error.\nUsing QualCoder default settings.")
             print(msg)
             Message(self, _("Cannot load config.ini file"), msg).exec()
             return self.default_settings, get_default_ai_models()
@@ -918,10 +972,10 @@ class App(object):
             result = self.default_settings
 
         # load AI model list
-        ai_models = []
+        ai_models: list[dict[str, str]] = []
         for section in config.sections():
             if section.startswith('ai_model_'):
-                model = {
+                model: dict[str, str] = {
                     'name': section[9:],
                     'desc': config[section].get('desc', ''),
                     'access_info_url': config[section].get('access_info_url', ''),
@@ -935,7 +989,7 @@ class App(object):
                 }
                 ai_models.append(model)
         if len(ai_models) == 0:  # no models loaded, create default
-            ai_models = get_default_ai_models()
+            ai_models: list[dict[str, str]] = get_default_ai_models()
         else:
             try:
                 current_ai_model_index = int(result.get('ai_model_index', -1))
@@ -947,7 +1001,7 @@ class App(object):
 
         return result, ai_models
 
-    def check_and_add_additional_settings(self, settings_data, ai_models):
+    def check_and_add_additional_settings(self, settings_data:dict[str,Any], ai_models)->tuple[dict[str,Any],list[dict[str,str]]]:
         """ Newer features include width and height settings for many dialogs and main window.
         timestamp format.
         dialog_crossovers IS dialog relations
@@ -956,9 +1010,9 @@ class App(object):
         :return: dictionary of all settings
         """
 
-        dict_len = len(settings_data)
+        dict_len: int = len(settings_data)
         settings_updated = False
-        keys = ['mainwindow_geometry',
+        keys: list[str] = ['mainwindow_geometry',
                 'dialogcasefilemanager_w', 'dialogcasefilemanager_h',
                 'dialogcodetext_splitter0', 'dialogcodetext_splitter1',
                 'dialogcodetext_splitter_v0', 'dialogcodetext_splitter_v1',
@@ -1005,71 +1059,48 @@ class App(object):
                 'ai_model_upgrade_offer_pending',
                 'mcp_external_enabled', 'external_mcp_notice_acknowledged', 'mcp_external_port',
                 'ai_chat_sidebar_width', 'ai_chat_splitter_output_bottom',
-                'main_tabs_position', 'project_side_panel', 'new_code_color_swatches'
+                'main_tabs_position', 'project_side_panel', 'new_code_color_swatches', 'new_code_color_swatches'
                 ]
+
+        _new_keys_default = {
+            "mainwindow_geometry": "",
+            "timestampformat": "[hh.mm.ss]",
+            "speakernameformat": "[]",
+            "backup_num": 5,
+            "showids": False,
+            "codetext_show_margin_stripes": True,
+            "codetext_highlight_style": "marker",
+            "report_text_context_style": "Bold",
+            "report_text_context_characters": 150,
+            "ai_enable": "False",
+            "ai_first_startup": "True",
+            "ai_model_index": "0",
+            "ai_permissions": 1,
+            "ai_extended_logging": "False",
+            "ai_model_upgrade_offers_seen": "",
+            "ai_model_upgrade_offer_pending": "",
+            "mcp_external_enabled": "False",
+            "external_mcp_notice_acknowledged": "False",
+            "mcp_external_port": 47363,
+            "ai_chat_sidebar": "False",
+            "ai_chat_sidebar_width": 320,
+            "ai_chat_splitter_output_bottom": 80,
+            "main_tabs_position": "top",
+            "project_side_panel": "True",
+            "dialogcodetext_coding_margin_width": 100,
+            "dialogcodepdf_coding_margin_width": 120,
+            "dialogcodepdf_page_view": 0,
+            'new_code_color_swatches': '',
+        }
+
         for key in keys:
             if key not in settings_data:
                 settings_data[key] = 0
                 settings_updated = True
-                if key == "mainwindow_geometry":
+                if key in _new_keys_default:
+                    settings_data[key] = _new_keys_default[key]
+                elif key.endswith("_tree_widths"):
                     settings_data[key] = ""
-                if key == "timestampformat":
-                    settings_data[key] = "[hh.mm.ss]"
-                if key == "speakernameformat":
-                    settings_data[key] = "[]"
-                if key == "backup_num":
-                    settings_data[key] = 5
-                if key == 'showids':
-                    settings_data[key] = False
-                if key == 'codetext_show_margin_stripes':
-                    settings_data[key] = True
-                if key == 'codetext_highlight_style':
-                    settings_data[key] = 'marker'
-                if key.endswith('_tree_widths'):
-                    settings_data[key] = ""
-                if key == 'report_text_context_style':
-                    settings_data[key] = "Bold"
-                if key == 'report_text_context_characters':
-                    settings_data[key] = 150
-                if key == 'ai_enable':
-                    settings_data[key] = 'False'
-                if key == 'ai_first_startup':
-                    settings_data[key] = 'True'
-                if key == 'ai_model_index':
-                    settings_data[key] = '0'
-                if key == 'ai_permissions':
-                    settings_data[key] = 1
-                if key == 'ai_extended_logging':
-                    settings_data[key] = 'False'
-                if key == 'ai_model_upgrade_offers_seen':
-                    settings_data[key] = ''
-                if key == 'ai_model_upgrade_offer_pending':
-                    settings_data[key] = ''
-                if key == 'mcp_external_enabled':
-                    settings_data[key] = 'False'
-                if key == 'external_mcp_notice_acknowledged':
-                    settings_data[key] = 'False'
-                if key == 'mcp_external_port':
-                    settings_data[key] = 47363
-                if key == 'ai_chat_sidebar':
-                    settings_data[key] = 'False'
-                if key == 'ai_chat_sidebar_width':
-                    settings_data[key] = 320
-                if key == 'ai_chat_splitter_output_bottom':
-                    settings_data[key] = 80
-                if key == 'main_tabs_position':
-                    settings_data[key] = 'top'
-                if key == 'project_side_panel':
-                    settings_data[key] = 'True'
-                if key == 'new_code_color_swatches':
-                    settings_data[key] = ''
-                if key == 'dialogcodetext_coding_margin_width':
-                    settings_data[key] = 100
-                if key == 'dialogcodepdf_coding_margin_width':
-                    settings_data[key] = 120
-                if key == 'dialogcodepdf_page_view':
-                    settings_data[key] = 0
-
         theme_name = normalize_theme(settings_data['stylesheet'])
         if settings_data['stylesheet'] != theme_name:
             settings_data['stylesheet'] = theme_name
@@ -1090,7 +1121,21 @@ class App(object):
 
         # Check AI models
         if len(ai_models) == 0:  # No models loaded, create default
-            ai_models = get_default_ai_models()
+            ai_models: list[dict[str, str]] = get_default_ai_models()
+        
+        # Linux only settings
+        if sys.platform == 'linux':
+        # One is not True Without the other. self.linux_device is only != None
+        # if sys.platform is Linux
+            from .linux.linux_device import LinuxDevice
+            from .linux.setup_linux_settings import setup_linux_settings_inside_ini
+
+            if self.linux_device is None:
+                self.linux_device= LinuxDevice()
+            
+            _res_tup=setup_linux_settings_inside_ini(settings_data,settings_updated,self.linux_device) 
+            settings_data=_res_tup[0]
+            settings_updated=_res_tup[1]
 
         # Write out new ini file, if needed
         if settings_updated or len(settings_data) > dict_len:
@@ -1176,23 +1221,42 @@ class App(object):
         return QtWidgets.QApplication.instance().palette().color(
             QtGui.QPalette.ColorGroup.Disabled, QtGui.QPalette.ColorRole.ButtonText)
 
-    def load_settings(self):
+    def load_settings(self)->tuple[dict[str,Any],list[dict[str,str]]]:
+        """
+        ## Settings Loading process
+
+        1. `self._load_config_ini()` -> `result:dict[str,Any]` (settings_data) and `ai_models:list[dict[str,str]]`
+        2. Creates default AI models and try to load the config again.
+        3. Fixes a legacy issue
+        4. Check and add aditional settings
+
+        ---
+
+        ## Return  
+        result:dict[str,Any] (settings) 
+        ai_models:list[dict[str,str]] 
+        
+        """
         result, ai_models = self._load_config_ini()
         # Check keys
-        if (not len(result) or 'codername' not in result.keys() or 'stylesheet' not in result.keys() or
-                'speakernameformat' not in result.keys()):
+        if (not len(result) or 'codername' not in result or 'stylesheet' not in result or
+                'speakernameformat' not in result):
             # create default:
-            ai_models = get_default_ai_models()
+            ai_models: list[dict[str, str]] = get_default_ai_models()
             self.write_config_ini(self.default_settings, ai_models)
             logger.info('Initialized config.ini')
             result, ai_models = self._load_config_ini()
         # codername is also legacy, v2.8 plus keeps current coder name in database project table
         if result['codername'] == "":
             result['codername'] = "default"
+
         result, ai_models = self.check_and_add_additional_settings(result, ai_models)
+        
         # TODO TEMPORARY delete, legacy
         if result['speakernameformat'] == 0:
             result['speakernameformat'] = "[]"
+        
+        
         return result, ai_models
 
     @property
@@ -1312,7 +1376,7 @@ class App(object):
             List of Dictionaries of file details
         """
 
-        cur = self.conn.cursor()
+        cur = self.conn.cursor()  
         if file_ids is not None:
             cur.execute(
                 "select name, id, fulltext, ifnull(memo, ''), owner, date, mediapath from "
@@ -1336,7 +1400,7 @@ class App(object):
             List of Dictionaries of pdf file details
         """
 
-        cur = self.conn.cursor()
+        cur = self.conn.cursor()  
         if file_ids is not None:
             cur.execute(
                 "select name, id, fulltext, ifnull(memo, ''), owner, date, mediapath from "
@@ -1364,7 +1428,7 @@ class App(object):
             List of Dictionaries of journal data
         """
 
-        cur = self.conn.cursor()
+        cur = self.conn.cursor()  
         if journal_ids is not None:
             cur.execute(
                 "select name, jid, jentry, owner, date from journal where jid in (?)",
@@ -1378,7 +1442,7 @@ class App(object):
             result.append(dict(zip(keys, row)))
         return result
 
-    def get_last_project_coder(self) -> str:
+    def get_last_project_coder(self) -> str|None:
         """Returns the last coder name stored in the project table or
         an empty string if nothing is found there (old dab version 1-4)"""
         if self.conn is None:

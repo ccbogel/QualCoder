@@ -20,48 +20,71 @@ https://qualcoder.wordpress.com/
 https://qualcoder-org.github.io
 https://qualcoder.org/
 """
+from __future__ import annotations
 
-from copy import copy
 import datetime
-# import difflib  # Use diff_match_patch as it is 20x faster. Keep this in case its needed later.
-import diff_match_patch
 import json
 import logging
 import os
-import platform
-import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 import re
 import threading
 import time
+from copy import copy
+from sys import platform
+from typing import TYPE_CHECKING, Literal
 
+# import difflib  # Use diff_match_patch as it is 20x faster. Keep this in case its needed later.
+import diff_match_patch
+import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QColor
 
-from .GUI.ui_dialog_view_av import Ui_Dialog_view_av
 from .context_help import open_module_help
-from .helpers import NumberBar, msecs_to_hours_mins_secs, Message, ExportDirectoryPathDialog, select_file_to_open, setup_search_shortcuts
+from .GUI.ui_dialog_view_av import Ui_Dialog_view_av
+from .helpers import (
+    ExportDirectoryPathDialog,
+    Message,
+    NumberBar,
+    msecs_to_hours_mins_secs,
+    select_file_to_open,
+    setup_search_shortcuts,
+)
 from .html_parser import html_to_text  # Homologate transcript formats with Manage files
 from .pseudonyms import get_pseudonym_replacer
 from .select_items import DialogSelectItems
-from .text_positions import EditorPositionMap
 from .select_linked_coded import delete_orphan_segment_links
-from .view_av_waveform import waveform_backend_available, waveform_png_is_current, generate_waveform_png_async, \
-    waveform_colour, keyframe_interval_seconds  # noqa: F401  (WaveformSeekBar used via the promoted .ui widget)
+from .text_positions import EditorPositionMap
+from .view_av_waveform import (
+    generate_waveform_png_async,
+    keyframe_interval_seconds,
+    waveform_backend_available,
+    waveform_colour,  #(WaveformSeekBar used via the promoted .ui widget)
+    waveform_png_is_current,
+)
+
+#TypeChecker:
+if TYPE_CHECKING:
+    from .app import App
 
 # If VLC not installed, it will not crash
 vlc = None
-from .media_player_qt import MediaInstance as QtMediaInstance, make_vlc_instance
-try:
-    import vlc
-except Exception as e:  # python-vlc missing: Qt backend takes over, no console noise
-    logging.getLogger(__name__).debug(f"python-vlc unavailable: {e}")
+"""
+Can only be None if python-vlc is missing
+"""
+from .media_player_qt import MediaInstance as QtMediaInstance
+from .media_player_qt import make_vlc_instance
 
 logger = logging.getLogger(__name__)
 
+try:
+    import vlc
+except (FileNotFoundError,OSError,ImportError,ModuleNotFoundError) as e:  # python-vlc missing: Qt backend takes over, no console noise
+    logging.getLogger(__name__).debug(f"python-vlc unavailable: {e}")
+
 
 class DialogViewAV(QtWidgets.QDialog):
-    """ View Audio and Video using VLC. View and edit displayed memo.
+    """View Audio and Video using VLC. View and edit displayed memo.
     Mouse events did not work when the vlc play is in this dialog.
     Mouse events do work with the vlc player in a separate modal dialog.
     Transcribing the text file can be done here also.
@@ -69,17 +92,25 @@ class DialogViewAV(QtWidgets.QDialog):
     Linked a/v have 'audio:' or 'video:' at start of mediapath
     """
 
-    def __init__(self, app, file_, parent=None):
+    def __init__(self, app:App, file_, parent=None):
 
-        """ file_ contains: {name, mediapath, owner, id, date, memo, fulltext}
+        """View Audio and Video using VLC. View and edit displayed memo.
+        Mouse events did not work when the vlc play is in this dialog.
+        Mouse events do work with the vlc player in a separate modal dialog.
+        Transcribing the text file can be done here also.
+        
         A separate modal dialog is created to display the video.
+        Linked a/v have 'audio:' or 'video:' at start of mediapath
         """
 
         self.app = app
+        self.settings=self.app.settings
         self.file_ = file_
+        
         # Search variables
         self.search_indices = []  # A list of tuples of (text name, match.start, match length)
         self.search_index = 0
+        
         # Media variables
         self.label = None
         self.media_duration_text = ""
@@ -94,6 +125,7 @@ class DialogViewAV(QtWidgets.QDialog):
         if self.file_['mediapath'][0:6] in ('audio:', 'video:'):
             self.abs_path = self.file_['mediapath'][6:]
         self.is_paused = True
+
         # Variables used for editing the transcribed text file
         self.transcription = None # Will be a tuple of id, fulltext
         self.codetext = []
@@ -105,6 +137,30 @@ class DialogViewAV(QtWidgets.QDialog):
         self.time_positions = []
         self.speaker_list = []  # loaded from / persisted to speakers.json
         self.speaker_formats = {}  # per-speaker identifier
+
+        # Linux Device Variables
+        self.linux_device=None
+        """
+        ```python
+        # on src/qualcoder/app.py
+        linux_device = None:
+        if sys.platform == "linux":
+            linux_device=LinuxDevice()
+        ```
+        """
+        self.vlc_disabled_env_var_is_true=False
+        """
+        ```python
+        # on src/qualcoder/app.py
+        vlc_disabled_env_var_is_true = False:
+        if sys.platform == "linux":
+            # Only here it can be true
+            vlc_disabled_env_var_is_true=check()
+        ```
+        """
+        if platform == "linux":
+            self.linux_device=self.app.linux_device
+            self.vlc_disabled_env_var_is_true=self.app.vlc_disabled_env_var_is_true
 
         QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_view_av()
@@ -121,6 +177,7 @@ class DialogViewAV(QtWidgets.QDialog):
         except (KeyError, ValueError):
             self.ui.splitter_v.setSizes([420, 900])
         self.ui.splitter_v.splitterMoved.connect(self._save_splitter_sizes)
+        
         # All section layouts persist, as in code_text.
         try:
             l0 = int(self.app.settings['viewav_splitl0'])
@@ -147,10 +204,12 @@ class DialogViewAV(QtWidgets.QDialog):
         except KeyError:
             pass
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
+        
         # Upstream aborted init without python-vlc; Qt backend covers it now
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(font)
         font = f'font: {self.app.settings["treefontsize"]}pt "{self.app.settings["font"]}";'
+        
         # Speakers persist in speakers.json in the project folder, like pseudonyms.json.
         # Migrates once from the old config.ini key.
         self._speakers_file_key = "project"
@@ -178,6 +237,7 @@ class DialogViewAV(QtWidgets.QDialog):
         self.ui.label_note.setToolTip(tt)
         self.ui.label_transcription.setToolTip(tt)
         self.ui.textEdit.installEventFilter(self)
+        
         # Line numbers in the transcription area.
         # Paragraph numbers via NumberBar in the .ui lineNumbers container
         self.number_bar = NumberBar(self.ui.textEdit)
@@ -186,8 +246,9 @@ class DialogViewAV(QtWidgets.QDialog):
         _ln_layout.addWidget(self.number_bar)
         self.ui.textEdit.viewport().installEventFilter(self)  # click on a timestamp -> seek
         self.installEventFilter(self)  # for rewind, play/stop, etc
-        if platform.system() in ("Windows", "Darwin"):
+        if platform in ["win32", "darwin"]:
             self.get_waveform()  # Crashes on Fedora 40, segmentation fault with ffmpeg
+        
         # Get the transcription text and fill textedit
         self.transcription = None
         cur = self.app.conn.cursor()
@@ -257,6 +318,7 @@ class DialogViewAV(QtWidgets.QDialog):
         self.ui.pushButton_rate_down.pressed.connect(self.decrease_play_rate)
         self.ui.pushButton_rate_up.setIcon(qta.icon('mdi6.speedometer'))
         self.ui.pushButton_rate_up.pressed.connect(self.increase_play_rate)
+        
         # Search text in transcription
         self.ui.label_search_regex.setPixmap(qta.icon('mdi6.text-search').pixmap(22, 22))
         self.ui.label_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
@@ -276,6 +338,7 @@ class DialogViewAV(QtWidgets.QDialog):
             parent_widget=self
         )
         self.ui.checkBox_case_sensitive.stateChanged.connect(self.search_for_text)
+        
         # Transcription buttons
         self.ui.pushButton_new_speaker.setIcon(qta.icon('mdi6.account-plus-outline'))
         self.ui.pushButton_new_speaker.pressed.connect(self.add_speakername)
@@ -289,6 +352,7 @@ class DialogViewAV(QtWidgets.QDialog):
         self.ui.pushButton_remove_speaker.pressed.connect(self.delete_speakernames)
         self.ui.pushButton_insert_timestamp.setIcon(qta.icon('mdi6.clock-outline'))
         self.ui.pushButton_insert_timestamp.pressed.connect(self.insert_timestamp)
+        
         # Bookmark buttons
         self.ui.pushButton_goto_bookmark.setIcon(qta.icon('mdi6.bookmark-off'))
         self.ui.pushButton_goto_bookmark.setEnabled(False)
@@ -305,7 +369,9 @@ class DialogViewAV(QtWidgets.QDialog):
         self.ui.pushButton_load_transcription.pressed.connect(self.load_transcription)
 
         # My solution to getting gui mouse events by putting vlc video in another dialog
-        self.ddialog = QtWidgets.QDialog()
+        # If this is not set this "new dialog" is opened in a new window on titling window 
+        # managers
+        self.ddialog = QtWidgets.QDialog(self)
         # Enable custom window hint - must be set to enable customizing window controls
         self.ddialog.setWindowFlags(self.ddialog.windowFlags() | QtCore.Qt.WindowType.CustomizeWindowHint)
         # Disable close button, only close through closing the Ui_Dialog_view_av
@@ -341,7 +407,12 @@ class DialogViewAV(QtWidgets.QDialog):
         # Create a vlc instance
         # Fedora 39 NameError: no function 'libvlc_new'
         try:
-            if self.app.settings.get('av_player', 'vlc') == 'qt' or vlc is None:
+            if self.app.settings.get('av_player', 'vlc') == 'qt' or vlc is None or \
+            (self.linux_device is not None and 
+                (self.vlc_disabled_env_var_is_true is True or
+                self.app.settings.get("linux_disable_vlc", "False") == "True" or \
+                self.linux_device.is_qt_running_wayland() is True)
+            ):
                 # vlc stays None when python-vlc is missing: use the Qt player
                 self.instance = QtMediaInstance()
             else:
@@ -364,12 +435,18 @@ class DialogViewAV(QtWidgets.QDialog):
             self.ui.horizontalSlider_vol.setValue(100)
         # Player backend combo (VLC / Qt)
         self.ui.comboBox_player.addItems(["VLC", "Qt"])
+
         if vlc is None:
-            # python-vlc not installed: the VLC entry cannot be selected at all
-            self.ui.comboBox_player.model().item(0).setEnabled(False)
-            self.ui.comboBox_player.setItemData(
-                0, _("python-vlc is not installed"), QtCore.Qt.ItemDataRole.ToolTipRole)
-            self.ui.comboBox_player.setCurrentIndex(1)
+            reason = _("python-vlc is not installed")
+            self.remove_vlc_from_combobox(reason)
+        elif platform == "linux" and self.linux_device is not None:
+            if self.app.settings.get("linux_disable_vlc", "False") == "True"or \
+            self.vlc_disabled_env_var_is_true is True:
+                reason = _("VLC is disabled. The Qt player is used instead.")
+                self.remove_vlc_from_combobox(reason)
+            elif self.linux_device is not None and self.linux_device.is_qt_running_wayland() is True:
+                reason= _("VLC is disabled on Wayland. The Qt player is used instead.")
+                self.remove_vlc_from_combobox(reason)
         else:
             self.ui.comboBox_player.setCurrentIndex(
                 1 if self.app.settings.get('av_player', 'vlc') == 'qt' else 0)
@@ -377,7 +454,9 @@ class DialogViewAV(QtWidgets.QDialog):
         self.ui.comboBox_tracks.currentIndexChanged.connect(self.audio_track_changed)
         # Wave navigation + embedded video / detach
         self.is_audio = self.file_['mediapath'][0:6] in ("/audio", "audio:")
+        self.ui.frame_video.setMinimumHeight(0 if self.is_audio else 120)
         self.video_detached = False
+        self._detach_token = object()
         # Segment / loop playback driven from the transcript selection
         self.segment_play_start = None
         self.segment_play_end = None
@@ -408,9 +487,20 @@ class DialogViewAV(QtWidgets.QDialog):
         # Frame goes native lazily (winId() in _set_video_output, VLC only);
         # the guard keeps ancestors alien
         self.ui.frame_video.setAttribute(QtCore.Qt.WidgetAttribute.WA_DontCreateNativeAncestors, True)
-        if not hasattr(self.mediaplayer, 'set_video_host'):
-            # VLC backend: realize the native window pre-show so the layout pass positions it
-            self.ui.frame_video.setAttribute(QtCore.Qt.WidgetAttribute.WA_NativeWindow, True)
+        # frame_video stays alien until the deferred bind runs at non-zero geometry.
+        
+        #if not hasattr(self.mediaplayer, 'set_video_host') or \
+        #(self.app.settings.get('av_player', 'vlc') != 'qt' and \
+        #vlc is not None):
+        #    if platform == "linux" and self.linux_device is not None:
+        #        if self.vlc_disabled_env_var_is_true == False or \
+        #        self.app.settings.get("linux_disable_vlc", "False") == "False" or \
+        #        self.linux_device.is_qt_running_wayland() is False:
+        #            # VLC backend: realize the native window pre-show so the layout pass positions it
+        #            self.setup_vlc_backend()
+        #    else:
+        #        # VLC backend: realize the native window pre-show so the layout pass positions it
+        #        self.setup_vlc_backend()
         self.ui.pushButton_detach.setIcon(qta.icon('mdi6.open-in-new'))
         self.ui.pushButton_detach.setToolTip(_("Detach video to a window"))
         self.ui.pushButton_detach.pressed.connect(self.toggle_detach_video)
@@ -441,8 +531,8 @@ class DialogViewAV(QtWidgets.QDialog):
         self._check_seek_friendliness(self.abs_path)
         self.mediaplayer.video_set_mouse_input(False)
         self.mediaplayer.video_set_key_input(False)
-        # Bind VLC video output to the embedded frame (or the detached window)
-        self._set_video_output()
+        ## Bind VLC video output to the embedded frame (or the detached window)
+        #self._set_video_output()
         msecs = self.media.get_duration()
         self.media_duration_text = " / " + msecs_to_hours_mins_secs(msecs)
         self.ui.label_time.setText("0.00" + self.media_duration_text)
@@ -458,22 +548,28 @@ class DialogViewAV(QtWidgets.QDialog):
             self._ui_watchdog.timeout.connect(self._revive_update_timer)
             self._ui_watchdog.start()
         self.ui.checkBox_scroll_transcript.stateChanged.connect(self.scroll_transcribed_checkbox_changed)
-        # Need this for helping set the slider if user sliding before play begins
-        # Detect number of audio tracks in media
-        self.mediaplayer.play()
-        time.sleep(0.2)
-        tracks = self.mediaplayer.audio_get_track_description()
-        good_tracks = []  # note where track [0] == -1 is a disabled track
-        for track in tracks:
-            if track[0] >= 0:
-                good_tracks.append(track)
-            # print(track[0], track[1])  # track number and track name
-        if len(good_tracks) < 2:
-            self.ui.label_audio.setEnabled(False)
-            self.ui.comboBox_tracks.setEnabled(False)
-        self.mediaplayer.stop()
-        # Apply the user's level rather than a hardcoded 100
-        self.mediaplayer.audio_set_volume(self.ui.horizontalSlider_vol.value())
+        # Bind video output + probe audio tracks only after the frame has
+        # geometry. Calling _set_video_output() + play() here (during __init__)
+        # was at 0x0: VLC created a floating vout instead of embedding on linux.
+        self._playback_token = object()
+        QtCore.QTimer.singleShot(
+            0, lambda t=self._playback_token: self._start_playback_when_ready(t))
+            # Need this for helping set the slider if user sliding before play begins
+        ## Detect number of audio tracks in media
+        #self.mediaplayer.play()
+        #time.sleep(0.2)
+        #tracks = self.mediaplayer.audio_get_track_description()
+        #good_tracks = []  # note where track [0] == -1 is a disabled track
+        #for track in tracks:
+        #    if track[0] >= 0:
+        #        good_tracks.append(track)
+        #    # print(track[0], track[1])  # track number and track name
+        #if len(good_tracks) < 2:
+        #    self.ui.label_audio.setEnabled(False)
+        #    self.ui.comboBox_tracks.setEnabled(False)
+        #self.mediaplayer.stop()
+        ## Apply the user's level rather than a hardcoded 100
+        #self.mediaplayer.audio_set_volume(self.ui.horizontalSlider_vol.value())
 
         self.ui.textEdit.textChanged.connect(self.update_positions)
         self.textchanged_timer = QtCore.QTimer(self)
@@ -496,6 +592,51 @@ class DialogViewAV(QtWidgets.QDialog):
             self.app.settings['viewav_splitw0'] = wsizes[0]
             self.app.settings['viewav_splitw1'] = wsizes[1]
 
+    def _start_playback_when_ready(self, token=None, tries=0):
+        """ Bind the video output and probe audio tracks once the target has
+        non-zero size. Avoids 0-sized Wayland buffers and 0×0 XCB embedding. """
+        if token is not None and token is not getattr(self, '_playback_token', None):
+            return
+        target = self.ddialog.dframe if getattr(self, 'video_detached', False) else self.ui.frame_video
+        if not target.isVisible() or target.width() <= 0 or target.height() <= 0:
+            if tries < 40:
+                QtCore.QTimer.singleShot(
+                    50, lambda t=token, n=tries + 1: self._start_playback_when_ready(t, n))
+            return
+        self._set_video_output()
+        # Prevents audio chirp when loading a file
+        self.mediaplayer.audio_set_volume(0)
+        self.mediaplayer.play()
+        QtCore.QTimer.singleShot(
+            200, lambda t=token: self._probe_audio_tracks(t))
+   
+    def _set_video_output_when_ready(self):
+        """ Bind the video output only once the target has a non-zero size.
+        A 0×0 wl_egl_window is what produces the Xx0/0xY buffer errors. """
+        target = self.ddialog.dframe if self.ddialog.dframe is not None else self.ui.frame_video
+        if not target.isVisible() or target.width() <= 0 or target.height() <= 0:
+            QtCore.QTimer.singleShot(50, self._set_video_output_when_ready)
+            return
+        self._set_video_output()
+
+    def _probe_audio_tracks(self, token=None):
+        """ Finish the muted track probe after play(), then stop and restore
+        the user's volume. Non-blocking (no time.sleep on the UI thread). """
+        if token is not None and token is not getattr(self, '_playback_token', None):
+            return
+        if self.mediaplayer is None or self.mediaplayer.get_media() is None:
+            return
+        tracks = self.mediaplayer.audio_get_track_description()
+        good_tracks = [tr for tr in tracks if tr[0] >= 0]
+        if len(good_tracks) < 2:
+            self.ui.label_audio.setEnabled(False)
+            self.ui.comboBox_tracks.setEnabled(False)
+        else:
+            self.ui.label_audio.setEnabled(True)
+            self.ui.comboBox_tracks.setEnabled(True)
+        self.mediaplayer.stop()
+        self.mediaplayer.audio_set_volume(int(self.ui.horizontalSlider_vol.value()))
+
     def _set_video_output(self):
         """ Point VLC's video output at the embedded frame, or the detached ddialog. """
         if self.mediaplayer is None:
@@ -512,12 +653,26 @@ class DialogViewAV(QtWidgets.QDialog):
         if wh is not None and target.isVisible():
             top_left = target.mapTo(target.window(), QtCore.QPoint(0, 0))
             wh.setGeometry(QtCore.QRect(top_left, target.size()))
-        system = platform.system()
-        if system == "Linux":
-            self.mediaplayer.set_xwindow(winid)
-        elif system == "Windows":
+        if platform == "linux":
+                    # 3+1 way check:
+                    # 1) Check for the env var or config (xcb active)
+                    # 2) Check for the config only - sanity check 
+                    # 3) Software detection fallback
+                    # If any of the above is True, check if VLC is disabled
+                    # VLC MUST NOT BE DISABLED
+                    # libvlc is currently wayland only. Will become Wayland
+                    # compatible (maybe) at 4.X - which is not out yet - 24/12/2026
+                    from .linux import xcb_active
+                    if (xcb_active(self.app.settings) is True or(
+                        self.app.settings.get("linux_force_xcb", "None") == "True" or (
+                            self.linux_device is not None 
+                            and self.linux_device.is_qt_running_wayland() is False
+                    ))) \
+                    and self.app.settings.get("linux_disable_vlc", "False") != "True":
+                        self.mediaplayer.set_xwindow(winid)
+        elif platform == "win32":
             self.mediaplayer.set_hwnd(winid)
-        elif system == "Darwin":
+        elif platform == "darwin":
             self.mediaplayer.set_nsobject(winid)
 
 
@@ -530,35 +685,49 @@ class DialogViewAV(QtWidgets.QDialog):
         try:
             pos = self.mediaplayer.get_time()
             self.mediaplayer.stop()
-        except Exception:
-            pass
+        except Exception as err:
+            logger.error(err)
         # Full teardown of the outgoing backend so video surfaces never stack:
         # a lingering QVideoWidget over the frame splits the screen, and a vout
         # still attached to the hwnd leaves black or frozen pixels.
         old_mp = getattr(self, 'mediaplayer', None)
         try:
             if old_mp is not None:
-                if type(old_mp).__module__.endswith('media_player_qt'):
+                if type(old_mp).__module__.endswith('media_player_qt') or hasattr(old_mp, 'set_video_host'):
                     old_mp.release()
                 else:
                     old_mp.set_media(None)
-                    system = platform.system()
-                    if system == "Windows":
+                    if platform =="win32":
                         old_mp.set_hwnd(0)
-                    elif system == "Darwin":
+                    elif platform =="darwin":
                         old_mp.set_nsobject(0)
                     else:
-                        old_mp.set_xwindow(0)
+                        if os.environ.get("QT_QPA_PLATFORM","") == "xcb" or\
+                        self.app.settings.get("linux_force_xcb", "None") == "True" or \
+                        (self.linux_device is not None and self.linux_device.is_qt_running_wayland() is False):
+                            old_mp.set_xwindow(0)
                     # release() also destroys the vout window (else it lingers frozen on screen)
                     old_mp.release()
-        except Exception:
-            pass
+        except Exception as err:
+            logging.getLogger(__name__).error(err)
+
         try:
             if wanted == 'qt':
                 new_instance = QtMediaInstance()
             else:
-                if vlc is None:
-                    raise NameError("python-vlc not installed")
+                if vlc is None or self.vlc_disabled_env_var_is_true is True\
+                or self.app.settings.get("linux_disable_vlc", "False") == "True"\
+                or (self.linux_device is not None and self.linux_device.is_qt_running_wayland() is True):
+                    if self.app.settings.get("linux_disable_vlc", "False") == "True":
+                        reason_str = _("VLC is disabled. The Qt player is used instead.")
+                    elif self.vlc_disabled_env_var_is_true is True:
+                        reason_str = _("VLC was manually disabled by QC_DISABLE_VLC.")
+                    elif self.linux_device is not None and self.linux_device.is_qt_running_wayland() is True:
+                        reason_str = _("VLC is disabled on Wayland. The Qt player is used instead.")
+                    else:
+                        # python-vlc not installed: the VLC entry cannot be selected at all
+                        reason_str = _("python-vlc is not installed")
+                    raise NameError(f"{reason_str}")
                 new_instance = make_vlc_instance(vlc)
                 if new_instance is None:
                     raise NameError("libvlc not available")
@@ -584,36 +753,84 @@ class DialogViewAV(QtWidgets.QDialog):
         self.media = self.instance.media_new(self.abs_path)
         self.media.parse()
         self.mediaplayer.set_media(self.media)
-        self._retarget_video_output()
+        self._detach_token = object()
+        self._retarget_video_output_when_ready(token=self._detach_token)
         host = self.ddialog.dframe if getattr(self, 'video_detached', False) else self.ui.frame_video
-        host.repaint()  # clear leftovers from the previous backend surface
+        host.repaint()
         self.mediaplayer.audio_set_volume(int(self.ui.horizontalSlider_vol.value()))
         if pos:
             self.mediaplayer.set_time(pos)
+        self.mediaplayer.play()
+
 
     def _retarget_video_output(self):
-        """ Move VLC's video to the current target window. VLC binds the output when the video
-        output is created, so we briefly restart playback at the same position to recreate it
-        on the new window. """
+        """ Move the video to the current target. For VLC, restart playback at
+        the same position. If retargets overlap (rapid detach/reattach), reuse
+        the captured position/play state instead of re-reading get_time()
+        after stop() (which reports ~0 and resets the video). """
         mp = self.mediaplayer
         if mp is None or mp.get_media() is None:
             self._set_video_output()
+
             return
-        was_playing = mp.is_playing()
-        t = mp.get_time()
+        if hasattr(mp, 'set_video_host'):
+            # Qt backend: set_video_host recreates the QVideoWidget in the new host.
+            self._set_video_output()
+            return
+
+        pending = getattr(self, '_retarget_restore_timer', None)
+        if pending is not None and pending.isActive():
+            t = self._retarget_t
+            was_playing = self._retarget_was_playing
+            try:
+                pending.stop()
+            except Exception as err:
+                logger.error(err)
+        else:
+            t = mp.get_time()
+            was_playing = mp.is_playing()
+
+        self._retarget_t = t
+        self._retarget_was_playing = was_playing
+
         mp.stop()
         self._set_video_output()
         mp.play()
 
         def _restore():
+            self._retarget_restore_timer = None
             try:
                 if t and t > 0:
                     mp.set_time(int(t))
                 if not was_playing:
                     mp.pause()
-            except Exception:
-                pass
-        QtCore.QTimer.singleShot(300, _restore)
+            except Exception as err:
+                logger.error(err)
+
+        timer = QtCore.QTimer(self)
+        timer.setSingleShot(True)
+        timer.timeout.connect(_restore)
+        timer.start(300)
+        self._retarget_restore_timer = timer
+
+    def _retarget_video_output_when_ready(self, tries=0, token=None) -> None:
+        """ Wait for the active target (embedded frame or detached dframe) to be
+        visible and have non-zero size, then retarget.
+
+        token: bounds the retry chain to the detach/backend action that started
+        it, so a stale chain does not fire against a state that has since changed.
+        """
+        if token is not None and token is not getattr(self, '_detach_token', None):
+            return
+        target = self.ddialog.dframe if getattr(self, 'video_detached', False) else self.ui.frame_video
+        if not target.isVisible() or target.width() <= 0 or target.height() <= 0:
+            if tries < 40:  # ~2 s max
+                QtCore.QTimer.singleShot(
+                    50,
+                    lambda n=tries + 1, t=token:
+                        self._retarget_video_output_when_ready(n, t))
+            return
+        self._retarget_video_output()
 
     def _on_ddialog_closed(self):
         """ The floating window was dismissed (Esc): dock the video back. """
@@ -622,21 +839,28 @@ class DialogViewAV(QtWidgets.QDialog):
 
     def toggle_detach_video(self):
         """ Detach the video into the floating window (ddialog), or dock it back. """
+        self._detach_token = object()
+        token = self._detach_token
+    
         if getattr(self, 'video_detached', False):
             self.video_detached = False
             self.ddialog.hide()
             self.ui.frame_video.setVisible(not self.is_audio)
-            self._retarget_video_output()
+            QtCore.QTimer.singleShot(
+                0, lambda t=token: self._retarget_video_output_when_ready(0, t))
             self.ui.pushButton_detach.setIcon(qta.icon('mdi6.open-in-new'))
             self.ui.pushButton_detach.setToolTip(_("Detach video to a window"))
         else:
             self.video_detached = True
             self.ui.frame_video.setVisible(False)
             self.ddialog.show()
-            self._retarget_video_output()
+            # Defer: ddialog.dframe needs a layout pass after show() before it has a
+            # non-zero size. Binding at 0x0 was the "video stays black" bug on detach.
+            QtCore.QTimer.singleShot(
+                0, lambda t=token: self._retarget_video_output_when_ready(0, t))
             self.ui.pushButton_detach.setIcon(qta.icon('mdi6.dock-window'))
             self.ui.pushButton_detach.setToolTip(_("Dock video back"))
-
+    
     def get_waveform(self):
         """ Show the waveform image on the seek bar. Reuses the per-file cached image
         (audio/waveform_<id>.png) built on import; if missing, generates it once (blue) when
@@ -677,7 +901,7 @@ class DialogViewAV(QtWidgets.QDialog):
             if os.path.exists(waveform_path):
                 pm = QtGui.QPixmap()
                 pm.load(waveform_path)
-                if pm.isNull():  #
+                if pm.isNull():
                     sb.set_waveform_pixmap(None)
                     sb.set_no_waveform_message(_("Waveform could not be generated"))
                     return
@@ -758,7 +982,7 @@ class DialogViewAV(QtWidgets.QDialog):
         cur.execute("select id, fulltext, name from source where id=?", [self.transcription[0]])
         self.transcription = cur.fetchone()
         if self.transcription is not None and self.transcription[1] is None:
-            self.transcription = (self.transcription[0], "", self.transcription[2])  #
+            self.transcription = (self.transcription[0], "", self.transcription[2])
         self.get_timestamps_from_transcription()
         # Refresh coded text, annotations, cases and repaint over the new text
         self.get_cases_codings_annotations()
@@ -1036,7 +1260,7 @@ class DialogViewAV(QtWidgets.QDialog):
         ms, duration = pending
         self._vlc_seek_pending = None
         mp = self.mediaplayer
-        if mp is None or type(mp).__module__.endswith('media_player_qt'):
+        if mp is None or type(mp).__module__.endswith('media_player_qt') or hasattr(mp, 'set_video_host'):
             return
         self._vlc_target_ms = ms
         self._vlc_last_seek_at = time.monotonic()
@@ -1045,10 +1269,10 @@ class DialogViewAV(QtWidgets.QDialog):
             if mp.is_playing() == 0:
                 try:
                     mp.next_frame()  # paused vlc keeps the stale frame
-                except Exception:
-                    pass
-        except Exception:
-            pass
+                except Exception as err:
+                    logger.error(err)
+        except Exception as err:
+            logger.error(err)
 
     def _seek_to_ms(self, ms):
         """ Seek the media player to an absolute millisecond position. """
@@ -1203,9 +1427,7 @@ class DialogViewAV(QtWidgets.QDialog):
         self.mediaplayer.pause()
         cursor = self.ui.textEdit.textCursor()
         cursor.setPosition(self.text_positions.to_qt(result[2]))
-        endpos = result[2] - 1
-        if endpos < 0:
-            endpos = 0
+        endpos = max(result[2] - 1, 0)
         cursor.setPosition(self.text_positions.to_qt(endpos), QtGui.QTextCursor.MoveMode.KeepAnchor)
         self.ui.textEdit.setTextCursor(cursor)
 
@@ -1220,65 +1442,41 @@ class DialogViewAV(QtWidgets.QDialog):
         self.ui.pushButton_goto_bookmark.setIcon(qta.icon('mdi6.bookmark-check'))
         self.ui.pushButton_goto_bookmark.setEnabled(True)
 
-    def rewind_30_seconds(self):
-        """ Rewind 30 seconds. Alt + R """
-
-        time_msecs = self.mediaplayer.get_time() - 30000
-        if time_msecs < 0:
-            time_msecs = 0
+ 
+    def _move_video_cursor(self, value:int, operation:Literal["foward","rewind"]):
+        if operation == "foward":
+            time_msecs = max(self.mediaplayer.get_time() + value, 0)
+        elif operation == "rewind":
+            time_msecs = max(self.mediaplayer.get_time() - value, 0)
         pos = time_msecs / self.mediaplayer.get_media().get_duration()
         self.mediaplayer.set_position(pos)
         # Update timer display
         msecs = self.mediaplayer.get_time()
         self.ui.label_time.setText(msecs_to_hours_mins_secs(msecs))
         self.update_ui()
+
+    def rewind_30_seconds(self):
+        """ Rewind 30 seconds. Alt + R """
+        self._move_video_cursor(30000,"rewind")
 
     def rewind_5_seconds(self):
         """ Rewind 5 seconds. Ctrl + R """
-
-        time_msecs = self.mediaplayer.get_time() - 5000
-        if time_msecs < 0:
-            time_msecs = 0
-        pos = time_msecs / self.mediaplayer.get_media().get_duration()
-        self.mediaplayer.set_position(pos)
-        # Update timer display
-        msecs = self.mediaplayer.get_time()
-        self.ui.label_time.setText(msecs_to_hours_mins_secs(msecs))
-        self.update_ui()
+        self._move_video_cursor(5000,"rewind")
 
     def forward_30_seconds(self):
         """ Forward 30 seconds. Alt + F """
-
-        time_msecs = self.mediaplayer.get_time() + 30000
-        if time_msecs > self.media.get_duration():
-            time_msecs = self.media.get_duration() - 1
-        pos = time_msecs / self.mediaplayer.get_media().get_duration()
-        self.mediaplayer.set_position(pos)
-        # Update timer display
-        msecs = self.mediaplayer.get_time()
-        self.ui.label_time.setText(msecs_to_hours_mins_secs(msecs))
-        self.update_ui()
+        self._move_video_cursor(30000,"foward")
 
     def forward_5_seconds(self):
         """ Forward 5 seconds. 5 """
-
-        time_msecs = self.mediaplayer.get_time() + 5000
-        if time_msecs > self.media.get_duration():
-            time_msecs = self.media.get_duration() - 1
-        pos = time_msecs / self.mediaplayer.get_media().get_duration()
-        self.mediaplayer.set_position(pos)
-        # Update timer display
-        msecs = self.mediaplayer.get_time()
-        self.ui.label_time.setText(msecs_to_hours_mins_secs(msecs))
-        self.update_ui()
+        self._move_video_cursor(5000,"foward")
 
     def increase_play_rate(self):
         """ Several increased rate options """
 
         rate = self.mediaplayer.get_rate()
         rate += 0.1
-        if rate > 2:
-            rate = 2
+        rate = min(rate, 2)
         self.mediaplayer.set_rate(rate)
         self.ui.label_rate.setText(str(round(rate, 1)) + "x")
 
@@ -1287,8 +1485,7 @@ class DialogViewAV(QtWidgets.QDialog):
 
         rate = self.mediaplayer.get_rate()
         rate -= 0.1
-        if rate < 0.1:
-            rate = 0.1
+        rate = max(rate, 0.1)
         self.mediaplayer.set_rate(rate)
         self.ui.label_rate.setText(str(round(rate, 1)) + "x")
 
@@ -1602,7 +1799,7 @@ class DialogViewAV(QtWidgets.QDialog):
 
         mmss1 = r"\[[0-9]{1,3}:[0-9][0-9]\]"  # up to 999 mins: the inserted [mm:ss] uses total minutes
         hhmmss1 = r"\[[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\]"
-        mmss2 = r"\[[0-9]{1,3}\.[0-9][0-9]\]"  #
+        mmss2 = r"\[[0-9]{1,3}\.[0-9][0-9]\]"
         hhmmss2 = r"\[[0-9][0-9]\.[0-9][0-9]\.[0-9][0-9]\]"
         hhmmss3 = r"\{[0-9][0-9]\:[0-9][0-9]\:[0-9][0-9]\}"
         hhmmss_sss = r"#[0-9][0-9]:[0-9][0-9]:[0-9][0-9]\.[0-9]{1,3}#"  # 1-3 msec digits, same as the coder
@@ -1705,8 +1902,7 @@ class DialogViewAV(QtWidgets.QDialog):
 
             # On play rewind slightly
             time_msecs = self.mediaplayer.get_time() - 100
-            if time_msecs < 0:
-                time_msecs = 0
+            time_msecs = max(time_msecs, 0)
             pos = time_msecs / self.mediaplayer.get_media().get_duration()
             self.mediaplayer.set_position(pos)
             # Update timer display
@@ -1771,17 +1967,17 @@ class DialogViewAV(QtWidgets.QDialog):
                     and not self.timer.isActive():
                 logger.warning("update timer found dead while playing: revived")
                 self.timer.start()
-        except Exception:
-            pass
+        except Exception as err:
+            logger.error(err)
 
     def _update_ui_safe(self):
         """ Armoured tick: an exception is logged once, the bar keeps alive. """
         try:
             self.update_ui()
-        except Exception as err:
+        except Exception:
             if not getattr(self, '_update_ui_error_logged', False):
                 self._update_ui_error_logged = True
-                logger.exception(f"update_ui tick failed (bar kept alive): {err}")
+                logger.exception(f"update_ui tick failed (bar kept alive): {Exception}")
 
     def _vlc_display_ms(self, msecs):
         """ vlc reports the previous position for a few ticks after a seek:
@@ -2262,3 +2458,22 @@ class DialogViewAV(QtWidgets.QDialog):
                            QtGui.QTextCursor.MoveMode.KeepAnchor)
         cursor.setCharFormat(format_)
         self.ui.textEdit.blockSignals(False)
+
+    def remove_vlc_from_combobox(self, reason:str):
+        """
+        Removes vlc from video combobox
+        """
+        logging.getLogger("RemoveVLCBox").warning(reason)
+        self.ui.comboBox_player.model().item(0).setEnabled(False)
+        self.ui.comboBox_player.setItemData(
+           0, reason, QtCore.Qt.ItemDataRole.ToolTipRole)
+        self.ui.comboBox_player.setCurrentIndex(1)
+        self.ui.comboBox_player.removeItem(
+           0 if self.app.settings.get('av_player', 'vlc') == 'qt' else 1
+        )
+    def setup_vlc_backend(self)->None:
+        """
+        VLC backend: realize the native window pre-show so the layout pass positions it
+        """
+        # VLC backend: realize the native window pre-show so the layout pass positions it
+        self.ui.frame_video.setAttribute(QtCore.Qt.WidgetAttribute.WA_NativeWindow, True)

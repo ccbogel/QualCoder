@@ -1,0 +1,25 @@
+================================================================================
+ASSET ATTRIBUTION & LICENSE NOTICE
+================================================================================
+
+File: tux.b64
+Description: Base64-encoded SVG vector graphic derived from Monochrome Tux
+             (Tux sitting above "Linux" serif text, black on transparent).
+
+Source:
+  Wikimedia Commons: File:Monochrome Tux.svg
+  https://commons.wikimedia.org/wiki/File:Monochrome_Tux.svg
+
+Authors & Lineage:
+  - SVG Authors: Gjwucherpfennig, gg3po (derived from File:NewTux.svg)
+  - Original Tux Character: Larry Ewing (lewing@isc.tamu.edu) and The GIMP
+
+Modifications:
+  Trimmed/edited in Inkscape and encoded to Base64 (.b64) for runtime loading
+  in this application.
+
+License:
+  GNU General Public License, version 2 or any later version (GPL-2.0-or-later).
+  A copy of the license is provided in LICENSE-GPL.txt in this directory.
+  Original Tux artwork attribution: Larry Ewing (lewing@isc.tamu.edu) and The GIMP.
+================================================================================
