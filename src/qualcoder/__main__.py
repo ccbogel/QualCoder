@@ -27,17 +27,17 @@ import datetime
 import gettext
 import html
 import logging
-from logging.handlers import RotatingFileHandler
 import multiprocessing
 import os
-from pathlib import Path
 import platform
 import shutil
 import sqlite3
 import sys
 import traceback
-from typing import Any, Optional
 import webbrowser
+from logging.handlers import RotatingFileHandler
+from pathlib import Path
+from typing import Any
 
 if __name__ == "__main__":
     # Handle frozen child processes and stdio before importing the GUI.
@@ -519,7 +519,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.textEdit.append(_("AI: Components could not be loaded. See the log for details."))
 
     def load_ai_runtime_modal(
-            self, title: str, parent: Optional[QtWidgets.QWidget] = None) -> bool:
+            self, title: str, parent: QtWidgets.QWidget | None = None) -> bool:
         """Load AI packages in the background while displaying a modal step."""
 
         if ai_runtime_ready(self.app):
@@ -1495,7 +1495,7 @@ Click "Yes" to start now.')
             row["detail"].setStyleSheet(f"color: {colors.get('secondary')};")
 
     @staticmethod
-    def format_activity_date(date_text: Optional[str]) -> str:
+    def format_activity_date(date_text: str | None) -> str:
         """Short date for the recent activity list: today, yesterday or the date."""
 
         try:
@@ -1509,14 +1509,14 @@ Click "Yes" to start now.')
             return _("yesterday {0}").format(moment.strftime("%H:%M"))
         return moment.strftime("%Y-%m-%d %H:%M")
 
-    def collect_recent_activity(self) -> dict[str, tuple[str, str, Any, Optional[str]]]:
+    def collect_recent_activity(self) -> dict[str, tuple[str, str, Any, str | None]]:
         """Find where the current coder left off: last coding, bookmarks, last journal and AI chat."""
 
         cur = self.app.conn.cursor()
         coder = self.app.settings['codername']
         activity = {}
 
-        def source_name(file_id: int) -> Optional[str]:
+        def source_name(file_id: int) -> str | None:
             cur.execute("select name from source where id=?", [file_id])
             res = cur.fetchone()
             return res[0] if res else None
@@ -1552,7 +1552,7 @@ Click "Yes" to start now.')
             activity["ai_chat"] = (chat[1], detail, chat[0], chat[2])
         return activity
 
-    def last_ai_chat(self) -> Optional[tuple[int, str, Optional[str]]]:
+    def last_ai_chat(self) -> tuple[int, str, str | None] | None:
         """Return the latest AI chat, using its creation date for undated messages."""
 
         if self.app.settings.get('ai_enable', 'False') != 'True':
@@ -1582,7 +1582,7 @@ Click "Yes" to start now.')
             name = self.ai_chat_window._display_chat_name(res[1], res[2])
         return res[0], name or _("AI chat"), res[3]
 
-    def show_recent_activity(self, activity: dict[str, tuple[str, str, Any, Optional[str]]]) -> None:
+    def show_recent_activity(self, activity: dict[str, tuple[str, str, Any, str | None]]) -> None:
         """Fill and sort activity rows by date, placing undated entries last.
 
         Args:
@@ -1654,7 +1654,7 @@ Click "Yes" to start now.')
             destination = self.ai_chat_window
         self.focus_project_navigation_destination(destination)
 
-    def focus_project_navigation_destination(self, destination: Optional[QtWidgets.QWidget]) -> None:
+    def focus_project_navigation_destination(self, destination: QtWidgets.QWidget | None) -> None:
         """Focus opened content, keeping any child that already has focus.
 
         Args:
@@ -2415,9 +2415,9 @@ Click "Yes" to start now.')
             except RuntimeError:
                 pass
 
-    def text_coding(self, task: str = 'documents', doc_id: Optional[int] = None,
+    def text_coding(self, task: str = 'documents', doc_id: int | None = None,
                     doc_sel_start: int = 0, doc_sel_end: int = 0,
-                    doc_ids: Optional[list[int]] = None) -> None:
+                    doc_ids: list[int] | None = None) -> None:
         """Show text coding, reusing the open dialog to preserve its context.
 
         Args:
@@ -3471,15 +3471,15 @@ Click "Yes" to start now.')
             self.clear_tab_widgets(tab_widget, show_placeholder=True)
         return self.app.project_name != ""
 
-    def change_settings(self, section: Optional[str] = None, enable_ai: bool = False) -> None:
+    def change_settings(self, section: str | None = None, enable_ai: bool = False) -> None:
         """Change settings, closing other dialogs if coder names change.
 
         Args:
             section: 'AI' or 'advanced AI' scrolls to the requested AI settings.
             enable_ai: Whether to enable AI in the settings dialog.
         """
-        if (enable_ai or self.app.settings['ai_enable'] == 'True') and not ai_runtime_ready(self.app):
-            if not self.load_ai_runtime_modal(_("AI Settings")):
+        if ((enable_ai or self.app.settings['ai_enable'] == 'True') and not ai_runtime_ready(self.app)
+        and not self.load_ai_runtime_modal(_("AI Settings"))):
                 return
         current_coder = self.app.settings['codername']
         ui = DialogSettings(
