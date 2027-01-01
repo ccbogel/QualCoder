@@ -1,4 +1,5 @@
 import asyncio
+import configparser
 import datetime
 import importlib.metadata
 import json
@@ -189,16 +190,6 @@ class TestApp(TestCase):
         result = App.read_previous_project_paths(self)
         self.assertTrue(type(result) == list)
 
-    def test_load_config_ini(self):
-        """ Tests that all config.ini fields are present """
-
-        result, ai_models = App._load_config_ini(self)
-        keys = result.keys()
-        self.assertEqual(keys, CONFIG_INI_AI_EX4C0559.keys())
-
-        for ai_model in ai_models:
-            self.assertEqual(tuple(ai_model.keys()), CONFIG_INI_AI_MODEL_KEYS)
-
     def test_get_casenames(self):
         result = App.get_casenames(self)
         self.assertEqual(2, len(result))
@@ -270,6 +261,28 @@ class TestAppStartup(TestCase):
 
     def tearDown(self):
         shutil.rmtree(self.confighome, ignore_errors=True)
+
+    def test_load_config_ini(self):
+        """Load legacy settings and move custom sampling values into the selected profile."""
+        config = configparser.ConfigParser(interpolation=None)
+        config.read(self.configpath, encoding='utf-8')
+        config['DEFAULT']['ai_temperature'] = '0.5'
+        config['DEFAULT']['ai_top_p'] = '0.7'
+        with open(self.configpath, 'w', encoding='utf-8') as config_file:
+            config.write(config_file)
+
+        settings, ai_models = App._load_config_ini(self)
+
+        self.assertEqual(settings.keys(), CONFIG_INI_AI_EX4C0559.keys())
+        for ai_model in ai_models:
+            with self.subTest(profile=ai_model['name']):
+                self.assertEqual(ai_model.keys(), CONFIG_INI_AI_MODEL_KEYS)
+        selected_index = settings['ai_model_index']
+        self.assertGreaterEqual(selected_index, 0)
+        selected_profile = ai_models[selected_index]
+        self.assertEqual('Blablador', selected_profile['name'])
+        self.assertEqual('0.5', selected_profile['temperature'])
+        self.assertEqual('0.7', selected_profile['top_p'])
 
     def test_app_init_keeps_loaded_ai_models(self):
         """App startup must preserve AI profiles loaded from config.ini."""
@@ -1325,11 +1338,15 @@ class TestAiAnnotations(TestCase):
         dialog.app = SimpleNamespace(
             ai=SimpleNamespace(has_undoable_ai_changes=MagicMock(return_value=True))
         )
-        dialog.ui = SimpleNamespace(pushButton_undo=MagicMock())
+        dialog.ui = SimpleNamespace(
+            toolButton_sidebar_undo=MagicMock(),
+            toolButton_undo_changes=MagicMock(),
+        )
 
         dialog._on_project_data_changed(["code_name"], "external_mcp")
 
-        dialog.ui.pushButton_undo.setEnabled.assert_called_once_with(True)
+        dialog.ui.toolButton_sidebar_undo.setEnabled.assert_called_once_with(True)
+        dialog.ui.toolButton_undo_changes.setEnabled.assert_called_once_with(True)
 
     def test_external_client_name_sanitization(self):
         self.assertIsNone(self.server.sanitize_external_client_name("\x00\n\t"))
@@ -2409,17 +2426,16 @@ CONFIG_INI_AI_EX4C0559 = {
     "report_text_context_style": "Bold",
     "ai_language_ui": "True",
     "ai_language": "",
-    "ai_temperature": "1.0",
-    "ai_top_p": "1.0",
     "ai_timeout": "30.0",
     "ai_model_upgrade_offer_pending": "",
 }
 
 
-CONFIG_INI_AI_MODEL_KEYS = (
+CONFIG_INI_AI_MODEL_KEYS = {
     'name', 'desc',
     'access_info_url',
     'large_model', 'large_model_context_window',
     'fast_model', 'fast_model_context_window',
+    'reasoning_effort', 'fast_reasoning_effort', 'temperature', 'top_p',
     'api_base', 'api_key',
-)
+}
