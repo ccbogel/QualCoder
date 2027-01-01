@@ -87,6 +87,11 @@ class CodingMargin(QtWidgets.QWidget):
         if hasattr(self.dialog, 'coding_margin_context_menu'):
             self.dialog.coding_margin_context_menu(position, self)
 
+    def _text_file(self):
+        """ File of the text in the editor, as a dictionary with id and start. """
+
+        return self.dialog.file_
+
     def _stripe_top(self, code):
         """ y of the top of the stripe of a coded segment, or None when none of it is in view. """
 
@@ -127,13 +132,14 @@ class CodingMargin(QtWidgets.QWidget):
         """ Track-packing algorithm. Returns (ctid_columns, sorted_codes,
         current_fid), or (None, [], None) if the layout cannot be computed. """
 
-        if not self.dialog.file_ or not self.dialog.code_text:
+        file_ = self._text_file()
+        if not file_ or not self.dialog.code_text:
             return None, [], None
         if getattr(self.dialog, 'ai_search_message_shown', False):
             # the editor holds a search message, not the file text
             return None, [], None
 
-        current_fid = self.dialog.file_['id']
+        current_fid = file_['id']
 
         sorted_codes = sorted(
             [c for c in self.dialog.code_text
@@ -285,7 +291,7 @@ class CodingMargin(QtWidgets.QWidget):
         [(QRect, code)], [(QRect, text, code)], [(QRect, [annotation, ...])] """
 
         stripes, labels, note_marks = [], [], []
-        file_ = self.dialog.file_
+        file_ = self._text_file()
         if not file_ or getattr(self.dialog, 'ai_search_message_shown', False):
             return stripes, labels, note_marks
         ctid_columns, _sorted_codes, current_fid = self._compute_lane_layout()
@@ -532,9 +538,9 @@ class CodingMargin(QtWidgets.QWidget):
         if event.button() == QtCore.Qt.MouseButton.LeftButton:
             code = self.link_drag.release(event.pos())
             notes, self._pressed_annotations = self._pressed_annotations, []
-            if code is not None and self.dialog.file_ is not None:
+            if code is not None and self._text_file() is not None:
                 self._select_segment_in_editor(code)
-            elif notes and self.dialog.file_ is not None:
+            elif notes and self._text_file() is not None:
                 self._select_segment_in_editor(notes[0])
             event.accept()
             return
@@ -543,7 +549,7 @@ class CodingMargin(QtWidgets.QWidget):
     def _select_segment_in_editor(self, code):
         """ Select the coded segment, or the annotated text, in the editor and show it. """
 
-        file_start = self.dialog.file_.get('start', 0)
+        file_start = self._text_file().get('start', 0)
         pos0 = code['pos0'] - file_start
         pos1 = code['pos1'] - file_start
         text_len = len(self.dialog.ui.plainTextEdit.toPlainText())

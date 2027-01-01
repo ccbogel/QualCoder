@@ -24,6 +24,7 @@ import webbrowser
 from copy import deepcopy
 import logging
 from pathlib import Path
+import unicodedata
 from PIL import ImageFont
 from wordcloud import WordCloud
 
@@ -72,7 +73,7 @@ class Wordcloud:
 
     Args are mostly compatible with the original implementation:
         app: kept for compatibility (not used here except for potential future use)
-        fulltext: source text
+        fulltext: source text, or a list of texts. An n-gram does not go from one text to the next
         width, height: image dimensions
         max_words: maximum number of words
         background_color: passed directly to WordCloud
@@ -125,7 +126,8 @@ class Wordcloud:
         # Font in ~/.qualcoder (fall back to a system CJK font when text contains CJK glyphs)
         default_font_path = Path('~').expanduser() / ".qualcoder" / "DroidSansMono.ttf"
         from .cjk_fonts import resolve_font_path
-        drawn_text = " ".join(frequencies) if frequencies else fulltext
+        texts = [fulltext] if isinstance(fulltext, str) else list(fulltext)
+        drawn_text = " ".join(frequencies or texts)
         self.font_path = str(resolve_font_path(drawn_text, default_font_path))
 
         # Stopwords: file in ~/.qualcoder or provided path, fallback to built-in list
@@ -135,7 +137,7 @@ class Wordcloud:
 
         self.stopwords = []
         try:
-            with open(stopwords_file_path, "r", encoding="utf-8", errors="backslashreplace") as stopwords_file:
+            with open(stopwords_file_path, "r", encoding="utf-8-sig", errors="backslashreplace") as stopwords_file:
                 while True:
                     stopword = stopwords_file.readline()
                     if not stopword:
@@ -149,16 +151,13 @@ class Wordcloud:
         self.stopwords.extend(excluded_words)
 
         # ---- TEXT PREPROCESSING + NGRAMS ----
-        # 1) Clean text (letters + apostrophes, lowercased)
-        cleaned = self.clean_text(fulltext)
-
-        # 2) Tokenize
-        tokens = cleaned.split()
+        # 1) Clean text (letters + apostrophes, lowercased) 2) Tokenize
+        tokens_of_texts = [self.clean_text(text).split() for text in texts]
 
         # 3) Build n-grams before applying stopwords,
         #    then drop n-grams that are entirely stopwords.
         if self.ngrams > 1:
-            units = self.make_ngrams(tokens, self.ngrams)
+            units = [phrase for tokens in tokens_of_texts for phrase in self.make_ngrams(tokens, self.ngrams)]
             # Optional: filter out n-grams where every word is a stopword
             filtered_units = []
             sw_set = set(self.stopwords)
@@ -168,7 +167,7 @@ class Wordcloud:
                     filtered_units.append(phrase)
             units = filtered_units
         else:
-            units = tokens
+            units = [token for tokens in tokens_of_texts for token in tokens]
 
         # 4) Remove pure stopword tokens for ngrams=1
         if self.ngrams == 1:
@@ -213,10 +212,6 @@ class Wordcloud:
             random_state=random_state
         )
 
-        if self.reverse_colors:
-            if wc.colormap is not None and hasattr(wc.colormap, "reversed"):
-                wc.colormap = wc.colormap.reversed()
-
         # Generate image from frequencies
         wc.generate_from_frequencies(freq)
         # Words placed in the image with their counts, most frequent first
@@ -250,10 +245,11 @@ class Wordcloud:
 
     @staticmethod
     def clean_text(fulltext: str) -> str:
-        """Remove most punctuation except apostrophe; convert to lowercase."""
+        """Remove most punctuation except apostrophe; convert to lowercase.
+        An accent stored apart from its letter, as in some PDF texts, stays in the word."""
         chars = []
-        for ch in fulltext:
-            if ch.isalpha() or ch == "'":
+        for ch in unicodedata.normalize("NFC", fulltext):
+            if ch.isalpha() or ch == "'" or (chars and chars[-1] != " " and unicodedata.category(ch).startswith("M")):
                 chars.append(ch)
             else:
                 chars.append(" ")
@@ -281,6 +277,8 @@ class Wordcloud:
         for color_range in color_ranges:
             if color_range["name"] == self.text_color:
                 color_range_chosen = deepcopy(color_range["range"])
+                if self.reverse_colors:
+                    color_range_chosen.reverse()
                 break
 
         if color_range_chosen:

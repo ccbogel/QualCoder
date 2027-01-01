@@ -586,6 +586,12 @@
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Appearance</source>
+      <translation>Apparence</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Remove nodes</source>
       <translation>Retirer les nœuds</translation>
     </message>
@@ -700,6 +706,16 @@ Clic droit pour les options</translation>
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Quick relations</source>
+      <translation>Relations rapides</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Quick Relations</source>
+      <translation>Relations rapides</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Add</source>
       <translation>Ajouter</translation>
     </message>
@@ -807,6 +823,16 @@ modèles</translation>
       <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Summary</source>
       <translation>Résumé</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Copy the graph to the clipboard as an image</source>
+      <translation>Copiez le graphique dans le presse-papiers en tant qu'image</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Copy image</source>
+      <translation>Copier l’image</translation>
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -1141,6 +1167,19 @@ l’image</translation>
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Organize graph</source>
+      <translation>Organiser le graphe</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Organize
+graph</source>
+      <translation>Organiser
+graphe</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_organiser.ui" line="0"/>
       <source>Click on the graph area and press + or W to zoom in. Press - or Q to zoom in or zoom out.</source>
       <translation>Cliquez sur la zone du graphe et appuyez sur + ou W pour zoomer. Appuyez sur - ou Q pour zoomer ou dézoomer.</translation>
     </message>
@@ -1224,6 +1263,11 @@ Attention : cette action est irréversible.</translation>
       <location filename="../../GUI_UIs/ui_save_query.ui" line="0"/>
       <source>Query name:</source>
       <translation>Nom de la requête :</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_save_query.ui" line="0"/>
+      <source>This name is already used. Choose another name.</source>
+      <translation>Ce nom est déjà utilisé. Veuillez en choisir un autre.</translation>
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_save_query.ui" line="0"/>
@@ -4800,12 +4844,16 @@ exact</translation>
 check Case sensitive for case sensitive search
 check All files for searching all files search
 
+When text is here, press Enter or Shift Enter to move through the document to find the text, or use the arrow keys.
+
 Right-click to change automatic searching options</source>
       <translation>Rechercher du texte.
-Cochez Sensible à la Casse pour une recherche sensible à la casse.
-Cochez la case Tous les fichiers pour effectuer une recherche dans tous les fichiers.
+Cochez l’option « Sensible à la casse » pour effectuer une recherche sensible à la casse
+Cochez l’option « Tous les fichiers » pour effectuer la recherche dans tous les fichiers
 
-Clic droit pour modifier les options de recherche automatique</translation>
+Lorsque du texte est saisi ici, appuyez sur Entrée ou Maj+Entrée pour parcourir le document et trouver le texte, ou utilisez les touches fléchées.
+
+Faites un clic droit pour modifier les options de recherche automatique</translation>
     </message>
     <message>
       <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -5446,6 +5494,87 @@ Le positionnement risque de ne pas s’ajuster correctement. Effectuez une copie
       <location filename="../../GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
       <source>Stop words:</source>
       <translation>Mots vides :</translation>
+    </message>
+  </context>
+  <context>
+    <name>Dialog_graph_appearance</name>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Graph appearance</source>
+      <translation>Apparence du graphique</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Applies to all codes and categories in the graph. Codes and categories added later use these settings too.</source>
+      <translation>S'applique à tous les codes et catégories du graphique. Les codes et catégories ajoutés ultérieurement utilisent également ces paramètres.</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Node shape</source>
+      <translation>Forme du nœud</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Rectangle</source>
+      <translation>Rectangle</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Color icon and name</source>
+      <translation>Couleur de l'icône et du nom</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Ellipse</source>
+      <translation>Ellipse</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Circle with name below</source>
+      <translation>Cercle avec le nom en dessous</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Node size (font size)</source>
+      <translation>Taille du nœud (taille de police)</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>No adjustment</source>
+      <translation>Aucune ajustement</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Node size follows the number of codings, using the font sizes 8 to 20</source>
+      <translation>La taille des nœuds suit le nombre de codages, en utilisant les tailles de police de 8 à 20</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>By frequency</source>
+      <translation>Par fréquence</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Relative to:</source>
+      <translation>Relative à :</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Hierarchy line width</source>
+      <translation>Largeur de la ligne de hiérarchie</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Line width follows the weight of the lower item in the hierarchy</source>
+      <translation>Largeur de ligne suit le poids de l'élément inférieur dans la hiérarchie</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Preview</source>
+      <translation>Aperçu</translation>
     </message>
   </context>
   <context>

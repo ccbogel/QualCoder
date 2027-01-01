@@ -33,107 +33,9 @@
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Charts displayed in the default web browser</source>
-      <translation>图表将在默认浏览器中显示</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Pie charts</source>
-      <translation>饼图</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Bar charts</source>
-      <translation>条形图</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Sunburst and treemap charts</source>
-      <translation>旭日图与矩形树图</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Select coder</source>
       <translation>选择编码员</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Right-click for text filter</source>
-      <translation>右键单击进行文本筛选</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Select file</source>
-      <translation>选择文件</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>If portions of a text file are assigned to a case, the code frequency and total text characters may be incorrect.
-Codings from the entire text file are used for the calculations.</source>
-      <translation>如果仅将文本文件的部分内容分配给某个个案，则编码频率和文本总字符数可能不准确。
-计算时会使用整个文本文件的编码片段。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Select case</source>
-      <translation>选择个案</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Select attributes</source>
-      <translation>选择属性</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Filter out values below:</source>
-      <translation>过滤低于以下值的项：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Enter number for filter cut off</source>
-      <translation>输入过滤阈值</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Data filters</source>
-      <translation>数据筛选</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Coding charts</source>
-      <translation>编码图表</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>If portions of a text file are assigned to a case,
-the code frequency and total text characters may be incorrect.
-Codings from the entire text file are used for the calculations.</source>
-      <translation>如果仅将文本文件的部分内容分配给某个个案，
-则编码频率和文本总字符数可能会不准确。
-计算时将使用整个文本文件的编码片段。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Select category</source>
-      <translation>选择类别</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Attribute charts</source>
-      <translation>属性图表</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Numeric attributes</source>
-      <translation>数值型属性</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Character attributes</source>
-      <translation>字符型属性</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -147,33 +49,8 @@ Codings from the entire text file are used for the calculations.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Export HTML file</source>
-      <translation>导出 HTML 文件</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Heatmap charts</source>
-      <translation>热力图</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Word cloud</source>
-      <translation>词云</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Background</source>
       <translation>背景</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Foreground</source>
-      <translation>前景</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Make Word Cloud</source>
-      <translation>生成词云</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -187,89 +64,476 @@ Codings from the entire text file are used for the calculations.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Max words</source>
-      <translation>最大词数</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Reverse colour range</source>
-      <translation>反转配色顺序</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Reverse range</source>
-      <translation>反转配色</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Number of conjoined words in phrase. Stopwords applies to selection of 1 word only.</source>
-      <translation>短语中连续词语的数量。停用词仅在选择 1 个词时生效。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>n-grams</source>
       <translation>n-grams</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>1=One word, 3=3 word phrase, 4=4 word phrase</source>
-      <translation>1=单个词，3=3 词短语，4=4 词短语</translation>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Type</source>
+      <translation>类型</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>This is to allow a wider spread of heatmap colours when there are extreme count differences.
-0 represents no limit.</source>
-      <translation>当计数值存在极端差异时，此项可使热力图颜色分布更均衡。
-0 表示无限制。</translation>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Chart type</source>
+      <translation>图表类型</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Upper count limiter</source>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Data</source>
+      <translation>数据</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Data displayed in the chart. Options depend on the chart type.</source>
+      <translation>图表中显示的数据。可用选项取决于图表类型。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Orientation</source>
+      <translation>方向</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Horizontal or vertical bars</source>
+      <translation>水平或垂直条形图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Relation</source>
+      <translation>关系</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Relation types between coded text segments, as in the Code relations report</source>
+      <translation>编码文本片段之间的关系类型，与“编码关系”报告一致</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Attributes of</source>
+      <translation>属性所属</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Files</source>
+      <translation>文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Cases</source>
+      <translation>个案</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Chart</source>
+      <translation>图表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Coder</source>
+      <translation>编码员</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Select file. Right click for a text filter.</source>
+      <translation>选择文件。右键单击进行文本筛选。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Select case. Right click for a text filter.</source>
+      <translation>选择个案。右键单击进行文本筛选。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Category</source>
+      <translation>类别</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Select category. Right click for a text filter.</source>
+      <translation>选择类别。右键单击进行文本筛选。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Codes that have sub-codes</source>
+      <translation>包含子编码的编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Restrict the chart to a code that has sub-codes, and its sub-codes. Right click for a text filter.</source>
+      <translation>将图表限定为包含子编码的某个编码及其子编码。右键单击进行文本筛选。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Sub-coded</source>
+      <translation>含子编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Select files or cases by attributes</source>
+      <translation>按属性选择文件或个案</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Attributes</source>
+      <translation>属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Count cut off</source>
+      <translation>最小计数阈值</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Values below the minimum count are not displayed</source>
+      <translation>不显示低于最小计数阈值的值</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Font size</source>
+      <translation>字体大小</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Font size of the chart in the preview and in the PNG image</source>
+      <translation>预览和导出的 PNG 图像中图表的字体大小</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Count limiter</source>
       <translation>计数上限</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Image width</source>
-      <translation>图片宽度</translation>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Maximum count for heatmap cells. 0 for no limit. Spreads heatmap colours when there are extreme count differences.</source>
+      <translation>热力图单元格的最大计数值，0 表示无限制。当计数值存在极端差异时，可使热力图颜色分布更均衡。</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Image height</source>
-      <translation>图片高度</translation>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Proximity gap</source>
+      <translation>邻近间距</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Maximum words</source>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Maximum gap in characters between two coded segments for a Proximity relation. 0 for no limit (slow on large projects).</source>
+      <translation>两个编码片段构成邻近关系的最大字符间距。0 表示无限制（在大型项目中较慢）。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Render the chart in grayscale, e.g. for print publications</source>
+      <translation>以灰度模式渲染图表（例如用于印刷出版）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Black and white</source>
+      <translation>黑白</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Hide the chart title and subtitle</source>
+      <translation>隐藏图表标题和副标题</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Hide title</source>
+      <translation>隐藏标题</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Options</source>
+      <translation>选项</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Render the selected chart with the current filters</source>
+      <translation>按当前筛选条件渲染所选图表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Preview</source>
+      <translation>预览</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Open the current chart in the default web browser</source>
+      <translation>在默认浏览器中打开当前图表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Open in browser</source>
+      <translation>在浏览器中打开</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export the current chart as a PNG image</source>
+      <translation>将当前图表导出为 PNG 图像</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>PNG</source>
+      <translation>PNG</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export the current chart as an interactive HTML file. Not for word clouds.</source>
+      <translation>将当前图表导出为交互式 HTML 文件（不适用于词云）。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>HTML</source>
+      <translation>HTML</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export the data of the current chart as an Excel file, to build your own charts</source>
+      <translation>将当前图表的数据导出为 Excel 文件，以便自行制作图表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Excel</source>
+      <translation>Excel</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Copy the current chart to the clipboard as an image</source>
+      <translation>将当前图表作为图像复制到剪贴板</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Copy image</source>
+      <translation>复制图像</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Show or hide the side pane</source>
+      <translation>显示或隐藏侧边栏</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Side pane</source>
+      <translation>侧边栏</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>View</source>
+      <translation>视图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Word cloud options</source>
+      <translation>词云选项</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Text colours</source>
+      <translation>文字配色</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Reverse colours</source>
+      <translation>反转配色</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>1 = single words</source>
+      <translation>1 = 单个词</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Max. words</source>
       <translation>最大词数</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Cumulative barchart</source>
-      <translation>累积条形图</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Selecting a text file here will override existing stopwords in the software, and also override stopwords stored in the .qualcoder configuration folder. 
-This is temporary and must be selected each time the Charts screen is opened.
-
-The file must be plain text with one word per line.
-Each word is excluded in the n-grams=1 Word cloud.</source>
-      <translation>在此选择文本文件将覆盖软件内置的停用词，同时也会覆盖 .qualcoder 配置文件夹中存储的停用词。
-此设置仅临时生效，每次打开图表界面时都需要重新选择。
-
-该文件必须为纯文本格式，每行一个词。
-在 n-grams = 1 的词云中，这些词将被排除。</translation>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Shape</source>
+      <translation>形状</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Stop words</source>
-      <translation>停用词</translation>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Cloud shape</source>
+      <translation>词云形状</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Select stopwords list by language</source>
-      <translation>按语言选择停用词列表</translation>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Excluded and hidden words</source>
+      <translation>已排除与已隐藏词</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Stopwords language</source>
+      <translation>停用词语言</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Stop words language</source>
+      <translation>停用词语言</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Add a word to the list</source>
+      <translation>向列表中添加一个词</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Add word</source>
+      <translation>添加词</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Import stop words from a text file, one word per line</source>
+      <translation>从文本文件导入停用词，每行一个词</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Import stop words</source>
+      <translation>导入停用词</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export the excluded words as a text file, one word per line</source>
+      <translation>将已排除词导出为文本文件，每行一个词</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export excluded words</source>
+      <translation>导出已排除词</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Right click on a word of the cloud to add it. Only for single words (n-grams 1).</source>
+      <translation>右键单击词云中的词语即可添加。仅适用于单个词（1-gram）。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Word</source>
+      <translation>词</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Status</source>
+      <translation>状态</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Select a chart type and data to preview.</source>
+      <translation>请选择图表类型和数据以预览。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Coded segments</source>
+      <translation>编码片段</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export these coded segments as an ODT file</source>
+      <translation>将这些编码片段导出为 ODT 文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>ODT</source>
+      <translation>ODT</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export these coded segments as an Excel file</source>
+      <translation>将这些编码片段导出为 Excel 文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Click on the chart to see its coded segments here</source>
+      <translation>单击图表中的元素即可在此查看对应的编码片段</translation>
+    </message>
+  </context>
+  <context>
+    <name>DialogEmbeddingModels</name>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Embedding models</source>
+      <translation>嵌入模型</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Topics turns each text into numbers with a sentence-transformers model, so that texts with similar meaning end up close together. The models are large files that are only downloaded when you choose to. Once downloaded they work without an internet connection.</source>
+      <translation>主题模块使用 sentence-transformers 模型将每段文本转换为数值向量，使语义相近的文本彼此靠近。模型文件体积较大，仅在您主动选择时才会下载；下载完成后即可离线运行。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Models available for Topics</source>
+      <translation>可用于主题建模的模型</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Model</source>
+      <translation>模型</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Size</source>
+      <translation>大小</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Status</source>
+      <translation>状态</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Use</source>
+      <translation>用途</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Folder of the selected model. The large e5 model is kept with the AI features; the others in the Hugging Face cache</source>
+      <translation>所选模型所在的文件夹。大型 e5 模型与 AI 功能共用存储目录，其余模型保存在 Hugging Face 缓存中</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Download the selected model (only the files that are missing)</source>
+      <translation>下载所选模型（仅下载缺失的文件）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Download</source>
+      <translation>下载</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Delete the files of the selected model from this computer</source>
+      <translation>从此计算机中删除所选模型的文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Delete</source>
+      <translation>删除</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Open the folder of the selected model</source>
+      <translation>打开所选模型的文件夹</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Open folder</source>
+      <translation>打开文件夹</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Close</source>
+      <translation>关闭</translation>
     </message>
   </context>
   <context>
@@ -307,7 +571,7 @@ Each word is excluded in the n-grams=1 Word cloud.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Compact graph</source>
-      <translation>紧凑关系图</translation>
+      <translation>收紧关系图</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -337,7 +601,7 @@ Each word is excluded in the n-grams=1 Word cloud.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Click on the graph area and press + or W to zoom in. Press - or Q to zoom in or zoom out.</source>
-      <translation>点击关系图区域，按 + 或 W 键放大。按 - 或 Q 键放大或缩小。</translation>
+      <translation>点击关系图区域，按 + 或 W 键放大。按 - 或 Q 键缩小。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -399,7 +663,7 @@ Right-click for options</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Show coding memos of coded segments</source>
-      <translation>显示已编码片段的编码备忘录</translation>
+      <translation>显示编码片段备忘录</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -435,6 +699,119 @@ Right-click for options</source>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Changing to another report will lose unsaved graph.</source>
       <translation>切换到其他报告将丢失未保存的关系图。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Export
+image</source>
+      <translation>导出图像</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Hidden items</source>
+      <translation>已隐藏条目</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Show</source>
+      <translation>显示</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Save</source>
+      <translation>保存</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Load</source>
+      <translation>加载</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Delete</source>
+      <translation>删除</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Free text</source>
+      <translation>自由文本</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Cases</source>
+      <translation>个案</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Files</source>
+      <translation>文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Relation line</source>
+      <translation>关系连线</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Add</source>
+      <translation>添加</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Select
+branch</source>
+      <translation>选择分支</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Graph</source>
+      <translation>关系图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Coded text</source>
+      <translation>编码文本</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Coding memos</source>
+      <translation>编码片段备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Coded images</source>
+      <translation>已编码图像</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Coded A/V</source>
+      <translation>已编码音视频</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>PDF</source>
+      <translation>PDF</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Draw.io</source>
+      <translation>Draw.io</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Graph
+models</source>
+      <translation>关系图模型</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Summary</source>
+      <translation>摘要</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
     </message>
   </context>
   <context>
@@ -499,7 +876,7 @@ Right-click for options</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
       <source>Exact (identical span)</source>
-      <translation>精确（起止范围完全相同）</translation>
+      <translation>完全重合（起止范围完全相同）</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph_models.ui" line="0"/>
@@ -546,11 +923,6 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Select the references to import. Items already in the project (duplicates) are unchecked by default.</source>
-      <translation>选择要导入的参考文献。项目中已存在的条目（重复项）默认不勾选。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
       <source>Select all</source>
       <translation>全选</translation>
     </message>
@@ -566,18 +938,8 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Import attachments (PDF/EPUB)</source>
-      <translation>导入附件（PDF/EPUB）</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
       <source>Import</source>
       <translation>导入</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Reference</source>
-      <translation>参考文献</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
@@ -590,9 +952,66 @@ Right-click for options</source>
       <translation>附件</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Attachment status</source>
-      <translation>附件状态</translation>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Try again</source>
+      <translation>重试</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Libraries</source>
+      <translation>文库</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Sources</source>
+      <translation>来源</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Types</source>
+      <translation>类型</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Reference types</source>
+      <translation>参考文献类型</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Filter by title, creator or year</source>
+      <translation>按标题、创作者或年份筛选</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation>清除筛选</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Title</source>
+      <translation>标题</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Creator</source>
+      <translation>创作者</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Year</source>
+      <translation>年份</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Type</source>
+      <translation>类型</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Import attachments</source>
+      <translation>导入附件</translation>
     </message>
   </context>
   <context>
@@ -640,13 +1059,6 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
-      <source>Unchecked - all selected codes must match exactly.
-Checked - any selected codes must match exactly.</source>
-      <translation>未勾选：所有所选编码均须精确匹配。
-已勾选：任意所选编码精确匹配即可。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
       <source>Matching exact coded text for multiple codes are collated into one line.</source>
       <translation>多个编码的精确匹配已编码文本将合并为一行显示。</translation>
     </message>
@@ -659,6 +1071,47 @@ Checked - any selected codes must match exactly.</source>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
       <source>File attributes filter</source>
       <translation>文件属性筛选</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Run
+report</source>
+      <translation>运行报告</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Filter</source>
+      <translation>筛选</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Unchecked: all selected codes must match exactly. Checked: any selected code must match exactly.</source>
+      <translation>未勾选：所有所选编码均须精确匹配。已勾选：任意所选编码精确匹配即可。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Match any code</source>
+      <translation>匹配任意编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Options</source>
+      <translation>选项</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Attributes</source>
+      <translation>属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Select</source>
+      <translation>选择</translation>
     </message>
   </context>
   <context>
@@ -676,7 +1129,7 @@ Checked - any selected codes must match exactly.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
       <source>Click on the graph area and press + or W to zoom in. Press - or Q to zoom in or zoom out.</source>
-      <translation>点击关系图区域，按 + 或 W 键放大。按 - 或 Q 键放大或缩小。</translation>
+      <translation>点击关系图区域，按 + 或 W 键放大。按 - 或 Q 键缩小。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
@@ -714,6 +1167,33 @@ Warning. No Undo option.</source>
       <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
       <source>Import and edit codebook</source>
       <translation>导入并编辑编码本</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Export
+image</source>
+      <translation>导出图像</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Add category</source>
+      <translation>添加类别</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Select
+branch</source>
+      <translation>选择分支</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Import codebook</source>
+      <translation>导入编码本</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Codes</source>
+      <translation>编码</translation>
     </message>
   </context>
   <context>
@@ -805,6 +1285,32 @@ Warning. No Undo option.</source>
       <source>Codes. Right click for options</source>
       <translation>编码。右键单击显示选项</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
+      <source>Filter</source>
+      <translation>筛选</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
+      <source>Run
+report</source>
+      <translation>运行报告</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
+      <source>Attributes</source>
+      <translation>属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
   </context>
   <context>
     <name>DialogTextStats</name>
@@ -830,28 +1336,8 @@ Warning. No Undo option.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Restrict the corpus to the coded texts of the selected codes. 
-If no code is selected (all codes), the whole documents are used instead</source>
-      <translation>将语料库限定为所选编码的编码文本。
-如未选择编码（全部编码），则使用整篇文档</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Language used for tokenisation, stopwords and light stemming</source>
-      <translation>用于分词、停用词和轻度词干提取的语言</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Language:</source>
       <translation>语言：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Light stemming (truncate trailing suffixes).
-Heavy lemmatizer not used.</source>
-      <translation>轻度词干提取（截去词尾后缀）。
-不使用重量级词形还原工具。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -867,27 +1353,10 @@ Show a preview of the segments and the corpus size.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the current corpus to  IRaMuTeQ text format.
-Whole documents if all codes are selected, otherwise the coded texts of the selected codes.</source>
-      <translation>将当前语料库导出为 IRaMuTeQ 文本格式。
-若选择全部编码则导出整篇文档，否则导出所选编码的编码文本。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Text analysis information</source>
       <translation>文本分析信息</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Current corpus selection: files, cases and codes. 'Codes: all' = the whole documents are used (only the file selection applies); specific codes = only their coded texts are used</source>
-      <translation>当前语料库选择：文件、个案和编码。“编码：全部” = 使用整篇文档（仅文件选择生效）；指定编码 = 仅使用其编码文本</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>All files, cases and codes</source>
-      <translation>全部文件、个案和编码</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -951,19 +1420,8 @@ Forms occurring at least this many times in the corpus are used in the analyses.
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Keep the specificities with a two-sided p-value &lt;= threshold</source>
-      <translation>保留双侧 p 值 &lt;= 阈值的词汇特异性结果</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Probability threshold:</source>
       <translation>概率阈值：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Text analysis information.</source>
-      <translation>文本分析信息。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -972,73 +1430,9 @@ Forms occurring at least this many times in the corpus are used in the analyses.
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the report to a CSV file</source>
-      <translation>将报告导出为 CSV 文件</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export report to HTML file</source>
-      <translation>将报告导出为 HTML 文件</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the report in ODT (Open Text Document) format</source>
-      <translation>以 ODT（开放文本文档）格式导出报告</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the specificities table to a CSV file</source>
-      <translation>将词汇特异性表导出为 CSV 文件</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the specificities report to an HTML file</source>
-      <translation>将词汇特异性报告导出为 HTML 文件</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Calculate runs all the statistics in the report. 
-Text statistics (corpus summary, frequency table, hapax, breakdown by the partition variable) and, when a partition variable is selected, the chi-square specificities (green = over-represented, red = under-represented). 
-Definitions:
-Segments = the analysed text units (coded texts of the selected codes, or whole documents)
-Occurrences = total number of words
-Forms = distinct word forms after normalisation
-Active forms = forms occurring at least the minimum frequency (rarer forms are supplementary)
-Hapax = forms occurring only once.</source>
-      <translation>点击“计算”将运行报告中的全部统计。
-包括文本统计（语料库摘要、频率表、单现词、按分组变量细分），以及在选定分组变量时的卡方词汇特异性（绿色 = 显著超现，红色 = 显著欠现）。
-定义：
-文本段 = 所分析的文本单元（所选编码的编码文本，或整篇文档）
-词次 = 词的总出现次数
-词形 = 规范化后的不同词形
-活跃词形 = 出现次数不低于最小频率的词形（更低频的词形为补充词形）
-单现词 = 仅出现一次的词形。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Text statistics report (summary, frequency table, hapax, partition variable breakdown). Partition variable: chi-square specificities (green = over-represented, red = under-represented).</source>
-      <translation>文本统计报告（摘要、频率表、单现词、按分组变量细分）。分组变量：卡方词汇特异性（绿色 = 显著超现，红色 = 显著欠现）。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>All the statistics in a single report: descending text statistics (corpus summary, frequencies, hapax, breakdown by variable) and chi-square specificities of the selected partition variable</source>
-      <translation>所有统计汇总为单份报告：降序文本统计（语料库摘要、词频、单现词、按变量细分）以及所选分组变量的卡方词汇特异性</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Graphs</source>
-      <translation>图表</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Forms occurring at least this many times appear as nodes.</source>
       <translation>出现次数不低于该值的词形将作为节点显示。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Frequency:</source>
-      <translation>频率：</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1058,22 +1452,11 @@ Hapax = forms occurring only once.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the similarity graph as a PNG image</source>
-      <translation>将相似度图导出为 PNG 图像</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Open in a separate window</source>
       <translation>在单独窗口中打开</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Minimum association value for an edge between two forms in the similarity graph.</source>
-      <translation>相似度图中两个词形之间建立边的最小关联值。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1111,11 +1494,6 @@ Node colours = detected communities.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Similarity graph: each node is a form (size = frequency), each edge links two forms co-occurring in the same segment (width = association strength), node colours = detected communities.</source>
-      <translation>相似度图：每个节点表示一个词形（大小 = 频率），每条边连接在同一文本段中共现的两个词形（宽度 = 关联强度），节点颜色 = 检测到的社群。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Summary of the last graph: nodes, edges, communities</source>
       <translation>最近一次相似度图摘要：节点数、边数、社群数</translation>
     </message>
@@ -1131,38 +1509,9 @@ Node colours = detected communities.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the factor map as a PNG image</source>
-      <translation>将因子图导出为 PNG 图像</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the form and modality coordinates (CSV)</source>
-      <translation>导出词形与类别取值坐标 (CSV)</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Partition variable: Segments = forms x segments, otherwise forms x modalities of the partition variable</source>
       <translation>分组变量：选“文本段”表示“词形 × 文本段”，否则表示“词形 × 分组变量的各类别取值”</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Variable</source>
-      <translation>变量</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Correspondence analysis of the forms x columns table.
-The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
-Bblue points = forms. R red = columns. Point size = frequency.</source>
-      <translation>“词形 × 列”表的对应分析。
-轴 1 × 2 上的因子图展示哪些词形最能表征各列类别。
-蓝点 = 词形；红点 = 列；点大小 = 频率。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Correspondence analysis of forms x columns: factor map on axes 1 x 2. Shows forms by column categories. Blue = forms. Red = columns. Size = frequency.</source>
-      <translation>“词形 × 列”对应分析：轴 1 × 2 因子图，按列类别展示词形。蓝色 = 词形，红色 = 列，大小 = 频率。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1238,12 +1587,6 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Minimum number of text segments in each side of a split.</source>
-      <translation>每次二分中每侧的最少文本段数。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Min text segments per class:</source>
       <translation>每类最少文本段数：</translation>
     </message>
@@ -1260,39 +1603,8 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the classes, profiles and representative text segments (CSV)</source>
-      <translation>导出聚类类别、特征剖面与代表性文本段 (CSV)</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export CSV</source>
-      <translation>导出 CSV</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Correspondence analysis of the forms x classes table, shown in a separate window</source>
-      <translation>“词形 × 聚类类别”表的对应分析，在单独窗口中显示</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Dendrogram of the classification: one colour per class, with its most representative forms</source>
-      <translation>分类树状图：每个聚类类别对应一种颜色，并显示其最具代表性的词形</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Dendrogram</source>
       <translation>树状图</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Open dendrogram in a separate window</source>
-      <translation>在单独窗口中打开树状图</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Open correspondence analysis in a separate window</source>
-      <translation>在单独窗口中打开对应分析</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1314,11 +1626,6 @@ Used in the forms x text segments table (default 3)</source>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Class</source>
       <translation>类</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Initial context units</source>
-      <translation>初始语境单元</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1347,41 +1654,8 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Text segments (segments of about the initial text segments size in occurrences) most characteristic of the selected class</source>
-      <translation>最能表征所选聚类类别的文本段（每段词次数约为设定的初始文本段大小）</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Most representative initial text segments:</source>
-      <translation>最具代表性的初始文本段：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Most representative initial text segments of the selected class</source>
-      <translation>所选聚类类别最具代表性的初始文本段</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Topics (BERT): topic modeling with BERT embeddings (sentence-transformers), clustering and c-TF-IDF topic words. Requires the sentence-transformers and torch packages; the embedding model is downloaded on first use.</source>
-      <translation>主题 (BERT)：使用 BERT 嵌入 (sentence-transformers)、聚类和 c-TF-IDF 主题词进行主题建模。需要 sentence-transformers 和 torch 软件包；嵌入模型在首次使用时下载。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Unit of analysis: coded segments, whole documents, or text segments (~40 occurrences, as in the Reinert classification)</source>
-      <translation>分析单元：编码片段、整篇文档或文本段（约 40 词次，与 Reinert 分类相同）</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Unit of analysis:</source>
       <translation>分析单元：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Sentence-transformers model used to compute the BERT embeddings</source>
-      <translation>用于计算 BERT 嵌入的 sentence-transformers 模型</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1412,23 +1686,8 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Calculate the topics with the current parameters (embeddings are computed locally; the first run downloads the model)</source>
-      <translation>使用当前参数计算主题（嵌入在本地计算；首次运行时会下载模型）</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Bar chart of the size of each topic</source>
-      <translation>各主题大小的条形图</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Topic sizes</source>
       <translation>主题大小</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the topics and their distribution (CSV)</source>
-      <translation>导出主题及其分布 (CSV)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1440,16 +1699,6 @@ Used in the forms x text segments table (default 3)</source>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Distribution by variable:</source>
       <translation>按变量分布：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Stacked bar chart of the topic distribution per modality of the selected variable</source>
-      <translation>按所选变量的各类别取值展示主题分布的堆叠条形图</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Topics x variable chart</source>
-      <translation>主题 × 变量图</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1491,8 +1740,757 @@ Used in the forms x text segments table (default 3)</source>
       <translation>主题</translation>
     </message>
     <message>
-      <source>chi2</source>
-      <translation>卡方值</translation>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Select files</source>
+      <translation>选择文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Files</source>
+      <translation>文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Select cases</source>
+      <translation>选择个案</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Cases</source>
+      <translation>个案</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Restrict the corpus to the coded texts of the selected codes. 
+If no code is selected (all codes), the texts of the selected cases are used, or the whole documents when no case is selected</source>
+      <translation>将语料库限定为所选编码的编码文本。
+如未选择编码（全部编码），则使用所选个案的文本；如也未选择个案，则使用整篇文档</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Select codes</source>
+      <translation>选择编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Codes</source>
+      <translation>编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Restrict the coded texts to the selected coders (applies only when specific codes are selected)</source>
+      <translation>将编码文本限定为所选编码员（仅在选择特定编码时生效）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Select coders</source>
+      <translation>选择编码员</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Coders</source>
+      <translation>编码员</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Clear the corpus selection and go back to all files, cases, codes and coders</source>
+      <translation>清空语料库选择并恢复为全部文件、个案、编码和编码员</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Clear the selection</source>
+      <translation>清空选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Clear</source>
+      <translation>清空</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Language used for tokenisation, function words and light stemming</source>
+      <translation>用于分词、功能词识别和轻度词干提取的语言</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Join the singular and plural of a word, and its most regular verb forms, by removing their endings.
+Not available for Chinese.</source>
+      <translation>通过去除词尾合并词的单复数及最常见的规则动词变化形式。
+不适用于中文。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Options</source>
+      <translation>选项</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Build the corpus</source>
+      <translation>构建语料库</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Build
+corpus</source>
+      <translation>构建语料库</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the current corpus to IRaMuTeQ text format.
+Whole documents, the texts of the selected cases, or the coded texts of the selected codes.</source>
+      <translation>将当前语料库导出为 IRaMuTeQ 文本格式。
+包括整篇文档、所选个案的文本，或所选编码的编码文本。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export to IRaMuTeQ</source>
+      <translation>导出为 IRaMuTeQ</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Help</source>
+      <translation>帮助</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Current corpus selection: files, cases, codes and coders. Specific codes = only their coded texts are used; 'Codes: all' with selected cases = the texts of those cases; otherwise the whole documents</source>
+      <translation>当前语料库选择范围：文件、个案、编码和编码员。选定特定编码 = 仅使用其编码文本；“编码：全部”且选定个案 = 使用这些个案的文本；否则使用整篇文档</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>All files, cases, codes and coders</source>
+      <translation>全部文件、个案、编码和编码员</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Corpus segments</source>
+      <translation>语料片段</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text statistics report: summary, frequencies, hapax and breakdown by the partition variable, with its specificities (green = over-represented, red = under-represented)</source>
+      <translation>文本统计报告：摘要、频率、单现词及按分组变量细分的结果，并附词汇特异性（绿色 = 显著超现，红色 = 显著欠现）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keep the specificities with a p-value &lt;= threshold (two-sided for chi-square, one-sided for the hypergeometric law)</source>
+      <translation>保留 p 值 &lt;= 阈值的词汇特异性结果（卡方为双侧检验，超几何分布为单侧检验）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Specificity calculation: chi-square, or the hypergeometric law (Lafon, IRaMuTeQ default), more reliable for rare forms</source>
+      <translation>词汇特异性计算方法：卡方，或超几何分布（Lafon，IRaMuTeQ 默认，对低频词形更可靠）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Method:</source>
+      <translation>方法：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the report, the frequencies or the specificities</source>
+      <translation>导出报告、频率表或词汇特异性结果</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>All the statistics in a single report: descending text statistics (corpus summary, frequencies, hapax, breakdown by variable) and specificities of the selected partition variable</source>
+      <translation>将全部统计汇总为单份报告：按频率降序排列的文本统计（语料库摘要、频率、单现词、按变量细分）以及所选分组变量的词汇特异性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Statistics report</source>
+      <translation>统计报告</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Concordance</source>
+      <translation>语境索引</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Every appearance of a word or phrase in the corpus, with its context (KWIC)</source>
+      <translation>语料库中某个词或短语的每次出现及其上下文 (KWIC)</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Word or phrase to search (whole words), or a regular expression when the Regex option is checked</source>
+      <translation>要搜索的词或短语（整词匹配）；勾选“正则表达式”后则按正则表达式搜索</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Search:</source>
+      <translation>搜索：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of words shown on each side of the match</source>
+      <translation>匹配项左右两侧各显示的词数</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Context words:</source>
+      <translation>语境词数：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Order of the concordance lines: corpus order, or KWIC-sorted by right context, left context or match</source>
+      <translation>语境索引行的排序方式：按语料库顺序，或按右语境、左语境、匹配项进行 KWIC 排序</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Sort:</source>
+      <translation>排序：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Match upper and lower case exactly (unchecked: case-insensitive)</source>
+      <translation>严格区分字母大小写（取消勾选则不区分大小写）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation>区分大小写</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Interpret the search string as a Python regular expression. Each hit shows the whole word that contains the match.</source>
+      <translation>将搜索字符串作为 Python 正则表达式解析。每条命中结果显示包含匹配项的完整词。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Regex</source>
+      <translation>正则表达式</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Search the corpus and show the KWIC concordance.</source>
+      <translation>搜索语料库并显示 KWIC 语境索引。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Search</source>
+      <translation>搜索</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the concordance</source>
+      <translation>导出语境索引</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of hits of the last search</source>
+      <translation>上次搜索的命中数</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Concordance lines: document, case, left context, match and right context</source>
+      <translation>语境索引行：文档、个案、左语境、匹配项和右语境</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Concordance lines</source>
+      <translation>语境索引行</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Left context</source>
+      <translation>左语境</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Match</source>
+      <translation>匹配项</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Right context</source>
+      <translation>右语境</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Crosstabs</source>
+      <translation>交叉表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of corpus segments in each combination of two variables, with a statistical test</source>
+      <translation>两个变量各种组合下的语料片段数及统计检验结果</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Partition variable for the rows (code, case, document or attribute); with no column variable, a simple frequency table of this variable is shown</source>
+      <translation>用于行的分组变量（编码、个案、文档或属性）；若未选择列变量，则显示该变量的简单频数表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Row variable:</source>
+      <translation>行变量：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Partition variable for the columns; leave on None for a frequency table of the row variable</source>
+      <translation>用于列的分组变量；保持为“无”时将显示行变量的频数表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Column variable:</source>
+      <translation>列变量：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Chi-square test of independence of the crosstab.
+McNemar compares the same question at two times: both variables must have the same two categories.</source>
+      <translation>交叉表的卡方独立性检验。
+McNemar 检验用于比较同一问题在两个时间点的变化：两个变量必须具有相同的两个取值类别。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Test:</source>
+      <translation>检验：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Calculate the crosstab (or frequency table) of the selected variables.</source>
+      <translation>计算所选变量的交叉表（或频数表）。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the crosstab</source>
+      <translation>导出交叉表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Result of the test</source>
+      <translation>检验结果</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of corpus segments in each category</source>
+      <translation>各类别取值中的语料片段数</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Crosstab</source>
+      <translation>交叉表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Similarity</source>
+      <translation>相似度</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Two forms are linked when they appear in the same unit: text segments (size of the Reinert tab) or the corpus segments (coded texts, case texts or whole documents)</source>
+      <translation>当两个词形在同一单元中共现时建立连线：可选文本段（按 Reinert 标签页设置的大小）或语料片段（编码文本、个案文本或整篇文档）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum frequency:</source>
+      <translation>最小频率：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Only the most frequent forms are drawn, so that the graph can be read</source>
+      <translation>仅绘制最高频的词形，以保证图形清晰可读</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Most frequent forms:</source>
+      <translation>最高频词形数：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>All</source>
+      <translation>全部</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum association value for an edge between two forms in the similarity graph. Not used with the maximum tree.</source>
+      <translation>相似度图中两个词形之间建立边的最小关联值。启用最大生成树时不生效。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Halo around form:</source>
+      <translation>词形光晕：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keep only the strongest links that connect the forms, as IRaMuTeQ does by default. The edge threshold is not used.</source>
+      <translation>仅保留连接各词形的最强关联（与 IRaMuTeQ 默认设置一致）。启用后边阈值不生效。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Maximum tree</source>
+      <translation>最大生成树</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the similarity graph</source>
+      <translation>导出相似度图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Open the chart of the current view in a separate window</source>
+      <translation>在单独窗口中打开当前视图的图表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>New
+window</source>
+      <translation>新建窗口</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Graph</source>
+      <translation>关系图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Strongest links</source>
+      <translation>最强关联</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Correspondence</source>
+      <translation>对应分析</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Correspondence analysis of the forms x columns table.
+The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
+Blue points = forms. Red points = columns. Point size = frequency.</source>
+      <translation>“词形 × 列”表的对应分析。
+轴 1 × 2 上的因子图展示哪些词形最能表征各列类别。
+蓝点 = 词形；红点 = 列；点大小 = 频率。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Forms occurring at least this many times enter the analysis.</source>
+      <translation>出现次数不低于该值的词形将进入分析。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Variable:</source>
+      <translation>变量：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the factor map or the coordinates</source>
+      <translation>导出因子图或坐标</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Factor map</source>
+      <translation>因子图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Eigenvalues</source>
+      <translation>特征值</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>MCA</source>
+      <translation>多重对应分析 (MCA)</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Multiple Correspondence Analysis (MCA), also called AFCM: correspondence analysis of the indicator (disjunctive) matrix of the checked categorical variables</source>
+      <translation>多重对应分析（MCA，亦称 AFCM）：对所勾选分类变量的指示（析取）矩阵进行对应分析</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Drop the modalities of a variable with fewer segments than this count</source>
+      <translation>剔除所含语料片段数低于此阈值的类别取值</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum modality count:</source>
+      <translation>类别取值最小频数：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Calculate the multiple correspondence analysis (AFCM) of the checked variables.</source>
+      <translation>计算所勾选变量的多重对应分析 (AFCM)。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Summary of the last analysis: inertia, variables, modalities and individuals</source>
+      <translation>最近一次分析摘要：惯量、变量、类别取值与个体</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Categorical partition variables included in the multiple correspondence analysis</source>
+      <translation>纳入多重对应分析的分类分组变量</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Variables (check to include):</source>
+      <translation>变量（勾选以纳入）：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Eigenvalues and inertia of the multiple correspondence analysis axes</source>
+      <translation>多重对应分析各坐标轴的特征值与惯量</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Smallest class that is kept. Automatic: a tenth of the text segments, as in IRaMuTeQ.
+The text segments of smaller classes stay unclassified.</source>
+      <translation>保留的最小聚类规模。自动：总文本段数的十分之一（与 IRaMuTeQ 一致）。
+规模更小的聚类所含文本段将保持未分类。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Automatic</source>
+      <translation>自动</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the classification, the keyness, the dendrogram or the factor map</source>
+      <translation>导出分类结果、关键度、树状图或因子图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Classes</source>
+      <translation>聚类类别</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text segments</source>
+      <translation>文本段</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Characteristic forms of the class</source>
+      <translation>该聚类的特征词形</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text segments most characteristic of the selected class</source>
+      <translation>最能表征所选聚类类别的文本段</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Most representative text segments:</source>
+      <translation>最具代表性的文本段：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Most representative text segments of the selected class</source>
+      <translation>所选聚类类别最具代表性的文本段</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keyness</source>
+      <translation>关键度</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keyness measure of each class profile: chi-square, log-likelihood ratio, raw frequency, or difference of document proportions</source>
+      <translation>各聚类特征剖面的关键度指标：卡方、对数似然比、原始频次或文档占比差</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Measure:</source>
+      <translation>指标：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of most characteristic forms shown per class</source>
+      <translation>每个聚类类别显示的最具特征的词形数量</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Terms per class:</source>
+      <translation>每类词项数：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Also show the under-represented (negative) forms of each class</source>
+      <translation>同时显示各聚类类别中欠现的词形（负向）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Show negative</source>
+      <translation>显示负向词形</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keyness of the forms of each class (positive = over-represented, negative = under-represented)</source>
+      <translation>各聚类类别中词形的关键度（正值表示超现，负值表示欠现）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keyness of the classes</source>
+      <translation>聚类关键度</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Value</source>
+      <translation>数值</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Sign</source>
+      <translation>符号</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>p</source>
+      <translation>p</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topics (BERT): topic modeling with BERT embeddings (sentence-transformers), clustering and c-TF-IDF topic words. Requires the sentence-transformers and torch packages, and an embedding model downloaded with the models button.</source>
+      <translation>主题 (BERT)：使用 BERT 嵌入 (sentence-transformers)、聚类和 c-TF-IDF 主题关键词进行主题建模。需要安装 sentence-transformers 和 torch 软件包，并通过“嵌入模型”按钮下载模型。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Unit of analysis: the corpus segments (coded texts, case texts or whole documents, as selected in the Corpus tab), the whole documents, or text segments of the size set in the Reinert classification tab</source>
+      <translation>分析单元：语料片段（按“语料库”标签页所选的编码文本、个案文本或整篇文档）、整篇文档，或按 Reinert 分类标签页大小切分的文本段</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Sentence-transformers model used to compute the BERT embeddings. Topics only uses models already downloaded (see the button on the right)</source>
+      <translation>用于计算 BERT 嵌入的 sentence-transformers 模型。主题模块仅使用已下载的模型（参见右侧按钮）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Manage the embedding models: see which ones are downloaded, what each is for, and download them</source>
+      <translation>管理嵌入模型：查看已下载的模型、各模型用途及下载模型</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Embedding models</source>
+      <translation>嵌入模型</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Show</source>
+      <translation>显示</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Calculate the topics with the current parameters (embeddings are computed locally, with a model already downloaded)</source>
+      <translation>使用当前参数计算主题（使用已下载的模型在本地计算嵌入）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the topics or their charts</source>
+      <translation>导出主题或其图表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Distribution</source>
+      <translation>分布</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Choose a variable in "Distribution by variable" to see how the topics spread across its values.</source>
+      <translation>请在“按变量分布”中选择一个变量，以查看主题在其各取值间的分布情况。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topic distribution</source>
+      <translation>主题分布</translation>
     </message>
   </context>
   <context>
@@ -1795,7 +2793,7 @@ Used in the forms x text segments table (default 3)</source>
       <source>Search results for text</source>
       <translation>在结果中搜索文本</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Search for next occurrence in results</source>
       <translation>在结果中搜索下一处匹配</translation>
@@ -1806,11 +2804,6 @@ Used in the forms x text segments table (default 3)</source>
 Ordered by file name and code name.</source>
       <translation>导出所有文件中完全重合文本编码的 Excel 报告。
 按文件名和编码名排序。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
-      <source>E</source>
-      <translation>E</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1826,6 +2819,52 @@ Ordered by file name and code name.</source>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Summary statistics</source>
       <translation>统计摘要</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Files</source>
+      <translation>文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Options</source>
+      <translation>选项</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Boxplots</source>
+      <translation>箱线图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Next</source>
+      <translation>下一个</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Search</source>
+      <translation>搜索</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Exact matches</source>
+      <translation>完全重合</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Attributes</source>
+      <translation>属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Select</source>
+      <translation>选择</translation>
     </message>
   </context>
   <context>
@@ -1855,7 +2894,7 @@ Ordered by file name and code name.</source>
       <source>Hide blank lines</source>
       <translation>隐藏空行</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Sum the code counts per case or per attribute value, instead of showing each file separately.</source>
       <translation>按每个个案或属性值汇总编码计数，而非单独显示每个文件。</translation>
@@ -1910,10 +2949,55 @@ Ordered by file name and code name.</source>
       <source>(Sub-codes)</source>
       <translation>（子编码）</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Files</source>
+      <translation>文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Categories</source>
+      <translation>类别</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Codes</source>
+      <translation>编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Attributes</source>
+      <translation>属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Cases</source>
+      <translation>个案</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Transpose</source>
+      <translation>转置</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Show</source>
+      <translation>显示</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_Coocurrence</name>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <source>Code Co-occurrence</source>
       <translation>编码共现</translation>
@@ -1963,7 +3047,7 @@ Ordered by file name and code name.</source>
       <source>Export to Gephi. GraphML format</source>
       <translation>导出到 Gephi（GraphML 格式）</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <source>Export Co-occurrence Graph Image
 Right-click for format options</source>
@@ -1988,6 +3072,57 @@ Right-click for format options
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <source>Transpose</source>
       <translation>转置</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Show</source>
+      <translation>显示</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Files</source>
+      <translation>文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Categories</source>
+      <translation>类别</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Codes</source>
+      <translation>编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Attributes</source>
+      <translation>属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Gephi</source>
+      <translation>Gephi</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Co-occurrence graph</source>
+      <translation>共现关系图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Cluster graph</source>
+      <translation>聚类关系图</translation>
     </message>
   </context>
   <context>
@@ -2051,7 +3186,7 @@ ALL（全部引号）："123", "abc"</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
       <source>Changes made on the top row will override any user changes to field names and field types below. Right-click on a column heading below to change the column name or to change from Character (attribute) to Qualitative (creates a text file from the text).</source>
-      <translation>在顶行所做的更改将覆盖下方用户对字段名称和字段类型的所有修改。右键点击下方列标题可更改列名，或将“字符型”（属性）改为“质性”（根据文本创建文本文件）。</translation>
+      <translation>在顶行所做的更改将覆盖用户对下方字段名称和字段类型的所有修改。右键点击下方列标题可更改列名，或将“字符型”（属性）改为“质性”（根据文本创建文本文件）。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -2175,31 +3310,31 @@ If unchecked: Each qualitative answer will be an individual text file within the
 - Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
 - Full access: The AI agent can change everything, but will usually ask for confirmation first.</source>
       <translation>设置 AI 智能体在您项目中允许执行的操作：
-- 只读模式：AI 智能体不能进行任何更改。
-- 沙盒模式（默认）：AI 智能体无法修改您已有的编码和备忘录，但可以创建属于自己的编码和备忘录。
-- 完全权限：AI 智能体可以修改所有内容，但通常会先请求您的确认。</translation>
+- 只读：AI 智能体不能进行任何更改。
+- 沙盒隔离（默认）：AI 智能体无法修改您已有的编码和备忘录，但可以创建属于自己的编码和备忘录。
+- 完全访问：AI 智能体可以修改所有内容，但通常会先请求您的确认。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
       <source>Read-only</source>
-      <translation>只读模式</translation>
+      <translation>只读</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
       <source>Sandboxed</source>
-      <translation>沙盒模式</translation>
+      <translation>沙盒隔离</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
       <source>Full access</source>
-      <translation>完全权限</translation>
+      <translation>完全访问</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
       <source>Enlarge AI Agent</source>
       <translation>放大 AI 智能体视图</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
       <source>&lt;Select chat&gt;</source>
       <translation>&lt;选择对话&gt;</translation>
@@ -2356,6 +3491,46 @@ The file must have a header row and the first column must have the unique case n
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Cases: </source>
       <translation>个案：</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Add
+case</source>
+      <translation>添加个案</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Delete</source>
+      <translation>删除</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Import
+cases</source>
+      <translation>导入个案</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Add
+attribute</source>
+      <translation>添加属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Case
+files</source>
+      <translation>个案文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Export
+attributes</source>
+      <translation>导出属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Attributes</source>
+      <translation>属性</translation>
     </message>
   </context>
   <context>
@@ -2540,11 +3715,6 @@ Check Case sensitive to match case.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
-      <source>Search text. Case sensitive</source>
-      <translation>搜索文本（区分大小写）</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Previous</source>
       <translation>上一个</translation>
     </message>
@@ -2590,7 +3760,7 @@ Then a menu of options will open.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Cannot code text when play transcript box is checked.</source>
-      <translation>勾选“播放转写文本”复选框时无法编码文本。</translation>
+      <translation>勾选“滚动转写文本”复选框时无法编码文本。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -2627,6 +3797,62 @@ Then a menu of options will open.</source>
       <source>Media player backend</source>
       <translation>媒体播放器后端</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Annotations and memos</source>
+      <translation>批注与备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Exact
+text</source>
+      <translation>精确文本</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Undo</source>
+      <translation>撤销</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Autocode</source>
+      <translation>自动编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Aa</source>
+      <translation>Aa</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Search</source>
+      <translation>搜索</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Segment</source>
+      <translation>片段</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Coding</source>
+      <translation>编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Add image</source>
+      <translation>添加图像</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Video</source>
+      <translation>视频</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Mark speakers</source>
+      <translation>标记说话人</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_code_colors</name>
@@ -2634,11 +3860,6 @@ Then a menu of options will open.</source>
       <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
       <source>Code colour scheme</source>
       <translation>编码配色方案</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
-      <source>This coded area</source>
-      <translation>此编码区域</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
@@ -2652,24 +3873,71 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
-      <source>Clear selection</source>
-      <translation>清除选择</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
-      <source>Apply colours to codes</source>
-      <translation>将颜色应用到编码</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
       <source>Perspective: normal vision</source>
       <translation>视角：正常色觉</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
-      <source>Change perspective</source>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Undo
+changes</source>
+      <translation>撤销更改</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Colours</source>
+      <translation>颜色</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Apply the selected colours to the selected codes</source>
+      <translation>将所选颜色应用到所选编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Apply
+colours</source>
+      <translation>应用配色</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Clear the selection of codes</source>
+      <translation>清除编码选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Clear codes</source>
+      <translation>清除编码选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Clear the selection of colours</source>
+      <translation>清除颜色选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Clear colours</source>
+      <translation>清除颜色选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Selection</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Show the colours as seen with other types of colour vision</source>
+      <translation>模拟不同色觉类型下看到的配色效果</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Change
+perspective</source>
       <translation>切换视角</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Colour vision</source>
+      <translation>色觉模拟</translation>
     </message>
   </context>
   <context>
@@ -2695,12 +3963,12 @@ Then a menu of options will open.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Coded area:</source>
-      <translation>编码区域：</translation>
+      <translation>已编码区域：</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>This coded area</source>
-      <translation>此编码区域</translation>
+      <translation>此已编码区域</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2832,6 +4100,165 @@ Then a menu of options will open.</source>
       <source>Code name filter</source>
       <translation>编码名称筛选</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>View</source>
+      <translation>视图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>File</source>
+      <translation>文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Captions</source>
+      <translation>编码标注</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Last page</source>
+      <translation>最后一页</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Page</source>
+      <translation>页面</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>New code colour</source>
+      <translation>新编码颜色</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Coding</source>
+      <translation>编码</translation>
+    </message>
+  </context>
+  <context>
+    <name>Dialog_code_new</name>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>New code</source>
+      <translation>新建编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Code name</source>
+      <translation>编码名称</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Type the name of the new code. Existing codes with a similar name are suggested while typing.</source>
+      <translation>输入新编码的名称。输入时会自动提示名称相近的已有编码。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Color</source>
+      <translation>颜色</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Random color</source>
+      <translation>随机颜色</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Choose the colors of the quick list</source>
+      <translation>选择快捷列表中的颜色</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Show or hide the memo</source>
+      <translation>显示或隐藏备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Code memo</source>
+      <translation>编码备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Heading 1</source>
+      <translation>标题 1</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Heading 2</source>
+      <translation>标题 2</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Bold</source>
+      <translation>加粗</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Italic</source>
+      <translation>斜体</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Underline</source>
+      <translation>下划线</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Bulleted list</source>
+      <translation>项目符号列表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Numbered list</source>
+      <translation>编号列表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Show or hide the coded segment memo</source>
+      <translation>显示或隐藏编码片段备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Coded segment memo</source>
+      <translation>编码片段备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Memo for the selected text that will be coded</source>
+      <translation>为即将编码的所选文本添加备忘录</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_code_pdf</name>
@@ -2868,7 +4295,7 @@ Then a menu of options will open.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Show all coding memos for this file</source>
-      <translation>显示此文件的所有编码备忘录</translation>
+      <translation>显示此文件的所有编码片段备忘录</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -3142,6 +4569,92 @@ ODT 报告：包含已编码文本和区域的报告。</translation>
       <source>Code name filter</source>
       <translation>编码名称筛选</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Show annotations</source>
+      <translation>显示批注</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Show memos</source>
+      <translation>显示备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Annotations and memos</source>
+      <translation>批注与备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>New code colour</source>
+      <translation>新编码颜色</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Exact
+text</source>
+      <translation>精确文本</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Sentences</source>
+      <translation>按句编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Between marks</source>
+      <translation>标记之间</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Undo</source>
+      <translation>撤销</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Autocode</source>
+      <translation>自动编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Search</source>
+      <translation>搜索</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Text</source>
+      <translation>文本</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Area</source>
+      <translation>区域</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Coding</source>
+      <translation>编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Captions</source>
+      <translation>编码标注</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>View</source>
+      <translation>视图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>File</source>
+      <translation>文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Page</source>
+      <translation>页面</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_code_summary</name>
@@ -3150,7 +4663,7 @@ ODT 报告：包含已编码文本和区域的报告。</translation>
       <source>Code summary</source>
       <translation>编码摘要</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
       <source>Search for next occurrence in results</source>
       <translation>在结果中搜索下一处匹配</translation>
@@ -3175,6 +4688,26 @@ ODT 报告：包含已编码文本和区域的报告。</translation>
       <source>Select stopwords list by language</source>
       <translation>按语言选择停用词列表</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <source>Next</source>
+      <translation>下一个</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <source>Search</source>
+      <translation>搜索</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <source>Options</source>
+      <translation>选项</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <source>Stop words:</source>
+      <translation>停用词：</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_code_text</name>
@@ -3189,19 +4722,6 @@ ODT 报告：包含已编码文本和区域的报告。</translation>
 Right click for options: all, first, last, within another code.</source>
       <translation>按精确文本自动编码。
 右键单击可选择选项：全部、首个、末个、在已有编码内编码。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
-      <source>Search for text.
-check Case sensitive for case sensitive search
-check All files for searching all files search
-
-Right-click to change automatic searching options</source>
-      <translation>搜索文本。
-勾选“区分大小写”可进行区分大小写的搜索
-勾选“所有文件”可搜索所有文件
-
-右键单击可更改自动搜索选项</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -3278,10 +4798,10 @@ A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
       <translation>搜索支持正则表达式 (Regex) 功能。
-点号 ‘.’ 用作通配符，例如 ‘.ears’ 可匹配 ‘bears’ 和 ‘years’。
-字符后加 ‘?’ 表示匹配该字符一次或零次，例如 ‘bears?’ 可匹配 ‘bear’ 和 ‘bears’。
-字符后加 ‘*’ 表示匹配该字符零次或多次。
-‘\.’ 可匹配点号，‘\?’ 可匹配问号，‘\n’ 可匹配换行符。
+点号“.”用作通配符，例如“.ears”可匹配“bears”和“years”。
+字符后加“?”表示匹配该字符一次或零次，例如“bears?”可匹配“bear”和“bears”。
+字符后加“*”表示匹配该字符零次或多次。
+“\.”可匹配点号，“\?”可匹配问号，“\n”可匹配换行符。
 Regex 速查表：www.rexegg.com/regex-quickstart.html</translation>
     </message>
     <message>
@@ -3311,7 +4831,7 @@ As all assigned positions may be incorrect. </source>
 单击某个位置（不选中文本）即可输入、删除或粘贴文本。
 可选中未加下划线的文本进行删除或覆盖粘贴。
 若文本带有下划线，请避免选中后删除或覆盖粘贴：
-（已编码—红色，已批注—黄色，已分配个案—绿色）
+（已编码：红色，已批注：黄色，已分配个案：绿色）
 否则，编码、批注及个案分配的位置可能不准确。</translation>
     </message>
     <message>
@@ -3350,7 +4870,7 @@ As all assigned positions may be incorrect. </source>
       <source>codebook</source>
       <translation>编码本</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>After editing the text:
 Review edited text to confirm code positions are correct. Press button to Undo edited text, if code positions are incorrect.</source>
@@ -3547,6 +5067,122 @@ Formatted like below for name detection.
       <source>.</source>
       <translation>.</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Exact
+text</source>
+      <translation>精确文本</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Search for text.
+check Case sensitive for case sensitive search
+check All files for searching all files search
+
+When text is here, press Enter or Shift Enter to move through the document to find the text, or use the arrow keys.
+
+Right-click to change automatic searching options</source>
+      <translation>搜索文本。
+勾选“区分大小写”以进行区分大小写的搜索
+勾选“全部文件”以在所有文件中搜索
+
+输入文本后，按 Enter 或 Shift+Enter 键在文档中跳转查找，或使用方向键。
+
+右键单击可更改自动搜索选项</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Search</source>
+      <translation>搜索</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Sentences</source>
+      <translation>按句编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Undo</source>
+      <translation>撤销</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Autocode</source>
+      <translation>自动编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Delete all
+codings</source>
+      <translation>清除本人
+编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Annotate</source>
+      <translation>添加批注</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Coding memo</source>
+      <translation>编码片段备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Coding</source>
+      <translation>编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Between marks</source>
+      <translation>标记之间</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Annotations and memos</source>
+      <translation>批注与备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Edit text</source>
+      <translation>编辑文本</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>File</source>
+      <translation>文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Undo edit</source>
+      <translation>撤销编辑</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>New code colour</source>
+      <translation>新编码颜色</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Side pane</source>
+      <translation>侧边栏</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>View</source>
+      <translation>视图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Mark
+speakers</source>
+      <translation>标记说话人</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Font</source>
+      <translation>字体</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_coders</name>
@@ -3712,7 +5348,7 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
       <source>Search results for text</source>
       <translation>在结果中搜索文本</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
       <source>Search for next occurrence in results</source>
       <translation>在结果中搜索下一处匹配</translation>
@@ -3726,6 +5362,26 @@ Positions may not correctly adjust. Make  a backup copy of the project before ed
       <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
       <source>Select stopwords list by language</source>
       <translation>按语言选择停用词列表</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <source>Next</source>
+      <translation>下一个</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <source>Search</source>
+      <translation>搜索</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <source>Options</source>
+      <translation>选项</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <source>Stop words:</source>
+      <translation>停用词：</translation>
     </message>
   </context>
   <context>
@@ -3810,10 +5466,10 @@ A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
       <translation>搜索支持正则表达式 (Regex) 功能。
-点号 ‘.’ 用作通配符，例如 ‘.ears’ 可匹配 ‘bears’ 和 ‘years’。
-字符后加 ‘?’ 表示匹配该字符一次或零次，例如 ‘bears?’ 可匹配 ‘bear’ 和 ‘bears’。
-字符后加 ‘*’ 表示匹配该字符零次或多次。
-‘\.’ 可匹配点号，‘\?’ 可匹配问号，‘\n’ 可匹配换行符。
+点号“.”用作通配符，例如“.ears”可匹配“bears”和“years”。
+字符后加“?”表示匹配该字符一次或零次，例如“bears?”可匹配“bear”和“bears”。
+字符后加“*”表示匹配该字符零次或多次。
+“\.”可匹配点号，“\?”可匹配问号，“\n”可匹配换行符。
 Regex 速查表：www.rexegg.com/regex-quickstart.html</translation>
     </message>
     <message>
@@ -3926,7 +5582,7 @@ check All journals for searching all journals</source>
       <source>Insert date and time</source>
       <translation>插入日期和时间</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Insert coded segments from any file, case or code in the project</source>
       <translation>插入项目中任意文件、个案或编码所关联的编码片段</translation>
@@ -3936,7 +5592,7 @@ check All journals for searching all journals</source>
       <source>Insert coded segments</source>
       <translation>插入编码片段</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Insert a bibliographic reference from the project</source>
       <translation>插入项目中的参考文献</translation>
@@ -3945,6 +5601,37 @@ check All journals for searching all journals</source>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Insert reference</source>
       <translation>插入参考文献</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>New
+journal</source>
+      <translation>新建日志</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Export all</source>
+      <translation>全部导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Search</source>
+      <translation>搜索</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>All journals</source>
+      <translation>全部日志</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Add attribute</source>
+      <translation>添加属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Journal</source>
+      <translation>日志</translation>
     </message>
   </context>
   <context>
@@ -4024,7 +5711,7 @@ check All journals for searching all journals</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>From -1.0 (strong negative relationship) to 1.0 (strong positive relationship). 0.0 is neutral.</source>
-      <translation>范围从 -1.0（强负相关关系）到 1.0（强正相关关系）。0.0 为中性。</translation>
+      <translation>范围从 -1.0（强负向关系）到 1.0（强正向关系）。0.0 为中性。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
@@ -4054,7 +5741,7 @@ check All journals for searching all journals</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Strong negative relationship</source>
-      <translation>强负相关关系</translation>
+      <translation>强负向关系</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
@@ -4064,7 +5751,7 @@ check All journals for searching all journals</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Strong positive relationship</source>
-      <translation>强正相关关系</translation>
+      <translation>强正向关系</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
@@ -4088,6 +5775,12 @@ check All journals for searching all journals</source>
       <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
       <source>Delete</source>
       <translation>删除</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Add
+attribute</source>
+      <translation>添加属性</translation>
     </message>
   </context>
   <context>
@@ -4117,7 +5810,7 @@ check All journals for searching all journals</source>
       <source>Create a text file</source>
       <translation>创建文本文件</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Export selected file.
 Text files (from any source) are exported from the text stored in the database as .txt files.
@@ -4247,6 +5940,129 @@ Surveys with many entries (e.g. more than 1,000) please wait, as importation wil
 
 若调查条目较多（例如超过 1,000 条），请耐心等待，因为导入过程会比较缓慢。</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>View</source>
+      <translation>视图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Create text file</source>
+      <translation>创建文本文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Delete</source>
+      <translation>删除</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Filter</source>
+      <translation>筛选</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Import
+files</source>
+      <translation>导入文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Add
+attribute</source>
+      <translation>添加属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Link external file</source>
+      <translation>链接外部文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Import linked</source>
+      <translation>导入链接文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>File</source>
+      <translation>文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Export as linked</source>
+      <translation>导出为链接文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Export
+attributes</source>
+      <translation>导出属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Attributes</source>
+      <translation>属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Undo rename</source>
+      <translation>撤销重命名</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Prepare</source>
+      <translation>预处理</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Bulk rename</source>
+      <translation>批量重命名</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Save view</source>
+      <translation>保存视图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Load view</source>
+      <translation>加载视图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Delete view</source>
+      <translation>删除视图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Table view</source>
+      <translation>表格视图</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Pseudonyms</source>
+      <translation>假名化</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Mark speakers</source>
+      <translation>标记说话人</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Import survey</source>
+      <translation>导入调查</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Add</source>
+      <translation>添加</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_manage_links</name>
@@ -4272,11 +6088,6 @@ Surveys with many entries (e.g. more than 1,000) please wait, as importation wil
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
-      <source>Search folders</source>
-      <translation>搜索文件夹</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
       <source>Change file path link across all the files.
 This is useful when you have a big change such as copying the project and external files to another computer.
 
@@ -4287,9 +6098,21 @@ e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
 例如：从 C:/users/OldUser/Images 更改为 C:/users/NewUser/Images</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
-      <source>Bulk change</source>
+      <location filename="../../GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
+      <source>Search
+folders</source>
+      <translation>搜索文件夹</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
+      <source>Bulk
+change</source>
       <translation>批量更改</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
+      <source>Links</source>
+      <translation>链接</translation>
     </message>
   </context>
   <context>
@@ -4500,6 +6323,48 @@ e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
       <source>Double click to show the linked memo</source>
       <translation>双击以显示已链接的备忘录</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Reload</source>
+      <translation>重新加载</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Show</source>
+      <translation>显示</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Link
+memos</source>
+      <translation>链接备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Remove
+link</source>
+      <translation>移除链接</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Export this memo</source>
+      <translation>导出此备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Export this memo and the memos linked to it</source>
+      <translation>导出此备忘录及其关联的备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Export the memos shown in the list</source>
+      <translation>导出列表中显示的备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Filter</source>
+      <translation>筛选</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_manage_references</name>
@@ -4507,11 +6372,6 @@ e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Reference manager</source>
       <translation>参考文献管理器</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
-      <source>Assign selected file(s) to selected reference. Press L or Link button below.</source>
-      <translation>将所选文件分配给所选参考文献。按 L 键或点击下方的“链接”按钮。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
@@ -4561,7 +6421,7 @@ Review after applying the function.</source>
 自动链接可能存在误差。
 应用此功能后请仔细复查。</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Export references</source>
       <translation>导出参考文献</translation>
@@ -4570,6 +6430,69 @@ Review after applying the function.</source>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Create a reference.</source>
       <translation>新建参考文献。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Assign selected file(s) to selected reference. Press L or Link button above.</source>
+      <translation>将所选文件分配给所选参考文献。按 L 键或单击上方的“链接文件”按钮。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Show</source>
+      <translation>显示</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Delete</source>
+      <translation>删除</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Link
+files</source>
+      <translation>链接文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Unlink files</source>
+      <translation>取消链接文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Links to files</source>
+      <translation>文件链接</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Edit</source>
+      <translation>编辑</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Import</source>
+      <translation>导入</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Auto link</source>
+      <translation>自动链接</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>References</source>
+      <translation>参考文献</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>New
+reference</source>
+      <translation>新建
+参考文献</translation>
     </message>
   </context>
   <context>
@@ -4648,7 +6571,7 @@ Review after applying the function.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Source</source>
-      <translation>来源</translation>
+      <translation>源片段</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
@@ -4659,7 +6582,7 @@ Review after applying the function.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Target</source>
-      <translation>目标</translation>
+      <translation>目标片段</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
@@ -4684,7 +6607,7 @@ Review after applying the function.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Relation strength: -1 strong negative, 0 neutral, 1 strong positive</source>
-      <translation>关系强度：-1 强负相关，0 中性，1 强正相关</translation>
+      <translation>关系强度：-1 强负向，0 中性，1 强正向</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
@@ -4700,6 +6623,47 @@ Review after applying the function.</source>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Link memo, saved automatically</source>
       <translation>链接备忘录，自动保存</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Change
+relation</source>
+      <translation>更改关系</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Invert direction</source>
+      <translation>反转方向</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Edit memo</source>
+      <translation>编辑备忘录</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Selected links</source>
+      <translation>所选链接</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Reload</source>
+      <translation>重新加载</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Remove orphans</source>
+      <translation>清理孤立链接</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Unlink</source>
+      <translation>取消链接</translation>
     </message>
   </context>
   <context>
@@ -4994,7 +6958,7 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <source>Code and category frequencies: overall and by coder</source>
-      <translation>编码与类别频率：总体及按编码员分列</translation>
+      <translation>编码与类别频次：总体及按编码员分列</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
@@ -5021,7 +6985,7 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
       <source>Select files by attributes</source>
       <translation>按属性选择文件</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <source>Sort order</source>
       <translation>排序方式</translation>
@@ -5065,12 +7029,47 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <source>Show frequencies broken down by where they were coded</source>
-      <translation>按编码来源拆分显示频率</translation>
+      <translation>按编码来源拆分显示频次</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <source>Breakdown by source (text / image / A/V)</source>
       <translation>按来源细分（文本 / 图像 / 音视频）</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Codes</source>
+      <translation>编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Categories</source>
+      <translation>类别</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Files</source>
+      <translation>文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Cases</source>
+      <translation>个案</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Attributes</source>
+      <translation>属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Show</source>
+      <translation>显示</translation>
     </message>
   </context>
   <context>
@@ -5180,7 +7179,7 @@ Change Settings for number of characters and display style.</source>
       <source>Search results for text</source>
       <translation>在结果中搜索文本</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Search for next occurrence in results</source>
       <translation>在结果中搜索下一处匹配</translation>
@@ -5313,6 +7312,87 @@ Unchecked. Maximum image width or height 400 pixels.</source>
       <source>Show the links of each coded segment</source>
       <translation>显示每个编码片段的链接</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Run
+report</source>
+      <translation>运行报告</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Attributes</source>
+      <translation>属性</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Important</source>
+      <translation>重要</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Statistics</source>
+      <translation>统计</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Transpose</source>
+      <translation>转置</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Context</source>
+      <translation>上下文</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Next</source>
+      <translation>下一个</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Search</source>
+      <translation>搜索</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Variables</source>
+      <translation>变量</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>References</source>
+      <translation>参考文献</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Images</source>
+      <translation>图像</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Linked</source>
+      <translation>已链接</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Filter</source>
+      <translation>筛选</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Links</source>
+      <translation>链接</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Show</source>
+      <translation>显示</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_reportCompareCoderFile</name>
@@ -5370,10 +7450,36 @@ Select 2 coders, 1 file, 1 code.</source>
       <source>Statistics explanation</source>
       <translation>统计说明</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
+      <source>Clear</source>
+      <translation>清空</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
+      <source>Run
+comparison</source>
+      <translation>运行比较</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
+      <source>Help</source>
+      <translation>帮助</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_reportComparisons</name>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Coder Comparisons</source>
       <translation>编码员比较</translation>
@@ -5383,17 +7489,17 @@ Select 2 coders, 1 file, 1 code.</source>
       <source>Select two coders</source>
       <translation>选择两位编码员</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Coder comparisons - text files</source>
       <translation>编码员比较 - 文本文件</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Coders selected:</source>
       <translation>已选编码员：</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Run comparison</source>
       <translation>运行比较</translation>
@@ -5408,12 +7514,12 @@ Select 2 coders, 1 file, 1 code.</source>
       <source>Export Excel</source>
       <translation>导出 Excel</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Statistics help</source>
       <translation>统计帮助</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Select files for comparison subcorpus.</source>
       <translation>选择用于比较的子语料库文件。</translation>
@@ -5432,6 +7538,37 @@ Select 2 coders, 1 file, 1 code.</source>
       <location filename="../src/qualcoder/GUI/ui_dialog_report_comparisons.py" line="0"/>
       <source>Select Files</source>
       <translation>选择文件</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Run
+comparison</source>
+      <translation>运行比较</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Clear</source>
+      <translation>清空</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Select</source>
+      <translation>选择</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Help</source>
+      <translation>帮助</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Files</source>
+      <translation>文件</translation>
     </message>
   </context>
   <context>
@@ -5455,14 +7592,7 @@ Wildcards for 'like' are % and _</source>
       <translation>选择属性筛选参数。
 between 需要 2 个以 ; 分隔的值，例如 1;100
 in 和 not in 需要 1 个或多个以 ; 分隔的值
-'like' 的通配符为 % 和 _</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
-      <source>Save filter settings.
-Do not use apostrophe or comma in any values.</source>
-      <translation>保存筛选设置。
-请勿在任何值中使用撇号（'）或逗号（,）。</translation>
+“like”的通配符为 % 和 _</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -5528,6 +7658,11 @@ For all parameter selections</source>
       <source>Value list</source>
       <translation>值列表</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
+      <source>Save filter settings</source>
+      <translation>保存筛选设置</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_select_quote</name>
@@ -5579,15 +7714,10 @@ For all parameter selections</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Default project directory</source>
-      <translation>默认项目目录</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Backup video and audio files. Uncheck to speed up backups.
 Not recommended unless you have many large files slowing the backup.</source>
-      <translation>备份视频和音频文件。取消选中可加快备份速度。
-不建议这样做，除非有很多大文件会减慢备份速度。</translation>
+      <translation>备份视频和音频文件。取消勾选可加快备份速度。
+除非有很多大文件拖慢备份速度，否则不建议取消勾选。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5638,11 +7768,6 @@ Not recommended unless you have many large files slowing the backup.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Current coder: </source>
-      <translation>当前编码员：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>/</source>
       <translation>/</translation>
     </message>
@@ -5651,7 +7776,7 @@ Not recommended unless you have many large files slowing the backup.</source>
       <source>Language</source>
       <translation>语言</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Close and open the software for the change in language to occur.
 Languages regularly updated (by human and / or AI) are: de, es, fr, ja, pt, sv, zh.
@@ -5663,7 +7788,7 @@ language = it</source>
       <translation>更改语言后，请关闭并重新打开软件以生效。
 定期更新（人工和/或 AI）的语言有：de, es, fr, ja, pt, sv, zh。
 若 src/qualcoder/i18n 文件夹中列出了其他语言，也可添加使用。
-操作方法：将 config.ini 文件更新为其他可用语言。
+操作方法：在 config.ini 文件中将语言更改为其他可用语言。
 找到以 language = 开头的行，
 然后进行修改，例如：
 language = it</translation>
@@ -5757,11 +7882,6 @@ language = it</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Show IDs</source>
-      <translation>显示 ID</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Used when entering speaker name in transcription</source>
       <translation>在转写中输入说话人名称时使用</translation>
     </message>
@@ -5785,7 +7905,7 @@ language = it</translation>
       <source>Time format</source>
       <translation>时间格式</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Codes stripe view</source>
       <translation>编码条视图</translation>
@@ -5795,12 +7915,12 @@ language = it</translation>
       <source>Style</source>
       <translation>样式</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Where the Project, Manage, Coding, Reports and AI Agent tabs are shown</source>
       <translation>设置“项目”“管理”“编码”“报告”和“AI 智能体”主标签页的显示位置</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Main tabs</source>
       <translation>主标签页</translation>
@@ -5827,27 +7947,12 @@ language = it</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>AI Integration</source>
-      <translation>AI 集成</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>enable AI integration</source>
-      <translation>启用 AI 集成</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>This allows external AI agents such as Claude Code, Codex, OpenCode, or Hermes Agent to access the currently opened QualCoder project via MCP on localhost (127.0.0.1).
 The same AI permissions apply as for the internal AI agent (Read-Only / Sandboxed / Full Access).
 This is an experimental feature. Use it with care.</source>
       <translation>允许外部 AI 智能体（如 Claude Code、Codex、OpenCode 或 Hermes Agent）通过本地主机 (127.0.0.1) 上的 MCP 访问当前打开的 QualCoder 项目。
-权限规则与内置 AI 智能体相同（只读模式 / 沙盒模式 / 完全权限）。
+权限规则与内置 AI 智能体相同（只读 / 沙盒隔离 / 完全访问）。
 此为实验性功能，请谨慎使用。</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>allow external MCP access</source>
-      <translation>允许外部 MCP 访问</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5861,59 +7966,29 @@ This is an experimental feature. Use it with care.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>AI Profile:</source>
-      <translation>AI 配置方案：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Define what the AI agent is allowed to do in your project:
 - Read-only: The AI agent cannot make any changes.
 - Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
 - Full access: The AI agent can change everything, but will usually ask for confirmation first.</source>
       <translation>设置 AI 智能体在您项目中允许执行的操作：
-- 只读模式：AI 智能体不能进行任何更改。
-- 沙盒模式（默认）：AI 智能体无法修改您已有的编码和备忘录，但可以创建属于自己的编码和备忘录。
-- 完全权限：AI 智能体可以修改所有内容，但通常会先请求您的确认。</translation>
+- 只读：AI 智能体不能进行任何更改。
+- 沙盒隔离（默认）：AI 智能体无法修改您已有的编码和备忘录，但可以创建属于自己的编码和备忘录。
+- 完全访问：AI 智能体可以修改所有内容，但通常会先请求您的确认。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Read-only</source>
-      <translation>只读模式</translation>
+      <translation>只读</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Sandboxed</source>
-      <translation>沙盒模式</translation>
+      <translation>沙盒隔离</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Full access</source>
-      <translation>完全权限</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Permissions:</source>
-      <translation>权限：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Get Access:</source>
-      <translation>获取访问权限：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Edit Name</source>
-      <translation>编辑名称</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Authentication:</source>
-      <translation>授权认证：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Description:</source>
-      <translation>说明：</translation>
+      <translation>完全访问</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5924,21 +7999,6 @@ This is an experimental feature. Use it with care.</source>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Authenticate...</source>
       <translation>授权认证...</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Advanced AI Options...</source>
-      <translation>高级 AI 选项...</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>   Top_p:</source>
-      <translation>Top_p：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Reasoning:</source>
-      <translation>推理：</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5959,43 +8019,13 @@ This is an experimental feature. Use it with care.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Temperature:</source>
-      <translation>温度：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>General Parameters:</source>
-      <translation>通用参数：</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Advanced option. Only change when you know what you are doing.</source>
       <translation>高级选项。仅在了解其作用时再进行修改。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>API Base URL:</source>
-      <translation>API 基础 URL：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>If selected, the conversations will be in the same language as the rest of the user interface. You can select this language at the top of this window.</source>
-      <translation>如果选中，对话将使用与用户界面其他部分相同的语言。您可以在此窗口顶部选择这种语言。</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>same as UI</source>
-      <translation>与用户界面相同</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>New AI Profile...</source>
-      <translation>新建 AI 配置方案...</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>AI Models:</source>
-      <translation>AI 模型：</translation>
+      <translation>勾选后，对话将使用与软件界面相同的语言。您可以在“常规”中的“语言与项目”下选择界面语言。</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -6004,29 +8034,275 @@ This is an experimental feature. Use it with care.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>context window:</source>
-      <translation>上下文窗口：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Large Model:</source>
-      <translation>大模型：</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Select an available AI model (can be the same as the large model). The fast model is used for simple tasks only.</source>
       <translation>选择可用的 AI 模型（可与大模型相同）。快速模型仅用于简单任务。</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Language for AI conversations: </source>
-      <translation>AI 对话语言：</translation>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Settings sections</source>
+      <translation>设置分类</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>   Fast Model:</source>
-      <translation>   快速模型：</translation>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>General</source>
+      <translation>常规</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Appearance</source>
+      <translation>外观</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Coding and reports</source>
+      <translation>编码与报告</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Transcription</source>
+      <translation>转写</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>AI integration</source>
+      <translation>AI 集成</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Who is coding and where projects are stored.</source>
+      <translation>设置编码员身份以及项目存储位置。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Coder</source>
+      <translation>编码员</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>The name stored with every code, memo and annotation you create.</source>
+      <translation>随您创建的每个编码、备忘录和批注一同保存的名称。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Current coder</source>
+      <translation>当前编码员</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Language and projects</source>
+      <translation>语言与项目</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Default project folder</source>
+      <translation>默认项目文件夹</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Choose...</source>
+      <translation>选择...</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Show identifying numbers for files, cases and codes</source>
+      <translation>显示文件、个案和编码的编号 (ID)</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Fonts, theme and layout of the main window.</source>
+      <translation>设置主窗口的字体、主题和布局。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Fonts</source>
+      <translation>字体</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Theme and layout</source>
+      <translation>主题与布局</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>How codings are shown and how reports quote the text around them.</source>
+      <translation>设置编码的显示方式以及报告中引用上下文文本的方式。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Coding</source>
+      <translation>编码</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Formats used when you type a transcript.</source>
+      <translation>设置输入转写文本时使用的格式。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Formats</source>
+      <translation>格式</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Used when entering time positions and speaker names in a transcription.</source>
+      <translation>用于在转写文本中输入时间位置和说话人名称。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Automatic copies of the project.</source>
+      <translation>项目的自动备份副本。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Automatic backups</source>
+      <translation>自动备份</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Backups are stored in the default project folder, set in General.</source>
+      <translation>备份保存在“常规”中设置的默认项目文件夹内。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Backups to keep</source>
+      <translation>保留备份数</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Connect a language model for AI assisted analysis.</source>
+      <translation>连接语言模型以进行 AI 辅助分析。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Connection</source>
+      <translation>连接</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Choose the provider QualCoder uses for AI assisted coding and chat.</source>
+      <translation>选择 QualCoder 用于 AI 辅助编码和对话的服务提供商。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Enable AI integration</source>
+      <translation>启用 AI 集成</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Allow external MCP access</source>
+      <translation>允许外部 MCP 访问</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>AI profile</source>
+      <translation>AI 配置方案</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Edit name</source>
+      <translation>编辑名称</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>New profile...</source>
+      <translation>新建方案...</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Description</source>
+      <translation>说明</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Get access</source>
+      <translation>获取访问权限</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Show or hide the API key</source>
+      <translation>显示或隐藏 API 密钥</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Authentication</source>
+      <translation>授权认证</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Permissions</source>
+      <translation>权限</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Advanced options</source>
+      <translation>高级选项</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Models and parameters</source>
+      <translation>模型与参数</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Only change these values if you know what they do.</source>
+      <translation>仅在了解这些参数的作用时才修改它们。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Large model</source>
+      <translation>大模型</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Context window</source>
+      <translation>上下文窗口</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Fast model</source>
+      <translation>快速模型</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Temperature</source>
+      <translation>温度</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Top p</source>
+      <translation>Top p</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Reasoning</source>
+      <translation>推理</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>API base URL</source>
+      <translation>API 基础 URL</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Same as interface</source>
+      <translation>与界面语言一致</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Language name</source>
+      <translation>语言名称</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Some changes apply after restarting QualCoder.</source>
+      <translation>部分更改在重启 QualCoder 后生效。</translation>
     </message>
   </context>
   <context>
@@ -6121,7 +8397,7 @@ This is an experimental feature. Use it with care.</source>
       <source>Filter time stamps</source>
       <translation>过滤时间戳</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_speakers.ui" line="0"/>
       <source>Double-click a "code as" name to edit</source>
       <translation>双击“编码为”名称即可编辑</translation>
@@ -6294,6 +8570,96 @@ or reduce (negative numbers)</source>
       <source>Tables</source>
       <translation>数据表</translation>
     </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>Run
+SQL</source>
+      <translation>执行 SQL</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <location filename="../../GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>Export</source>
+      <translation>导出</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>Excel</source>
+      <translation>Excel</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>Delimiter</source>
+      <translation>分隔符</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>CSV</source>
+      <translation>CSV</translation>
+    </message>
+  </context>
+  <context>
+    <name>Dialog_textPositionsCheck</name>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Check coded text positions</source>
+      <translation>检查编码文本位置</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Select the segments to move to where their coded text is. A backup is saved first and nothing is deleted.</source>
+      <translation>选择要移动至其编码文本所在位置的片段。操作前会先保存备份，且不会删除任何内容。</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Select every segment that can be moved</source>
+      <translation>选中所有可移动的片段</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Select all</source>
+      <translation>全选</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Select only the segments that are safe to move</source>
+      <translation>仅选中可安全移动的片段</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Select safe</source>
+      <translation>选择安全项</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Deselect all</source>
+      <translation>取消全选</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Coded segments out of place</source>
+      <translation>错位的编码片段</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Segment of the current row in its text</source>
+      <translation>当前行片段在其原文中的位置</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>The segment of the current row as it is highlighted now and after moving it</source>
+      <translation>当前行片段在移动前后的高亮对比</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Move selected segments</source>
+      <translation>移动所选片段</translation>
+    </message>
+    <message>
+      <location filename="../../GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Close</source>
+      <translation>关闭</translation>
+    </message>
   </context>
   <context>
     <name>Dialog_view_av</name>
@@ -6359,10 +8725,10 @@ A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
       <translation>搜索支持正则表达式 (Regex) 功能。
-点号 ‘.’ 用作通配符，例如 ‘.ears’ 可匹配 ‘bears’ 和 ‘years’。
-字符后加 ‘?’ 表示匹配该字符一次或零次，例如 ‘bears?’ 可匹配 ‘bear’ 和 ‘bears’。
-字符后加 ‘*’ 表示匹配该字符零次或多次。
-‘\.’ 可匹配点号，‘\?’ 可匹配问号，‘\n’ 可匹配换行符。
+点号“.”用作通配符，例如“.ears”可匹配“bears”和“years”。
+字符后加“?”表示匹配该字符一次或零次，例如“bears?”可匹配“bear”和“bears”。
+字符后加“*”表示匹配该字符零次或多次。
+“\.”可匹配点号，“\?”可匹配问号，“\n”可匹配换行符。
 Regex 速查表：www.rexegg.com/regex-quickstart.html</translation>
     </message>
     <message>
@@ -6433,7 +8799,7 @@ Ctrl + P 播放/暂停</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Audio:</source>
-      <translation>音频</translation>
+      <translation>音频：</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -6567,10 +8933,10 @@ A ‘*’ after a character will match zero or more times.
 ‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
       <translation>搜索支持正则表达式 (Regex) 功能。
-点号 ‘.’ 用作通配符，例如 ‘.ears’ 可匹配 ‘bears’ 和 ‘years’。
-字符后加 ‘?’ 表示匹配该字符一次或零次，例如 ‘bears?’ 可匹配 ‘bear’ 和 ‘bears’。
-字符后加 ‘*’ 表示匹配该字符零次或多次。
-‘\.’ 可匹配点号，‘\?’ 可匹配问号，‘\n’ 可匹配换行符。
+点号“.”用作通配符，例如“.ears”可匹配“bears”和“years”。
+字符后加“?”表示匹配该字符一次或零次，例如“bears?”可匹配“bear”和“bears”。
+字符后加“*”表示匹配该字符零次或多次。
+“\.”可匹配点号，“\?”可匹配问号，“\n”可匹配换行符。
 Regex 速查表：www.rexegg.com/regex-quickstart.html</translation>
     </message>
     <message>
@@ -6632,105 +8998,105 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
       <source>Project</source>
       <translation>项目</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Show the action log panel</source>
       <translation>显示操作日志面板</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Create a new QualCoder project (Ctrl+N)</source>
       <translation>新建 QualCoder 项目 (Ctrl+N)</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Create new project</source>
       <translation>新建项目</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>New project</source>
       <translation>新建项目</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Create a new project</source>
       <translation>创建一个新项目</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Open an existing QualCoder project (Ctrl+O)</source>
       <translation>打开现有的 QualCoder 项目 (Ctrl+O)</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Open project</source>
       <translation>打开项目</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Open an existing project</source>
       <translation>打开现有项目</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Recent projects</source>
       <translation>最近的项目</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Choose a recently opened project to open it</source>
-      <translation>选择并打开最近打开的项目</translation>
+      <translation>选择一个最近打开的项目</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Choose a recent project</source>
       <translation>选择最近的项目</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Recent activity</source>
       <translation>最近活动</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Your recent work in this project will appear here.</source>
       <translation>您在本项目中的近期工作记录将显示在此处。</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Project contents</source>
       <translation>项目内容</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>No project open. Its contents will appear here.</source>
       <translation>当前未打开项目，打开后项目内容将显示在此处。</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Hide the action log panel</source>
       <translation>隐藏操作日志面板</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Action log</source>
       <translation>操作日志</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Show or hide the action log</source>
       <translation>显示或隐藏操作日志</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Select an option from the Project menu</source>
       <translation>请从“项目”菜单中选择一项功能</translation>
@@ -6803,7 +9169,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
       <source>Analysis</source>
       <translation>分析</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>AI assisted analysis</source>
       <translation>AI 辅助分析</translation>
@@ -7105,19 +9471,19 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Code text exact matches</source>
-      <translation>编码文本完全匹配</translation>
+      <translation>编码文本精确匹配</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Setup wizard</source>
       <translation>设置向导</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Rebuild internal memory</source>
       <translation>重建内部记忆库</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>AI Agent chat</source>
       <translation>AI 智能体对话</translation>
@@ -7138,7 +9504,7 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
       <source>Prompt library</source>
       <translation>提示词库</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Edit AI prompts that can be used in various stages of the analysis</source>
       <translation>编辑可用于分析各阶段的 AI 提示词</translation>
@@ -7178,17 +9544,17 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
       <source>Taguette import</source>
       <translation>导入 Taguette</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Sonal import</source>
       <translation>导入 Sonal</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Agent sidebar view</source>
       <translation>智能体侧边栏视图</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Show the AI agent conversation in a sidebar next to other workspaces</source>
       <translation>在其他工作区旁的侧边栏中显示 AI 智能体对话</translation>
@@ -7198,42 +9564,42 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
       <source>Ask the AI Agent</source>
       <translation>向 AI 智能体提问</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>AI topic exploration</source>
       <translation>AI 主题探索</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Explore a free-search topic together with the AI agent.</source>
-      <translation>与 AI 智能体一起探索自由主题。</translation>
+      <translation>与 AI 智能体一起探索自由搜索主题。</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>AI text analysis</source>
       <translation>AI 文本分析</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Analyse a piece of text from your empirical data together with the AI.</source>
       <translation>与 AI 一起分析您实证数据中的一段文本。</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>AI code analysis</source>
       <translation>AI 编码分析</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Analyze the data collected under a certain code together with the AI agent.</source>
       <translation>与 AI 智能体一起分析归属于某个编码的数据。</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Check project AI readiness</source>
       <translation>检查项目 AI 就绪状态</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Checks whether the current QualCoder project is well prepared for working with the AI agent and produces a report</source>
       <translation>检查当前 QualCoder 项目是否已做好与 AI 智能体协同分析的准备，并生成评估报告</translation>

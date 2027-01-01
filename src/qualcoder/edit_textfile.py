@@ -21,11 +21,11 @@ https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
-from PyQt6 import QtWidgets, QtCore, QtGui
 from copy import copy
 # import difflib  # Use diff_match_patch as it is 20x faster. Keep this in case its needed later.
 import diff_match_patch
 import logging
+from PyQt6 import QtWidgets, QtCore, QtGui
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 import re
 import unicodedata
@@ -107,6 +107,14 @@ class DialogEditTextFile(QtWidgets.QDialog):
         self.ui.plainTextEdit.textChanged.connect(self.update_positions)
         self.ui.plainTextEdit.installEventFilter(self)
 
+    def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
+        """Keep unhandled Escape presses from closing the workspace."""
+
+        if event.key() == QtCore.Qt.Key.Key_Escape:
+            event.accept()
+            return
+        super().keyPressEvent(event)
+        
     def detect_text_direction(self):
         """ Needed for qplaintextedit. """
 
@@ -362,184 +370,6 @@ class DialogEditTextFile(QtWidgets.QDialog):
         self.highlight()
         self.prev_text = copy(self.text)
 
-    # OLD - kept this method just in case it is ever needed in the future.
-    '''def update_positions_difflib(self):
-        """ Update positions for code text, annotations and case text as each character changes
-        via adding or deleting.
-        difflib is VERY SLOW with large text files that are annotated, coded, cased.
-        Difflib Output: adding an e at pos 4:
-        =====================================
-        ---
-
-        +++
-
-        @@ -4,0 +5 @@
-
-        +e
-        """
-
-        # No need to update positions
-        if self.no_codes_annotes_cases:
-            return
-        self.text = self.ui.plainTextEdit.toPlainText()
-        # n is how many context lines to show
-        d = list(difflib.unified_diff(self.prev_text, self.text, n=0))
-        if len(d) < 4:
-            # print("D", d)
-            return
-        char = d[3]
-        position = d[2][4:]  # Removes prefix '@@ -'
-        position = position[:-4]  # Removes suffix space@@\n
-        previous = position.split(" ")[0]
-        pre_start = int(previous.split(",")[0])
-        #print("DIFFLIB position", position, "char", inserted_chars)
-        pre_chars = None
-        try:
-            pre_chars = previous.split(",")[1]
-        except IndexError:
-            pass
-        post = position.split(" ")[1]
-        post_start = int(post.split(",")[0])
-        post_chars = None
-        try:
-            post_chars = post.split(",")[1]
-        except IndexError:
-            pass
-
-        # print(inserted_chars, " previous", pre_start, pre_chars, " post", post_start, post_chars)
-        """
-        Replacing 'way' with 'the' start position 13
-        -w  previous 13 3  post 13 3
-        
-        Replacing 's' with 'T'  (highlight s and replace with T
-        -s  previous 4 None  post 4 None
-        """
-        # No additions or deletions
-        if pre_start == post_start and pre_chars == post_chars:
-            self.highlight()
-            self.prev_text = copy(self.text)
-            return
-
-        """
-        Adding 'X' at inserted position 5, note: None as no number is provided from difflib
-        +X  previous 4 0  post 5 None
-        
-        Adding 'qda' at inserted position 5 (After 'This')
-        +q  previous 4 0  post 5 3
-        
-        Removing 'X' from position 5, note None
-        -X  previous 5 None  post 4 0
-        
-        Removing 'the' from position 13
-        -t  previous 13 3  post 12 0
-        """
-        if pre_chars is None:
-            pre_chars = 1
-        pre_chars = -1 * int(pre_chars)  # String if not None
-        if post_chars is None:
-            post_chars = 1
-        post_chars = int(post_chars)  # String if not None
-
-        # print("XXX", char, " previous", pre_start, pre_chars, " post", post_start, post_chars)
-        # Adding characters
-        if char[0] == "+":
-            for c in self.codetext:
-                changed = False
-                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
-                    c['newpos0'] += pre_chars + post_chars
-                    c['newpos1'] += pre_chars + post_chars
-                    changed = True
-                if not changed and c['newpos0'] is not None and c['newpos0'] < pre_start < c['newpos1']:
-                    c['newpos1'] += pre_chars + post_chars
-            for c in self.annotations:
-                changed = False
-                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
-                    c['newpos0'] += pre_chars + post_chars
-                    c['newpos1'] += pre_chars + post_chars
-                    changed = True
-                if c['newpos0'] is not None and not changed and c['newpos0'] < pre_start < c['newpos1']:
-                    c['newpos1'] += pre_chars + post_chars
-            for c in self.casetext:
-                changed = False
-                print(pre_chars)
-                # print("newpos0", c['newpos0'], "pre start", pre_start)
-                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
-                    c['newpos0'] += pre_chars + post_chars
-                    c['newpos1'] += pre_chars + post_chars
-                    changed = True
-                if c['newpos0'] is not None and not changed and c['newpos0'] < pre_start < c['newpos1']:
-                    c['newpos1'] += pre_chars + post_chars
-            self.highlight()
-            self.prev_text = copy(self.text)
-            return
-        # Removing characters
-        if char[0] == "-":
-            for c in self.codetext:
-                changed = False
-                # print("CODE newpos0", c['newpos0'], "pre start", pre_start, pre_chars, post_chars)
-                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
-                    c['newpos0'] += pre_chars + post_chars
-                    c['newpos1'] += pre_chars + post_chars
-                    changed = True
-                # Remove, as entire text is being removed (e.g. copy replace)
-                # print(changed, c['newpos0'],  pre_start, c['newpos1'], pre_chars, post_chars)
-                # print(c['newpos0'], ">",  pre_start, "and", c['npos1'], "<", pre_start + -1*pre_chars + post_chars)
-                if c['npos0'] is not None and not changed and c['newpos0'] >= pre_start and c['newpos1'] < pre_start + -1 \
-                        * pre_chars + post_chars:
-                    c['newpos0'] += pre_chars + post_chars
-                    c['newpos1'] += pre_chars + post_chars
-                    changed = True
-                    self.code_deletions.append("delete from code_text where ctid=" + str(c['ctid']))
-                    c['newpos0'] = None
-                if c['newpos0'] is not None and not changed and c['newpos0'] < pre_start <= c['newpos1']:
-                    c['newpos1'] += pre_chars + post_chars
-                    if c['newpos1'] < c['newpos0']:
-                        self.code_deletions.append("delete from code_text where ctid=" + str(c['ctid']))
-                        c['newpos0'] = None
-            for c in self.annotations:
-                changed = False
-                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
-                    c['newpos0'] += pre_chars + post_chars
-                    c['newpos1'] += pre_chars + post_chars
-                    changed = True
-                    # Remove, as entire text is being removed (e.g. copy replace)
-                    # print(changed, c['newpos0'],  pre_start, c['newpos1'], pre_chars, post_chars)
-                    # print(c['newpos0'], ">",  pre_start, "and", c['newpos1'], "<", pre_start + -1*pre_chars + post_chars)
-                    if not changed and c['newpos0'] >= pre_start and c['newpos1'] < pre_start + -1 * pre_chars + post_chars:
-                        c['newpos0'] += pre_chars + post_chars
-                        c['newos1'] += pre_chars + post_chars
-                        changed = True
-                        self.code_deletions.append("delete from annotations where anid=" + str(c['anid']))
-                        c['newpos0'] = None
-                if c['newpos0'] is not None and not changed and c['newpos0'] < pre_start <= c['newpos1']:
-                    c['newpos1'] += pre_chars + post_chars
-                    if c['newpos1'] < c['newpos0']:
-                        self.code_deletions.append("delete from annotation where anid=" + str(c['anid']))
-                        c['newpos0'] = None
-            for c in self.casetext:
-                changed = False
-                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
-                    c['newpos0'] += pre_chars + post_chars
-                    c['newpos1'] += pre_chars + post_chars
-                    changed = True
-                # Remove, as entire text is being removed (e.g. copy replace)
-                # print(changed, c['newpos0'],  pre_start, c['newpos1'], pre_chars, post_chars)
-                # print(c['newpos0'], ">",  pre_start, "and", c['newpos1'], "<", pre_start + -1*pre_chars + post_chars)
-                if c['newpos0'] is not None and not changed and c['newpos0'] >= pre_start and c['newpos1'] < pre_start + -1 \
-                        * pre_chars + post_chars:
-                    c['newpos0'] += pre_chars + post_chars
-                    c['newpos1'] += pre_chars + post_chars
-                    changed = True
-                    self.code_deletions.append("delete from case_text where id=" + str(c['id']))
-                    c['newpos0'] = None
-                if c['newpos0'] is not None and not changed and c['newpos0'] < pre_start <= c['newpos1']:
-                    c['newpos1'] += pre_chars + post_chars
-                    if c['newpos1'] < c['newpos0']:
-                        self.code_deletions.append("delete from case_text where id=" + str(c['id']))
-                        c['newpos0'] = None
-        self.highlight()
-        self.prev_text = copy(self.text)'''
-
     def highlight(self):
         """ Add coding and annotation highlights. """
 
@@ -672,3 +502,181 @@ class DialogEditTextFile(QtWidgets.QDialog):
             cb.setText(selected_text)
         if action == action_select_all:
             self.ui.plainTextEdit.selectAll()
+
+    # OLD - kept this method just in case it is ever needed in the future.
+    '''def update_positions_difflib(self):
+        """ Update positions for code text, annotations and case text as each character changes
+        via adding or deleting.
+        difflib is VERY SLOW with large text files that are annotated, coded, cased.
+        Difflib Output: adding an e at pos 4:
+        =====================================
+        ---
+
+        +++
+
+        @@ -4,0 +5 @@
+
+        +e
+        """
+
+        # No need to update positions
+        if self.no_codes_annotes_cases:
+            return
+        self.text = self.ui.plainTextEdit.toPlainText()
+        # n is how many context lines to show
+        d = list(difflib.unified_diff(self.prev_text, self.text, n=0))
+        if len(d) < 4:
+            # print("D", d)
+            return
+        char = d[3]
+        position = d[2][4:]  # Removes prefix '@@ -'
+        position = position[:-4]  # Removes suffix space@@\n
+        previous = position.split(" ")[0]
+        pre_start = int(previous.split(",")[0])
+        #print("DIFFLIB position", position, "char", inserted_chars)
+        pre_chars = None
+        try:
+            pre_chars = previous.split(",")[1]
+        except IndexError:
+            pass
+        post = position.split(" ")[1]
+        post_start = int(post.split(",")[0])
+        post_chars = None
+        try:
+            post_chars = post.split(",")[1]
+        except IndexError:
+            pass
+
+        # print(inserted_chars, " previous", pre_start, pre_chars, " post", post_start, post_chars)
+        """
+        Replacing 'way' with 'the' start position 13
+        -w  previous 13 3  post 13 3
+
+        Replacing 's' with 'T'  (highlight s and replace with T
+        -s  previous 4 None  post 4 None
+        """
+        # No additions or deletions
+        if pre_start == post_start and pre_chars == post_chars:
+            self.highlight()
+            self.prev_text = copy(self.text)
+            return
+
+        """
+        Adding 'X' at inserted position 5, note: None as no number is provided from difflib
+        +X  previous 4 0  post 5 None
+
+        Adding 'qda' at inserted position 5 (After 'This')
+        +q  previous 4 0  post 5 3
+
+        Removing 'X' from position 5, note None
+        -X  previous 5 None  post 4 0
+
+        Removing 'the' from position 13
+        -t  previous 13 3  post 12 0
+        """
+        if pre_chars is None:
+            pre_chars = 1
+        pre_chars = -1 * int(pre_chars)  # String if not None
+        if post_chars is None:
+            post_chars = 1
+        post_chars = int(post_chars)  # String if not None
+
+        # print("XXX", char, " previous", pre_start, pre_chars, " post", post_start, post_chars)
+        # Adding characters
+        if char[0] == "+":
+            for c in self.codetext:
+                changed = False
+                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
+                    c['newpos0'] += pre_chars + post_chars
+                    c['newpos1'] += pre_chars + post_chars
+                    changed = True
+                if not changed and c['newpos0'] is not None and c['newpos0'] < pre_start < c['newpos1']:
+                    c['newpos1'] += pre_chars + post_chars
+            for c in self.annotations:
+                changed = False
+                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
+                    c['newpos0'] += pre_chars + post_chars
+                    c['newpos1'] += pre_chars + post_chars
+                    changed = True
+                if c['newpos0'] is not None and not changed and c['newpos0'] < pre_start < c['newpos1']:
+                    c['newpos1'] += pre_chars + post_chars
+            for c in self.casetext:
+                changed = False
+                print(pre_chars)
+                # print("newpos0", c['newpos0'], "pre start", pre_start)
+                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
+                    c['newpos0'] += pre_chars + post_chars
+                    c['newpos1'] += pre_chars + post_chars
+                    changed = True
+                if c['newpos0'] is not None and not changed and c['newpos0'] < pre_start < c['newpos1']:
+                    c['newpos1'] += pre_chars + post_chars
+            self.highlight()
+            self.prev_text = copy(self.text)
+            return
+        # Removing characters
+        if char[0] == "-":
+            for c in self.codetext:
+                changed = False
+                # print("CODE newpos0", c['newpos0'], "pre start", pre_start, pre_chars, post_chars)
+                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
+                    c['newpos0'] += pre_chars + post_chars
+                    c['newpos1'] += pre_chars + post_chars
+                    changed = True
+                # Remove, as entire text is being removed (e.g. copy replace)
+                # print(changed, c['newpos0'],  pre_start, c['newpos1'], pre_chars, post_chars)
+                # print(c['newpos0'], ">",  pre_start, "and", c['npos1'], "<", pre_start + -1*pre_chars + post_chars)
+                if c['npos0'] is not None and not changed and c['newpos0'] >= pre_start and c['newpos1'] < pre_start + -1 \
+                        * pre_chars + post_chars:
+                    c['newpos0'] += pre_chars + post_chars
+                    c['newpos1'] += pre_chars + post_chars
+                    changed = True
+                    self.code_deletions.append("delete from code_text where ctid=" + str(c['ctid']))
+                    c['newpos0'] = None
+                if c['newpos0'] is not None and not changed and c['newpos0'] < pre_start <= c['newpos1']:
+                    c['newpos1'] += pre_chars + post_chars
+                    if c['newpos1'] < c['newpos0']:
+                        self.code_deletions.append("delete from code_text where ctid=" + str(c['ctid']))
+                        c['newpos0'] = None
+            for c in self.annotations:
+                changed = False
+                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
+                    c['newpos0'] += pre_chars + post_chars
+                    c['newpos1'] += pre_chars + post_chars
+                    changed = True
+                    # Remove, as entire text is being removed (e.g. copy replace)
+                    # print(changed, c['newpos0'],  pre_start, c['newpos1'], pre_chars, post_chars)
+                    # print(c['newpos0'], ">",  pre_start, "and", c['newpos1'], "<", pre_start + -1*pre_chars + post_chars)
+                    if not changed and c['newpos0'] >= pre_start and c['newpos1'] < pre_start + -1 * pre_chars + post_chars:
+                        c['newpos0'] += pre_chars + post_chars
+                        c['newos1'] += pre_chars + post_chars
+                        changed = True
+                        self.code_deletions.append("delete from annotations where anid=" + str(c['anid']))
+                        c['newpos0'] = None
+                if c['newpos0'] is not None and not changed and c['newpos0'] < pre_start <= c['newpos1']:
+                    c['newpos1'] += pre_chars + post_chars
+                    if c['newpos1'] < c['newpos0']:
+                        self.code_deletions.append("delete from annotation where anid=" + str(c['anid']))
+                        c['newpos0'] = None
+            for c in self.casetext:
+                changed = False
+                if c['newpos0'] is not None and c['newpos0'] >= pre_start and c['newpos0'] >= pre_start + -1 * pre_chars:
+                    c['newpos0'] += pre_chars + post_chars
+                    c['newpos1'] += pre_chars + post_chars
+                    changed = True
+                # Remove, as entire text is being removed (e.g. copy replace)
+                # print(changed, c['newpos0'],  pre_start, c['newpos1'], pre_chars, post_chars)
+                # print(c['newpos0'], ">",  pre_start, "and", c['newpos1'], "<", pre_start + -1*pre_chars + post_chars)
+                if c['newpos0'] is not None and not changed and c['newpos0'] >= pre_start and c['newpos1'] < pre_start + -1 \
+                        * pre_chars + post_chars:
+                    c['newpos0'] += pre_chars + post_chars
+                    c['newpos1'] += pre_chars + post_chars
+                    changed = True
+                    self.code_deletions.append("delete from case_text where id=" + str(c['id']))
+                    c['newpos0'] = None
+                if c['newpos0'] is not None and not changed and c['newpos0'] < pre_start <= c['newpos1']:
+                    c['newpos1'] += pre_chars + post_chars
+                    if c['newpos1'] < c['newpos0']:
+                        self.code_deletions.append("delete from case_text where id=" + str(c['id']))
+                        c['newpos0'] = None
+        self.highlight()
+        self.prev_text = copy(self.text)'''

@@ -28,16 +28,16 @@ import logging
 from operator import itemgetter
 import os
 from pathlib import Path
+from PyQt6 import QtWidgets, QtCore
 from random import randint
 import re
 import shutil
 import sqlite3
+import tempfile
 from typing import Any
 import uuid
 import xml.etree.ElementTree as etree
 import zipfile
-
-from PyQt6 import QtWidgets, QtCore
 
 from .color_selector import colors, color_matcher
 # from .xsd import xsd_codebook, xsd_project  # Not used
@@ -387,13 +387,16 @@ class RefiImport:
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Sources":
                 count = self.parse_sources(c)
                 self.parent_textedit.append(_("Parsing sources. Loaded: ") + str(count))
+                break
 
         # Parse Notes after sources. Notes contain journals and also text annotations
+        children = list(root)  # root.getchildren()
         for c in children:
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Notes":
                 # Parse for journals AND annotations. Multiple ways annotations ca nbe stored
                 journal_count = self.parse_notes(c)
                 self.parent_textedit.append(_("Parsing Notes. Journals loaded: ") + str(journal_count))
+                break
 
         # Fill attributes table for File variables drawn fom Cases.Case tags
         # After Sources are loaded
@@ -1215,7 +1218,7 @@ class RefiImport:
         text = ""
         try:
             # Can get UnicodeDecode Error on Windows so using error handler
-            with open(destination, "r", encoding="utf-8", errors="backslashreplace") as sourcefile:
+            with open(destination, "r", encoding="utf-8-sig", errors="backslashreplace") as sourcefile:
                 while 1:
                     line = sourcefile.readline()
                     if not line:
@@ -1516,6 +1519,9 @@ class RefiImport:
 
         name, creating_user, create_date, source_path, path_type, rich_text_path = \
             self.name_creating_user_create_date_source_path_helper(element)
+        if name is None:
+            print(element, "\nName:", name, "Creating user:", creating_user, "Source path:", source_path, "Path type:", path_type)
+            return
         for s in self.sources:
             if name == s['name']:
                 logger.warning(f"source name duplicated. Adding prefix: {name}")
@@ -1580,9 +1586,6 @@ class RefiImport:
                 if fulltext is not None and add_ending and "QualCoder" not in self.software_name:
                     fulltext = fulltext.replace('\n', '\n ')
                 source['fulltext'] = fulltext
-                # Adding split()- DOnt know why ?? - Removed
-                # OLD CODE: name + "." + source_path.split('.')[-1]
-                # NEW CODE: name
                 cur.execute("insert into source(name,fulltext,mediapath,memo,owner,date) values(?,?,?,?,?,?)",
                             (name, fulltext, source['mediapath'], memo,
                              creating_user, create_date))
@@ -1591,10 +1594,15 @@ class RefiImport:
                 id_ = cur.fetchone()[0]
                 source['id'] = id_
                 self.sources.append(source)
+        except sqlite3.IntegrityError as err:
+            print("Text source: ",name , err)
+            logger.warning(str(err))
+            self.parent_textedit.append(_("Duplicated TextSource: ") + f"{source_path}\n{err}")
+            return
         except Exception as err:
-            print("Error text source", err)
             logger.warning(str(err))
             self.parent_textedit.append(_("Cannot read from TextSource: ") + f"{source_path}\n{err}")
+            return
 
         if path_type == "relative":
             media_path = f"/docs/{name}"  # Note not used
@@ -1837,7 +1845,7 @@ class RefiImport:
                 path_ = self.folder_name + self.sources_name + path_
                 jentry = ""
                 try:
-                    with open(path_) as f:
+                    with open(path_, encoding="utf-8-sig", errors="replace") as f:
                         jentry = f.read()
                 except Exception as err:
                     self.parent_textedit.append(_('Trying to read Note element: ') + f"{path_}\n{err}")
@@ -2079,6 +2087,8 @@ class RefiExport(QtWidgets.QDialog):
         self.sources = []
         self.get_sources()
         self.annotations = self.app.get_annotations()  # List of Dictionaries of anid, fid, pos0, pos1, memo, owner, date
+        for a in self.annotations:
+            a['memo'] = html.escape(a['memo'])
         if self.export_type == "codebook":
             self.codebook_exchange_xml()
             self.xml_validation("codebook")
@@ -2103,14 +2113,8 @@ class RefiExport(QtWidgets.QDialog):
         #TODO put file variables inside Cases.Case elements as with Quirkos
         """
 
-        project_name = self.app.project_name[:-4]
-        prep_path = os.path.join(os.path.expanduser('~'), '.qualcoder', project_name)
+        prep_path = tempfile.mkdtemp()
         try:
-            shutil.rmtree(prep_path)
-        except FileNotFoundError:
-            pass
-        try:
-            os.mkdir(prep_path)
             # REFI-QDA standard (section 8.1) requires the sources folder to be named
             # "sources" (lowercase). ZIP entries are case-sensitive, so other software
             # (e.g. ATLAS.ti) rejects the project if the folder is capitalised.
@@ -2642,7 +2646,6 @@ class RefiExport(QtWidgets.QDialog):
                     if a['fid'] == s['id']:
                         a['NoteRef_guid'] = self.create_guid()
                         xml += f'<NoteRef targetGUID="{a["NoteRef_guid"]}" />\n'
-                        break
                 xml += self.source_variables_xml(s['id'])
                 xml += '</TextSource>\n'
             # PDF document
@@ -2898,7 +2901,6 @@ class RefiExport(QtWidgets.QDialog):
     def transcript_xml(self, source: dict[str,Any]) -> str:
         """ Find any transcript of media source.
         Need to add timestamp synchpoints.
-
         Either PlainTextContent or plainTextPath MUST be filled, not both
 
         <Transcript>
@@ -2916,8 +2918,14 @@ class RefiExport(QtWidgets.QDialog):
         """
 
         xml = ""
+        if source['av_text_id'] is None:
+            return xml
+        #print("Source", source['name'], source['id'], source['av_text_id'])
         for t in self.sources:
-            if t['name'] == source['name'] + '.transcribed':
+            if t['id'] == source['id']:
+                continue
+            if source['av_text_id'] == t['id']:
+                #print("MATCHES Transcript:", t['name'], t['id'])
                 # Internal filename is a guid identifier
                 xml = '<Transcript plainTextPath="internal://'
                 xml += html.escape(t['plaintext_filename']) + '" '
@@ -3126,22 +3134,29 @@ class RefiExport(QtWidgets.QDialog):
             except KeyError:
                 pass
 
-        # Get the end of text postiiton to match to end of media, requires media lenth
+        # Get the end of text position to match to end of media, requires media length
         media_length = 0
         cur = self.app.conn.cursor()
-        media_name = media['name'][0:-12]
-        cur.execute("select mediapath from source where name=?", (media_name,))
-        media_path_list = cur.fetchone()
+        cur.execute("select mediapath from source where av_text_id=?", (media['id'],))
+        # TODO what if linked media
+        res = cur.fetchone()
+        if not res:
+            logger.warning(f"{media} mediapath not found for linked media")
+            return time_pos
+        media_path = res[0]
+        if not(media_path.startswith("video:") or media_path.startswith("audio:")):
+            media_path = self.app.project_path + media_path
         if vlc:
             try:
                 instance = vlc.Instance()
-                vlc_media = instance.media_new(self.app.project_path + media_path_list[0])
+                vlc_media = instance.media_new(media_path)
                 vlc_media.parse()
                 media_length = vlc_media.get_duration() - 1
                 if media_length == -1:
                     media_length = 0
             except Exception as err:
-                msg_ = f"{err}\n{media_name}"
+                # Error: None type object is not subscriptable
+                msg_ = f"{err}\nMedia: {media}\nMedia path: {media_path}"
                 Message(self.app, _("A/V Media not found"), msg_, "warning").exec()
                 logger.warning(msg_)
         else:
@@ -3176,7 +3191,7 @@ class RefiExport(QtWidgets.QDialog):
 
         self.sources = []
         cur = self.app.conn.cursor()
-        cur.execute("SELECT id, name, fulltext, mediapath, ifnull(memo,''), owner, date FROM source")
+        cur.execute("SELECT id, name, fulltext, mediapath, ifnull(memo,''), owner, date, av_text_id FROM source")
         results = cur.fetchall()
         for r in results:
             guid = self.create_guid()
@@ -3186,7 +3201,7 @@ class RefiExport(QtWidgets.QDialog):
             else:
                 if '.' in r[1]:
                     suffix = r[1].split('.')[-1]
-            if suffix == 'transcribed':
+            if suffix == 'transcribed':  # Legacy
                 suffix = 'txt'
             filename = guid + '.' + suffix
 
@@ -3194,7 +3209,7 @@ class RefiExport(QtWidgets.QDialog):
             if r[2] is not None:
                 plaintext_filename = self.create_guid() + ".txt"
             source = {'id': r[0], 'name': r[1], 'fulltext': r[2], 'mediapath': r[3],
-                      'memo': r[4], 'owner': r[5], 'date': r[6], 'guid': guid,
+                      'memo': r[4], 'owner': r[5], 'date': r[6], 'av_text_id': r[7], 'guid': guid,
                       'filename': filename, 'plaintext_filename': plaintext_filename,
                       'external': None}
             # external is an absolute path

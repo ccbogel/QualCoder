@@ -30,6 +30,7 @@ from PyQt6.QtWidgets import QDialog
 from .helpers import Message
 from .select_items import DialogSelectItems
 from .GUI.ui_dialog_graph_models import Ui_DialogGraphModels
+from .view_graph_links import distance_to_free_area, node_boxes
 
 logger = logging.getLogger(__name__)
 
@@ -40,6 +41,9 @@ MODEL_FILE_COMP = 2
 MODEL_CASE_HIER = 3
 MODEL_CASE_COMP = 4
 MODEL_COOC_NET = 5
+COLUMN_WIDTH = 150
+SEGMENT_COLUMN_WIDTH = 330  # text segments are up to 300 wide
+SEGMENT_GAP = 12
 
 def N_(message: str) -> str:
     """Mark strings for gettext extraction while deferring translation to runtime."""
@@ -202,109 +206,6 @@ class DialogGraphModels(QDialog):
         if hasattr(self.view_graph, '_undo_stack'):
             self.view_graph._undo_stack.clear()
         super().accept()
-
-    # Config panel builders
-
-    def _build_config_case_hierarchical(self):
-        """
-        Panel 0: Case Hierarchical and segment limit
-        """
-        w = QtWidgets.QWidget()
-        vl = QtWidgets.QVBoxLayout(w)
-        vl.addWidget(QtWidgets.QLabel(_("Max coded segments per code (0 = none):")))
-        self.spin_case_hier_limit = QtWidgets.QSpinBox()
-        self.spin_case_hier_limit.setRange(0, 500)
-        self.spin_case_hier_limit.setValue(5)
-        vl.addWidget(self.spin_case_hier_limit)
-        vl.addStretch()
-        self.config_stack.addWidget(w)
-
-    def _build_config_case_comparative(self):
-        """
-        Panel 1: Case Comparative - comparison level.
-        """
-        w = QtWidgets.QWidget()
-        vl = QtWidgets.QVBoxLayout(w)
-        vl.addWidget(QtWidgets.QLabel(_("Comparison level:")))
-        self.combo_case_comp_level = QtWidgets.QComboBox()
-        self.combo_case_comp_level.addItems([_("Codes"), _("Categories")])
-        vl.addWidget(self.combo_case_comp_level)
-        vl.addWidget(QtWidgets.QLabel(_("You will select 2 cases after clicking Generate.")))
-        vl.addStretch()
-        self.config_stack.addWidget(w)
-
-    def _build_config_file_hierarchical(self):
-        """
-        Panel 2: File Hierarchical and segment limit.
-        """
-        w = QtWidgets.QWidget()
-        vl = QtWidgets.QVBoxLayout(w)
-        vl.addWidget(QtWidgets.QLabel(_("Max coded segments per code (0 = none):")))
-        self.spin_file_hier_limit = QtWidgets.QSpinBox()
-        self.spin_file_hier_limit.setRange(0, 500)
-        self.spin_file_hier_limit.setValue(5)
-        vl.addWidget(self.spin_file_hier_limit)
-        vl.addStretch()
-        self.config_stack.addWidget(w)
-
-    def _build_config_file_comparative(self):
-        """
-        Panel 3: File comparative, comparison level.
-        """
-        w = QtWidgets.QWidget()
-        vl = QtWidgets.QVBoxLayout(w)
-        vl.addWidget(QtWidgets.QLabel(_("Comparison level:")))
-        self.combo_file_comp_level = QtWidgets.QComboBox()
-        self.combo_file_comp_level.addItems([_("Codes"), _("Categories")])
-        vl.addWidget(self.combo_file_comp_level)
-        vl.addWidget(QtWidgets.QLabel(_("You will select 2 files after clicking Generate.")))
-        vl.addStretch()
-        self.config_stack.addWidget(w)
-
-    def _build_config_cooccurrence_net(self):
-        """
-        Panel 4: Co-occurrence network, type checkboxes + proximity threshold.
-        """
-        w = QtWidgets.QWidget()
-        vl = QtWidgets.QVBoxLayout(w)
-        vl.addWidget(QtWidgets.QLabel(_("Co-occurrence types:")))
-        self.chk_overlap = QtWidgets.QCheckBox(_("Overlap (partial intersection)"))
-        self.chk_overlap.setChecked(True)
-        vl.addWidget(self.chk_overlap)
-        self.chk_inclusion = QtWidgets.QCheckBox(_("Inclusion (one inside another)"))
-        vl.addWidget(self.chk_inclusion)
-        self.chk_exact = QtWidgets.QCheckBox(_("Exact (identical span)"))
-        vl.addWidget(self.chk_exact)
-        self.chk_proximity = QtWidgets.QCheckBox(_("Proximity (within N characters)"))
-        vl.addWidget(self.chk_proximity)
-        h_prox = QtWidgets.QHBoxLayout()
-        h_prox.addWidget(QtWidgets.QLabel(_("  Proximity threshold (characters):")))
-        self.spin_proximity = QtWidgets.QSpinBox()
-        self.spin_proximity.setRange(1, 5000)
-        self.spin_proximity.setValue(100)
-        self.spin_proximity.setEnabled(False)
-        h_prox.addWidget(self.spin_proximity)
-        vl.addLayout(h_prox)
-        self.chk_proximity.toggled.connect(self.spin_proximity.setEnabled)
-        self.chk_cooc_cats = QtWidgets.QCheckBox(_("Show categories as parent nodes"))
-        vl.addWidget(self.chk_cooc_cats)
-        vl.addStretch()
-        self.config_stack.addWidget(w)
-
-    def _build_config_cooccurrence_seg(self):
-        """
-        Panel 5: Co-occurrence segment-centered and segment limit.
-        """
-        w = QtWidgets.QWidget()
-        vl = QtWidgets.QVBoxLayout(w)
-        vl.addWidget(QtWidgets.QLabel(_("Select 2 or more categories after clicking Generate.")))
-        vl.addWidget(QtWidgets.QLabel(_("Max segments to display:")))
-        self.spin_seg_limit = QtWidgets.QSpinBox()
-        self.spin_seg_limit.setRange(1, 40)
-        self.spin_seg_limit.setValue(5)
-        vl.addWidget(self.spin_seg_limit)
-        vl.addStretch()
-        self.config_stack.addWidget(w)
 
     # Event handlers
 
@@ -608,7 +509,8 @@ class DialogGraphModels(QDialog):
 
     def _add_link(self, from_node, to_node, line_width=2, line_type="solid", color="gray"):
         """
-        Add a LinkGraphicsItem between two nodes if not already connected
+        Add a LinkGraphicsItem between two code or category nodes if not already connected.
+        Lines of cases and files are free lines, saved graphs keep these only for codes and categories.
         """
         from .view_graph import LinkGraphicsItem
         for item in self.view_graph.scene.items():
@@ -633,6 +535,21 @@ class DialogGraphModels(QDialog):
         line = FreeLineGraphicsItem(from_node, to_node, color, line_width, line_type, label)
         self.view_graph.scene.addItem(line)
         return line
+
+    @staticmethod
+    def _column_width(seg_limit):
+        """ Width of the column of each code, wider when its coded segments go below it. """
+        return SEGMENT_COLUMN_WIDTH if seg_limit > 0 else COLUMN_WIDTH
+
+    def _place_segment(self, seg_node, y):
+        """ Put a segment node at y, or further down where it covers no other node.
+        return: y for the next segment
+        """
+        seg_node.setPos(seg_node.pos().x(), y)
+        others = node_boxes(self.view_graph.scene, {seg_node})
+        seg_node.setPos(seg_node.pos().x(), y + distance_to_free_area(seg_node.sceneBoundingRect(), others,
+                                                                      False, SEGMENT_GAP))
+        return seg_node.sceneBoundingRect().bottom() + SEGMENT_GAP
 
     def _finalize_graph(self):
         """
@@ -731,7 +648,7 @@ class DialogGraphModels(QDialog):
                 'root_catids': root_catids, 'uncategorized': uncategorized,
                 'seg_cids': seg_cids}
 
-    def _layout_and_render_taxonomy(self, tax, x_origin, y_cat_base, row_h=90, col_w=150):
+    def _layout_and_render_taxonomy(self, tax, x_origin, y_cat_base, row_h=90, col_w=COLUMN_WIDTH):
         """
         tidy-tree placement in global level rows:
         cats (top) > sub-cats (by depth) > codes (one row) > sub-codes (by depth).
@@ -908,7 +825,7 @@ class DialogGraphModels(QDialog):
             case_cids = self._get_codes_for_case(case['id'])
             tax = self._collect_taxonomy(case_cids, allowed_catids, include_all)
             x_origin = x_cursor
-            layout = self._layout_and_render_taxonomy(tax, x_origin, y_cat_base, row_h)
+            layout = self._layout_and_render_taxonomy(tax, x_origin, y_cat_base, row_h, self._column_width(seg_limit))
 
             # Files of the case that contain relevant codings
             cur.execute("select distinct cas.fid, source.name from case_text cas "
@@ -932,7 +849,7 @@ class DialogGraphModels(QDialog):
                 file_node = self._add_file_node(f['id'], f['name'], fx, y_file)
                 if file_node is None:
                     continue
-                self._add_link(case_node, file_node, 2, "solid", "gray")
+                self._add_free_line(case_node, file_node, "gray", 2, "solid")
                 root_cats = set()
                 top_uncat = set()
                 for cid in f_cids:
@@ -945,10 +862,10 @@ class DialogGraphModels(QDialog):
                             top_uncat.add(top)
                 for catid in root_cats:
                     if catid in layout['cat_nodes']:
-                        self._add_link(file_node, layout['cat_nodes'][catid], 2, "solid", "gray")
+                        self._add_free_line(file_node, layout['cat_nodes'][catid], "gray", 2, "solid")
                 for cid in top_uncat:
                     if cid in layout['code_nodes']:
-                        self._add_link(file_node, layout['code_nodes'][cid], 2, "solid", "gray")
+                        self._add_free_line(file_node, layout['code_nodes'][cid], "gray", 2, "solid")
             # Segments under their codes, in the global segment row
             if seg_limit > 0:
                 for cid in sorted(tax['seg_cids']):
@@ -964,102 +881,87 @@ class DialogGraphModels(QDialog):
 
     def _add_segments_for_code_in_case(self, code_node, cid, case_id, limit, x, y):
         """
-        Add segment nodes (text/image/A/V) for a code within a case 
-        """  # multi-modal support
-        from .view_graph import FreeTextGraphicsItem, PixmapGraphicsItem, AVGraphicsItem  # added PixmapGraphicsItem and AVGraphicsItem
+        Add segment nodes (text/image/A/V) for a code within a case
+        """
 
         cur = self.app.conn.cursor()
-        seg_index = 0  # global ordering across modalities
-
-        # 1. Text segments inside case range
-        sql_text = ("select ct.ctid, ct.seltext, ifnull(ct.memo,''), source.name "
+        # Text segments inside case range
+        cur.execute("select ct.ctid, ct.seltext, ifnull(ct.memo,''), source.name "
                     "from code_text ct "
                     "join case_text cas on cas.fid = ct.fid "
                     "and ct.pos0 >= cas.pos0 and ct.pos1 <= cas.pos1 "
                     "join source on source.id = ct.fid "
                     "where ct.cid=? and cas.caseid=? "
-                    "order by ct.pos0 limit ?")
-        cur.execute(sql_text, [cid, case_id, limit])
-        for r in cur.fetchall():
-            ctid = r[0]
-            already = any(isinstance(it, FreeTextGraphicsItem) and it.ctid == ctid
-                          for it in self.view_graph.scene.items())
-            if already:
-                continue
-            seg_y = y + seg_index * 40
-            freetextid = 1
-            for item in self.view_graph.scene.items():
-                if isinstance(item, FreeTextGraphicsItem) and item.freetextid >= freetextid:
-                    freetextid = item.freetextid + 1
-            text = r[1]
-            if len(text) > 80:
-                text = text[:80] + "..."
-            seg_node = FreeTextGraphicsItem(self.app, freetextid, x, seg_y, text, 9, "black", False, ctid)
-            msg = _("File: ") + f"{r[3]}\n" + _("Code: ") + code_node.code_or_cat['name']
-            if r[2]:
-                msg += "\n" + _("Memo: ") + r[2]
-            seg_node.setToolTip(msg)
-            seg_node.code_or_cat['cid'] = cid
-            self.view_graph.scene.addItem(seg_node)
-            self._add_free_line(code_node, seg_node, "gray", 2, "dotted")
-            seg_index += 1
+                    "order by ct.pos0 limit ?", [cid, case_id, limit])
+        text_rows = cur.fetchall()
+        # Image and A/V segments in files linked to the case
+        cur.execute("select distinct ci.imid, ci.x1, ci.y1, ci.width, ci.height, "
+                    "ifnull(ci.memo,''), source.name, source.mediapath, ci.pdf_page "
+                    "from code_image ci "
+                    "join case_text cas on cas.fid = ci.id "
+                    "join source on source.id = ci.id "
+                    "where ci.cid=? and cas.caseid=? limit ?", [cid, case_id, limit])
+        image_rows = cur.fetchall()
+        cur.execute("select distinct cav.avid, cav.pos0, cav.pos1, ifnull(cav.memo,''), "
+                    "source.name, source.mediapath "
+                    "from code_av cav "
+                    "join case_text cas on cas.fid = cav.id "
+                    "join source on source.id = cav.id "
+                    "where cav.cid=? and cas.caseid=? order by cav.pos0 limit ?", [cid, case_id, limit])
+        self._add_segment_nodes(code_node, cid, x, y, text_rows, image_rows, cur.fetchall())
 
-        # 2. Image segments in files linked to the case
-        sql_img = ("select distinct ci.imid, ci.x1, ci.y1, ci.width, ci.height, "
-                   "ifnull(ci.memo,''), source.name, source.mediapath, ci.pdf_page "
-                   "from code_image ci "
-                   "join case_text cas on cas.fid = ci.id "
-                   "join source on source.id = ci.id "
-                   "where ci.cid=? and cas.caseid=? limit ?")
-        cur.execute(sql_img, [cid, case_id, limit])
-        for r in cur.fetchall():
-            imid, x1, y1, w_img, h_img, memo, fname, fpath, pdf_page = r
-            already = any(isinstance(it, PixmapGraphicsItem) and it.imid == imid
-                          for it in self.view_graph.scene.items())
-            if already:
+    def _add_segment_nodes(self, code_node, cid, x, y, text_rows, image_rows, av_rows):
+        """
+        Stack the segments below their code, each one linked to it. Segments already on the graph are skipped.
+        param: text_rows : ctid, seltext, memo, file name
+        param: image_rows : imid, x1, y1, width, height, memo, file name, mediapath, pdf_page
+        param: av_rows : avid, pos0, pos1, memo, file name, mediapath
+        """
+        from .view_graph import FreeTextGraphicsItem, PixmapGraphicsItem, AVGraphicsItem
+
+        code_name = code_node.code_or_cat['name']
+        items = self.view_graph.scene.items()
+        ctids = {item.ctid for item in items if isinstance(item, FreeTextGraphicsItem)}
+        imids = {item.imid for item in items if isinstance(item, PixmapGraphicsItem)}
+        avids = {item.avid for item in items if isinstance(item, AVGraphicsItem)}
+        freetextid = max((item.freetextid for item in items if isinstance(item, FreeTextGraphicsItem)), default=0)
+        new_nodes = []
+        for ctid, seltext, memo, fname in text_rows:
+            if ctid in ctids:
                 continue
-            seg_y = y + seg_index * 40
-            try:  # defensive: PixmapGraphicsItem ctor reads files
-                seg_node = PixmapGraphicsItem(self.app, imid, x, seg_y,
-                                              int(x1), int(y1), int(w_img), int(h_img),
+            ctids.add(ctid)
+            freetextid += 1
+            seg_node = FreeTextGraphicsItem(self.app, freetextid, x, y, seltext, 9, "black", False, ctid)
+            msg = _("File: ") + f"{fname}\n" + _("Code: ") + code_name
+            new_nodes.append((seg_node, msg, memo))
+        for imid, x1, y1, width, height, memo, fname, fpath, pdf_page in image_rows:
+            if imid in imids:
+                continue
+            imids.add(imid)
+            try:  # the picture is read from its file
+                seg_node = PixmapGraphicsItem(self.app, imid, x, y, int(x1), int(y1), int(width), int(height),
                                               fpath if fpath else "", None, pdf_page)
-                msg = f"IMID:{imid} " + _("File: ") + f"{fname}\n" + _("Code: ") + code_node.code_or_cat['name']
-                if memo:
-                    msg += "\n" + _("Memo: ") + memo
-                seg_node.setToolTip(msg)
-                seg_node.code_or_cat['cid'] = cid
-                self.view_graph.scene.addItem(seg_node)
-                self._add_free_line(code_node, seg_node, "gray", 2, "dotted")
-                seg_index += 1
             except Exception as e:
                 logger.warning(f"Could not load image segment imid={imid}: {e}")
-
-        # 3. A/V segments in files linked to the case
-        sql_av = ("select distinct cav.avid, cav.pos0, cav.pos1, ifnull(cav.memo,''), "
-                  "source.name, source.mediapath "
-                  "from code_av cav "
-                  "join case_text cas on cas.fid = cav.id "
-                  "join source on source.id = cav.id "
-                  "where cav.cid=? and cas.caseid=? order by cav.pos0 limit ?")
-        cur.execute(sql_av, [cid, case_id, limit])
-        for r in cur.fetchall():
-            avid, pos0, pos1, memo, fname, fpath = r
-            already = any(isinstance(it, AVGraphicsItem) and it.avid == avid
-                          for it in self.view_graph.scene.items())
-            if already:
                 continue
-            seg_y = y + seg_index * 40
-            seg_node = AVGraphicsItem(self.app, avid, x, seg_y, int(pos0), int(pos1),
-                                      fpath if fpath else "")
-            msg = f"AVID:{avid} " + _("File: ") + f"{fname}\n" + _("Code: ") + code_node.code_or_cat['name']
+            msg = f"IMID:{imid} " + _("File: ") + f"{fname}\n" + _("Code: ") + code_name
+            new_nodes.append((seg_node, msg, memo))
+        for avid, pos0, pos1, memo, fname, fpath in av_rows:
+            if avid in avids:
+                continue
+            avids.add(avid)
+            seg_node = AVGraphicsItem(self.app, avid, x, y, int(pos0), int(pos1), fpath if fpath else "")
+            msg = f"AVID:{avid} " + _("File: ") + f"{fname}\n" + _("Code: ") + code_name
             msg += f"\n{int(pos0)} - {int(pos1)} " + _("msecs")
+            new_nodes.append((seg_node, msg, memo))
+        for seg_node, msg, memo in new_nodes:
             if memo:
                 msg += "\n" + _("Memo: ") + memo
             seg_node.setToolTip(msg)
             seg_node.code_or_cat['cid'] = cid
             self.view_graph.scene.addItem(seg_node)
+            y = self._place_segment(seg_node, y)
             self._add_free_line(code_node, seg_node, "gray", 2, "dotted")
-            seg_index += 1
 
     # Model 2: Case comparative 
 
@@ -1220,7 +1122,7 @@ class DialogGraphModels(QDialog):
             file_cids = self._get_codes_for_file(file_['id'])
             tax = self._collect_taxonomy(file_cids, allowed_catids, include_all)
             x_origin = x_cursor
-            layout = self._layout_and_render_taxonomy(tax, x_origin, y_cat_base, row_h)
+            layout = self._layout_and_render_taxonomy(tax, x_origin, y_cat_base, row_h, self._column_width(seg_limit))
             width = max(layout['x_max'] - x_origin, 180)
             # File node centred over its taxonomy; links file > root cats
             file_node = self._add_file_node(file_['id'], file_['name'],
@@ -1228,10 +1130,10 @@ class DialogGraphModels(QDialog):
             if file_node is not None:
                 for catid in tax['root_catids']:
                     if catid in layout['cat_nodes']:
-                        self._add_link(file_node, layout['cat_nodes'][catid], 2, "solid", "gray")
+                        self._add_free_line(file_node, layout['cat_nodes'][catid], "gray", 2, "solid")
                 for cid in tax['uncategorized']:
                     if cid in layout['code_nodes']:
-                        self._add_link(file_node, layout['code_nodes'][cid], 2, "solid", "gray")
+                        self._add_free_line(file_node, layout['code_nodes'][cid], "gray", 2, "solid")
             # Segments under their codes, in the global segment row
             if seg_limit > 0:
                 for cid in sorted(tax['seg_cids']):
@@ -1248,95 +1150,25 @@ class DialogGraphModels(QDialog):
     def _add_segments_for_code_in_file(self, code_node, cid, file_id, limit, x, y):
         """
         Add segment nodes (text/image/A/V) for a code applied within a file.
-        """  # multi-modal support
-        from .view_graph import FreeTextGraphicsItem, PixmapGraphicsItem, AVGraphicsItem  # added PixmapGraphicsItem and AVGraphicsItem
+        """
 
         cur = self.app.conn.cursor()
-        seg_index = 0  # global ordering across modalities
-
-        # 1. Text segments
-        sql_text = ("select ct.ctid, ct.seltext, ifnull(ct.memo,''), source.name "
+        cur.execute("select ct.ctid, ct.seltext, ifnull(ct.memo,''), source.name "
                     "from code_text ct "
                     "join source on source.id = ct.fid "
                     "where ct.cid=? and ct.fid=? "
-                    "order by ct.pos0 limit ?")
-        cur.execute(sql_text, [cid, file_id, limit])
-        for r in cur.fetchall():
-            ctid = r[0]
-            already = any(isinstance(it, FreeTextGraphicsItem) and it.ctid == ctid
-                          for it in self.view_graph.scene.items())
-            if already:
-                continue
-            seg_y = y + seg_index * 40
-            freetextid = 1
-            for item in self.view_graph.scene.items():
-                if isinstance(item, FreeTextGraphicsItem) and item.freetextid >= freetextid:
-                    freetextid = item.freetextid + 1
-            text = r[1]
-            if len(text) > 80:
-                text = text[:80] + "..."
-            seg_node = FreeTextGraphicsItem(self.app, freetextid, x, seg_y, text, 9, "black", False, ctid)
-            msg = _("File: ") + f"{r[3]}\n" + _("Code: ") + code_node.code_or_cat['name']
-            if r[2]:
-                msg += "\n" + _("Memo: ") + r[2]
-            seg_node.setToolTip(msg)
-            seg_node.code_or_cat['cid'] = cid
-            self.view_graph.scene.addItem(seg_node)
-            self._add_free_line(code_node, seg_node, "gray", 2, "dotted")
-            seg_index += 1
-
-        # 2. Image segments
-        sql_img = ("select ci.imid, ci.x1, ci.y1, ci.width, ci.height, "
-                   "ifnull(ci.memo,''), source.name, source.mediapath, ci.pdf_page "
-                   "from code_image ci join source on source.id = ci.id "
-                   "where ci.cid=? and ci.id=? limit ?")
-        cur.execute(sql_img, [cid, file_id, limit])
-        for r in cur.fetchall():
-            imid, x1, y1, w_img, h_img, memo, fname, fpath, pdf_page = r
-            already = any(isinstance(it, PixmapGraphicsItem) and it.imid == imid
-                          for it in self.view_graph.scene.items())
-            if already:
-                continue
-            seg_y = y + seg_index * 40
-            try:  # defensive: PixmapGraphicsItem ctor reads files; skip on failure
-                seg_node = PixmapGraphicsItem(self.app, imid, x, seg_y,
-                                              int(x1), int(y1), int(w_img), int(h_img),
-                                              fpath if fpath else "", None, pdf_page)
-                msg = f"IMID:{imid} " + _("File: ") + f"{fname}\n" + _("Code: ") + code_node.code_or_cat['name']
-                if memo:
-                    msg += "\n" + _("Memo: ") + memo
-                seg_node.setToolTip(msg)
-                seg_node.code_or_cat['cid'] = cid
-                self.view_graph.scene.addItem(seg_node)
-                self._add_free_line(code_node, seg_node, "gray", 2, "dotted")
-                seg_index += 1
-            except Exception as e:
-                logger.warning(f"Could not load image segment imid={imid}: {e}")
-
-        # 3. A/V segments
-        sql_av = ("select cav.avid, cav.pos0, cav.pos1, ifnull(cav.memo,''), "
-                  "source.name, source.mediapath "
-                  "from code_av cav join source on source.id = cav.id "
-                  "where cav.cid=? and cav.id=? order by cav.pos0 limit ?")
-        cur.execute(sql_av, [cid, file_id, limit])
-        for r in cur.fetchall():
-            avid, pos0, pos1, memo, fname, fpath = r
-            already = any(isinstance(it, AVGraphicsItem) and it.avid == avid
-                          for it in self.view_graph.scene.items())
-            if already:
-                continue
-            seg_y = y + seg_index * 40
-            seg_node = AVGraphicsItem(self.app, avid, x, seg_y, int(pos0), int(pos1),
-                                      fpath if fpath else "")
-            msg = f"AVID:{avid} " + _("File: ") + f"{fname}\n" + _("Code: ") + code_node.code_or_cat['name']
-            msg += f"\n{int(pos0)} - {int(pos1)} " + _("msecs")
-            if memo:
-                msg += "\n" + _("Memo: ") + memo
-            seg_node.setToolTip(msg)
-            seg_node.code_or_cat['cid'] = cid
-            self.view_graph.scene.addItem(seg_node)
-            self._add_free_line(code_node, seg_node, "gray", 2, "dotted")
-            seg_index += 1
+                    "order by ct.pos0 limit ?", [cid, file_id, limit])
+        text_rows = cur.fetchall()
+        cur.execute("select ci.imid, ci.x1, ci.y1, ci.width, ci.height, "
+                    "ifnull(ci.memo,''), source.name, source.mediapath, ci.pdf_page "
+                    "from code_image ci join source on source.id = ci.id "
+                    "where ci.cid=? and ci.id=? limit ?", [cid, file_id, limit])
+        image_rows = cur.fetchall()
+        cur.execute("select cav.avid, cav.pos0, cav.pos1, ifnull(cav.memo,''), "
+                    "source.name, source.mediapath "
+                    "from code_av cav join source on source.id = cav.id "
+                    "where cav.cid=? and cav.id=? order by cav.pos0 limit ?", [cid, file_id, limit])
+        self._add_segment_nodes(code_node, cid, x, y, text_rows, image_rows, cur.fetchall())
 
     # Model 4: File comparative
 
@@ -1473,8 +1305,6 @@ class DialogGraphModels(QDialog):
                     _("Select at least 2 codes to build a co-occurrence network.")).exec()
             return
 
-        self.accept()
-
         selected_cids = {c['cid'] for c in selected_codes}
         cur = self.app.conn.cursor()
 
@@ -1525,6 +1355,8 @@ class DialogGraphModels(QDialog):
             Message(self.app, _("No co-occurrences"),
                     _("No co-occurrences found for the selected codes and types.")).exec()
             return
+
+        self.accept()
 
         all_cids_in_network = set()
         for (cid_a, cid_b) in cooc_pairs:
@@ -1673,14 +1505,18 @@ class DialogGraphModels(QDialog):
         # category of the top code, lays out level rows and draws hierarchy links.
         all_cids = {c['cid'] for c in codes}
         tax = self._collect_taxonomy(all_cids, allowed_catids, include_all)
-        layout = self._layout_and_render_taxonomy(tax, 50, 30)
+        layout = self._layout_and_render_taxonomy(tax, 50, 30, col_w=self._column_width(seg_limit))
         if seg_limit > 0:
-            for cid in sorted(tax['seg_cids']):
-                node = layout['code_nodes'].get(cid)
-                if node is None:
-                    continue
-                self._add_segments_for_code(node, cid, seg_limit,
-                                            node.pos().x(), layout['y_seg_base'])
+            QtWidgets.QApplication.setOverrideCursor(QtCore.Qt.CursorShape.WaitCursor)
+            try:
+                for cid in sorted(tax['seg_cids']):
+                    node = layout['code_nodes'].get(cid)
+                    if node is None:
+                        continue
+                    self._add_segments_for_code(node, cid, seg_limit,
+                                                node.pos().x(), layout['y_seg_base'])
+            finally:
+                QtWidgets.QApplication.restoreOverrideCursor()
 
         self._finalize_graph()
 
@@ -1695,44 +1531,23 @@ class DialogGraphModels(QDialog):
 
     def _add_segments_for_code(self, code_node, cid, limit, x, y):
         """
-        Add FreeTextGraphicsItem nodes for all coded text segments of a code.
+        Add segment nodes (text/image/A/V) for a code, from all files.
         """
-        from .view_graph import FreeTextGraphicsItem
 
         cur = self.app.conn.cursor()
-        sql = ("select ct.ctid, ct.seltext, ifnull(ct.memo,''), source.name "
-               "from code_text ct "
-               "join source on source.id = ct.fid "
-               "where ct.cid=? "
-               "order by ct.pos0 limit ?")
-        cur.execute(sql, [cid, limit])
-        results = cur.fetchall()
-
-        for si, r in enumerate(results):
-            ctid = r[0]
-            already = False
-            for item in self.view_graph.scene.items():
-                if isinstance(item, FreeTextGraphicsItem) and item.ctid == ctid:
-                    already = True
-                    break
-            if already:
-                continue
-
-            seg_y = y + si * 40
-            freetextid = 1
-            for item in self.view_graph.scene.items():
-                if isinstance(item, FreeTextGraphicsItem):
-                    if item.freetextid >= freetextid:
-                        freetextid = item.freetextid + 1
-
-            text = r[1]
-            if len(text) > 80:
-                text = text[:80] + "..."
-            seg_node = FreeTextGraphicsItem(self.app, freetextid, x, seg_y, text, 9, "black", False, ctid)
-            msg = _("File: ") + f"{r[3]}\n" + _("Code: ") + code_node.code_or_cat['name']
-            if r[2]:
-                msg += "\n" + _("Memo: ") + r[2]
-            seg_node.setToolTip(msg)
-            seg_node.code_or_cat['cid'] = cid
-            self.view_graph.scene.addItem(seg_node)
-            self._add_free_line(code_node, seg_node, "gray", 2, "dotted")
+        cur.execute("select ct.ctid, ct.seltext, ifnull(ct.memo,''), source.name "
+                    "from code_text ct "
+                    "join source on source.id = ct.fid "
+                    "where ct.cid=? "
+                    "order by ct.pos0 limit ?", [cid, limit])
+        text_rows = cur.fetchall()
+        cur.execute("select ci.imid, ci.x1, ci.y1, ci.width, ci.height, "
+                    "ifnull(ci.memo,''), source.name, source.mediapath, ci.pdf_page "
+                    "from code_image ci join source on source.id = ci.id "
+                    "where ci.cid=? order by ci.imid limit ?", [cid, limit])
+        image_rows = cur.fetchall()
+        cur.execute("select cav.avid, cav.pos0, cav.pos1, ifnull(cav.memo,''), "
+                    "source.name, source.mediapath "
+                    "from code_av cav join source on source.id = cav.id "
+                    "where cav.cid=? order by cav.pos0 limit ?", [cid, limit])
+        self._add_segment_nodes(code_node, cid, x, y, text_rows, image_rows, cur.fetchall())

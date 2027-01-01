@@ -572,7 +572,7 @@ class MergeProjects:
         date = now.strftime("%Y-%m-%d %H:%M:%S")
         owner = self.app.settings['codername']
         # Valid journal name: no dots or colons, and unique
-        name = re.sub(r"[^\w -]", "_", f"Merge preview {Path(self.path_s).stem} {now.strftime('%Y-%m-%d %H%M%S')}")
+        name = re.sub(r"[^\w -]", "_", f"_Merge preview {Path(self.path_s).stem} {now.strftime('%Y-%m-%d %H%M%S')}")
         jentry = self.report_text(merged)
         cur = self.conn_d.cursor()
         attempt = name

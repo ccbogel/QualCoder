@@ -519,7 +519,7 @@ class DialogReportCodeSummary(QtWidgets.QDialog):
         stopwords = []
         try:
             # Can get UnicodeDecode Error on Windows so using error handler
-            with open(stopwords_file_path, "r", encoding="utf-8", errors="backslashreplace") as stopwords_file:
+            with open(stopwords_file_path, "r", encoding="utf-8-sig", errors="backslashreplace") as stopwords_file:
                 while 1:
                     stopword = stopwords_file.readline()
                     if stopword[0:6] == "\ufeff":  # Associated with notepad files

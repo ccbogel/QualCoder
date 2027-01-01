@@ -22,23 +22,23 @@ https://qualcoder.org/
 """
 
 import datetime
-import ebooklib
-from ebooklib import epub
+
+
 from pathlib import Path
-from pdfminer.pdfpage import PDFPage
-from pdfminer.pdfinterp import PDFResourceManager, PDFPageInterpreter
-from pdfminer.converter import PDFPageAggregator
-from pdfminer.layout import LAParams, LTTextLine
+from pdfminer.layout import LTTextLine
 from PyQt6 import QtCore
+from PyQt6.QtWidgets import QProgressDialog
 from shutil import copyfile
 from striprtf.striprtf import rtf_to_text
 from typing import Any, Iterable
+import unicodedata
 import zipfile
 
 from .docx import opendocx, getdocumenttext
-from .helpers import Message
+from .helpers import extract_epub_fulltext, Message
 from .html_parser import *
 from .latex_import import LatexImportError, tex_file_to_plain_text
+from .pdf_utils import extract_pdf_fulltext
 from .pseudonyms import get_pseudonym_replacer
 from .select_linked_coded import delete_segment_links
 from .text_decoding import decode_text_with_best_encoding as decode_text_with_best_encoding_helper
@@ -95,15 +95,20 @@ class ReplaceTextFile:
         self.new_file = {}
         self.matching_filename = False
         self.pdf_page_text = ""  # Used when loading pdf text
-        self.load_file_text()
-        errs = self.update_annotation_positions()
-        errs += self.update_code_positions()
-        errs += self.update_case_positions()
-        self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text', 'coded_links'])
-        msg = _("Reload the other tabs.\nCheck accuracy of codings and annotations.\n")
-        msg += _("Function works by identifying the first matching text segment for each coding and annotation.")
-        msg += f"\n{errs}"
-        Message(self.app, _("File replaced"), msg).exec()
+        success = self.load_file_text()
+        if not success:
+            logger.warning("Text file replacement - failed")
+            Message(self.app, _("Text file replacement"), _("Failed")).exec()
+            return
+        if success:
+            errs = self.update_annotation_positions()
+            errs += self.update_code_positions()
+            errs += self.update_case_positions()
+            self._emit_project_table_changes(['source', 'code_text', 'annotation', 'case_text', 'coded_links'])
+            msg = _("Reload the other tabs.\nCheck accuracy of codings and annotations.\n")
+            msg += _("Function works by identifying the first matching text segment for each coding and annotation.")
+            msg += f"\n{errs}"
+            Message(self.app, _("File replaced"), msg).exec()
 
     def _emit_project_table_changes(self, tables):
         """Notify other open dialogs about changed project tables."""
@@ -254,39 +259,60 @@ class ReplaceTextFile:
         link_path:  filepath of file to be linked, String
         """
 
-        text = ""
+        text_ = ""
         suffix = Path(self.new_file_path).suffix.lower()
         # Import from odt
         if suffix == ".odt":
-            text = self.convert_odt_to_text(self.new_file_path)
-            text = text.replace("\n", "\n\n")  # Add line to paragraph spacing for visual format
+            text_ = self.convert_odt_to_text(self.new_file_path)
+            text_ = text_.replace("\n", "\n\n")  # add line to paragraph spacing for visual format
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                        f"{self.new_file_path}\n" + _("Please check if the file is empty."),
+                        "warning").exec()
+                return False
         # Import from docx
         if suffix == ".docx":
-            document = opendocx(self.new_file_path)
-            list_ = getdocumenttext(document)
-            text = "\n\n".join(list_)  # Add line to paragraph spacing for visual format
+            try:
+                document = opendocx(self.new_file_path)
+                list_ = getdocumenttext(document)
+                text_ = "\n\n".join(list_)  # add line to paragraph spacing for visual format
+            except zipfile.BadZipFile as err:
+                logger.warning(f"DOCX import error: {self.new_file_path} {err}")
+                Message(self.app, _("Cannot import DOCX"),
+                        _("unreadable DOCX not imported") + f":\n{Path(self.new_file_path).name}\n{err}",
+                        "warning").exec()
+                return False
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                        f"{self.new_file_path}\n" + _("Please check if the file is empty."),
+                        "warning").exec()
+                return False
         # Import from rtf
         if suffix == ".rtf":
-            # text_ = rtf_to_text(import_file, encoding="latin-1", errors="replace")
             with open(self.new_file_path, "r", encoding="latin-1") as sourcefile:
-                text = ""
+                text_ = ""
                 try:
                     rtf = sourcefile.read()
-                    text = rtf_to_text(rtf)
+                    text_ = rtf_to_text(rtf)
                 except Exception as err:
                     msg = "Importing rtf. Expecting characters encoded as latin-1. Import failed."
                     logger.debug(f"rtf_to_text error Not Latin-1: {err}")
                     Message(self.app, "rtf to text error", msg).exec()
+                    return False
+                if text_ == "":
+                    Message(self.app, _("Cannot import"),
+                            f"{self.new_file_path}\n" + _("Please check if the file is empty."),
+                            "warning").exec()
+                    return False
         # Import from epub
-        if suffix == ".epub":
-            book = epub.read_epub(self.new_file_path)
-            for d in book.get_items_of_type(ebooklib.ITEM_DOCUMENT):
-                try:
-                    bytes_ = d.get_body_content()
-                    string = bytes_.decode('utf-8')
-                    text += html_to_text(string) + "\n\n"  # add line to paragraph spacing for visual format
-                except TypeError as e:
-                    logger.debug("ebooklib get_body_content error " + str(e))
+        if suffix.lower() == ".epub":
+            # Extraction shared with the reference attachment import.
+            text_ = extract_epub_fulltext(self.new_file_path)
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                        f"{self.new_file_path}\n" + _("Please check if the file is empty."),
+                        "warning").exec()
+                return False
         # Import from html
         if suffix in (".html", ".htm"):
             import_errors = 0
@@ -297,66 +323,86 @@ class ReplaceTextFile:
                     if not line:
                         break
                     html_text += line
-                text = html_to_text(html_text)
+                text_ = html_to_text(html_text)
                 if import_errors > 0:
-                    Message(self.app, _("Warning"), str(import_errors) + _(" lines not imported"), "warning").exec()
+                    Message(self.app, _("Warning"), str(import_errors) + _(" lines not imported"),
+                            "warning").exec()
+            if text_ == "":
+                Message(self.app, _("Cannot import"),
+                        f"{self.new_file_path}\n" + _("Please check if the file is empty."),
+                        "warning").exec()
+                return False
         # Import PDF
         if suffix == '.pdf':
-            pdf_file = open(self.new_file_path, 'rb')
-            resource_manager = PDFResourceManager()
-            laparams = LAParams()
-            device = PDFPageAggregator(resource_manager, laparams=laparams)
-            interpreter = PDFPageInterpreter(resource_manager, device)
-            pages_generator = PDFPage.get_pages(pdf_file)  # Generator PDFpage objects
-            text = ""
-            # Can be very slow with large PDFs and older computers
-            for i, page in enumerate(pages_generator):
-                QtCore.QCoreApplication.processEvents()  # Trial this to see if it prevents 'App not responding'
-                self.pdf_page_text = ""
-                interpreter.process_page(page)
-                layout = device.get_result()
-                for lobj in layout:
-                    self.get_item_and_hierarchy(page, lobj)
-                text += self.pdf_page_text
+            # Extraction with the SAME extractor as the viewer (code_pdf.extract_pdf_fulltext),
+            # otherwise coding positions do not map onto the PDF pages.
+            progress_ = QProgressDialog()
+            def pdf_progress(current_page, total_pages):
+                if progress_ is not None:
+                    progress_.setLabelText(f"{Path(self.new_file_path).name} p:{current_page}/{total_pages}")
+                QtCore.QCoreApplication.processEvents()
+            try:
+                # Paragraph layout; the viewer also verifies the classic line
+                # layout, so older imports keep working.
+                text_ = extract_pdf_fulltext(self.new_file_path, pdf_progress, join_lines=True)
+            except ValueError as err:
+                Message(self.app, _("Cannot import PDF"),
+                        f"{Path(self.new_file_path).name}\n{err}", "warning").exec()
+                return False
+            except Exception as err:
+                # Damaged or unreadable PDF
+                logger.warning(f"PDF import error: {self.new_file_path} {err}")
+                Message(self.app, _("Cannot import PDF"),
+                        _("Damaged or unreadable PDF") + f":\n{Path(self.new_file_path).name}\n{err}",
+                        "warning").exec()
+                return False
+        # LaTex
         if suffix == ".tex":
             try:
-                text = tex_file_to_plain_text(self.new_file_path)
+                text_ = tex_file_to_plain_text(self.new_file_path)
             except LatexImportError as err:
-                logger.warning(f"LaTeX import error: {self.new_file_path} {err}")
+                logger.warning(f"LaTeX import error: {Path(self.new_file_path).name} {err}")
                 Message(self.app, _("Cannot import LaTeX file"),
-                        _("Could not convert LaTeX to readable text") + f":\n{self.new_file_path}",
+                        _("Could not convert LaTeX to readable text") + f":\n{Path(self.new_file_path).name}",
                         "warning").exec()
-                return
-        # Try importing as a plain text file.
-        if text == "":
+                return False
+        # Try importing as a plain text file, if in these formats:
+        if text_ == "" and suffix in ('.txt', '.md', '.log', '.text', '.asc', '.rst', '.err', '.lst'):
             try:
                 text_, detected_encoding = decode_text_with_best_encoding_helper(self.new_file_path)
                 logger.debug(f"Importing plain text file: {self.new_file_path} decoded as {detected_encoding}")
                 if text_ and text_[0] == "\ufeff":  # associated with notepad files
-                    text = text_[1:]
+                    text_ = text_[1:]
             except Exception as err:
                 logger.warning(str(err))
                 Message(self.app, _("Warning"), _("Cannot import") + f"{self.new_file_path}\n{err}",
                         "warning").exec()
-                return
+                return False
         # Import of text file did not work
-        if text == "":
-            msg = str(self.new_file_path) + _("\nPlease check if the file is empty.")
-            Message(self.app, _("Warning"), _("Cannot import ") + msg, "warning").exec()
-            return
+        if text_ == "":
+            Message(self.app, _("Cannot import"),
+                    f"{self.new_file_path}\n" + _("Please check if the file is empty."),
+                    "warning").exec()
+            return False
+
         # Normalise line endings and strip BOM: Qt converts \r\n/\r to \n on
         # setPlainText, so mismatches make stored positions drift.
         if suffix != '.pdf':  # skip PDF
-            text = text.replace("\r\n", "\n").replace("\r", "\n")
-            if text and text[0] == "\ufeff":
-                text = text[1:]
+            text_ = text_.replace("\r\n", "\n").replace("\r", "\n")
+            if text_ and text_[0] == "\ufeff":
+                text_ = text_[1:]
+
+        # Normalize text to NFC (Normalization Form C)
+        # An accented letter can be é or as the letter plus an accent (e plus ´), and both look the same.
+        text_ = unicodedata.normalize("NFC", text_)
+
         # Final checks: check for duplicated filename and update model, widget and database
         name_split = self.new_file_path.split("/")
         filename = name_split[-1]
 
         # Apply pseudonym text replacement
         if suffix != '.pdf':
-            text = self.pseudonym_replacer.replace_names(text)[0]
+            text_ = self.pseudonym_replacer.replace_names(text_)[0]
 
         cur = self.app.conn.cursor()
         # Remove old file from project folder
@@ -372,7 +418,7 @@ class ReplaceTextFile:
         copyfile(self.new_file_path, f"{self.app.project_path}/documents/{filename}")
         # Update old file entry to new file
         mediapath = None
-        self.new_file = {'name': filename, 'id': self.old_file['id'], 'fulltext': text, 'mediapath': mediapath,
+        self.new_file = {'name': filename, 'id': self.old_file['id'], 'fulltext': text_, 'mediapath': mediapath,
             'memo': self.old_file['memo'], 'owner': self.app.settings['codername'],
             'date': datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")}
         cur.execute("update source set name=?,fulltext=?,mediapath=?,owner=?,date=? where id=?",
@@ -384,21 +430,7 @@ class ReplaceTextFile:
         self.app.vectorstore_import_document(
             self.old_file['id'], self.new_file['name'], self.new_file['fulltext']
         )
-
-    def get_item_and_hierarchy(self, page, lobj: Any):
-        """ Get text item details add to page_dict, with descendants.
-        Use LTextLine as this object can be parsed in Code_pdf for font size and colour.
-        """
-
-        if isinstance(lobj, LTTextLine):  # Do not use LTTextBox
-            obj_text = lobj.get_text()
-            # Fix Pdfminer recognising invalid unicode characters.
-            obj_text = obj_text.replace(u"\uE002", "Th")
-            obj_text = obj_text.replace(u"\uFB01", "fi")
-            self.pdf_page_text += obj_text
-        if isinstance(lobj, Iterable):
-            for obj in lobj:
-                self.get_item_and_hierarchy(page, obj)
+        return True
 
     @staticmethod
     def decode_text_with_best_encoding(import_file:str):
@@ -406,21 +438,38 @@ class ReplaceTextFile:
 
         return decode_text_with_best_encoding_helper(import_file)
 
-    @staticmethod
-    def convert_odt_to_text(import_file:str) -> str:
+    def convert_odt_to_text(self, import_file:str):
         """ Convert odt to very rough equivalent with headings, list items and tables for
-        html display in qTextEdits. """
+        html display in qTextEdits.
+        Args:
+            import_file: String """
 
-        odt_file = zipfile.ZipFile(import_file)
+        try:
+            odt_file = zipfile.ZipFile(import_file)
+        except zipfile.BadZipFile:
+            logger.warning("Text file replacement - ODT IMPORT ERROR - Bad Zip File")
+            Message(self.app, _("Cannot import"),
+                   f"{import_file}\n" + _("ODT has a bad zip file format."),
+                   "warning").exec()
+            return ""
         data = str(odt_file.read('content.xml'))  # bytes class to string
         # https://stackoverflow.com/questions/18488734/python3-unescaping-non-ascii-characters
         data = str(bytes([ord(char) for char in data.encode("utf_8").decode("unicode_escape")]), "utf_8")
         data_start = data.find("</text:sequence-decls>")
+        if data_start == -1:  # pandoc created odt
+            data_start = data.find("<office:text>") - 22 + 14
         data_end = data.find("</office:text>")
         if data_start == -1 or data_end == -1:
-            logger.warning("ODT IMPORT ERROR")
+            logger.warning("Text file replacement - ODT IMPORT ERROR")
             return ""
         data = data[data_start + 22: data_end]
+        data = data.replace('</text:index-title-template>', '')
+        data = data.replace('</text:index-entry-span>', '')
+        data = data.replace('</text:table-of-content-entry-template>', '')
+        data = data.replace('</text:index-title>', '')
+        data = data.replace('</text:index-body>', '')
+        data = data.replace('</text:table-of-contents>', '')
+        data = data.replace('</text:table-of-content-source>', '')
         data = data.replace('<text:h', '\n<text:h')
         data = data.replace('</text:h>', '\n\n')
         data = data.replace('</text:list-item>', '\n')
@@ -428,6 +477,7 @@ class ReplaceTextFile:
         data = data.replace('</text:p>', '\n')
         data = data.replace('</text:a>', ' ')
         data = data.replace('</text:list>', '')
+        data = data.replace('</text:sequence>', '')
         data = data.replace('<text:list-item>', '')
         data = data.replace('<table:table table:name=', '\n=== TABLE ===\n<table:table table:name=')
         data = data.replace('</table:table>', '=== END TABLE ===\n')
@@ -435,13 +485,18 @@ class ReplaceTextFile:
         data = data.replace('</table:table-row>', '')
         data = data.replace('<draw:image', '\n=== IMG ===<draw:image')
         data = data.replace('</draw:frame>', '\n')
-        text = ""
+        text_ = ""
         tagged = False
         for i in range(0, len(data)):
             if data[i: i + 6] == "<text:" or data[i: i + 7] == "<table:" or data[i: i + 6] == "<draw:":
                 tagged = True
             if not tagged:
-                text += data[i]
+                text_ += data[i]
             if data[i] == ">":
                 tagged = False
-        return text
+        text_ = text_.replace("&apos;", "'")
+        text_ = text_.replace("&quot;", '"')
+        text_ = text_.replace("&gt;", '>')
+        text_ = text_.replace("&lt;", '<')
+        text_ = text_.replace("&amp;", '&')
+        return text_

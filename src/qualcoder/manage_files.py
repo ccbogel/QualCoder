@@ -22,8 +22,6 @@ https://qualcoder.org/
 """
 from collections import defaultdict
 import datetime
-from zipfile import BadZipFile
-
 import pymupdf
 import openpyxl
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
@@ -41,10 +39,10 @@ import time
 from typing import Any
 from shutil import copyfile, move
 from striprtf.striprtf import rtf_to_text
+import unicodedata
 import webbrowser
 import zipfile
 
-# from .__main__ import App
 from .add_attribute import DialogAddAttribute
 from .add_item_name import DialogAddItemName
 from .code_pdf import DialogCodePdf
@@ -1288,6 +1286,7 @@ class DialogManageFiles(QtWidgets.QDialog):
         if action == action_multiple_cells_value:
             self.multiple_cells_value()
 
+    # noinspection PyTypeChecker
     def multiple_cells_value(self):
         """ Assign a value to all selected cells.
          If column > CASE_COLUMN. """
@@ -3470,7 +3469,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                 document = opendocx(import_file)
                 list_ = getdocumenttext(document)
                 text_ = "\n\n".join(list_)  # add line to paragraph spacing for visual format
-            except BadZipFile as err:
+            except zipfile.BadZipFile as err:
                 logger.warning(f"DOCX import error: {import_file} {err}")
                 Message(self.app, _("Cannot import DOCX"),
                         _("unreadable DOCX not imported") + f":\n{Path(import_file).name}\n{err}",
@@ -3483,7 +3482,6 @@ class DialogManageFiles(QtWidgets.QDialog):
                 return False
         # Import from rtf
         if suffix == ".rtf":
-            # text_ = rtf_to_text(import_file, encoding="latin-1", errors="replace")
             with open(import_file, "r", encoding="latin-1") as sourcefile:
                 text_ = ""
                 try:
@@ -3500,7 +3498,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                             "warning").exec()
                     return False
         # Import from epub
-        if import_file[-5:].lower() == ".epub":
+        if suffix.lower() == ".epub":
             # Extraction shared with the reference attachment import.
             text_ = extract_epub_fulltext(import_file)
             if text_ == "":
@@ -3557,6 +3555,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                          "but text coding and text search will not.")
                 Message(self.app, _("PDF without text"),
                         f"{Path(import_file).name}\n{msg}", "warning").exec()
+        # LaTex
         if suffix == ".tex":
             try:
                 text_ = tex_file_to_plain_text(import_file)
@@ -3590,6 +3589,11 @@ class DialogManageFiles(QtWidgets.QDialog):
             text_ = text_.replace("\r\n", "\n").replace("\r", "\n")
             if text_ and text_[0] == "\ufeff":
                 text_ = text_[1:]
+
+        # Normalize text to NFC (Normalization Form C)
+        # An accented letter can be é or as the letter plus an accent (e plus ´), and both look the same.
+        text_ = unicodedata.normalize("NFC", text_)
+
         # Name and duplicate were already checked at the start, before extracting.
 
         # Apply pseudonym text replacement
@@ -3673,7 +3677,14 @@ class DialogManageFiles(QtWidgets.QDialog):
         Args:
             import_file: String """
 
-        odt_file = zipfile.ZipFile(import_file)
+        try:
+            odt_file = zipfile.ZipFile(import_file)
+        except zipfile.BadZipFile:
+            logger.warning("ODT IMPORT ERROR - Bad Zip File")
+            Message(self.app, _("Cannot import"),
+                   f"{import_file}\n" + _("ODT has a bad zip file format."),
+                   "warning").exec()
+            return ""
         data = str(odt_file.read('content.xml'))  # bytes class to string
         # https://stackoverflow.com/questions/18488734/python3-unescaping-non-ascii-characters
         data = str(bytes([ord(char) for char in data.encode("utf_8").decode("unicode_escape")]), "utf_8")

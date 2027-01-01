@@ -44,7 +44,7 @@ class DialogSelectItems(QtWidgets.QDialog):
     User selects one or more names from the list depending on selection mode.
     getSelected method returns the selected dictionary object(s).
 
-    Called by by ViewGraph, DialogCodeText, DialogCodeAV, DialogCodeImage
+    Called by ViewGraph, DialogCodeText, DialogCodeAV, DialogCodeImage
     """
 
     def __init__(self, app_, data, title, selection_mode, preselected=None, with_checkboxes=False):
@@ -68,6 +68,8 @@ class DialogSelectItems(QtWidgets.QDialog):
         QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_selectitems()
         self.ui.setupUi(self)
+        ok_btn = self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.StandardButton.Ok)
+        ok_btn.setEnabled(False)
         font = f'font: {app_.settings["fontsize"]}pt "{app_.settings["font"]}";'
         self.setStyleSheet(font)
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
@@ -125,6 +127,11 @@ class DialogSelectItems(QtWidgets.QDialog):
         self.model = None
         self.fill_list()
         self.ui.comboBox.currentIndexChanged.connect(self.fill_list)
+        self.ui.listView.selectionModel().selectionChanged.connect(self.activate_ok_button)
+
+    def activate_ok_button(self):
+        ok_btn = self.ui.buttonBox.button(QtWidgets.QDialogButtonBox.StandardButton.Ok)
+        ok_btn.setEnabled(True)
 
     @staticmethod
     def _item_key(d):
@@ -168,6 +175,7 @@ class DialogSelectItems(QtWidgets.QDialog):
         selection_model = self.ui.listView.selectionModel()
         if selection_model is not None:
             selection_model.selectionChanged.connect(self._sync_checks_with_selection)
+            print("HERE")
 
     def _sync_checks_with_selection(self, selected, deselected):
         """
@@ -240,6 +248,7 @@ class DialogSelectItems(QtWidgets.QDialog):
 
         if not self.preselected:
             return
+        self.activate_ok_button()
         if self.with_checkboxes:
             # Ticks already reflect the preselection; move the current index to the
             # first ticked row for keyboard navigation, without highlighting it.

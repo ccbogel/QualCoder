@@ -4,7 +4,7 @@ msgstr ""
 "Project-Id-Version: QualCoder 4.1\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-07 18:21+0100\n"
-"PO-Revision-Date: 2026-12-12 20:05+0800\n"
+"PO-Revision-Date: 2026-12-28 18:00+0800\n"
 "Last-Translator: fangconquerord\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh\n"
@@ -380,7 +380,7 @@ msgstr "转写文本："
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_file_summary.py:447
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_file_summary.py:498
 msgid "END OF TRANSCRIPT"
-msgstr "转写结束"
+msgstr "转写文本结束"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_file_summary.py:496
 msgid "TRANSCRIPT: "
@@ -798,7 +798,7 @@ msgstr "页码"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4757
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:5473
 msgid "Select code to unmark"
-msgstr "选择要取消标记的编码"
+msgstr "选择要取消的编码"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3362
 msgid "Select coding to flag important"
@@ -1027,7 +1027,7 @@ msgid ""
 "Define sentence ending. Default is period space.\n"
 "Use \\n for line ending:"
 msgstr ""
-"定义句子结尾。默认为句号空格。\n"
+"定义句子结尾。默认为英文句点加空格（. ）。\n"
 "行尾用 \\n 表示："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:3823
@@ -1306,7 +1306,7 @@ msgstr "备忘录"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:4065
 msgid "There are no coding memos for this file."
-msgstr "此文件没有编码备忘录。"
+msgstr "此文件没有编码片段备忘录。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:4068
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2882
@@ -1329,13 +1329,13 @@ msgstr "应用编码 (Q)"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4018
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2278
 msgid "Mark with recent code (R)"
-msgstr "用最近编码标记 (R)"
+msgstr "应用最近编码 (R)"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:4449
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4022
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:2282
 msgid "Mark with new code (N)"
-msgstr "用新编码标记 (N)"
+msgstr "应用新编码 (N)"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:4450
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:4023
@@ -1455,7 +1455,7 @@ msgstr "编辑文本分析提示词"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:4510
 msgid "Undo last unmark"
-msgstr "撤销上次取消标记"
+msgstr "撤销上次取消编码"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:4512
 msgid "Code stripes margin"
@@ -2138,7 +2138,7 @@ msgstr "编码频次表"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_odt.py:80
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_odt.py:83
 msgid "Frequency"
-msgstr "频次"
+msgstr "频率"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:6821
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3767
@@ -2210,7 +2210,7 @@ msgstr "共现编码"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3892
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3894
 msgid "Coded memo"
-msgstr "编码备忘录"
+msgstr "编码片段备忘录"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_pdf.py:6895
 msgid "Coded Areas (Pages)"
@@ -2525,7 +2525,7 @@ msgstr "显示该编码员"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:1068
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:901
 msgid "Show values like"
-msgstr "显示值包含"
+msgstr "显示包含指定文本的值"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:547
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:1087
@@ -2642,7 +2642,7 @@ msgstr "转换自日志："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:1066
 msgid "Skipping non-numeric value for attribute "
-msgstr "跳过属性的非数值型值："
+msgstr "跳过以下属性的非数值："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/journals.py:1075
 msgid "Could not insert attribute: "
@@ -4162,24 +4162,6 @@ msgstr "在所有个案中搜索"
 msgid "Category"
 msgstr "类别"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:834
-msgid ""
-"Selected search scope includes {count} descendant categories/codes listed "
-"below."
-msgstr "所选搜索范围包含以下列出的 {count} 个下级类别/编码。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:850
-msgid ""
-"Note: Only the first {limit} descendant categories/codes are included here; "
-"{omitted} additional items were omitted."
-msgstr "注：此处仅包含前 {limit} 个下级类别/编码；其余 {omitted} 项已省略。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:867
-msgid ""
-"Note: Search context was truncated at {limit} characters; some descendant "
-"items or memos were omitted."
-msgstr "注：搜索上下文在达到 {limit} 个字符时被截断；部分下级条目或备忘录已省略。"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_search_dialog.py:884
 msgid "The AI ist not ready to fulfill your request (status: "
 msgstr "AI 尚未准备就绪，无法处理您的请求（状态："
@@ -4339,17 +4321,6 @@ msgid ""
 "AI: Rebuilding memory. The local AI will read through all your documents, "
 "please be patient."
 msgstr "AI：正在重建内部记忆库。本地 AI 将读取您的所有文档，请耐心等待。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_vectorstore.py:1072
-msgid ""
-"Migrating the existing AI memory to the new internal search database..."
-msgstr "正在将现有 AI 内部记忆库迁移至新的内部搜索数据库..."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_vectorstore.py:1080
-msgid ""
-"The old AI memory could not be migrated automatically. Rebuilding from the "
-"project texts instead."
-msgstr "无法自动迁移旧的 AI 内部记忆库，将改从项目文本中重建。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_vectorstore.py:1093
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_vectorstore.py:1154
@@ -4637,7 +4608,7 @@ msgstr "文件夹名称长度不得超过 64 个字符。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_prompt_library.py:1123
 msgid "The encoded folder name is too long for a portable filesystem."
-msgstr "编码后的文件夹名称对于便携式文件系统过长。"
+msgstr "编码后的文件夹名称过长，不符合跨平台文件系统的长度限制。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_prompt_library.py:1127
 msgid "This folder name is reserved by Windows and cannot be used."
@@ -4902,11 +4873,11 @@ msgstr "另存为："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:772
 msgid "Save Table Display"
-msgstr "保存表格显示"
+msgstr "保存表格显示设置"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:780
 msgid "Table display exists"
-msgstr "表格显示已存在"
+msgstr "表格显示设置已存在"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:781
 msgid "This table display setting already exists: "
@@ -4919,7 +4890,7 @@ msgstr "没有已保存的表格显示设置"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:800
 msgid "Select table display"
-msgstr "选择表格显示"
+msgstr "选择表格显示设置"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:807
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:1211
@@ -4940,11 +4911,11 @@ msgstr "表格列不存在"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:864
 msgid "Delete table display"
-msgstr "删除表格显示"
+msgstr "删除表格显示设置"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:871
 msgid "Deleted display"
-msgstr "已删除表格显示"
+msgstr "已删除表格显示设置"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:952
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/cases.py:836
@@ -5039,7 +5010,7 @@ msgstr "将文件分配给个案"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:1069
 msgid "Hide values like"
-msgstr "隐藏包含以下文本的值"
+msgstr "隐藏包含指定文本的值"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:1070
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:665
@@ -5273,7 +5244,7 @@ msgstr "无效链接或文件不存在："
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:2386
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:367
 msgid "view AV error"
-msgstr "查看音频/视频错误"
+msgstr "查看音视频错误"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:2406
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_files.py:3053
@@ -5854,7 +5825,7 @@ msgstr ""
 "选择一个编码分支或“全部”，然后右键单击可执行以下操作：\n"
 "添加类别、重命名编码和类别、更新备忘录、合并编码、合并类别、删除编码、删除类别。\n"
 "框选或按住 Ctrl 并单击多个节点，然后右键单击任意选中节点可执行批量操作（删除，或将其链接至某个编码 / 类别下）。\n"
-"拖动鼠标中键可平移画布，或按住空格键并用鼠标左键拖动。\n"
+"按住鼠标中键拖动可平移画布，或按住空格键并用鼠标左键拖动。\n"
 "\n"
 "可能会出现意外错误。\n"
 "单击“应用”按钮应用更改后，将无法撤销。"
@@ -5942,13 +5913,13 @@ msgstr "导入编码本"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:994
 msgid " names in the codebook already exist in the project."
-msgstr " 个编码本中的名称在项目中已存在。"
+msgstr " 个来自编码本的名称在项目中已存在。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:995
 msgid ""
 "Reuse the existing codes and categories (no duplicates), or import them as "
 "copies with a numeric suffix?"
-msgstr "是否复用现有编码和类别（不重复创建），还是作为带数字后缀的副本导入？"
+msgstr "要复用现有编码和类别（不重复创建），还是作为带数字后缀的副本导入？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:998
 msgid "Reuse existing"
@@ -6247,10 +6218,6 @@ msgstr "应用更改时，这些编码的所有编码片段也将一并删除。
 msgid " categories will be deleted:"
 msgstr " 个类别将被删除："
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:2544
-msgid "Update name"
-msgstr "更新名称"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:2586
 msgid "Link code: Select category"
 msgstr "链接编码：选择类别"
@@ -6266,14 +6233,6 @@ msgstr "合并到：选择编码"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:2679
 msgid "Merged from code "
 msgstr "合并自编码 "
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:2752
-msgid "Sub-code"
-msgstr "子编码"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:2752
-msgid "Sub-code name"
-msgstr "子编码名称"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_organiser.py:2793
 msgid "Link under: Select category"
@@ -6414,18 +6373,6 @@ msgstr "媒体编码："
 msgid "Sync coding"
 msgstr "同步编码"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:1950
-msgid ""
-"Sync coding is enabled, but the transcript has no timestamps.\n"
-"Without timestamps the coding cannot be mirrored between the text and the wave (there is no way to map text positions to media time).\n"
-"The coding was saved normally, without its mirror.\n"
-"Add timestamps to the transcript, or untick Sync coding."
-msgstr ""
-"已启用“同步编码”，但转写文本中没有时间戳。\n"
-"缺少时间戳时，无法在文本和波形之间同步生成对应编码（无法将文本位置映射到媒体时间）。\n"
-"本次编码已正常保存，但未创建对应编码。\n"
-"请为转写文本添加时间戳，或取消勾选“同步编码”。"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:2264
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_av.py:1016
 msgid ""
@@ -6520,7 +6467,7 @@ msgstr "删除片段"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:2470
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/case_file_manager.py:453
 msgid "Mark"
-msgstr "应用编码"
+msgstr "标记"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:2470
 msgid "Select a code in the tree first."
@@ -6592,7 +6539,7 @@ msgstr "帧已保存"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:3446
 msgid "Screenshot saved: "
-msgstr "屏幕截图已保存："
+msgstr "截图已保存："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_av.py:3475
 msgid "This source name already exists:"
@@ -6825,7 +6772,7 @@ msgstr "编码片段"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:368
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:409
 msgid "CODED MEMO"
-msgstr "编码备忘录"
+msgstr "编码片段备忘录"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/memo.py:383
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:1550
@@ -6976,19 +6923,10 @@ msgstr "解析集合。"
 msgid " loaded."
 msgstr " 已加载。"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:434
-msgid "REFI-QDA PROJECT IMPORT EXPERIMENTAL FUNCTION - NOT FULLY TESTED\n"
-msgstr "REFI-QDA 项目导入（实验性功能，尚未完全测试）\n"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:435
 msgid ""
 "Duplicate category or code names will have a suffix added during import.\n"
 msgstr "导入过程中，重复的类别或编码名称将自动添加后缀。\n"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:436
-msgid ""
-"Audio/video transcripts: transcript codings and synchpoints not tested.\n"
-msgstr "音频/视频转写文本：转写文本的编码片段与同步点尚未测试。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:437
 msgid "Set components may be imported as file attributes.\n"
@@ -7137,7 +7075,7 @@ msgstr "未导出编码本"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:3146
 msgid "A/V Media not found"
-msgstr "未找到音频/视频媒体"
+msgstr "未找到音视频媒体"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/refi.py:3149
 msgid "VLC not installed, final end character timepoint will be inaccurate"
@@ -7418,7 +7356,7 @@ msgstr "共现结果已导出："
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_comparison_table.py:708
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:946
 msgid "Co-occurrence exported"
-msgstr "已导出共现"
+msgstr "共现结果已导出"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_comparison_table.py:726
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:1066
@@ -7430,25 +7368,10 @@ msgstr "合并为新编码"
 msgid "New code"
 msgstr "新编码"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_comparison_table.py:735
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:1077
-msgid "Edit name:"
-msgstr "编辑名称："
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_comparison_table.py:737
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:1079
 msgid "Merged: "
 msgstr "已合并："
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_comparison_table.py:743
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:1085
-msgid "Code name exists"
-msgstr "编码名称已存在"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_comparison_table.py:743
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_cooccurrence.py:1085
-msgid "Choose another code name"
-msgstr "请选择其他编码名称"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_comparison_table.py:832
 msgid ""
@@ -7460,7 +7383,7 @@ msgstr ""
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_comparison_table.py:897
 msgid "Click item for context"
-msgstr "单击项目查看上下文"
+msgstr "单击条目查看上下文"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:296
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:312
@@ -7479,11 +7402,11 @@ msgstr "文件编码员比较"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:439
 msgid "(YELLOW CODER 0)"
-msgstr "（黄色编码员 0）"
+msgstr "（黄色：编码员 0）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:441
 msgid "(BLUE CODER 1)"
-msgstr "（蓝色编码员 1）"
+msgstr "（蓝色：编码员 1）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:443
 msgid "FILE: "
@@ -7499,7 +7422,7 @@ msgstr "毫秒数："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:500
 msgid "A/V Error"
-msgstr "音频/视频错误"
+msgstr "音视频错误"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:505
 msgid "A/V Duration: Unknown, Set at 1 millisecond"
@@ -7557,15 +7480,15 @@ msgstr "编码员间一致率："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:570
 msgid "Total msecs dual coded: "
-msgstr "双重编码总毫秒数："
+msgstr "双方均编码的时长占比："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:571
 msgid "Total msecs uncoded: "
-msgstr "未编码总毫秒数："
+msgstr "双方均未编码的时长占比："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:572
 msgid "Total msecs disagreement (single coded): "
-msgstr "总毫秒分歧（单一编码）："
+msgstr "仅一方编码的时长占比："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:573
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:721
@@ -7616,15 +7539,15 @@ msgstr "总像素数："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:718
 msgid "Total pixels dual coded: "
-msgstr "双方均编码的总像素数："
+msgstr "双方均编码的像素占比："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:719
 msgid "Total pixels uncoded: "
-msgstr "未编码总像素数："
+msgstr "双方均未编码的像素占比："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:720
 msgid "Total pixels disagreement (single coded): "
-msgstr "总像素分歧（单一编码）："
+msgstr "仅一方编码的像素占比："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:723
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:733
@@ -7648,15 +7571,15 @@ msgstr "像素"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:846
 msgid "Total text dual coded: "
-msgstr "双方均编码的文本总字符数："
+msgstr "双方均编码的字符占比："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:847
 msgid "Total text uncoded: "
-msgstr "未编码总文本："
+msgstr "双方均未编码的字符占比："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:848
 msgid "Total text disagreement (single coded): "
-msgstr "总文本分歧（单一编码）："
+msgstr "仅一方编码的字符占比："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_compare_coder_file.py:957
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_exact_matches.py:692
@@ -7725,18 +7648,6 @@ msgstr ""
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/helpers.py:1050
 msgid "Co-occurring:"
 msgstr "共现："
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/helpers.py:1142
-msgid ""
-"L rotate clockwise\n"
-"R rotate anti-clockwise\n"
-"+ - zoom in and out\n"
-"E Export Image"
-msgstr ""
-"L 顺时针旋转\n"
-"R 逆时针旋转\n"
-"+ - 放大和缩小\n"
-"E 导出图像"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/helpers.py:1240
 msgid "Scale:"
@@ -8193,7 +8104,7 @@ msgstr "APA 格式"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:2800
 msgid "Vancouver"
-msgstr "温哥华格式"
+msgstr "Vancouver 格式"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:2818
 msgid "REFERENCE: "
@@ -8251,11 +8162,11 @@ msgstr "编码片段备忘录"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:3046
 msgid "Text memo updated for ctid: "
-msgstr "已更新文本编码备忘录，ctid："
+msgstr "已更新文本编码片段备忘录，ctid："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:3049
 msgid "Image memo updated for imid: "
-msgstr "已更新图像编码备忘录，imid："
+msgstr "已更新图像编码片段备忘录，imid："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_codes.py:3052
 msgid "AV memo updated for avid: "
@@ -8318,7 +8229,7 @@ msgstr "无类别"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:547
 msgid "No categories linked to codes in this item."
-msgstr "此项目中没有与编码关联的类别。"
+msgstr "此条目中没有与编码关联的类别。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:554
 msgid "All linked categories are already in the graph."
@@ -8370,7 +8281,7 @@ msgstr "添加关系线"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1653
 msgid "Remove selected items from the graph"
-msgstr "从关系图中移除所选项目"
+msgstr "从关系图中移除所选条目"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1657
 msgid "Export graph summary"
@@ -8386,11 +8297,11 @@ msgstr "您确定要清除关系图吗？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1739
 msgid "No items selected to remove."
-msgstr "未选择要移除的项目。"
+msgstr "未选择要移除的条目。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1741
 msgid "Remove selected items from the graph?"
-msgstr "确定要从关系图中移除所选项目吗？"
+msgstr "确定要从关系图中移除所选条目吗？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:1870
 msgid "Nothing to undo"
@@ -8515,7 +8426,7 @@ msgstr "刷新视图"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:2853
 msgid "Display frequencies"
-msgstr "显示频率"
+msgstr "显示频次"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:2892
 msgid "Connect to..."
@@ -8570,11 +8481,11 @@ msgstr "没有可连接的未选中节点。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3011
 msgid "Connect selected items to"
-msgstr "将所选项目连接到"
+msgstr "将所选条目连接到"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3498
 msgid "Select audio/video files"
-msgstr "选择音频/视频文件"
+msgstr "选择音视频文件"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3539
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3613
@@ -8600,7 +8511,7 @@ msgstr " 高度："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3615
 msgid "Select coded area"
-msgstr "选择编码区域"
+msgstr "选择已编码区域"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3644
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1468
@@ -8629,7 +8540,7 @@ msgstr "没有可供选择的备忘录"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3774
 msgid "Select coding memo"
-msgstr "选择编码备忘录"
+msgstr "选择编码片段备忘录"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:3805
 msgid "Line start item"
@@ -8693,19 +8604,19 @@ msgstr "输入文本："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4149
 msgid "Another item has this exact text"
-msgstr "已有其他项目使用完全相同的文本"
+msgstr "已有其他条目使用完全相同的文本"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4212
 msgid "Free text item"
-msgstr "自由文本项目"
+msgstr "自由文本条目"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4214
 msgid "Case item"
-msgstr "个案项目"
+msgstr "个案条目"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4216
 msgid "File item"
-msgstr "文件项目"
+msgstr "文件条目"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:4487
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5111
@@ -8859,7 +8770,7 @@ msgstr "目前关系图中未显示任何备忘录。"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5046
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5095
 msgid "Coding frequencies per code in the graph"
-msgstr "关系图中各编码的编码频率"
+msgstr "关系图中各编码的编码频次"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:5087
 msgid "A/V"
@@ -9072,7 +8983,7 @@ msgstr "移除"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8270
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8496
 msgid "Remove this item from the graph?"
-msgstr "确定要从关系图中移除此项目吗？"
+msgstr "确定要从关系图中移除此条目吗？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:7129
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:7250
@@ -9321,7 +9232,7 @@ msgstr "颜色"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8260
 msgid "Cannot find audio/video coding in database"
-msgstr "无法在数据库中找到音频/视频编码片段"
+msgstr "无法在数据库中找到音视频编码片段"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8659
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:488
@@ -9379,7 +9290,7 @@ msgstr "隐藏"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8797
 msgid "Hide this item?"
-msgstr "隐藏此项目？"
+msgstr "隐藏此条目？"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph.py:8902
 msgid "All child codes of this category are already in the graph."
@@ -9704,7 +9615,7 @@ msgstr "要添加的已编码图片区域"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:494
 msgid "Coded audio/video segments to add"
-msgstr "要添加的已编码音频/视频片段"
+msgstr "要添加的已编码音视频片段"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:495
 msgid "Text annotations to add"
@@ -9788,11 +9699,11 @@ msgstr "添加日志："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:708
 msgid "Merging audio/video codings"
-msgstr "正在合并音频/视频编码片段"
+msgstr "正在合并音视频编码片段"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:726
 msgid "Merging coded audio/video segments"
-msgstr "正在合并已编码的音频/视频片段"
+msgstr "正在合并已编码的音视频片段"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:727
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/merge_projects.py:739
@@ -10390,7 +10301,7 @@ msgstr "创建书签 - 在点击位置"
 msgid ""
 "Create new category. If a category is already selected, the new category "
 "will be underneath"
-msgstr "创建新类别。如果已选中某个类别，新类别将创建在其下方"
+msgstr "创建新类别。如果已选中某个类别，新类别将创建在其下级"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:394
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:424
@@ -10521,7 +10432,7 @@ msgstr "右键单击图像以打开旋转图像菜单"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:452
 msgid "Code audio/video key shortcuts"
-msgstr "音频/视频编码快捷键"
+msgstr "音视频编码快捷键"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:459
 msgid "Annotate - for current selection"
@@ -10529,7 +10440,7 @@ msgstr "添加批注 - 针对当前选定内容"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:460
 msgid "Set Bookmark in text for this audio/video file"
-msgstr "在此音频/视频文件对应的文本中设置书签"
+msgstr "在此音视频文件对应的文本中设置书签"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:461
 msgid "Open file and move to bookmarked text position"
@@ -10593,54 +10504,13 @@ msgstr "对词汇应用统计方法。"
 msgid "Definitions"
 msgstr "定义"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:493
-msgid ""
-"Active forms: Nouns, main verbs, adjectives, adverbs. Occuring two ro more "
-"times in the corpus. Active forms contain meaning."
-msgstr "活跃词形：名词、主要动词、形容词、副词。在语料库中出现两次或以上。活跃词形承载意义。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:494
-msgid "Corpus: Structures machine-readable collection of texts."
-msgstr "语料库：结构化的、机器可读的文本集合。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:495
-msgid "Forms: Nouns, main verbs, adjectives, adverbs."
-msgstr "词形：名词、主要动词、形容词、副词。"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:496
 msgid "Hapax: A form occuring only once."
 msgstr "单现词：仅出现一次的词形。"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:497
-msgid ""
-"Partition variable: Scores the tokens (words). Makes the tokens compete "
-"against each other numerically for statistical comparisons."
-msgstr "分组变量：为词元（词）计算统计得分，使各词元通过数值对比来进行统计比较。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:498
-msgid ""
-"Stemming: Removes word endings to group word variants. e.g. runs, running = "
-"run"
-msgstr "词干提取：去除词尾以归并词形变体，例如 runs、running = run。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:499
-msgid ""
-"Supplementary forms: Functional or grammatical words such as pronouns, "
-"prepositions, conjunctions articles and auxillary words. Excluded from "
-"clustering math."
-msgstr "补充词形：功能词或语法词，如代词、介词、连词、冠词和助词。不参与聚类计算。"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:500
 msgid "Tokenization: Breaks text into units (words) called tokens."
 msgstr "分词：将文本切分为称为“词元”的基本单元（词）。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:501
-msgid "Graphs tab"
-msgstr "图表标签页"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:502
-msgid "TODO: "
-msgstr "待办："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:503
 msgid "Reinert classification tab"
@@ -10650,13 +10520,7 @@ msgstr "Reinert 分类标签页"
 msgid ""
 "An unsupervised clustering technique used to group text segments into "
 "distinct classes based on word co-occurrence."
-msgstr "一种无监督聚类技术，基于词共现将文本片段划分为不同的聚类类别。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:505
-msgid ""
-"Reinert CHD: Descending Hierarchical Classification. Based on word co-"
-"occurence."
-msgstr "Reinert CHD：降序层次分类。基于词共现。"
+msgstr "一种无监督聚类技术，基于词共现将文本段划分为不同的聚类类别。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:506
 msgid "Topics tab"
@@ -10673,16 +10537,6 @@ msgid ""
 "c-TF-IDF: Modified TF-IDF formula. TF = term frequency. IDF - Inverse "
 "document frequency."
 msgstr "c-TF-IDF：改进的 TF-IDF 公式。TF = 词频。IDF = 逆文档频率。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:509
-msgid ""
-"infloat/mulitlingual-e5 large : Open source text embedding model from "
-"Microsoft."
-msgstr "intfloat/multilingual-e5-large：微软的开源文本嵌入模型。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:510
-msgid "paraphrase-multilingual-MiniLM-L12-v2 : Lightweight rembedding model."
-msgstr "paraphrase-multilingual-MiniLM-L12-v2：轻量级嵌入模型。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:515
 msgid ""
@@ -10740,9 +10594,7 @@ msgid ""
 msgstr ""
 "# 项目\n"
 "\n"
-"项目标签页是您工作的起点。使用左侧的卡片创建或打开项目，\n"
-"并通过“最近活动”列表返回您最近的工作。其他所有功能都在[项目菜单](qualcoder://menu/project)中。\n"
-"操作日志（显示在本指南的位置）会记录您在会话期间执行的操作。\n"
+"项目标签页是您工作的起点。使用左侧的卡片创建或打开项目，并通过“最近活动”列表返回您最近的工作。其他所有功能都在[项目菜单](qualcoder://menu/project)中。操作日志（显示在本指南的位置）会记录您在会话期间执行的操作。\n"
 "\n"
 "\n"
 "## 第一步\n"
@@ -10838,15 +10690,13 @@ msgid ""
 msgstr ""
 "# 管理\n"
 "\n"
-"管理标签页显示用于组织个案、文件、属性、日志和参考文献的工作空间。\n"
-"使用[管理菜单](qualcoder://menu/files_and_cases)在其中切换。\n"
+"管理标签页显示用于组织个案、文件、属性、日志和参考文献的工作空间。使用[管理菜单](qualcoder://menu/files_and_cases)在其中切换。\n"
 "\n"
 "\n"
 "## [管理文件](qualcoder://menu/files_and_cases/manage_files)\n"
 "\n"
 "- 此菜单用于在项目中添加和移除实证数据。\n"
-"- 您可以导入纯文本和许多其他文档类型，\n"
-"包括 PDF、图像、音频和视频。\n"
+"- 您可以导入纯文本和许多其他文档类型，包括 PDF、图像、音频和视频。\n"
 "- 您也可以导入调查数据。\n"
 "- 在导入文本文件之前，您可能需要创建假名以保护个人或组织的隐私。\n"
 "- [帮助：导入文件](qualcoder://help/3.2.-Files/)\n"
@@ -10936,9 +10786,7 @@ msgid ""
 msgstr ""
 "# 编码\n"
 "\n"
-"编码标签页显示用于对文本、PDF、图像、音频和视频进行编码的工作空间。\n"
-"使用[编码菜单](qualcoder://menu/coding)选择一个选项即可开始。\n"
-"请注意，只有当当前项目中实际存在相应类型的数据时，才能打开对应的编码工作空间。\n"
+"编码标签页显示用于对文本、PDF、图像、音频和视频进行编码的工作空间。使用[编码菜单](qualcoder://menu/coding)选择一个选项即可开始。请注意，只有当当前项目中实际存在相应类型的数据时，才能打开对应的编码工作空间。\n"
 "\n"
 "\n"
 "## [文本编码](qualcoder://menu/coding/codes)\n"
@@ -11083,15 +10931,15 @@ msgstr ""
 "\n"
 "### 编码员比较\n"
 "\n"
-"- [编码比较](qualcoder://menu/reports/coding_comparison)和[按文件比较编码](qualcoder://menu/reports/coding_comparison_by_file)对团队协作和编码员间信度检验尤为有用。\n"
+"- [编码比较](qualcoder://menu/reports/coding_comparison)和[按文件进行编码比较](qualcoder://menu/reports/coding_comparison_by_file)对团队协作和编码员间信度检验尤为有用。\n"
 "\n"
 "\n"
-"### 摘要、频率与图表\n"
+"### 摘要、频次与图表\n"
 "\n"
 "此类报告旨在汇总整个项目的规律，而非逐一展示每个编码片段。\n"
 "\n"
-"- [编码频率](qualcoder://menu/reports/code_frequencies)统计各编码和类别的使用次数。\n"
-"- [按文件/个案统计编码次数](qualcoder://menu/reports/code_comparison_table)直观呈现所选编码最常出现的位置。\n"
+"- [编码频次](qualcoder://menu/reports/code_frequencies)统计各编码和类别的使用次数。\n"
+"- [按文件/个案统计编码数](qualcoder://menu/reports/code_comparison_table)直观呈现所选编码最常出现的位置。\n"
 "- [文件摘要](qualcoder://menu/reports/file_summary)和[编码摘要](qualcoder://menu/reports/code_summary)分别针对单个文件或单个编码提供重点概览。\n"
 "- [图表](qualcoder://menu/reports/charts)使用条形图、矩形树图和热力图等图形直观呈现数据分布和比较结果。\n"
 "\n"
@@ -11143,10 +10991,7 @@ msgid ""
 msgstr ""
 "# AI 智能体\n"
 "\n"
-"在这里，您可以与 [AI 智能体](qualcoder://help/5.1.-AI-chat-based-analysis/)交互，\n"
-"探索您的实证文本数据、获取编码建议、获得对您的编码或备忘录的反馈，\n"
-"并生成摘要和报告。如需开始，请点击左下方的[“新建”按钮](qualcoder://ai_agent_tab/new)\n"
-"并选择以下任一选项。\n"
+"在这里，您可以与 [AI 智能体](qualcoder://help/5.1.-AI-chat-based-analysis/)交互，探索您的实证文本数据、获取编码建议、获得对您的编码或备忘录的反馈，并生成摘要和报告。如需开始，请点击左下方的[“新建”按钮](qualcoder://ai_agent_tab/new)并选择以下任一选项。\n"
 "\n"
 "{{AI_WARNING_BLOCK}}\n"
 "\n"
@@ -11175,10 +11020,8 @@ msgstr ""
 "\n"
 "\n"
 "## 其他选项\n"
-"- 左下方的 [AI 权限](qualcoder://ai_agent_tab/permissions)控件可让您控制\n"
-"允许 AI 智能体在您的项目中执行哪些操作。\n"
-"- 打开 [AI 菜单](qualcoder://menu/ai)可查看更多选项，例如在\n"
-"[提示词库](qualcoder://menu/ai/ai_prompts)中编辑预定义提示词，或启动 [AI 辅助编码](qualcoder://menu/ai/ai_search_and_coding)。\n"
+"- 左下方的 [AI 权限](qualcoder://ai_agent_tab/permissions)控件可让您控制允许 AI 智能体在您的项目中执行哪些操作。\n"
+"- 打开 [AI 菜单](qualcoder://menu/ai)可查看更多选项，例如在[提示词库](qualcoder://menu/ai/ai_prompts)中编辑预定义提示词，或启动 [AI 辅助编码](qualcoder://menu/ai/ai_search_and_coding)。\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/information.py:781
 msgid ""
@@ -11345,7 +11188,7 @@ msgstr "新建主题探索"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1990
 msgid "Explore a free-search topic together with the AI agent."
-msgstr "与 AI 智能体一起探索自由主题。"
+msgstr "与 AI 智能体一起探索自由搜索主题。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:1994
 msgid "New text analysis"
@@ -11382,7 +11225,7 @@ msgstr "此菜单由“新建”按钮展开。请使用左下角的“新建”
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2133
 msgid "Unsupported AI Agent tab link target."
-msgstr "不支持的 AI 智能体选项卡链接目标。"
+msgstr "不支持的 AI 智能体标签页链接目标。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2165
 msgid "AI Agent Chat"
@@ -11471,10 +11314,6 @@ msgstr "项目 AI 就绪检查"
 msgid "The internal AI support prompt \"_help.md\" could not be found."
 msgstr "找不到内部 AI 支持提示词“_help.md”。"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:2818
-msgid "(empty prompt)"
-msgstr "（空提示词）"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3067
 msgid "Whole project corpus (no file, case, or attribute filters)."
 msgstr "整个项目语料库（无文件、个案或属性筛选）。"
@@ -11507,18 +11346,10 @@ msgstr "{}；筛选后的文档子集。"
 msgid "{}; documents ({}): {}"
 msgstr "{}；文档（{}）：{}"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3103
-msgid "(no description provided)"
-msgstr "（未提供说明）"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3296
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4769
 msgid "The selected topic exploration prompt could not be loaded."
 msgstr "无法加载所选的主题探索提示词。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3316
-msgid "Prepared the initial topic exploration evidence."
-msgstr "已准备好初步主题探索依据。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:3402
 msgid "Preparing topic exploration..."
@@ -11601,18 +11432,6 @@ msgstr "可见编码员；"
 msgid "Coders: {}; "
 msgstr "编码员：{}；"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4146
-msgid "(no memo provided)"
-msgstr "（未提供备忘录）"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4147
-msgid "one selected code"
-msgstr "1 个所选编码"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4149
-msgid "{} selected codes"
-msgstr "{} 个所选编码"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4206
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4695
 msgid "The selected code analysis prompt could not be loaded."
@@ -11621,10 +11440,6 @@ msgstr "无法加载所选的编码分析提示词。"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4217
 msgid "No codes are available for this code analysis."
 msgstr "此编码分析没有可用的编码。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4258
-msgid "Prepared the selected coded segments for analysis."
-msgstr "已准备好对所选编码片段进行分析。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:4369
 msgid "Preparing coded segments..."
@@ -11741,10 +11556,6 @@ msgstr "无法加载所选的文本分析提示词。"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5115
 msgid "No text passage is available for this text analysis."
 msgstr "此文本分析没有可用的文本段落。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5135
-msgid "Prepared the selected text passage for analysis."
-msgstr "已准备好所选文本段落以供分析。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5194
 msgid "Preparing selected text passage..."
@@ -11870,19 +11681,6 @@ msgstr "已加载提示词：{name}"
 msgid "Loaded prompts: {names}"
 msgstr "已加载提示词：{names}"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7147
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7268
-msgid "Invalid MCP response."
-msgstr "无效的 MCP 响应。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7160
-msgid "Unknown MCP error."
-msgstr "未知的 MCP 错误。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7194
-msgid "Tool execution failed."
-msgstr "工具执行失败。"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7429
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:7498
 msgid "Internal step"
@@ -11968,7 +11766,7 @@ msgstr "AI 的回复在完成前被中断，已保留部分回复。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9202
 msgid "Error communicating with "
-msgstr "通信出错："
+msgstr "与以下模型通信出错："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:9220
 msgid "The AI response was interrupted before it was complete."
@@ -12106,7 +11904,7 @@ msgstr "文档"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:571
 msgid "Creating text coding for code \"{code}\" in document \"{document}\"..."
-msgstr "正在为文档“{document}”中的编码“{code}”创建文本编码..."
+msgstr "正在文档“{document}”中为编码“{code}”创建文本编码片段..."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:580
 msgid "Creating annotation in document \"{name}\"..."
@@ -12263,23 +12061,6 @@ msgstr "正在查看来自“{name}”的段落..."
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:724
 msgid "Reviewing project material..."
 msgstr "正在查看项目材料..."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:2400
-msgid ""
-"Deleting this category removes the full subtree, including descendant "
-"categories, codes, and codings."
-msgstr "删除此类别将移除整个子树，包括所有下级类别、编码及编码片段。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:2405
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:2437
-msgid "Warning: {count} affected coding(s) are not owned by 'AI Agent'."
-msgstr "警告：{count} 条受影响的编码片段不属于 'AI Agent'。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_mcp_server.py:2432
-msgid ""
-"Deleting this code removes the full subcode tree, including descendant "
-"subcodes and all codings that use any code in the subtree."
-msgstr "删除此编码将移除整个子编码树，包括所有下级子编码以及使用该子树中任意编码的所有编码片段。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:252
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references.py:666
@@ -12483,7 +12264,7 @@ msgstr "已编码文本文件已导出"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_in_all_files.py:612
 msgid "Coded item"
-msgstr "编码项目"
+msgstr "已编码条目"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_in_all_files.py:628
 msgid "Overlaps"
@@ -12635,7 +12416,7 @@ msgstr "标识符："
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:106
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:124
 msgid "Code frequency"
-msgstr "编码频率"
+msgstr "编码频次"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:107
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:125
@@ -12652,38 +12433,6 @@ msgstr "编码（按图像面积）"
 msgid "Code by audio/video segments"
 msgstr "编码（按音视频片段）"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:113
-msgid "Code frequency sunburst"
-msgstr "编码频率旭日图"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:114
-msgid "Code frequency treemap"
-msgstr "编码频率矩形树图"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:115
-msgid "Code by characters sunburst"
-msgstr "编码字符数旭日图"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:116
-msgid "Code by characters treemap"
-msgstr "编码字符数矩形树图"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:117
-msgid "Code by image area sunburst"
-msgstr "编码图像面积旭日图"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:118
-msgid "Code by image area treemap"
-msgstr "编码图像面积矩形树图"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:119
-msgid "Code by A/V sunburst"
-msgstr "音视频编码旭日图"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:120
-msgid "Code by A/V treemap"
-msgstr "音视频编码矩形树图"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:130
 msgid "Files by codes"
 msgstr "文件（按编码分组）"
@@ -12699,10 +12448,6 @@ msgstr "个案（按编码分组）"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:133
 msgid "Codes by cases"
 msgstr "编码（按个案分组）"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:142
-msgid "Word cloud made from coded text segments"
-msgstr "根据编码文本片段制作的词云"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:271
 msgid "File filter"
@@ -12725,14 +12470,6 @@ msgstr "选择停用词文件"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:577
 msgid "Coders: all"
 msgstr "编码员：全部"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:667
-msgid "Error loading stopwords or generating wordcloud: "
-msgstr "加载停用词或生成词云出错："
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:677
-msgid "Wordcloud saved successfully to:\n"
-msgstr "词云已成功保存至：\n"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_charts.py:764
 msgid "Cumulative code count in cases by case"
@@ -12999,10 +12736,6 @@ msgstr "无法嵌套编码"
 msgid "Cannot move a code under one of its own sub-codes."
 msgstr "无法将编码移动到其自身的子编码下。"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_tree.py:792
-msgid "Add new code"
-msgstr "添加新编码"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_tree.py:898
 msgid "sub-codes will also be deleted."
 msgstr "个子编码也将被删除。"
@@ -13067,10 +12800,6 @@ msgstr "类别备忘录："
 msgid "Memo for category: "
 msgstr "类别备忘录："
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_tree.py:1163
-msgid "Rename code"
-msgstr "重命名编码"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_tree.py:1178
 msgid "Name in use"
 msgstr "名称已被使用"
@@ -13082,10 +12811,6 @@ msgstr "已被使用"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_tree.py:1184
 msgid "Code renamed from: "
 msgstr "编码已重命名："
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_tree.py:1198
-msgid "Rename category"
-msgstr "重命名类别"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_tree.py:1210
 msgid "Category renamed from: "
@@ -13503,7 +13228,7 @@ msgstr "构建……的结构"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:311
 msgid "is textural description of"
-msgstr "是……的纹理描述"
+msgstr "是……的质地描述"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:312
 msgid "is structural description of"
@@ -13950,7 +13675,7 @@ msgstr "层级嵌套。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:424
 msgid "Anchor examples fix category meaning."
-msgstr "锚定例证用于界定类别含义。"
+msgstr "锚定示例用于界定类别含义。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:425
 msgid "Delineates category boundaries."
@@ -13982,7 +13707,7 @@ msgstr "结构化内容分析。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:432
 msgid "Moustakas: textural = content of experience."
-msgstr "Moustakas：纹理描述 = 体验的内容。"
+msgstr "Moustakas：质地描述 = 体验的内容。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_relations.py:433
 msgid "Moustakas: structural = conditions/context."
@@ -14482,7 +14207,7 @@ msgstr "该菜单操作当前已禁用。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1231
 msgid "Choose a recently opened project to open it"
-msgstr "选择并打开最近打开的项目"
+msgstr "选择一个最近打开的项目"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1377
 msgid "Open the file manager"
@@ -14522,7 +14247,7 @@ msgstr "文本书签"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1515
 msgid "Audio/video bookmark at {0}"
-msgstr "音频/视频书签，位于 {0}"
+msgstr "音视频书签，位于 {0}"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1520
 msgid "Journal, edited {0}"
@@ -14548,7 +14273,7 @@ msgstr "图像"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1781
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_segment_links.py:886
 msgid "Audio/video"
-msgstr "音频/视频"
+msgstr "音视频"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:1790
 msgid "Linked files not found: {0}."
@@ -14604,15 +14329,15 @@ msgstr "无图像文件"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2479
 msgid "This project contains no audio/video files."
-msgstr "本项目不包含音频/视频文件。"
+msgstr "本项目不包含音视频文件。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2480
 msgid "No a/v files"
-msgstr "无音频/视频文件"
+msgstr "无音视频文件"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2494
 msgid "A/V Coding"
-msgstr "音频/视频编码"
+msgstr "音视频编码"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2565
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:2679
@@ -14694,7 +14419,7 @@ msgstr "Sonal 导入步骤"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:3068
 msgid "IMPORTING SONAL PROJECT"
-msgstr "正在导入 SONAL 项目"
+msgstr "正在导入 Sonal 项目"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/__main__.py:3080
 msgid ""
@@ -15081,7 +14806,7 @@ msgstr "无法加载 config.ini 文件"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/app.py:1547
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/app.py:1566
 msgid "There is already a backup with this name"
-msgstr "已经有一个使用此名称的备份"
+msgstr "已存在同名备份"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/app.py:1551
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/app.py:1569
@@ -15154,7 +14879,7 @@ msgstr "未找到 Sonal 文件，已跳过："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/sonal_import.py:196
 msgid " Sonal files not found and skipped"
-msgstr " 个未找到并已跳过的 Sonal 文件"
+msgstr " 个 Sonal 文件未找到并已跳过"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/sonal_import.py:197
 msgid "Sonal project imported"
@@ -15394,10 +15119,6 @@ msgstr "状态"
 msgid "Attachment"
 msgstr "附件"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import.py:158
-msgid "Attachment status"
-msgstr "附件状态"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import.py:287
 msgid "Selected: "
 msgstr "已选："
@@ -15558,7 +15279,7 @@ msgstr "包含（一方位于另一方内）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:271
 msgid "Exact (identical span)"
-msgstr "精确（起止范围完全相同）"
+msgstr "完全重合（起止范围完全相同）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/view_graph_models.py:273
 msgid "Proximity (within N characters)"
@@ -16050,11 +15771,11 @@ msgstr "指向已删除片段的链接："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_segment_links.py:986
 msgid "View source in context"
-msgstr "在上下文中查看来源"
+msgstr "在上下文中查看源片段"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_segment_links.py:987
 msgid "View target in context"
-msgstr "在上下文中查看目标"
+msgstr "在上下文中查看目标片段"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_segment_links.py:988
 msgid "Go to source segment"
@@ -16119,7 +15840,7 @@ msgstr "链接备忘录："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_segment_links.py:1435
 msgid "Links not inverted because the inverse link already exists: "
-msgstr "以下链接因反向链接已存在而未反转："
+msgstr "因反向链接已存在而未反转的链接数："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_segment_links.py:1446
 msgid "and more. Total links: "
@@ -16437,7 +16158,7 @@ msgstr "编码片段"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3894
 msgid "No coded memo"
-msgstr "无编码备忘录"
+msgstr "无编码片段备忘录"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:3905
 msgid "Full File (highlight)"
@@ -16663,7 +16384,7 @@ msgstr "是否停止当前搜索？"
 msgid ""
 "There are no more pieces of data to analyze for this search. Please start a "
 "new search."
-msgstr "此搜索已无数据可供分析。请重新搜索。"
+msgstr "此搜索已无更多数据可供分析。请重新搜索。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/code_text.py:7283
 msgid "Font and size"
@@ -16715,10 +16436,6 @@ msgstr "Jaccard 指数"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:232
 msgid "Whole documents"
 msgstr "整篇文档"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:233
-msgid "Initial context unit (~40 occurrences)"
-msgstr "初始语境单元（约 40 词次）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:323
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:1226
@@ -16884,10 +16601,6 @@ msgstr "请选择分组变量"
 msgid "Specificities"
 msgstr "词汇特异性"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:733
-msgid "Computing the chi-square specificities..."
-msgstr "正在计算卡方词汇特异性..."
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:740
 msgid "Specificities: "
 msgstr "词汇特异性："
@@ -16960,10 +16673,6 @@ msgstr "对应分析因子图已导出到："
 msgid "PNG export"
 msgstr "PNG 导出"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:931
-msgid "Reinert classification"
-msgstr "Reinert 分类"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:932
 msgid "Computing the Reinert classification (CHD)..."
 msgstr "正在计算 Reinert 降序层次分类 (CHD)..."
@@ -17003,10 +16712,6 @@ msgid "Class"
 msgstr "聚类类别"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:994
-msgid "Initial context unit"
-msgstr "初始语境单元"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:994
 msgid "Characteristic forms"
 msgstr "特征词形"
 
@@ -17025,14 +16730,6 @@ msgid ""
 msgstr ""
 "BERTopic 需要 sentence-transformers 和 torch 软件包（pip install sentence-"
 "transformers torch）。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:1091
-msgid ""
-"Loading the BERT model and computing the topics.\n"
-"The first run downloads the model and can take several minutes - please wait..."
-msgstr ""
-"正在加载 BERT 模型并计算主题。\n"
-"首次运行会下载模型，可能需要几分钟，请稍候..."
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/dialog_text_stats.py:1110
 msgid "Documents: "
@@ -17179,41 +16876,13 @@ msgstr ""
 msgid "Then restart Zotero."
 msgstr "然后重启 Zotero。"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:397
-msgid "Fetching references from Zotero..."
-msgstr "正在从 Zotero 获取参考文献..."
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:404
-msgid "References fetched: "
-msgstr "已获取的参考文献："
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:411
 msgid "No references were found."
 msgstr "未找到任何参考文献。"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:418
-msgid "Attachments scanned: "
-msgstr "已扫描的附件："
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:483
-msgid "No references were selected."
-msgstr "未选择任何参考文献。"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:494
-msgid "Importing references"
-msgstr "正在导入参考文献"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:557
 msgid "Attachments not retrieved: "
 msgstr "未获取的附件："
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:567
-msgid "Whole library"
-msgstr "整个文库"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/manage_references_import_zotero.py:573
-msgid "Import from:"
-msgstr "导入来源："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:274
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/report_relations.py:907
@@ -17334,7 +17003,7 @@ msgstr "显示列："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:408
 msgid "selected"
-msgstr "已选"
+msgstr "个（已选）"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:626
 msgid "Project: "
@@ -17342,7 +17011,7 @@ msgstr "项目："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:650
 msgid "Coding frequencies text file exported to: "
-msgstr "编码频率文本文件已导出至："
+msgstr "编码频次文本文件已导出至："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:651
 msgid "Text file Export"
@@ -17374,7 +17043,7 @@ msgstr "深度"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:793
 msgid "Coding frequencies exported to: "
-msgstr "编码频率已导出至："
+msgstr "编码频次已导出至："
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/reports.py:1136
 msgid "Export Excel"
@@ -17615,17 +17284,6 @@ msgstr "指标"
 msgid "Value"
 msgstr "数值"
 
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_html.py:89
-msgid ""
-"Segments = the analysed text units (coded texts of the selected codes, or "
-"whole documents); Occurrences = total number of words; Forms = distinct word"
-" forms after normalisation; Active forms = forms occurring at least the "
-"minimum frequency (rarer forms are supplementary); Hapax = forms occurring "
-"only once."
-msgstr ""
-"文本段 = 所分析的文本单元（所选编码的编码文本，或整篇文档）；词次 = 词的总出现次数；词形 = 规范化后的不同词形；活跃词形 = "
-"出现次数不低于最小频率的词形（更低频的词形为补充词形）；单现词 = 仅出现一次的词形。"
-
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_html.py:93
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_odt.py:79
 msgid "Frequencies (decreasing)"
@@ -17647,11 +17305,6 @@ msgstr "分组变量"
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_html.py:122
 msgid "probability threshold"
 msgstr "概率阈值"
-
-#: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_html.py:145
-msgid ""
-"Select a partition variable to also compute the chi-square specificities."
-msgstr "选择分组变量以同时计算词汇特异性（卡方）。"
 
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/irastats/report_odt.py:86
 msgid "Modality"
@@ -18009,7 +17662,7 @@ msgstr "文件 > 类别 > 编码层级结构。显示所选文件内的编码结
 msgid ""
 "Compare exactly 2 files side by side. Shared codes/categories appear in the "
 "center."
-msgstr "并排比较恰好 2 个文件。共享的编码/类别显示在中间。"
+msgstr "并排对比 2 个文件（仅限 2 个）。共有的编码/类别显示在中间。"
 
 #: src/qualcoder/view_graph_models.py:53
 msgid ""
@@ -18021,10 +17674,1547 @@ msgstr "个案 > 类别 > 编码层级结构。显示所选个案内的编码结
 msgid ""
 "Compare exactly 2 cases side by side. Shared codes/categories appear in the "
 "center."
-msgstr "并排比较恰好 2 个个案。共享的编码/类别显示在中间。"
+msgstr "并排对比 2 个个案（仅限 2 个）。共有的编码/类别显示在中间。"
 
 #: src/qualcoder/view_graph_models.py:55
 msgid ""
 "Network of code co-occurrences with configurable overlap types and edge "
 "weights."
 msgstr "编码共现网络，支持配置重叠类型和边权重。"
+
+#: src/qualcoder/pseudonyms.py:57
+msgid "An entry has no original or no pseudonym."
+msgstr "有条目缺少原文或假名。"
+
+#: src/qualcoder/pseudonyms.py:62
+msgid ""
+"The pseudonyms list cannot be used, so nothing was done.\n"
+"Correct this file and save it as UTF-8, or remove it to work without pseudonyms:"
+msgstr ""
+"无法使用该假名列表，因此未执行任何操作。\n"
+"请更正此文件并以 UTF-8 编码保存，或将其移除以在不使用假名的情况下继续："
+
+#: src/qualcoder/pseudonyms.py:64
+msgid "Pseudonyms"
+msgstr "假名化"
+
+#: src/qualcoder/text_positions.py:671
+msgid "The emoji library could not be used, so auto-coded segments after emojis were placed with the emoji table kept in QualCoder. Please check the auto-coded segments of the files with emojis."
+msgstr "无法使用 emoji 库，因此表情符号之后的自动编码片段已按 QualCoder 内置的表情符号表定位。请核查包含表情符号的文件中的自动编码片段。"
+
+#: src/qualcoder/text_positions.py:678
+msgid "Text positions were updated so that emojis and other special characters no longer shift coded text, annotations and case text."
+msgstr "已更新文本位置，避免表情符号及其他特殊字符导致编码文本、批注和个案文本发生偏移。"
+
+#: src/qualcoder/text_positions.py:680
+msgid "Files with these characters: "
+msgstr "包含此类字符的文件数："
+
+#: src/qualcoder/text_positions.py:681
+msgid "Coded text segments updated: "
+msgstr "已更新的编码文本片段数："
+
+#: src/qualcoder/text_positions.py:682
+msgid "Annotations updated: "
+msgstr "已更新的批注数："
+
+#: src/qualcoder/text_positions.py:683
+msgid "Case text assignments updated: "
+msgstr "已更新的个案文本分配数："
+
+#: src/qualcoder/text_positions.py:684
+msgid "Coded text read again from its segment: "
+msgstr "已从片段重新读取的编码文本数："
+
+#: src/qualcoder/text_positions.py:687
+msgid "Auto-coded segments found again by their coded text, please check:"
+msgstr "已按编码文本重新找到的自动编码片段，请核查："
+
+#: src/qualcoder/text_positions.py:688
+msgid "Segments read as coded by hand, as the saved range cut words, please check:"
+msgstr "因保存范围截断了词语而按手动编码读取的片段，请核查："
+
+#: src/qualcoder/text_positions.py:689
+msgid "Segments kept in place with their coded text read again, please check:"
+msgstr "保持原位并重新读取其编码文本的片段，请核查："
+
+#: src/qualcoder/text_positions.py:690
+msgid "Segments with coded text that is not in the file, please check:"
+msgstr "其编码文本不在文件中的片段，请核查："
+
+#: src/qualcoder/text_positions.py:691
+msgid "Not updated, the same coding is already at that place, please check:"
+msgstr "未更新（该位置已存在相同编码），请核查："
+
+#: src/qualcoder/text_positions.py:893
+#: src/qualcoder/manage_files.py:1842
+msgid "Coded text segments moved to their saved coded text: "
+msgstr "已移动至所保存编码文本位置的编码文本片段数："
+
+#: src/qualcoder/text_positions.py:957
+msgid "The backup before the update could not be saved."
+msgstr "无法保存更新前的备份。"
+
+#: src/qualcoder/chart_preview.py:1194
+msgid "Series"
+msgstr "系列"
+
+#: src/qualcoder/chart_preview.py:1205
+#: src/qualcoder/chart_preview.py:1235
+msgid "Percent"
+msgstr "百分比"
+
+#: src/qualcoder/chart_preview.py:1255
+msgid "Parent"
+msgstr "父级"
+
+#: src/qualcoder/chart_segments.py:176
+msgid "Coded segment pairs"
+msgstr "编码片段对"
+
+#: src/qualcoder/chart_segments.py:362
+msgid "Loading coded segments"
+msgstr "正在加载编码片段"
+
+#: src/qualcoder/chart_segments.py:444
+msgid "The file of this segment is not in the project"
+msgstr "此片段所属的文件不在项目中"
+
+#: src/qualcoder/chart_segments.py:468
+msgid "Could not save the file: "
+msgstr "无法保存文件："
+
+#: src/qualcoder/chart_segments.py:470
+#: src/qualcoder/view_charts.py:1109
+msgid "Coded segments exported"
+msgstr "编码片段已导出"
+
+#: src/qualcoder/chart_segments.py:475
+msgid "Audio / video"
+msgstr "音视频"
+
+#: src/qualcoder/chart_segments.py:476
+msgid "Group"
+msgstr "分组"
+
+#: src/qualcoder/chart_segments.py:476
+msgid "Start"
+msgstr "起始"
+
+#: src/qualcoder/chart_segments.py:476
+msgid "End"
+msgstr "结束"
+
+#: src/qualcoder/chart_segments.py:477
+msgid "Important"
+msgstr "重要"
+
+#: src/qualcoder/text_positions_check.py:73
+msgid "Safe to move"
+msgstr "可安全移动"
+
+#: src/qualcoder/text_positions_check.py:73
+msgid "Check first"
+msgstr "请先核查"
+
+#: src/qualcoder/text_positions_check.py:73
+msgid "Cannot be moved"
+msgstr "无法移动"
+
+#: src/qualcoder/text_positions_check.py:80
+msgid "Coded segments out of place: "
+msgstr "错位的编码片段数："
+
+#: src/qualcoder/text_positions_check.py:109
+msgid "Another segment of the same code and coder is already where its coded text is."
+msgstr "该编码文本所在位置已存在同一编码员的同编码片段。"
+
+#: src/qualcoder/text_positions_check.py:111
+msgid "Its coded text is not in the file."
+msgstr "其编码文本不在文件中。"
+
+#: src/qualcoder/text_positions_check.py:113
+msgid "It looks in place, but an earlier QualCoder saves there what was coded at the other place, and another segment in this list belongs where it is now."
+msgstr "它看似位于原位，但旧版 QualCoder 将另一处编码的内容保存在了此处，且此列表中的另一个片段实际属于当前所在位置。"
+
+#: src/qualcoder/text_positions_check.py:116
+msgid "Coded with an earlier QualCoder. Its coded text is at one place that fits."
+msgstr "使用旧版 QualCoder 编码。其编码文本在文件中仅有一处匹配位置。"
+
+#: src/qualcoder/text_positions_check.py:118
+msgid "Coded with an earlier QualCoder. Its coded text is at more than one place that fits."
+msgstr "使用旧版 QualCoder 编码。其编码文本在文件中有多处匹配位置。"
+
+#: src/qualcoder/text_positions_check.py:120
+msgid "Found by searching the coded text, at its only place in the file. The coded text may have been saved again after the text was edited."
+msgstr "通过搜索编码文本在文件中唯一匹配的位置找到。原文本编辑后可能曾重新保存过该编码文本。"
+
+#: src/qualcoder/text_positions_check.py:123
+msgid "Found by searching the coded text, at the nearest of several places."
+msgstr "通过搜索编码文本找到，位于多处匹配中最接近的一处。"
+
+#: src/qualcoder/text_positions_check.py:125
+msgid "Another segment in this list is at that place now and has to move with it."
+msgstr "此列表中的另一个片段当前位于该位置，必须随之一起移动。"
+
+#: src/qualcoder/text_positions_check.py:132
+msgid "Move"
+msgstr "移动"
+
+#: src/qualcoder/text_positions_check.py:133
+msgid "Highlighted now"
+msgstr "当前高亮位置"
+
+#: src/qualcoder/text_positions_check.py:197
+msgid "It has no range in the text."
+msgstr "该片段在文本中没有有效范围。"
+
+#: src/qualcoder/text_positions_check.py:199
+msgid "It stays as it is."
+msgstr "该片段将保持原位。"
+
+#: src/qualcoder/text_positions_check.py:204
+msgid "Highlighted now:"
+msgstr "当前高亮位置："
+
+#: src/qualcoder/text_positions_check.py:205
+msgid "After moving:"
+msgstr "移动后位置："
+
+#: src/qualcoder/text_positions_check.py:265
+msgid "Selected to move: "
+msgstr "已选待移动数："
+
+#: src/qualcoder/text_positions_check.py:266
+msgid "Move selected segments"
+msgstr "移动所选片段"
+
+#: src/qualcoder/text_positions_check.py:294
+#: src/qualcoder/__main__.py:3626
+msgid "Backup saved before the update: "
+msgstr "更新前已保存备份："
+
+#: src/qualcoder/text_positions_check.py:297
+msgid "Coded text positions check"
+msgstr "编码文本位置检查"
+
+#: src/qualcoder/text_positions_check.py:303
+msgid "The segments could not be moved: "
+msgstr "无法移动片段："
+
+#: src/qualcoder/manage_files.py:1152
+msgid "Check coded text positions"
+msgstr "检查编码文本位置"
+
+#: src/qualcoder/manage_files.py:1388
+msgid "Names from the pseudonyms list found in this text: "
+msgstr "此文本中匹配到假名列表的名称数："
+
+#: src/qualcoder/manage_files.py:1389
+msgid "Replace them with their pseudonyms?"
+msgstr "是否将其替换为对应的假名？"
+
+#: src/qualcoder/manage_files.py:1837
+#: src/qualcoder/__main__.py:3582
+msgid "Coded text positions"
+msgstr "编码文本位置"
+
+#: src/qualcoder/manage_files.py:1838
+msgid "All the coded text of the selected files is at its saved coded text."
+msgstr "所选文件中，所有编码片段对应的文本均与保存的内容一致。"
+
+#: src/qualcoder/manage_files.py:2594
+#: src/qualcoder/manage_files.py:2709
+#: src/qualcoder/manage_files.py:3075
+#: src/qualcoder/manage_files.py:3641
+msgid "Names replaced: "
+msgstr "已替换名称数："
+
+#: src/qualcoder/manage_files.py:3228
+msgid "Image file unreadable"
+msgstr "图像文件无法读取"
+
+#: src/qualcoder/manage_files.py:3229
+msgid "Cannot import image file"
+msgstr "无法导入图像文件"
+
+#: src/qualcoder/manage_files.py:3464
+#: src/qualcoder/manage_files.py:3481
+#: src/qualcoder/manage_files.py:3499
+#: src/qualcoder/manage_files.py:3508
+#: src/qualcoder/manage_files.py:3526
+#: src/qualcoder/manage_files.py:3584
+msgid "Please check if the file is empty."
+msgstr "请检查文件是否为空。"
+
+#: src/qualcoder/manage_files.py:3475
+msgid "Cannot import DOCX"
+msgstr "无法导入 DOCX 文件"
+
+#: src/qualcoder/manage_files.py:3476
+msgid "unreadable DOCX not imported"
+msgstr "无法读取的 DOCX 文件未导入"
+
+#: src/qualcoder/manage_files.py:3639
+msgid "Pseudonyms do not apply to PDF files"
+msgstr "假名化不适用于 PDF 文件"
+
+#: src/qualcoder/codebook.py:373
+msgid "Codebook"
+msgstr "编码本"
+
+#: src/qualcoder/codebook.py:380
+msgid "MEMO"
+msgstr "备忘录"
+
+#: src/qualcoder/code_organiser.py:1509
+msgid "Color changed: "
+msgstr "已更改颜色："
+
+#: src/qualcoder/refi.py:434
+msgid ""
+"REFI-QDA PROJECT IMPORT - NOT GUARANTEED TO IMPORT CORRECTLY\n"
+msgstr ""
+"REFI-QDA 项目导入——无法保证完全正确导入\n"
+
+#: src/qualcoder/embedding_models.py:86
+msgid "Embedding models"
+msgstr "嵌入模型"
+
+#: src/qualcoder/embedding_models.py:106
+#: src/qualcoder/dialog_text_stats.py:1794
+msgid "Downloaded"
+msgstr "已下载"
+
+#: src/qualcoder/embedding_models.py:107
+msgid "Incomplete (download again to finish)"
+msgstr "未完整下载（重新下载以完成）"
+
+#: src/qualcoder/embedding_models.py:108
+#: src/qualcoder/dialog_text_stats.py:1794
+msgid "Not downloaded"
+msgstr "未下载"
+
+#: src/qualcoder/embedding_models.py:157
+msgid "QualCoder's AI features use this model, so it cannot be deleted"
+msgstr "QualCoder 的 AI 功能正在使用此模型，因此无法删除"
+
+#: src/qualcoder/embedding_models.py:161
+msgid "Location: "
+msgstr "位置："
+
+#: src/qualcoder/embedding_models.py:179
+msgid "Delete the model {name} from this computer? This frees {size}. You can download it again later."
+msgstr "确定要从此计算机中删除模型 {name} 吗？这将释放 {size} 空间。您以后可随时重新下载。"
+
+#: src/qualcoder/embedding_models.py:181
+msgid "Delete model"
+msgstr "删除模型"
+
+#: src/qualcoder/embedding_models.py:189
+msgid "Delete failed"
+msgstr "删除失败"
+
+#: src/qualcoder/embedding_models.py:190
+msgid "Some files could not be deleted, perhaps because they are in use. Close QualCoder and delete this folder by hand:"
+msgstr "部分文件无法删除，可能正在被占用。请关闭 QualCoder 后手动删除此文件夹："
+
+#: src/qualcoder/embedding_models.py:199
+msgid "Download unavailable"
+msgstr "无法下载"
+
+#: src/qualcoder/embedding_models.py:200
+msgid "Downloading models needs the huggingface_hub package, installed with QualCoder's AI features (pip install sentence-transformers)."
+msgstr "下载模型需要 huggingface_hub 软件包，该包随 QualCoder 的 AI 功能一同安装（pip install sentence-transformers）。"
+
+#: src/qualcoder/embedding_models.py:204
+#: src/qualcoder/dialog_text_stats.py:768
+msgid "Please wait"
+msgstr "请稍候"
+
+#: src/qualcoder/embedding_models.py:205
+msgid "The previous download is still stopping. Try again in a moment."
+msgstr "上一次下载仍在停止中，请稍后再试。"
+
+#: src/qualcoder/embedding_models.py:207
+msgid "Download the model {name} ({size})? It can take several minutes and needs an internet connection."
+msgstr "确定要下载模型 {name}（{size}）吗？这可能需要几分钟，且需要连接互联网。"
+
+#: src/qualcoder/embedding_models.py:209
+#: src/qualcoder/embedding_models.py:235
+msgid "Download model"
+msgstr "下载模型"
+
+#: src/qualcoder/embedding_models.py:218
+#: src/qualcoder/embedding_models.py:223
+msgid "Download failed"
+msgstr "下载失败"
+
+#: src/qualcoder/embedding_models.py:219
+msgid "The model could not be downloaded. Check the internet connection and try again; the files already downloaded are kept."
+msgstr "无法下载该模型。请检查网络连接后重试；已下载的文件将被保留。"
+
+#: src/qualcoder/embedding_models.py:224
+msgid "The download finished but the model is incomplete. Try again."
+msgstr "下载已完成，但模型文件不完整，请重试。"
+
+#: src/qualcoder/embedding_models.py:234
+msgid "Connecting..."
+msgstr "正在连接..."
+
+#: src/qualcoder/embedding_models.py:245
+msgid "File {index} of {count}: {name}"
+msgstr "第 {index} / {count} 个文件：{name}"
+
+#: src/qualcoder/topic_model.py:89
+msgid "Light multilingual model (50+ languages). Fast, and good enough for most corpora. Recommended to start."
+msgstr "轻量级多语言模型（支持 50 余种语言）。运行快速，足以胜任大多数语料库，推荐优先使用。"
+
+#: src/qualcoder/topic_model.py:92
+msgid "Large multilingual model: more precise topics, but slower and heavier. It is the model of QualCoder's AI features, so one download serves both."
+msgstr "大型多语言模型：主题划分更精准，但速度较慢、占用空间更大。该模型与 QualCoder 的 AI 功能共用，下载一次即可兼顾两者。"
+
+#: src/qualcoder/topic_model.py:576
+msgid "BERTopic: no topics"
+msgstr "BERTopic：未发现主题"
+
+#: src/qualcoder/report_codes_by_segments.py:866
+msgid "case name"
+msgstr "个案名称"
+
+#: src/qualcoder/report_codes_by_segments.py:866
+msgid "file name"
+msgstr "文件名称"
+
+#: src/qualcoder/helpers.py:1168
+msgid ""
+"R rotate clockwise\n"
+"L rotate anti-clockwise\n"
+"+ - zoom in and out\n"
+"E Export Image"
+msgstr ""
+"R 顺时针旋转\n"
+"L 逆时针旋转\n"
+"+ - 放大和缩小\n"
+"E 导出图像"
+
+#: src/qualcoder/view_graph.py:1474
+#: src/qualcoder/view_graph.py:5630
+msgid "width"
+msgstr "宽度"
+
+#: src/qualcoder/view_graph.py:1474
+#: src/qualcoder/view_graph.py:5631
+msgid "height"
+msgstr "高度"
+
+#: src/qualcoder/view_graph.py:1482
+msgid "A/V segments"
+msgstr "音视频片段"
+
+#: src/qualcoder/view_graph.py:1493
+msgid "Duration"
+msgstr "时段"
+
+#: src/qualcoder/view_graph.py:5630
+msgid "Memo for area"
+msgstr "区域备忘录"
+
+#: src/qualcoder/merge_projects.py:550
+msgid "Text positions updated for emojis and special characters"
+msgstr "已针对表情符号和特殊字符更新文本位置"
+
+#: src/qualcoder/merge_projects.py:1185
+msgid "Adding coded segment links: "
+msgstr "正在添加编码片段链接："
+
+#: src/qualcoder/information.py:493
+msgid "Active forms: Content words (nouns, verbs, adjectives, adverbs) that reach the minimum frequency. Active forms contain meaning and are the ones used in the classifications and factor analyses."
+msgstr "活跃词形：达到最小频率的实词（名词、动词、形容词、副词）。活跃词形承载实义，是参与分类和因子分析的词形。"
+
+#: src/qualcoder/information.py:494
+msgid "Corpus: The texts to analyse. Whole documents, the texts of the selected cases, or the coded texts of the selected codes."
+msgstr "语料库：待分析的文本，可以是整篇文档、所选个案的文本，或所选编码的编码文本。"
+
+#: src/qualcoder/information.py:495
+msgid "Forms: The distinct words of the corpus."
+msgstr "词形：语料库中互不相同的词。"
+
+#: src/qualcoder/information.py:497
+msgid "Light stemming: Removes word endings to join the singular and plural of a word, and its most regular verb forms. e.g. runs, running = run"
+msgstr "轻度词干提取：去除词尾以合并词的单复数及最常见的规则动词变化形式，例如 runs、running = run。"
+
+#: src/qualcoder/information.py:498
+msgid "Partition variable: Divides the corpus to compare its parts. It can be the document, the case, the code or an attribute. When codes or cases are compared, a text with several codes or cases counts in each of them."
+msgstr "分组变量：将语料库划分为不同部分以便对比，可选文档、个案、编码或属性。按编码或个案对比时，同时属于多个编码或个案的文本会在各自组中分别计数。"
+
+#: src/qualcoder/information.py:499
+msgid "Supplementary forms: Functional or grammatical words such as pronouns, prepositions, conjunctions, articles and auxiliary verbs, and numbers. Counted in the totals, but left out of the analyses."
+msgstr "补充词形：功能词或语法词，如代词、介词、连词、冠词、助动词以及数字。计入总词次，但不参与分析计算。"
+
+#: src/qualcoder/information.py:500
+msgid "Text segments: Pieces of about 40 words, cut at the end of a sentence when possible. Used in the similarity graph, the Reinert classification and the topics."
+msgstr "文本段：约 40 个词组成的片段，尽可能在句末切分。用于相似度图、Reinert 分类和主题建模。"
+
+#: src/qualcoder/information.py:502
+msgid "Statistics tab"
+msgstr "统计标签页"
+
+#: src/qualcoder/information.py:503
+msgid "Specificities: The forms used more, or less, than expected in each category of the partition variable. With the hypergeometric method, a value of 2 means p = 0.01 and a value of 3 means p = 0.001. Negative values are for forms used less than expected."
+msgstr "词汇特异性：分组变量各组中使用频率高于或低于期望值的词形。使用超几何分布法时，数值 2 表示 p = 0.01，数值 3 表示 p = 0.001；负值表示使用频率低于期望值。"
+
+#: src/qualcoder/information.py:504
+msgid "Concordance tab"
+msgstr "语境索引标签页"
+
+#: src/qualcoder/information.py:505
+msgid "Every appearance of a word or phrase, with the words around it. Whole words are searched, unless a regular expression is used."
+msgstr "列出某个词或短语的每次出现及其上下文。默认按整词搜索，除非启用正则表达式。"
+
+#: src/qualcoder/information.py:506
+msgid "Crosstabs tab"
+msgstr "交叉表标签页"
+
+#: src/qualcoder/information.py:507
+msgid "Number of corpus segments in each combination of two variables. The McNemar test compares the same question at two times, so both variables must have the same two categories."
+msgstr "统计两个变量各种组合下的语料片段数。McNemar 检验用于比较同一问题在两个时间点的变化，因此两个变量必须具有相同的两个取值类别。"
+
+#: src/qualcoder/information.py:508
+msgid "Similarity tab"
+msgstr "相似度标签页"
+
+#: src/qualcoder/information.py:509
+msgid "Graph of the forms that appear together in the same segments. The maximum tree only keeps the strongest links that connect them."
+msgstr "展示在同一文本段中共现词形的关系图。最大生成树仅保留连接各词形的最强关联。"
+
+#: src/qualcoder/information.py:510
+msgid "Correspondence and MCA tabs"
+msgstr "对应分析与 MCA 标签页"
+
+#: src/qualcoder/information.py:511
+msgid "Correspondence: Factor map of the forms against the segments or the categories of a partition variable. Forms and categories in the same direction from the centre go together."
+msgstr "对应分析：词形与文本段或分组变量各类别之间的因子图。从中心出发位于同一方向的词形与类别关联更紧密。"
+
+#: src/qualcoder/information.py:512
+msgid "MCA: Multiple correspondence analysis. Factor map of the categories of several variables."
+msgstr "MCA：多重对应分析，展示多个变量各类别取值的因子图。"
+
+#: src/qualcoder/information.py:515
+msgid "Reinert CHD: Descending Hierarchical Classification. The largest class is divided in two at each step, up to the maximum number of classes. The text segments without any active form, and those of classes below the minimum size, stay unclassified."
+msgstr "Reinert CHD：降序层次分类。每一步将最大的聚类一分为二，直至达到最大聚类数。不含任何活跃词形的文本段，以及规模低于最小聚类大小的聚类文本段，均保持未分类状态。"
+
+#: src/qualcoder/information.py:516
+msgid "Keyness: The most characteristic forms of each class."
+msgstr "关键度：每个聚类类别最具特征性的词形。"
+
+#: src/qualcoder/information.py:520
+msgid "Noise documents: Texts in groups below the minimum number of documents per topic."
+msgstr "噪声文档：所属分组的文档数低于每个主题最少文档数阈值的文本。"
+
+#: src/qualcoder/information.py:521
+msgid "The embedding models are downloaded from the button next to the list of models, never on their own."
+msgstr "嵌入模型仅通过模型列表旁的按钮手动下载，绝不会自动下载。"
+
+#: src/qualcoder/information.py:522
+msgid "Open source text embedding model from Microsoft."
+msgstr "微软开源文本嵌入模型。"
+
+#: src/qualcoder/information.py:523
+msgid "Lightweight embedding model."
+msgstr "轻量级嵌入模型。"
+
+#: src/qualcoder/manage_references.py:893
+msgid "No text was found in these PDF files (scanned pages?). They were imported without text to code:"
+msgstr "以下 PDF 文件中未检测到文本（可能是扫描页面？）。这些文件已导入，但其中没有可供编码的文本："
+
+#: src/qualcoder/view_charts.py:125
+msgid "Code names"
+msgstr "编码名称"
+
+#: src/qualcoder/view_charts.py:126
+msgid "Code count"
+msgstr "编码计数"
+
+#: src/qualcoder/view_charts.py:127
+msgid "Total characters"
+msgstr "总字符数"
+
+#: src/qualcoder/view_charts.py:128
+msgid "Total pixels"
+msgstr "总像素数"
+
+#: src/qualcoder/view_charts.py:129
+msgid "Total millisecs"
+msgstr "总毫秒数"
+
+#: src/qualcoder/view_charts.py:214
+msgid "Bar"
+msgstr "条形图"
+
+#: src/qualcoder/view_charts.py:215
+msgid "Pie"
+msgstr "饼图"
+
+#: src/qualcoder/view_charts.py:216
+msgid "Radar"
+msgstr "雷达图"
+
+#: src/qualcoder/view_charts.py:217
+msgid "Sunburst"
+msgstr "旭日图"
+
+#: src/qualcoder/view_charts.py:218
+msgid "Treemap"
+msgstr "矩形树图"
+
+#: src/qualcoder/view_charts.py:219
+msgid "Icicle"
+msgstr "冰柱图"
+
+#: src/qualcoder/view_charts.py:220
+msgid "Sankey"
+msgstr "桑基图"
+
+#: src/qualcoder/view_charts.py:221
+msgid "Stacked bar"
+msgstr "堆叠条形图"
+
+#: src/qualcoder/view_charts.py:223
+msgid "Matrix"
+msgstr "矩阵图"
+
+#: src/qualcoder/view_charts.py:224
+#: src/qualcoder/view_charts.py:1233
+#: src/qualcoder/view_charts.py:3717
+msgid "Coding history"
+msgstr "编码历史"
+
+#: src/qualcoder/view_charts.py:225
+msgid "Word cloud"
+msgstr "词云"
+
+#: src/qualcoder/view_charts.py:226
+msgid "Attributes - bar (character)"
+msgstr "属性 - 条形图（字符型）"
+
+#: src/qualcoder/view_charts.py:227
+msgid "Attributes - histogram (numeric)"
+msgstr "属性 - 直方图（数值型）"
+
+#: src/qualcoder/view_charts.py:233
+msgid "Horizontal"
+msgstr "水平"
+
+#: src/qualcoder/view_charts.py:234
+msgid "Vertical"
+msgstr "垂直"
+
+#: src/qualcoder/view_charts.py:239
+msgid "Overlap and Inclusion"
+msgstr "重叠与包含"
+
+#: src/qualcoder/view_charts.py:240
+msgid "Overlap, Inclusion and Exact"
+msgstr "重叠、包含与完全重合"
+
+#: src/qualcoder/view_charts.py:256
+msgid "Word cloud from coded text, memos, annotations, or a code cloud"
+msgstr "基于编码文本、备忘录、批注或编码频次生成词云"
+
+#: src/qualcoder/view_charts.py:294
+msgid "Rectangular"
+msgstr "矩形"
+
+#: src/qualcoder/view_charts.py:295
+msgid "Circular"
+msgstr "圆形"
+
+#: src/qualcoder/view_charts.py:296
+msgid "Triangular"
+msgstr "三角形"
+
+#: src/qualcoder/view_charts.py:485
+#: src/qualcoder/view_charts.py:599
+msgid "Select a chart type and data to preview."
+msgstr "请选择图表类型和数据以预览。"
+
+#: src/qualcoder/view_charts.py:536
+msgid "Co-occurrence (text)"
+msgstr "编码共现（文本）"
+
+#: src/qualcoder/view_charts.py:538
+msgid "Codes by document"
+msgstr "按文档统计编码"
+
+#: src/qualcoder/view_charts.py:541
+msgid "Codes by file (% of file)"
+msgstr "按文件统计编码（占文件百分比）"
+
+#: src/qualcoder/view_charts.py:543
+msgid "Codes by case (% of case)"
+msgstr "按个案统计编码（占个案百分比）"
+
+#: src/qualcoder/view_charts.py:546
+msgid "Codes created and applied"
+msgstr "编码创建与应用"
+
+#: src/qualcoder/view_charts.py:547
+msgid "Applications only"
+msgstr "仅编码应用"
+
+#: src/qualcoder/view_charts.py:548
+msgid "Creations only"
+msgstr "仅编码创建"
+
+#: src/qualcoder/view_charts.py:556
+msgid "Code co-occurrence"
+msgstr "编码共现"
+
+#: src/qualcoder/view_charts.py:559
+msgid "Code memos"
+msgstr "编码备忘录"
+
+#: src/qualcoder/view_charts.py:560
+msgid "Coded segment memos"
+msgstr "编码片段备忘录"
+
+#: src/qualcoder/view_charts.py:561
+msgid "All memos and annotations"
+msgstr "全部备忘录与批注"
+
+#: src/qualcoder/view_charts.py:562
+msgid "Code cloud - codes sized by frequency"
+msgstr "编码云 - 按频次缩放编码字号"
+
+#: src/qualcoder/view_charts.py:612
+msgid "No coded text found for the current selection."
+msgstr "当前选择下未找到编码文本。"
+
+#: src/qualcoder/view_charts.py:621
+msgid "No data to display for the current selection."
+msgstr "当前选择下没有可显示的数据。"
+
+#: src/qualcoder/view_charts.py:630
+msgid "Could not build the chart: "
+msgstr "无法生成图表："
+
+#: src/qualcoder/view_charts.py:798
+msgid "Click on a word to see its segments, right click to exclude or hide it"
+msgstr "单击词语查看对应片段，右键单击将其排除或隐藏"
+
+#: src/qualcoder/view_charts.py:812
+msgid "Click to see the coded segments"
+msgstr "单击查看编码片段"
+
+#: src/qualcoder/view_charts.py:1066
+#: src/qualcoder/view_charts.py:1082
+msgid "Chart exported"
+msgstr "图表已导出"
+
+#: src/qualcoder/view_charts.py:1094
+#: src/qualcoder/view_charts.py:1107
+msgid "Exported"
+msgstr "已导出"
+
+#: src/qualcoder/view_charts.py:1096
+msgid "Chart data exported"
+msgstr "图表数据已导出"
+
+#: src/qualcoder/view_charts.py:1106
+msgid "Content"
+msgstr "内容"
+
+#: src/qualcoder/view_charts.py:1121
+msgid "Word"
+msgstr "词"
+
+#: src/qualcoder/view_charts.py:1143
+msgid "Chart"
+msgstr "图表"
+
+#: src/qualcoder/view_charts.py:1143
+#: src/qualcoder/manage_references_import.py:217
+msgid "Title"
+msgstr "标题"
+
+#: src/qualcoder/view_charts.py:1232
+msgid "Download data (CSV)"
+msgstr "下载数据 (CSV)"
+
+#: src/qualcoder/view_charts.py:1832
+msgid "Excluded"
+msgstr "已排除"
+
+#: src/qualcoder/view_charts.py:1832
+msgid "Hidden"
+msgstr "已隐藏"
+
+#: src/qualcoder/view_charts.py:1852
+msgid "Exclude: "
+msgstr "排除："
+
+#: src/qualcoder/view_charts.py:1853
+msgid "Not counted, as a stop word. Another word can take its place."
+msgstr "按停用词处理且不计入统计，其他词可递补显示。"
+
+#: src/qualcoder/view_charts.py:1854
+msgid "Hide: "
+msgstr "隐藏："
+
+#: src/qualcoder/view_charts.py:1855
+msgid "Not drawn until Charts is opened again. No other word takes its place."
+msgstr "在重新打开图表前不绘制此词，且不会由其他词递补。"
+
+#: src/qualcoder/view_charts.py:1871
+msgid "Remove from list"
+msgstr "从列表中移除"
+
+#: src/qualcoder/view_charts.py:1880
+#: src/qualcoder/view_charts.py:1885
+msgid "Add word"
+msgstr "添加词"
+
+#: src/qualcoder/view_charts.py:1880
+msgid "Word to exclude:"
+msgstr "要排除的词："
+
+#: src/qualcoder/view_charts.py:1885
+msgid "Type a single word."
+msgstr "请输入单个词。"
+
+#: src/qualcoder/view_charts.py:1904
+msgid "Words added: "
+msgstr "已添加词数："
+
+#: src/qualcoder/view_charts.py:1906
+msgid "Lines skipped, not a single word: "
+msgstr "已跳过非单个词的行数："
+
+#: src/qualcoder/view_charts.py:1907
+msgid "Import stop words"
+msgstr "导入停用词"
+
+#: src/qualcoder/view_charts.py:1913
+msgid "There are no excluded words."
+msgstr "当前没有已排除的词。"
+
+#: src/qualcoder/view_charts.py:1924
+msgid "List exported"
+msgstr "列表已导出"
+
+#: src/qualcoder/view_charts.py:1946
+msgid "Excluded words"
+msgstr "已排除词"
+
+#: src/qualcoder/view_charts.py:1947
+msgid "Hidden words"
+msgstr "已隐藏词"
+
+#: src/qualcoder/view_charts.py:2779
+msgid "Radar - code frequency"
+msgstr "雷达图 - 编码频次"
+
+#: src/qualcoder/view_charts.py:3382
+msgid "Sankey - code co-occurrence in text"
+msgstr "桑基图 - 文本编码共现"
+
+#: src/qualcoder/view_charts.py:3470
+msgid "Sankey - codes by case"
+msgstr "桑基图 - 按个案统计编码"
+
+#: src/qualcoder/view_charts.py:3472
+msgid "Sankey - codes by document"
+msgstr "桑基图 - 按文档统计编码"
+
+#: src/qualcoder/view_charts.py:3582
+msgid "Coding matrix - codes by case"
+msgstr "编码矩阵 - 按个案统计编码"
+
+#: src/qualcoder/view_charts.py:3585
+msgid "Coding matrix - codes by file"
+msgstr "编码矩阵 - 按文件统计编码"
+
+#: src/qualcoder/view_charts.py:3588
+msgid "(% of column)"
+msgstr "（占列百分比）"
+
+#: src/qualcoder/view_charts.py:3657
+msgid "Code relations matrix"
+msgstr "编码关系矩阵"
+
+#: src/qualcoder/view_charts.py:3682
+#: src/qualcoder/view_charts.py:3712
+#: src/qualcoder/view_charts.py:3719
+msgid "Creation"
+msgstr "创建"
+
+#: src/qualcoder/view_charts.py:3697
+#: src/qualcoder/view_charts.py:3713
+#: src/qualcoder/view_charts.py:3720
+msgid "Application"
+msgstr "应用"
+
+#: src/qualcoder/view_charts.py:3714
+msgid "Codes created"
+msgstr "已创建编码"
+
+#: src/qualcoder/view_charts.py:3715
+msgid "Coding applications"
+msgstr "编码应用次数"
+
+#: src/qualcoder/view_charts.py:3730
+msgid "Document: "
+msgstr "文档："
+
+#: src/qualcoder/view_charts.py:3733
+msgid "Event"
+msgstr "事件"
+
+#: src/qualcoder/view_charts.py:3816
+msgid "Code co-occurrence heatmap"
+msgstr "编码共现热力图"
+
+#: src/qualcoder/code_tree.py:920
+msgid "No new coding was added, so the coded segment memo was not saved."
+msgstr "未新增编码片段，因此未保存编码片段备忘录。"
+
+#: src/qualcoder/code_tree.py:943
+msgid "Coded segment memo"
+msgstr "编码片段备忘录"
+
+#: src/qualcoder/code_tree.py:944
+msgid "The text of the memo was copied to the clipboard."
+msgstr "备忘录文本已复制到剪贴板。"
+
+#: src/qualcoder/__main__.py:3630
+msgid "Text positions update"
+msgstr "文本位置更新"
+
+#: src/qualcoder/__main__.py:3632
+msgid "Text positions updated. See the journal for details."
+msgstr "文本位置已更新，详情请查看日志。"
+
+#: src/qualcoder/__main__.py:3641
+msgid "Text positions could not be updated, so the project was not opened. The saved positions were not changed."
+msgstr "无法更新文本位置，因此未打开项目。已保存的位置未做更改。"
+
+#: src/qualcoder/__main__.py:3645
+msgid "Check that the project folder can be written to and that the disk has free space, then open the project again."
+msgstr "请检查项目文件夹是否可写且磁盘空间充足，然后重新打开项目。"
+
+#: src/qualcoder/__main__.py:3648
+msgid "This is an error in QualCoder, please report it with this message. The project still opens with the earlier version of QualCoder."
+msgstr "这是 QualCoder 的程序错误，请附带此消息反馈给开发者。该项目仍可使用旧版 QualCoder 打开。"
+
+#: src/qualcoder/__main__.py:3672
+msgid "Coded text segments that are not at their saved coded text: "
+msgstr "未位于所保存编码文本位置的编码文本片段数："
+
+#: src/qualcoder/__main__.py:3676
+msgid "To check them: Manage files, right click on the file name, Check coded text positions."
+msgstr "核查方法：进入“管理文件”，右键单击文件名，选择“检查编码文本位置”。"
+
+#: src/qualcoder/__main__.py:4129
+msgid "Deleting segment links to deleted codings: "
+msgstr "正在删除指向已删除编码片段的链接："
+
+#: src/qualcoder/code_new.py:97
+msgid "Click a color to add it to the quick list or remove it."
+msgstr "单击颜色以将其添加到快捷列表或从中移除。"
+
+#: src/qualcoder/code_new.py:121
+#: src/qualcoder/code_new.py:143
+msgid "Quick colors"
+msgstr "快捷颜色"
+
+#: src/qualcoder/code_new.py:133
+msgid "The quick list is full"
+msgstr "快捷列表已满"
+
+#: src/qualcoder/code_new.py:134
+msgid "Remove a color to add another."
+msgstr "请先移除一个颜色，再添加新颜色。"
+
+#: src/qualcoder/code_new.py:143
+msgid "Choose at least one color."
+msgstr "请至少选择一种颜色。"
+
+#: src/qualcoder/code_new.py:213
+msgid "New category"
+msgstr "新建类别"
+
+#: src/qualcoder/code_new.py:215
+msgid "New category in: "
+msgstr "在此类别下新建类别："
+
+#: src/qualcoder/code_new.py:215
+msgid "New code in: "
+msgstr "新建编码，所属上级："
+
+#: src/qualcoder/code_new.py:222
+msgid "Edit category"
+msgstr "编辑类别"
+
+#: src/qualcoder/code_new.py:222
+msgid "Edit code"
+msgstr "编辑编码"
+
+#: src/qualcoder/code_new.py:234
+msgid "Category memo"
+msgstr "类别备忘录"
+
+#: src/qualcoder/code_new.py:269
+msgid "Type a new name"
+msgstr "输入新名称"
+
+#: src/qualcoder/code_new.py:271
+msgid "Type a name or choose an existing category"
+msgstr "输入名称或选择已有类别"
+
+#: src/qualcoder/code_new.py:273
+msgid "Type a name or choose an existing code"
+msgstr "输入名称或选择已有编码"
+
+#: src/qualcoder/code_new.py:391
+msgid "already used by another code or category"
+msgstr "已被其他编码或类别使用"
+
+#: src/qualcoder/code_new.py:393
+msgid "existing code, it will be applied"
+msgstr "已有编码，将直接应用"
+
+#: src/qualcoder/code_new.py:395
+msgid "existing category, its memo can be changed"
+msgstr "已有类别，可修改其备忘录"
+
+#: src/qualcoder/code_new.py:397
+msgid "existing code, its color and memo can be changed"
+msgstr "已有编码，可修改其颜色和备忘录"
+
+#: src/qualcoder/code_new.py:496
+msgid "Right click to remove it from the quick list."
+msgstr "右键单击将其从快捷列表中移除。"
+
+#: src/qualcoder/code_new.py:550
+msgid "Remove from the quick list"
+msgstr "从快捷列表中移除"
+
+#: src/qualcoder/code_new.py:552
+msgid "Restore default colors"
+msgstr "恢复默认颜色"
+
+#: src/qualcoder/report_cooccurrence.py:967
+#: src/qualcoder/dialog_text_stats.py:261
+msgid "Coders"
+msgstr "编码员"
+
+#: src/qualcoder/manage_references_import.py:217
+msgid "Creator"
+msgstr "创作者"
+
+#: src/qualcoder/manage_references_import.py:300
+msgid "Loading..."
+msgstr "正在加载..."
+
+#: src/qualcoder/manage_references_import.py:317
+msgid "All types"
+msgstr "全部类型"
+
+#: src/qualcoder/manage_references_import.py:432
+msgid "References: "
+msgstr "参考文献："
+
+#: src/qualcoder/cases.py:496
+msgid "Cannot import from xlsx, only one row in file"
+msgstr "无法从 XLSX 文件导入，文件中只有一行"
+
+#: src/qualcoder/ris.py:458
+msgid "The references file could not be read: "
+msgstr "无法读取参考文献文件："
+
+#: src/qualcoder/ris.py:465
+msgid "Records skipped, no TY line: "
+msgstr "因缺少 TY 行跳过的记录数："
+
+#: src/qualcoder/ris.py:517
+#: src/qualcoder/manage_references_import_zotero.py:726
+msgid "References not imported: "
+msgstr "未导入参考文献："
+
+#: src/qualcoder/dialog_text_stats.py:274
+msgid "the selected items no longer exist, so all are used again: "
+msgstr "所选条目已不存在，已恢复为全部条目："
+
+#: src/qualcoder/dialog_text_stats.py:312
+msgid "Hypergeometric (Lafon)"
+msgstr "超几何分布 (Lafon)"
+
+#: src/qualcoder/dialog_text_stats.py:313
+#: src/qualcoder/dialog_text_stats.py:318
+msgid "Chi-square"
+msgstr "卡方检验"
+
+#: src/qualcoder/dialog_text_stats.py:314
+msgid "Corpus order"
+msgstr "语料库顺序"
+
+#: src/qualcoder/dialog_text_stats.py:315
+msgid "Right context (KWIC)"
+msgstr "右语境 (KWIC)"
+
+#: src/qualcoder/dialog_text_stats.py:316
+#: src/qualcoder/dialog_text_stats.py:1076
+msgid "Left context"
+msgstr "左语境"
+
+#: src/qualcoder/dialog_text_stats.py:317
+#: src/qualcoder/dialog_text_stats.py:1076
+msgid "Match"
+msgstr "匹配项"
+
+#: src/qualcoder/dialog_text_stats.py:319
+msgid "McNemar (2x2)"
+msgstr "McNemar 检验 (2×2)"
+
+#: src/qualcoder/dialog_text_stats.py:320
+#: src/qualcoder/dialog_text_stats.py:330
+msgid "Text segments (Reinert size)"
+msgstr "文本段（Reinert 大小）"
+
+#: src/qualcoder/dialog_text_stats.py:321
+#: src/qualcoder/dialog_text_stats.py:331
+msgid "Corpus segments"
+msgstr "语料片段"
+
+#: src/qualcoder/dialog_text_stats.py:327
+msgid "Log-likelihood ratio"
+msgstr "对数似然比"
+
+#: src/qualcoder/dialog_text_stats.py:329
+msgid "Document proportion"
+msgstr "文档占比差"
+
+#: src/qualcoder/dialog_text_stats.py:385
+msgid "Statistics report (HTML)"
+msgstr "统计报告 (HTML)"
+
+#: src/qualcoder/dialog_text_stats.py:386
+msgid "Statistics report (ODT)"
+msgstr "统计报告 (ODT)"
+
+#: src/qualcoder/dialog_text_stats.py:387
+msgid "Frequencies (CSV)"
+msgstr "频率表 (CSV)"
+
+#: src/qualcoder/dialog_text_stats.py:388
+msgid "Specificities (CSV)"
+msgstr "词汇特异性 (CSV)"
+
+#: src/qualcoder/dialog_text_stats.py:389
+msgid "Specificities report (HTML)"
+msgstr "词汇特异性报告 (HTML)"
+
+#: src/qualcoder/dialog_text_stats.py:391
+msgid "Concordance (CSV)"
+msgstr "语境索引 (CSV)"
+
+#: src/qualcoder/dialog_text_stats.py:393
+msgid "Crosstab (CSV)"
+msgstr "交叉表 (CSV)"
+
+#: src/qualcoder/dialog_text_stats.py:395
+msgid "Similarity graph (PNG)"
+msgstr "相似度图 (PNG)"
+
+#: src/qualcoder/dialog_text_stats.py:397
+#: src/qualcoder/dialog_text_stats.py:400
+#: src/qualcoder/dialog_text_stats.py:406
+msgid "Factor map (PNG)"
+msgstr "因子图 (PNG)"
+
+#: src/qualcoder/dialog_text_stats.py:398
+#: src/qualcoder/dialog_text_stats.py:401
+msgid "Coordinates (CSV)"
+msgstr "坐标 (CSV)"
+
+#: src/qualcoder/dialog_text_stats.py:403
+msgid "Classification (CSV)"
+msgstr "分类结果 (CSV)"
+
+#: src/qualcoder/dialog_text_stats.py:404
+msgid "Keyness of the classes (CSV)"
+msgstr "聚类关键度 (CSV)"
+
+#: src/qualcoder/dialog_text_stats.py:405
+msgid "Dendrogram (PNG)"
+msgstr "树状图 (PNG)"
+
+#: src/qualcoder/dialog_text_stats.py:408
+msgid "Topics (CSV)"
+msgstr "主题 (CSV)"
+
+#: src/qualcoder/dialog_text_stats.py:409
+msgid "Topic sizes chart (PNG)"
+msgstr "主题规模图 (PNG)"
+
+#: src/qualcoder/dialog_text_stats.py:410
+msgid "Distribution chart (PNG)"
+msgstr "主题分布图 (PNG)"
+
+#: src/qualcoder/dialog_text_stats.py:588
+msgid "Select coders"
+msgstr "选择编码员"
+
+#: src/qualcoder/dialog_text_stats.py:607
+msgid "all (case texts)"
+msgstr "全部（个案文本）"
+
+#: src/qualcoder/dialog_text_stats.py:647
+msgid "The selected variable has no values in the corpus: "
+msgstr "所选变量在语料库中没有任何取值："
+
+#: src/qualcoder/dialog_text_stats.py:670
+msgid "Building the corpus..."
+msgstr "正在构建语料库..."
+
+#: src/qualcoder/dialog_text_stats.py:724
+msgid "The selected partition variable no longer exists and was reset: "
+msgstr "所选分组变量已不存在，已重置："
+
+#: src/qualcoder/dialog_text_stats.py:769
+msgid "The previous calculation is still finishing in the background. Try again in a moment."
+msgstr "上一次计算仍在后台收尾中，请稍后再试。"
+
+#: src/qualcoder/dialog_text_stats.py:808
+msgid "Calculation cancelled."
+msgstr "计算已取消。"
+
+#: src/qualcoder/dialog_text_stats.py:937
+msgid "Calculating the text statistics..."
+msgstr "正在计算文本统计..."
+
+#: src/qualcoder/dialog_text_stats.py:1007
+msgid "Writing the report..."
+msgstr "正在生成报告..."
+
+#: src/qualcoder/dialog_text_stats.py:1041
+msgid "Empty search"
+msgstr "搜索内容为空"
+
+#: src/qualcoder/dialog_text_stats.py:1041
+msgid "Enter a word or phrase to search"
+msgstr "请输入要搜索的词或短语"
+
+#: src/qualcoder/dialog_text_stats.py:1051
+msgid "Searching the corpus..."
+msgstr "正在语料库中搜索..."
+
+#: src/qualcoder/dialog_text_stats.py:1060
+msgid "Hits: "
+msgstr "命中数："
+
+#: src/qualcoder/dialog_text_stats.py:1062
+msgid "shown"
+msgstr "条已显示"
+
+#: src/qualcoder/dialog_text_stats.py:1064
+msgid "Concordance: "
+msgstr "语境索引："
+
+#: src/qualcoder/dialog_text_stats.py:1064
+msgid "hits for "
+msgstr "处命中，检索词 "
+
+#: src/qualcoder/dialog_text_stats.py:1076
+msgid "Right context"
+msgstr "右语境"
+
+#: src/qualcoder/dialog_text_stats.py:1078
+msgid "Concordance CSV exported to: "
+msgstr "语境索引 CSV 已导出到："
+
+#: src/qualcoder/dialog_text_stats.py:1091
+msgid "Select a row variable"
+msgstr "请选择一个行变量"
+
+#: src/qualcoder/dialog_text_stats.py:1112
+#: src/qualcoder/dialog_text_stats.py:1113
+#: src/qualcoder/irastats/crosstabs.py:206
+#: src/qualcoder/irastats/crosstabs.py:209
+msgid "total"
+msgstr "总计"
+
+#: src/qualcoder/dialog_text_stats.py:1126
+msgid "Crosstab: "
+msgstr "交叉表："
+
+#: src/qualcoder/dialog_text_stats.py:1139
+#: src/qualcoder/irastats/crosstabs.py:215
+msgid "Cramer's V"
+msgstr "Cramer's V"
+
+#: src/qualcoder/dialog_text_stats.py:1143
+msgid "McNemar test"
+msgstr "McNemar 检验"
+
+#: src/qualcoder/dialog_text_stats.py:1144
+msgid "The McNemar test compares the same question at two times, so both variables must have the same two categories. The chi-square test is shown instead."
+msgstr "McNemar 检验用于比较同一问题在两个时间点的变化，因此两个变量必须具有相同的两个取值类别。已改用卡方检验显示结果。"
+
+#: src/qualcoder/dialog_text_stats.py:1168
+msgid "Crosstab CSV exported to: "
+msgstr "交叉表 CSV 已导出到："
+
+#: src/qualcoder/dialog_text_stats.py:1215
+msgid "Community"
+msgstr "社群"
+
+#: src/qualcoder/dialog_text_stats.py:1280
+msgid "seg"
+msgstr "段"
+
+#: src/qualcoder/dialog_text_stats.py:1284
+msgid "A correspondence analysis needs at least two categories or segments to compare."
+msgstr "对应分析至少需要两个可供比较的类别取值或文本段。"
+
+#: src/qualcoder/dialog_text_stats.py:1290
+msgid "Calculating the correspondence analysis..."
+msgstr "正在计算对应分析..."
+
+#: src/qualcoder/dialog_text_stats.py:1352
+msgid "MCA"
+msgstr "多重对应分析 (MCA)"
+
+#: src/qualcoder/dialog_text_stats.py:1353
+msgid "A single variable gives a plain correspondence analysis; check at least two variables for a multiple correspondence analysis."
+msgstr "单个变量仅构成普通对应分析；请至少勾选两个变量以执行多重对应分析。"
+
+#: src/qualcoder/dialog_text_stats.py:1362
+msgid "Computing the multiple correspondence analysis..."
+msgstr "正在计算多重对应分析..."
+
+#: src/qualcoder/dialog_text_stats.py:1372
+msgid "Variables: "
+msgstr "变量数："
+
+#: src/qualcoder/dialog_text_stats.py:1373
+msgid "Modalities: "
+msgstr "类别取值数："
+
+#: src/qualcoder/dialog_text_stats.py:1374
+msgid "Individuals: "
+msgstr "个体数："
+
+#: src/qualcoder/dialog_text_stats.py:1376
+msgid "MCA: "
+msgstr "多重对应分析 (MCA)："
+
+#: src/qualcoder/dialog_text_stats.py:1376
+msgid "axes, "
+msgstr "个坐标轴，"
+
+#: src/qualcoder/dialog_text_stats.py:1377
+#: src/qualcoder/irastats/ca.py:228
+#: src/qualcoder/irastats/ca.py:385
+msgid "modalities"
+msgstr "类别取值"
+
+#: src/qualcoder/dialog_text_stats.py:1389
+#: src/qualcoder/irastats/ca.py:388
+msgid "Multiple correspondence analysis"
+msgstr "多重对应分析"
+
+#: src/qualcoder/dialog_text_stats.py:1393
+msgid "MCA factor map exported to: "
+msgstr "多重对应分析 (MCA) 因子图已导出到："
+
+#: src/qualcoder/dialog_text_stats.py:1399
+msgid "Variable"
+msgstr "变量"
+
+#: src/qualcoder/dialog_text_stats.py:1402
+msgid "MCA modality coordinates exported to: "
+msgstr "多重对应分析 (MCA) 类别取值坐标已导出到："
+
+#: src/qualcoder/dialog_text_stats.py:1444
+msgid "Classified: "
+msgstr "已分类："
+
+#: src/qualcoder/dialog_text_stats.py:1446
+msgid "Minimum size of a class: "
+msgstr "最小聚类大小："
+
+#: src/qualcoder/dialog_text_stats.py:1450
+msgid "classified"
+msgstr "已分类"
+
+#: src/qualcoder/dialog_text_stats.py:1531
+msgid "Classified text segments"
+msgstr "已分类文本段"
+
+#: src/qualcoder/dialog_text_stats.py:1532
+#: src/qualcoder/dialog_text_stats.py:1534
+msgid "Text segments"
+msgstr "文本段"
+
+#: src/qualcoder/dialog_text_stats.py:1549
+msgid "Sign"
+msgstr "符号"
+
+#: src/qualcoder/dialog_text_stats.py:1551
+msgid "Class keyness CSV exported to: "
+msgstr "聚类关键度 CSV 已导出到："
+
+#: src/qualcoder/dialog_text_stats.py:1556
+msgid "Reinert dendrogram exported to: "
+msgstr "Reinert 树状图已导出到："
+
+#: src/qualcoder/dialog_text_stats.py:1561
+msgid "Reinert factor map exported to: "
+msgstr "Reinert 因子图已导出到："
+
+#: src/qualcoder/dialog_text_stats.py:1603
+msgid "Loading the BERT model and computing the topics - please wait..."
+msgstr "正在加载 BERT 模型并计算主题，请稍候..."
+
+#: src/qualcoder/dialog_text_stats.py:1618
+#: src/qualcoder/dialog_text_stats.py:1806
+msgid "BERT embeddings unavailable"
+msgstr "BERT 嵌入不可用"
+
+#: src/qualcoder/dialog_text_stats.py:1639
+msgid "Texts of which only the beginning was read, as they are too long for the model: "
+msgstr "因超出模型长度限制而仅读取开头部分的文本数："
+
+#: src/qualcoder/dialog_text_stats.py:1642
+#: src/qualcoder/dialog_text_stats.py:1702
+msgid "No topic reaches the minimum number of documents."
+msgstr "没有任何主题达到最少文档数要求。"
+
+#: src/qualcoder/dialog_text_stats.py:1700
+msgid "Choose a variable in \"Distribution by variable\" to see how the topics spread across its values."
+msgstr "请在“按变量分布”中选择一个变量，以查看主题在其各取值间的分布情况。"
+
+#: src/qualcoder/dialog_text_stats.py:1704
+msgid "The selected variable has no values in the analysed units: "
+msgstr "所选变量在所分析单元中没有任何取值："
+
+#: src/qualcoder/dialog_text_stats.py:1706
+msgid "Texts left out, as they have no value for this variable: "
+msgstr "因缺少该变量取值而排除的文本数："
+
+#: src/qualcoder/dialog_text_stats.py:1708
+msgid "When several cases share a document, select the cases in the Corpus tab to compare them."
+msgstr "当多个个案共享同一文档时，请在“语料库”标签页中选择这些个案以进行对比。"
+
+#: src/qualcoder/dialog_text_stats.py:1754
+msgid "Topic sizes chart exported to: "
+msgstr "主题规模图已导出到："
+
+#: src/qualcoder/dialog_text_stats.py:1759
+msgid "Topic distribution chart exported to: "
+msgstr "主题分布图已导出到："
+
+#: src/qualcoder/dialog_text_stats.py:1819
+msgid "Model not downloaded"
+msgstr "模型未下载"
+
+#: src/qualcoder/dialog_text_stats.py:1820
+msgid ""
+"The embedding model {name} is not on this computer. Topics does not download models on its own.\n"
+"Open the model manager to download it?"
+msgstr ""
+"此计算机上尚未安装嵌入模型 {name}。主题模块不会自动下载模型。\n"
+"是否打开模型管理器进行下载？"
+
+#: src/qualcoder/manage_references_import_zotero.py:532
+msgid "Connecting to Zotero..."
+msgstr "正在连接到 Zotero..."
+
+#: src/qualcoder/manage_references_import_zotero.py:589
+msgid "My Library"
+msgstr "我的文库"
+
+#: src/qualcoder/irastats/report_html.py:79
+msgid "First {shown} of {total} rows. The exported files have all of them."
+msgstr "仅显示前 {shown} 行（共 {total} 行）。导出文件包含全部行。"
+
+#: src/qualcoder/irastats/report_html.py:100
+msgid "Segments = the analysed text units (coded texts of the selected codes, texts of the selected cases, or whole documents); Occurrences = total number of words; Forms = distinct word forms after normalisation; Active forms = forms used in the analyses: they reach the minimum frequency and are not function words (articles, pronouns, prepositions...), which are supplementary forms; Hapax = forms occurring only once."
+msgstr "语料片段 = 所分析的文本单元（所选编码的编码文本、所选个案的文本或整篇文档）；词次 = 词的总出现次数；词形 = 规范化后的不同词形；活跃词形 = 参与分析的词形，须达到最小频率且不属于功能词（冠词、代词、介词等，归为补充词形）；单现词 = 仅出现一次的词形。"
+
+#: src/qualcoder/irastats/report_html.py:137
+#: src/qualcoder/irastats/report_odt.py:95
+msgid "Method"
+msgstr "方法"
+
+#: src/qualcoder/irastats/report_html.py:139
+#: src/qualcoder/irastats/report_odt.py:100
+msgid "No form reaches the probability threshold."
+msgstr "没有词形达到概率阈值。"
+
+#: src/qualcoder/irastats/report_html.py:167
+msgid "Select a partition variable to also calculate its specificities."
+msgstr "选择分组变量以同时计算其词汇特异性。"
+
+#: src/qualcoder/irastats/specificites.py:181
+msgid "hypergeometric (Lafon)"
+msgstr "超几何分布 (Lafon)"
+
+#: src/qualcoder/irastats/specificites.py:181
+msgid "chi-square"
+msgstr "卡方"
+
+#: src/qualcoder/irastats/reinert.py:355
+msgid "Too few text segments contain active forms to classify them."
+msgstr "包含活跃词形的文本段过少，无法进行分类。"
+
+#: src/qualcoder/irastats/reinert.py:560
+msgid "No text segment in the corpus."
+msgstr "语料库中没有文本段。"
+
+#: src/qualcoder/irastats/ca.py:105
+msgid "There is no text to analyse."
+msgstr "没有可供分析的文本。"
+
+#: src/qualcoder/irastats/ca.py:191
+#: src/qualcoder/irastats/ca.py:196
+msgid "Axis"
+msgstr "轴"
+
+#: src/qualcoder/irastats/ca.py:194
+msgid "There is only one axis: the height has no meaning"
+msgstr "仅有一个坐标轴：纵轴高度无实际含义"
+
+#: src/qualcoder/irastats/ca.py:227
+msgid "forms"
+msgstr "词形"
+
+#: src/qualcoder/irastats/ca.py:334
+msgid "The selected variables have no values in the corpus."
+msgstr "所选变量在语料库中没有任何取值。"
+
+#: src/qualcoder/irastats/ca.py:384
+msgid "individuals"
+msgstr "个体"
+
+#: src/qualcoder/irastats/lexicon.py:105
+msgid "No active form reaches the minimum frequency. Lower it and try again."
+msgstr "没有活跃词形达到最小频率。请调低最小频率后重试。"
+
+#: src/qualcoder/irastats/concordance.py:69
+msgid "Invalid regular expression: "
+msgstr "无效的正则表达式："
+
+#: src/qualcoder/irastats/similarity.py:231
+msgid "Similarity graph (empty)"
+msgstr "相似度图（空）"
+
+#: src/qualcoder/irastats/descstats.py:102
+msgid "active"
+msgstr "活跃"
+
+#: src/qualcoder/irastats/descstats.py:102
+msgid "supplementary"
+msgstr "补充"

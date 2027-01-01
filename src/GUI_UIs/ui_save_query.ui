@@ -31,6 +31,16 @@
     <widget class="QLineEdit" name="lineEdit_name"/>
    </item>
    <item>
+    <widget class="QLabel" name="label_name_in_use">
+     <property name="styleSheet">
+      <string notr="true">color: #d9534f;</string>
+     </property>
+     <property name="text">
+      <string>This name is already used. Choose another name.</string>
+     </property>
+    </widget>
+   </item>
+   <item>
     <widget class="QLabel" name="label">
      <property name="text">
       <string>Query Group</string>

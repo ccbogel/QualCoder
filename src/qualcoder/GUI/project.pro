@@ -22,6 +22,7 @@ ui_dialog_colour_selector.py \
 ui_dialog_confirm_delete.py \
 ui_dialog_cooccurrence.py \
 ui_dialog_graph.py \
+ui_dialog_graph_appearance.py \
 ui_dialog_graph_models.py \
 ui_dialog_graph_picker.py \
 ui_dialog_import.py \

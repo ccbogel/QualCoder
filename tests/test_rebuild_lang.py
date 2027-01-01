@@ -3,6 +3,7 @@ from tempfile import TemporaryDirectory
 from unittest import TestCase
 from unittest.mock import patch
 
+import polib
 from lxml import etree
 
 import rebuild_lang
@@ -60,6 +61,36 @@ class TestQtTranslationUpdate(TestCase):
             tree = etree.parse(str(ts_path))
             sources = tree.xpath("//message/source/text()")
             self.assertEqual(["Active", "Pending"], sources)
+
+    def test_update_po_files_removes_inactive_entries(self):
+        with TemporaryDirectory() as temp_dir:
+            po_path = Path(temp_dir) / "de.po"
+            po_path.write_text(
+                'msgid ""\n'
+                'msgstr "Content-Type: text/plain; charset=UTF-8\\n"\n\n'
+                'msgid "Active"\n'
+                'msgstr "Aktiv"\n\n'
+                '#, fuzzy\n'
+                'msgid "Pending"\n'
+                'msgstr "Alt"\n\n'
+                'msgid "Untranslated"\n'
+                'msgstr ""\n\n'
+                '#~ msgid "Old"\n'
+                '#~ msgstr ""\n'
+                '#~ "Veraltet"\n',
+                encoding="utf-8",
+            )
+            pot_path = Path(temp_dir) / "qualcoder.pot"
+            pot_path.touch()
+
+            with patch.object(rebuild_lang, "run_subprocess", return_value=True):
+                result = rebuild_lang.update_po_files(temp_dir, pot_path)
+
+            po = polib.pofile(str(po_path))
+            self.assertTrue(result)
+            self.assertEqual(["Active", "Pending", "Untranslated"], [entry.msgid for entry in po])
+            self.assertIn("fuzzy", po[1].flags)
+            self.assertEqual([], po.obsolete_entries())
 
     def test_analyze_po_counts_translated_fuzzy_and_untranslated(self):
         with TemporaryDirectory() as temp_dir:
@@ -206,4 +237,5 @@ class TestPlaceholderCheck(TestCase):
         self.assertNotIn("-> '%n file'", report)
         self.assertIn("Bad %n file", report)
         self.assertNotIn("100%", report)
+
 

@@ -22,6 +22,10 @@ class Ui_DialogSaveQuery(object):
         self.lineEdit_name = QtWidgets.QLineEdit(parent=DialogSaveQuery)
         self.lineEdit_name.setObjectName("lineEdit_name")
         self.verticalLayout.addWidget(self.lineEdit_name)
+        self.label_name_in_use = QtWidgets.QLabel(parent=DialogSaveQuery)
+        self.label_name_in_use.setStyleSheet("color: #d9534f;")
+        self.label_name_in_use.setObjectName("label_name_in_use")
+        self.verticalLayout.addWidget(self.label_name_in_use)
         self.label = QtWidgets.QLabel(parent=DialogSaveQuery)
         self.label.setObjectName("label")
         self.verticalLayout.addWidget(self.label)
@@ -51,5 +55,6 @@ class Ui_DialogSaveQuery(object):
         _translate = QtCore.QCoreApplication.translate
         DialogSaveQuery.setWindowTitle(_translate("DialogSaveQuery", "Save Query"))
         self.label_name.setText(_translate("DialogSaveQuery", "Query name:"))
+        self.label_name_in_use.setText(_translate("DialogSaveQuery", "This name is already used. Choose another name."))
         self.label.setText(_translate("DialogSaveQuery", "Query Group"))
         self.label_2.setText(_translate("DialogSaveQuery", "Description"))

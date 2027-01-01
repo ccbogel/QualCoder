@@ -87,7 +87,6 @@ from qualcoder.GUI.base64_droidsansmono_helper import DroidSansMono
 from qualcoder.GUI.base64_notosans_helper import NotoSans
 from qualcoder.GUI.ui_main import Ui_MainWindow
 from qualcoder.helpers import ComboWheelGuard, ElidedLabel, get_default_user_directory, Message
-from qualcoder.import_survey import DialogImportSurvey
 from qualcoder.information import DialogInformation, menu_shortcuts_display, coding_shortcuts_display
 from qualcoder.information import project_tab_info, manage_tab_info, coding_tab_info, reports_tab_info, render_tab_info_markdown
 from qualcoder.journals import DialogJournals, JID_COLUMN
@@ -168,7 +167,10 @@ BUILTIN_LANGUAGE_LABELS = [
     ("de", "Deutsch"),
     ("en", "English"),
     ("es", "Español"),
-    ("fr", "Français")
+    ("fr", "Français"),
+    ("ja", "日本語"),
+    ("pt", "Português"),
+    ("zh", "中文")
 ]
 
 
@@ -944,8 +946,6 @@ Click "Yes" to start now.')
         self.ui.actionManage_cases.setShortcut('Alt+C')
         self.ui.actionManage_attributes.triggered.connect(self.manage_attributes)
         self.ui.actionManage_attributes.setShortcut('Alt+A')
-        self.ui.actionImport_survey_2.triggered.connect(self.import_survey)
-        self.ui.actionImport_survey_2.setShortcut('Ctrl+I')
         self.ui.actionManage_bad_links_to_files.triggered.connect(self.manage_bad_file_links)
         self.ui.actionManage_references.setShortcut('Alt+R')
         self.ui.actionManage_references.triggered.connect(self.manage_references)
@@ -1984,7 +1984,6 @@ Click "Yes" to start now.')
         self.ui.actionManage_memos.setEnabled(False)
         self.ui.actionManage_cases.setEnabled(False)
         self.ui.actionManage_attributes.setEnabled(False)
-        self.ui.actionImport_survey_2.setEnabled(False)
         self.ui.actionManage_bad_links_to_files.setEnabled(False)
         self.ui.actionManage_references.setEnabled(False)
         # Coding menu
@@ -2038,7 +2037,6 @@ Click "Yes" to start now.')
         self.ui.actionManage_memos.setEnabled(True)
         self.ui.actionManage_cases.setEnabled(True)
         self.ui.actionManage_attributes.setEnabled(True)
-        self.ui.actionImport_survey_2.setEnabled(True)
         self.ui.actionManage_references.setEnabled(True)
         # Coding menu
         self.ui.actionCodes.setEnabled(True)
@@ -2292,16 +2290,6 @@ Click "Yes" to start now.')
         """
 
         ImportPlainTextCodes(self.app, self.ui.textEdit)
-
-    def import_survey(self):
-        """ Import survey flat sheet: csv file or xlsx.
-        Create cases and assign attributes to cases.
-        Identify qualitative questions and assign these data to the source table for
-        coding and review. Modal dialog. """
-
-        self.ui.textBrowser_manage.hide()
-        ui = DialogImportSurvey(self.app, self.ui.textEdit)
-        self.tab_layout_helper(self.ui.tab_manage, ui)
 
     def manage_cases(self):
         """ Create, edit, delete, rename cases, add cases to files or parts of
@@ -3049,7 +3037,7 @@ Click "Yes" to start now.')
             self.close_project()
 
     def refresh_open_code_display_settings(self):
-        """Apply saved code stripe and highlight settings to open code text, PDF and image dialogs."""
+        """Apply saved code stripe and highlight settings to open code text, PDF, image and A/V dialogs."""
 
         for tab_widget in (self.ui.tab_coding, self.ui.tab_reports, self.ui.tab_manage):
             layout = tab_widget.layout()
@@ -3060,7 +3048,7 @@ Click "Yes" to start now.')
                 if isinstance(widget, (DialogCodeText, DialogCodePdf)):
                     widget.apply_margin_stripe_setting()
                     widget.apply_highlight_style_setting()
-                elif isinstance(widget, DialogCodeImage):
+                elif isinstance(widget, (DialogCodeImage, DialogCodeAV)):
                     widget.apply_margin_stripe_setting()
 
     def codebook(self):
@@ -3291,6 +3279,8 @@ Click "Yes" to start now.')
         v19 has coded_links.direction text added: forward, both or none
         v20 memo_links - links between memos of project, files, cases, codes, categories, attributes and coded segments
         v21 text positions count characters as Python and SQLite do. Emojis no longer shift coded text
+        v22 graph appearance columns (node shape, size and line width modes, item widths), hidden kinds of link
+            and gr_pinned_relation
         An open project is only closed after the new project name is entered.
         Returns:
             True if the project was created and opened
@@ -3385,6 +3375,7 @@ Click "Yes" to start now.')
             "CREATE TABLE code_text (ctid integer primary key, cid integer, fid integer,seltext text, pos0 integer, "
             "pos1 integer, owner text, date text, memo text, avid integer, important integer, "
             "unique(cid,fid,pos0,pos1, owner))")
+        cur.execute("CREATE INDEX idx_code_text ON code_text (fid, pos0)")
         cur.execute(
             "CREATE TABLE code_name (cid integer primary key, name text, memo text, catid integer, owner text,"
             "date text, color text, supercid integer, unique(name))")  # supercid: sub-code (parent code)
@@ -3393,22 +3384,28 @@ Click "Yes" to start now.')
                     "unique(name))")
         cur.execute("CREATE TABLE stored_sql (title text, description text, grouper text, ssql text, unique(title))")
         # Tables to store graph. sqlite 0 is False 1 is True
+        # Database version v22. Graph appearance columns and hidden kinds of link
         cur.execute("CREATE TABLE graph (grid integer primary key, name text, description text, "
-                    "date text, scene_width integer, scene_height integer, unique(name));")
+                    "date text, scene_width integer, scene_height integer, node_shape text, node_size_mode text, "
+                    "line_width_mode text, hidden_link_kinds text, unique(name));")
         cur.execute("CREATE TABLE gr_cdct_text_item (gtextid integer primary key, grid integer, x integer, y integer, "
                     "supercatid integer, catid integer, cid integer, font_size integer, bold integer, "
-                    "isvisible integer, displaytext text);")
+                    "isvisible integer, displaytext text, shape text, size_mode text, text_width real);")
         cur.execute("CREATE TABLE gr_case_text_item (gcaseid integer primary key, grid integer, x integer, "
-                    "y integer, caseid integer, font_size integer, bold integer, color text, displaytext text);")
+                    "y integer, caseid integer, font_size integer, bold integer, color text, displaytext text, "
+                    "text_width real);")
         cur.execute("CREATE TABLE gr_file_text_item (gfileid integer primary key, grid integer, x integer, "
-                    "y integer, fid integer, font_size integer, bold integer, color text, displaytext text);")
+                    "y integer, fid integer, font_size integer, bold integer, color text, displaytext text, "
+                    "text_width real);")
         cur.execute("CREATE TABLE gr_free_text_item (gfreeid integer primary key, grid integer, freetextid integer,"
                     "x integer, y integer, free_text text, font_size integer, bold integer, color text,"
-                    "tooltip text, ctid integer,memo_ctid integer, memo_imid integer, memo_avid integer);")
+                    "tooltip text, ctid integer,memo_ctid integer, memo_imid integer, memo_avid integer, "
+                    "text_width real);")
         # Database version v17. Label and arrow_mode columns on line items
         cur.execute("CREATE TABLE gr_cdct_line_item (glineid integer primary key, grid integer, "
                     "fromcatid integer, fromcid integer, tocatid integer, tocid integer, color text, "
-                    "linewidth real, linetype text, isvisible integer, label text, arrow_mode text);")
+                    "linewidth real, linetype text, isvisible integer, label text, arrow_mode text, "
+                    "width_mode text);")
         cur.execute("CREATE TABLE gr_free_line_item (gflineid integer primary key, grid integer, "
                     "fromfreetextid integer, fromcatid integer, fromcid integer, fromcaseid integer,"
                     "fromfileid integer, fromimid integer, fromavid integer, tofreetextid integer, tocatid integer, "
@@ -3417,12 +3414,14 @@ Click "Yes" to start now.')
         # Database version v17. Memo nodes on graphs
         cur.execute("CREATE TABLE gr_memo_item (gmemoid integer primary key, grid integer, "
                     "memo_source_type text, memo_source_id integer, x integer, y integer, "
-                    "color text, font_size integer);")
+                    "color text, font_size integer, text_width real);")
         cur.execute("CREATE TABLE gr_pix_item (grpixid integer primary key, grid integer, imid integer,"
                     "x integer, y integer, px integer, py integer, w integer, h integer, filepath text,"
-                    "tooltip text, pdf_page integer);")
+                    "tooltip text, pdf_page integer, display_width real);")
         cur.execute("CREATE TABLE gr_av_item (gr_avid integer primary key, grid integer, avid integer,"
                     "x integer, y integer, pos0 integer, pos1 integer, filepath text, tooltip text, color text);")
+        cur.execute("CREATE TABLE gr_pinned_relation (framework text, relation text, position integer, "
+                    "unique(framework, relation));")
         cur.execute("CREATE TABLE ris (risid integer, tag text, longtag text, value text);")
         cur.execute("CREATE TABLE manage_files_display (mfid integer primary key, name text, tblrows text, tblcolumns text, owner text);")
         cur.execute("CREATE TABLE files_filter (filterid integer primary key, name text, filter text, owner text);")
@@ -3433,7 +3432,7 @@ Click "Yes" to start now.')
 
         self.app.update_coder_names()  # Create table coder_names, add current coder, create views, etc.
         cur.execute("INSERT INTO project VALUES(?,?,?,?,?,?,?,?,null,null,null)",
-                    ('v21', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
+                    ('v22', datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"), '', self.app.version, 0,
                      0, self.app.settings['codername'], ""))
         self.app.conn.commit()
         try:
@@ -4032,14 +4031,29 @@ Click "Yes" to start now.')
             self.app.conn.commit()
             self.ui.textEdit.append(_("Updating database to version") + " v16")
         # Database version v17. Graph memo nodes and relation line label/arrow persistence
+        v17 = False
         try:
-            cur.execute("select label, arrow_mode from gr_cdct_line_item")
+            cur.execute("select label from gr_cdct_line_item")
         except sqlite3.OperationalError:
             cur.execute("alter table gr_cdct_line_item add label text")
+            v17 = True
+        try:
+            cur.execute("select arrow_mode from gr_cdct_line_item")
+        except sqlite3.OperationalError:
             cur.execute("alter table gr_cdct_line_item add arrow_mode text")
+            v17 = True
+        try:
+            cur.execute("select label from gr_cdct_line_item")
+        except sqlite3.OperationalError:
             cur.execute("alter table gr_free_line_item add label text")
+            v17 = True
+        try:
+            cur.execute("select arrow_mode from gr_cdct_line_item")
+        except sqlite3.OperationalError:
             cur.execute("alter table gr_free_line_item add arrow_mode text")
-            cur.execute("CREATE TABLE IF NOT EXISTS gr_memo_item (gmemoid integer primary key, grid integer, "
+            v17 = True
+        if v17:
+            cur.execute("create table if not exists gr_memo_item (gmemoid integer primary key, grid integer, "
                         "memo_source_type text, memo_source_id integer, x integer, y integer, "
                         "color text, font_size integer);")
             cur.execute('update project set databaseversion="v17", about=?', [self.app.version])
@@ -4077,6 +4091,35 @@ Click "Yes" to start now.')
         if uses_legacy_positions(cur.fetchone()[0]) and not self._update_text_positions_to_v21(cur):
             self.close_project()
             return
+        # Database version v22. Graph appearance: node shape, size and line width modes, resized item widths.
+        # Kinds of link (between coded segments, between memos) hidden in a graph
+        graph_columns_v22 = (("graph", "node_shape", "text"), ("graph", "node_size_mode", "text"),
+                             ("graph", "line_width_mode", "text"), ("graph", "hidden_link_kinds", "text"),
+                             ("gr_cdct_text_item", "shape", "text"), ("gr_cdct_text_item", "size_mode", "text"),
+                             ("gr_cdct_text_item", "text_width", "real"),
+                             ("gr_cdct_line_item", "width_mode", "text"),
+                             ("gr_case_text_item", "text_width", "real"), ("gr_file_text_item", "text_width", "real"),
+                             ("gr_free_text_item", "text_width", "real"), ("gr_memo_item", "text_width", "real"),
+                             ("gr_pix_item", "display_width", "real"))
+        db22_update = False
+        for table_name, column_name, column_type in graph_columns_v22:
+            cur.execute(f"pragma table_info({table_name})")
+            if column_name not in [row[1] for row in cur.fetchall()]:
+                cur.execute(f"alter table {table_name} add {column_name} {column_type}")
+                db22_update = True
+        # Relations pinned to the top of the graph quick relations menu
+        cur.execute("select name from sqlite_master where type='table' and name='gr_pinned_relation'")
+        if cur.fetchone() is None:
+            cur.execute("CREATE TABLE gr_pinned_relation (framework text, relation text, position integer, "
+                        "unique(framework, relation));")
+            db22_update = True
+        if db22_update:
+            cur.execute('update project set databaseversion="v22", about=?', [self.app.version])
+            self.app.conn.commit()
+            self.ui.textEdit.append(_("Updating database to version") + " v22")
+
+        # Add index to speed up queries
+        cur.execute("create index if not exists idx_code_text ON code_text (fid, pos0)")
 
         # Delete codings (fid, id) that do not have a matching source id
         sql = "select fid from code_text where fid not in (select source.id from source)"
@@ -4528,38 +4571,6 @@ Click "Yes" to start now.')
             return
         self.text_coding(task='ai_search')
 
-    '''def get_latest_github_release(self):
-        """Show a compact version header."""
-
-        self.ui.textEdit.append(
-            f'<p><b>{html.escape(self.app.version)}</b> &middot; '
-            f'<a href="qualcoder://action/about">{html.escape(_("About"))}</a></p>')
-        if "beta" in self.app.version.lower():
-            return
-        try:
-            _json = json.loads(urllib.request.urlopen(urllib.request.Request(
-                'https://api.github.com/repos/ccbogel/QualCoder/releases/latest',
-                headers={'Accept': 'application/vnd.github.v3+json'},
-            )).read())
-            release_version_number = _json['name'].split()[1]
-            tmp_release_num = release_version_number.split('.', 1)
-            release_num = float(tmp_release_num[0] + '.' + tmp_release_num[1].replace('.', ''))
-            temp_this_version = self.app.version.replace("QualCoder", "")
-            tmp_this_version_num = temp_this_version.split('.', 1)
-            this_version_num = float(tmp_this_version_num[0] + '.' + tmp_this_version_num[1].replace('.', ''))
-            release_link = (f'<a href="{html.escape(_json["html_url"])}">'
-                            f'{html.escape(_json["name"])}</a>')
-            if release_num > this_version_num:
-                html_string = '<span style="color:red">' + html.escape(_("Newer release available: "))
-                self.ui.textEdit.append(html_string + release_link + '</span>')
-            elif str(release_num) == str(this_version_num):
-                self.ui.textEdit.append(html.escape(_("Latest Release: ")) + release_link)
-            else:
-                self.ui.textEdit.append(_("This version may be a pre-release version."))
-        except Exception as err:
-            print(err)
-            logger.warning(str(err))'''
-
 def gui():
     # print("Qt version: " + str(QtCore.qVersion()))
     qual_app = App()
@@ -4656,6 +4667,9 @@ def gui():
     translator.install()
     if startup_language_error is not None:
         Message(qual_app, "Translation error", startup_language_error, "warning").exec()
+
+    # Override Qt6 limit for memory for reading one image of default 256MB.
+    QtGui.QImageReader.setAllocationLimit(0)
 
     ex = MainWindow(qual_app)
     try:

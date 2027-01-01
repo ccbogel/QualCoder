@@ -41,6 +41,15 @@ ROWS = 12
 COLS = 10
 
 
+class _PaletteDelegate(QtWidgets.QStyledItemDelegate):
+    """ Paint selected colours without the selection shading, so each colour stays visible. """
+
+    def paint(self, painter, option, index):
+        unshaded_option = QtWidgets.QStyleOptionViewItem(option)
+        unshaded_option.state &= ~QtWidgets.QStyle.StateFlag.State_Selected
+        super().paint(painter, unshaded_option, index)
+
+
 class DialogCodeColorScheme(QtWidgets.QDialog):
     """ Edit codes colour scheme.  """
 
@@ -80,6 +89,7 @@ class DialogCodeColorScheme(QtWidgets.QDialog):
         self.ui.pushButton_clear_selection.setIcon(qta.icon('mdi6.invert-colors-off', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_clear_selection.pressed.connect(self.ui.tableWidget.clearSelection)
         self.ui.tableWidget.setTabKeyNavigation(False)
+        self.ui.tableWidget.setItemDelegate(_PaletteDelegate(self.ui.tableWidget))
         # The palette fills the panel
         self.ui.tableWidget.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
         self.ui.tableWidget.verticalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)

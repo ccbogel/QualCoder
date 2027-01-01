@@ -64,7 +64,7 @@ BUILTIN_LANGUAGE_LABELS = [
     ("fr", "Français"),
     ("ja", "日本語"),
     ("pt", "Português"),
-    ("zh", "中国人")
+    ("zh", "中文")
 ]
 
 
@@ -239,7 +239,7 @@ class App(object):
         # Add paths that exist
         interim_result = []
         for p in previous:
-            splt = p.split("|")
+            splt = p.split("|", maxsplit=1)
             proj_path = ""
             if len(splt) == 1:
                 proj_path = splt[0]
@@ -856,7 +856,7 @@ class App(object):
         Called by qualcoder.App.load_settings, qualcoder.MainWindow.open_project, settings.DialogSettings
         """
 
-        config = configparser.ConfigParser()
+        config = configparser.ConfigParser(interpolation=None)
         config['DEFAULT'] = settings
         # add AI models
         if len(ai_models) == 0:
@@ -882,7 +882,7 @@ class App(object):
     def _load_config_ini(self):
         """ load config settings, and convert some to Integer or Boolean. """
 
-        config = configparser.ConfigParser()
+        config = configparser.ConfigParser(interpolation=None)
         self._ai_config_migrated = False
         try:
             config.read(self.configpath, 'utf-8')
@@ -896,23 +896,29 @@ class App(object):
             Message(self, _("Cannot load config.ini file"), msg).exec()
             return self.default_settings, get_default_ai_models()
 
-        if 'fontsize' in default:
-            result['fontsize'] = default.getint('fontsize')
-        if 'docfontsize' in default:
-            result['docfontsize'] = default.getint('docfontsize')
-        if 'treefontsize' in default:
-            result['treefontsize'] = default.getint('treefontsize')
-        if 'backup_num' in default:
-            result['backup_num'] = default.getint('backup_num')
-        if 'ai_permissions' in default:
-            result['ai_permissions'] = default.getint('ai_permissions')
-        if 'showids' in default:
-            if default['showids'] == "False":
-                result['showids'] = False
-            else:
-                result['showids'] = True
-        if 'report_text_context_characters' in default:
-            result['report_text_context_characters'] = default.getint('report_text_context_characters')
+        try:  # catch any other config.ini errors
+            if 'fontsize' in default:
+                result['fontsize'] = default.getint('fontsize')
+            if 'docfontsize' in default:
+                result['docfontsize'] = default.getint('docfontsize')
+            if 'treefontsize' in default:
+                result['treefontsize'] = default.getint('treefontsize')
+            if 'backup_num' in default:
+                result['backup_num'] = default.getint('backup_num')
+            if 'ai_permissions' in default:
+                result['ai_permissions'] = default.getint('ai_permissions')
+            if 'showids' in default:
+                if default['showids'] == "False":
+                    result['showids'] = False
+                else:
+                    result['showids'] = True
+            if 'report_text_context_characters' in default:
+                result['report_text_context_characters'] = default.getint('report_text_context_characters')
+        except Exception as err:
+            logger.warning(f"Read config.ini error\n{err}")
+            print(f"Read config.ini error.\n{err}\nUsing default settings.")
+            shutil.copy(self.configpath, self.configpath.replace(".ini", "_ERROR.ini"))
+            result = self.default_settings
 
         # load AI model list
         ai_models = []
@@ -1613,9 +1619,11 @@ class App(object):
 
         lang = self.settings['language']
         try:
-            urllib.request.urlopen(f"https://qualcoder.org/doc/{lang}/{page_path}")
+            urllib.request.urlopen(f"https://qualcoder.org/doc/{lang}/{page_path}", timeout=5)
         except urllib_err.HTTPError as err:
             logger.warning(f"App.help_wiki:\nhttps://qualcoder.org/doc/{lang}/{page_path}\n{err}")
             if err.code == 404:
                 lang = "en"
+        except OSError as err:  # No connection: the browser reports it
+            logger.warning(f"App.help_wiki:\nhttps://qualcoder.org/doc/{lang}/{page_path}\n{err}")
         webbrowser.open(f"https://qualcoder.org/doc/{lang}/{page_path}")

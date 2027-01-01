@@ -51,6 +51,30 @@ a = Analysis(
     cipher=block_cipher,
     noarchive=False,
 )
+
+binary_exclusions = (
+    'torch/test/',
+    'torch/bin/test_',
+    'torch/bin/FileStoreTest',
+    'torch/bin/HashStoreTest',
+    'torch/bin/TCPStoreTest',
+)
+data_exclusions = (
+    'torch/test/',
+    'torch/utils/hipify/',
+)
+
+
+def filter_toc(entries, exclusions):
+    return [
+        entry for entry in entries
+        if not any(entry[0].startswith(prefix) for prefix in exclusions)
+    ]
+
+
+a.binaries = filter_toc(a.binaries, binary_exclusions)
+a.datas = filter_toc(a.datas, data_exclusions)
+
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
 #splash = Splash('qualcoder.png',
