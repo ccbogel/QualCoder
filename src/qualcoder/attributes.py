@@ -61,6 +61,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
     CASE_FILE_COLUMN = 1
     VALUETYPE_COLUMN = 2
     MEMO_COLUMN = 3
+    _table_focused_on_open = False  # The table takes the focus only the first time the window is shown
 
     def __init__(self, app, parent_text_edit):
         self.app = app
@@ -95,6 +96,14 @@ class DialogManageAttributes(QtWidgets.QDialog):
         self.ui.tableWidget.cellChanged.connect(self.cell_modified)
         self.ui.tableWidget.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget.customContextMenuRequested.connect(self.table_menu)
+
+    def showEvent(self, event):
+        """ The table takes the keyboard focus when the window opens, so Ctrl+F works without a click first. """
+
+        super().showEvent(event)
+        if not self._table_focused_on_open:
+            self._table_focused_on_open = True
+            self.ui.tableWidget.setFocus()
 
     def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
         """Keep unhandled Escape presses from closing the workspace."""

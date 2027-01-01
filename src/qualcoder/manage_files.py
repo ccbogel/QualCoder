@@ -105,6 +105,7 @@ class DialogManageFiles(QtWidgets.QDialog):
     ID_COLUMN = 3
     CASE_COLUMN = 4
     ATTRIBUTE_START_COLUMN = 5
+    _table_focused_on_open = False  # The table takes the focus only the first time the window is shown
 
     def __init__(self, app, parent_text_edit, tab_coding, tab_reports, main_window: QtWidgets.QMainWindow):
 
@@ -743,6 +744,14 @@ class DialogManageFiles(QtWidgets.QDialog):
         cur.execute("delete from manage_files_display where name=?", [selection['name']])
         self.app.conn.commit()
         Message(self.app, _("Deleted display"), selection['name']).exec()
+
+    def showEvent(self, event):
+        """ The table takes the keyboard focus when the window opens, so Ctrl+F works without a click first. """
+
+        super().showEvent(event)
+        if not self._table_focused_on_open:
+            self._table_focused_on_open = True
+            self.ui.tableWidget.setFocus()
 
     def keyPressEvent(self, event):
         """ Used to activate buttons.
@@ -3328,7 +3337,6 @@ class DialogManageFiles(QtWidgets.QDialog):
                 return False
         # Import from rtf
         if suffix == ".rtf":
-            # text_ = rtf_to_text(import_file, encoding="latin-1", errors="replace")
             with open(import_file, "r", encoding="latin-1") as sourcefile:
                 text_ = ""
                 try:
@@ -3345,7 +3353,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                             "warning").exec()
                     return False
         # Import from epub
-        if import_file[-5:].lower() == ".epub":
+        if suffix.lower() == ".epub":
             # Extraction shared with the reference attachment import.
             text_ = extract_epub_fulltext(import_file)
             if text_ == "":
@@ -3402,6 +3410,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                          "but text coding and text search will not.")
                 Message(self.app, _("PDF without text"),
                         f"{Path(import_file).name}\n{msg}", "warning").exec()
+        # LaTex
         if suffix == ".tex":
             try:
                 text_ = tex_file_to_plain_text(import_file)

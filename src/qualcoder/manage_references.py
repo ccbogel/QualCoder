@@ -82,6 +82,8 @@ class DialogReferenceManager(QtWidgets.QDialog):
     Link references to project files.
     """
 
+    _table_focused_on_open = False  # The table takes the focus only the first time the window is shown
+
     def __init__(self, app_, parent_text_edit):
 
         self.app = app_
@@ -1230,6 +1232,14 @@ class DialogReferenceManager(QtWidgets.QDialog):
         if self.pdf_import_code_highlights:
             code_pdf_highlights(self.app, self.parent_text_edit, fid, file_path, fulltext,
                                 highlights, progress, self)
+
+    def showEvent(self, event):
+        """ The table takes the keyboard focus when the window opens, so Ctrl+F works without a click first. """
+
+        super().showEvent(event)
+        if not self._table_focused_on_open:
+            self._table_focused_on_open = True
+            self.ui.tableWidget_refs.setFocus()
 
     def keyPressEvent(self, event):
         """ Used to activate buttons.
