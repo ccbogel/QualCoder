@@ -105,6 +105,7 @@ class DialogManageFiles(QtWidgets.QDialog):
     ID_COLUMN = 3
     CASE_COLUMN = 4
     ATTRIBUTE_START_COLUMN = 5
+    _table_focused_on_open = False  # The table takes the focus only the first time the window is shown
 
     def __init__(self, app, parent_text_edit, tab_coding, tab_reports, main_window: QtWidgets.QMainWindow):
 
@@ -743,6 +744,14 @@ class DialogManageFiles(QtWidgets.QDialog):
         cur.execute("delete from manage_files_display where name=?", [selection['name']])
         self.app.conn.commit()
         Message(self.app, _("Deleted display"), selection['name']).exec()
+
+    def showEvent(self, event):
+        """ The table takes the keyboard focus when the window opens, so Ctrl+F works without a click first. """
+
+        super().showEvent(event)
+        if not self._table_focused_on_open:
+            self._table_focused_on_open = True
+            self.ui.tableWidget.setFocus()
 
     def keyPressEvent(self, event):
         """ Used to activate buttons.

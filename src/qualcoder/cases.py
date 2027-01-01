@@ -67,6 +67,7 @@ class DialogCases(QtWidgets.QDialog):
     ID_COLUMN = 2
     FILES_COLUMN = 3
     ATTRIBUTE_START_COLUMN = 4
+    _table_focused_on_open = False  # The table takes the focus only the first time the window is shown
     cases = []
 
     def __init__(self, app, parent_text_edit):
@@ -143,6 +144,14 @@ class DialogCases(QtWidgets.QDialog):
         self.ui.textBrowser.installEventFilter(self.eventFilterTT)
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
+
+    def showEvent(self, event):
+        """ The table takes the keyboard focus when the window opens, so Ctrl+F works without a click first. """
+
+        super().showEvent(event)
+        if not self._table_focused_on_open:
+            self._table_focused_on_open = True
+            self.ui.tableWidget.setFocus()
 
     def keyPressEvent(self, event):
         """ Used to activate buttons.
