@@ -22,7 +22,7 @@ https://qualcoder.org/
 """
 
 import datetime
-
+import sqlite3
 
 from pathlib import Path
 from pdfminer.layout import LTTextLine
@@ -61,6 +61,14 @@ class ReplaceTextFile:
         self.app = app
         self.old_file = old_file
         self.new_file_path = new_file_path
+        self.annotations = []  # Existing annotation segments
+        self.codings = []  # Existing coded text segments
+        self.case_assign = []  # List of Dict id, caseid, pos0, pos1
+        self.new_file = {}  # name,  id: old_fileid, fulltext, mediapath, memo, owner, date
+        self.case_id_full_file = None  # None or the caseid
+        self.matching_filename = False
+        self.pdf_page_text = ""  # Used when loading pdf text
+
         # PDF sources are not replaceable: the stored fulltext must match the page
         # extraction (same no-editing policy as code_text and Manage Files).
         cur_ = self.app.conn.cursor()
@@ -87,20 +95,13 @@ class ReplaceTextFile:
                 msg = _(" New file name matches another existing file name")
                 Message(self.app, _("Warning"), msg, "warning").exec()
                 return
-        self.annotations = []
-        self.codings = []
         self.get_codings_annotations_case()
-        self.case_assign = []
-        self.case_is_full_file = None
-        self.new_file = {}
-        self.matching_filename = False
-        self.pdf_page_text = ""  # Used when loading pdf text
-        success = self.load_file_text()
-        if not success:
+        read_success = self.load_file_text()
+        if not read_success:
             logger.warning("Text file replacement - failed")
             Message(self.app, _("Text file replacement"), _("Failed")).exec()
             return
-        if success:
+        if read_success:
             errs = self.update_annotation_positions()
             errs += self.update_code_positions()
             errs += self.update_case_positions()
@@ -122,10 +123,10 @@ class ReplaceTextFile:
         if len(self.case_assign) == 0:
             return ""
         # Entire file assigned to case
-        if self.case_is_full_file is not None:
+        if self.case_id_full_file is not None:
             cur = self.app.conn.cursor()
             cur.execute("update case_text set pos1=? where caseid=?", [len(self.new_file['fulltext']) - 1,
-                                                                       self.case_is_full_file])
+                                                                       self.case_id_full_file])
             self.app.conn.commit()
             return ""
         # Find matching text segments and assign to case
@@ -163,11 +164,15 @@ class ReplaceTextFile:
                 to_delete.append(c['ctid'])
             if count > 1:
                 err_msg += _("\nFound ") + str(count) + _(" of ") + c['seltext']
-            pos = self.new_file['fulltext'].find(c['seltext'])
+            pos = self.new_file['fulltext'].find(c['seltext'].replace("\u2029","\n"))
             c_len = c['pos1'] - c['pos0']
             if pos > -1:
-                cur.execute("update code_text set pos0=?, pos1=? where ctid=?", [pos, pos + c_len, c['ctid']])
-                self.app.conn.commit()
+                try:
+                    cur.execute("update code_text set pos0=?, pos1=? where ctid=?", [pos, pos + c_len, c['ctid']])
+                    self.app.conn.commit()
+                except sqlite3.IntegrityError as err:
+                    msg = f" - pos0:{pos} pos1:{pos+c_len} ctid:{c['ctid']}\nseltext:\n{c['seltext']}"
+                    print(err, msg)
         delete_segment_links(self.app, 'ctid', to_delete)
         for ctid in to_delete:
             cur.execute("delete from code_text where ctid=?", [ctid])
@@ -209,6 +214,7 @@ class ReplaceTextFile:
         """ Get codings and annotations for old file. """
 
         cur = self.app.conn.cursor()
+        # Get annotations
         cur.execute("select anid, pos0, pos1 from annotation where fid=? order by pos0",
                     [self.old_file['id'], ])
         a_result = cur.fetchall()
@@ -223,6 +229,7 @@ class ReplaceTextFile:
                         [a_st, a_len, self.old_file['id']])
             res = cur.fetchone()
             r['seltext'] = res[0]
+        # Get coded segments
         cur.execute("select ctid, pos0, pos1, seltext from code_text where fid=? order by pos0",
                     [self.old_file['id'], ])
         c_result = cur.fetchall()
@@ -230,6 +237,7 @@ class ReplaceTextFile:
         keys = 'ctid', 'pos0', 'pos1', 'seltext'
         for row in c_result:
             self.codings.append(dict(zip(keys, row)))
+        # Get case assignment(s)
         cur.execute("select id, caseid,pos0,pos1 from case_text where fid=?", [self.old_file['id']])
         case_result = cur.fetchall()
         self.case_assign = []
@@ -243,10 +251,11 @@ class ReplaceTextFile:
                         [ca_st, ca_len, self.old_file['id']])
             res1 = cur.fetchone()
             r['seltext'] = res1[0]
-        self.case_is_full_file = None
+        self.case_id_full_file = None
         if len(self.case_assign) == 1 and self.case_assign[0]['pos0'] == 0 and \
-                self.case_assign[0]['pos1'] == len(self.old_file['fulltext']) - 1:
-            self.case_is_full_file = self.case_assign[0]['caseid']
+                self.case_assign[0]['pos1'] == len(self.old_file['fulltext']):
+            self.case_id_full_file =  self.case_assign[0]['caseid']
+
 
     def load_file_text(self):
         """ Import from file types of odt, docx, rtf, pdf, epub, txt, html, htm, md.
