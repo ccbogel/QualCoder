@@ -1,8 +1,8 @@
 # ----------------------------------------------
-# PyProject.toml - required for uv, ruff and ty
+# pyproject.toml - required for uv, ruff, ty and appimage
 # ----------------------------------------------
 # This file is generated from dev/uv_req_sync/src/uv_req_sync/_init__.py.
-# Generated on 2026-12-18 19:30:38.411504+00:00
+# Generated on 2026-12-29 13:50:15.634547+00:00
 # ----------------------------------------------
 # This file is part of QualCoder.
 # 
@@ -34,7 +34,7 @@ authors = [
     { name = "Justin Missaghieh-Poncet" },
     { name = "Lorenzo Salomón Cárdenas" },
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.12, < 3.15"
 dependencies = [
     "bio",
     "charset-normalizer",
@@ -57,9 +57,7 @@ dependencies = [
     "openpyxl",
     "pandas",
     "pdfminer-six",
-# The bootloader in the most recent version of pyinstaller is often falsely detected as malware
-# by anti virus software, so, it's safer to use a version that has been released a few months ago.
-    "pefile<2024.8.26", # see: https://github.com/pyinstaller/pyinstaller/issues/8832#issuecomment-2413203254
+    "pefile<2024.8.26; sys_platform == 'win32'",
     "pillow",
     "plotly",
     "ply",
@@ -85,6 +83,11 @@ dependencies = [
     "wordcloud",
 ]
 
+[project.urls]
+homepage = "https://qualcoder.wordpress.com/"
+github = "https://github.com/ccbogel/QualCoder"
+issues = "https://github.com/ccbogel/QualCoder/issues"
+
 [project.scripts]
 qualcoder = "qualcoder.__main__:gui"
 
@@ -96,11 +99,9 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "appimage>=4.1.0",
-    "pytest>=9.2.0",
-    "ruff>=0.17.3",
-    "ty>=0.0.96",
-    "uv>=0.13.6",
+    "appimage; sys_platform == 'linux'",
+    "ty",
+    "uv",
 ]
 
 #  make sure that torch CPU is installed instead of CUDA, this saves space
@@ -123,19 +124,18 @@ torchaudio = [
 [tool.ruff]
 builtins = [
     "_",
-    "gettext",
-    "ngettext",
-    "ugettext",
-    "pgettext",
-    "my_gettext",
 ]
 
 [tool.ruff.lint.flake8-gettext]
 function-names = [
     "_",
-    "gettext",
-    "ngettext",
-    "ugettext",
-    "pgettext",
-    "my_gettext",
 ]
+
+[tool.appimage]
+update_info = "gh-releases-zsync|ccbogel|QualCoder|latest|QualCoder-*-x86_64.AppImage.zsync"
+dist_dir = "dist/AppImage"
+build_dir = "build/AppImage"
+desktop = "dev/qualcoder-appimage/org.qualcoder.QualCoder.desktop"
+
+[tool.appimage.hooks]
+pre_package = "dev/qualcoder-appimage/prepackage_hook.sh"

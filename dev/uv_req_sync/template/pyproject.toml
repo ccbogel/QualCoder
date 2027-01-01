@@ -25,7 +25,7 @@
 
 [project]
 name = "qualcoder"
-version = "4.0"
+version = "4.1"
 description = "The free, open source desktop software for qualitative data analysis"
 readme = "README.md"
 authors = [
@@ -34,53 +34,65 @@ authors = [
   { name = "Justin Missaghieh-Poncet" },
   { name = "Lorenzo Salomón Cárdenas" },
 ]
-requires-python = ">=3.12"
+
+# A depency had issues with the 3.15 version
+requires-python = ">=3.12, < 3.15"
 dependencies = [
-  "bio",
-  "charset-normalizer",
-  "diff-match-patch",
-  "ebooklib",
-  "emoji",
-  "faiss-cpu",
-  "json-repair",
-  "langchain>=0.2.8",
-  "langchain-community>=0.2.7",
-  "langchain-core>=0.2.19",
-  "langchain-openai>=1.3.1",
-  "langchain-text-splitters>=0.2.2",
-  "markdown-it-py",
-  "matplotlib",
-  "mcp>=2.2,<3",
-  "networkx",
-  "odfpy",
-  "openpyxl",
-  "pandas",
-  "pdfminer-six",
-  # The bootloader in the most recent version of pyinstaller is often falsely detected as malware
-  # by anti virus software, so, it's safer to use a version that has been released a few months ago.
-  "pefile<2024.8.26", # see: https://github.com/pyinstaller/pyinstaller/issues/8832#issuecomment-2413203254
-  "pillow",
-  "plotly",
-  "ply",
-  "pyinstaller<=6.15",
-  "pylatexenc>=2.10,<3",
-  "pymupdf",
-  "pyqt6>=6.5",
-  "torch",
-  "torchvision",
-  "torchaudio",
-  "python-vlc",
-  "pyyaml",
-  "qtawesome",
-  "requests",
-  "rispy",
-  "sentence-transformers",
-  "six",
-  "striprtf",
-  "transformers<=4.53.0", # see https://github.com/huggingface/transformers/issues/38402 
-  "uvicorn>=0.30,<1",
-  "wordcloud",
+    "bio",
+    "charset-normalizer",
+    "diff-match-patch",
+    "ebooklib",
+    "emoji",
+    "faiss-cpu",
+    "jieba3>=1.1.0", # used by irastats for Chinese word segmentation
+    "json-repair",
+    "jsonschema>=4.18",
+    "kaleido",
+    "langchain-core>=0.2.19",
+    "langchain-openai>=1.3.1",
+    "langchain-text-splitters>=0.2.2",
+    "langchain>=0.2.8",
+    "markdown-it-py",
+    "matplotlib",
+    "mcp>=2.2,<3",
+    "networkx",
+    "odfpy",
+    "openpyxl",
+    "pandas",
+    "pdfminer-six",
+# The bootloader in the most recent version of pyinstaller is often falsely detected as malware
+# by anti virus software, so, it's safer to use a version that has been released a few months ago.
+# (Windows only)
+    "pefile<2024.8.26; sys_platform == 'win32'", # see: https://github.com/pyinstaller/pyinstaller/issues/8832#issuecomment-2413203254
+    "pillow",
+    "plotly",
+    "ply",
+    "pyinstaller<=6.15",
+    "pylatexenc>=2.10,<3",
+    "pymupdf",
+    "pyqt6>=6.5",
+    "python-vlc",
+    "pyyaml",
+    "qtawesome",
+    "requests",
+    "rispy",
+    "scikit-learn", # explicit: used by topic_model (BERTopic tab); already pulled in via sentence-transformers
+    "scipy", # explicit: used by irastats (already pulled in via scikit-learn, and in the PyInstaller specs)
+    "sentence-transformers",
+    "six",
+    "striprtf",
+    "torch",
+    "torchaudio",
+    "torchvision",
+    "transformers>=5.10.0",
+    "uvicorn>=0.30,<1",
+    "wordcloud",
 ]
+
+[project.urls]
+homepage = "https://qualcoder.wordpress.com/"
+github = "https://github.com/ccbogel/QualCoder"
+issues = "https://github.com/ccbogel/QualCoder/issues"
 
 [project.scripts]
 qualcoder = "qualcoder.__main__:gui"
@@ -91,11 +103,9 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
-    "appimage>=4.1.0",
-    "pytest>=9.2.0",
-    "ruff>=0.17.3",
-    "ty>=0.0.96",
-    "uv>=0.13.6",
+    "appimage; sys_platform == 'linux'",
+    "ty",
+    "uv",
 ]
 
 [tool.uv]
@@ -118,19 +128,18 @@ torchaudio = [
 [tool.ruff]
 builtins = [
   "_",
-  "gettext",
-  "ngettext",
-  "ugettext",
-  "pgettext",
-  "my_gettext",
 ]
 
 [tool.ruff.lint.flake8-gettext]
 function-names = [
   "_",
-  "gettext",
-  "ngettext",
-  "ugettext",
-  "pgettext",
-  "my_gettext",
 ]
+
+[tool.appimage.hooks]
+pre_package="dev/qualcoder-appimage/prepackage_hook.sh"
+
+[tool.appimage]
+update_info="gh-releases-zsync|ccbogel|QualCoder|latest|QualCoder-*-x86_64.AppImage.zsync"
+dist_dir="dist/AppImage"
+build_dir="build/AppImage"
+desktop="dev/qualcoder-appimage/org.qualcoder.QualCoder.desktop"

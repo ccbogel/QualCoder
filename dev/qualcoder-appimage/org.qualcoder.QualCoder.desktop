@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=QualCoder
+GenericName=QualCoder
+Icon=qualcoder
+Comment=Qualitative data analysis for text, images, audio, video.
+Exec=qualcoder
+Terminal=false
+Type=Application
+Categories=Science;
+StartupWMClass=QualCoder

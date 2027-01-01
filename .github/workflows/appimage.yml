@@ -1,0 +1,255 @@
+# This workflow will build an AppImage 
+# ---
+# This file is part of QualCoder.
+# 
+# QualCoder is free software: you can redistribute it and/or modify it under the
+# terms of the GNU Lesser General Public License as published by the Free Software
+# Foundation, either version 3 of the License, or (at your option) any later version.
+# 
+# QualCoder is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+# without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU General Public License for more details.
+# 
+# You should have received a copy of the GNU Lesser General Public License along with QualCoder.
+# If not, see <https://www.gnu.org/licenses/>.
+# 
+# Author: Alberto Antonio Rebonatto Neto (BetoNetu)
+# https://github.com/ccbogel/QualCoder
+# https://qualcoder-org.github.io
+# https://qualcoder.wordpress.com/
+# https://qualcoder.org/
+
+name: AppImage
+
+on:
+  workflow_dispatch:  
+    inputs:
+      version:
+        description: 'QualCoder version (matches the release tag, e.g. 4.0)'
+        required: true
+      ubuntu:
+        description: 'Ubuntu version to build the appimage against'
+        required: true
+        default: '24.04'
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  build-appimage:
+    runs-on: ubuntu-${{ inputs.ubuntu || '24.04' }}
+    steps:
+    
+    - name: Check tag exists
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: ${{ inputs.version || github.ref_name }}
+        REPO: ${{ github.repository }}
+      run: |
+        if gh api "repos/${REPO}/git/ref/tags/${TAG}" >/dev/null 2>&1; then
+          echo "Tag ${TAG} exists"
+        else
+          echo "Tag ${TAG} does not exist - refusing to create a release"
+          exit 1
+        fi
+
+    - name: checkout
+      uses: actions/checkout@v4
+      with:
+        ref: ${{ inputs.version || github.ref_name }}
+    
+    - name: All versions match
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: ${{ inputs.version || github.ref_name }}
+      run: |
+        VERSION="$(grep -oE '^version\s*=\s*"[0-9]+(\.[0-9]+)*"' pyproject.toml | grep -oE '[0-9]+(\.[0-9]+)*')"
+        if [[ "$VERSION" != "$TAG" ]]; then
+          printf "%b" "There's a version mismatch between the value provided to this workflow and pyproject.toml\n"
+          printf "%b" "Please verify if those files match as both are needed to properly build the AppImage here\n"
+          exit 1
+        fi
+
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    
+    - name: Install dependencies
+      env:
+        DEBIAN_FRONTEND: noninteractive
+      run: |
+        sudo apt-get update -y && sudo apt-get install -y --no-install-recommends \
+          ca-certificates curl xz-utils git gnupg file \
+          build-essential pkg-config meson ninja-build patchelf binutils \
+          desktop-file-utils squashfs-tools fuse3 libfuse2 \
+          python3-venv python3-dev \
+          libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 \
+          libxcb-render-util0 libxcb-xinerama0 libxcb-randr0 \
+          libxkbcommon-x11-0 \
+          libgl1 libegl1 \
+          libglib2.0-dev libgirepository1.0-dev \
+          libxml2-dev libfyaml-dev libcurl4-openssl-dev libxmlb-dev \
+          xsltproc docbook-xsl libzstd1 libzstd-dev zstd libwayland-client0 \
+          libwayland-dev gperf libc-devtools gettext itstool cmake bash-completion \
+          docbook-xsl-ns appstream
+        curl -LsSf https://astral.sh/uv/install.sh | sh
+        echo "Sourcing uv to PATH"
+        echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+    
+    #- name: Build AppStream from source (version 1.2.4)
+    #  run: |
+    #    APPSTREAM_VERSION=1.2.4
+    #
+    #    curl -LsSf "https://github.com/ximion/appstream/archive/refs/tags/v${APPSTREAM_VERSION}.tar.gz" \
+    #          -o /tmp/appstream.tar.gz || exit 1
+    #    tar -xzf /tmp/appstream.tar.gz -C /tmp || exit 1
+    #
+    #    (
+    #      cd "/tmp/appstream-${APPSTREAM_VERSION}" || exit 1
+    #      meson setup build \
+    #          --prefix="/usr/local" \
+    #          --buildtype=release \
+    #          -Dapidocs=false -Dstemming=false -Dsystemd=false \
+    #        || exit 1
+    #      sudo ninja -C build install || exit 1
+    #    ) || exit 1
+    #
+    #    command -v appstreamcli >/dev/null || exit 1
+
+    - name: Run uv-req-sync
+      run: uv run --project dev/uv_req_sync force-req-sync  || exit 1
+
+    - name: Remove pyinstaller
+      run: uv remove pyinstaller  
+
+    - name: Update AppImage Metadata
+      run: |
+        if ! uv run --project dev/qualcoder-appimage metadata-generate;then
+          echo "Failed to update metadata"
+          exit 1
+        fi
+
+    - name: Build AppImage (innit)
+      run: |
+        uv sync  || exit 1
+        export APPIMAGE_EXTRACT_AND_RUN=1
+        .venv/bin/python -m appimage.ctl init || exit 1
+    
+    - name: Build AppImage (locks)
+      run: |
+        export APPIMAGE_EXTRACT_AND_RUN=1
+        echo "Creating First lock..."
+        .venv/bin/python -m appimage.ctl lock || exit 1
+        echo "First lock done"
+        echo "Regenerating locks with uv..."
+        uv export --no-emit-project --no-dev --format pylock.toml --output-file pylock.toml 2> /dev/null || exit 1
+        echo "Locks regenerated"
+    
+    - name: Build AppImage (check)
+      run: |
+        export APPIMAGE_EXTRACT_AND_RUN=1
+        echo "A final Check"
+        .venv/bin/python -m appimage.ctl check || exit 1
+    
+    - name: Build AppImage (build)
+      run: |
+        export APPIMAGE_EXTRACT_AND_RUN=1
+        echo "Building..."
+        .venv/bin/python -m appimage.ctl build --reproducible --require-pylock --require-build-pylock || exit 1
+
+    - name: Verify .zsync and .AppImage were generated
+      env:
+        VERSION: ${{ inputs.version || github.ref_name }}
+      run: |
+        [[ -f "dist/AppImage/qualcoder-x86_64.AppImage" &&\
+        -f "dist/AppImage/qualcoder-x86_64.AppImage.zsync" ]] || { 
+            printf "%b" "The build failed!!\nEither the AppImage or it's Zsync failed to generate" ; 
+            echo "Exiting..." ;
+            exit 1 ;
+            }
+    
+    - name: Rename .zsync and .AppImage
+      env:
+        VERSION: ${{ inputs.version || github.ref_name }}
+      run: |
+        mv dist/AppImage/qualcoder-x86_64.AppImage dist/AppImage/QualCoder-${VERSION}-x86_64.AppImage || exit 1
+        mv dist/AppImage/qualcoder-x86_64.AppImage.zsync dist/AppImage/QualCoder-${VERSION}-x86_64.AppImage.zsync || exit 1
+
+    # - name: Import GPG signing key
+    #   env:
+    #     GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+    #   run: |
+    #     export GNUPGHOME="$(mktemp -d)"
+    #     echo "GNUPGHOME=${GNUPGHOME}" >> "$GITHUB_ENV"
+    #     echo "${GPG_PRIVATE_KEY}" | gpg --batch --import
+    #     FP=$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')
+    #     [ -n "${FP}" ] || { echo "no key imported"; exit 1; }
+    #     echo "GPG_FINGERPRINT=${FP}" >> "$GITHUB_ENV"
+
+    # - name: Sign with GPG
+    #   env:
+    #     VERSION: ${{ inputs.version || github.ref_name }}
+    #     GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+    #   run: |
+    #     for A in "QualCoder-${VERSION}-x86_64.AppImage" \
+    #              "QualCoder-${VERSION}-x86_64.AppImage.zsync"; do
+    #       gpg --batch --yes --pinentry-mode loopback \
+    #           --passphrase "${GPG_PASSPHRASE}" \
+    #           --local-user "${GPG_FINGERPRINT}" \
+    #           --armor --detach-sign --output "${A}.sig" "${A}"
+    #       gpg --verify "${A}.sig" "${A}"
+    #     done
+    
+    # Comented out files (Require signing)
+    #      QualCoder-${{ inputs.version || github.ref_name }}-x86_64.AppImage.sig
+    #      QualCoder-${{ inputs.version || github.ref_name }}-x86_64.AppImage.zsync.sig
+    - name: Upload AppImage to release (if it exists)
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        TAG="${{ inputs.version || github.ref_name }}"
+        # Check if a release already exists for this tag
+        if gh release view "$TAG" --json id > /dev/null 2>&1; then
+          gh release upload "$TAG" \
+            "dist/AppImage/QualCoder-${TAG}-x86_64.AppImage" \
+            "dist/AppImage/QualCoder-${TAG}-x86_64.AppImage.zsync" \
+            --clobber
+        else
+          echo "Release for tag $TAG does not exist. Skipping upload."
+        fi
+
+    - name: Verify release assets
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        TAG: ${{ inputs.version || github.ref_name }}
+      run: |
+        EXPECTED_APPIMAGE="QualCoder-${TAG}-x86_64.AppImage"
+        EXPECTED_ZSYNC="QualCoder-${TAG}-x86_64.AppImage.zsync"
+
+        echo "Checking release assets for ${TAG}..."
+
+        ASSETS="$(gh release view "$TAG" --json assets --jq '.assets[].name')" || {
+          echo "::error::Could not retrieve release assets for ${TAG}"
+          exit 1
+        }
+
+        MISSING=0
+
+        for ASSET in "$EXPECTED_APPIMAGE" "$EXPECTED_ZSYNC"; do
+          if grep -Fxq "$ASSET" <<< "$ASSETS"; then
+            echo "✓ Found: $ASSET"
+          else
+            echo "::error::Missing release asset: $ASSET"
+            MISSING=1
+          fi
+        done
+
+        if [[ "$MISSING" -ne 0 ]]; then
+          echo "::error::Release asset verification failed."
+          exit 1
+        fi
+
+        echo "All expected release assets verified successfully."
