@@ -427,6 +427,21 @@ class TestAiChatInput(TestCase):
         app.ai.init_llm.assert_called_once_with(self.main_window)
         app.write_config_ini.assert_called_once_with(app.settings, app.ai_models)
 
+    def test_permissions_popup_fits_labels_when_the_selector_is_narrow(self):
+        permissions = self.chat.ui.comboBox_ai_permissions
+        permissions.setItemText(2, "A longer translated permission label")
+        self.chat.app.settings["fontsize"] = 16
+        self.chat.init_styles()
+        permissions.setFixedWidth(80)
+
+        permissions.showPopup()
+        self.addCleanup(permissions.hidePopup)
+        view = permissions.view()
+        self.assertGreater(view.sizeHintForColumn(0), permissions.width())
+        self.assertGreaterEqual(view.viewport().width(), view.sizeHintForColumn(0))
+        for index in range(permissions.count()):
+            self.assertFalse(permissions.itemIcon(index).isNull())
+
     def test_composer_permissions_use_the_existing_setting(self):
         app = self.chat.app
         app.ai_models = []

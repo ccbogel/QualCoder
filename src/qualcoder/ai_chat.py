@@ -1666,6 +1666,19 @@ class DialogAIChat(QtWidgets.QDialog):
                 background-color: transparent;
             }}
         """)
+        permissions = self.ui.comboBox_ai_permissions
+        permissions_palette = permissions.palette()
+        key_icon = qta.icon(
+            'mdi6.key-variant',
+            color=permissions_palette.color(QPalette.ColorRole.ButtonText),
+            color_disabled=permissions_palette.color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText),
+            color_selected=permissions_palette.color(QPalette.ColorRole.HighlightedText),
+        )
+        for index in range(permissions.count()):
+            permissions.setItemIcon(index, key_icon)
+        permissions_view = permissions.view()
+        permissions_view.setMinimumWidth(permissions_view.sizeHintForColumn(0) + 8)
+
         bubble_color = self._blend_colors(text_color, default_bg_color, 0.09)
         self._update_prompt_reference_styles(accent, text_color, composer_color, bubble_color)
         divider_color = self._blend_colors(text_color, default_bg_color, 0.22).name()
