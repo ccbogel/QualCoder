@@ -174,6 +174,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.ui.label_exports.setPixmap(qta.icon('mdi6.export').pixmap(22, 22))
         self.ui.pushButton_attributeselect.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_search_next.setIcon(qta.icon('mdi6.arrow-right'))
+        self.ui.lineEdit_search_results.setPlaceholderText(_("Search results"))
         self.ui.pushButton_search_next.pressed.connect(self.search_results_next)
         setup_search_shortcuts(
             self.ui.lineEdit_search_results,
@@ -186,6 +187,7 @@ class DialogReportCodes(QtWidgets.QDialog):
         self.ui.label_coders.setPixmap(qta.icon('mdi6.account-multiple').pixmap(26, 26))
         self.ui.label_text_limiter.setPixmap(qta.icon('mdi6.text-box-minus-outline').pixmap(26, 26))
         self.ui.label_search.setPixmap(qta.icon('mdi6.text-search').pixmap(26, 26))
+        self.ui.label_search_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
         self.ui.label_variables.setPixmap(qta.icon('mdi6.variable').pixmap(26, 26))
         self.ui.label_matrix.setPixmap(qta.icon('mdi6.table').pixmap(26, 26))
         self.ui.pushButton_export_matrix.setIcon(qta.icon('mdi6.export', options=[{'scale_factor': 1.3}]))
@@ -2492,6 +2494,8 @@ class DialogReportCodes(QtWidgets.QDialog):
         te_text = self.ui.textEdit.toPlainText()
         pattern = None
         flags = 0
+        if not self.ui.checkBox_search_case.isChecked():
+            flags |= re.IGNORECASE
         try:
             pattern = re.compile(search_text, flags)
         except re.error as err:

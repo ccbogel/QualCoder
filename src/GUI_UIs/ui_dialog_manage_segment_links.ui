@@ -422,6 +422,41 @@ relation</string>
          </widget>
         </item>
         <item row="0" column="1">
+         <widget class="QCheckBox" name="checkBox_search_case">
+          <property name="toolTip">
+           <string>Case sensitive</string>
+          </property>
+          <property name="accessibleName">
+           <string>Case sensitive</string>
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="2">
+         <widget class="QLabel" name="label_search_case_sensitive">
+          <property name="minimumSize">
+           <size>
+            <width>24</width>
+            <height>24</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>24</width>
+            <height>24</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>Case sensitive</string>
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="3">
          <widget class="QToolButton" name="pushButton_clear_filter">
           <property name="minimumSize">
            <size>
@@ -452,7 +487,7 @@ relation</string>
           </property>
          </widget>
         </item>
-        <item row="1" column="0" colspan="2">
+        <item row="1" column="0" colspan="4">
          <widget class="QTableWidget" name="tableWidget_links">
           <property name="editTriggers">
            <set>QAbstractItemView::EditTrigger::NoEditTriggers</set>
@@ -747,6 +782,7 @@ relation</string>
   <tabstop>lineEdit_search_relations</tabstop>
   <tabstop>treeWidget_relations</tabstop>
   <tabstop>lineEdit_search_links</tabstop>
+  <tabstop>checkBox_search_case</tabstop>
   <tabstop>pushButton_clear_filter</tabstop>
   <tabstop>tableWidget_links</tabstop>
   <tabstop>textBrowser_source</tabstop>

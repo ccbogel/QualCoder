@@ -330,6 +330,7 @@ class DialogViewAV(QtWidgets.QDialog):
         self.ui.pushButton_next.setIcon(qta.icon('mdi6.arrow-right'))
         self.ui.pushButton_next.pressed.connect(self.move_to_next_search_text)
         self.ui.pushButton_next.setEnabled(False)
+        self.ui.lineEdit_search.setPlaceholderText(_("Search text"))
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
         setup_search_shortcuts(
             self.ui.lineEdit_search,

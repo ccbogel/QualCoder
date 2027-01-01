@@ -41,6 +41,7 @@ from .information import DialogInformation
 from .helpers import Message, extract_epub_fulltext, ExportDirectoryPathDialog, TableRowFilter
 from .pdf_preview import DialogPdfPreview
 from .ribbon_bar import RibbonBar
+from .table_filter import TableFilter
 from .manage_references_import import ATTACHMENT_EXTENSIONS, IMAGE_EXTENSIONS, existing_reference_signatures, \
     file_names_for_log, is_web_address
 from .ris import create_reference_file_attributes, reference_authors, reference_editors, reference_year, Ris, \
@@ -102,6 +103,24 @@ class DialogReferenceManager(QtWidgets.QDialog):
         self.setStyleSheet(font)
         font2 = f'font: {self.app.settings["treefontsize"]}pt "{self.app.settings["font"]}";'
         self.ui.tableWidget_files.setStyleSheet(font2)
+        self.ui.lineEdit_search_refs.setPlaceholderText(_("Search references"))
+        self.ui.lineEdit_search_files.setPlaceholderText(_("Search files"))
+        for label in (self.ui.label_search_case_sensitive_refs, self.ui.label_search_case_sensitive_files):
+            label.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
+        for button in (self.ui.pushButton_clear_filter_refs, self.ui.pushButton_clear_filter_files):
+            button.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
+            retain = button.sizePolicy()
+            retain.setRetainSizeWhenHidden(True)  # The search box does not jump when the button shows
+            button.setSizePolicy(retain)
+        # One filter per table. Ctrl+F goes to the search box of the panel that has the focus
+        self.refs_filter = TableFilter(
+            self.ui.tableWidget_refs, self.ui.lineEdit_search_refs, self.ui.checkBox_search_case_refs,
+            self.ui.pushButton_clear_filter_refs, search_columns=(REF_DETAIL,), shortcut_parent=self.ui.widget_refs,
+            extra_hidden=self._ref_row_hidden, on_applied=self._update_refs_count_label)
+        self.files_filter = TableFilter(
+            self.ui.tableWidget_files, self.ui.lineEdit_search_files, self.ui.checkBox_search_case_files,
+            self.ui.pushButton_clear_filter_files, search_columns=(1,), shortcut_parent=self.ui.widget_files,
+            extra_hidden=self._file_row_hidden, on_applied=self._update_files_count_label)
         self.ui.tableWidget_files.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
         self.ui.tableWidget_files.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget_files.customContextMenuRequested.connect(self.table_files_menu)
@@ -218,10 +237,6 @@ class DialogReferenceManager(QtWidgets.QDialog):
                 linked_ref = next((ref_item for ref_item in self.refs if ref_item['risid'] == risid), None)
                 if linked_ref:
                     tooltip = f"{linked_ref['TI']}\n{linked_ref['PY']} {linked_ref['TY']}"
-                if self.ui.checkBox_hide_files.isChecked():
-                    self.ui.tableWidget_files.setRowHidden(row, True)
-                else:
-                    self.ui.tableWidget_files.setRowHidden(row, False)
             item = QtWidgets.QTableWidgetItem(str(risid))
             item.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
             item.setToolTip(tooltip)
@@ -233,7 +248,37 @@ class DialogReferenceManager(QtWidgets.QDialog):
         if self.ui.tableWidget_files.columnWidth(1) > 600:
             self.ui.tableWidget_files.setColumnWidth(1, 600)
         self.ui.tableWidget_files.resizeRowsToContents()
-        self.files_row_filter.hide_rows()
+        self.files_filter.apply()
+
+    def _file_row_hidden(self, row):
+        """ True when the Hide linked files option or a context menu filter hides the file. """
+
+        if self.ui.checkBox_hide_files.isChecked() and row < len(self.files) and \
+                self.files[row]['risid'] is not None:
+            return True
+        return self.files_row_filter.hides_row(row)
+
+    def _ref_row_hidden(self, row):
+        """ True when the Hide linked references option or a context menu filter hides the reference. """
+
+        if self.ui.checkBox_hide_refs.isChecked() and row < len(self.refs) and \
+                any(file_['risid'] == self.refs[row]['risid'] for file_ in self.files):
+            return True
+        return self.refs_row_filter.hides_row(row)
+
+    @staticmethod
+    def _count_text(table, total):
+        """ Rows shown of the total, or the total when none is hidden. """
+
+        hidden = sum(table.isRowHidden(row) for row in range(table.rowCount()))
+        return f"{total - hidden}/{total}" if hidden else f"{total}"
+
+    def _update_files_count_label(self):
+        self.ui.label_count_files.setText(_("Files: ") + self._count_text(self.ui.tableWidget_files, len(self.files)))
+
+    def _update_refs_count_label(self):
+        self.ui.label_count_refs.setText(
+            _("References: ") + self._count_text(self.ui.tableWidget_refs, len(self.refs)))
 
     def table_files_header_menu(self, position):
         """ Sort ascending or descending. Open file to view. """
@@ -294,6 +339,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
             if not ok or text_value == '':
                 return
             self.files_row_filter.add(1, "like", text_value)
+            self.files_filter.apply()
             return
         if action == action_files_desc:
             sorted_list = sorted(self.files, key=lambda x: x['name'], reverse=True)
@@ -502,17 +548,6 @@ class DialogReferenceManager(QtWidgets.QDialog):
             item = QtWidgets.QTableWidgetItem(keywords)
             item.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
             self.ui.tableWidget_refs.setItem(row, REF_KEYWORDS, item)
-
-            # Check if files assigned to this ref
-            files_assigned = False
-            for f in self.files:
-                if f['risid'] == ref['risid']:
-                    files_assigned = True
-                    break
-            if self.ui.checkBox_hide_refs.isChecked() and files_assigned:
-                self.ui.tableWidget_refs.setRowHidden(row, True)
-            else:
-                self.ui.tableWidget_refs.setRowHidden(row, False)
         if self.app.settings['showids']:
             self.ui.tableWidget_refs.showColumn(REF_ID)
         self.ui.tableWidget_refs.resizeColumnsToContents()
@@ -523,7 +558,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
         if self.ui.tableWidget_refs.columnWidth(REF_JOURNAL) > 350:
             self.ui.tableWidget_refs.setColumnWidth(REF_JOURNAL, 350)
         self.ui.tableWidget_refs.resizeRowsToContents()
-        self.refs_row_filter.hide_rows()
+        self.refs_filter.apply()
 
     def table_refs_header_menu(self, position):
         """ Sort ascending or descending. """
@@ -715,6 +750,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
             return
         if action == action_show_this_value:
             self.refs_row_filter.add(col, "=", item_text)
+            self.refs_filter.apply()
             return
         if action == action_show_value_like:
             text_value, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Show value like:"),
@@ -722,6 +758,7 @@ class DialogReferenceManager(QtWidgets.QDialog):
             if not ok or text_value == '':
                 return
             self.refs_row_filter.add(col, "like", text_value)
+            self.refs_filter.apply()
             return
         if action == action_copy_to_clipboard:
             reference_text = self.ui.tableWidget_refs.item(row, 1).text()

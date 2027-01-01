@@ -121,13 +121,13 @@ class DialogJournals(QtWidgets.QDialog):
 
         # Search text in journals
         self.ui.label_search_regex.setPixmap(qta.icon('mdi6.text-search').pixmap(22, 22))
-        self.ui.label_search_all_journals.setPixmap(qta.icon('mdi6.text-box-multiple-outline').pixmap(22, 22))
         self.ui.pushButton_previous.setIcon(qta.icon('mdi6.arrow-left', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_previous.setEnabled(False)
         self.ui.pushButton_previous.pressed.connect(self.move_to_previous_search_text)
         self.ui.pushButton_next.setIcon(qta.icon('mdi6.arrow-right', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_next.setEnabled(False)
         self.ui.pushButton_next.pressed.connect(self.move_to_next_search_text)
+        self.ui.lineEdit_search.setPlaceholderText(_("Search text"))
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
         setup_search_shortcuts(
             self.ui.lineEdit_search,
@@ -136,6 +136,8 @@ class DialogJournals(QtWidgets.QDialog):
             parent_widget=self
         )
         self.ui.checkBox_search_all_journals.stateChanged.connect(self.search_for_text)
+        self.ui.label_search_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
+        self.ui.checkBox_search_case.stateChanged.connect(self.search_for_text)
         self.ribbon = RibbonBar(self.ui.groupBox)
         self.ui.textEdit.textChanged.connect(self.text_changed)
         #self.ui.textEdit.installEventFilter(self)
@@ -930,7 +932,7 @@ class DialogJournals(QtWidgets.QDialog):
         Resets current search_index.
         If all files is checked then searches for all matching text across all text files
         and displays the file text and current position to user.
-        NOT IMPLEMENTED If case-sensitive is checked then text searched is matched for case sensitivity.
+        If case-sensitive is checked then text searched is matched for case sensitivity.
         """
 
         if self.jid is None and not (self.ui.checkBox_search_all_journals.isChecked()):
@@ -946,6 +948,8 @@ class DialogJournals(QtWidgets.QDialog):
             return
         pattern = None
         flags = 0
+        if not self.ui.checkBox_search_case.isChecked():
+            flags |= re.IGNORECASE
         try:
             pattern = re.compile(search_term, flags)
         except re.error:

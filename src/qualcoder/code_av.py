@@ -312,6 +312,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.pushButton_clear_filter_code.pressed.connect(self.clear_code_filter)
         self.ui.pushButton_clear_filter_code.setToolTip(_("Clear code filter"))
         self.ui.pushButton_clear_filter_code.setVisible(False)
+        self.ui.lineEdit_code_filter.setPlaceholderText(_("Filter codes"))
         self.ui.lineEdit_code_filter.textChanged.connect(
             lambda textchanged: self.show_codes_like(self.ui.lineEdit_code_filter.text()))
 
@@ -371,6 +372,7 @@ class DialogCodeAV(QtWidgets.QDialog):
         self.ui.pushButton_auto_code_undo.setIcon(qta.icon('mdi6.undo'))
         self.ui.pushButton_auto_code_undo.pressed.connect(self.undo_autocoding)
         self.ui.label_search.setPixmap(qta.icon('mdi6.magnify').pixmap(22, 22))
+        self.ui.lineEdit_search.setPlaceholderText(_("Search text"))
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
         self.ui.checkBox_search_case.stateChanged.connect(self.search_for_text)
         setup_search_shortcuts(
