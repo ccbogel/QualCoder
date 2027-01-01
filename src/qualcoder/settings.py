@@ -342,6 +342,41 @@ class DialogSettings(QtWidgets.QDialog):
                 self.ui.pushButton_advanced_AI_options.setChecked(True)
                 self.toggle_ai_advanced_options()
             self.ui.listWidget_sections.setCurrentRow(AI_SECTION)
+            # Use QTimers to briefly flash a yellow border around the AI settings
+            QtCore.QTimer.singleShot(
+                200, 
+                lambda:self.ui.widget_ai.setStyleSheet(
+                    '#widget_ai {\n'
+                    '   border: 3px solid yellow; \n'
+                    '   border-radius: 5px; \n'
+                    '}'
+                )
+            )
+
+            QtCore.QTimer.singleShot(
+                700, 
+                lambda: self.ui.widget_ai.setStyleSheet(
+                    '#widget_ai { border: none; }'
+                )
+            )
+            QtCore.QTimer.singleShot(
+                200, 
+                lambda:self.ui.widget_ai.setStyleSheet(
+                    '#widget_ai {\n'
+                    '   border: 3px solid yellow; \n'
+                    '   border-radius: 5px; \n'
+                    '}'
+                )
+            )
+
+            QtCore.QTimer.singleShot(
+                700, 
+                lambda: self.ui.widget_ai.setStyleSheet(
+                    '#widget_ai { border: none; }'
+                )
+            )
+        else:
+            self.ui.widget_ai.setStyleSheet('')
 
         self.load_ai_permissions()
 

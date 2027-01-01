@@ -1016,7 +1016,6 @@ class App:
         """
 
         dict_len: int = len(settings_data)
-        settings_updated = False
         keys: list[str] = ['mainwindow_geometry',
                 'dialogcasefilemanager_w', 'dialogcasefilemanager_h',
                 'dialogcodetext_splitter0', 'dialogcodetext_splitter1',
@@ -1096,6 +1095,8 @@ class App:
             "dialogcodepdf_coding_margin_width": 120,
             "dialogcodepdf_page_view": 0,
             'new_code_color_swatches': '',
+            'ai_chat_list_width':260, 
+            'ai_chat_list_expanded_width':260,
         }
 
         for key in keys:
