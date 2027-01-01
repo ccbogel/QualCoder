@@ -31,6 +31,7 @@ import json
 import logging
 from logging.handlers import RotatingFileHandler
 import os
+from pathlib import Path
 import re
 import threading
 import time
@@ -1406,6 +1407,19 @@ def _ai_profile_api_key(model: dict[str, str]) -> str:
     return key
 
 
+def _has_saved_chatgpt_login() -> bool:
+    """Keep retired profiles when LangChain's default OAuth store may exist."""
+
+    try:
+        (Path.home() / '.langchain' / 'chatgpt-auth.json').stat()
+    except FileNotFoundError:
+        return False
+    except (OSError, RuntimeError):
+        # A store we cannot inspect should not cause a profile to be removed.
+        return True
+    return True
+
+
 def _ai_sampling_value(field: str, value: str) -> float | None:
     value = value.strip().lower()
     if value in ('', 'none'):
@@ -1582,7 +1596,7 @@ def update_ai_models(current_models: list[dict[str, str]], current_model_index: 
         if (model['name'], _ai_profile_endpoint(model)) in retired_profiles:
             if is_chatgpt_oauth_profile(model):
                 if has_saved_oauth is None:
-                    has_saved_oauth = is_ai_profile_configured(model)
+                    has_saved_oauth = _has_saved_chatgpt_login()
                 if not has_saved_oauth:
                     continue
             elif not _ai_profile_api_key(model):
