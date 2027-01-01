@@ -366,6 +366,41 @@ Change Settings for number of characters and display style.</string>
        <string>Search results for text</string>
       </property>
      </widget>
+     <widget class="QCheckBox" name="checkBox_search_case">
+      <property name="geometry">
+       <rect>
+        <x>1007</x>
+        <y>56</y>
+        <width>21</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Case sensitive</string>
+      </property>
+      <property name="accessibleName">
+       <string>Case sensitive</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_search_case_sensitive">
+      <property name="geometry">
+       <rect>
+        <x>1030</x>
+        <y>56</y>
+        <width>24</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Case sensitive</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
      <widget class="QToolButton" name="pushButton_search_next">
       <property name="geometry">
        <rect>
@@ -990,6 +1025,7 @@ Unchecked. Maximum image width or height 400 pixels.</string>
   <tabstop>pushButton_export_matrix</tabstop>
   <tabstop>pushButton_run_report</tabstop>
   <tabstop>lineEdit_search_results</tabstop>
+  <tabstop>checkBox_search_case</tabstop>
   <tabstop>pushButton_search_next</tabstop>
   <tabstop>comboBox_export</tabstop>
   <tabstop>checkBox_variables</tabstop>

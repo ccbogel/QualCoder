@@ -98,10 +98,123 @@
         <property name="title">
          <string/>
         </property>
-        <widget class="QToolButton" name="pushButton_add">
+        <widget class="QLineEdit" name="lineEdit_search">
          <property name="geometry">
           <rect>
            <x>8</x>
+           <y>4</y>
+           <width>170</width>
+           <height>24</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Case name filter</string>
+         </property>
+         <property name="accessibleName">
+          <string>Case name filter</string>
+         </property>
+        </widget>
+        <widget class="QCheckBox" name="checkBox_search_case">
+         <property name="geometry">
+          <rect>
+           <x>8</x>
+           <y>30</y>
+           <width>21</width>
+           <height>24</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Case sensitive</string>
+         </property>
+         <property name="accessibleName">
+          <string>Case sensitive</string>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+        <widget class="QLabel" name="label_search_case_sensitive">
+         <property name="geometry">
+          <rect>
+           <x>31</x>
+           <y>30</y>
+           <width>24</width>
+           <height>24</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Case sensitive</string>
+         </property>
+         <property name="text">
+          <string/>
+         </property>
+        </widget>
+        <widget class="QToolButton" name="pushButton_clear_filter">
+         <property name="geometry">
+          <rect>
+           <x>58</x>
+           <y>30</y>
+           <width>114</width>
+           <height>24</height>
+          </rect>
+         </property>
+         <property name="toolTip">
+          <string>Clear filter</string>
+         </property>
+         <property name="text">
+          <string>Clear filter</string>
+         </property>
+         <property name="iconSize">
+          <size>
+           <width>18</width>
+           <height>18</height>
+          </size>
+         </property>
+         <property name="toolButtonStyle">
+          <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+         </property>
+         <property name="autoRaise">
+          <bool>true</bool>
+         </property>
+        </widget>
+        <widget class="QLabel" name="label_group_filter">
+         <property name="geometry">
+          <rect>
+           <x>8</x>
+           <y>82</y>
+           <width>170</width>
+           <height>18</height>
+          </rect>
+         </property>
+         <property name="font">
+          <font>
+           <pointsize>10</pointsize>
+          </font>
+         </property>
+         <property name="text">
+          <string>Filter</string>
+         </property>
+         <property name="alignment">
+          <set>Qt::AlignmentFlag::AlignCenter</set>
+         </property>
+        </widget>
+        <widget class="Line" name="line_ribbon_filter">
+         <property name="geometry">
+          <rect>
+           <x>181</x>
+           <y>6</y>
+           <width>12</width>
+           <height>92</height>
+          </rect>
+         </property>
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+        </widget>
+        <widget class="QToolButton" name="pushButton_add">
+         <property name="geometry">
+          <rect>
+           <x>196</x>
            <y>4</y>
            <width>48</width>
            <height>76</height>
@@ -130,7 +243,7 @@ case</string>
         <widget class="QToolButton" name="pushButton_delete">
          <property name="geometry">
           <rect>
-           <x>387</x>
+           <x>575</x>
            <y>4</y>
            <width>63</width>
            <height>76</height>
@@ -158,7 +271,7 @@ case</string>
         <widget class="Line" name="line_ribbon_3">
          <property name="geometry">
           <rect>
-           <x>453</x>
+           <x>641</x>
            <y>6</y>
            <width>12</width>
            <height>92</height>
@@ -171,7 +284,7 @@ case</string>
         <widget class="QToolButton" name="pushButton_import_cases">
          <property name="geometry">
           <rect>
-           <x>60</x>
+           <x>248</x>
            <y>4</y>
            <width>66</width>
            <height>76</height>
@@ -202,7 +315,7 @@ cases</string>
         <widget class="QToolButton" name="pushButton_add_attribute">
          <property name="geometry">
           <rect>
-           <x>198</x>
+           <x>386</x>
            <y>4</y>
            <width>80</width>
            <height>76</height>
@@ -231,7 +344,7 @@ attribute</string>
         <widget class="QLabel" name="label_filename">
          <property name="geometry">
           <rect>
-           <x>8</x>
+           <x>196</x>
            <y>400</y>
            <width>491</width>
            <height>30</height>
@@ -259,7 +372,7 @@ attribute</string>
         <widget class="QToolButton" name="pushButton_file_manager">
          <property name="geometry">
           <rect>
-           <x>130</x>
+           <x>318</x>
            <y>4</y>
            <width>50</width>
            <height>76</height>
@@ -288,7 +401,7 @@ files</string>
         <widget class="QLabel" name="label_group_cases">
          <property name="geometry">
           <rect>
-           <x>8</x>
+           <x>196</x>
            <y>82</y>
            <width>172</width>
            <height>18</height>
@@ -309,7 +422,7 @@ files</string>
         <widget class="Line" name="line_ribbon_1">
          <property name="geometry">
           <rect>
-           <x>183</x>
+           <x>371</x>
            <y>6</y>
            <width>12</width>
            <height>92</height>
@@ -322,7 +435,7 @@ files</string>
         <widget class="QToolButton" name="pushButton_export_attributes">
          <property name="geometry">
           <rect>
-           <x>282</x>
+           <x>470</x>
            <y>4</y>
            <width>87</width>
            <height>76</height>
@@ -351,7 +464,7 @@ attributes</string>
         <widget class="QLabel" name="label_group_attributes">
          <property name="geometry">
           <rect>
-           <x>198</x>
+           <x>386</x>
            <y>82</y>
            <width>171</width>
            <height>18</height>
@@ -372,7 +485,7 @@ attributes</string>
         <widget class="Line" name="line_ribbon_2">
          <property name="geometry">
           <rect>
-           <x>372</x>
+           <x>560</x>
            <y>6</y>
            <width>12</width>
            <height>92</height>
@@ -385,9 +498,9 @@ attributes</string>
         <widget class="QLabel" name="label_cases">
          <property name="geometry">
           <rect>
-           <x>472</x>
-           <y>30</y>
-           <width>200</width>
+           <x>8</x>
+           <y>56</y>
+           <width>170</width>
            <height>24</height>
           </rect>
          </property>
@@ -403,6 +516,9 @@ attributes</string>
   </layout>
  </widget>
  <tabstops>
+  <tabstop>lineEdit_search</tabstop>
+  <tabstop>checkBox_search_case</tabstop>
+  <tabstop>pushButton_clear_filter</tabstop>
   <tabstop>pushButton_add</tabstop>
   <tabstop>pushButton_import_cases</tabstop>
   <tabstop>pushButton_file_manager</tabstop>

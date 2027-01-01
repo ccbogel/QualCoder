@@ -30,7 +30,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
 import qtawesome as qta
 from .GUI.ui_dialog_node_relations import Ui_Dialog_node_relations
-from .helpers import select_file_to_open, select_file_to_save
+from .helpers import select_file_to_open, select_file_to_save, setup_search_shortcuts
 
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
@@ -834,6 +834,7 @@ class DialogNodeRelations(QtWidgets.QDialog):
         self.pushButton_export_relations = u.pushButton_export_relations
         self.pushButton_connect = u.pushButton_connect
         self.pushButton_cancel = u.pushButton_cancel
+        self.pushButton_clear_filter = u.pushButton_clear_filter
 
         # Manejador seguro para el label_definition en caso de que lo vuelvas a añadir
         self.label_definition = getattr(u, 'label_definition', None)
@@ -878,6 +879,13 @@ class DialogNodeRelations(QtWidgets.QDialog):
         # Signals
         self.comboBox_framework.currentIndexChanged.connect(self._on_framework_changed)
         self.lineEdit_search.textChanged.connect(self._on_search_changed)
+        setup_search_shortcuts(self.lineEdit_search, parent_widget=self)
+        self.pushButton_clear_filter.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
+        self.pushButton_clear_filter.clicked.connect(self._clear_search_filter)
+        retain = self.pushButton_clear_filter.sizePolicy()
+        retain.setRetainSizeWhenHidden(True)  # The search box does not jump when the button shows
+        self.pushButton_clear_filter.setSizePolicy(retain)
+        self.pushButton_clear_filter.setVisible(False)  # Hidden until a filter is active
         self.listWidget_relations.currentRowChanged.connect(self._on_relation_changed)
         self.listWidget_relations.itemDoubleClicked.connect(self._on_relation_double_clicked)
         self.pushButton_add_relation.clicked.connect(self._add_relation)
@@ -948,7 +956,25 @@ class DialogNodeRelations(QtWidgets.QDialog):
         self._populate_relations_list()
 
     def _on_search_changed(self, _text):
+        # Blue clear filter button, shown only while a filter is active, as in Manage files
+        filtered = self.lineEdit_search.text().strip() != ""
+        self.pushButton_clear_filter.setVisible(filtered)
+        self.pushButton_clear_filter.setStyleSheet("background-color: #1e90ff; color: white;" if filtered else "")
         self._populate_relations_list()
+
+    def _clear_search_filter(self):
+        """ Empty the search box, so every relation of the framework shows. """
+
+        self.lineEdit_search.clear()
+        self.lineEdit_search.setFocus()
+
+    def keyPressEvent(self, event):
+        """ Enter typed in the search box must not press a button of the dialog. """
+
+        is_enter = event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter)
+        if is_enter and self.focusWidget() is self.lineEdit_search:
+            return
+        super().keyPressEvent(event)
 
     def _on_relation_changed(self, row):
         if not self.label_definition:

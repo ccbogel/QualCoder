@@ -1866,6 +1866,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.ui.pushButton_clear_filter_code.setToolTip(_("Clear code filter"))
 
         self.ui.lineEdit_search.setToolTip(_("Search text. 3 or more characters, or press Enter."))
+        self.ui.lineEdit_code_filter.setPlaceholderText(_("Filter codes"))
         self.ui.lineEdit_code_filter.setToolTip(_("Show codes containing the text"))
         self.ui.checkBox_search_case.setToolTip(_("Case sensitive search"))
         self.ui.label_code.setToolTip(_("No code selected"))
@@ -1876,6 +1877,7 @@ class DialogCodePdf(QtWidgets.QWidget):
         self.ui.label_zoom.setText("100%")
         self.ui.lineEdit_page.setValidator(QtGui.QIntValidator(1, 999999, self))
         # Conexiones: busqueda. Connections: search
+        self.ui.lineEdit_search.setPlaceholderText(_("Search text"))
         self.ui.lineEdit_search.textEdited.connect(self.search_for_text)
         # Enter: if there are no matches yet, force the search (allows <3 chars); if there are, go to the next one.
         setup_search_shortcuts(

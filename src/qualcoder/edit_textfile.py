@@ -86,6 +86,7 @@ class DialogEditTextFile(QtWidgets.QDialog):
         self.ui.pushButton_previous.clicked.connect(lambda pressed: self.find("previous"))
         self.ui.label_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
         self.ui.checkBox_case_sensitive.stateChanged.connect(lambda : self.find("next"))
+        self.ui.lineEdit_search.setPlaceholderText(_("Search text"))
         setup_search_shortcuts(
             self.ui.lineEdit_search,
             next_callback=lambda: self.find("next"),

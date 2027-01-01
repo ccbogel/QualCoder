@@ -196,6 +196,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.ui.pushButton_edit_prev.clicked.connect(lambda pressed: self.edit_mode_find("previous"))
         self.ui.label_edit_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
         self.ui.checkBox_edit_case_sensitive.stateChanged.connect(self.edit_mode_find)
+        self.ui.lineEdit_edit_search.setPlaceholderText(_("Search text"))
         self.ui.lineEdit_edit_search.returnPressed.connect(self.edit_mode_find)
         self.edit_pos = 0
         self.edit_mode = False
@@ -248,6 +249,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.ui.listWidget.setStyleSheet(tree_font)
         self.ui.listWidget.selectionModel().selectionChanged.connect(self.file_selection_changed)
         self.search_threshold = 3  # 3 character threshold for text search
+        self.ui.lineEdit_search.setPlaceholderText(_("Search text"))
         self.ui.lineEdit_search.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.lineEdit_search.customContextMenuRequested.connect(self.lineedit_search_menu)
         setup_search_shortcuts(self.ui.lineEdit_search,
@@ -292,6 +294,7 @@ class DialogCodeText(QtWidgets.QWidget):
         self.ui.pushButton_clear_filter_code.pressed.connect(self.clear_code_filter)
         self.ui.pushButton_clear_filter_code.setToolTip(_("Clear code filter"))
         self.ui.pushButton_clear_filter_code.setVisible(False)  # hidden until a filter is active        
+        self.ui.lineEdit_code_filter.setPlaceholderText(_("Filter codes"))
         self.ui.lineEdit_code_filter.textChanged.connect(lambda textchanged: self.show_codes_like(self.ui.lineEdit_code_filter.text()))
 
         # Right hand side splitter buttons

@@ -36,14 +36,14 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 
 from .confirm_delete import DialogConfirmDelete
 from .GUI.ui_dialog_manage_segment_links import Ui_Dialog_manage_segment_links
-from .manage_files import FilterHeaderView, HeaderFilterPopup
 from .helpers import DialogCodeInAV, DialogCodeInImage, DialogCodeInText, ExportDirectoryPathDialog, Message, \
-    msecs_to_mins_and_secs
+    msecs_to_mins_and_secs, setup_search_shortcuts
 from .memo import DialogMemo
 from .ribbon_bar import RibbonBar
 from .select_linked_coded import LINK_DIRECTION_ICONS, LINK_DIRECTIONS, SEGMENT_KINDS, fill_direction_combobox, \
     fill_relation_combobox, link_direction_label, link_direction_symbol, load_coded_segments, \
     normalized_link_direction, segment_context_data
+from .table_filter import FilterHeaderView, HeaderFilterPopup
 from .manage_memos import rename_memo_links, segment_link_memo_id
 from .segment_navigation import go_to_coded_segment, media_file_path
 
@@ -197,6 +197,9 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
 
         self.ui.lineEdit_search_links.setPlaceholderText(_("Search links"))
         self.ui.lineEdit_search_links.textChanged.connect(self._apply_link_filter)
+        self.ui.label_search_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
+        self.ui.checkBox_search_case.stateChanged.connect(self._apply_link_filter)
+        setup_search_shortcuts(self.ui.lineEdit_search_links, parent_widget=self)
         self.ui.pushButton_clear_filter.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_clear_filter.clicked.connect(self.clear_filters)
         retain = self.ui.pushButton_clear_filter.sizePolicy()
@@ -407,14 +410,15 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         return self._segment_summary(segment, max_chars=100000)
 
     def _link_search_text(self, link):
-        """ Lower case text used by the link search. """
+        """ Text used by the link search, as written and in lower case. """
 
         parts = [link['reltype'], link_direction_label(link['direction']), link['memo'], link['owner']]
         for segment in (link['source'], link['target']):
             parts.append(self._segment_summary(segment, max_chars=100000))
             if segment is not None:
                 parts.extend([segment['codename'], segment['file_name']])
-        return "\n".join(parts).lower()
+        text_ = "\n".join(parts)
+        return text_, text_.lower()
 
     def _link_description(self, link):
         """ Short text for confirmations: source, relation with its direction, target. """
@@ -784,8 +788,11 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
 
         if self.relation_filter is not None and link['reltype'] != self.relation_filter:
             return False
-        words = self.ui.lineEdit_search_links.text().lower().split()
-        if words and not all(word in link['search_text'] for word in words):
+        search_words = self.ui.lineEdit_search_links.text()
+        search_text, search_text_lower = link['search_text']
+        if not self.ui.checkBox_search_case.isChecked():
+            search_words, search_text = search_words.lower(), search_text_lower
+        if not all(word in search_text for word in search_words.split()):
             return False
         for col, excluded in self.header_filters.items():
             if col != skip_col and excluded and any(key in excluded for key in self._filter_keys(link, col)):
@@ -882,7 +889,7 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         return options
 
     def show_header_filter_popup(self, col):
-        """ Value picker under the clicked column header. """
+        """ Value picker under the funnel of the clicked column header. """
 
         options = self.header_filter_options(col)
         excluded = self.header_filters.get(col, set())
@@ -893,11 +900,8 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
                 pass
         self.header_filter_popup = HeaderFilterPopup(
             self, options, excluded, lambda excl, col_=col: self.set_header_filter(col_, excl))
-        x = self.filter_header.sectionViewportPosition(col)
-        pos = self.filter_header.viewport().mapToGlobal(QtCore.QPoint(x, self.filter_header.height()))
-        screen = self.screen().availableGeometry()
-        pos.setX(max(screen.left(), min(pos.x(), screen.right() - self.header_filter_popup.width())))
-        self.header_filter_popup.move(pos)
+        self.header_filter_popup.move(
+            self.filter_header.popup_position(col, self.header_filter_popup.width()))
         self.header_filter_popup.show()
 
     def set_header_filter(self, col, excluded):
@@ -1615,14 +1619,10 @@ class DialogManageSegmentLinks(QtWidgets.QDialog):
         return super().eventFilter(obj, event)
 
     def keyPressEvent(self, event):
-        """ Ctrl+F searches links. Escape does not close the workspace. """
+        """ Escape does not close the workspace. """
 
         if event.key() == QtCore.Qt.Key.Key_Escape:
             event.accept()
-            return
-        if event.key() == QtCore.Qt.Key.Key_F and event.modifiers() & QtCore.Qt.KeyboardModifier.ControlModifier:
-            self.ui.lineEdit_search_links.setFocus()
-            self.ui.lineEdit_search_links.selectAll()
             return
         super().keyPressEvent(event)
 
