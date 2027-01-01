@@ -47,6 +47,7 @@ from .helpers import attribute_name_for_import, doc_end_position, Message, Expor
 
 from .memo import DialogMemo
 from .ribbon_bar import RibbonBar
+from .table_filter import TableFilter
 from .text_decoding import decode_text_with_best_encoding
 from .view_av import DialogViewAV
 from .view_image import DialogViewImage
@@ -66,6 +67,7 @@ class DialogCases(QtWidgets.QDialog):
     ID_COLUMN = 2
     FILES_COLUMN = 3
     ATTRIBUTE_START_COLUMN = 4
+    _table_focused_on_open = False  # The table takes the focus only the first time the window is shown
     cases = []
 
     def __init__(self, app, parent_text_edit):
@@ -96,6 +98,14 @@ class DialogCases(QtWidgets.QDialog):
         self.ui.pushButton_import_cases.clicked.connect(self.import_cases_and_attributes)
         self.ui.pushButton_export_attributes.setIcon(qta.icon('mdi6.file-export-outline', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_export_attributes.clicked.connect(self.export_attributes)
+        self.ui.lineEdit_search.setPlaceholderText(_("Search cases"))
+        self.ui.label_search_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
+        self.ui.pushButton_clear_filter.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
+        self.row_filter = TableRowFilter(self.ui.tableWidget)
+        self.table_filter = TableFilter(
+            self.ui.tableWidget, self.ui.lineEdit_search, self.ui.checkBox_search_case, self.ui.pushButton_clear_filter,
+            search_columns=(self.NAME_COLUMN,), shortcut_parent=self, empty_labels={self.MEMO_COLUMN: _("No memo")},
+            extra_hidden=self.row_filter.hides_row, on_applied=self.update_label)
         self.ribbon = RibbonBar(self.ui.groupBox)
         self.ui.textBrowser.setText("")
         self.ui.textBrowser.setAutoFillBackground(True)
@@ -124,7 +134,6 @@ class DialogCases(QtWidgets.QDialog):
         self.clipboard_text = ""  # Used to copy text into another cell
 
         self.overwrite_attributes_on_import = False
-        self.row_filter = TableRowFilter(self.ui.tableWidget)
         self.load_cases_data()
         self.fill_table()
         # Initial resize of table columns
@@ -135,6 +144,14 @@ class DialogCases(QtWidgets.QDialog):
         self.ui.textBrowser.installEventFilter(self.eventFilterTT)
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.project_data_changed.connect(self._on_project_data_changed)
+
+    def showEvent(self, event):
+        """ The table takes the keyboard focus when the window opens, so Ctrl+F works without a click first. """
+
+        super().showEvent(event)
+        if not self._table_focused_on_open:
+            self._table_focused_on_open = True
+            self.ui.tableWidget.setFocus()
 
     def keyPressEvent(self, event):
         """ Used to activate buttons.
@@ -785,6 +802,7 @@ class DialogCases(QtWidgets.QDialog):
                 self.cases[row]['attributes'].append(res[0])
 
         self.app.delete_backup = False
+        self.table_filter.apply()
 
     def cell_selected(self):
         """ Indicate memo is present, update memo text, or delete memo by clearing text.
@@ -966,14 +984,14 @@ class DialogCases(QtWidgets.QDialog):
         if action == action_equals_value:
             # Hide rows that do not match this value
             self.row_filter.add(col, "=", item_text)
-            self.update_label()
+            self.table_filter.apply()
             return
         if action == action_show_values_like:
             text_value, ok = QtWidgets.QInputDialog.getText(self, _("Text filter"), _("Show values like:"),
                                                        QtWidgets.QLineEdit.EchoMode.Normal)
             if ok and text_value != '':
                 self.row_filter.add(col, "like", text_value)
-                self.update_label()
+                self.table_filter.apply()
             return
         if action == action_show_all:
             self.show_all_rows()
@@ -986,7 +1004,7 @@ class DialogCases(QtWidgets.QDialog):
         """ Remove the filters of the table rows. """
 
         self.row_filter.clear()
-        self.update_label()
+        self.table_filter.clear()
 
     def multiple_cells_value(self):
         """ Assign a value to all selected attribute cells. """
@@ -1069,8 +1087,7 @@ class DialogCases(QtWidgets.QDialog):
         for i, attribute_name in enumerate(self.attribute_labels_ordered):
             tt = self.get_tooltip_values(attribute_name)
             self.ui.tableWidget.horizontalHeaderItem(self.ATTRIBUTE_START_COLUMN + i).setToolTip(_("Right click header row to hide columns") + f"\n{tt}")
-        self.row_filter.hide_rows()
-        self.update_label()
+        self.table_filter.apply()
         self.ui.tableWidget.blockSignals(False)
 
     def get_tooltip_values(self, attribute_name:str):

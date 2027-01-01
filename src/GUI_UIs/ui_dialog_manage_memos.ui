@@ -118,12 +118,119 @@
        <string>Search memos</string>
       </property>
      </widget>
-     <widget class="QToolButton" name="pushButton_clear_filter">
+     <widget class="QCheckBox" name="checkBox_search_all_memos">
       <property name="geometry">
        <rect>
         <x>8</x>
         <y>30</y>
-        <width>114</width>
+        <width>110</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Search all memos</string>
+      </property>
+      <property name="text">
+       <string>All memos</string>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_previous">
+      <property name="geometry">
+       <rect>
+        <x>8</x>
+        <y>56</y>
+        <width>24</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Previous</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_next">
+      <property name="geometry">
+       <rect>
+        <x>34</x>
+        <y>56</y>
+        <width>24</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Next</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+      <property name="iconSize">
+       <size>
+        <width>18</width>
+        <height>18</height>
+       </size>
+      </property>
+      <property name="toolButtonStyle">
+       <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
+      </property>
+      <property name="autoRaise">
+       <bool>true</bool>
+      </property>
+     </widget>
+     <widget class="QCheckBox" name="checkBox_search_case">
+      <property name="geometry">
+       <rect>
+        <x>121</x>
+        <y>30</y>
+        <width>21</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Case sensitive</string>
+      </property>
+      <property name="accessibleName">
+       <string>Case sensitive</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_search_case_sensitive">
+      <property name="geometry">
+       <rect>
+        <x>144</x>
+        <y>30</y>
+        <width>24</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Case sensitive</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QToolButton" name="pushButton_clear_filter">
+      <property name="geometry">
+       <rect>
+        <x>132</x>
+        <y>56</y>
+        <width>24</width>
         <height>24</height>
        </rect>
       </property>
@@ -134,7 +241,7 @@
        <string>Clear filter</string>
       </property>
       <property name="text">
-       <string>Clear filter</string>
+       <string/>
       </property>
       <property name="iconSize">
        <size>
@@ -421,14 +528,17 @@ link</string>
      <widget class="QLabel" name="label_count">
       <property name="geometry">
        <rect>
-        <x>8</x>
+        <x>60</x>
         <y>56</y>
-        <width>170</width>
+        <width>70</width>
         <height>24</height>
        </rect>
       </property>
       <property name="text">
-       <string>Memos: </string>
+       <string>0 / 0</string>
+      </property>
+      <property name="alignment">
+       <set>Qt::AlignCenter</set>
       </property>
      </widget>
      <widget class="QLabel" name="label_group_filter">
@@ -975,6 +1085,10 @@ QTextEdit {border: none; background-color: transparent;}</string>
  </widget>
  <tabstops>
   <tabstop>lineEdit_search</tabstop>
+  <tabstop>checkBox_search_all_memos</tabstop>
+  <tabstop>checkBox_search_case</tabstop>
+  <tabstop>pushButton_previous</tabstop>
+  <tabstop>pushButton_next</tabstop>
   <tabstop>pushButton_clear_filter</tabstop>
   <tabstop>comboBox_type</tabstop>
   <tabstop>checkBox_show_empty</tabstop>

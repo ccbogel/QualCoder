@@ -1946,20 +1946,28 @@ class TableRowFilter:
         for row in range(self.table.rowCount()):
             self.table.setRowHidden(row, False)
 
-    def hide_rows(self):
-        """ Hide the rows that do not match every criterion. """
+    def hides_row(self, row):
+        """ True when the row does not match every criterion. """
 
+        if not self.criteria:
+            return False
         headers = self._headers()
         for header, occurrence, operator, text_ in self.criteria:
             columns = [column for column, name in enumerate(headers) if name == header]
             if occurrence >= len(columns):  # Attribute renamed or deleted
                 continue
-            column = columns[occurrence]
-            for row in range(self.table.rowCount()):
-                item = self.table.item(row, column)
-                cell_text = item.text() if item is not None else ""
-                if (operator == "=" and cell_text != text_) or (operator == "like" and text_ not in cell_text):
-                    self.table.setRowHidden(row, True)
+            item = self.table.item(row, columns[occurrence])
+            cell_text = item.text() if item is not None else ""
+            if (operator == "=" and cell_text != text_) or (operator == "like" and text_ not in cell_text):
+                return True
+        return False
+
+    def hide_rows(self):
+        """ Hide the rows that do not match every criterion. """
+
+        for row in range(self.table.rowCount()):
+            if self.hides_row(row):
+                self.table.setRowHidden(row, True)
 
 
 def annotations_tooltip_html(annotations):
@@ -2123,19 +2131,24 @@ def setup_search_shortcuts(line_edit, next_callback=None, prev_callback=None, *,
     context, so it only fires while the focus is inside parent_widget (e.g. the dialog or
     an embedded tab). This replaces the former per-module keyPressEvent handlers.
 
+    Without callbacks (a box that filters as you type) Enter and Shift+Enter are left to the dialog.
+
     Args:
         line_edit: QtWidgets.QLineEdit search box.
         next_callback: Callable triggered on Enter / Return.
         prev_callback: Callable triggered on Shift+Enter / Shift+Return (if available).
         parent_widget: QWidget (e.g. QDialog) that owns the Ctrl+F shortcut. Required.
+            Only one search box per parent_widget may use it: two active shortcuts cancel each other.
         before_find_callback: Optional callable run before the search box receives focus,
             e.g. to unhide a container that was deliberately hidden (as report_codes does
             with its groupBox). Modules whose search box can be deliberately hidden and
             whose former Ctrl+F handler did not unhide it must not use this.
     """
-    event_filter = SearchShortcutsEventFilter(line_edit, next_callback, prev_callback, parent=line_edit)
-    line_edit.installEventFilter(event_filter)
-    line_edit._search_event_filter = event_filter
+    event_filter = None
+    if next_callback is not None or prev_callback is not None:
+        event_filter = SearchShortcutsEventFilter(line_edit, next_callback, prev_callback, parent=line_edit)
+        line_edit.installEventFilter(event_filter)
+        line_edit._search_event_filter = event_filter
 
     def _on_find_shortcut():
         if callable(before_find_callback):

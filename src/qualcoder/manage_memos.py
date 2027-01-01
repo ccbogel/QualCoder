@@ -26,13 +26,15 @@ import datetime
 import logging
 import re
 import sqlite3
+import weakref
 import webbrowser
 
 import qtawesome as qta  # see: https://pictogrammers.com/library/mdi/
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 from .GUI.ui_dialog_manage_memos import Ui_Dialog_manage_memos
-from .helpers import ExportDirectoryPathDialog, MarkdownHighlighter, Message, msecs_to_hours_mins_secs
+from .helpers import ExportDirectoryPathDialog, MarkdownHighlighter, Message, msecs_to_hours_mins_secs, \
+    setup_search_shortcuts
 from .memo import DialogSelectQuote, DialogSelectReference, MARKDOWN_FORMAT_BUTTONS, SegmentLinksInEditor, \
     add_memo_text_to_odt, go_to_segment_link, new_memo_odt, parse_segment_link_url, save_memo_odt, \
     segment_links_as_markdown, setup_markdown_format_buttons, text_without_broken_characters
@@ -40,6 +42,7 @@ from .ribbon_bar import RibbonBar
 from .segment_navigation import go_to_coded_segment
 from .select_items import DialogSelectItems
 from .select_linked_coded import link_direction_symbol, load_coded_segments
+from .text_positions import TextPositionMap
 
 logger = logging.getLogger(__name__)
 
@@ -47,6 +50,7 @@ SETTINGS_PREFIX = "dialogmanagememos_"
 KEY_ROLE = QtCore.Qt.ItemDataRole.UserRole
 SQL_CHUNK = 500
 TOOLTIP_CHARS = 400
+CURRENT_MATCH_COLOR = "#f89407"  # Search match the arrows are on
 
 # Memo owner type: (table, id column). Ids without column: 0 for the project, "ctid:5:imid:3" for a segment link
 MEMO_TABLES = {
@@ -437,6 +441,9 @@ class DialogManageMemos(QtWidgets.QDialog):
         self.main_window = main_window
         self.rows = []  # Row dictionaries in table order
         self.current_key = None
+        self.search_matches = []  # (memo key, number of matches in that memo), in table order
+        self.search_match_index = -1  # Position of the arrows among all the matches
+        self.search_match_current = None  # (memo key, ordinal in that memo) of the match the arrows are on
         self._memo_dirty = False
         self._changed_tables = set()
         self._shown_once = False
@@ -519,6 +526,18 @@ class DialogManageMemos(QtWidgets.QDialog):
         self.ui.checkBox_show_empty.stateChanged.connect(self.reload_memos)
         self.ui.lineEdit_search.setPlaceholderText(_("Search memos"))
         self.ui.lineEdit_search.textChanged.connect(self.search_text_changed)
+        self.ui.label_search_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
+        self.ui.checkBox_search_case.stateChanged.connect(self.search_text_changed)
+        self.ui.checkBox_search_all_memos.stateChanged.connect(self.search_text_changed)
+        self.ui.pushButton_previous.setIcon(qta.icon('mdi6.arrow-left', options=[{'scale_factor': 1.4}]))
+        self.ui.pushButton_previous.clicked.connect(self.move_to_previous_search_match)
+        self.ui.pushButton_next.setIcon(qta.icon('mdi6.arrow-right', options=[{'scale_factor': 1.4}]))
+        self.ui.pushButton_next.clicked.connect(self.move_to_next_search_match)
+        # The search box keeps these callbacks: strong ones would keep this dialog alive after closing
+        setup_search_shortcuts(self.ui.lineEdit_search,
+                               next_callback=self._weak_callback(self.move_to_next_search_match),
+                               prev_callback=self._weak_callback(self.move_to_previous_search_match),
+                               parent_widget=self)
         clear_filter = self.ui.pushButton_clear_filter
         clear_filter.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
         clear_filter.clicked.connect(self.clear_filters)
@@ -640,6 +659,7 @@ class DialogManageMemos(QtWidgets.QDialog):
             table.setColumnWidth(self.COL_NAME, max_name_width)
         table.blockSignals(False)
         self._apply_search_filter()
+        self._collect_search_matches()
 
     def _row_of_key(self, key):
         """ Table row of a memo, or None. """
@@ -652,23 +672,30 @@ class DialogManageMemos(QtWidgets.QDialog):
         return None
 
     def search_text_changed(self):
-        """ Filter the list and mark the matches in the open memo. """
+        """ Search the open memo or, with All memos, every memo, which also filters the list. """
 
         self._apply_search_filter()
+        self._collect_search_matches()
         self._highlight_search_matches()
 
-    def _apply_search_filter(self):
-        """ Hide rows whose name and memo text do not contain the search text. """
+    def _search_pattern(self):
+        """ The search text as a literal pattern, or None without search text. """
 
-        text_ = self.ui.lineEdit_search.text().lower()
+        text_ = self.ui.lineEdit_search.text()
+        if text_ == "":
+            return None
+        return re.compile(re.escape(text_), 0 if self.ui.checkBox_search_case.isChecked() else re.IGNORECASE)
+
+    def _apply_search_filter(self):
+        """ With All memos, hide rows whose name and memo text do not contain the search text. """
+
+        pattern = self._search_pattern() if self.ui.checkBox_search_all_memos.isChecked() else None
         table = self.ui.tableWidget_memos
-        shown = 0
         for row_index, row in enumerate(self.rows):
-            match = text_ == "" or text_ in row['name'].lower() or text_ in row['memo'].lower()
+            match = pattern is None or pattern.search(row['name']) is not None \
+                or pattern.search(row['memo']) is not None
             table.setRowHidden(row_index, not match)
-            shown += match
-        self.ui.label_count.setText(_("Memos: ") + f"{shown} / {len(self.rows)}")
-        filtered = text_ != "" or self.ui.comboBox_type.currentData() not in (None, "all")
+        filtered = self.ui.lineEdit_search.text() != "" or self.ui.comboBox_type.currentData() not in (None, "all")
         self.ui.pushButton_clear_filter.setVisible(filtered)
         self.ui.pushButton_clear_filter.setStyleSheet("background-color: #1e90ff; color: white;" if filtered else "")
 
@@ -686,22 +713,116 @@ class DialogManageMemos(QtWidgets.QDialog):
         self.ui.tableWidget_memos.setCurrentCell(row, self.COL_NAME)
         self.ui.tableWidget_memos.scrollToItem(self.ui.tableWidget_memos.item(row, self.COL_NAME))
 
+    def _collect_search_matches(self):
+        """ Count the matches of the search text: in the open memo or, with All memos, in the listed memos. """
+
+        self.search_matches = []
+        self.search_match_index = -1
+        self.search_match_current = None
+        pattern = self._search_pattern()
+        if pattern is not None:
+            open_text = self.ui.textEdit_memo.toPlainText()
+            if self.ui.checkBox_search_all_memos.isChecked():
+                texts = [(row['key'], open_text if row['key'] == self.current_key else row['memo'])
+                         for row in self.rows]
+            else:
+                texts = [(self.current_key, open_text)] if self.current_key is not None else []
+            for key, text_ in texts:
+                count = sum(1 for _match in pattern.finditer(text_))
+                if count:
+                    self.search_matches.append((key, count))
+        self._update_search_controls()
+
+    def _update_search_controls(self):
+        """ Position among the matches, as in Journals. The arrows work while there are matches. """
+
+        total = sum(count for _key, count in self.search_matches)
+        self.ui.label_count.setText(f"{self.search_match_index + 1} / {total}")
+        self.ui.pushButton_previous.setEnabled(total > 0)
+        self.ui.pushButton_next.setEnabled(total > 0)
+
+    @staticmethod
+    def _weak_callback(method):
+        """ A callback that does not keep the object of its method alive. """
+
+        weak_method = weakref.WeakMethod(method)
+
+        def call():
+            target = weak_method()
+            if target is not None:
+                target()
+        return call
+
+    def move_to_next_search_match(self):
+        self._move_to_search_match(1)
+
+    def move_to_previous_search_match(self):
+        self._move_to_search_match(-1)
+
+    def _move_to_search_match(self, step):
+        """ Go to the next or previous match in the editor, opening its memo when it is another one. """
+
+        pattern = self._search_pattern()
+        total = sum(count for _key, count in self.search_matches)
+        if pattern is None or total == 0:
+            return
+        index = self.search_match_index + step
+        if index >= total:
+            index = 0
+        if index < 0:
+            index = total - 1
+        ordinal = index
+        for key, count in self.search_matches:
+            if ordinal < count:
+                break
+            ordinal -= count
+        if key != self.current_key:
+            row = self._row_of_key(key)
+            if row is None:  # Removed since the search
+                self._collect_search_matches()
+                return
+            self.ui.tableWidget_memos.setCurrentCell(row, self.COL_NAME)  # Loads the memo into the editor
+            self.ui.tableWidget_memos.scrollToItem(self.ui.tableWidget_memos.item(row, self.COL_NAME))
+        text_ = self.ui.textEdit_memo.toPlainText()
+        matches = list(pattern.finditer(text_))
+        if key != self.current_key or not matches:  # The memo did not open, or its text changed since the search
+            self._collect_search_matches()
+            self._highlight_search_matches()
+            return
+        match = matches[min(ordinal, len(matches) - 1)]
+        positions = TextPositionMap(text_)  # Python indexes by code point, Qt by UTF-16 unit
+        # No selection: it is painted over the marks and would hide which match is the current one
+        cursor = self.ui.textEdit_memo.textCursor()
+        cursor.setPosition(positions.to_qt(match.start()))
+        self.ui.textEdit_memo.setTextCursor(cursor)
+        self.ui.textEdit_memo.ensureCursorVisible()
+        self.search_match_index = index
+        self.search_match_current = (key, min(ordinal, len(matches) - 1))
+        self._update_search_controls()
+        self._highlight_search_matches()
+
     def _highlight_search_matches(self):
-        """ Mark the search text in the memo editor without changing the text. """
+        """ Mark the search text in the memo editor without changing the text. The match the arrows are on
+        stands out. """
 
         selections = []
-        text_ = self.ui.lineEdit_search.text()
-        if text_ != "" and self.current_key is not None:
+        pattern = self._search_pattern()
+        if pattern is not None and self.current_key is not None:
             palette = self.ui.textEdit_memo.palette()
-            document = self.ui.textEdit_memo.document()
-            cursor = document.find(text_)
-            while not cursor.isNull():
+            text_ = self.ui.textEdit_memo.toPlainText()
+            positions = TextPositionMap(text_)  # Python indexes by code point, Qt by UTF-16 unit
+            for ordinal, match in enumerate(pattern.finditer(text_)):
                 selection = QtWidgets.QTextEdit.ExtraSelection()
-                selection.cursor = cursor
-                selection.format.setBackground(palette.color(QtGui.QPalette.ColorRole.Highlight))
-                selection.format.setForeground(palette.color(QtGui.QPalette.ColorRole.HighlightedText))
+                selection.cursor = QtGui.QTextCursor(self.ui.textEdit_memo.document())
+                selection.cursor.setPosition(positions.to_qt(match.start()))
+                selection.cursor.setPosition(positions.to_qt(match.end()), QtGui.QTextCursor.MoveMode.KeepAnchor)
+                if (self.current_key, ordinal) == self.search_match_current:
+                    selection.format.setBackground(QtGui.QColor(CURRENT_MATCH_COLOR))
+                    selection.format.setForeground(QtGui.QColor("#202020"))
+                else:
+                    selection.format.setBackground(palette.color(QtGui.QPalette.ColorRole.Highlight))
+                    selection.format.setForeground(palette.color(QtGui.QPalette.ColorRole.HighlightedText))
                 selections.append(selection)
-                cursor = document.find(text_, cursor)
         self.ui.textEdit_memo.setExtraSelections(selections)
 
     def memo_selection_changed(self):
@@ -753,6 +874,8 @@ class DialogManageMemos(QtWidgets.QDialog):
         self._update_editor_controls()
         if self.ui.pushButton_formatted_view.isChecked():
             self._show_formatted_memo()
+        if not self.ui.checkBox_search_all_memos.isChecked():
+            self._collect_search_matches()  # The search follows the open memo
         self._highlight_search_matches()
 
     def select_memo(self, memo_type, memo_id):
@@ -1232,14 +1355,10 @@ class DialogManageMemos(QtWidgets.QDialog):
             self.reload_timer.start()
 
     def keyPressEvent(self, event):
-        """ Ctrl+F searches memos. Escape does not close the window. """
+        """ Escape does not close the window. """
 
         if event.key() == QtCore.Qt.Key.Key_Escape:
             event.accept()
-            return
-        if event.key() == QtCore.Qt.Key.Key_F and event.modifiers() & QtCore.Qt.KeyboardModifier.ControlModifier:
-            self.ui.lineEdit_search.setFocus()
-            self.ui.lineEdit_search.selectAll()
             return
         super().keyPressEvent(event)
 

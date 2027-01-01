@@ -82,7 +82,9 @@ class DialogReportFileSummary(QtWidgets.QDialog):
             self.ui.comboBox_stopwords.addItem(lang)
         self.ui.splitter.splitterMoved.connect(self.splitter_sizes)
         self.ui.pushButton_search_next.setIcon(qta.icon('mdi6.arrow-right'))
+        self.ui.lineEdit_search_results.setPlaceholderText(_("Search results"))
         self.ui.pushButton_search_next.pressed.connect(self.search_results_next)
+        self.ui.label_search_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
         self.ui.lineEdit_search_results.returnPressed.connect(self.search_results_next)
         self.ribbon = RibbonBar(self.ui.groupBox)
         setup_search_shortcuts(
@@ -789,6 +791,8 @@ class DialogReportFileSummary(QtWidgets.QDialog):
         te_text = self.ui.textEdit.toPlainText()
         pattern = None
         flags = 0
+        if not self.ui.checkBox_search_case.isChecked():
+            flags |= re.IGNORECASE
         try:
             pattern = re.compile(search_text, flags)
         except re.error as e_:

@@ -369,7 +369,9 @@ class DialogReportRelations(QtWidgets.QDialog):
         self.ui.pushButton_boxplots.setIcon(qta.icon('mdi6.chart-bar', options=[{'scale_factor': 1.4}]))
         self.ui.pushButton_boxplots.pressed.connect(self.create_boxplots)
         self.ui.pushButton_search_next.setIcon(qta.icon('mdi6.arrow-right'))
+        self.ui.lineEdit_search_results.setPlaceholderText(_("Search results"))
         self.ui.pushButton_search_next.clicked.connect(self.search_text)
+        self.ui.label_search_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
         setup_search_shortcuts(
             self.ui.lineEdit_search_results,
             next_callback=self.search_text,
@@ -829,12 +831,16 @@ class DialogReportRelations(QtWidgets.QDialog):
         col_count = self.relations_model.columnCount()
         if row_count == 0:
             return
+        case_sensitive = self.ui.checkBox_search_case.isChecked()
+        if not case_sensitive:
+            search_text = search_text.lower()
         current = self.ui.tableWidget.currentIndex()
         # Start after the current cell, row by row, and stop at the first match
         start = max(current.row() * col_count + current.column() + 1, 0)
         for cell_pos in range(start, row_count * col_count):
             row, col = divmod(cell_pos, col_count)
-            if search_text in self.relations_model.cell_text(row, col):
+            cell_text = self.relations_model.cell_text(row, col)
+            if search_text in (cell_text if case_sensitive else cell_text.lower()):
                 self.ui.tableWidget.setCurrentIndex(self.relations_model.index(row, col))
                 return
 

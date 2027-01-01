@@ -33,6 +33,7 @@ from PyQt6 import QtCore, QtGui, QtWidgets
 import qtawesome as qta
 
 from .GUI.ui_dialog_manage_references_import import Ui_DialogImportReferences
+from .helpers import setup_search_shortcuts
 
 logger = logging.getLogger(__name__)
 
@@ -234,6 +235,7 @@ class DialogImportReferences(QtWidgets.QDialog):
         self.ui.treeWidget_sources.currentItemChanged.connect(self._on_node_selected)
         self.ui.listWidget_types.currentItemChanged.connect(self._on_type_selected)
         self.ui.lineEdit_filter.textChanged.connect(self._apply_filter)
+        setup_search_shortcuts(self.ui.lineEdit_filter, parent_widget=self.ui.page_browser)
         self.ui.pushButton_clear_filter.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
         self.ui.pushButton_clear_filter.clicked.connect(self._clear_filter)
         retain = self.ui.pushButton_clear_filter.sizePolicy()

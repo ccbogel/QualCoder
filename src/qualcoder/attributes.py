@@ -32,6 +32,7 @@ from .confirm_delete import DialogConfirmDelete
 from .manage_memos import rename_memo_links
 from .memo import DialogMemo
 from .ribbon_bar import RibbonBar
+from .table_filter import TableFilter
 from .GUI.ui_manage_attributes import Ui_Dialog_manage_attributes
 from .GUI.ui_dialog_assign_attribute import Ui_Dialog_assignAttribute
 
@@ -60,6 +61,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
     CASE_FILE_COLUMN = 1
     VALUETYPE_COLUMN = 2
     MEMO_COLUMN = 3
+    _table_focused_on_open = False  # The table takes the focus only the first time the window is shown
 
     def __init__(self, app, parent_text_edit):
         self.app = app
@@ -70,9 +72,17 @@ class DialogManageAttributes(QtWidgets.QDialog):
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
         font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(font)
+        self.ui.lineEdit_search.setPlaceholderText(_("Search attributes"))
+        self.ui.label_search_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
+        self.ui.pushButton_clear_filter.setIcon(qta.icon('mdi6.filter-off-outline', options=[{'scale_factor': 1.3}]))
+        self.table_filter = TableFilter(
+            self.ui.tableWidget, self.ui.lineEdit_search, self.ui.checkBox_search_case, self.ui.pushButton_clear_filter,
+            search_columns=(self.NAME_COLUMN,), shortcut_parent=self, empty_labels={self.MEMO_COLUMN: _("No memo")},
+            on_applied=self._update_count_label)
         self.attributes = []
         self.get_attributes()
         self.fill_table_widget()
+        self.table_filter.apply()
         # Initial resize of table columns
         self.ui.tableWidget.resizeColumnsToContents()
         self.ui.pushButton_add.setIcon(qta.icon('mdi6.variable', options=[{'scale_factor': 1.4}]))
@@ -84,9 +94,16 @@ class DialogManageAttributes(QtWidgets.QDialog):
         self.ui.tableWidget.setAlternatingRowColors(True)
         self.ui.tableWidget.cellClicked.connect(self.cell_selected)
         self.ui.tableWidget.cellChanged.connect(self.cell_modified)
-        self.ui.tableWidget.itemSelectionChanged.connect(self.count_selected_items)
         self.ui.tableWidget.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
         self.ui.tableWidget.customContextMenuRequested.connect(self.table_menu)
+
+    def showEvent(self, event):
+        """ The table takes the keyboard focus when the window opens, so Ctrl+F works without a click first. """
+
+        super().showEvent(event)
+        if not self._table_focused_on_open:
+            self._table_focused_on_open = True
+            self.ui.tableWidget.setFocus()
 
     def keyPressEvent(self, event: QtGui.QKeyEvent) -> None:
         """Keep unhandled Escape presses from closing the workspace."""
@@ -115,13 +132,13 @@ class DialogManageAttributes(QtWidgets.QDialog):
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.emit_table_changes(tables, source=self)
 
-    def count_selected_items(self):
-        """ Update label with the count of selected items. """
+    def _update_count_label(self):
+        """ Attributes shown and total. """
 
-        indexes = self.ui.tableWidget.selectedIndexes()
-        ix = [i.row() for i in indexes]
-        i = set(ix)
-        self.ui.label.setText(_("Attributes: ") + f"{len(i)}/{len(self.attributes)}")
+        table = self.ui.tableWidget
+        hidden = sum(table.isRowHidden(row) for row in range(table.rowCount()))
+        total = len(self.attributes)
+        self.ui.label.setText(_("Attributes: ") + (f"{total - hidden}/{total}" if hidden else f"{total}"))
 
     def add_attribute(self):
         """ When add button pressed, open addItem dialog to get new attribute text.
@@ -178,6 +195,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
         self.app.delete_backup = False
         self._emit_project_table_changes(["attribute_type", "attribute"])
         self.fill_table_widget()
+        self.table_filter.apply()
         self.parent_textEdit.append(f"{_('Attribute added: ')}{item['name']} -> {_(case_or_file)}")
 
     def delete_attribute(self):
@@ -212,6 +230,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
         for row in result:
             self.attributes.append(dict(zip(keys, row)))
         self.fill_table_widget()
+        self.table_filter.apply()
         self.parent_textEdit.append(_("Attributes deleted: ") + ",".join(names_to_delete))
 
     def cell_selected(self):
@@ -267,7 +286,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
             self._emit_project_table_changes(["attribute_type"])
             self.get_attributes()
             self.fill_table_widget()
-
+            self.table_filter.apply()
     def cell_modified(self):
         """ If the attribute name has been changed in the table widget and update the database. """
 
@@ -294,6 +313,7 @@ class DialogManageAttributes(QtWidgets.QDialog):
                 self.parent_textEdit.append(
                     _("Attribute renamed from: ") + self.attributes[x]['name'] + _(" to ") + new_name)
                 self.attributes[x]['name'] = new_name
+                self.table_filter.apply()
             else:  # Put the original text in the cell
                 self.ui.tableWidget.item(x, y).setText(self.attributes[x]['name'])
 

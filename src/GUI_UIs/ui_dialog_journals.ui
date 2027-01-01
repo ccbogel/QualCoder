@@ -311,10 +311,45 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</string>
 check All journals for searching all journals</string>
       </property>
      </widget>
+     <widget class="QCheckBox" name="checkBox_search_case">
+      <property name="geometry">
+       <rect>
+        <x>121</x>
+        <y>30</y>
+        <width>21</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Case sensitive</string>
+      </property>
+      <property name="accessibleName">
+       <string>Case sensitive</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
+     <widget class="QLabel" name="label_search_case_sensitive">
+      <property name="geometry">
+       <rect>
+        <x>144</x>
+        <y>30</y>
+        <width>24</width>
+        <height>24</height>
+       </rect>
+      </property>
+      <property name="toolTip">
+       <string>Case sensitive</string>
+      </property>
+      <property name="text">
+       <string/>
+      </property>
+     </widget>
      <widget class="QCheckBox" name="checkBox_search_all_journals">
       <property name="geometry">
        <rect>
-        <x>34</x>
+        <x>8</x>
         <y>30</y>
         <width>110</width>
         <height>24</height>
@@ -352,37 +387,6 @@ check All journals for searching all journals</string>
        <enum>Qt::ToolButtonStyle::ToolButtonTextBesideIcon</enum>
       </property>
       <property name="autoRaise">
-       <bool>true</bool>
-      </property>
-     </widget>
-     <widget class="QLabel" name="label_search_all_journals">
-      <property name="geometry">
-       <rect>
-        <x>8</x>
-        <y>30</y>
-        <width>24</width>
-        <height>24</height>
-       </rect>
-      </property>
-      <property name="toolTip">
-       <string>Search all journals</string>
-      </property>
-      <property name="autoFillBackground">
-       <bool>false</bool>
-      </property>
-      <property name="frameShape">
-       <enum>QFrame::Box</enum>
-      </property>
-      <property name="lineWidth">
-       <number>0</number>
-      </property>
-      <property name="text">
-       <string/>
-      </property>
-      <property name="alignment">
-       <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-      </property>
-      <property name="wordWrap">
        <bool>true</bool>
       </property>
      </widget>
@@ -836,6 +840,7 @@ QTextEdit {border: none; background-color: transparent;}</string>
   <tabstop>pushButton_export_all</tabstop>
   <tabstop>pushButton_delete</tabstop>
   <tabstop>lineEdit_search</tabstop>
+  <tabstop>checkBox_search_case</tabstop>
   <tabstop>pushButton_previous</tabstop>
   <tabstop>pushButton_next</tabstop>
   <tabstop>tableWidget</tabstop>

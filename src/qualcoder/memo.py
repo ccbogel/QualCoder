@@ -41,7 +41,8 @@ from odf.text import H as OdfHeading, P as OdfParagraph, Span as OdfSpan  # For 
 
 from .GUI.ui_dialog_memo import Ui_Dialog_memo
 from .GUI.ui_dialog_select_quote import Ui_Dialog_select_quote
-from .helpers import ExportDirectoryPathDialog, MarkdownHighlighter, Message, msecs_to_hours_mins_secs
+from .helpers import ExportDirectoryPathDialog, MarkdownHighlighter, Message, msecs_to_hours_mins_secs, \
+    setup_search_shortcuts
 from .segment_navigation import go_to_coded_segment, media_file_path, segment_is_pdf
 from .select_linked_coded import load_coded_segments
 
@@ -1180,6 +1181,7 @@ class DialogSelectQuote(QtWidgets.QDialog):
                  "code": _("Code"), "category": _("Category")}
         self.ui.label_scope.setText(_("Coded segments") + " - " + scope.get(entity_type, entity_type))
         self.ui.lineEdit_filter.textChanged.connect(self.apply_filters)
+        setup_search_shortcuts(self.ui.lineEdit_filter, parent_widget=self)
         self.ui.tableWidget.doubleClicked.connect(self.accept)
         self.load_quotes()
         self.fill_table()
@@ -1446,6 +1448,7 @@ class DialogSelectReference(QtWidgets.QDialog):
         self.fill_table()
         self.ui.comboBox_type.currentIndexChanged.connect(self.fill_table)
         self.ui.lineEdit_filter.textChanged.connect(self.apply_filter)
+        setup_search_shortcuts(self.ui.lineEdit_filter, parent_widget=self)
         self.ui.tableWidget.doubleClicked.connect(self.accept)
 
     def get_scoped_risids(self):

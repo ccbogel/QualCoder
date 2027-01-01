@@ -57,7 +57,8 @@ from .docx import opendocx, getdocumenttext
 from .edit_textfile import DialogEditTextFile
 from .GUI.ui_dialog_manage_files import Ui_Dialog_manage_files
 from .helpers import attribute_name_for_import, ExportDirectoryPathDialog, Message, msecs_to_hours_mins_secs, \
-    extract_epub_fulltext, confirm_replace_existing_files, select_file_to_open, select_files_to_open, select_folder
+    extract_epub_fulltext, confirm_replace_existing_files, select_file_to_open, select_files_to_open, select_folder, \
+    setup_search_shortcuts
 from .html_parser import *
 from .irastats.corpus import iramuteq_to_rows, parse_iramuteq
 from .latex_import import LatexImportError, tex_file_to_plain_text
@@ -70,6 +71,7 @@ from .ris import Ris
 from .select_items import DialogSelectItems
 from .text_positions_check import DialogTextPositionsCheck
 from .select_linked_coded import delete_orphan_segment_links
+from .table_filter import FilterHeaderView, HeaderFilterPopup
 from .view_av import DialogViewAV
 from .view_av_waveform import waveform_backend_available, generate_waveform_png_async, waveform_colour
 from .code_av import DialogCodeAV  # for isinstance update files
@@ -91,164 +93,6 @@ logger = logging.getLogger(__name__)
 
 
 
-class FilterHeaderView(QtWidgets.QHeaderView):
-    """
-    Horizontal table header with filter funnel per column.
-    Clicking the funnel emits filter_clicked with the column index.
-    """
-
-    filter_clicked = QtCore.pyqtSignal(int)
-    ICON_SIZE = 15
-    ICON_MARGIN = 4
-
-    def __init__(self, parent=None):
-        super().__init__(QtCore.Qt.Orientation.Horizontal, parent)
-        self.filtered_sections = set()
-        self._pressed_section = None
-        self._icon_active = None  # Lazy: qtawesome needs a running QApplication
-        self._icon_inactive = None
-        self.setSectionsClickable(True)
-        self.setHighlightSections(True)
-
-    def set_filtered_sections(self, sections):
-        """
-        Columns with an active filter show a blue funnel.
-        """
-
-        self.filtered_sections = set(sections)
-        self.viewport().update()
-
-    def sectionSizeFromContents(self, logical_index):
-        # Reserve room for the funnel so resizeColumnsToContents does not clip it
-        size = super().sectionSizeFromContents(logical_index)
-        return QtCore.QSize(size.width() + self.ICON_SIZE + self.ICON_MARGIN * 2, size.height())
-
-    def _icon_rect(self, rect):
-        return QtCore.QRect(rect.right() - self.ICON_SIZE - self.ICON_MARGIN,
-                            rect.top() + (rect.height() - self.ICON_SIZE) // 2,
-                            self.ICON_SIZE, self.ICON_SIZE)
-
-    def paintSection(self, painter, rect, logical_index):
-        painter.save()
-        super().paintSection(painter, rect, logical_index)
-        painter.restore()
-        if rect.width() < self.ICON_SIZE * 2 + self.ICON_MARGIN * 2:
-            return
-        if self._icon_active is None:
-            self._icon_active = qta.icon('mdi6.filter', color='#1e90ff')
-            self._icon_inactive = qta.icon('mdi6.filter-outline', color='#909090')
-        if logical_index in self.filtered_sections:
-            self._icon_active.paint(painter, self._icon_rect(rect))
-        else:
-            self._icon_inactive.paint(painter, self._icon_rect(rect))
-
-    def _section_rect(self, logical_index):
-        return QtCore.QRect(self.sectionViewportPosition(logical_index), 0,
-                            self.sectionSize(logical_index), self.height())
-
-    def _icon_hit(self, pos):
-        idx = self.logicalIndexAt(pos)
-        if idx >= 0 and self._icon_rect(self._section_rect(idx)).contains(pos):
-            return idx
-        return None
-
-    def mousePressEvent(self, event):
-        if event.button() == QtCore.Qt.MouseButton.LeftButton:
-            idx = self._icon_hit(event.position().toPoint())
-            if idx is not None:
-                # Swallow so the click does not select the column
-                self._pressed_section = idx
-                return
-        self._pressed_section = None
-        super().mousePressEvent(event)
-
-    def mouseReleaseEvent(self, event):
-        if event.button() == QtCore.Qt.MouseButton.LeftButton and self._pressed_section is not None:
-            idx = self._icon_hit(event.position().toPoint())
-            if idx == self._pressed_section:
-                self._pressed_section = None
-                self.filter_clicked.emit(idx)
-                return
-        self._pressed_section = None
-        super().mouseReleaseEvent(event)
-
-
-class HeaderFilterPopup(QtWidgets.QFrame):
-    """
-    Value picker for one table column: search box, select all
-    and checkable values. Changes apply immediately via apply_callback(excluded_keys).
-    """
-
-    def __init__(self, parent, keys_labels, excluded, apply_callback):
-        super().__init__(parent, QtCore.Qt.WindowType.Popup)
-        self.apply_callback = apply_callback
-        self._updating = False
-        self.setFrameShape(QtWidgets.QFrame.Shape.StyledPanel)
-        layout = QtWidgets.QVBoxLayout(self)
-        layout.setContentsMargins(6, 6, 6, 6)
-        layout.setSpacing(4)
-        self.search = QtWidgets.QLineEdit()
-        self.search.setPlaceholderText(_("Search values"))
-        self.search.setClearButtonEnabled(True)
-        self.search.textChanged.connect(self.search_values)
-        layout.addWidget(self.search)
-        self.checkbox_select_all = QtWidgets.QCheckBox(_("(Select all)"))
-        self.checkbox_select_all.clicked.connect(self.select_all_clicked)
-        layout.addWidget(self.checkbox_select_all)
-        self.list_widget = QtWidgets.QListWidget()
-        for key, label in keys_labels:
-            item = QtWidgets.QListWidgetItem(label)
-            item.setData(QtCore.Qt.ItemDataRole.UserRole, key)
-            item.setFlags(QtCore.Qt.ItemFlag.ItemIsEnabled | QtCore.Qt.ItemFlag.ItemIsUserCheckable)
-            item.setCheckState(QtCore.Qt.CheckState.Unchecked if key in excluded
-                               else QtCore.Qt.CheckState.Checked)
-            self.list_widget.addItem(item)
-        self.list_widget.itemChanged.connect(self.item_changed)
-        layout.addWidget(self.list_widget)
-        self.update_select_all_state()
-        self.resize(260, min(420, 92 + self.list_widget.count() * 24))
-
-    def visible_items(self):
-        return [self.list_widget.item(r) for r in range(self.list_widget.count())
-                if not self.list_widget.item(r).isHidden()]
-
-    def search_values(self, text):
-        text = text.lower()
-        for r in range(self.list_widget.count()):
-            item = self.list_widget.item(r)
-            item.setHidden(text != "" and text not in item.text().lower())
-        self.update_select_all_state()
-
-    def select_all_clicked(self, checked):
-        # Applies to the values matching the popup search only
-        state = QtCore.Qt.CheckState.Checked if checked else QtCore.Qt.CheckState.Unchecked
-        self._updating = True
-        for item in self.visible_items():
-            item.setCheckState(state)
-        self._updating = False
-        self.apply_excluded()
-
-    def item_changed(self, item):
-        if self._updating:
-            return
-        self.apply_excluded()
-
-    def update_select_all_state(self):
-        items = self.visible_items()
-        all_checked = bool(items) and all(
-            item.checkState() == QtCore.Qt.CheckState.Checked for item in items)
-        self.checkbox_select_all.blockSignals(True)
-        self.checkbox_select_all.setChecked(all_checked)
-        self.checkbox_select_all.blockSignals(False)
-
-    def apply_excluded(self):
-        self.update_select_all_state()
-        excluded = {self.list_widget.item(r).data(QtCore.Qt.ItemDataRole.UserRole)
-                    for r in range(self.list_widget.count())
-                    if self.list_widget.item(r).checkState() != QtCore.Qt.CheckState.Checked}
-        self.apply_callback(excluded)
-
-
 class DialogManageFiles(QtWidgets.QDialog):
     """ View, import, export, rename and delete text files.
     Files are normally imported into the qda project folder.
@@ -261,6 +105,7 @@ class DialogManageFiles(QtWidgets.QDialog):
     ID_COLUMN = 3
     CASE_COLUMN = 4
     ATTRIBUTE_START_COLUMN = 5
+    _table_focused_on_open = False  # The table takes the focus only the first time the window is shown
 
     def __init__(self, app, parent_text_edit, tab_coding, tab_reports, main_window: QtWidgets.QMainWindow):
 
@@ -332,6 +177,9 @@ class DialogManageFiles(QtWidgets.QDialog):
         self.ui.lineEdit_search_files.setToolTip(_("File name filter"))
         self.ui.lineEdit_search_files.setPlaceholderText(_("Search files"))
         self.ui.lineEdit_search_files.textChanged.connect(self.apply_file_filter)
+        self.ui.label_search_case_sensitive.setPixmap(qta.icon('mdi6.format-letter-case').pixmap(22, 22))
+        self.ui.checkBox_search_case.stateChanged.connect(self.apply_file_filter)
+        setup_search_shortcuts(self.ui.lineEdit_search_files, parent_widget=self)
         self.ribbon = RibbonBar(self.ui.groupBox)
         self.setup_header_filters()
         self.ui.tableWidget.setTabKeyNavigation(False)
@@ -503,8 +351,11 @@ class DialogManageFiles(QtWidgets.QDialog):
         the context menu / loaded display criteria keep this row visible.
         """
 
-        search = self.ui.lineEdit_search_files.text().lower()
-        if search and search not in data['name'].lower():
+        search = self.ui.lineEdit_search_files.text()
+        name = data['name']
+        if not self.ui.checkBox_search_case.isChecked():
+            search, name = search.lower(), name.lower()
+        if search and search not in name:
             return False
         for key, excluded in self.header_filters.items():
             if not excluded:
@@ -571,7 +422,7 @@ class DialogManageFiles(QtWidgets.QDialog):
 
     def show_header_filter_popup(self, col):
         """
-        Open the value picker under the clicked header section.
+        Open the value picker under the funnel of the clicked header section.
         """
 
         filter_key = self.column_filter_key(col)
@@ -581,11 +432,8 @@ class DialogManageFiles(QtWidgets.QDialog):
         excluded = self.header_filters.get(filter_key, set())
         self.header_filter_popup = HeaderFilterPopup(
             self, options, excluded, lambda excl, key=filter_key: self.set_header_filter(key, excl))
-        x = self.filter_header.sectionViewportPosition(col)
-        pos = self.filter_header.viewport().mapToGlobal(QtCore.QPoint(x, self.filter_header.height()))
-        screen = self.screen().availableGeometry()
-        pos.setX(max(screen.left(), min(pos.x(), screen.right() - self.header_filter_popup.width())))
-        self.header_filter_popup.move(pos)
+        self.header_filter_popup.move(
+            self.filter_header.popup_position(col, self.header_filter_popup.width()))
         self.header_filter_popup.show()
 
     def set_header_filter(self, filter_key, excluded):
@@ -896,6 +744,14 @@ class DialogManageFiles(QtWidgets.QDialog):
         cur.execute("delete from manage_files_display where name=?", [selection['name']])
         self.app.conn.commit()
         Message(self.app, _("Deleted display"), selection['name']).exec()
+
+    def showEvent(self, event):
+        """ The table takes the keyboard focus when the window opens, so Ctrl+F works without a click first. """
+
+        super().showEvent(event)
+        if not self._table_focused_on_open:
+            self._table_focused_on_open = True
+            self.ui.tableWidget.setFocus()
 
     def keyPressEvent(self, event):
         """ Used to activate buttons.
@@ -2289,7 +2145,6 @@ class DialogManageFiles(QtWidgets.QDialog):
 
         x = self.ui.tableWidget.currentRow()
         y = self.ui.tableWidget.currentColumn()
-        self.update_label_file_count()
         if y == self.MEMO_COLUMN:
             name = self.source[x]['name'].lower()
             cur = self.app.conn.cursor()
@@ -4259,20 +4114,17 @@ class DialogManageFiles(QtWidgets.QDialog):
         return tt
 
     def update_label_file_count(self):
-        """ Update label_file to show file count and current file name. """
+        """ Update label_file to show the file count. """
 
         total = self.ui.tableWidget.rowCount()
         visible = 0
         for r in range(total):
             if not self.ui.tableWidget.isRowHidden(r):
                 visible += 1
-        row = self.ui.tableWidget.currentRow()
         if visible < total:
             count_text = f"{visible}/{total} " + _("Files")
         else:
             count_text = f"{total} " + _("Files")
-        if 0 <= row < len(self.source):
-            count_text += f". {self.source[row]['name']}"
         self.ui.label_file.setText(count_text)
 
     def fill_table(self):
