@@ -1218,7 +1218,7 @@ class RefiImport:
         text = ""
         try:
             # Can get UnicodeDecode Error on Windows so using error handler
-            with open(destination, "r", encoding="utf-8", errors="backslashreplace") as sourcefile:
+            with open(destination, "r", encoding="utf-8-sig", errors="backslashreplace") as sourcefile:
                 while 1:
                     line = sourcefile.readline()
                     if not line:
@@ -1845,7 +1845,7 @@ class RefiImport:
                 path_ = self.folder_name + self.sources_name + path_
                 jentry = ""
                 try:
-                    with open(path_) as f:
+                    with open(path_, encoding="utf-8-sig", errors="replace") as f:
                         jentry = f.read()
                 except Exception as err:
                     self.parent_textedit.append(_('Trying to read Note element: ') + f"{path_}\n{err}")

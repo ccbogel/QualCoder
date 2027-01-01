@@ -143,7 +143,9 @@ def update_po_files(directory: PathInput, pot_filename: PathInput, lang: Optiona
     success = True
     for po_file in find_files(directory, (".po",), lang):
         if run_subprocess(["msgmerge", "--update", str(po_file), str(pot_filename)]):
+            delete_obsolete_po(po_file)
             print(f"Updated PO file: {po_file}")
+            print(f"Cleaned inactive entries in {po_file}")
         else:
             success = False
 
@@ -155,6 +157,15 @@ def update_po_files(directory: PathInput, pot_filename: PathInput, lang: Optiona
             except FileNotFoundError:
                 pass
     return success
+
+def delete_obsolete_po(file_po: PathInput) -> None:
+    """Remove obsolete entries from a `.po` file."""
+    po = polib.pofile(str(file_po))
+    obsolete_entries = [entry for entry in po if entry.obsolete]
+    for entry in obsolete_entries:
+        po.remove(entry)
+    if obsolete_entries:
+        po.save(str(file_po))
 
 def delete_obsolete_ts(file_ts: PathInput) -> None:
     """Remove obsolete and vanished entries from a `.ts` file."""
@@ -899,3 +910,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

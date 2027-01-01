@@ -230,7 +230,7 @@ To set a bookmark press B</string>
        <widget class="QToolButton" name="pushButton_clear_filter_code">
         <property name="geometry">
          <rect>
-          <x>60</x>
+          <x>90</x>
           <y>0</y>
           <width>28</width>
           <height>28</height>
@@ -255,7 +255,7 @@ To set a bookmark press B</string>
        <widget class="QLineEdit" name="lineEdit_code_filter">
         <property name="geometry">
          <rect>
-          <x>92</x>
+          <x>122</x>
           <y>1</y>
           <width>161</width>
           <height>26</height>
@@ -276,6 +276,31 @@ To set a bookmark press B</string>
         </property>
         <property name="toolTip">
          <string>Show codings flagged important</string>
+        </property>
+        <property name="text">
+         <string/>
+        </property>
+        <property name="iconSize">
+         <size>
+          <width>18</width>
+          <height>18</height>
+         </size>
+        </property>
+        <property name="autoRaise">
+         <bool>true</bool>
+        </property>
+       </widget>
+       <widget class="QToolButton" name="pushButton_linked">
+        <property name="geometry">
+         <rect>
+          <x>60</x>
+          <y>0</y>
+          <width>28</width>
+          <height>28</height>
+         </rect>
+        </property>
+        <property name="toolTip">
+         <string>Show linked codings</string>
         </property>
         <property name="text">
          <string/>
@@ -787,22 +812,52 @@ Keypress 5 - Forward 5 seconds</string>
          <widget class="QWidget" name="lineNumbers" native="true"/>
         </item>
         <item>
-         <widget class="QPlainTextEdit" name="plainTextEdit">
-          <property name="sizePolicy">
-           <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-            <horstretch>1</horstretch>
-            <verstretch>0</verstretch>
-           </sizepolicy>
+         <widget class="QSplitter" name="splitter_code_margin">
+          <property name="orientation">
+           <enum>Qt::Orientation::Horizontal</enum>
           </property>
-          <property name="minimumSize">
-           <size>
-            <width>260</width>
-            <height>0</height>
-           </size>
+          <property name="handleWidth">
+           <number>4</number>
           </property>
-          <property name="toolTip">
-           <string>Transcript</string>
+          <property name="childrenCollapsible">
+           <bool>false</bool>
           </property>
+          <widget class="QWidget" name="widget_code_margin" native="true">
+           <layout class="QVBoxLayout" name="verticalLayout_code_margin">
+            <property name="spacing">
+             <number>0</number>
+            </property>
+            <property name="leftMargin">
+             <number>0</number>
+            </property>
+            <property name="topMargin">
+             <number>0</number>
+            </property>
+            <property name="rightMargin">
+             <number>0</number>
+            </property>
+            <property name="bottomMargin">
+             <number>0</number>
+            </property>
+           </layout>
+          </widget>
+          <widget class="QPlainTextEdit" name="plainTextEdit">
+           <property name="sizePolicy">
+            <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+             <horstretch>1</horstretch>
+             <verstretch>0</verstretch>
+            </sizepolicy>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>260</width>
+             <height>0</height>
+            </size>
+           </property>
+           <property name="toolTip">
+            <string>Transcript</string>
+           </property>
+          </widget>
          </widget>
         </item>
        </layout>
@@ -1641,6 +1696,7 @@ Then a menu of options will open.</string>
   <tabstop>pushButton_rate_up</tabstop>
   <tabstop>comboBox_tracks</tabstop>
   <tabstop>pushButton_important</tabstop>
+  <tabstop>pushButton_linked</tabstop>
   <tabstop>horizontalSlider</tabstop>
   <tabstop>widget_seekbar</tabstop>
   <tabstop>listWidget</tabstop>

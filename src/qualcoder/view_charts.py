@@ -21,7 +21,7 @@ https://qualcoder.org/
 """
 
 from collections import Counter
-from copy import copy, deepcopy
+from copy import copy
 import csv
 import datetime
 import html as html_module
@@ -246,8 +246,8 @@ class ViewCharts(QDialog):
         self.ui.comboBox_font_size.currentIndexChanged.connect(self.redraw_preview_with_font_size)
         self.ui.checkBox_grayscale.stateChanged.connect(self.mark_preview_stale)
         self.ui.checkBox_hide_title.stateChanged.connect(self.mark_preview_stale)
-        self.ui.radioButton_file.clicked.connect(self.fill_chart_data_combobox)
-        self.ui.radioButton_case.clicked.connect(self.fill_chart_data_combobox)
+        self.ui.radioButton_file.clicked.connect(self.attributes_of_files_or_cases_selected)
+        self.ui.radioButton_case.clicked.connect(self.attributes_of_files_or_cases_selected)
 
         # QIntValidator does not use upper limits, it is based on number of digits entered. eg 99 possible
         self.ui.lineEdit_count_limiter.setValidator(QtGui.QIntValidator(0, 50))
@@ -392,10 +392,12 @@ class ViewCharts(QDialog):
                 {"attribute", "attribute_type", "cases", "case_text"}):
             self._update_files_from_attributes()
             self.mark_preview_stale()
-        if self.segments_panel.names is not None and changed_tables.intersection(
+        if changed_tables.intersection(
                 {"code_text", "code_image", "code_av", "code_name", "code_cat", "cases", "case_text", "source",
-                 "attribute", "annotation", "journal"}):
-            if source is self.segments_panel:
+                 "attribute", "attribute_type", "annotation", "journal"}):
+            if self.segments_panel.names is None:
+                self.mark_preview_stale()
+            elif source is self.segments_panel:
                 self._redraw_chart_keeping_side_pane()
             else:
                 self.segments_panel.get_coded_segments_all_files()
@@ -491,6 +493,15 @@ class ViewCharts(QDialog):
         self.chart_data_changed()
         if self.chart_type_previewed:
             self.refresh_preview()
+
+    def attributes_of_files_or_cases_selected(self):
+        """ The attribute charts change between files and cases, the Data list has other attributes. """
+
+        self.fill_chart_data_combobox()
+        if self.current_chart_data_key() == "":
+            self.clear_preview()
+            return
+        self.chart_data_selected()
 
     def chart_data_changed(self):
         """ The Data or Relation selection changed: refresh the rows that only apply to
@@ -905,7 +916,7 @@ class ViewCharts(QDialog):
         return cids_of_name
 
     def _word_source(self, data, options):
-        """ Where the words of a word cloud come from, the same texts as _gather_wordcloud_text.
+        """ Where the words of a word cloud come from, the same texts as _gather_wordcloud_texts.
         Args:
             data : String data key
             options : dictionary of ChartSegmentSource fields """
@@ -1703,10 +1714,14 @@ function downloadCsv() {{
 
     def owner_and_subtitle_helper(self):
         """ Create subtitle with owner, selected files, cases, attributes
+        Names are escaped, a title takes text between < and > as html.
          return:
             String owner as an sql glob pattern, * for all the coders
             String subtitle of owner, category, case selected
          """
+
+        def escaped(text):
+            return html_module.escape(text, quote=False)
 
         subtitle = "<br><sup>"
         owner = self.ui.comboBox_coders.currentText()
@@ -1714,18 +1729,18 @@ function downloadCsv() {{
             owner = '*'
             subtitle += _("Coders: all") + " "
         else:
-            subtitle += _("Coder: ") + owner + " "
+            subtitle += _("Coder: ") + escaped(owner) + " "
             owner = re.sub(r"([*?\[])", r"[\1]", owner)  # Characters with a meaning for glob, taken as they are
         if self.ui.comboBox_category.currentText() != "":
-            subtitle += _("Category: ") + self.ui.comboBox_category.currentText() + " "
+            subtitle += _("Category: ") + escaped(self.ui.comboBox_category.currentText()) + " "
         if self.ui.comboBox_parent_code.currentText() != "":
-            subtitle += _("Code: ") + self.ui.comboBox_parent_code.currentText() + " "
+            subtitle += _("Code: ") + escaped(self.ui.comboBox_parent_code.currentText()) + " "
         if self.ui.comboBox_file.currentText() != "":
-            subtitle += _("File: ") + self.ui.comboBox_file.currentText() + " "
+            subtitle += _("File: ") + escaped(self.ui.comboBox_file.currentText()) + " "
         if self.ui.comboBox_case.currentText() != "":
-            subtitle += _("Case: ") + self.ui.comboBox_case.currentText()
+            subtitle += _("Case: ") + escaped(self.ui.comboBox_case.currentText()) + " "
         if self.attributes_msg != "":
-            subtitle += " " + _("Attributes: ") + self.attributes_msg
+            subtitle += _("Attributes: ") + escaped(self.attributes_msg) + " "
         return owner, subtitle
 
     def _get_filter_cutoff_text(self):
@@ -1754,14 +1769,14 @@ function downloadCsv() {{
         self.get_selected_categories_and_codes()
         frequencies = None
         color_map = None
-        text = ""
+        texts = []
         if data_key == "code_cloud":
             frequencies, color_map = self._code_frequencies_for_cloud()
             if not frequencies:
                 return None
         else:
-            text = self._gather_wordcloud_text(data_key)
-            if text.strip() == "":
+            texts = self._gather_wordcloud_texts(data_key)
+            if not any(text.strip() for text in texts):
                 return None
 
         # Create image
@@ -1792,7 +1807,7 @@ function downloadCsv() {{
             hidden_words = self.exclude_list.hidden
         self._preview_counter += 1
         filepath = str(Path(self.temp_folder.name) / f"wordcloud_{self._preview_counter}.png")
-        cloud = Wordcloud(self.app, text, width=width, height=height, max_words=max_words,
+        cloud = Wordcloud(self.app, texts, width=width, height=height, max_words=max_words,
                           background_color=background, text_color=foreground, reverse_colors=reverse_colors,
                           ngrams=ngrams, stopwords_filepath2=stopwords_path, save_filepath=filepath,
                           open_in_browser=False, mask=mask, frequencies=frequencies, color_map=color_map,
@@ -1948,8 +1963,8 @@ function downloadCsv() {{
                 [_("Hidden words"), ", ".join(sorted(self.exclude_list.hidden))]]
         return [row for row in rows if row[1] != ""]
 
-    def _gather_wordcloud_text(self, data_key):
-        """ Text for the word cloud, by data source.
+    def _gather_wordcloud_texts(self, data_key):
+        """ List of texts for the word cloud, by data source. Apart, as no n-gram goes from one to the next.
         Args:
             data_key : String
                 'coded_text' - coded text segments (all segments per code, filtered)
@@ -2010,7 +2025,7 @@ function downloadCsv() {{
             cur.execute("select jentry from journal where jentry is not null and jentry != '' and owner glob ?",
                         [owner])
             values += [row[0] for row in cur.fetchall()]
-        return " ".join(values)
+        return values
 
     def _code_frequencies_for_cloud(self):
         """ Code cloud: {code name: coding count} across the three coding tables, and
@@ -3292,15 +3307,18 @@ function downloadCsv() {{
     @staticmethod
     def _to_gray_hex(color):
         """ Colour to its grayscale equivalent via luminance (ITU-R 601).
-        Accepts hex and CSS named colours; anything unparseable is returned as is.
+        Accepts hex, CSS named colours and rgba; anything unparseable is returned as is.
         """
 
         from PIL import ImageColor
+        with_opacity = re.fullmatch(r"rgba\((.+),([^,]+)\)", str(color))
         try:
-            r, g, b = ImageColor.getrgb(str(color))[:3]
+            r, g, b = ImageColor.getrgb(f"rgb({with_opacity[1]})" if with_opacity else str(color))[:3]
         except ValueError:
             return color
         luminance = int(round(0.299 * r + 0.587 * g + 0.114 * b))
+        if with_opacity:
+            return f"rgba({luminance},{luminance},{luminance},{with_opacity[2]})"
         return f"#{luminance:02x}{luminance:02x}{luminance:02x}"
 
     def _grayscale_figure(self, fig):
@@ -3675,6 +3693,19 @@ function downloadCsv() {{
             self._code_colours_on_axis(fig, labels, 'x')
         return fig
 
+    @staticmethod
+    def _history_date(stored):
+        """ Date of a code or coding in local time and without time zone, as QualCoder saves them. NaT if unreadable.
+        An imported one can have a time zone, or an underscore before its time. """
+
+        try:
+            date_ = pd.Timestamp(str(stored).strip().replace("_", " "))
+            if date_.tzinfo is not None:
+                date_ = pd.Timestamp(date_.to_pydatetime(warn=False).astimezone().replace(tzinfo=None))
+            return date_
+        except (ValueError, OverflowError, OSError):
+            return pd.NaT
+
     def timeline_coding_history(self, data_key):
         """ Timeline of when each code was created (code_name.date, diamond markers)
         and when and where it was applied (coding tables, circle markers).
@@ -3710,12 +3741,8 @@ function downloadCsv() {{
                         events.append((date_, codes_by_cid[cid]['name'], _('Application'),
                                        file_names.get(fid, ''), owner_, f"{id_col}:{segment_id}"))
         df = pd.DataFrame(events, columns=['Date', 'Code', 'Event', 'Document', 'Coder', 'Segment'])
-        # Creation dates can be date-only while application dates carry a time part.
-        # format='mixed' (pandas >= 2.0) parses per element; older pandas already does.
-        try:
-            df['Date'] = pd.to_datetime(df['Date'], errors='coerce', format='mixed')
-        except (TypeError, ValueError):
-            df['Date'] = pd.to_datetime(df['Date'], errors='coerce')
+        # Creation dates can be date-only while application dates carry a time part
+        df['Date'] = pd.to_datetime([self._history_date(date_) for date_ in df['Date']], errors='coerce')
         df = df.dropna(subset=['Date'])
         if df.empty:
             return None
@@ -3755,7 +3782,7 @@ function downloadCsv() {{
         if self.ui.radioButton_file.isChecked():
             file_or_case = "file"
         title = _("Attribute bar chart")
-        subtitle = "<br><sup>" + _(file_or_case) + _(" attribute: ") + attribute
+        subtitle = "<br><sup>" + _(file_or_case) + _(" attribute: ") + html_module.escape(attribute, quote=False)
 
         cur = self.app.conn.cursor()
         cur.execute(
@@ -3784,7 +3811,7 @@ function downloadCsv() {{
         if self.ui.radioButton_file.isChecked():
             file_or_case = "file"
         title = _("Attribute histogram")
-        subtitle = "<br><sup>" + _(file_or_case) + _(" attribute: ") + attribute
+        subtitle = "<br><sup>" + _(file_or_case) + _(" attribute: ") + html_module.escape(attribute, quote=False)
 
         cur = self.app.conn.cursor()
         # Keep decimals, skip empty values
@@ -3799,7 +3826,8 @@ function downloadCsv() {{
         df = pd.DataFrame(data)
         if df.empty:
             return None
-        return px.histogram(df, x=attribute, title=title + subtitle)
+        return px.histogram(df, x=attribute, title=title + subtitle,
+                            labels={attribute: html_module.escape(attribute, quote=False)})
 
     def _limited_cell_count(self, count):
         """ Count of a heatmap cell, up to the count limiter.
@@ -3811,6 +3839,22 @@ function downloadCsv() {{
             max_count = 0  # No limit
         return min(count, max_count) if max_count > 0 else count
 
+    def _limit_heatmap_items(self, items, coded_items, title, message):
+        """ Codes, files or cases of a heatmap, 40 at most. The ones without codings are the first to be left out.
+        Args:
+            items : List of all the codes, files or cases
+            coded_items : List of those with codings
+            title, message : String texts that tell the user when some with codings are left out
+        return:
+            List of the ones to show, in the order of items """
+
+        if len(items) <= 40:
+            return items
+        if len(coded_items) > 40:
+            Message(self.app, title, message).exec()
+        shown_items = coded_items[:40]
+        return [item for item in items if item in shown_items]
+
     def make_heatmap(self, heatmap_type):
         """ Make a heat map based on cases or files.
         Use code count as the basic unit of measurement.
@@ -3820,50 +3864,21 @@ function downloadCsv() {{
             heatmap_type : String "File", "Case" or "Cooccurrence"
         """
 
-        codes = deepcopy(self.codes)
-        if len(codes) > 40:
-            codes = codes[:40]
-            Message(self.app, _("Too many codes"), _("Too many codes for display. Restricted to 40")).exec()
         # Filters
         titles = {"File": _("File") + " " + _("Heatmap"), "Case": _("Case") + " " + _("Heatmap"),
                   "Cooccurrence": _("Code co-occurrence heatmap")}
         if heatmap_type not in titles:
             return None
         title = titles[heatmap_type]
-        y_labels = []
-        for c in codes:
-            y_labels.append(c['name'])
         owner, subtitle = self.owner_and_subtitle_helper()
         case_file_name, file_ids = self.get_file_ids()
 
         # Get all the coded data
         data = []
         x_labels = []
+        pair_counts = []  # (cid, cid, count) of the overlapping coded text segments
         cur = self.app.conn.cursor()
-        if heatmap_type == "File":
-            sql = "select name from source"
-            if file_ids != "":
-                sql += " where id" + file_ids
-            cur.execute(sql + " order by name")
-            x_labels = [row[0] for row in cur.fetchall()]
-            if len(x_labels) > 40:
-                x_labels = x_labels[:40]
-                Message(self.app, _("Too many files"), _("Too many files for display. Restricted to 40")).exec()
-        if heatmap_type == "Case":
-            x_labels = [name for _caseid, name in self._cases_of_selection()]
-            if len(x_labels) > 40:
-                x_labels = x_labels[:40]
-                Message(self.app, _("Too many cases"), _("Too many cases for display. Restricted to 40")).exec()
-        if heatmap_type in ("File", "Case"):
-            # Each row is a code, each column is a file or a case of the selection, with or without codings
-            counts, _group_names = self._codings_by_code_and_group(heatmap_type.lower())
-            for code_ in codes:
-                data.append([self._limited_cell_count(counts.get((code_['cid'], name), 0)) for name in x_labels])
         if heatmap_type == "Cooccurrence":
-            # Symmetric codes x codes matrix of overlapping coded text segments
-            x_labels = y_labels
-            index_by_cid = {c['cid']: i for i, c in enumerate(codes)}
-            data = [[0] * len(codes) for _ in codes]
             sql = ("select a.cid, b.cid, count(*) from code_text a join code_text b "
                    "on a.fid = b.fid and a.cid < b.cid and a.pos0 < b.pos1 and b.pos0 < a.pos1 "
                    "where a.owner glob ? and b.owner glob ?")
@@ -3872,7 +3887,42 @@ function downloadCsv() {{
             sql += self._inside_case_text_sql("a") + self._inside_case_text_sql("b")
             sql += " group by a.cid, b.cid"
             cur.execute(sql, [owner, owner])
-            for cid_a, cid_b, count in cur.fetchall():
+            position = {c['cid']: i for i, c in enumerate(self.codes)}
+            pair_counts = [row for row in cur.fetchall() if row[0] in position and row[1] in position]
+            # Each code next to the ones that it overlaps, so the limit does not leave codes without their pair
+            pairs = sorted(sorted((position[cid_a], position[cid_b])) for cid_a, cid_b, _count in pair_counts)
+            coded_codes = [self.codes[i] for i in dict.fromkeys(i for pair in pairs for i in pair)]
+        else:
+            counts, _group_names = self._codings_by_code_and_group(heatmap_type.lower())
+            coded_cids = {cid for cid, _group_name in counts}
+            coded_codes = [c for c in self.codes if c['cid'] in coded_cids]
+        codes = self._limit_heatmap_items(self.codes, coded_codes, _("Too many codes"),
+                                        _("Too many codes for display. Restricted to 40"))
+        y_labels = [c['name'] for c in codes]
+        if heatmap_type == "File":
+            sql = "select name from source"
+            if file_ids != "":
+                sql += " where id" + file_ids
+            cur.execute(sql + " order by name")
+            x_labels = [row[0] for row in cur.fetchall()]
+            limit_texts = _("Too many files"), _("Too many files for display. Restricted to 40")
+        if heatmap_type == "Case":
+            x_labels = [name for _caseid, name in self._cases_of_selection()]
+            limit_texts = _("Too many cases"), _("Too many cases for display. Restricted to 40")
+        if heatmap_type in ("File", "Case"):
+            shown_cids = {c['cid'] for c in codes}
+            coded_names = {name for cid, name in counts if cid in shown_cids}
+            coded_labels = [name for name in x_labels if name in coded_names]
+            x_labels = self._limit_heatmap_items(x_labels, coded_labels, *limit_texts)
+            # Each row is a code, each column is a file or a case of the selection, with or without codings
+            for code_ in codes:
+                data.append([self._limited_cell_count(counts.get((code_['cid'], name), 0)) for name in x_labels])
+        if heatmap_type == "Cooccurrence":
+            # Symmetric codes x codes matrix of overlapping coded text segments
+            x_labels = y_labels
+            index_by_cid = {c['cid']: i for i, c in enumerate(codes)}
+            data = [[0] * len(codes) for _ in codes]
+            for cid_a, cid_b, count in pair_counts:
                 if cid_a not in index_by_cid or cid_b not in index_by_cid:
                     continue
                 count = self._limited_cell_count(count)

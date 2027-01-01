@@ -239,7 +239,7 @@ class App(object):
         # Add paths that exist
         interim_result = []
         for p in previous:
-            splt = p.split("|")
+            splt = p.split("|", maxsplit=1)
             proj_path = ""
             if len(splt) == 1:
                 proj_path = splt[0]
@@ -856,7 +856,7 @@ class App(object):
         Called by qualcoder.App.load_settings, qualcoder.MainWindow.open_project, settings.DialogSettings
         """
 
-        config = configparser.ConfigParser()
+        config = configparser.ConfigParser(interpolation=None)
         config['DEFAULT'] = settings
         # add AI models
         if len(ai_models) == 0:
@@ -880,7 +880,7 @@ class App(object):
     def _load_config_ini(self):
         """ load config settings, and convert some to Integer or Boolean. """
 
-        config = configparser.ConfigParser()
+        config = configparser.ConfigParser(interpolation=None)
         try:
             config.read(self.configpath, 'utf-8')
             default = config['DEFAULT']
@@ -1614,9 +1614,11 @@ class App(object):
 
         lang = self.settings['language']
         try:
-            urllib.request.urlopen(f"https://qualcoder.org/doc/{lang}/{page_path}")
+            urllib.request.urlopen(f"https://qualcoder.org/doc/{lang}/{page_path}", timeout=5)
         except urllib_err.HTTPError as err:
             logger.warning(f"App.help_wiki:\nhttps://qualcoder.org/doc/{lang}/{page_path}\n{err}")
             if err.code == 404:
                 lang = "en"
+        except OSError as err:  # No connection: the browser reports it
+            logger.warning(f"App.help_wiki:\nhttps://qualcoder.org/doc/{lang}/{page_path}\n{err}")
         webbrowser.open(f"https://qualcoder.org/doc/{lang}/{page_path}")

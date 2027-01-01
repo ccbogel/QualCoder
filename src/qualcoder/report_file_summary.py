@@ -505,14 +505,15 @@ class DialogReportFileSummary(QtWidgets.QDialog):
             text_ += _("Average segment: ") + f"{int(r[3]):,d}" + _(" msecs") + "\n"
 
         # Transcript
-        cur.execute("select name from source where id=?", [id_])
-        filename = cur.fetchone()[0]
-        cur.execute("select id from source where name=?", [filename + ".transcribed"])
-        res = cur.fetchone()
-        if res is not None:
-            text_ += "\n" + _("TRANSCRIPT:") + f"{filename}.transcribed\n"
-            text_ += self.text_statistics(res[0])
-            text_ += _("END OF TRANSCRIPT") + "\n"
+        cur.execute("select av_text_id from source where id=?", [id_])
+        av_text_id = cur.fetchone()[0]
+        if av_text_id is not None:
+            cur.execute("select name, id from source where id=?", [av_text_id])
+            trans_res = cur.fetchone()
+            text_ += "\n" + _("TRANSCRIPT:") + f"\n━━━━━━━━━━\n{trans_res[0]}\n"
+            text_ += self.text_statistics(trans_res[1])
+            text_ += _("END OF TRANSCRIPT")
+
         return text_
 
     def audio_statistics(self, id_:int):
@@ -563,14 +564,15 @@ class DialogReportFileSummary(QtWidgets.QDialog):
                 text_ += _("Percent: ") + f"{round(r[4] / msecs * 100, 2)}%  "
             text_ += _("Average segment: ") + f"{int(r[3]):,d}" + _(" msecs") + "\n"
         # Transcript
-        cur.execute("select name from source where id=?", [id_])
-        filename = cur.fetchone()[0]
-        cur.execute("select id from source where name=?", [filename + ".transcribed"])
-        res = cur.fetchone()
-        if res is not None:
-            text_ += "\n" + _("TRANSCRIPT: ") + f"{filename}.transcribed\n"
-            text_ += self.text_statistics(res[0])
+        cur.execute("select av_text_id from source where id=?", [id_])
+        av_text_id = cur.fetchone()[0]
+        if av_text_id is not None:
+            cur.execute("select name, id from source where id=?", [av_text_id])
+            trans_res = cur.fetchone()
+            text_ += "\n" + _("TRANSCRIPT:") + f"\n━━━━━━━━━━\n{trans_res[0]}\n"
+            text_ += self.text_statistics(trans_res[1])
             text_ += _("END OF TRANSCRIPT") + "\n"
+
         return text_
 
     def image_statistics(self, id_:int):
@@ -690,7 +692,7 @@ class DialogReportFileSummary(QtWidgets.QDialog):
         user_created_stopwords = []
         try:
             # Can get UnicodeDecode Error on Windows so using error handler
-            with open(stopwords_file_path, "r", encoding="utf-8", errors="backslashreplace") as stopwords_file:
+            with open(stopwords_file_path, "r", encoding="utf-8-sig", errors="backslashreplace") as stopwords_file:
                 while 1:
                     stopword = stopwords_file.readline()
                     if stopword[0:6] == "\ufeff":  # Associated with notepad files

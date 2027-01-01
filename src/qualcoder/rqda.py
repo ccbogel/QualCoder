@@ -102,7 +102,7 @@ class RqdaImport:
         q_cur.execute("update project set memo=?", (res[0],))
         if res[0] is not None:
             self.parent_textEdit.append(_("Project memo imported"))
-        r_cur.execute("select id,name, file, memo, owner, date from source")
+        r_cur.execute("select id,name, file, ifnull(memo,''), owner, date from source")
         res = r_cur.fetchall()
         i = 0
         for r in res:
@@ -138,7 +138,7 @@ class RqdaImport:
                           [r[0], r[1], r[2], self.convert_date(r[3])])
             i += 1
         self.parent_textEdit.append(str(i) + _(" journals imported"))
-        r_cur.execute("select id, name, memo, owner, date from cases")
+        r_cur.execute("select id, name, ifnull(memo,''), owner, date from cases")
         res = r_cur.fetchall()
         i = 0
         for r in res:
@@ -149,7 +149,7 @@ class RqdaImport:
             except sqlite3.IntegrityError:
                 pass
         self.parent_textEdit.append(str(i) + _(" cases imported"))
-        r_cur.execute("select catid, name, memo, owner, date from codecat")
+        r_cur.execute("select catid, name, ifnull(memo,''), owner, date from codecat")
         res = r_cur.fetchall()
         i = 0  # Do not use enumerate as res could be None
         for r in res:
@@ -164,7 +164,7 @@ class RqdaImport:
         # Get catids for each code cid
         r_cur.execute("select cid, catid from treecode")
         treecodes = r_cur.fetchall()
-        r_cur.execute("select id, name, memo,color, owner, date from freecode")
+        r_cur.execute("select id, name, ifnull(memo,''), color, owner, date from freecode")
         res = r_cur.fetchall()
         i = 0
         for r in res:
@@ -180,7 +180,7 @@ class RqdaImport:
             except sqlite3.IntegrityError:
                 pass
         self.parent_textEdit.append(str(i) + " codes imported")
-        r_cur.execute("select cid, fid, seltext,selfirst,selend,memo, owner, date from coding")
+        r_cur.execute("select cid, fid, seltext, selfirst, selend, ifnull(memo, ''), owner, date from coding")
         res = r_cur.fetchall()
         i = 0
         dup = 0
@@ -196,7 +196,7 @@ class RqdaImport:
         self.parent_textEdit.append(str(i) + _(" codings imported"))
         if dup > 0:
             self.parent_textEdit.append(str(dup) + _(" duplicated codings found and ignored"))
-        r_cur.execute("select cid, fid, seltext,selfirst,selend,memo, owner, date from coding2")
+        r_cur.execute("select cid, fid, seltext, selfirst, selend, ifnull(memo, ''), owner, date from coding2")
         res = r_cur.fetchall()
         i = 0
         dup = 0
@@ -215,7 +215,7 @@ class RqdaImport:
         # Attribute class = character or numeric
         r_cur.execute("select distinct variable from caseAttr")
         case_attr = r_cur.fetchall()
-        r_cur.execute("select name,class,memo, owner, date from attributes")
+        r_cur.execute("select name, class, ifnull(memo, ''), owner, date from attributes")
         res = r_cur.fetchall()
         i = 0
         for r in res:
@@ -254,7 +254,7 @@ class RqdaImport:
             except sqlite3.IntegrityError:
                 pass
         self.parent_textEdit.append(str(i) + _(" file attribute values imported"))
-        r_cur.execute("select caseid,fid,selfirst,selend, owner, memo,date from caselinkage")
+        r_cur.execute("select caseid, fid, selfirst, selend, owner, ifnull(memo,''),date from caselinkage")
         res = r_cur.fetchall()
         i = 0
         for r in res:

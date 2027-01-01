@@ -14,16 +14,17 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU Lesser General Public License along with QualCoder.
 If not, see <https://www.gnu.org/licenses/>.
 
-Author: Colin Curtain (ccbogel)
+Authors: Colin Curtain C, Kai Dröge, Justin Missaghieh--Poncet, Lorenzo Salomón
 https://github.com/ccbogel/QualCoder
-https://qualcoder-org.github.io
 https://qualcoder.wordpress.com/
+https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
 import json
 import logging
 import os
+import sqlite3
 
 from PyQt6 import QtCore, QtGui, QtWidgets
 from PyQt6.QtCore import Qt
@@ -579,6 +580,77 @@ def save_relations(settings, data):
         logger.error("Could not write node_relations.json: %s", e)
 
 
+# --- pinned relations, kept in the project database 2026-11-18 ---
+def _pinned_relation_rows(app):
+    """ All pinned [framework, relation] pairs of the project, in pinning order. """
+
+    conn = getattr(app, 'conn', None)
+    if conn is None:
+        return []
+    try:
+        cur = conn.cursor()
+        cur.execute("select framework, relation from gr_pinned_relation order by position, rowid")
+        return [[row[0], row[1]] for row in cur.fetchall()]
+    except sqlite3.Error as err:
+        logger.warning("Could not read pinned relations: %s", err)
+        return []
+
+
+def load_pinned_relations(app, frameworks=None):
+    """ Pinned [framework, relation name] pairs of the project, skipping relations this user does not have. """
+
+    if frameworks is None:
+        frameworks = load_relations(app.settings)
+    pins = []
+    for framework_key, name in _pinned_relation_rows(app):
+        names = [relation.get("name") for relation in frameworks.get(framework_key, {}).get("relations", [])]
+        if name in names:
+            pins.append([framework_key, name])
+    return pins
+
+
+def toggle_pinned_relation(app, framework_key, name):
+    """ Pin or unpin a relation in the project. Returns True when the relation ends pinned. """
+
+    conn = getattr(app, 'conn', None)
+    if conn is None:
+        return False
+    cur = conn.cursor()
+    try:
+        cur.execute("delete from gr_pinned_relation where framework=? and relation=?", [framework_key, name])
+        pinned = cur.rowcount == 0
+        if pinned:
+            cur.execute("select coalesce(max(position), 0) + 1 from gr_pinned_relation")
+            cur.execute("insert into gr_pinned_relation (framework, relation, position) values (?,?,?)",
+                        [framework_key, name, cur.fetchone()[0]])
+        conn.commit()
+    except sqlite3.Error as err:
+        conn.rollback()
+        logger.warning("Could not change pinned relation: %s", err)
+        return [framework_key, name] in _pinned_relation_rows(app)
+    return pinned
+
+
+def rename_pinned_relation(app, framework_key, old_name, new_name):
+    """ Keep a pin when its relation is renamed. """
+
+    conn = getattr(app, 'conn', None)
+    if conn is None or old_name == new_name:
+        return
+    cur = conn.cursor()
+    try:
+        cur.execute("select 1 from gr_pinned_relation where framework=? and relation=?", [framework_key, new_name])
+        if cur.fetchone() is None:
+            cur.execute("update gr_pinned_relation set relation=? where framework=? and relation=?",
+                        [new_name, framework_key, old_name])
+        else:
+            cur.execute("delete from gr_pinned_relation where framework=? and relation=?", [framework_key, old_name])
+        conn.commit()
+    except sqlite3.Error as err:
+        conn.rollback()
+        logger.warning("Could not rename pinned relation: %s", err)
+
+
 # AUXILIARY DIALOGS
 class DialogRelationDetail(QtWidgets.QDialog):
     """
@@ -816,6 +888,11 @@ class DialogNodeRelations(QtWidgets.QDialog):
         self.pushButton_connect.clicked.connect(self._do_accept)
         self.pushButton_cancel.clicked.connect(self.reject)
         self.lineEdit_custom.textChanged.connect(self._on_custom_text_changed)
+        icon_side = self.style().pixelMetric(QtWidgets.QStyle.PixelMetric.PM_SmallIconSize)
+        self.listWidget_relations.setIconSize(QtCore.QSize(icon_side, icon_side))
+        self.listWidget_relations.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.listWidget_relations.customContextMenuRequested.connect(self._relation_context_menu)
+        QtGui.QShortcut(QtGui.QKeySequence("Ctrl+P"), self, self._toggle_current_relation_pin)
 
         # Initial state
         self._populate_relations_list()
@@ -842,6 +919,8 @@ class DialogNodeRelations(QtWidgets.QDialog):
         search = self.lineEdit_search.text().strip().lower()
         self.listWidget_relations.clear()
         relations = self._current_relations()
+        framework_key = self._current_framework_key()
+        pins = load_pinned_relations(self.app, self.frameworks_data)
 
         for rel in relations:
             raw_name = rel.get("name", "")
@@ -852,6 +931,7 @@ class DialogNodeRelations(QtWidgets.QDialog):
                     continue
             item = QtWidgets.QListWidgetItem(translated_name)
             item.setData(Qt.ItemDataRole.UserRole, raw_name)
+            item.setIcon(self._pin_icon([framework_key, raw_name] in pins))
             tooltip = _(rel.get("definition", ""))
             if tooltip:
                 item.setToolTip(tooltip)
@@ -894,6 +974,44 @@ class DialogNodeRelations(QtWidgets.QDialog):
                 dlg = DialogRelationDetail(rel, self._current_framework_key(), self)
                 dlg.exec()
                 return
+
+    # --- pinned relations 2026-11-18 ---
+    def _pin_icon(self, pinned):
+        """ Pin icon, or a blank one of the same size so the names stay aligned. """
+
+        if pinned:
+            return qta.icon('mdi6.pin-outline')
+        size = self.listWidget_relations.iconSize()
+        blank = QtGui.QPixmap(size)
+        blank.fill(Qt.GlobalColor.transparent)
+        return QtGui.QIcon(blank)
+
+    def _relation_context_menu(self, position):
+        """ Pin or unpin the relation under the pointer for the quick relations menu. """
+
+        item = self.listWidget_relations.itemAt(position)
+        if item is None:
+            return
+        self.listWidget_relations.setCurrentItem(item)
+        pin = [self._current_framework_key(), item.data(Qt.ItemDataRole.UserRole)]
+        pinned = pin in load_pinned_relations(self.app, self.frameworks_data)
+        menu = QtWidgets.QMenu(self)
+        if pinned:
+            action = menu.addAction(qta.icon('mdi6.pin-off-outline'), _("Unpin from quick relations"))
+        else:
+            action = menu.addAction(qta.icon('mdi6.pin-outline'), _("Pin to quick relations"))
+        action.setShortcut(QtGui.QKeySequence("Ctrl+P"))
+        if menu.exec(self.listWidget_relations.viewport().mapToGlobal(position)) == action:
+            self._toggle_current_relation_pin()
+
+    def _toggle_current_relation_pin(self):
+        """ Ctrl+P and the context menu: pin or unpin the selected relation. """
+
+        item = self.listWidget_relations.currentItem()
+        if item is None:
+            return
+        pinned = toggle_pinned_relation(self.app, self._current_framework_key(), item.data(Qt.ItemDataRole.UserRole))
+        item.setIcon(self._pin_icon(pinned))
 
     # CUSTOM LABEL
 
@@ -999,6 +1117,7 @@ class DialogNodeRelations(QtWidgets.QDialog):
                     return
             relations[idx] = dlg.result_dict
             save_relations(self.app.settings, self.frameworks_data)
+            rename_pinned_relation(self.app, "User", rel.get("name", ""), edited_name)
             self._populate_relations_list()
         else:
             if self._is_duplicate_in_user(edited_name):

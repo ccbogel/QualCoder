@@ -27,7 +27,7 @@ import sqlite3
 from PyQt6 import QtCore, QtGui, QtWidgets
 import qtawesome as qta
 
-from.helpers import MarkdownHighlighter, Message
+from.helpers import MarkdownHighlighter, Message, msecs_to_mins_and_secs
 from .select_items import DialogSelectItems  
 from .GUI.ui_dialog_link_coded import Ui_Dialog_link_coded
 
@@ -666,55 +666,46 @@ def show_link_summary(app, title, summary):
     message.exec()
 
 
+def segment_detail_text(segment):
+    """ Content of a coded segment as text: the coded text, the image area or the A/V time range. """
+
+    if segment['kind'] == 'text':
+        return segment['text']
+    if segment['kind'] == 'image':
+        return f"x{segment['x1']:.0f} y{segment['y1']:.0f} w{segment['width']:.0f} h{segment['height']:.0f}"
+    return f"[{msecs_to_mins_and_secs(segment['pos0'])} - {msecs_to_mins_and_secs(segment['pos1'])}]"
+
+
+def links_between_existing_segments(app):
+    """ Links between coded text, image areas and A/V segments. A link that lost one of its segments is left out.
+    Returns:
+        List of (fromtype, fromid, totype, toid, source file, source detail, source code, reltype, relstrength,
+        target file, target detail, target code, memo), ordered by the names of the two codes.
+    """
+
+    cur = app.conn.cursor()
+    cur.execute("select fromtype, fromid, totype, toid, reltype, relstrength, memo from coded_links")
+    links = cur.fetchall()
+    wanted = {segment_type: set() for segment_type in SEGMENT_KINDS}
+    for link in links:
+        for segment_type, segment_id in (link[0:2], link[2:4]):
+            if segment_type in wanted and segment_id is not None:
+                wanted[segment_type].add(segment_id)
+    segments = load_coded_segments(app, wanted)
+    rows = []
+    for fromtype, fromid, totype, toid, reltype, relstrength, memo in links:
+        source, target = segments.get((fromtype, fromid)), segments.get((totype, toid))
+        if source is None or target is None:
+            continue
+        rows.append((fromtype, fromid, totype, toid, source['file_name'], segment_detail_text(source),
+                     source['codename'], reltype, relstrength, target['file_name'], segment_detail_text(target),
+                     target['codename'], memo))
+    rows.sort(key=lambda row: (row[6], row[11]))
+    return rows
+
+
 class SelectLinkedCodedSegment():
     """ FInd and edit or delete selected Linked coded Segment. """
-
-    sql = '-- Linked text to text coded items.\n\
-    SELECT coded_links.fromtype,coded_links.fromid, coded_links.totype,coded_links.toid, fromsource.name, fromtext.seltext, fromcodename.name, reltype, relstrength, \n\
-    tosource.name, totext.seltext, tocodename.name, coded_links.memo FROM \n\
-    coded_links join code_text as fromtext on fromid=fromtext.ctid \n\
-    join code_text as totext on toid=totext.ctid \n\
-    join code_name as fromcodename on fromcodename.cid=fromtext.cid \n\
-    join source as fromsource on fromtext.fid=fromsource.id \n\
-    join code_name as tocodename on tocodename.cid=totext.cid \n\
-    join source as tosource on totext.fid=tosource.id \n\
-    where coded_links.fromtype = \'ctid\' and coded_links.totype = \'ctid\' \n\
-    union \n\
-    -- Linked image to text coded items. \n\
-    SELECT coded_links.fromtype,coded_links.fromid, coded_links.totype,coded_links.toid, fromsource.name, \
-        printf(\'x%.0f y%.0f w%.0f h%.0f\', fromimage.x1, fromimage.y1, fromimage.width, fromimage.height), fromcodename.name, reltype, relstrength, \n\
-    tosource.name, totext.seltext, tocodename.name, coded_links.memo FROM \n\
-    coded_links join code_image as fromimage on fromid=fromimage.imid \n\
-    join code_text as totext on toid=totext.ctid \n\
-    join code_name as fromcodename on fromcodename.cid=fromimage.cid \n\
-    join source as fromsource on fromimage.id=fromsource.id \n\
-    join code_name as tocodename on tocodename.cid=totext.cid \n\
-    join source as tosource on totext.fid=tosource.id \n\
-    where coded_links.fromtype = \'imid\' and coded_links.totype = \'ctid\' \n\
-    union \n\
-    -- Linked text to image coded items. \n\
-    SELECT coded_links.fromtype,coded_links.fromid, coded_links.totype,coded_links.toid, fromsource.name, fromtext.seltext, fromcodename.name, reltype, relstrength,   \n\
-    tosource.name, printf(\'x%.0f y%.0f w%.0f h%.0f\', toimage.x1, toimage.y1, toimage.width, toimage.height), tocodename.name, coded_links.memo FROM \n\
-    coded_links join code_text as fromtext on fromid=fromtext.ctid \n\
-    join code_image as toimage on toid=toimage.imid \n\
-    join code_name as fromcodename on fromcodename.cid=fromtext.cid \n\
-    join source as fromsource on fromtext.fid=fromsource.id \n\
-    join code_name as tocodename on tocodename.cid=toimage.cid \n\
-    join source as tosource on toimage.id=tosource.id \n\
-    where coded_links.fromtype = \'ctid\' and coded_links.totype = \'imid\' \n\
-    union \n\
-    -- Linked image to image coded items. \n\
-    SELECT coded_links.fromtype,coded_links.fromid, coded_links.totype,coded_links.toid, fromsource.name, printf(\'x%.0f y%.0f w%.0f h%.0f\', fromimage.x1, fromimage.y1, fromimage.width, fromimage.height) as "from_detail", \
-        fromcodename.name, reltype, relstrength, \n\
-    tosource.name,printf(\'x%.0f y%.0f w%.0f h%.0f\', toimage.x1, toimage.y1, toimage.width, toimage.height), tocodename.name, coded_links.memo FROM \n\
-    coded_links join code_image as fromimage on fromid=fromimage.imid \n\
-    join code_image as toimage on toid=toimage.imid \n\
-    join code_name as fromcodename on fromcodename.cid=fromimage.cid \n\
-    join source as fromsource on fromimage.id=fromsource.id \n\
-    join code_name as tocodename on tocodename.cid=toimage.cid \n\
-    join source as tosource on toimage.id=tosource.id \n\
-    where coded_links.fromtype = \'imid\' and coded_links.totype = \'imid\' \n\
-    order by fromcodename.name, tocodename.name'
 
     def __init__(self, app, prepped_item=None):
         """ 
@@ -724,9 +715,7 @@ class SelectLinkedCodedSegment():
         """
 
         self.app = app
-        cur = self.app.conn.cursor()
-        cur.execute(self.sql)
-        result = cur.fetchall()
+        result = links_between_existing_segments(self.app)
         linked_coded = []
         linked_item = None
         keys = 'fromtype','fromid', 'totype','toid', 'from_file', 'from_detail', 'from_codename', 'reltype', 'relstrength', 'to_file', 'to_detail', 'to_codename', 'memo'
@@ -739,7 +728,7 @@ class SelectLinkedCodedSegment():
                 break
         
         if linked_item is None and prepped_item is not None:
-            return  # The given link is not in the list, e.g. an A/V link
+            return  # The given link is not in the list, e.g. one of its segments was deleted
         if linked_item is None:
             ui = DialogSelectItems(self.app, linked_coded, _("Select linked item"), "single")
             ui.setMinimumSize(700, 600)
