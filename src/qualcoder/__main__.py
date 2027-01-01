@@ -262,15 +262,15 @@ class MainWindow(QtWidgets.QMainWindow):
 
         return normalized_path, connection
 
-    def _show_pending_ai_model_upgrade_offer(self) -> None:
-        """Show one deferred AI-profile upgrade offer after the main window is visible."""
+    def _show_pending_ai_model_upgrade_offer(self) -> bool:
+        """Show the deferred AI-profile upgrade offer and report whether it was accepted."""
 
         if self.app.settings.get('ai_enable', 'False') != 'True':
-            return
+            return False
 
         offer = getattr(self.app, 'pending_ai_model_upgrade_offer', None)
         if not isinstance(offer, dict) or len(offer) == 0:
-            return
+            return False
 
         current_model_name = str(offer.get('current_model_name', '')).strip()
         suggested_model_name = str(offer.get('suggested_model_name', '')).strip()
@@ -285,7 +285,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.app.pending_ai_model_upgrade_offer = None
             self.app.settings['ai_model_upgrade_offer_pending'] = ''
             self.app.write_config_ini(self.app.settings, self.app.ai_models)
-            return
+            return False
 
         seen_value = str(self.app.settings.get('ai_model_upgrade_offers_seen', '')).strip()
         seen_offers = {item for item in seen_value.split('||') if item != ''}
@@ -293,7 +293,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.app.pending_ai_model_upgrade_offer = None
             self.app.settings['ai_model_upgrade_offer_pending'] = ''
             self.app.write_config_ini(self.app.settings, self.app.ai_models)
-            return
+            return False
 
         current_model = self.app.ai_models[current_index]
         suggested_model = self.app.ai_models[suggested_index]
@@ -301,26 +301,28 @@ class MainWindow(QtWidgets.QMainWindow):
             'A newer default AI profile is now available for this provider.\n\n'
             'Current profile: {current}\n'
             'New profile: {new}\n\n'
-            'Do you want to switch to the new profile now?\n'
-            'Your existing API-key (if available) will be copied to the new profile for convenience.'
+            'Do you want to switch to the new profile now?'
         ).format(
             current=str(current_model.get('name', '')).strip(),
             new=str(suggested_model.get('name', '')).strip(),
         )
+        if suggested_model.get('large_model') == 'gemini-4-carbon':
+            msg += '\n\n' + _('Gemini Carbon requires a paid Gemini API project.')
         msg_box = Message(self.app, _('AI Setup'), msg, 'Information')
         switch_button = msg_box.addButton(_('Switch to new profile'), QtWidgets.QMessageBox.ButtonRole.YesRole)
-        keep_button = msg_box.addButton(_('Keep current profile'), QtWidgets.QMessageBox.ButtonRole.NoRole)
-        msg_box.setDefaultButton(keep_button)
+        msg_box.addButton(_('Keep current profile'), QtWidgets.QMessageBox.ButtonRole.NoRole)
+        msg_box.setDefaultButton(switch_button)
         msg_box.exec()
 
         seen_offers.add(suggested_model_name)
         self.app.settings['ai_model_upgrade_offers_seen'] = '||'.join(sorted(seen_offers))
-        if msg_box.clickedButton() == switch_button:
-            suggested_model['api_key'] = current_model.get('api_key', '')
+        switched = msg_box.clickedButton() == switch_button
+        if switched:
             self.app.settings['ai_model_index'] = suggested_index
         self.app.settings['ai_model_upgrade_offer_pending'] = ''
         self.app.write_config_ini(self.app.settings, self.app.ai_models)
         self.app.pending_ai_model_upgrade_offer = None
+        return switched
 
     def __init__(self, app, force_quit=False):
         """ Set up user interface from ui_main.py file. """
@@ -3498,6 +3500,7 @@ Click "Yes" to start now.')
         if self.ai_chat_window is not None:
             self.ai_chat_window.init_styles()
         self.refresh_open_code_display_settings()
+        self._show_pending_ai_model_upgrade_offer()
         
         if self.app.settings['ai_enable'] == 'True':
             if not ai_runtime_ready(self.app):
@@ -3509,7 +3512,6 @@ Click "Yes" to start now.')
         else:
             self.app.ai_runtime_state = AI_DISABLED
         self.start_vectorstore_background_loading()
-        self._show_pending_ai_model_upgrade_offer()
         self.update_ai_menu_options()
         if self.ai_chat_window is not None:
             self.ai_chat_window.refresh_placeholder_if_visible()
@@ -4414,7 +4416,8 @@ Click "Yes" to start now.')
         self.ui.textEdit.append(_('AI: Setup Wizard'))
         QtWidgets.QApplication.processEvents()  # update ui
         self.app.ai.init_llm(self, rebuild_vectorstore=False, enable_ai=True)
-        self._show_pending_ai_model_upgrade_offer()
+        if self._show_pending_ai_model_upgrade_offer():
+            self.app.ai.init_llm(self, rebuild_vectorstore=False)
         self.update_ai_menu_options()
         self.ai_chat_window.refresh_placeholder_if_visible()
         self.ui.textEdit.append(_('AI: Setup Wizard finished'))

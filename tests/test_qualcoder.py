@@ -445,6 +445,8 @@ class TestMainWindowAiActions(TestCase):
             MainWindow._show_pending_ai_model_upgrade_offer(window)
 
         message_class.assert_called_once()
+        message_box.setDefaultButton.assert_called_once_with(switch_button)
+        self.assertEqual('0', app.settings['ai_model_index'])
         self.assertIsNone(app.pending_ai_model_upgrade_offer)
         self.assertEqual('New profile', app.settings['ai_model_upgrade_offers_seen'])
         self.assertEqual('', app.settings['ai_model_upgrade_offer_pending'])

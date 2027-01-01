@@ -41,7 +41,7 @@ from typing import Any, Optional
 from PyQt6 import QtCore, QtGui, QtWidgets
 
 from qualcoder.ai_mcp_server import AiMcpServer
-from qualcoder.ai_llm import get_default_ai_models, update_ai_models
+from qualcoder.ai_llm import OPTIONAL_AI_PROFILE_FIELDS, get_default_ai_models, update_ai_models
 from qualcoder.ai_runtime import (
     AI_DISABLED,
     AI_INITIALIZING,
@@ -873,6 +873,8 @@ class App(object):
             config[model_section]['reasoning_effort'] = model['reasoning_effort']
             config[model_section]['api_base'] = model['api_base']
             config[model_section]['api_key'] = model['api_key']
+            for field in OPTIONAL_AI_PROFILE_FIELDS:
+                config[model_section][field] = model.get(field, 'none')
 
         with open(self.configpath, 'w', encoding='utf-8') as configfile:
             config.write(configfile)
@@ -881,6 +883,7 @@ class App(object):
         """ load config settings, and convert some to Integer or Boolean. """
 
         config = configparser.ConfigParser()
+        self._ai_config_migrated = False
         try:
             config.read(self.configpath, 'utf-8')
             default = config['DEFAULT']
@@ -927,30 +930,32 @@ class App(object):
                     'api_base': config[section].get('api_base', ''),
                     'api_key': config[section].get('api_key', '')
                 }
+                model.update({field: config[section][field] for field in OPTIONAL_AI_PROFILE_FIELDS
+                              if field in config[section]})
                 ai_models.append(model)
-        if len(ai_models) == 0:  # no models loaded, create default
-            ai_models = get_default_ai_models()
-        else:
-            try:
-                current_ai_model_index = int(result.get('ai_model_index', -1))
-            except ValueError:
-                current_ai_model_index = 0
-            ai_models, result['ai_model_index'], self.pending_ai_model_upgrade_offer = update_ai_models(
-                ai_models, current_ai_model_index, result
-            )
+        try:
+            current_ai_model_index = int(result.get('ai_model_index', -1))
+        except ValueError:
+            current_ai_model_index = -1
+        result['ai_model_index'] = current_ai_model_index
+        original_settings = result.copy()
+        original_models = [model.copy() for model in ai_models]
+        ai_models, result['ai_model_index'], self.pending_ai_model_upgrade_offer = update_ai_models(
+            ai_models, current_ai_model_index, result
+        )
+        self._ai_config_migrated = result != original_settings or ai_models != original_models
         return result, ai_models
 
-    def check_and_add_additional_settings(self, settings_data, ai_models):
-        """ Newer features include width and height settings for many dialogs and main window.
-        timestamp format.
-        dialog_crossovers IS dialog relations
-        :param settings_data:  dictionary of most or all settings
-        :param ai_models:
-        :return: dictionary of all settings
+    def check_and_add_additional_settings(self, settings_data, ai_models, settings_updated: bool = False):
+        """Fill in missing settings and save any configuration changes.
+
+        Args:
+            settings_data: Settings loaded from config.ini.
+            ai_models: AI profiles to save with the settings.
+            settings_updated: Whether loading the profiles migrated the configuration.
         """
 
         dict_len = len(settings_data)
-        settings_updated = False
         keys = ['mainwindow_geometry',
                 'dialogcasefilemanager_w', 'dialogcasefilemanager_h',
                 'dialogcodetext_splitter0', 'dialogcodetext_splitter1',
@@ -1182,7 +1187,7 @@ class App(object):
         # codername is also legacy, v2.8 plus keeps current coder name in database project table
         if result['codername'] == "":
             result['codername'] = "default"
-        result, ai_models = self.check_and_add_additional_settings(result, ai_models)
+        result, ai_models = self.check_and_add_additional_settings(result, ai_models, self._ai_config_migrated)
         # TODO TEMPORARY delete, legacy
         if result['speakernameformat'] == 0:
             result['speakernameformat'] = "[]"

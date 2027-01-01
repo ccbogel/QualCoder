@@ -2531,15 +2531,15 @@ This is an experimental feature. Use it with care.</string>
                  </layout>
                 </item>
                 <item row="4" column="0">
-                 <widget class="QLabel" name="label_AI_temperature">
+                 <widget class="QLabel" name="label_AI_reasoning">
                   <property name="text">
-                   <string>Temperature</string>
+                   <string>Reasoning</string>
                   </property>
                   <property name="alignment">
                    <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
                   </property>
                   <property name="buddy">
-                   <cstring>lineEdit_ai_temperature</cstring>
+                   <cstring>comboBox_reasoning</cstring>
                   </property>
                  </widget>
                 </item>
@@ -2548,67 +2548,6 @@ This is an experimental feature. Use it with care.</string>
                   <property name="spacing">
                    <number>8</number>
                   </property>
-                  <item>
-                   <widget class="QLineEdit" name="lineEdit_ai_temperature">
-                    <property name="toolTip">
-                     <string>Advanced option. Only change when you know what you are doing.</string>
-                    </property>
-                    <property name="text">
-                     <string>1.0</string>
-                    </property>
-                    <property name="minimumSize">
-                     <size>
-                      <width>60</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="maximumSize">
-                     <size>
-                      <width>70</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QLabel" name="label_9">
-                    <property name="text">
-                     <string>Top p</string>
-                    </property>
-                    <property name="alignment">
-                     <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QLineEdit" name="lineEdit_top_p">
-                    <property name="text">
-                     <string>1.0</string>
-                    </property>
-                    <property name="minimumSize">
-                     <size>
-                      <width>60</width>
-                      <height>0</height>
-                     </size>
-                    </property>
-                    <property name="maximumSize">
-                     <size>
-                      <width>70</width>
-                      <height>16777215</height>
-                     </size>
-                    </property>
-                   </widget>
-                  </item>
-                  <item>
-                   <widget class="QLabel" name="label_16">
-                    <property name="text">
-                     <string>Reasoning</string>
-                    </property>
-                    <property name="alignment">
-                     <set>Qt::AlignmentFlag::AlignLeading|Qt::AlignmentFlag::AlignLeft|Qt::AlignmentFlag::AlignVCenter</set>
-                    </property>
-                   </widget>
-                  </item>
                   <item>
                    <widget class="QComboBox" name="comboBox_reasoning">
                     <property name="editable">
@@ -2841,8 +2780,6 @@ This is an experimental feature. Use it with care.</string>
   <tabstop>lineEdit_ai_large_context_window</tabstop>
   <tabstop>comboBox_AI_model_fast</tabstop>
   <tabstop>lineEdit_ai_fast_context_window</tabstop>
-  <tabstop>lineEdit_ai_temperature</tabstop>
-  <tabstop>lineEdit_top_p</tabstop>
   <tabstop>comboBox_reasoning</tabstop>
   <tabstop>lineEdit_ai_api_base</tabstop>
   <tabstop>checkBox_AI_language_ui</tabstop>

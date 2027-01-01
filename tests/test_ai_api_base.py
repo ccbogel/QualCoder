@@ -5,11 +5,25 @@ from unittest.mock import MagicMock, patch
 
 from langchain_openai import ChatOpenAI
 
-from qualcoder.ai_llm import AiLLM
+from qualcoder.ai_llm import AiLLM, get_available_models
 
 
 class TestAiApiBase(TestCase):
     """Verify profile URLs reach the real SDK with the intended defaults."""
+
+    def test_available_models_can_report_context_windows(self):
+        context_windows = {}
+        with patch('qualcoder.ai_llm.load_ai_runtime_dependencies'), patch('qualcoder.ai_llm.OpenAI') as client:
+            model_list = client.return_value.__enter__.return_value.models.list
+            model_list.return_value.model_dump.return_value = {'data': [
+                {'id': 'alias-large', 'max_model_len': 128000},
+                {'id': 'alias-fast'},
+            ]}
+
+            model_names = get_available_models(None, 'https://example.invalid/v1', 'test-key', context_windows)
+
+        self.assertEqual(['alias-fast', 'alias-large'], model_names)
+        self.assertEqual({'alias-large': 128000}, context_windows)
 
     def test_profile_api_base_resolution(self):
         for profile_base, expected_url in (
