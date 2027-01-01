@@ -17466,12 +17466,16 @@ msgstr "Unbehandelter Fehler"
 #~ "vollständig."
 
 #: src/qualcoder/ai_chat.py
-msgid "Add to question"
-msgstr "Zur Frage hinzufügen"
+msgid "Options"
+msgstr "Optionen"
 
 #: src/qualcoder/ai_chat.py
-msgid "Prompts"
-msgstr "Prompts"
+msgid "Add prompt"
+msgstr "Prompt hinzufügen"
+
+#: src/qualcoder/ai_chat.py
+msgid "Select AI profile"
+msgstr "KI-Profil auswählen"
 
 #: src/qualcoder/ai_chat.py
 msgid "No prompts available"

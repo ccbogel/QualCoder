@@ -320,6 +320,25 @@ class TestAiChatInput(TestCase):
                 app.ai.start_query.reset_mock()
                 self.assertEqual(-1, self.chat.current_chat_idx)
                 self.assertTrue(self.editor.isEnabled())
+                prompt_menu = self.chat.ui.toolButton_question_options.menu().actions()[0].menu()
+                self.assertTrue(prompt_menu.menuAction().isEnabled())
+                prompt = AgentPromptRecord("user", "", "Review", "", "", "", False)
+                with patch.object(self.chat.agent_prompts_catalog, "list_prompts", return_value=[prompt]):
+                    QTest.mouseClick(self.editor.viewport(), QtCore.Qt.MouseButton.LeftButton)
+                    QTest.keyClicks(self.editor, "/Rev")
+                    self.assertTrue(self.chat._prompt_completion_popup.isVisible())
+                    QTest.keyClick(self.editor, QtCore.Qt.Key.Key_Return)
+                    self.assertEqual("/Review", self.editor.toPlainText())
+                    self.assertFalse(self.chat._prompt_completion_popup.isVisible())
+                    self.assertEqual(0, history.execute("SELECT COUNT(*) FROM chats").fetchone()[0])
+                    self.editor.clear()
+
+                    prompt_menu.aboutToShow.emit()
+                    prompt_action, = prompt_menu.actions()
+                    prompt_action.trigger()
+                self.assertEqual("/Review ", self.editor.toPlainText())
+                self.assertEqual(-1, self.chat.current_chat_idx)
+                self.editor.undo()
                 QTest.mouseClick(self.editor.viewport(), QtCore.Qt.MouseButton.LeftButton)
                 QTest.keyClick(self.editor, QtCore.Qt.Key.Key_Return)
                 QTest.keyClicks(self.editor, "What themes recur?")
@@ -373,10 +392,14 @@ class TestAiChatInput(TestCase):
         self.editor.setTextCursor(cursor)
 
         with patch.object(self.chat.agent_prompts_catalog, "list_prompts", return_value=prompts):
-            menu = self.chat.ui.toolButton_add_to_question.menu()
+            options_button = self.chat.ui.toolButton_question_options
+            self.assertEqual("Options", options_button.toolTip())
+            prompt_action = options_button.menu().actions()[0]
+            self.assertEqual("Add prompt", prompt_action.text())
+            menu = prompt_action.menu()
             for _opening in range(2):
                 menu.aboutToShow.emit()
-                prompt_actions = menu.actions()[0].menu().actions()
+                prompt_actions = menu.actions()
                 self.assertEqual(["Review", "text-analysis"], [action.text() for action in prompt_actions])
                 text_actions = prompt_actions[1].menu().actions()
                 self.assertEqual(["Summarize", "Methods"], [action.text() for action in text_actions])
@@ -409,8 +432,15 @@ class TestAiChatInput(TestCase):
         app.ai.get_status.return_value = "ready"
         app.write_config_ini = Mock()
         app.settings.update(ai_enable="True", ai_model_index=0)
-        button = self.chat.ui.toolButton_ai_profile
-        menu = button.menu()
+        self.chat.current_chat_idx = -1
+        self.chat.update_chat_window()
+        options_button = self.chat.ui.toolButton_question_options
+        self.assertTrue(options_button.isEnabled())
+        prompt_action, profile_action = options_button.menu().actions()
+        self.assertFalse(prompt_action.isEnabled())
+        self.assertEqual("Select AI profile", profile_action.text())
+        self.assertIsNone(self.composer.findChild(QtWidgets.QToolButton, "toolButton_ai_profile"))
+        menu = profile_action.menu()
         with patch("qualcoder.ai_llm._chatgpt_oauth_provider") as oauth_provider:
             oauth_provider.return_value._read_from_disk.return_value = None
             menu.aboutToShow.emit()
@@ -423,7 +453,6 @@ class TestAiChatInput(TestCase):
             self.assertTrue(menu.actions()[1].isChecked())
 
         self.assertEqual(3, app.settings["ai_model_index"])
-        self.assertEqual("Local profile", button.text())
         app.ai.init_llm.assert_called_once_with(self.main_window)
         app.write_config_ini.assert_called_once_with(app.settings, app.ai_models)
 

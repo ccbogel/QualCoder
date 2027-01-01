@@ -866,12 +866,13 @@ class DialogAIChat(QtWidgets.QDialog):
             self.update_chat_window(scroll_to_bottom=False, focus_input=False)
 
     def _prompt_completion_enabled(self) -> bool:
-        """Return whether `/prompt` completion should be active in the current chat."""
+        """Return whether the draft supports slash prompt completion."""
 
-        if self.current_chat_idx < 0 or self.current_chat_idx >= len(self.chat_list):
+        if self._multi_chat_selection_active:
             return False
-        analysis_type = str(self.chat_list[self.current_chat_idx][2] if self.chat_list[self.current_chat_idx][2] is not None else '')
-        return self._is_agent_chat_type(analysis_type)
+        if self.current_chat_idx < 0:
+            return self.chat_history_conn is not None
+        return self._is_agent_chat_type(self._chat_analysis_type())
 
     def _current_prompt_completion_context(self) -> Optional[Dict[str, Any]]:
         """Describe the active `/prompt` token at the caret, if any."""
@@ -1565,7 +1566,6 @@ class DialogAIChat(QtWidgets.QDialog):
     def init_styles(self):
         """Style the chat controls and transcript for the selected theme."""
         self.load_ai_permissions()
-        self._update_ai_profile_button()
         self.font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(self.font)
         sidebar_title_size = self.app.settings["fontsize"] + 2
@@ -1595,8 +1595,8 @@ class DialogAIChat(QtWidgets.QDialog):
             button.setIconSize(QtCore.QSize(16, 16))
             button.setText(label)
             button.setToolTip(label)
-        menu_palette = self.ui.toolButton_add_to_question.palette()
-        self.ui.toolButton_add_to_question.setIcon(qta.icon(
+        menu_palette = self.ui.toolButton_question_options.palette()
+        self.ui.toolButton_question_options.setIcon(qta.icon(
             'mdi6.menu',
             color=menu_palette.color(QPalette.ColorGroup.Active, QPalette.ColorRole.ButtonText),
             color_disabled=menu_palette.color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText),
@@ -1629,8 +1629,7 @@ class DialogAIChat(QtWidgets.QDialog):
                 background: transparent;
                 border: none;
             }}
-            QToolButton#toolButton_add_to_question::menu-indicator,
-            QToolButton#toolButton_ai_profile::menu-indicator {{
+            QToolButton#toolButton_question_options::menu-indicator {{
                 image: none;
                 width: 0px;
             }}
@@ -1796,33 +1795,29 @@ class DialogAIChat(QtWidgets.QDialog):
     def _setup_question_menus(self) -> None:
         """Create the prompt and profile menus in the question field."""
 
-        add_button = self.ui.toolButton_add_to_question
-        add_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        add_button.setFixedWidth(30)
-        add_button.setIconSize(QtCore.QSize(18, 18))
-        add_button.setAccessibleName(_('Add to question'))
-        add_button.setToolTip(add_button.accessibleName())
-        add_menu = QtWidgets.QMenu(add_button)
-        self._question_prompts_menu = add_menu.addMenu(_('Prompts'))
+        options_button = self.ui.toolButton_question_options
+        options_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        options_button.setFixedWidth(30)
+        options_button.setIconSize(QtCore.QSize(18, 18))
+        options_button.setAccessibleName(_('Options'))
+        options_button.setToolTip(options_button.accessibleName())
+        options_menu = QtWidgets.QMenu(options_button)
+        options_menu.aboutToShow.connect(self._dismiss_prompt_completion)
+        self._question_prompts_menu = options_menu.addMenu(_('Add prompt'))
         self._question_prompts_menu.setToolTipsVisible(True)
+        self._question_prompts_menu.aboutToShow.connect(self._populate_question_prompts_menu)
         self._question_prompts_menu.triggered.connect(self._insert_question_prompt)
-        add_menu.aboutToShow.connect(self._populate_question_prompts_menu)
-        add_button.setMenu(add_menu)
+
+        self._ai_profile_menu = options_menu.addMenu(_('Select AI profile'))
+        self._ai_profile_menu.aboutToShow.connect(self._populate_ai_profile_menu)
+        self._ai_profile_menu.triggered.connect(self._select_ai_profile)
+        options_button.setMenu(options_menu)
 
         self.ui.comboBox_ai_permissions.setAccessibleName(_('AI permissions'))
-        profile_button = self.ui.toolButton_ai_profile
-        profile_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        profile_button.setAccessibleName(_('AI profile'))
-        profile_button.setMinimumWidth(36)
-        profile_menu = QtWidgets.QMenu(profile_button)
-        profile_menu.aboutToShow.connect(self._populate_ai_profile_menu)
-        profile_menu.triggered.connect(self._select_ai_profile)
-        profile_button.setMenu(profile_menu)
 
     def _populate_question_prompts_menu(self) -> None:
         """List the available chat prompts in their folder hierarchy."""
 
-        self._dismiss_prompt_completion()
         self._refresh_prompt_completion_records()
         menu = self._question_prompts_menu
         for action in menu.actions():
@@ -1876,20 +1871,10 @@ class DialogAIChat(QtWidgets.QDialog):
         except (TypeError, ValueError):
             return -1
 
-    def _update_ai_profile_button(self) -> None:
-        """Display the selected profile and expose its full name as a tooltip."""
-
-        index = self._selected_ai_profile_index()
-        profiles = getattr(self.app, 'ai_models', [])
-        label = profiles[index]['name'] if 0 <= index < len(profiles) else _('AI profile')
-        button = self.ui.toolButton_ai_profile
-        button.setText(label)
-        button.setToolTip(label)
-
     def _populate_ai_profile_menu(self) -> None:
         """List only profiles that have the required settings and credentials."""
 
-        menu = self.ui.toolButton_ai_profile.menu()
+        menu = self._ai_profile_menu
         menu.clear()
         selected_index = self._selected_ai_profile_index()
         ai = self.app.ai
@@ -1922,7 +1907,6 @@ class DialogAIChat(QtWidgets.QDialog):
                 self.app.settings['ai_enable'] = 'True'
                 ai.init_llm(self.main_window)
                 return
-        self._update_ai_profile_button()
         try:
             self.app.write_config_ini(self.app.settings, self.app.ai_models)
         except Exception:
@@ -1982,7 +1966,6 @@ class DialogAIChat(QtWidgets.QDialog):
             self.agent_prompts_catalog = AiAgentPromptsCatalog(self.app)
             self.ai_mcp_server = self.app.ai_mcp_server
             self.load_ai_permissions()
-            self._update_ai_profile_button()
         self._close_chat_history_connection()
         # init chat history
         self.chat_history_folder = self.app.project_path + '/ai_data'
@@ -5970,12 +5953,13 @@ data collected. This information will accompany every prompt sent to the AI, res
         """Render the current conversation and refresh the chat controls."""
         self._transcript_message_rows.clear()
         multi_selection = getattr(self, '_multi_chat_selection_active', False)
-        self.ui.toolButton_add_to_question.setEnabled(not multi_selection and self._prompt_completion_enabled())
+        question_enabled = not multi_selection and (self.current_chat_idx >= 0 or self.chat_history_conn is not None)
+        self.ui.plainTextEdit_question.setEnabled(question_enabled)
+        self.ui.pushButton_question.setEnabled(question_enabled)
+        self._question_prompts_menu.setEnabled(question_enabled)
         self._follow_ai_output_layout = scroll_to_bottom and self.current_chat_idx >= 0 and not multi_selection
         if multi_selection:
             self.transcript.set_messages(None, [])
-            self.ui.plainTextEdit_question.setEnabled(False)
-            self.ui.pushButton_question.setEnabled(False)
             self.ui.scrollArea_ai_output.verticalScrollBar().setValue(0)
             if hasattr(self, "_prompt_reference_highlighter"):
                 self._prompt_reference_highlighter.rehighlight()
@@ -5984,8 +5968,6 @@ data collected. This information will accompany every prompt sent to the AI, res
             self.is_updating_chat_window = True
             try:
                 messages: list[tuple[str, str]] = []
-                self.ui.plainTextEdit_question.setEnabled(True)
-                self.ui.pushButton_question.setEnabled(True)
                 chat = self.chat_list[self.current_chat_idx]
                 id_, name, analysis_type, summary, date, analysis_prompt = chat
                 if hasattr(self, "_prompt_reference_highlighter"):
@@ -6122,9 +6104,6 @@ data collected. This information will accompany every prompt sent to the AI, res
                 self.is_updating_chat_window = False
         else:
             self.transcript.set_messages(None, [("placeholder", self._render_ai_agent_placeholder_html())])
-            history_open = self.chat_history_conn is not None
-            self.ui.plainTextEdit_question.setEnabled(history_open)
-            self.ui.pushButton_question.setEnabled(history_open)
             self.ui.scrollArea_ai_output.verticalScrollBar().setValue(0)
             if hasattr(self, "_prompt_reference_highlighter"):
                 self._prompt_reference_highlighter.rehighlight()
