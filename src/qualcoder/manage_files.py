@@ -3482,7 +3482,6 @@ class DialogManageFiles(QtWidgets.QDialog):
                 return False
         # Import from rtf
         if suffix == ".rtf":
-            # text_ = rtf_to_text(import_file, encoding="latin-1", errors="replace")
             with open(import_file, "r", encoding="latin-1") as sourcefile:
                 text_ = ""
                 try:
@@ -3499,7 +3498,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                             "warning").exec()
                     return False
         # Import from epub
-        if import_file[-5:].lower() == ".epub":
+        if suffix.lower() == ".epub":
             # Extraction shared with the reference attachment import.
             text_ = extract_epub_fulltext(import_file)
             if text_ == "":
@@ -3556,6 +3555,7 @@ class DialogManageFiles(QtWidgets.QDialog):
                          "but text coding and text search will not.")
                 Message(self.app, _("PDF without text"),
                         f"{Path(import_file).name}\n{msg}", "warning").exec()
+        # LaTex
         if suffix == ".tex":
             try:
                 text_ = tex_file_to_plain_text(import_file)
