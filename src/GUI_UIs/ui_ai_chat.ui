@@ -779,7 +779,7 @@
                  <number>6</number>
                 </property>
                 <item>
-                 <widget class="QToolButton" name="toolButton_add_to_question">
+                 <widget class="QToolButton" name="toolButton_question_options">
                   <property name="popupMode">
                    <enum>QToolButton::ToolButtonPopupMode::InstantPopup</enum>
                   </property>
@@ -831,16 +831,6 @@
                    </size>
                   </property>
                  </spacer>
-                </item>
-                <item>
-                 <widget class="QToolButton" name="toolButton_ai_profile">
-                  <property name="popupMode">
-                   <enum>QToolButton::ToolButtonPopupMode::InstantPopup</enum>
-                  </property>
-                  <property name="autoRaise">
-                   <bool>true</bool>
-                  </property>
-                 </widget>
                 </item>
                 <item>
                  <widget class="QPushButton" name="pushButton_question">
@@ -928,9 +918,8 @@
   <tabstop>toolButton_edit_title</tabstop>
   <tabstop>toolButton_sidebar_undo</tabstop>
   <tabstop>plainTextEdit_question</tabstop>
-  <tabstop>toolButton_add_to_question</tabstop>
+  <tabstop>toolButton_question_options</tabstop>
   <tabstop>comboBox_ai_permissions</tabstop>
-  <tabstop>toolButton_ai_profile</tabstop>
   <tabstop>pushButton_question</tabstop>
  </tabstops>
  <resources/>
