@@ -12591,6 +12591,11 @@ msgstr ""
 msgid "Thinking..."
 msgstr ""
 
+#: src/qualcoder/ai_chat.py
+#, python-brace-format
+msgid "Work steps ({count})"
+msgstr ""
+
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5947
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5973
 #: /home/qwerty/Documents/Production/Software/QualCoder/QualCoder/src/qualcoder/ai_chat.py:5988

@@ -120,6 +120,7 @@ from qualcoder.text_positions import (apply_legacy_position_changes, coded_text_
                                       legacy_position_changes_report, report_journal_name,
                                       save_backup_before_position_changes, uses_legacy_positions)
 from qualcoder.taguette_import import TaguetteImport
+from qualcoder.themes import subtle_highlight_background
 from qualcoder.sonal_import import SonalImport
 from qualcoder.view_charts import ViewCharts
 from qualcoder.view_graph import ViewGraph
@@ -263,15 +264,15 @@ class MainWindow(QtWidgets.QMainWindow):
 
         return normalized_path, connection
 
-    def _show_pending_ai_model_upgrade_offer(self) -> None:
-        """Show one deferred AI-profile upgrade offer after the main window is visible."""
+    def _show_pending_ai_model_upgrade_offer(self) -> bool:
+        """Show the deferred AI-profile upgrade offer and report whether it was accepted."""
 
         if self.app.settings.get('ai_enable', 'False') != 'True':
-            return
+            return False
 
         offer = getattr(self.app, 'pending_ai_model_upgrade_offer', None)
         if not isinstance(offer, dict) or len(offer) == 0:
-            return
+            return False
 
         current_model_name = str(offer.get('current_model_name', '')).strip()
         suggested_model_name = str(offer.get('suggested_model_name', '')).strip()
@@ -286,7 +287,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.app.pending_ai_model_upgrade_offer = None
             self.app.settings['ai_model_upgrade_offer_pending'] = ''
             self.app.write_config_ini(self.app.settings, self.app.ai_models)
-            return
+            return False
 
         seen_value = str(self.app.settings.get('ai_model_upgrade_offers_seen', '')).strip()
         seen_offers = {item for item in seen_value.split('||') if item != ''}
@@ -294,7 +295,7 @@ class MainWindow(QtWidgets.QMainWindow):
             self.app.pending_ai_model_upgrade_offer = None
             self.app.settings['ai_model_upgrade_offer_pending'] = ''
             self.app.write_config_ini(self.app.settings, self.app.ai_models)
-            return
+            return False
 
         current_model = self.app.ai_models[current_index]
         suggested_model = self.app.ai_models[suggested_index]
@@ -302,26 +303,28 @@ class MainWindow(QtWidgets.QMainWindow):
             'A newer default AI profile is now available for this provider.\n\n'
             'Current profile: {current}\n'
             'New profile: {new}\n\n'
-            'Do you want to switch to the new profile now?\n'
-            'Your existing API-key (if available) will be copied to the new profile for convenience.'
+            'Do you want to switch to the new profile now?'
         ).format(
             current=str(current_model.get('name', '')).strip(),
             new=str(suggested_model.get('name', '')).strip(),
         )
+        if suggested_model.get('large_model') == 'gemini-4-carbon':
+            msg += '\n\n' + _('Gemini Carbon requires a paid Gemini API project.')
         msg_box = Message(self.app, _('AI Setup'), msg, 'Information')
         switch_button = msg_box.addButton(_('Switch to new profile'), QtWidgets.QMessageBox.ButtonRole.YesRole)
-        keep_button = msg_box.addButton(_('Keep current profile'), QtWidgets.QMessageBox.ButtonRole.NoRole)
-        msg_box.setDefaultButton(keep_button)
+        msg_box.addButton(_('Keep current profile'), QtWidgets.QMessageBox.ButtonRole.NoRole)
+        msg_box.setDefaultButton(switch_button)
         msg_box.exec()
 
         seen_offers.add(suggested_model_name)
         self.app.settings['ai_model_upgrade_offers_seen'] = '||'.join(sorted(seen_offers))
-        if msg_box.clickedButton() == switch_button:
-            suggested_model['api_key'] = current_model.get('api_key', '')
+        switched = msg_box.clickedButton() == switch_button
+        if switched:
             self.app.settings['ai_model_index'] = suggested_index
         self.app.settings['ai_model_upgrade_offer_pending'] = ''
         self.app.write_config_ini(self.app.settings, self.app.ai_models)
         self.app.pending_ai_model_upgrade_offer = None
+        return switched
 
     def __init__(self, app, force_quit=False):
         """ Set up user interface from ui_main.py file. """
@@ -379,7 +382,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.ui.tabWidget.setCurrentIndex(0)
         self.show()
         QtWidgets.QApplication.processEvents() 
-        QtCore.QTimer.singleShot(0, self._restore_ai_splitters_after_show)
+        QtCore.QTimer.singleShot(0, self._restore_ai_sidebar_splitter_after_show)
         self._show_pending_ai_model_upgrade_offer()
         # Start expensive AI imports only after this constructor returns and
         # the normal Qt event loop can keep the visible window responsive.
@@ -1152,7 +1155,7 @@ Click "Yes" to start now.')
         self.project_panel_colors["base"] = base.name()
         self.ui.textEdit.document().setDefaultStyleSheet(
             f"p {{margin-top: 0; margin-bottom: 8px;}} a {{color: {highlight.name()};}}")
-        tint = f"rgba({highlight.red()}, {highlight.green()}, {highlight.blue()}, 18)"
+        tint = subtle_highlight_background(highlight)
         self.ui.comboBox_recent_projects.setStyleSheet(
             f"QComboBox#comboBox_recent_projects {{background-color: {base.name()}; color: {text.name()};"
             f" border: 1px solid {border}; border-radius: 8px; padding: 4px 30px 4px 10px;}}"
@@ -2772,13 +2775,14 @@ Click "Yes" to start now.')
 
         self.ui.actionAI_Agent_Sidebar.setChecked(True)
 
-    def _ensure_widget_layout(self, widget):
-        """Ensure a widget has a layout so child widgets can be hosted in it."""
+    def _ensure_ai_chat_host_layout(self, widget: QtWidgets.QWidget) -> QtWidgets.QLayout:
+        """Create a host layout with the same padding as the other module tabs."""
 
         layout = widget.layout()
         if layout is None:
             layout = QtWidgets.QVBoxLayout()
-            layout.setContentsMargins(0, 0, 0, 0)
+            vertical_margin = 4 if widget is self.ui.tab_ai_agent else 0
+            layout.setContentsMargins(0, vertical_margin, 0, vertical_margin)
             widget.setLayout(layout)
         return layout
 
@@ -2797,7 +2801,7 @@ Click "Yes" to start now.')
             current_layout = current_parent.layout()
             if current_layout is not None:
                 current_layout.removeWidget(self.ai_chat_window)
-        target_layout = self._ensure_widget_layout(host_widget)
+        target_layout = self._ensure_ai_chat_host_layout(host_widget)
         if target_layout.indexOf(self.ai_chat_window) == -1:
             target_layout.addWidget(self.ai_chat_window)
         self.ai_chat_window.setParent(host_widget)
@@ -2849,11 +2853,8 @@ Click "Yes" to start now.')
         with QtCore.QSignalBlocker(self.ui.actionAI_Agent_Sidebar):
             self.ui.actionAI_Agent_Sidebar.setChecked(bool(self.ai_chat_sidebar_mode))
 
-    def _restore_ai_splitters_after_show(self):
-        """Re-apply saved splitter positions once window geometry is finalized."""
-
-        if self.ai_chat_window is not None:
-            self.ai_chat_window.schedule_ai_output_splitter_restore()
+    def _restore_ai_sidebar_splitter_after_show(self):
+        """Restore the saved sidebar width once window geometry is finalized."""
         if self.ai_chat_sidebar_mode:
             self._apply_ai_sidebar_splitter_sizes()
             QtCore.QTimer.singleShot(30, self._apply_ai_sidebar_splitter_sizes)
@@ -2862,9 +2863,6 @@ Click "Yes" to start now.')
         """Store the most recent visible main tab other than AI Agent."""
 
         widget = self.ui.tabWidget.widget(index)
-        if widget == self.ui.tab_ai_agent and self.ai_chat_window is not None:
-            self.ai_chat_window.schedule_ai_output_splitter_restore()
-            return
         if widget is None or widget == self.ui.tab_ai_agent:
             return
         if not self.ui.tabWidget.isTabVisible(index):
@@ -3501,6 +3499,7 @@ Click "Yes" to start now.')
         if self.ai_chat_window is not None:
             self.ai_chat_window.init_styles()
         self.refresh_open_code_display_settings()
+        self._show_pending_ai_model_upgrade_offer()
         
         if self.app.settings['ai_enable'] == 'True':
             if not ai_runtime_ready(self.app):
@@ -3512,7 +3511,6 @@ Click "Yes" to start now.')
         else:
             self.app.ai_runtime_state = AI_DISABLED
         self.start_vectorstore_background_loading()
-        self._show_pending_ai_model_upgrade_offer()
         self.update_ai_menu_options()
         if self.ai_chat_window is not None:
             self.ai_chat_window.refresh_placeholder_if_visible()
@@ -4461,7 +4459,8 @@ Click "Yes" to start now.')
         self.ui.textEdit.append(_('AI: Setup Wizard'))
         QtWidgets.QApplication.processEvents()  # update ui
         self.app.ai.init_llm(self, rebuild_vectorstore=False, enable_ai=True)
-        self._show_pending_ai_model_upgrade_offer()
+        if self._show_pending_ai_model_upgrade_offer():
+            self.app.ai.init_llm(self, rebuild_vectorstore=False)
         self.update_ai_menu_options()
         self.ai_chat_window.refresh_placeholder_if_visible()
         self.ui.textEdit.append(_('AI: Setup Wizard finished'))

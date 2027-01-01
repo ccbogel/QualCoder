@@ -65,6 +65,11 @@ def blend_colors(first: QtGui.QColor, second: QtGui.QColor, ratio: float) -> QtG
     ))
 
 
+def subtle_highlight_background(highlight: QtGui.QColor) -> str:
+    """Return the low-opacity accent fill used for project tiles."""
+    return f"rgba({highlight.red()}, {highlight.green()}, {highlight.blue()}, 18)"
+
+
 def theme_palette(theme_name: str, system_palette: QtGui.QPalette) -> QtGui.QPalette:
     """Build a palette without changing widget geometry.
 

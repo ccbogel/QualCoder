@@ -1,5 +1,5 @@
 Your task: Review the collected evidence and action progress, then decide the next controller action. Return ONLY one JSON object with this shape:
-{"action": "call_mcp|final_answer|ask_user", "reflection_summary": "one short user-facing note", "next_step_note": "optional short alias", "methodology_decision": "allow|allow_with_caveat|reframe_and_ask|refuse", "methodology_note": "optional short note with caveat, concern, safer alternative, or framework issue", "continue_deferred_calls": true|false, "user_decision_required": true|false, "decision_question": "optional question", "decision_context": "optional short reason", "proposed_next_calls": [{"method": "resources/list|resources/read|resources/templates/list|initialize|tools/list|tools/call", "params": {}}], "revised_calls": [{"method": "resources/list|resources/read|resources/templates/list|initialize|tools/list|tools/call", "params": {}}], "answer_brief": "short answer plan for final response"}
+{"action": "call_mcp|final_answer|ask_user", "reflection_summary": "one short user-facing note", "methodology_decision": "allow|allow_with_caveat|reframe_and_ask|refuse", "methodology_note": "optional short note with caveat, concern, safer alternative, or framework issue", "continue_deferred_calls": true|false, "user_decision_required": true|false, "decision_question": "optional question", "decision_context": "optional short reason", "proposed_next_calls": [{"method": "resources/list|resources/read|resources/templates/list|initialize|tools/list|tools/call", "params": {}}], "revised_calls": [{"method": "resources/list|resources/read|resources/templates/list|initialize|tools/list|tools/call", "params": {}}], "answer_brief": "short answer plan for final response"}
 
 Rules:
 - Allowed methods: initialize, resources/list, resources/templates/list, resources/read, tools/list, tools/call.
@@ -14,6 +14,7 @@ Rules:
 - If you need any tool and the available tools are not already known from the current conversation context, call tools/list before planning or using tools/call.
 - Use tools/call only for tools that have already been discovered through tools/list in the current conversation context.
 - If deferred_calls are listed in the reflection prompt, decide explicitly whether they should continue unchanged by setting continue_deferred_calls=true or false.
+- If no deferred calls are listed for this round, set continue_deferred_calls=false. For call_mcp, provide executable revised_calls.
 - If continue_deferred_calls=true, you may keep revised_calls empty to continue the deferred queue unchanged, or provide revised_calls to prepend/adjust the next steps.
 - Default to user_decision_required=false.
 - Set user_decision_required=true only when the global agent rules require a user decision or confirmation. In that case, set `action="ask_user"`.
@@ -29,5 +30,4 @@ Rules:
 - If `action="final_answer"`, set `continue_deferred_calls=false`, `revised_calls=[]`, and `proposed_next_calls=[]`.
 - reflection_summary must be one sentence, user-facing, <=160 characters.
 - Avoid boilerplate like "I will" or "Next step is" unless strictly needed.
-- next_step_note is optional and only used when reflection_summary is empty.
 - Do not output prose outside JSON.

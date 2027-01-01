@@ -14,12 +14,14 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU Lesser General Public License along with QualCoder.
 If not, see <https://www.gnu.org/licenses/>.
 
-Author: Kai Droege (kaixxx)
+Authors: Colin Curtain C, Kai Dröge, Justin Missaghieh--Poncet, Lorenzo Salomón
 https://github.com/ccbogel/QualCoder
 https://qualcoder.wordpress.com/
+https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
+from dataclasses import dataclass
 from datetime import datetime
 import html as html_lib
 import json
@@ -54,7 +56,15 @@ from .ai_agent_prompts import (
     prompt_name_and_scope,
     prompt_name_key,
 )
-from .ai_llm import extract_ai_memo, ai_quote_search, llm_content_to_text, strip_think_blocks, AICancelled
+from .ai_chat_transcript import AgentWork, ChatTranscript
+from .ai_llm import (
+    AICancelled,
+    ai_quote_search,
+    extract_ai_memo,
+    is_ai_profile_configured,
+    llm_content_to_text,
+    strip_think_blocks,
+)
 from .ai_mcp_schema import (
     MCP_CONTROL_FORMAT_INSTRUCTIONS,
     MCP_CONTROL_SCHEMA_NAMES,
@@ -77,10 +87,12 @@ from .ai_ui import (
 from .confirm_delete import DialogConfirmDelete
 from .error_dlg import qt_exception_hook
 from .GUI.ui_ai_chat import Ui_Dialog_ai_chat
+from .GUI.ui_ai_chat_search import Ui_Dialog_ai_chat_search
 from .helpers import Message, select_file_to_save
 from .html_parser import html_to_text
 from .information import ai_agent_tab_info, render_tab_info_markdown
-from .themes import AI_RESPONSE_COLORS, palette_is_dark
+from .ribbon_bar import RibbonBar, card_colours
+from .themes import AI_RESPONSE_COLORS, blend_colors, palette_is_dark
 
 path = os.path.abspath(os.path.dirname(__file__))
 logger = logging.getLogger(__name__)
@@ -116,40 +128,13 @@ MARKDOWN_RENDERER = MarkdownIt(
         "typographer": True,
     },
 ).enable(["table", "strikethrough"])
-MARKDOWN_HR_IMAGE_CACHE: Dict[str, str] = {}
 PROMPT_SLASH_REF_PATTERN = re.compile(r"(?:(?<=^)|(?<=[\s`(\[{]))/(?!/)[^\s`<>\[\]{}\"']+")
 
 
-def markdown_hr_image_data_uri(color: str) -> str:
-    """Return a 1x1 PNG data URI in the requested color for Qt rich text."""
-
-    qcolor = QtGui.QColor(str(color if color is not None else "").strip())
-    if not qcolor.isValid():
-        qcolor = QtGui.QColor("#e6e6e6")
-    cache_key = qcolor.name()
-    cached = MARKDOWN_HR_IMAGE_CACHE.get(cache_key, "")
-    if cached != "":
-        return cached
-
-    image = QtGui.QImage(1, 1, QtGui.QImage.Format.Format_ARGB32)
-    image.fill(qcolor)
-    byte_array = QtCore.QByteArray()
-    buffer = QtCore.QBuffer(byte_array)
-    buffer.open(QtCore.QIODevice.OpenModeFlag.WriteOnly)
-    image.save(buffer, "PNG")
-    data_uri = "data:image/png;base64," + bytes(byte_array.toBase64()).decode("ascii")
-    MARKDOWN_HR_IMAGE_CACHE[cache_key] = data_uri
-    return data_uri
-
-
-def render_markdown_to_html(text: str, hr_color: str = "#e6e6e6", hr_width_px: int = 600) -> str:
-    """Render AI Markdown for QLabel output."""
+def render_markdown_to_html(text: str) -> str:
+    """Render Markdown for the chat's rich-text labels."""
 
     source_text = str(text if text is not None else "")
-    try:
-        hr_width_px = max(1, int(hr_width_px))
-    except (TypeError, ValueError):
-        hr_width_px = 600
 
     rendered_html = MARKDOWN_RENDERER.render(source_text).strip()
     if rendered_html == "":
@@ -159,16 +144,6 @@ def render_markdown_to_html(text: str, hr_color: str = "#e6e6e6", hr_width_px: i
         r"<code([^>]*)>",
         r"""<code\1 style="font-family: Consolas, 'Courier New', monospace;">""",
         rendered_html,
-    )
-    rendered_html = re.sub(
-        r"<hr\s*/?>",
-        (
-            '<div style="margin: 8px 0;">'
-            f'<img src="{markdown_hr_image_data_uri(hr_color)}" width="{hr_width_px}" height="1" />'
-            '</div>'
-        ),
-        rendered_html,
-        flags=re.IGNORECASE,
     )
     for old, new in (
             ("<p>", '<p style="margin: 0 0 8px 0;">'),
@@ -190,35 +165,15 @@ def render_markdown_to_html(text: str, hr_color: str = "#e6e6e6", hr_width_px: i
 
     return f'<div style="margin-top: 4px;">{rendered_html}</div>'
 
-class PrefixedComboBox(QtWidgets.QComboBox):
-    """Draw a prefix in the closed combobox without changing the popup item texts."""
-
-    def __init__(self, prefix: str = "", parent: Optional[QtWidgets.QWidget] = None):
-        super().__init__(parent)
-        self._display_prefix = prefix
-
-    def set_display_prefix(self, prefix: str):
-        self._display_prefix = prefix
-        self.update()
-
-    def paintEvent(self, event):
-        painter = QtWidgets.QStylePainter(self)
-        option = QtWidgets.QStyleOptionComboBox()
-        self.initStyleOption(option)
-        if self._display_prefix:
-            option.currentText = self._display_prefix if not option.currentText else f"{self._display_prefix} {option.currentText}"
-        painter.drawComplexControl(QtWidgets.QStyle.ComplexControl.CC_ComboBox, option)
-        painter.drawControl(QtWidgets.QStyle.ControlElement.CE_ComboBoxLabel, option)
-
-
 class TreePopupComboBox(QtWidgets.QWidget):
     """Combo-like selector that uses a dedicated popup QTreeView instead of QComboBox internals."""
 
     currentIndexChanged = pyqtSignal(int)
     currentModelIndexChanged = pyqtSignal(QtCore.QModelIndex)
 
-    def __init__(self, parent: Optional[QtWidgets.QWidget] = None):
+    def __init__(self, parent: Optional[QtWidgets.QWidget] = None, *, placeholder_text: str = ""):
         super().__init__(parent)
+        self._placeholder_text = placeholder_text
         self._model = None
         self._model_column = 0
         self._current_index = -1
@@ -524,7 +479,7 @@ class TreePopupComboBox(QtWidgets.QWidget):
         option.initFrom(self)
         option.editable = False
         option.frame = True
-        option.currentText = self._current_text()
+        option.currentText = self._placeholder_text if self.currentIndex() < 0 else self._current_text()
         option.currentIcon = self._current_icon()
         option.iconSize = QtCore.QSize(16, 16)
         if self.hasFocus():
@@ -578,6 +533,67 @@ class PromptSlashReferenceHighlighter(QtGui.QSyntaxHighlighter):
             self.setFormat(match.start(), match.end() - match.start(), fmt)
 
 
+@dataclass(frozen=True)
+class ChatSearchMatch:
+    chat_id: int
+    message_id: int | None
+    text: str
+    start: int
+    end: int
+
+    def excerpt(self) -> tuple[str, str, str]:
+        """Return the text before, inside, and after the highlighted match."""
+        start = max(0, self.start - 32)
+        end = min(len(self.text), self.end + 65)
+        before = re.sub(r"\s+", " ", self.text[start:self.start])
+        after = re.sub(r"\s+", " ", self.text[self.end:end])
+        if start > 0:
+            before = "…" + before
+        if self.message_id is None:
+            before = _("Chat title") + " · " + before
+        if end < len(self.text):
+            after += "…"
+        return before, re.sub(r"\s+", " ", self.text[self.start:self.end]), after
+
+
+class ChatSearchExcerptDelegate(QtWidgets.QStyledItemDelegate):
+    """Draw the matched span in bold using the result row's palette."""
+
+    def paint(self, painter, option, index) -> None:
+        item_option = QtWidgets.QStyleOptionViewItem(option)
+        self.initStyleOption(item_option, index)
+        widget = item_option.widget
+        style = widget.style()
+        text_rect = style.subElementRect(QtWidgets.QStyle.SubElement.SE_ItemViewItemText, item_option, widget)
+        layout = QtGui.QTextLayout(item_option.text, item_option.font)
+        text_option = QtGui.QTextOption()
+        text_option.setWrapMode(QtGui.QTextOption.WrapMode.NoWrap)
+        layout.setTextOption(text_option)
+        start, length = index.data(Qt.ItemDataRole.UserRole)
+        match_format = QtGui.QTextLayout.FormatRange()
+        match_format.start = start
+        match_format.length = length
+        char_format = QtGui.QTextCharFormat()
+        char_format.setFontWeight(QtGui.QFont.Weight.Bold)
+        match_format.format = char_format
+        layout.setFormats([match_format])
+        layout.beginLayout()
+        line = layout.createLine()
+        line.setLineWidth(max(1, text_rect.width()))
+        layout.endLayout()
+        item_option.text = ""
+        style.drawControl(QtWidgets.QStyle.ControlElement.CE_ItemViewItem, item_option, painter, widget)
+        color_role = (QPalette.ColorRole.HighlightedText if item_option.state & QtWidgets.QStyle.StateFlag.State_Selected
+                      else QPalette.ColorRole.Text)
+        painter.save()
+        painter.setClipRect(text_rect, Qt.ClipOperation.IntersectClip)
+        painter.setPen(item_option.palette.color(color_role))
+        layout.draw(painter, QtCore.QPointF(
+            text_rect.left() + 3, text_rect.top() + (text_rect.height() - line.height()) / 2
+        ))
+        painter.restore()
+
+
 class DialogAIChat(QtWidgets.QDialog):
     """ AI chat window
     """    
@@ -616,41 +632,60 @@ class DialogAIChat(QtWidgets.QDialog):
         QtWidgets.QDialog.__init__(self)
         self.ui = Ui_Dialog_ai_chat()
         self.ui.setupUi(self)
+        self._setup_chat_splitter()
+        self.transcript = ChatTranscript(
+            self.ui.scrollArea_ai_output_contents, scroll_area=self.ui.scrollArea_ai_output
+        )
+        self.ui.chat_output_layout.addWidget(self.transcript)
+        self.ui.widget_chat_composer.setMaximumWidth(self.transcript.column_maximum_width)
+        composer_layout = self.ui.chat_composer_layout
+        margin = self.transcript.column_margin
+        composer_layout.setContentsMargins(margin, 8, margin, 0)
+        composer_layout.insertStretch(0)
+        composer_layout.setStretch(1, 1)
+        composer_layout.addStretch()
         self._ai_link_tooltip = None
         self._new_chat_popup_menu = None
+        self._transcript_message_rows: dict[int, int] = {}
         self.setup_chat_selector_widget()
-        self.setup_ai_permissions_combobox()
+        self._setup_question_menus()
         self.ui.comboBox_ai_permissions.currentIndexChanged.connect(self.ai_permissions_changed)
-        self.load_ai_permissions()
         self.setWindowFlags(self.windowFlags() & ~QtCore.Qt.WindowType.WindowContextHelpButtonHint)
-        # self.ui.scrollArea_ai_output.verticalScrollBar().rangeChanged.connect(self.ai_output_scroll_to_bottom)
         self.ui.plainTextEdit_question.installEventFilter(self)
         self.ui.plainTextEdit_question.viewport().installEventFilter(self)
-        self.ui.widget_question.installEventFilter(self)
+        self.ui.widget_chat.installEventFilter(self)
+        self.ui.widget_chat_composer.installEventFilter(self)
+        output_viewport = self.ui.scrollArea_ai_output.viewport()
+        output_viewport.setObjectName("chat_output_viewport")
+        output_viewport.installEventFilter(self)
+        for surface in (output_viewport, self.ui.scrollArea_ai_output_contents):
+            surface.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
         self.ui.pushButton_question.pressed.connect(self.button_question_clicked)
         self.ui.progressBar_ai.setMaximum(100)
         self.ui.plainTextEdit_question.setPlaceholderText(_('<your question>'))
-        self.ui.pushButton_new_analysis.clicked.connect(self.button_new_clicked)
-        self.ui.pushButton_delete.clicked.connect(self.delete_chat)
         self.chat_list_model = QStandardItemModel(self)
-        self.ui.treeView_chat_list.setModel(self.chat_list_model)
-        self.ui.treeView_chat_list.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
-        self.ui.treeView_chat_list.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
-        self.shortcut_delete_chat = QShortcut(QKeySequence("Delete"), self.ui.treeView_chat_list)
+        self.ui.listView_chats.setModel(self.chat_list_model)
+        self.ui.listView_chats.setSelectionMode(QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection)
+        self.ui.listView_chats.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
+        self.shortcut_delete_chat = QShortcut(QKeySequence("Delete"), self.ui.listView_chats)
         self.shortcut_delete_chat.setContext(QtCore.Qt.ShortcutContext.WidgetShortcut)
         self.shortcut_delete_chat.activated.connect(self.delete_chat)
-        self.shortcut_select_all_chats = QShortcut(QKeySequence("Ctrl+A"), self.ui.treeView_chat_list)
+        self.shortcut_select_all_chats = QShortcut(QKeySequence("Ctrl+A"), self.ui.listView_chats)
         self.shortcut_select_all_chats.setContext(QtCore.Qt.ShortcutContext.WidgetShortcut)
         self.shortcut_select_all_chats.activated.connect(self.select_all_chats)
+        self.shortcut_search_chats = QShortcut(QKeySequence.StandardKey.Find, self)
+        self.shortcut_search_chats.setContext(QtCore.Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self.shortcut_search_chats.setEnabled(False)
+        self.shortcut_search_chats.activated.connect(self.search_chat)
         # Enable editing of items on double click and when pressing F2
-        self.ui.treeView_chat_list.setEditTriggers(
+        self.ui.listView_chats.setEditTriggers(
             QtWidgets.QAbstractItemView.EditTrigger.DoubleClicked |
             QtWidgets.QAbstractItemView.EditTrigger.EditKeyPressed
         )
-        self.ui.treeView_chat_list.selectionModel().selectionChanged.connect(self.chat_list_selection_changed)
+        self.ui.listView_chats.selectionModel().selectionChanged.connect(self.chat_list_selection_changed)
         self.chat_list_model.itemChanged.connect(self.chat_list_item_changed)
-        self.ui.treeView_chat_list.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
-        self.ui.treeView_chat_list.customContextMenuRequested.connect(self.open_context_menu)
+        self.ui.listView_chats.setContextMenuPolicy(QtCore.Qt.ContextMenuPolicy.CustomContextMenu)
+        self.ui.listView_chats.customContextMenuRequested.connect(self.open_context_menu)
         self.ui.comboBox_ai_chats.setModel(self.chat_list_model)
         self.ui.comboBox_ai_chats.setModelColumn(0)
         self.ui.comboBox_ai_chats.setMinimumContentsLength(1)
@@ -665,12 +700,12 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.comboBox_ai_chats.view().setHeaderHidden(True)
         self.ui.comboBox_ai_chats.currentIndexChanged.connect(self.combo_chat_selection_changed)
         self.ui.toolButton_close_sidebar.pressed.connect(self.close_sidebar_view)
+        self.ui.toolButton_new_analysis.clicked.connect(self.button_new_clicked)
         self.ui.toolButton_edit_title.pressed.connect(self.edit_title)
-        self.ai_output_splitter_is_restoring = True
-        self.ui.splitter_ai_output.splitterMoved.connect(self.on_ai_output_splitter_moved)
-        self.ui.ai_output.linkHovered.connect(self.on_linkHovered)
-        self.ui.ai_output.linkActivated.connect(self.on_linkActivated)
-        self.ui.pushButton_undo.pressed.connect(self._undo_ai_changes_shortcut)
+        self.ui.toolButton_sidebar_undo.clicked.connect(self._undo_ai_changes_shortcut)
+        self.transcript.link_hovered.connect(self.on_linkHovered)
+        self.transcript.link_activated.connect(self.on_linkActivated)
+        self.transcript.work_toggled.connect(self._pause_ai_output_follow)
         self.shortcut_undo_ai_changes = QShortcut(QKeySequence("Ctrl+Shift+U"), self)
         self.shortcut_undo_ai_changes.activated.connect(self._undo_ai_changes_shortcut)
         ai_chat_signal_emitter.newTextChatSignal.connect(self.new_text_chat)
@@ -678,8 +713,11 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ai_mcp_server = self.app.ai_mcp_server
         self.ai_prompt = None
         self._multi_chat_selection_active = False
+        self._rendered_stream_preview = ''
         self._setup_prompt_completion()
+        ai_chat_signal_emitter.promptLibraryChanged.connect(self._on_prompt_library_changed)
         self.init_styles()
+        self._setup_ribbon()
         self.ai_busy_timer = QtCore.QTimer(self)
         self.ai_busy_timer.timeout.connect(self.update_ai_busy)
         self.ai_busy_timer.start(100)
@@ -708,18 +746,10 @@ class DialogAIChat(QtWidgets.QDialog):
         self.setMinimumWidth(0)
         self.ui.widget_chat.setMinimumWidth(0)
         self.ui.scrollArea_ai_output.setMinimumWidth(0)
-        self.ui.ai_output.setMinimumWidth(0)
-        ai_output_size_policy = self.ui.ai_output.sizePolicy()
-        ai_output_size_policy.setHorizontalPolicy(QtWidgets.QSizePolicy.Policy.Ignored)
-        self.ui.ai_output.setSizePolicy(ai_output_size_policy)
-        self.ui.splitter_ai_output.setStretchFactor(0, 1)
-        self.ui.splitter_ai_output.setStretchFactor(1, 0)
-        self.ai_output_splitter_save_timer = QtCore.QTimer(self)
-        self.ai_output_splitter_save_timer.setSingleShot(True)
-        self.ai_output_splitter_save_timer.timeout.connect(self.persist_ai_output_splitter_setting)
-        self.ai_output_splitter_restore_attempts = 0
-        self.schedule_ai_output_splitter_restore()
-        self.ui.scrollArea_ai_output.verticalScrollBar().valueChanged.connect(self.on_ai_output_scroll)
+        output_scrollbar = self.ui.scrollArea_ai_output.verticalScrollBar()
+        output_scrollbar.valueChanged.connect(self.on_ai_output_scroll)
+        output_scrollbar.rangeChanged.connect(self._follow_ai_output_bottom)
+        self.ui.scrollArea_ai_output.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.set_sidebar_mode(False)
         QtCore.QTimer.singleShot(0, self._hide_transient_chat_overlays)
         project_events = getattr(self.app, "project_events", None)
@@ -727,6 +757,38 @@ class DialogAIChat(QtWidgets.QDialog):
         if project_data_changed is not None and hasattr(project_data_changed, "connect"):
             project_data_changed.connect(self._on_project_data_changed)
         self._update_undo_button_state()
+
+    def _setup_ribbon(self) -> None:
+        """Connect the tab ribbon to the existing chat actions."""
+        ui = self.ui
+        new_buttons = (ui.toolButton_new_chat, ui.toolButton_new_topic, ui.toolButton_new_text, ui.toolButton_new_code)
+        for button, (target, label, tooltip) in zip(new_buttons, self._new_chat_menu_target_specs()):
+            button.setIcon(self._new_chat_menu_icon(target, highlighted=False))
+            button.setToolTip(tooltip)
+            if button is not ui.toolButton_new_chat:
+                button.setText(label)
+            button.clicked.connect(lambda checked=False, target_id=target: self._trigger_new_chat_menu_target(target_id))
+
+        ui.toolButton_rename_chat.setText(_('Edit Title'))
+        ui.toolButton_export_chat.setText(_('Export Chat'))
+        ui.toolButton_delete_chat.setText(_('Delete Chat'))
+        ui.toolButton_sidebar_view.setToolTip(_('Move AI Agent to sidebar view'))
+        search_button = ui.toolButton_search_chats
+        find_key = self.shortcut_search_chats.key().toString(QKeySequence.SequenceFormat.NativeText)
+        search_button.setToolTip(f"{search_button.toolTip()} ({find_key})")
+        for button, icon_name, callback in (
+            (ui.toolButton_search_chats, 'mdi6.magnify', self.search_chat),
+            (ui.toolButton_rename_chat, 'mdi6.pencil-outline', self.edit_title),
+            (ui.toolButton_export_chat, 'mdi6.export', self.export_chat),
+            (ui.toolButton_delete_chat, 'mdi6.delete-outline', self.delete_chat),
+            (ui.toolButton_undo_changes, 'mdi6.undo', self._undo_ai_changes_shortcut),
+            (ui.toolButton_prompt_library, 'mdi6.book-open-variant', lambda: self.main_window.ai_prompts()),
+            (ui.toolButton_sidebar_view, 'mdi6.dock-right', lambda: self.main_window.open_ai_chat_sidebar_from_tab_button()),
+        ):
+            button.setIcon(qta.icon(icon_name))
+            button.clicked.connect(callback)
+        ui.checkBox_show_chat_list.clicked.connect(self._set_chat_list_visible)
+        self.ribbon = RibbonBar(ui.groupBox_ai_ribbon)
 
     def _setup_prompt_completion(self) -> None:
         """Create the prompt completion popup and initialize transient state."""
@@ -803,13 +865,21 @@ class DialogAIChat(QtWidgets.QDialog):
         if hasattr(self, "_prompt_reference_highlighter"):
             self._prompt_reference_highlighter.rehighlight()
 
-    def _prompt_completion_enabled(self) -> bool:
-        """Return whether `/prompt` completion should be active in the current chat."""
+    def _on_prompt_library_changed(self) -> None:
+        """Refresh prompt references after the library has been saved."""
 
-        if self.current_chat_idx < 0 or self.current_chat_idx >= len(self.chat_list):
+        self._refresh_prompt_completion_records()
+        if self.current_chat_idx >= 0:
+            self.update_chat_window(scroll_to_bottom=False, focus_input=False)
+
+    def _prompt_completion_enabled(self) -> bool:
+        """Return whether the draft supports slash prompt completion."""
+
+        if self._multi_chat_selection_active:
             return False
-        analysis_type = str(self.chat_list[self.current_chat_idx][2] if self.chat_list[self.current_chat_idx][2] is not None else '')
-        return self._is_agent_chat_type(analysis_type)
+        if self.current_chat_idx < 0:
+            return self.chat_history_conn is not None
+        return self._is_agent_chat_type(self._chat_analysis_type())
 
     def _current_prompt_completion_context(self) -> Optional[Dict[str, Any]]:
         """Describe the active `/prompt` token at the caret, if any."""
@@ -960,7 +1030,7 @@ class DialogAIChat(QtWidgets.QDialog):
         return {"display_text": text, "insert_text": text, "kind": "prompt"}
 
     def _show_prompt_completion_popup(self, matches: List[Dict[str, Any]]) -> None:
-        """Render the current match list below the input caret."""
+        """Render the current match list above the input field."""
 
         popup = self._prompt_completion_popup
         with QtCore.QSignalBlocker(popup):
@@ -973,25 +1043,26 @@ class DialogAIChat(QtWidgets.QDialog):
             if popup.count() > 0:
                 popup.setCurrentRow(0)
 
-        cursor_rect = self.ui.plainTextEdit_question.cursorRect()
-        popup_pos = self.ui.plainTextEdit_question.viewport().mapTo(
-            self,
-            cursor_rect.bottomLeft(),
-        )
-        visible_rows = min(max(1, popup.count()), 8)
-        width = max(
-            240,
-            popup.sizeHintForColumn(0) + popup.frameWidth() * 2 + 24,
-        )
-        row_height = popup.sizeHintForRow(0)
-        if row_height <= 0:
-            row_height = popup.fontMetrics().height() + 8
-        height = popup.frameWidth() * 2 + row_height * visible_rows + 4
-        popup.resize(width, height)
-        popup.move(popup_pos)
+        self._position_prompt_completion_popup()
         popup.show()
         popup.raise_()
         self.ui.plainTextEdit_question.setFocus(Qt.FocusReason.OtherFocusReason)
+
+    def _position_prompt_completion_popup(self) -> None:
+        """Keep prompt suggestions visible as the input field moves or grows."""
+        popup = self._prompt_completion_popup
+        editor = self.ui.plainTextEdit_question
+        caret_x = editor.viewport().mapTo(self, editor.cursorRect().topLeft()).x()
+        composer_top = self.ui.widget_question.mapTo(self, QtCore.QPoint()).y()
+        visible_rows = min(max(1, popup.count()), 8)
+        width = min(self.width(), max(240, popup.sizeHintForColumn(0) + popup.frameWidth() * 2 + 24))
+        row_height = popup.sizeHintForRow(0)
+        if row_height <= 0:
+            row_height = popup.fontMetrics().height() + 8
+        available_height = max(1, composer_top - 4)
+        height = min(available_height, popup.frameWidth() * 2 + row_height * visible_rows + 4)
+        popup.resize(width, height)
+        popup.move(max(0, min(caret_x, self.width() - width)), available_height - height)
 
     def _hide_prompt_completion_popup(self, accept: bool = False) -> None:
         """Hide the completion popup without changing inline state."""
@@ -1022,12 +1093,6 @@ class DialogAIChat(QtWidgets.QDialog):
         if not self.ui.plainTextEdit_question.isEnabled():
             return
         self.ui.plainTextEdit_question.setFocus(Qt.FocusReason.OtherFocusReason)
-
-    def _show_start_new_chat_message(self) -> None:
-        """Tell the user how to enable the question box when no chat is active."""
-
-        msg = _('Start a new chat with the AI Agent first with the "New" button on the left.')
-        Message(self.app, _('AI Agent'), msg, icon='warning').exec()
 
     def _discard_inline_prompt_completion(self) -> bool:
         """Remove the transient inline completion suffix if it is still present."""
@@ -1223,7 +1288,7 @@ class DialogAIChat(QtWidgets.QDialog):
 
         amount = max(0.0, min(1.0, float(amount)))
         if not foreground.isValid():
-            foreground = QtGui.QColor("#287368")
+            foreground = self.palette().color(QPalette.ColorRole.Highlight)
         if not background.isValid():
             background = QtGui.QColor("#ffffff")
         red = round(foreground.red() * amount + background.red() * (1.0 - amount))
@@ -1231,47 +1296,36 @@ class DialogAIChat(QtWidgets.QDialog):
         blue = round(foreground.blue() * amount + background.blue() * (1.0 - amount))
         return QtGui.QColor(red, green, blue)
 
-    def _update_prompt_reference_styles(self, background_color: QtGui.QColor) -> None:
-        """Prepare contrast-aware prompt reference styles for input and chat output."""
+    def _update_prompt_reference_styles(
+        self, accent: QtGui.QColor, text_color: QtGui.QColor,
+        composer_color: QtGui.QColor, bubble_color: QtGui.QColor,
+    ) -> None:
+        """Tint prompt references against the composer and message bubble backgrounds."""
+        def tint(background_color: QtGui.QColor) -> QtGui.QColor:
+            amount = 0.22 if background_color.lightness() < 128 else 0.16
+            return self._blend_colors(accent, background_color, amount)
 
-        user_color = QtGui.QColor(str(getattr(self, "ai_user_color", "#287368")))
-        if not background_color.isValid():
-            background_color = self.ui.plainTextEdit_question.palette().color(
-                self.ui.plainTextEdit_question.viewport().backgroundRole()
-            )
-        self._prompt_reference_background_color = QtGui.QColor(background_color)
-        is_dark = background_color.lightness() < 128
-        highlight_amount = 0.22 if is_dark else 0.10
-        valid_background = self._blend_colors(user_color, background_color, highlight_amount)
-
-        self._prompt_reference_styles = {
-            "valid": {
-                "foreground": user_color,
-                "background": valid_background,
-                "html_background": valid_background.name(),
-                "html_foreground": user_color.name(),
-            },
-        }
+        self._prompt_reference_background_color = composer_color
+        self._prompt_reference_styles = {"valid": {"background": tint(composer_color)}}
+        self._user_prompt_reference_style = text_color.name(), tint(bubble_color).name()
         if hasattr(self, "_prompt_reference_highlighter"):
             self._prompt_reference_highlighter.rehighlight()
 
     def _prompt_reference_html_style(self, style_role: str = "user") -> Tuple[str, str]:
         """Return foreground/background HTML colors for a prompt reference in one UI context."""
 
-        background_color = QtGui.QColor(getattr(self, "_prompt_reference_background_color", QtGui.QColor("#ffffff")))
-        if not background_color.isValid():
-            background_color = QtGui.QColor("#ffffff")
         role = str(style_role if style_role is not None else "user").strip().lower()
         if role == "ai":
             foreground_color = QtGui.QColor(str(getattr(self, "ai_response_color", "#356399")))
         elif role == "status":
             foreground_color = QtGui.QColor(str(getattr(self, "ai_status_color", "#808080")))
         elif role == "info":
-            foreground_color = self.ui.ai_output.palette().color(QPalette.ColorRole.Text)
+            foreground_color = self.transcript.palette().color(QPalette.ColorRole.Text)
         else:
-            foreground_color = QtGui.QColor(str(getattr(self, "ai_user_color", "#287368")))
+            return self._user_prompt_reference_style
         if not foreground_color.isValid():
-            foreground_color = QtGui.QColor(str(getattr(self, "ai_user_color", "#287368")))
+            foreground_color = self.transcript.palette().color(QPalette.ColorRole.Text)
+        background_color = self._prompt_reference_background_color
         highlight_amount = 0.22 if background_color.lightness() < 128 else 0.10
         highlight_color = self._blend_colors(foreground_color, background_color, highlight_amount)
         return foreground_color.name(), highlight_color.name()
@@ -1449,7 +1503,7 @@ class DialogAIChat(QtWidgets.QDialog):
                 marked_text = label_pattern.sub(replace_prompt_label, marked_text)
         return marked_text, replacements
 
-    def _render_markdown_with_prompt_refs(self, text: str, hr_color: str = "#e6e6e6", hr_width_px: int = 600, style_role: str = "user") -> str:
+    def _render_markdown_with_prompt_refs(self, text: str, style_role: str = "user") -> str:
         """Render Markdown and highlight known prompt references without altering stored text."""
 
         if style_role == "ai":
@@ -1459,21 +1513,14 @@ class DialogAIChat(QtWidgets.QDialog):
             require_enabled=False,
             style_role=style_role,
         )
-        rendered_html = render_markdown_to_html(marked_text, hr_color=hr_color, hr_width_px=hr_width_px)
+        rendered_html = render_markdown_to_html(marked_text)
         for placeholder, replacement in replacements.items():
             rendered_html = rendered_html.replace(placeholder, replacement)
         return rendered_html
 
-    def _render_user_markdown_to_html(self, text: str, hr_color: str = "#e6e6e6", hr_width_px: int = 600) -> str:
-        """Render user Markdown and highlight slash prompt references without altering stored text."""
-
-        return self._render_markdown_with_prompt_refs(text, hr_color=hr_color, hr_width_px=hr_width_px, style_role="user")
-
     def _render_plain_text_with_prompt_refs(self, text: str, include_prompt_labels: bool = False, style_role: str = "user") -> str:
         """Render plain text as raw Qt rich text while preserving line breaks."""
 
-        if self._prompt_completion_enabled():
-            self._refresh_prompt_completion_records()
         marked_text, replacements = self._prompt_reference_placeholders_for_text(
             text,
             include_prompt_labels=include_prompt_labels,
@@ -1485,26 +1532,35 @@ class DialogAIChat(QtWidgets.QDialog):
             rendered_html = rendered_html.replace(placeholder, replacement)
         return rendered_html
 
-    def _render_chat_summary(self, summary: str, analysis_type: str) -> str:
-        """Render a chat summary and emphasize topic exploration labels."""
+    def _render_chat_header(
+        self, name: str, analysis_type: str, summary: str, date_text: str, analysis_prompt: str
+    ) -> str:
+        """Render the chat title and compact metadata in the application language."""
+        date_text = str(date_text or "").strip()
+        try:
+            chat_date = datetime.fromisoformat(date_text).date()
+        except ValueError:
+            pass
+        else:
+            locale = QtCore.QLocale(self.app.settings.get("language", "en"))
+            date_format = locale.dateFormat(QtCore.QLocale.FormatType.LongFormat)
+            date_format = re.sub(r"^d{3,4}[ ,،]*|[ ,،]*d{3,4}$", "", date_format)
+            if "ddd" in date_format:
+                date_format = locale.dateFormat(QtCore.QLocale.FormatType.ShortFormat)
+            date_text = locale.toString(QtCore.QDate(chat_date.year, chat_date.month, chat_date.day), date_format)
 
-        if str(analysis_type).strip().lower() != 'topic_exploration':
-            return self._render_plain_text_with_prompt_refs(summary, style_role="info")
-
-        labels = set()
-        for translation_key in ('\nDescription:', '\nPrompt:', '\nMaterial:'):
-            labels.add(translation_key.removeprefix('\n'))
-            labels.add(_(translation_key).removeprefix('\n'))
-
-        rendered_lines = []
-        for line in str(summary if summary is not None else '').split('\n'):
-            label = next((item for item in labels if item != '' and line.startswith(item)), None)
-            if label is None:
-                rendered_lines.append(self._render_plain_text_with_prompt_refs(line, style_role="info"))
-                continue
-            rendered_value = self._render_plain_text_with_prompt_refs(line[len(label):], style_role="info")
-            rendered_lines.append(f'<b>{html_lib.escape(label)}</b>{rendered_value}')
-        return '<br />'.join(rendered_lines)
+        title = html_lib.escape(self._display_chat_name(name, analysis_type))
+        title_size = self.app.settings["docfontsize"] + 3
+        heading = f'<h1 style="font-size: {title_size}pt; margin: 0 0 6px;">{title}</h1>'
+        display_type = self._display_chat_type_label(analysis_type, preserve_legacy_general=True)
+        metadata = " · ".join(html_lib.escape(value) for value in (date_text, display_type) if value)
+        summary_html = self._render_plain_text_with_prompt_refs(str(summary or "").strip(), style_role="info")
+        lines = [line for line in (metadata, summary_html) if line]
+        if analysis_prompt and not self._is_agent_chat_type(analysis_type):
+            prompt = self._render_plain_text_with_prompt_refs(analysis_prompt, style_role="info")
+            lines.append(f"{_('Prompt:')} {prompt}")
+        details = "<br />".join(lines)
+        return f'<div>{heading}<div style={self.ai_status_style}>{details}</div></div>'
 
     def _open_prompt_record_in_library(self, prompt: AgentPromptRecord):
         """Open one prompt record in the prompt library dialog."""
@@ -1515,78 +1571,226 @@ class DialogAIChat(QtWidgets.QDialog):
         )
 
     def init_styles(self):
-        """Set up the stylesheets for the ui and the chat entries
-        """
+        """Style the chat controls and transcript for the selected theme."""
         self.load_ai_permissions()
-        font_css = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
-        dialog_bg = self.ui.pushButton_question.palette().color(QPalette.ColorRole.Button).name()
-        
         self.font = f'font: {self.app.settings["fontsize"]}pt "{self.app.settings["font"]}";'
         self.setStyleSheet(self.font)
+        sidebar_title_size = self.app.settings["fontsize"] + 2
+        self.ui.label.setStyleSheet(f"font-size: {sidebar_title_size}pt; font-weight: bold;")
+        highlight_color = self.app.highlight_color()
         # Set progressBar color to default highlight color
         self.ui.progressBar_ai.setStyleSheet(f"""
+            QProgressBar {{
+                background: transparent;
+                border: none;
+            }}
             QProgressBar::chunk {{
-                background-color: {self.app.highlight_color()};
+                background-color: {highlight_color};
+                border-radius: 2px;
             }}
         """)
         self._prompt_completion_popup.setFont(self.ui.plainTextEdit_question.font())
-        self.ui.pushButton_undo.setIcon(qta.icon('mdi6.undo'))
-        self.ui.pushButton_undo.setFixedHeight(self.ui.pushButton_delete.height())
-        self.ui.pushButton_undo.setFixedWidth(self.ui.pushButton_undo.height())
         self.ui.toolButton_close_sidebar.setIcon(qta.icon('mdi6.arrow-left-bold-outline'))
         self.ui.toolButton_close_sidebar.setIconSize(QtCore.QSize(16, 16))
-        self.ui.toolButton_edit_title.setIcon(qta.icon('mdi6.pencil-outline'))
-        self.ui.toolButton_edit_title.setIconSize(QtCore.QSize(16, 16))
+        sidebar_actions = (
+            (self.ui.toolButton_new_analysis, 'mdi6.plus', _('New')),
+            (self.ui.toolButton_edit_title, 'mdi6.pencil-outline', _('Edit Title')),
+            (self.ui.toolButton_sidebar_undo, 'mdi6.undo', _('Undo AI changes')),
+        )
+        for button, icon_name, label in sidebar_actions:
+            button.setIcon(qta.icon(icon_name))
+            button.setIconSize(QtCore.QSize(16, 16))
+            button.setText(label)
+            button.setToolTip(label)
+        menu_palette = self.ui.toolButton_question_options.palette()
+        self.ui.toolButton_question_options.setIcon(qta.icon(
+            'mdi6.menu',
+            color=menu_palette.color(QPalette.ColorGroup.Active, QPalette.ColorRole.ButtonText),
+            color_disabled=menu_palette.color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText),
+        ))
         doc_font = f'font: {self.app.settings["docfontsize"]}pt \'{self.app.settings["font"]}\';'
-        light_colors = (AI_RESPONSE_COLORS[0], "#287368", "#666666")
-        dark_colors = (AI_RESPONSE_COLORS[1], "#4EC9B0", "#B5B5B5")
-
-        use_dark_colors = palette_is_dark(self.ui.plainTextEdit_question.palette())
-
-        (
-            self.ai_response_color,
-            self.ai_user_color,
-            self.ai_status_color,
-        ) = dark_colors if use_dark_colors else light_colors
-        self.ai_response_style = f'"{doc_font} color: {self.ai_response_color};"'
-        self.ai_user_style = f'"{doc_font} color: {self.ai_user_color};"'
+        use_dark_colors = palette_is_dark(self.palette())
+        self.ai_response_color = AI_RESPONSE_COLORS[1 if use_dark_colors else 0]
+        self.ai_status_color = "#B5B5B5" if use_dark_colors else "#666666"
+        output_palette = self.transcript.palette()
+        text_color = output_palette.color(QPalette.ColorRole.Text)
+        self.ai_message_style = f'"{doc_font} color: {text_color.name()};"'
         self.ai_info_style = f'"{doc_font}"'
         self.ai_status_style = f'"{doc_font} color: {self.ai_status_color};"'
         self.ai_actions_style = f'"{doc_font}"'
-        self.ui.plainTextEdit_question.setStyleSheet(self.ai_user_style[1:-1])
-        default_bg_color = self.ui.plainTextEdit_question.palette().color(
-            self.ui.plainTextEdit_question.viewport().backgroundRole()
-        )
-        self._update_prompt_reference_styles(default_bg_color)
-        output_palette = self.ui.ai_output.palette()
-        for role in (QPalette.ColorRole.Base, QPalette.ColorRole.Window):
-            output_palette.setColor(role, default_bg_color)
-        for widget in (
-                self.ui.ai_output,
-                self.ui.scrollArea_ai_output,
-                self.ui.scrollArea_ai_output.viewport(),
-                self.ui.scrollArea_ai_output_contents,
-        ):
-            widget.setAutoFillBackground(True)
-            widget.setPalette(output_palette)
-        self.ui.ai_output.setAutoFillBackground(True)
-        self.ui.ai_output.setStyleSheet(f"""
-            QLabel#ai_output {{
+        default_bg_color = self._chat_base_color()
+        accent = QtGui.QColor(highlight_color)
+        composer_color = default_bg_color
+        composer_border = blend_colors(text_color, composer_color, 0.25).name()
+        send_background = blend_colors(accent, composer_color, 0.10).name()
+        send_hover = blend_colors(accent, composer_color, 0.18).name()
+        send_pressed = blend_colors(accent, composer_color, 0.26).name()
+        self.ui.widget_question.setStyleSheet(f"""
+            QFrame#widget_question {{
+                background-color: {composer_color.name()};
+                border: 1px solid {composer_border};
+                border-radius: 8px;
+            }}
+            QPlainTextEdit#plainTextEdit_question {{
                 {doc_font}
-                background-color: {default_bg_color.name()};
+                background: transparent;
                 border: none;
             }}
-            QLabel#ai_output:focus {{
+            QToolButton#toolButton_question_options::menu-indicator {{
+                image: none;
+                width: 0px;
+            }}
+            QComboBox#comboBox_ai_permissions {{
+                background: transparent;
+                border: 1px solid transparent;
+                padding: 2px 4px;
+            }}
+            QComboBox#comboBox_ai_permissions:hover, QComboBox#comboBox_ai_permissions:focus {{
+                border-color: palette(mid);
+                border-radius: 4px;
+            }}
+            QComboBox#comboBox_ai_permissions::drop-down {{
                 border: none;
+                width: 0px;
+            }}
+            QComboBox#comboBox_ai_permissions::down-arrow {{
+                image: none;
+            }}
+            QPushButton#pushButton_question {{
+                background-color: {send_background};
+                border: none;
+                border-radius: 6px;
+            }}
+            QPushButton#pushButton_question:hover,
+            QPushButton#pushButton_question:focus {{
+                background-color: {send_hover};
+            }}
+            QPushButton#pushButton_question:pressed {{
+                background-color: {send_pressed};
+            }}
+            QPushButton#pushButton_question:disabled {{
+                background-color: transparent;
             }}
         """)
-        output_background_style = f"background-color: {default_bg_color.name()};"
-        self.ui.scrollArea_ai_output.setStyleSheet(f"QScrollArea#scrollArea_ai_output {{ {output_background_style} }}")
-        self.ui.scrollArea_ai_output.viewport().setStyleSheet(output_background_style)
-        self.ui.scrollArea_ai_output_contents.setStyleSheet(output_background_style)
+        permissions = self.ui.comboBox_ai_permissions
+        permissions_palette = permissions.palette()
+        key_icon = qta.icon(
+            'mdi6.key-variant',
+            color=permissions_palette.color(QPalette.ColorRole.ButtonText),
+            color_disabled=permissions_palette.color(QPalette.ColorGroup.Disabled, QPalette.ColorRole.ButtonText),
+            color_selected=permissions_palette.color(QPalette.ColorRole.HighlightedText),
+        )
+        for index in range(permissions.count()):
+            permissions.setItemIcon(index, key_icon)
+        permissions_view = permissions.view()
+        permissions_view.setMinimumWidth(permissions_view.sizeHintForColumn(0) + 8)
+
+        bubble_color = self._blend_colors(text_color, default_bg_color, 0.09)
+        self._update_prompt_reference_styles(accent, text_color, composer_color, bubble_color)
+        divider_color = self._blend_colors(text_color, default_bg_color, 0.22).name()
+        selection_background = self.palette().color(QPalette.ColorGroup.Active, QPalette.ColorRole.Highlight).name()
+        selection_text = self.palette().color(QPalette.ColorGroup.Active, QPalette.ColorRole.HighlightedText).name()
+        self.transcript.setStyleSheet(f"""
+            QFrame#chatHeaderDivider {{
+                background-color: {divider_color};
+            }}
+            QLabel#chatMessage {{
+                {doc_font}
+                color: {text_color.name()};
+                selection-background-color: {selection_background};
+                selection-color: {selection_text};
+                border: none;
+            }}
+            QLabel#chatMessage[chatRole="user"] {{
+                background-color: {bubble_color.name()};
+                border-radius: 14px;
+                padding: 8px 14px;
+            }}
+        """)
+        self._style_chat_views(accent)
+        self._update_chat_surface(self.ui.groupBox_ai_ribbon.isHidden())
         tree_font = QtGui.QFont(self.app.settings["font"], self.app.settings["treefontsize"], QtGui.QFont.Weight.Normal)
         self.ui.comboBox_ai_chats.view().setFont(tree_font)
         self.update_chat_window()
+
+    def _style_chat_views(self, accent: QtGui.QColor) -> None:
+        """Style the chat list and both vertical scrollbars."""
+        palette = self.palette()
+        background = palette.color(QPalette.ColorRole.Window)
+        if self.app.settings.get("stylesheet") == "native" and palette_is_dark(palette):
+            background = QtGui.QColor(card_colours()["card"])
+        text_color = palette.color(QPalette.ColorRole.WindowText)
+        scrollbar_thumb = blend_colors(text_color, background, 0.18).name()
+        hover = blend_colors(text_color, background, 0.05).name()
+        selected = blend_colors(accent, background, 0.16).name()
+        self.ui.widget_left.setStyleSheet(f"""
+            QWidget#widget_left {{ background-color: {background.name()}; }}
+            QLabel#label_chat_list {{
+                background: transparent;
+                color: palette(window-text);
+                font-weight: bold;
+                padding-left: 8px;
+            }}
+            QListView#listView_chats {{
+                background-color: {background.name()};
+                outline: none;
+                color: palette(window-text);
+                selection-color: palette(window-text);
+            }}
+            QListView#listView_chats::item {{
+                padding: 5px 7px;
+                border: 1px solid transparent;
+                border-radius: 6px;
+                margin-bottom: 2px;
+            }}
+            QListView#listView_chats::item:hover {{ background: {hover}; }}
+            QListView#listView_chats::item:selected {{ background: {selected}; }}
+            QListView#listView_chats::item:focus {{ border-color: {accent.name()}; }}
+        """)
+        scrollbar_style = f"""
+            QScrollBar:vertical {{
+                background: transparent;
+                width: 7px;
+                margin-left: 2px;
+            }}
+            QScrollBar::handle:vertical {{
+                background: {scrollbar_thumb};
+                border-radius: 2px;
+                min-height: 24px;
+            }}
+            QScrollBar::handle:vertical:hover {{
+                background: palette(mid);
+            }}
+            QScrollBar::add-line:vertical,
+            QScrollBar::sub-line:vertical {{ height: 0px; }}
+            QScrollBar::add-page:vertical,
+            QScrollBar::sub-page:vertical {{ background: transparent; }}
+        """
+        self.ui.listView_chats.verticalScrollBar().setStyleSheet(scrollbar_style)
+        self.ui.scrollArea_ai_output.verticalScrollBar().setStyleSheet(scrollbar_style)
+
+    def _chat_base_color(self) -> QtGui.QColor:
+        """Return the chat's reading and editing background color."""
+        if self.app.settings.get("stylesheet") == "original":
+            return QtGui.QColor(Qt.GlobalColor.white)
+        return self.palette().color(QPalette.ColorRole.Base)
+
+    def _update_chat_surface(self, sidebar_mode: bool) -> None:
+        """Apply the reading background to the full conversation pane."""
+        theme = self.app.settings.get("stylesheet")
+        native_light = theme == "native" and not palette_is_dark(self.palette())
+        if sidebar_mode or theme in ("original", "dark") or native_light:
+            background = self._chat_base_color()
+        else:
+            background = self.palette().color(QPalette.ColorRole.Window)
+        self.ui.widget_chat.setStyleSheet(f"""
+            QWidget#widget_chat,
+            QScrollArea#scrollArea_ai_output,
+            QWidget#chat_output_viewport,
+            QWidget#scrollArea_ai_output_contents {{
+                background-color: {background.name()};
+            }}
+        """)
 
     def refresh_placeholder_if_visible(self) -> None:
         """Re-render the startup placeholder when no chat is selected and the widget is visible."""
@@ -1595,37 +1799,131 @@ class DialogAIChat(QtWidgets.QDialog):
             return
         self.update_chat_window(scroll_to_bottom=False)
 
-    def setup_ai_permissions_combobox(self):
-        """Replace the Designer combobox with a prefixed, non-editable combobox."""
+    def _setup_question_menus(self) -> None:
+        """Create the prompt and profile menus in the question field."""
 
-        old_combo = self.ui.comboBox_ai_permissions
-        new_combo = PrefixedComboBox(_("AI Permissions:"), old_combo.parentWidget())
-        new_combo.setObjectName(old_combo.objectName())
-        new_combo.setEnabled(old_combo.isEnabled())
-        new_combo.setToolTip(old_combo.toolTip())
-        new_combo.setStatusTip(old_combo.statusTip())
-        new_combo.setWhatsThis(old_combo.whatsThis())
-        new_combo.setAccessibleName(old_combo.accessibleName())
-        new_combo.setAccessibleDescription(old_combo.accessibleDescription())
-        new_combo.setSizePolicy(old_combo.sizePolicy())
-        new_combo.setMinimumSize(old_combo.minimumSize())
-        new_combo.setMaximumSize(old_combo.maximumSize())
-        new_combo.setMinimumContentsLength(old_combo.minimumContentsLength())
-        new_combo.setSizeAdjustPolicy(old_combo.sizeAdjustPolicy())
-        new_combo.setFont(old_combo.font())
-        for i in range(old_combo.count()):
-            new_combo.addItem(old_combo.itemIcon(i), old_combo.itemText(i), old_combo.itemData(i))
-        new_combo.setCurrentIndex(old_combo.currentIndex())
-        layout = old_combo.parentWidget().layout()
-        layout.replaceWidget(old_combo, new_combo)
-        old_combo.deleteLater()
-        self.ui.comboBox_ai_permissions = new_combo
+        options_button = self.ui.toolButton_question_options
+        options_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        options_button.setFixedWidth(30)
+        options_button.setIconSize(QtCore.QSize(18, 18))
+        options_button.setAccessibleName(_('Options'))
+        options_button.setToolTip(options_button.accessibleName())
+        options_menu = QtWidgets.QMenu(options_button)
+        options_menu.aboutToShow.connect(self._dismiss_prompt_completion)
+        self._question_prompts_menu = options_menu.addMenu(_('Add prompt'))
+        self._question_prompts_menu.setToolTipsVisible(True)
+        self._question_prompts_menu.aboutToShow.connect(self._populate_question_prompts_menu)
+        self._question_prompts_menu.triggered.connect(self._insert_question_prompt)
+
+        self._ai_profile_menu = options_menu.addMenu(_('Select AI profile'))
+        self._ai_profile_menu.aboutToShow.connect(self._populate_ai_profile_menu)
+        self._ai_profile_menu.triggered.connect(self._select_ai_profile)
+        options_button.setMenu(options_menu)
+
+        self.ui.comboBox_ai_permissions.setAccessibleName(_('AI permissions'))
+
+    def _populate_question_prompts_menu(self) -> None:
+        """List the available chat prompts in their folder hierarchy."""
+
+        self._refresh_prompt_completion_records()
+        menu = self._question_prompts_menu
+        for action in menu.actions():
+            submenu = action.menu()
+            if submenu is not None:
+                submenu.deleteLater()
+        menu.clear()
+        folder_menus: dict[tuple[str, ...], QtWidgets.QMenu] = {(): menu}
+        for prompt in self._prompt_completion_records:
+            *folders, name = prompt.name.split('/')
+            folder_path: tuple[str, ...] = ()
+            parent_menu = menu
+            for folder in folders:
+                folder_path += (prompt_name_key(folder),)
+                if folder_path not in folder_menus:
+                    submenu = parent_menu.addMenu(folder)
+                    submenu.setToolTipsVisible(True)
+                    folder_menus[folder_path] = submenu
+                parent_menu = folder_menus[folder_path]
+            reference = '/' + prompt.name
+            action = parent_menu.addAction(name)
+            action.setData(reference)
+            action.setToolTip(prompt.description or reference)
+        if not menu.actions():
+            menu.addAction(_('No prompts available')).setEnabled(False)
+
+    def _insert_question_prompt(self, action: QAction) -> None:
+        """Insert a prompt reference at the caret and preserve the draft."""
+
+        self._suspend_prompt_completion_temporarily()
+        question = self.ui.plainTextEdit_question
+        cursor = question.textCursor()
+        cursor.clearSelection()
+        before = QtGui.QTextCursor(cursor)
+        after = QtGui.QTextCursor(cursor)
+        move = QtGui.QTextCursor.MoveOperation
+        keep_anchor = QtGui.QTextCursor.MoveMode.KeepAnchor
+        before.movePosition(move.PreviousCharacter, keep_anchor)
+        after.movePosition(move.NextCharacter, keep_anchor)
+        prefix = ' ' if before.hasSelection() and not before.selectedText().isspace() else ''
+        suffix = '' if after.selectedText().isspace() else ' '
+        cursor.insertText(prefix + action.data() + suffix)
+        question.setTextCursor(cursor)
+        question.setFocus(Qt.FocusReason.OtherFocusReason)
+
+    def _selected_ai_profile_index(self) -> int:
+        """Return the index selected in the application settings."""
+
+        try:
+            return int(self.app.settings.get('ai_model_index', -1))
+        except (TypeError, ValueError):
+            return -1
+
+    def _populate_ai_profile_menu(self) -> None:
+        """List only profiles that have the required settings and credentials."""
+
+        menu = self._ai_profile_menu
+        menu.clear()
+        selected_index = self._selected_ai_profile_index()
+        ai = self.app.ai
+        can_switch = ai is None or (not ai.has_active_runs() and ai.get_status() not in ('starting', 'closing'))
+        for index, profile in enumerate(self.app.ai_models):
+            if is_ai_profile_configured(profile):
+                action = menu.addAction(profile['name'].replace('&', '&&'))
+                action.setData(index)
+                action.setCheckable(True)
+                action.setChecked(index == selected_index)
+                action.setEnabled(can_switch)
+        if not menu.actions():
+            menu.addAction(_('No configured AI profiles')).setEnabled(False)
+
+    def _select_ai_profile(self, action: QAction) -> None:
+        """Apply the selected profile to subsequent requests and save it."""
+
+        index = action.data()
+        previous_index = self._selected_ai_profile_index()
+        if not isinstance(index, int) or index == previous_index or not 0 <= index < len(self.app.ai_models):
+            return
+        ai = self.app.ai
+        if ai is not None and (ai.has_active_runs() or ai.get_status() in ('starting', 'closing')):
+            return
+        self.app.settings['ai_model_index'] = index
+        if ai is not None and self.app.settings['ai_enable'] == 'True':
+            ai.init_llm(self.main_window)
+            if self.app.settings['ai_enable'] != 'True':
+                self.app.settings['ai_model_index'] = previous_index
+                self.app.settings['ai_enable'] = 'True'
+                ai.init_llm(self.main_window)
+                return
+        try:
+            self.app.write_config_ini(self.app.settings, self.app.ai_models)
+        except Exception:
+            logger.exception("Could not save the selected AI profile")
 
     def setup_chat_selector_widget(self):
         """Replace the Designer combobox with a combo-like widget backed by a tree popup."""
 
         old_combo = self.ui.comboBox_ai_chats
-        new_combo = TreePopupComboBox(old_combo.parentWidget())
+        new_combo = TreePopupComboBox(old_combo.parentWidget(), placeholder_text=old_combo.placeholderText())
         new_combo.setObjectName(old_combo.objectName())
         new_combo.setEnabled(old_combo.isEnabled())
         new_combo.setToolTip(old_combo.toolTip())
@@ -1669,6 +1967,8 @@ class DialogAIChat(QtWidgets.QDialog):
         
     def init_ai_chat(self, app=None):
         if app is not None:
+            if app is not self.app:
+                self.agent_prompts_catalog = AiAgentPromptsCatalog(app)
             self.app = app
             self.agent_prompts_catalog = AiAgentPromptsCatalog(self.app)
             self.ai_mcp_server = self.app.ai_mcp_server
@@ -1716,6 +2016,7 @@ class DialogAIChat(QtWidgets.QDialog):
             cursor.execute("ALTER TABLE chat_messages ADD COLUMN date TEXT")
         self.chat_history_conn.commit()
         self.current_chat_idx = -1
+        self._refresh_prompt_completion_records()
         self.fill_chat_list()
         self._update_undo_button_state()
 
@@ -1746,6 +2047,7 @@ class DialogAIChat(QtWidgets.QDialog):
         self.current_chat_idx = -1
         self.current_streaming_chat_idx = -1
         self.current_streaming_run_id = ''
+        self._prompt_completion_records = []
         self.chat_list = []
         self.chat_msg_list = []
         self.ai_semantic_search_chunks = []
@@ -1761,13 +2063,13 @@ class DialogAIChat(QtWidgets.QDialog):
         self._chat_ai_profile_snapshots.clear()
         self._multi_chat_selection_active = False
 
-        selection_model = self.ui.treeView_chat_list.selectionModel()
+        selection_model = self.ui.listView_chats.selectionModel()
         blockers = [QtCore.QSignalBlocker(self.ui.comboBox_ai_chats)]
         if selection_model is not None:
             blockers.append(QtCore.QSignalBlocker(selection_model))
         try:
             self.chat_list_model.clear()
-            self.ui.treeView_chat_list.setCurrentIndex(QtCore.QModelIndex())
+            self.ui.listView_chats.setCurrentIndex(QtCore.QModelIndex())
             self.ui.comboBox_ai_chats.setCurrentIndex(-1)
         finally:
             del blockers
@@ -1775,14 +2077,13 @@ class DialogAIChat(QtWidgets.QDialog):
         self.ui.plainTextEdit_question.clear()
         self.ui.progressBar_ai.setRange(0, 100)
         self.ui.progressBar_ai.setValue(0)
-        self.ui.pushButton_delete.setEnabled(False)
-        self.ui.pushButton_undo.setEnabled(False)
+        self._update_chat_management_buttons(0)
+        self.ui.toolButton_sidebar_undo.setEnabled(False)
+        self.ui.toolButton_undo_changes.setEnabled(False)
         self.update_chat_window(scroll_to_bottom=False)
         self._hide_transient_chat_overlays()
 
     def close(self):
-        self.ai_output_splitter_save_timer.stop()
-        self.persist_ai_output_splitter_setting()
         self.reset_for_project_close()
             
     def _undo_ai_changes_shortcut(self):
@@ -1803,133 +2104,100 @@ class DialogAIChat(QtWidgets.QDialog):
                 enabled = bool(ai.has_undoable_ai_changes())
             except Exception:
                 enabled = False
-        self.ui.pushButton_undo.setEnabled(enabled)
+        self.ui.toolButton_sidebar_undo.setEnabled(enabled)
+        self.ui.toolButton_undo_changes.setEnabled(enabled)
 
     def _on_project_data_changed(self, tables, source):
         """Refresh Undo after project writes, including external MCP writes."""
 
         self._update_undo_button_state()
 
-    def _get_saved_ai_output_splitter_bottom(self):
-        """Return the saved bottom pane height for the AI output splitter."""
+    def _update_prompt_height_limit(self) -> None:
+        """Leave room for the transcript in both the main chat and sidebar."""
+        ui = self.ui
+        layout_spacing = ui.verticalLayout_4.spacing()
+        composer_gap = ui.chat_composer_layout.contentsMargins().top()
+        reserved_height = (
+            layout_spacing + composer_gap
+            + ui.chat_composer_contents_layout.spacing() + ui.progressBar_ai.minimumHeight()
+        )
+        available_height = ui.widget_chat.height() - reserved_height
+        screen_limit = self.screen().availableGeometry().height() // 3
+        composer_height = min(screen_limit, available_height // 2)
+        padding = ui.question_layout.contentsMargins()
+        frame = ui.widget_question.contentsMargins()
+        controls_height = ui.question_controls_layout.sizeHint().height() + ui.question_layout.spacing()
+        self.ui.plainTextEdit_question.set_height_limit(
+            composer_height - padding.top() - padding.bottom() - frame.top() - frame.bottom() - controls_height
+        )
 
+    def _setup_chat_splitter(self) -> None:
+        """Put the chat list and transcript in a resizable horizontal layout."""
+        self.chat_splitter = QtWidgets.QSplitter(Qt.Orientation.Horizontal, self)
+        self.chat_splitter.setObjectName("chat_splitter")
+        self.chat_splitter.setHandleWidth(8)
+        self.ui.gridLayout.removeWidget(self.ui.widget_left)
+        self.chat_splitter.addWidget(self.ui.widget_left)
+        self.ui.widget_left.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.ui.widget_left.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Preferred, QtWidgets.QSizePolicy.Policy.Expanding
+        )
+        self.chat_splitter.setStyleSheet("""
+            QSplitter#chat_splitter::handle { background: transparent; }
+            QSplitter#chat_splitter::handle:hover,
+            QSplitter#chat_splitter::handle:pressed { background: palette(mid); }
+        """)
+
+        self._chat_splitter_save_timer = QtCore.QTimer(self)
+        self._chat_splitter_save_timer.setSingleShot(True)
+        self._chat_splitter_save_timer.setInterval(400)
+        self._chat_splitter_save_timer.timeout.connect(self._save_chat_list_width)
+        self.chat_splitter.splitterMoved.connect(self._remember_chat_list_width)
+
+    def _restore_chat_list_width(self) -> None:
+        """Restore the saved width, including a fully collapsed list."""
+        self._apply_chat_list_width(self._configured_chat_list_width("ai_chat_list_width"))
+
+    def _configured_chat_list_width(self, setting: str) -> int:
+        """Read a chat list width from config, using the default for invalid values."""
         try:
-            bottom_height = int(self.app.settings.get('ai_chat_splitter_output_bottom', 80))
+            return max(0, int(self.app.settings.get(setting, 260)))
         except (TypeError, ValueError):
-            bottom_height = 80
-        return max(1, bottom_height)
+            return 260
 
-    def schedule_ai_output_splitter_restore(self):
-        """Restore the AI output splitter after the widget has a real visible layout."""
+    def _apply_chat_list_width(self, width: int) -> None:
+        self.chat_splitter.setSizes([min(width, self.chat_splitter.maximumWidth()), 1])
+        self.ui.checkBox_show_chat_list.setChecked(self.chat_splitter.sizes()[0] > 0)
 
-        self.ai_output_splitter_restore_attempts = 0
-        self.ai_output_splitter_is_restoring = True
-        QtCore.QTimer.singleShot(0, self.restore_ai_output_splitter)
-        QtCore.QTimer.singleShot(60, self.restore_ai_output_splitter)
-        QtCore.QTimer.singleShot(180, self.restore_ai_output_splitter)
+    def _set_chat_list_visible(self, visible: bool) -> None:
+        """Switch between the collapsed list and its last visible width."""
+        width = (self._configured_chat_list_width("ai_chat_list_expanded_width") or 260) if visible else 0
+        self._apply_chat_list_width(width)
+        self._remember_chat_list_width()
 
-    def showEvent(self, event):
-        """Restore splitter geometry when the embedded chat widget becomes visible."""
+    def _remember_chat_list_width(self) -> None:
+        """Sync the ribbon checkbox and remember both collapsed and expanded widths."""
+        width = self.chat_splitter.sizes()[0]
+        expanded_width = width or self._configured_chat_list_width("ai_chat_list_width")
+        if expanded_width > 0:
+            self.app.settings["ai_chat_list_expanded_width"] = expanded_width
+        self.app.settings["ai_chat_list_width"] = width
+        self.ui.checkBox_show_chat_list.setChecked(width > 0)
+        self._chat_splitter_save_timer.start()
 
-        super().showEvent(event)
-        self.schedule_ai_output_splitter_restore()
-
-    def restore_ai_output_splitter(self):
-        """Restore splitter position so the lower pane defaults to 80px when unset."""
-
-        if not self.isVisible() or not self.ui.splitter_ai_output.isVisible():
-            return
-        saved_bottom_height = self._get_saved_ai_output_splitter_bottom()
-        sizes = self.ui.splitter_ai_output.sizes()
-        total_height = sum(sizes)
-        if total_height <= 0:
-            total_height = self.ui.splitter_ai_output.height()
-        minimum_top_height = 80
-        if total_height <= 0:
-            # Layout is not ready yet; retry briefly, but avoid endless retries.
-            if self.ai_output_splitter_restore_attempts < 20:
-                self.ai_output_splitter_restore_attempts += 1
-                QtCore.QTimer.singleShot(30, self.restore_ai_output_splitter)
-            else:
-                self.ai_output_splitter_is_restoring = False
-            return
-        if total_height < saved_bottom_height + minimum_top_height and self.ai_output_splitter_restore_attempts < 20:
-            self.ai_output_splitter_restore_attempts += 1
-            QtCore.QTimer.singleShot(30, self.restore_ai_output_splitter)
-            return
-        self.ai_output_splitter_restore_attempts = 0
-        bottom_height = min(saved_bottom_height, max(1, total_height - minimum_top_height))
-        top_height = max(1, total_height - bottom_height)
-        self.ai_output_splitter_is_restoring = True
-        try:
-            with QtCore.QSignalBlocker(self.ui.splitter_ai_output):
-                self.ui.splitter_ai_output.setSizes([top_height, bottom_height])
-        finally:
-            self.ai_output_splitter_is_restoring = False
-
-    def on_ai_output_splitter_moved(self, pos=None, index=None):
-        """Track splitter movement and persist the current lower pane height."""
-
-        if getattr(self, 'ai_output_splitter_is_restoring', False):
-            return
-        sizes = self.ui.splitter_ai_output.sizes()
-        if len(sizes) < 2:
-            return
-        bottom_height = int(sizes[1])
-        if bottom_height <= 0:
-            return
-        self.app.settings['ai_chat_splitter_output_bottom'] = bottom_height
-        self.ai_output_splitter_save_timer.start(400)
-
-    def persist_ai_output_splitter_setting(self):
-        """Write splitter setting to config.ini after drag operations settle."""
-
+    def _save_chat_list_width(self) -> None:
+        """Write the last chat list width to config.ini."""
         try:
             self.app.write_config_ini(self.app.settings, self.app.ai_models)
-        except Exception as e_:
-            logger.debug(f"Could not persist ai output splitter setting: {e_}")
+        except OSError:
+            logger.debug("Could not save chat list width", exc_info=True)
 
-    def _move_left_controls_to_chat(self):
-        """Place the left controls widget at the bottom of the chat area."""
-
-        self.ui.verticalLayout_2.removeWidget(self.ui.widget_left_buttons)
-        self.ui.verticalLayout_4.addWidget(self.ui.widget_left_buttons)
-
-    def _move_left_controls_to_left(self):
-        """Restore the left controls widget under the tree view."""
-
-        self.ui.verticalLayout_4.removeWidget(self.ui.widget_left_buttons)
-        self.ui.verticalLayout_2.insertWidget(1, self.ui.widget_left_buttons)
-
-    def _move_chat_widget_to_sidebar(self):
-        """Use full width below the top bar in sidebar mode."""
-
-        self.ui.gridLayout.removeWidget(self.ui.widget_chat)
-        self.ui.gridLayout.addWidget(self.ui.widget_chat, 3, 0, 1, 2)
-
-    def _move_chat_widget_to_main(self):
-        """Restore split layout with chat on the right side."""
-
-        self.ui.gridLayout.removeWidget(self.ui.widget_chat)
-        self.ui.gridLayout.addWidget(self.ui.widget_chat, 3, 1, 1, 1)
-
-    def _detach_widget_left_from_grid(self):
-        """Remove left panel from outer grid so it contributes no minimum width."""
-
-        if self.ui.gridLayout.indexOf(self.ui.widget_left) != -1:
-            self.ui.gridLayout.removeWidget(self.ui.widget_left)
-
-    def _attach_widget_left_to_grid(self):
-        """Insert left panel back into outer grid in main view."""
-
-        if self.ui.gridLayout.indexOf(self.ui.widget_left) == -1:
-            self.ui.gridLayout.addWidget(self.ui.widget_left, 3, 0, 1, 1)
-
-    def set_sidebar_mode(self, enabled):
+    def set_sidebar_mode(self, enabled: bool) -> None:
         """Switch dialog internals between main view and sidebar view."""
 
+        self.ui.groupBox_ai_ribbon.setVisible(not enabled)
         selected_rows = self._selected_chat_rows()
-        self.ui.treeView_chat_list.setSelectionMode(
+        self.ui.listView_chats.setSelectionMode(
             QtWidgets.QAbstractItemView.SelectionMode.SingleSelection
             if enabled else QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection
         )
@@ -1939,31 +2207,31 @@ class DialogAIChat(QtWidgets.QDialog):
                 target_row = selected_rows[0]
             self._multi_chat_selection_active = False
             self._set_chat_list_current_row(target_row)
-        if enabled:
-            self.ui.gridLayout.setContentsMargins(0, 0, 0, 0)
-            self._move_chat_widget_to_sidebar()
-            self._move_left_controls_to_chat()
-            self._detach_widget_left_from_grid()
+            self.chat_splitter.hide()
+            self.ui.gridLayout.removeWidget(self.chat_splitter)
+            self.ui.gridLayout.addWidget(self.ui.widget_chat, 3, 0, 1, 2)
+            self.ui.widget_chat.show()
             self.setMinimumWidth(0)
             self.ui.widget_chat.setMinimumWidth(0)
             self.ui.widget_top.setMinimumWidth(0)
             self.ui.comboBox_ai_chats.setMinimumWidth(0)
-            self.ui.widget_left.setMinimumWidth(0)
-            self.ui.widget_left.setMaximumWidth(0)
-            self.ui.widget_left.setVisible(False)
             self.ui.widget_top.setVisible(True)
         else:
-            self.ui.gridLayout.setContentsMargins(6, 6, 6, 6)
-            self._move_chat_widget_to_main()
-            self._attach_widget_left_to_grid()
-            self._move_left_controls_to_left()
-            self.ui.widget_left.setMaximumWidth(16777215)
-            self.ui.widget_left.setVisible(True)
+            if self.chat_splitter.indexOf(self.ui.widget_chat) == -1:
+                self.ui.gridLayout.removeWidget(self.ui.widget_chat)
+                self.chat_splitter.addWidget(self.ui.widget_chat)
+                self.chat_splitter.setCollapsible(1, False)
+                self.chat_splitter.setStretchFactor(1, 1)
+                self.chat_splitter.handle(1).setToolTip(_("Drag to resize the chat list"))
+                self.ui.gridLayout.addWidget(self.chat_splitter, 3, 0, 1, 2)
+            self.chat_splitter.show()
+            self.ui.widget_chat.show()
+            self._restore_chat_list_width()
             self.ui.widget_top.setVisible(False)
+        self._update_chat_surface(enabled)
         self._hide_transient_chat_overlays()
         self.ui.gridLayout.invalidate()
         self.updateGeometry()
-        self.schedule_ai_output_splitter_restore()
 
     def close_sidebar_view(self):
         """Close sidebar mode and return AI chat to the main tab."""
@@ -2014,17 +2282,17 @@ class DialogAIChat(QtWidgets.QDialog):
             ),
         )
 
-    def _new_chat_menu_icon(self, target: str) -> QtGui.QIcon:
+    def _new_chat_menu_icon(self, target: str, *, highlighted: bool = True) -> QtGui.QIcon:
         """Return the icon for one New-menu target."""
 
         if target == 'new_general_chat':
-            return general_chat_icon(self.app)
+            return general_chat_icon(self.app, highlighted=highlighted)
         if target == 'new_topic_exploration':
-            return topic_exploration_icon(self.app)
+            return topic_exploration_icon(self.app, highlighted=highlighted)
         if target == 'new_text_analysis':
-            return text_analysis_icon(self.app)
+            return text_analysis_icon(self.app, highlighted=highlighted)
         if target == 'new_code_analysis':
-            return code_analysis_icon(self.app)
+            return code_analysis_icon(self.app, highlighted=highlighted)
         return QtGui.QIcon()
 
     def _create_new_chat_menu(self) -> tuple[QtWidgets.QMenu, dict[str, QtGui.QAction]]:
@@ -2045,9 +2313,13 @@ class DialogAIChat(QtWidgets.QDialog):
     def _new_chat_menu_global_pos(self) -> QtCore.QPoint:
         """Return the popup position for the New-session menu."""
 
-        button_rect = self.ui.pushButton_new_analysis.rect()
-        bottom_left_point = button_rect.bottomLeft()
-        return self.ui.pushButton_new_analysis.mapToGlobal(bottom_left_point)
+        if self.ui.groupBox_ai_ribbon.isHidden():
+            anchor = self.ui.toolButton_new_analysis
+        elif self.ui.toolButton_new_chat.isVisible():
+            anchor = self.ui.toolButton_new_chat
+        else:
+            anchor = self.ui.groupBox_ai_ribbon
+        return anchor.mapToGlobal(anchor.rect().bottomLeft())
 
     def _trigger_new_chat_menu_target(self, target: str) -> bool:
         """Execute one New-session target by its link/menu id."""
@@ -2129,7 +2401,9 @@ class DialogAIChat(QtWidgets.QDialog):
         try:
             if len(link_path) == 1 and link_path[0] == 'new':
                 if self._use_ai_agent_tab_menu_links_as_actions():
-                    raise ValueError(_('This menu is shown from the New button. Please use the New button at the bottom left.'))
+                    if self.ui.groupBox_ai_ribbon.isHidden():
+                        raise ValueError(_('This menu is shown from the New button. Please use the New button at the bottom left.'))
+                    raise ValueError(_('Choose an action in the New group on the ribbon.'))
                 self._popup_new_chat_menu()
                 return True
             if len(link_path) == 1 and link_path[0] == 'permissions':
@@ -2151,7 +2425,7 @@ class DialogAIChat(QtWidgets.QDialog):
     def _render_ai_agent_placeholder_html(self) -> str:
         """Render the AI Agent startup placeholder with current theme colors."""
 
-        text_color = self.ui.ai_output.palette().color(QPalette.ColorRole.Text).name()
+        text_color = self.transcript.palette().color(QPalette.ColorRole.Text).name()
         doc_font_size = self.app.settings["docfontsize"]
         doc_font_family = self.app.settings.get("docfont", self.app.settings["font"])
         ai_enabled = self.app.settings.get("ai_enable", "False") == "True"
@@ -2246,8 +2520,7 @@ class DialogAIChat(QtWidgets.QDialog):
 
     def _message_heading_html(self, heading_text: str) -> str:
         safe_heading = html_lib.escape(str(heading_text if heading_text is not None else ""))
-        heading_size = self.app.settings['fontsize'] + 1
-        return f'<div style="margin-top: 6px; font-size: {heading_size}pt;">⦿ <b>{safe_heading}</b></div>'
+        return f'<div style="margin-top: 6px;">⦿ <b>{safe_heading}</b></div>'
 
     def _ai_agent_heading_html(self, author: str = '', chat_idx: Optional[int] = None,
                                fallback_to_current: bool = False) -> str:
@@ -2266,34 +2539,31 @@ class DialogAIChat(QtWidgets.QDialog):
             id_, name, analysis_type, summary, date, analysis_prompt = chat
             tooltip_text = self._chat_tooltip_text(chat)
 
-            # Creating a new QListWidgetItem
-            if str(analysis_type).strip().lower() == 'code_analysis':
-                icon = code_analysis_icon(self.app)
-            elif str(analysis_type).strip().lower() == 'text_analysis':
-                icon = text_analysis_icon(self.app)
-            elif str(analysis_type).strip().lower() == 'topic_exploration':
-                icon = topic_exploration_icon(self.app)
-            elif self._is_agent_chat_type(analysis_type):
-                icon = general_chat_icon(self.app)
-            elif analysis_type == 'topic chat':
-                icon = topic_exploration_icon(self.app)
-            elif analysis_type == 'text chat':
-                icon = text_analysis_icon(self.app)
-            elif analysis_type == 'code chat':
-                icon = code_analysis_icon(self.app)
-            else: # unknown type, ignore this chat altogether
+            icon = self._chat_list_icon(analysis_type)
+            if icon is None:
                 continue
 
             item = QStandardItem(icon, self._display_chat_name(name, analysis_type))
             item.setToolTip(tooltip_text)
             item.setEditable(True)
             self.chat_list_model.appendRow(item)
-            #if i == self.current_chat_idx:
-            #    item.setSelected(True)
         if self.current_chat_idx >= len(self.chat_list):
             self.current_chat_idx = len(self.chat_list) - 1
         self._set_chat_list_current_row(self.current_chat_idx)
         self.chat_list_selection_changed(force_update=True)
+
+    def _chat_list_icon(self, analysis_type: str | None) -> QtGui.QIcon | None:
+        """Return the chat icon for a current or legacy analysis type."""
+        normalized_type = str(analysis_type).strip().lower()
+        if normalized_type == 'code_analysis' or analysis_type == 'code chat':
+            return code_analysis_icon(self.app, highlighted=False)
+        if normalized_type == 'text_analysis' or analysis_type == 'text chat':
+            return text_analysis_icon(self.app, highlighted=False)
+        if normalized_type == 'topic_exploration' or analysis_type == 'topic chat':
+            return topic_exploration_icon(self.app, highlighted=False)
+        if self._is_agent_chat_type(analysis_type):
+            return general_chat_icon(self.app, highlighted=False)
+        return None
 
     def _chat_tooltip_text(self, chat):
         """Build tooltip text for a chat list item."""
@@ -2325,8 +2595,8 @@ class DialogAIChat(QtWidgets.QDialog):
     def _refresh_chat_name_views(self):
         """Force visible chat-title widgets to repaint after a model update."""
 
-        self.ui.treeView_chat_list.viewport().update()
-        self.ui.treeView_chat_list.update()
+        self.ui.listView_chats.viewport().update()
+        self.ui.listView_chats.update()
         self.ui.comboBox_ai_chats.view().viewport().update()
         self.ui.comboBox_ai_chats.view().update()
         self.ui.comboBox_ai_chats.update()
@@ -2395,6 +2665,7 @@ class DialogAIChat(QtWidgets.QDialog):
         """Cancel any deferred streaming UI refresh."""
 
         self.ai_stream_render_pending = False
+        self._rendered_stream_preview = ''
         if self.ai_stream_render_timer.isActive():
             self.ai_stream_render_timer.stop()
 
@@ -2407,7 +2678,23 @@ class DialogAIChat(QtWidgets.QDialog):
             self.ai_stream_render_timer.start(300)
             return
         self.ai_stream_render_pending = False
-        self.update_chat_window()
+        preview = self._stream_preview_text()
+        if preview != self._rendered_stream_preview:
+            self.update_chat_window(focus_input=False, stream_preview=preview)
+
+    def _stream_preview_text(self) -> str:
+        """Return the visible preview for the active chat."""
+
+        run_id = getattr(self, 'current_streaming_run_id', '')
+        if not run_id or self.current_chat_idx != self.current_streaming_chat_idx:
+            return ''
+        output = self.app.ai.get_streaming_output(run_id)
+        if not output:
+            return ''
+        text = strip_think_blocks(output)
+        if text != output and not text.strip():
+            return _('Thinking...')
+        return self.replace_references(text, streaming=True)
 
     def _schedule_chat_window_refresh(self):
         """Coalesce chat-window refreshes for MCP progress updates."""
@@ -2426,7 +2713,7 @@ class DialogAIChat(QtWidgets.QDialog):
             return
         self._chat_window_refresh_pending = False
         self.history_update_message_list()
-        self.update_chat_window()
+        self.update_chat_window(focus_input=False)
 
     def _flush_user_message_before_ai_start(self, chat_idx: Optional[int] = None) -> None:
         """Render a freshly added user message before starting AI work."""
@@ -2436,7 +2723,7 @@ class DialogAIChat(QtWidgets.QDialog):
         if chat_idx != self.current_chat_idx or chat_idx < 0:
             return
         self.update_chat_window()
-        self.ui.ai_output.repaint()
+        self.transcript.repaint()
         self.ui.scrollArea_ai_output.viewport().repaint()
         QtWidgets.QApplication.processEvents()
 
@@ -2493,13 +2780,16 @@ class DialogAIChat(QtWidgets.QDialog):
         self._clear_stream_preview_buffers()
         return success
 
-    def new_chat(self, name, analysis_type, summary, analysis_prompt):
+    def new_chat(self, name: str, analysis_type: str, summary: str, analysis_prompt: str) -> None:
         if self.chat_history_conn is None:
             if self.app.project_path == "":
                 Message(self.app, _('AI Agent'), _('No project open.'), "warning").exec()
                 return
             self.init_ai_chat()
         self._clear_stream_preview_buffers()
+        if analysis_type in ("text_analysis", "topic_exploration", "code_analysis"):
+            # Store a single paragraph for new analyses. Existing summaries keep their original structure.
+            summary = " ".join(line.strip() for line in summary.splitlines() if line.strip())
         date = datetime.now()
         date_text = date.strftime('%Y-%m-%d %H:%M:%S')
         cursor = self.chat_history_conn.cursor()
@@ -3682,6 +3972,7 @@ class DialogAIChat(QtWidgets.QDialog):
                         status_kind="reflection",
                         signals=signals,
                         chat_idx=chat_idx,
+                        has_deferred_calls=bool(deferred_calls),
                     )
                 except TimeoutError:
                     latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')
@@ -3709,14 +4000,10 @@ class DialogAIChat(QtWidgets.QDialog):
                 reflection_methodology_gate = reflection_state["methodology_gate"]
                 methodology_gate = self._merge_methodology_gate(methodology_gate, reflection_methodology_gate)
                 reflection_action = reflection_state["action"]
-                reflection_next_step_note = reflection_state["next_step_note"]
                 continue_deferred_calls = reflection_state["continue_deferred_calls"]
                 revised_calls = reflection_state["revised_calls"]
                 proposed_next_calls = reflection_state["proposed_next_calls"]
-                short_reflection_note = self._short_reflection_next_step_note(
-                    reflection_summary,
-                    reflection_next_step_note,
-                )
+                short_reflection_note = self._short_reflection_note(reflection_summary)
                 if short_reflection_note != "":
                     self._emit_mcp_status_text(signals, chat_idx, short_reflection_note, status_kind="reflection")
                 if self._is_methodology_gate_blocking(reflection_methodology_gate):
@@ -3782,19 +4069,32 @@ class DialogAIChat(QtWidgets.QDialog):
                             planned_calls = []
                             stop_reason = "replanner_timeout"
                             break
-                        replan_summary = str(replan_data.get("plan_summary", "")).strip()
+                        replan_state = self._parse_mcp_planner_response(
+                            replan_data, allowed_methods, max_queued_calls, max_calls_per_round
+                        )
+                        replan_summary = replan_state["plan_summary"]
                         if replan_summary != "":
                             latest_plan_summary = replan_summary
                             self._emit_mcp_status_text(signals, chat_idx, replan_summary, status_kind="planning")
-                        replan_methodology_gate = self._extract_methodology_gate(replan_data)
+                        replan_methodology_gate = replan_state["methodology_gate"]
                         methodology_gate = self._merge_methodology_gate(methodology_gate, replan_methodology_gate)
                         if self._is_methodology_gate_blocking(replan_methodology_gate):
                             planned_calls = []
                             stop_reason = "methodology_" + replan_methodology_gate["decision"]
                             break
-                        revised_calls = self._normalize_mcp_calls(
-                            replan_data.get("calls", []), allowed_methods, max_queued_calls
-                        )
+                        replan_question = replan_state["decision_question"]
+                        if replan_state["action"] == "ask_user" and replan_question != "":
+                            planned_calls = []
+                            pending_user_decision = {
+                                "phase": "planning",
+                                "question": replan_question,
+                                "context": replan_state["decision_context"],
+                                "proposed_next_calls": replan_state["proposed_next_calls"],
+                            }
+                            result["direct_ai_message"] = replan_question
+                            stop_reason = "awaiting_user_decision"
+                            break
+                        revised_calls = replan_state["planned_calls"]
                     if len(revised_calls) == 0:
                         stop_reason = "no_more_valid_calls"
                         break
@@ -4477,6 +4777,7 @@ class DialogAIChat(QtWidgets.QDialog):
                         status_kind="reflection",
                         signals=signals,
                         chat_idx=chat_idx,
+                        has_deferred_calls=bool(deferred_calls_for_next_round),
                     )
                 except TimeoutError:
                     latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')
@@ -4504,14 +4805,10 @@ class DialogAIChat(QtWidgets.QDialog):
                 reflection_methodology_gate = reflection_state["methodology_gate"]
                 methodology_gate = self._merge_methodology_gate(methodology_gate, reflection_methodology_gate)
                 reflection_action = reflection_state["action"]
-                reflection_next_step_note = reflection_state["next_step_note"]
                 continue_deferred_calls = reflection_state["continue_deferred_calls"]
                 revised_calls = reflection_state["revised_calls"]
                 proposed_next_calls = reflection_state["proposed_next_calls"]
-                short_reflection_note = self._short_reflection_next_step_note(
-                    reflection_summary,
-                    reflection_next_step_note,
-                )
+                short_reflection_note = self._short_reflection_note(reflection_summary)
                 if short_reflection_note != "":
                     self._emit_mcp_status_text(signals, chat_idx, short_reflection_note, status_kind="reflection")
                 if self._is_methodology_gate_blocking(reflection_methodology_gate):
@@ -4536,17 +4833,11 @@ class DialogAIChat(QtWidgets.QDialog):
                     stop_reason = "final_answer"
                     break
 
+                if continue_deferred_calls and deferred_calls_for_next_round:
+                    revised_calls = self._merge_mcp_call_lists(
+                        revised_calls, deferred_calls_for_next_round, max_queued_calls
+                    )
                 current_round_calls, deferred_calls = self._split_mcp_call_queue(revised_calls, max_calls_per_round)
-                if continue_deferred_calls and len(deferred_calls) > 0:
-                    current_round_calls = self._merge_mcp_call_lists(current_round_calls, deferred_calls, max_calls_per_round)
-                if len(current_round_calls) == 0:
-                    if continue_deferred_calls and len(deferred_calls_for_next_round) > 0:
-                        current_round_calls, deferred_calls = self._split_mcp_call_queue(
-                            deferred_calls_for_next_round,
-                            max_calls_per_round,
-                        )
-                    else:
-                        deferred_calls = []
                 deferred_calls_for_next_round = list(deferred_calls)
                 if len(current_round_calls) == 0:
                     stop_reason = "no_more_valid_calls"
@@ -4722,7 +5013,9 @@ class DialogAIChat(QtWidgets.QDialog):
             summary = _('Analyzing the data coded as "{}" ({} matching segments in scope.)').format(code_name, segment_count)
             prompt_label = self._analysis_prompt_display_name_and_scope(prompt_record, 'code_analysis')
             summary += _('\nPrompt:') + f' {prompt_label}'
-            summary += _('\nMaterial:') + ' ' + self._code_analysis_filter_summary(file_ids, coder_names, filter_info)
+            summary += ' · ' + _('\nMaterial:').lstrip() + ' ' + self._code_analysis_filter_summary(
+                file_ids, coder_names, filter_info
+            )
             logger.debug('New code analysis chat.')
             self.new_chat(_('Code analysis') + f' "{code_name}"', 'code_analysis', summary, prompt_label)
             # warn if project memo empty 
@@ -4792,7 +5085,9 @@ data collected. This information will accompany every prompt sent to the AI, res
                 summary += _('\nDescription:') + f' {topic_description}'
             prompt_label = self._analysis_prompt_display_name_and_scope(prompt_record, 'topic_exploration')
             summary += _('\nPrompt:') + f' {prompt_label}'
-            summary += _('\nMaterial:') + ' ' + self._topic_exploration_filter_summary(file_ids, filter_info)
+            summary += ' · ' + _('\nMaterial:').lstrip() + ' ' + self._topic_exploration_filter_summary(
+                file_ids, filter_info
+            )
             logger.debug('New topic exploration chat.')
             self.new_chat(_('Topic exploration') + f' "{topic_name}"', 'topic_exploration', summary, prompt_label)
             # warn if project memo empty 
@@ -5286,6 +5581,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                         status_kind="reflection",
                         signals=signals,
                         chat_idx=chat_idx,
+                        has_deferred_calls=bool(deferred_calls_for_next_round),
                     )
                 except TimeoutError:
                     latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')
@@ -5313,14 +5609,10 @@ data collected. This information will accompany every prompt sent to the AI, res
                 reflection_methodology_gate = reflection_state["methodology_gate"]
                 methodology_gate = self._merge_methodology_gate(methodology_gate, reflection_methodology_gate)
                 reflection_action = reflection_state["action"]
-                reflection_next_step_note = reflection_state["next_step_note"]
                 continue_deferred_calls = reflection_state["continue_deferred_calls"]
                 revised_calls = reflection_state["revised_calls"]
                 proposed_next_calls = reflection_state["proposed_next_calls"]
-                short_reflection_note = self._short_reflection_next_step_note(
-                    reflection_summary,
-                    reflection_next_step_note,
-                )
+                short_reflection_note = self._short_reflection_note(reflection_summary)
                 if short_reflection_note != "":
                     self._emit_mcp_status_text(signals, chat_idx, short_reflection_note, status_kind="reflection")
                 if self._is_methodology_gate_blocking(reflection_methodology_gate):
@@ -5345,17 +5637,11 @@ data collected. This information will accompany every prompt sent to the AI, res
                     stop_reason = "final_answer"
                     break
 
+                if continue_deferred_calls and deferred_calls_for_next_round:
+                    revised_calls = self._merge_mcp_call_lists(
+                        revised_calls, deferred_calls_for_next_round, max_queued_calls
+                    )
                 current_round_calls, deferred_calls = self._split_mcp_call_queue(revised_calls, max_calls_per_round)
-                if continue_deferred_calls and len(deferred_calls) > 0:
-                    current_round_calls = self._merge_mcp_call_lists(current_round_calls, deferred_calls, max_calls_per_round)
-                if len(current_round_calls) == 0:
-                    if continue_deferred_calls and len(deferred_calls_for_next_round) > 0:
-                        current_round_calls, deferred_calls = self._split_mcp_call_queue(
-                            deferred_calls_for_next_round,
-                            max_calls_per_round,
-                        )
-                    else:
-                        deferred_calls = []
                 deferred_calls_for_next_round = list(deferred_calls)
                 if len(current_round_calls) == 0:
                     stop_reason = "no_more_valid_calls"
@@ -5527,9 +5813,7 @@ data collected. This information will accompany every prompt sent to the AI, res
         self._start_mcp_agent_worker(messages, chat_idx, self._mcp_text_analysis_worker, bootstrap_spec)
         
     def delete_chat(self):
-        """Deletes the currently selected chat, connected to the button
-           'pushButton_delete'
-        """
+        """Delete the selected chats after confirmation."""
         selected_rows = self._selected_chat_rows()
         if len(selected_rows) == 0:
             return
@@ -5592,43 +5876,23 @@ data collected. This information will accompany every prompt sent to the AI, res
             runtime_status_bar_text(self.app, mcp_active)
         )
 
-    def on_ai_output_scroll(self, value):
-        """Normally, if the AI is generating text, the scrollArea_ai_output scrolls to the bottom
-        automatically so that the new text becomes visible. 
-        This function ensures the if the user scroll up during the text generation, the auto
-        scrolling stops. 
-        If the user scroll back down the the end, the auto scrolling is re-enabled. 
+    def on_ai_output_scroll(self, value: int) -> None:
+        """Resume following messages when the reader returns to the bottom."""
+        self.ai_output_autoscroll = value == self.ui.scrollArea_ai_output.verticalScrollBar().maximum()
 
-        Args:
-            value (int): current scroll position
-        """
-        max_value = self.ui.scrollArea_ai_output.verticalScrollBar().maximum()
-        if value >= max_value:
-            self.ai_output_autoscroll = True
-        else:
-            self.ai_output_autoscroll = False
+    def _follow_ai_output_bottom(self) -> None:
+        """Keep the viewport at the bottom as the transcript layout grows."""
+        if self._follow_ai_output_layout and self.ai_output_autoscroll and not self.transcript.selecting:
+            scrollbar = self.ui.scrollArea_ai_output.verticalScrollBar()
+            scrollbar.setValue(scrollbar.maximum())
 
-    def _build_ai_output_document(self, width_px):
-        """Build a QTextDocument for the current chat HTML at the given layout width."""
+    def _pause_ai_output_follow(self) -> None:
+        """Keep the disclosure in place when work steps are opened or closed."""
+        self._follow_ai_output_layout = False
 
-        html_text = self.ui.ai_output.text()
-        if html_text is None or html_text == '':
-            return None
-        try:
-            width = max(1, int(width_px))
-        except (TypeError, ValueError):
-            width = max(1, int(self.ui.ai_output.width()))
-        doc = QtGui.QTextDocument()
-        doc.setDefaultFont(self.ui.ai_output.font())
-        doc.setHtml(html_text)
-        doc.setTextWidth(float(width))
-        return doc
-
-    def _document_y_for_char_position(self, doc, char_pos):
+    def _document_y_for_char_position(self, doc: QtGui.QTextDocument, char_pos: int) -> float:
         """Return vertical y-coordinate for a character position in a QTextDocument."""
 
-        if doc is None:
-            return 0.0
         max_pos = max(0, int(doc.characterCount()) - 1)
         pos = max(0, min(int(char_pos), max_pos))
         block = doc.findBlock(pos)
@@ -5644,31 +5908,34 @@ data collected. This information will accompany every prompt sent to the AI, res
             line = layout.lineAt(max(0, layout.lineCount() - 1))
         return block_top + float(line.y())
 
-    def capture_ai_output_top_anchor(self):
-        """Capture a width-independent anchor representing the top visible text position."""
+    def _ai_output_label_top(self, label: QtWidgets.QLabel) -> int:
+        """Return the document origin within the scrollable transcript."""
+        return label.mapTo(self.ui.scrollArea_ai_output_contents, label.contentsRect().topLeft()).y()
 
+    def capture_ai_output_top_anchor(self) -> dict[str, Any]:
+        """Capture the top visible message and character before a width change."""
         bar = self.ui.scrollArea_ai_output.verticalScrollBar()
-        scroll_value = int(bar.value())
-        max_value = int(bar.maximum())
-        if max_value <= 0:
+        scroll_value = bar.value()
+        if bar.maximum() == 0 or scroll_value == 0:
             return {'mode': 'top'}
-        if scroll_value >= max(0, max_value - 2):
+        if scroll_value >= bar.maximum() - 2:
             return {'mode': 'bottom'}
-        doc = self._build_ai_output_document(self.ui.ai_output.width())
-        if doc is None:
-            return {'mode': 'value', 'value': scroll_value}
-        pos = int(doc.documentLayout().hitTest(
-            QtCore.QPointF(1.0, float(scroll_value) + 1.0),
-            QtCore.Qt.HitTestAccuracy.FuzzyHit
-        ))
-        if pos < 0:
-            pos = 0
-        y_pos = self._document_y_for_char_position(doc, pos)
-        offset = float(scroll_value) - y_pos
-        return {'mode': 'char', 'char_pos': int(pos), 'offset': float(offset)}
+        for index, label in enumerate(self.transcript.labels):
+            top = self._ai_output_label_top(label)
+            if scroll_value >= top + label.contentsRect().height():
+                continue
+            doc = label.text_document()
+            local_y = scroll_value - top
+            pos = doc.documentLayout().hitTest(
+                QtCore.QPointF(1.0, max(0, local_y)), Qt.HitTestAccuracy.FuzzyHit
+            )
+            pos = max(0, pos)
+            offset = local_y - self._document_y_for_char_position(doc, pos)
+            return {'mode': 'message', 'index': index, 'char_pos': pos, 'offset': offset}
+        return {'mode': 'value', 'value': scroll_value}
 
-    def restore_ai_output_top_anchor(self, anchor):
-        """Restore a previously captured top-text anchor after layout/width changes."""
+    def restore_ai_output_top_anchor(self, anchor: dict[str, Any]) -> None:
+        """Restore a transcript anchor after the chat is moved or resized."""
 
         if not isinstance(anchor, dict):
             return
@@ -5680,33 +5947,26 @@ data collected. This information will accompany every prompt sent to the AI, res
         if mode == 'top':
             bar.setValue(0)
             return
-        if mode == 'char':
-            doc = self._build_ai_output_document(self.ui.ai_output.width())
-            if doc is None:
-                return
-            char_pos = int(anchor.get('char_pos', 0))
-            offset = float(anchor.get('offset', 0.0))
-            y_pos = self._document_y_for_char_position(doc, char_pos)
-            target = int(round(y_pos + offset))
-            target = max(0, min(target, int(bar.maximum())))
-            bar.setValue(target)
-            return
+        if mode == 'message' and anchor['index'] < len(self.transcript.labels):
+            label = self.transcript.labels[anchor['index']]
+            doc = label.text_document()
+            y_pos = self._document_y_for_char_position(doc, anchor['char_pos'])
+            bar.setValue(round(self._ai_output_label_top(label) + y_pos + anchor['offset']))
         if mode == 'value':
-            target = int(anchor.get('value', 0))
-            target = max(0, min(target, int(bar.maximum())))
-            bar.setValue(target)
+            bar.setValue(anchor['value'])
 
-    def update_chat_window(self, scroll_to_bottom=True):
-        """load current chat into self.ai_output"""
-        if getattr(self, '_multi_chat_selection_active', False):
-            self.ui.ai_output.setAlignment(
-                QtCore.Qt.AlignmentFlag.AlignTop
-                | QtCore.Qt.AlignmentFlag.AlignLeading
-                | QtCore.Qt.AlignmentFlag.AlignLeft
-            )
-            self.ui.ai_output.setText('')
-            self.ui.plainTextEdit_question.setEnabled(False)
-            self.ui.pushButton_question.setEnabled(False)
+    def update_chat_window(self, scroll_to_bottom: bool = True, *, focus_input: bool = True,
+                           stream_preview: Optional[str] = None) -> None:
+        """Render the current conversation and refresh the chat controls."""
+        self._transcript_message_rows.clear()
+        multi_selection = getattr(self, '_multi_chat_selection_active', False)
+        question_enabled = not multi_selection and (self.current_chat_idx >= 0 or self.chat_history_conn is not None)
+        self.ui.plainTextEdit_question.setEnabled(question_enabled)
+        self.ui.pushButton_question.setEnabled(question_enabled)
+        self._question_prompts_menu.setEnabled(question_enabled)
+        self._follow_ai_output_layout = scroll_to_bottom and self.current_chat_idx >= 0 and not multi_selection
+        if multi_selection:
+            self.transcript.set_messages(None, [])
             self.ui.scrollArea_ai_output.verticalScrollBar().setValue(0)
             if hasattr(self, "_prompt_reference_highlighter"):
                 self._prompt_reference_highlighter.rehighlight()
@@ -5714,20 +5974,11 @@ data collected. This information will accompany every prompt sent to the AI, res
         if self.current_chat_idx > -1:
             self.is_updating_chat_window = True
             try:
-                html_parts = []
-                self.ui.ai_output.setAlignment(
-                    QtCore.Qt.AlignmentFlag.AlignBottom
-                    | QtCore.Qt.AlignmentFlag.AlignLeading
-                    | QtCore.Qt.AlignmentFlag.AlignLeft
-                )
-                self.ui.plainTextEdit_question.setEnabled(True)
-                self.ui.pushButton_question.setEnabled(True)
+                messages: list[tuple[str, str]] = []
                 chat = self.chat_list[self.current_chat_idx]
                 id_, name, analysis_type, summary, date, analysis_prompt = chat
                 if hasattr(self, "_prompt_reference_highlighter"):
                     self._prompt_reference_highlighter.rehighlight()
-                if self._is_agent_chat_type(analysis_type):
-                    self._refresh_prompt_completion_records()
                 if analysis_type == 'text chat':
                     # Extract doc info from the summary field:
                     doc_info_pattern = r'<a href="quote:(\d+)_(\d+)_(\d+)">(.+?)</a>'
@@ -5759,148 +6010,107 @@ data collected. This information will accompany every prompt sent to the AI, res
                     self.ai_text_doc_name = None
                     self.ai_text_text = ''
 
-                # Show title
-                html_parts.append(f'<h1 style={self.ai_info_style}>{self._display_chat_name(name, analysis_type)}</h1>')
-                summary_br = self._render_chat_summary(summary, analysis_type)
-                display_type = self._display_chat_type_label(analysis_type, preserve_legacy_general=True)
-                if not self._is_agent_chat_type(analysis_type):
-                    html_parts.append(
-                        f"<p style={self.ai_info_style}><b>{_('Type:')}</b> {display_type}<br /><b>{_('Summary:')}</b> {summary_br}<br /><b>{_('Date:')}</b> {date}<br /><b>{_('Prompt:')}</b> {self._render_plain_text_with_prompt_refs(analysis_prompt, style_role='info')}</p>"
-                    )
-                else:
-                    html_parts.append(
-                        f"<p style={self.ai_info_style}><b>{_('Type:')}</b> {display_type}<br /><b>{_('Summary:')}</b> {summary_br}<br /><b>{_('Date:')}</b> {date}</p>"
-                    )
-                # Show chat messages:
-                agent_status_lines = []
+                messages.append(("header", self._render_chat_header(name, analysis_type, summary, date, analysis_prompt)))
+                # Show chat messages.
+                agent_work: dict[int, AgentWork] = {}
+                agent_status_lines: list[str] = []
+                first_status_id = 0
                 agent_status_author = ''
-                markdown_hr_width = max(
-                    1,
-                    max(self.ui.ai_output.width(), self.ui.scrollArea_ai_output.viewport().width()) - 24
-                )
 
-                def flush_agent_status_block():
-                    nonlocal agent_status_lines, agent_status_author
-                    if len(agent_status_lines) == 0:
-                        return
-                    # body = '<br />'.join(agent_status_lines)
+                def flush_agent_status_block(*, running: bool = False, answer_author: str | None = None) -> bool:
+                    if not agent_status_lines:
+                        return False
+                    heading = self._ai_agent_heading_html(
+                        answer_author or agent_status_author, chat_idx=self.current_chat_idx
+                    )
+                    agent_work[len(messages)] = AgentWork(
+                        message_id=first_status_id,
+                        heading_html=f'<div style={self.ai_message_style}>{heading}</div>',
+                        caption=_("Work steps ({count})").format(count=len(agent_status_lines)),
+                        caption_color=self.ai_status_color,
+                        running=running,
+                    )
                     body = "".join(agent_status_lines)
-                    block = f'{self._ai_agent_heading_html(agent_status_author, chat_idx=self.current_chat_idx)}<ul>{body}</ul>'
-                    html_parts.append(f'<p style={self.ai_status_style}>{block}</p>')
-                    agent_status_lines = []
-                    agent_status_author = ''
+                    messages.append(("status", f'<div style={self.ai_status_style}><ul>{body}</ul></div>'))
+                    agent_status_lines.clear()
+                    return True
 
                 for msg in self.chat_msg_list:
                     msg_type = str(msg[2])
                     if msg_type == 'agent_status':
                         raw_status = str(msg[4] if msg[4] is not None else '')
-                        status_kind = ''
                         status_text = raw_status
                         try:
                             status_payload = json.loads(raw_status)
-                        except Exception:
+                        except ValueError:
                             status_payload = None
                         if isinstance(status_payload, dict):
-                            status_kind = str(status_payload.get("kind", "")).strip().lower()
                             status_text = str(status_payload.get("text", "")).strip()
                         status_line = self._render_plain_text_with_prompt_refs(status_text, include_prompt_labels=True, style_role="status")
                         if status_line.strip() == '':
                             continue
-                        if status_kind in ('planning', 'reflection'):
-                            status_line = f'<li>{status_line}</li>'
-                        else:
-                            status_line = f'<li>{status_line}</li>'
-                        status_author = str(msg[3] if msg[3] is not None else '').strip()
-                        if status_author == '':
-                            status_author = 'unknown'
-                        if len(agent_status_lines) > 0 and status_author != agent_status_author:
-                            flush_agent_status_block()
-                        if agent_status_author == '':
-                            agent_status_author = status_author
-                        agent_status_lines.append(status_line)
+                        if not agent_status_lines:
+                            first_status_id = msg[0]
+                            agent_status_author = str(msg[3] or '').strip() or 'unknown'
+                        agent_status_lines.append(f'<li>{status_line}</li>')
                         continue
 
                     # Only visible non-status message types flush the buffered status block.
+                    joins_work = False
                     if msg_type in ('user', 'ai', 'info'):
-                        flush_agent_status_block()
+                        joins_work = flush_agent_status_block(answer_author=msg[3] if msg_type == 'ai' else None)
+
+                    if msg_type in ('user', 'ai'):
+                        self._transcript_message_rows[msg[0]] = len(messages)
 
                     if msg_type == 'user':
-                        txt = self._render_user_markdown_to_html(
-                            msg[4],
-                            hr_color=self.ai_user_color,
-                            hr_width_px=markdown_hr_width,
-                        )
-                        author = msg[3]
-                        if author is None or author == '':
-                            author = 'unkown'
-                        heading = f'{_("User")} ({author}):'
-                        txt = f'{self._message_heading_html(heading)}{txt}'
-                        html_parts.append(f'<p style={self.ai_user_style}>{txt}</p>')
+                        txt = self._render_markdown_with_prompt_refs(msg[4])
+                        author = msg[3] or _("User")
+                        heading = self._message_heading_html(f'{author}:')
+                        messages.append(("user", f'<div style={self.ai_message_style}>{heading}{txt}</div>'))
                     elif msg_type == 'ai':
-                        txt = self._render_markdown_with_prompt_refs(
-                            msg[4],
-                            hr_color=self.ai_response_color,
-                            hr_width_px=markdown_hr_width,
-                            style_role="ai",
-                        )
-                        author = msg[3]
-                        txt = f'{self._ai_agent_heading_html(author, chat_idx=self.current_chat_idx)}{txt}'
-                        html_parts.append(f'<p style={self.ai_response_style}>{txt}</p>')
+                        txt = self._render_markdown_with_prompt_refs(msg[4], style_role="ai")
+                        if not joins_work:
+                            txt = self._ai_agent_heading_html(msg[3], chat_idx=self.current_chat_idx) + txt
+                        messages.append(("ai", f'<div style={self.ai_message_style}>{txt}</div>'))
                     elif msg_type == 'info':
                         txt = self._message_heading_html(_("Info:"))
-                        txt += self._render_markdown_with_prompt_refs(
-                            msg[4],
-                            hr_width_px=markdown_hr_width,
-                            style_role="info",
-                        )
-                        html_parts.append(f'<p style={self.ai_info_style}>{txt}</p>')
-                flush_agent_status_block()
+                        txt += self._render_markdown_with_prompt_refs(msg[4], style_role="info")
+                        messages.append(("info", f'<div style={self.ai_info_style}>{txt}</div>'))
                 # add partially streamed ai response if needed
-                streaming_run_id = str(getattr(self, 'current_streaming_run_id', '')).strip()
-                streaming_output = ''
-                if streaming_run_id != '':
-                    streaming_output = self.app.ai.get_streaming_output(streaming_run_id)
-                if self.current_chat_idx == self.current_streaming_chat_idx and len(streaming_output) > 0:
-                    txt = streaming_output
-                    txt = strip_think_blocks(txt)
-                    if len(streaming_output) != len(txt) and len(txt) == 0:
-                        txt = _('Thinking...')
-                    txt = self.replace_references(txt, streaming=True)
-                    txt = self._render_markdown_with_prompt_refs(
-                        txt,
-                        hr_color=self.ai_response_color,
-                        hr_width_px=markdown_hr_width,
-                        style_role="ai",
-                    )
-                    txt = f'{self._ai_agent_heading_html(chat_idx=self.current_chat_idx, fallback_to_current=True)}{txt}'
-                    html_parts.append(f'<div style={self.ai_response_style}>{txt}</div>')
-                elif not self._chat_scope_active(self.current_chat_idx): # streaming finished, add actions
+                if stream_preview is None:
+                    stream_preview = self._stream_preview_text()
+                scope_active = self._chat_scope_active(self.current_chat_idx)
+                thinking_preview = stream_preview == _('Thinking...')
+                joins_work = flush_agent_status_block(
+                    running=(scope_active or thinking_preview) and (not stream_preview or thinking_preview)
+                )
+                if stream_preview and not (joins_work and thinking_preview):
+                    txt = self._render_markdown_with_prompt_refs(stream_preview, style_role="ai")
+                    if not joins_work:
+                        txt = self._ai_agent_heading_html(chat_idx=self.current_chat_idx, fallback_to_current=True) + txt
+                    messages.append(("ai", f'<div style={self.ai_message_style}>{txt}</div>'))
+                elif not stream_preview and not scope_active: # streaming finished, add actions
                     actions_list = []
                     if analysis_type == 'topic chat':
                         actions_list.extend(self.topic_chat_get_actions())                        
                     if len(actions_list):
-                        # html += f'<p style={self.ai_actions_style}>&nbsp;</p>'
                         button_color = self.ui.pushButton_question.palette().color(QPalette.ColorRole.Button).name()
                         actions_html = '<table border="0" cellspacing="3" cellpadding="10"><tr>'
                         for action in actions_list:
                             actions_html += f'<td style="background-color: {button_color}">{action}</td>'
                         actions_html += '</tr></table>' 
-                        html_parts.append(f'<p style={self.ai_actions_style}>{actions_html}</p>')
-                self.ui.ai_output.setText(''.join(html_parts))
+                        messages.append(("actions", f'<div style={self.ai_actions_style}>{actions_html}</div>'))
+                self.transcript.set_messages(id_, messages, agent_work=agent_work)
+                self._rendered_stream_preview = stream_preview
             finally:
                 if scroll_to_bottom:
-                    self.ai_output_scroll_to_bottom()
-                    self.ui.plainTextEdit_question.setFocus()
+                    self._follow_ai_output_bottom()
+                    if focus_input:
+                        self.ui.plainTextEdit_question.setFocus()
                 self.is_updating_chat_window = False
         else:
-            self.ui.ai_output.setAlignment(
-                QtCore.Qt.AlignmentFlag.AlignTop
-                | QtCore.Qt.AlignmentFlag.AlignLeading
-                | QtCore.Qt.AlignmentFlag.AlignLeft
-            )
-            self.ui.ai_output.setText(self._render_ai_agent_placeholder_html())
-            self.ui.plainTextEdit_question.setEnabled(False)
-            self.ui.pushButton_question.setEnabled(False)
+            self.transcript.set_messages(None, [("placeholder", self._render_ai_agent_placeholder_html())])
             self.ui.scrollArea_ai_output.verticalScrollBar().setValue(0)
             if hasattr(self, "_prompt_reference_highlighter"):
                 self._prompt_reference_highlighter.rehighlight()
@@ -5980,7 +6190,7 @@ data collected. This information will accompany every prompt sent to the AI, res
         analysis_type = str(self._chat_analysis_type(chat_idx)).strip().lower()
         if analysis_type == 'text chat' and self.ai_text_doc_id is not None:
             return self._replace_text_references(res, streaming=streaming)
-        candidates = self._collect_ref_candidates(chat_idx)
+        candidates = [] if streaming else self._collect_ref_candidates(chat_idx)
         return self._replace_references_from_candidates(
             res,
             candidates,
@@ -5989,7 +6199,7 @@ data collected. This information will accompany every prompt sent to the AI, res
         )
 
     def _chat_list_current_row(self):
-        index = self.ui.treeView_chat_list.currentIndex()
+        index = self.ui.listView_chats.currentIndex()
         if index.isValid():
             return index.row()
         return -1
@@ -5997,7 +6207,7 @@ data collected. This information will accompany every prompt sent to the AI, res
     def _selected_chat_rows(self) -> list[int]:
         """Return sorted selected chat rows from the left chat list."""
 
-        selection_model = self.ui.treeView_chat_list.selectionModel()
+        selection_model = self.ui.listView_chats.selectionModel()
         if selection_model is None:
             return []
         rows = {
@@ -6010,14 +6220,14 @@ data collected. This information will accompany every prompt sent to the AI, res
     def select_all_chats(self) -> None:
         """Select all chats in the full tab chat list."""
 
-        if self.ui.treeView_chat_list.selectionMode() != QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection:
+        if self.ui.listView_chats.selectionMode() != QtWidgets.QAbstractItemView.SelectionMode.ExtendedSelection:
             return
         if self.chat_list_model.rowCount() == 0:
             return
-        self.ui.treeView_chat_list.selectAll()
+        self.ui.listView_chats.selectAll()
 
     def _set_chat_list_current_row(self, row):
-        selection_model = self.ui.treeView_chat_list.selectionModel()
+        selection_model = self.ui.listView_chats.selectionModel()
         if row is None or row < 0 or row >= self.chat_list_model.rowCount():
             with QtCore.QSignalBlocker(self.ui.comboBox_ai_chats):
                 self.ui.comboBox_ai_chats.setCurrentIndex(-1)
@@ -6027,7 +6237,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                     QtCore.QModelIndex(),
                     QtCore.QItemSelectionModel.SelectionFlag.NoUpdate
                 )
-            self.ui.treeView_chat_list.setCurrentIndex(QtCore.QModelIndex())
+            self.ui.listView_chats.setCurrentIndex(QtCore.QModelIndex())
             return
         with QtCore.QSignalBlocker(self.ui.comboBox_ai_chats):
             self.ui.comboBox_ai_chats.setCurrentIndex(row)
@@ -6039,7 +6249,16 @@ data collected. This information will accompany every prompt sent to the AI, res
                 | QtCore.QItemSelectionModel.SelectionFlag.Rows
             )
         else:
-            self.ui.treeView_chat_list.setCurrentIndex(index)
+            self.ui.listView_chats.setCurrentIndex(index)
+
+    def _update_chat_management_buttons(self, selection_count: int) -> None:
+        """Match the ribbon actions to the chat list context menu."""
+        can_search = self.chat_history_conn is not None and bool(self.chat_list)
+        self.ui.toolButton_search_chats.setEnabled(can_search)
+        self.shortcut_search_chats.setEnabled(can_search)
+        self.ui.toolButton_rename_chat.setEnabled(selection_count == 1)
+        self.ui.toolButton_export_chat.setEnabled(selection_count == 1)
+        self.ui.toolButton_delete_chat.setEnabled(selection_count > 0)
 
     def chat_list_selection_changed(self, selected=None, deselected=None, force_update=False):
         self._dismiss_prompt_completion(accept=False)
@@ -6048,7 +6267,7 @@ data collected. This information will accompany every prompt sent to the AI, res
         current_row = selected_rows[0] if len(selected_rows) == 1 else -1
         with QtCore.QSignalBlocker(self.ui.comboBox_ai_chats):
             self.ui.comboBox_ai_chats.setCurrentIndex(current_row)
-        self.ui.pushButton_delete.setEnabled(len(selected_rows) > 0)
+        self._update_chat_management_buttons(len(selected_rows))
         self._multi_chat_selection_active = len(selected_rows) > 1
         if self._multi_chat_selection_active:
             self.chat_msg_list.clear()
@@ -6059,7 +6278,6 @@ data collected. This information will accompany every prompt sent to the AI, res
         if self._cancel_chat_scope(self.current_chat_idx, ask=True):
             # AI generation is either finished or canceled, we can change to another chat
             self.current_chat_idx = current_row
-            self.ui.pushButton_delete.setEnabled(self.current_chat_idx > -1)
             self.history_update_message_list()
             self.update_chat_window(scroll_to_bottom=False)
             if self.current_chat_idx > -1:
@@ -6086,7 +6304,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             self._refresh_chat_name_views()
 
     def open_context_menu(self, position):
-        index = self.ui.treeView_chat_list.indexAt(position)
+        index = self.ui.listView_chats.indexAt(position)
         if index.isValid() and index.row() not in self._selected_chat_rows():
             self._set_chat_list_current_row(index.row())
         context_menu = QtWidgets.QMenu(self)
@@ -6113,13 +6331,8 @@ data collected. This information will accompany every prompt sent to the AI, res
                 context_menu.addAction(delete_action)
                 delete_action.triggered.connect(self.delete_chat)
 
-            # The search function will be implemented later:
-            # search_action = QAction("Search all Chats", self)
-            # context_menu.addAction(search_action)
-            # search_action.triggered.connect(self.search_chat)
-
         if len(context_menu.actions()) > 0:
-            context_menu.exec(self.ui.treeView_chat_list.viewport().mapToGlobal(position))
+            context_menu.exec(self.ui.listView_chats.viewport().mapToGlobal(position))
 
     def edit_title(self):
         """Edit the title of the current chat"""
@@ -6135,7 +6348,7 @@ data collected. This information will accompany every prompt sent to the AI, res
 
     def export_chat(self):
         """Export the current chat into a html or txt file"""
-        chat_content = self.ui.ai_output.text()
+        chat_content = self.transcript.html_content()
         default_file_name = self._display_chat_name(
             self.chat_list[self.current_chat_idx][1],
             self.chat_list[self.current_chat_idx][2],
@@ -6165,29 +6378,171 @@ data collected. This information will accompany every prompt sent to the AI, res
         with open(file_name, 'w', encoding='utf-8') as file:
             file.write(plain_text_content)        
     
-    """    
-    def search_chat(self):
-        # Fulll text search over all chats, will be implemented later
-        index = self.ui.treeView_chat_list.currentIndex()
-        if index.isValid():
-            print(f"Searching chat: {index.data()}")
-    """
+    def search_chat(self) -> None:
+        """Find text in saved chats and open the selected result."""
+        if self.chat_history_conn is None:
+            return
+
+        dialog = QtWidgets.QDialog(self)
+        ui = Ui_Dialog_ai_chat_search()
+        ui.setupUi(dialog)
+        dialog.setStyleSheet(self.font)
+        results = ui.treeWidget_results
+        results.header().setSectionResizeMode(0, QtWidgets.QHeaderView.ResizeMode.Interactive)
+        results.setColumnWidth(0, 205)
+        results.setItemDelegateForColumn(1, ChatSearchExcerptDelegate(results))
+        current_chat_id = None if self._multi_chat_selection_active else self._chat_id_for_index()
+        if current_chat_id is None:
+            ui.checkBox_all_chats.setChecked(True)
+            ui.checkBox_all_chats.setEnabled(False)
+        open_button = ui.buttonBox.button(QtWidgets.QDialogButtonBox.StandardButton.Open)
+        open_button.setEnabled(False)
+        open_button.setAutoDefault(False)
+        results.currentItemChanged.connect(lambda item, previous: open_button.setEnabled(item is not None))
+        ui.buttonBox.accepted.connect(dialog.accept)
+        ui.buttonBox.rejected.connect(dialog.reject)
+        results.itemActivated.connect(dialog.accept)
+
+        def clear_results() -> None:
+            results.clear()
+            ui.label_status.clear()
+            ui.pushButton_search.setEnabled(bool(ui.lineEdit_query.text().strip()))
+
+        def run_search() -> None:
+            clear_results()
+            words = ui.lineEdit_query.text().split()
+            if not words:
+                return
+            expression = r'\s+'.join(re.escape(word) for word in words)
+            if ui.checkBox_whole_words.isChecked():
+                expression = rf'(?<!\w){expression}(?!\w)'
+            flags = 0 if ui.checkBox_match_case.isChecked() else re.IGNORECASE
+            pattern = re.compile(expression, flags)
+            chat_id_filter = None if ui.checkBox_all_chats.isChecked() else current_chat_id
+            QtWidgets.QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            try:
+                matches = self._find_chat_matches(pattern, chat_id_filter)
+            except sqlite3.Error:
+                logger.exception("Could not search chat history")
+                ui.label_status.setText(_("Could not search chat history."))
+                return
+            finally:
+                QtWidgets.QApplication.restoreOverrideCursor()
+            chats = {chat_id: (self._display_chat_name(name, analysis_type), analysis_type)
+                     for chat_id, name, analysis_type, *_ in self.chat_list}
+            items = []
+            previous_chat_id = None
+            for match in matches:
+                title, analysis_type = chats[match.chat_id]
+                first_in_chat = match.chat_id != previous_chat_id
+                before, matched_text, after = match.excerpt()
+                item = QtWidgets.QTreeWidgetItem([title if first_in_chat else "", before + matched_text + after])
+                item.setData(0, Qt.ItemDataRole.UserRole, match)
+                # Qt's text layout uses UTF-16 offsets.
+                item.setData(1, Qt.ItemDataRole.UserRole, (
+                    len(before.encode("utf-16-le")) // 2, len(matched_text.encode("utf-16-le")) // 2
+                ))
+                if first_in_chat:
+                    icon = self._chat_list_icon(analysis_type)
+                    if icon is not None:
+                        item.setIcon(0, icon)
+                item.setToolTip(0, f"<qt>{html_lib.escape(title)}</qt>")
+                item.setToolTip(1, f"<qt>{html_lib.escape(before)}<b>{html_lib.escape(matched_text)}</b>"
+                                   f"{html_lib.escape(after)}</qt>")
+                items.append(item)
+                previous_chat_id = match.chat_id
+            results.addTopLevelItems(items)
+            if items:
+                results.setCurrentItem(items[0])
+                ui.label_status.setText(_("Matches found: {count}").format(count=len(items)))
+            else:
+                ui.label_status.setText(_("No matching chats or messages found."))
+
+        ui.lineEdit_query.textChanged.connect(clear_results)
+        for checkbox in (ui.checkBox_match_case, ui.checkBox_whole_words, ui.checkBox_all_chats):
+            checkbox.toggled.connect(run_search)
+        ui.pushButton_search.clicked.connect(run_search)
+        ui.lineEdit_query.setFocus()
+        if dialog.exec() and results.currentItem() is not None:
+            self._open_chat_match(results.currentItem().data(0, Qt.ItemDataRole.UserRole))
+        dialog.deleteLater()
+
+    def _find_chat_matches(self, pattern: re.Pattern[str], current_chat_id: int | None) -> list[ChatSearchMatch]:
+        """Find every title and message occurrence, grouped in chat list order."""
+        titles = {chat_id: self._display_chat_name(name, analysis_type)
+                  for chat_id, name, analysis_type, *_ in self.chat_list
+                  if current_chat_id is None or chat_id == current_chat_id}
+        message_matches: dict[int, list[ChatSearchMatch]] = {}
+        document = QtGui.QTextDocument()
+        sql = "SELECT chat_id, id, msg_type, msg_content FROM chat_messages WHERE msg_type IN ('user', 'ai')"
+        params = ()
+        if current_chat_id is not None:
+            sql += " AND chat_id = ?"
+            params = (current_chat_id,)
+        rows = self.chat_history_conn.execute(sql + " ORDER BY id", params)
+        for chat_id, message_id, role, content in rows:
+            if chat_id not in titles:
+                continue
+            document.setHtml(self._render_markdown_with_prompt_refs(content, style_role=role))
+            plain_text = document.toPlainText().strip()
+            for match in pattern.finditer(plain_text):
+                message_matches.setdefault(chat_id, []).append(
+                    ChatSearchMatch(chat_id, message_id, plain_text, *match.span())
+                )
+
+        matches = []
+        for chat_id, title in titles.items():
+            for match in pattern.finditer(title):
+                matches.append(ChatSearchMatch(chat_id, None, title, *match.span()))
+            matches.extend(message_matches.get(chat_id, []))
+        return matches
+
+    def _open_chat_match(self, match: ChatSearchMatch) -> None:
+        """Open a chat and reveal the exact matching span after layout."""
+        row = self.find_chat_idx(match.chat_id)
+        if row is None:
+            return
+        self._set_chat_list_current_row(row)
+        if self.current_chat_idx != row or self._multi_chat_selection_active:
+            return
+        self.transcript.clear_search_highlight()
+        if match.message_id is None:
+            return
+
+        def scroll_to_match() -> None:
+            if self._chat_id_for_index() != match.chat_id or self._multi_chat_selection_active:
+                return
+            message_row = self._transcript_message_rows.get(match.message_id)
+            if message_row is None or message_row >= len(self.transcript.labels):
+                return
+            label = self.transcript.labels[message_row]
+            plain_text = label.text_document().toPlainText()
+            # The rendered label may prepend the author's heading to the searchable body.
+            body_start = plain_text.rfind(match.text)
+            if body_start < 0:
+                return
+            start = len(plain_text[:body_start + match.start].encode("utf-16-le")) // 2
+            end = start + len(match.text[match.start:match.end].encode("utf-16-le")) // 2
+            self._follow_ai_output_layout = False
+            self.transcript.highlight_search_match(message_row, start, end)
+            # Refresh the scroll range when switching chats leaves the viewport size unchanged.
+            self.transcript.message_layout.activate()
+            self.ui.chat_output_layout.activate()
+            QtCore.QCoreApplication.sendEvent(
+                self.ui.scrollArea_ai_output, QtCore.QEvent(QtCore.QEvent.Type.LayoutRequest)
+            )
+            context = min(36, self.ui.scrollArea_ai_output.viewport().height() // 5)
+            self.restore_ai_output_top_anchor(
+                {"mode": "message", "index": message_row, "char_pos": start, "offset": -context}
+            )
+
+        QtCore.QTimer.singleShot(0, scroll_to_match)
 
     def button_new_clicked(self):
         """Open the shared New-session popup used by button and placeholder links."""
 
         self._popup_new_chat_menu()
 
-    def ai_output_scroll_to_bottom(self, minVal=None, maxVal=None):  # toDO minVal, maxVal unused
-        #self._ai_output_scroll_to_bottom()
-        # Delay the scrolling a little to make sure that the updated text is fully rendered before scrolling to the bottom: 
-        QtCore.QTimer.singleShot(200, self._ai_output_scroll_to_bottom)
-        
-    def _ai_output_scroll_to_bottom(self):
-        if self.ai_output_autoscroll:
-            self.ui.scrollArea_ai_output.verticalScrollBar().setValue(self.ui.scrollArea_ai_output.verticalScrollBar().maximum())
-            self.ai_output_autoscroll = True
-                                
     def history_update_message_list(self, db_conn: Optional[sqlite3.Connection] = None) -> None:
         """Update self.chat_msg_list from the database.
 
@@ -6829,20 +7184,30 @@ data collected. This information will accompany every prompt sent to the AI, res
         else:
             self.send_user_question()
                     
-    def send_user_question(self):
+    def send_user_question(self) -> None:
+        """Send the draft, creating a general chat when none is selected."""
+        if self._multi_chat_selection_active:
+            return
+        self._dismiss_prompt_completion(accept=False)
+        question = self.ui.plainTextEdit_question.toPlainText()
+        if not question.strip():
+            return
         if self.app.get_ai_status() == 'busy':
             msg = _('The AI is busy generating a response. Click on the button on the right to stop.')
             Message(self.app, _('AI busy'), msg, "warning").exec()
             return
-        if not ensure_ai_ready(self.app, _("AI Agent")):
+        if self.current_chat_idx < 0:
+            if not self._can_start_general_chat():
+                return
+            chat_idx = self._start_general_chat_session()
+            if chat_idx is None or chat_idx < 0:
+                return
+        elif not ensure_ai_ready(self.app, _("AI Agent")):
             return
         self.ai_output_autoscroll = True
-        self._dismiss_prompt_completion(accept=False)
-        q = self.ui.plainTextEdit_question.toPlainText()
-        if q != '':
-            if self.process_message('user', q):
-                self.ui.plainTextEdit_question.clear()
-                QtWidgets.QApplication.processEvents()
+        if self.process_message('user', question):
+            self.ui.plainTextEdit_question.clear()
+            QtWidgets.QApplication.processEvents()
                         
     def process_message(self, msg_type, msg_content, chat_idx=None, db_conn=None, refresh_history=True, commit_history=True) -> bool:
         #if not self.app.ai.is_ready():
@@ -7020,13 +7385,15 @@ data collected. This information will accompany every prompt sent to the AI, res
         return "allow"
 
     def _extract_methodology_gate(self, payload: Any) -> Dict[str, Any]:
-        """Extract a normalized methodological gate payload from planner/reflection JSON."""
+        """Normalize a methodology decision from model output or controller state."""
 
         if not isinstance(payload, dict):
             return self._empty_methodology_gate()
+        decision = payload.get("methodology_decision", payload.get("decision", "allow"))
+        note = payload.get("methodology_note", payload.get("note", ""))
         return {
-            "decision": self._normalize_methodology_decision(payload.get("methodology_decision", "allow")),
-            "note": self._normalize_progress_note(payload.get("methodology_note", ""), max_length=1000),
+            "decision": self._normalize_methodology_decision(decision),
+            "note": self._normalize_progress_note(note, max_length=1000),
         }
 
     def _merge_methodology_gate(self, current: Any, new_gate: Any) -> Dict[str, Any]:
@@ -7374,7 +7741,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                          response_schema: Optional[Dict[str, Any]] = None,
                          context: str = 'mcp_json_control',
                          model_kind: str = 'large',
-                         run_context=None) -> Dict[str, Any]:
+                         run_context=None, *, has_deferred_calls: bool = False) -> Dict[str, Any]:
         """Invoke a JSON response and validate MCP decisions before returning.
 
         Args:
@@ -7384,6 +7751,7 @@ data collected. This information will accompany every prompt sent to the AI, res
             context: Label for request logging.
             model_kind: Configured model profile to invoke.
             run_context: Existing run context for cancellation and request tracking.
+            has_deferred_calls: Whether the reflection can continue an existing execution queue.
         """
 
         response_format = None
@@ -7412,6 +7780,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                 if control_response:
                     return parse_mcp_control_response(
                         data, reflection=schema_name == 'mcp_reflection_control',
+                        has_deferred_calls=has_deferred_calls,
                     )
                 return data if isinstance(data, dict) else {}
             except ValueError as err:
@@ -7424,9 +7793,10 @@ data collected. This information will accompany every prompt sent to the AI, res
                     HumanMessage(content=(
                         'Your controller response is invalid: ' + str(err)[:2000]
                         + '\nReturn one corrected JSON object using the response schema and phase rules. '
-                        'Use nonempty executable calls for call_mcp; for ask_user provide a question, '
+                        'For call_mcp, provide executable calls or continue an existing deferred queue. '
+                        'For ask_user, provide a question, '
                         'set user_decision_required=true and leave executable calls empty; '
-                        'for final_answer clear all calls and decision fields. '
+                        'for final_answer leave all call lists empty. '
                         'A blocking methodology decision requires final_answer. '
                         + MCP_CONTROL_FORMAT_INSTRUCTIONS
                     )),
@@ -7502,7 +7872,8 @@ data collected. This information will accompany every prompt sent to the AI, res
                                            model_kind: str = 'large',
                                            step_name: str = '',
                                            status_kind: str = '',
-                                           signals=None, chat_idx: int = -1) -> Dict[str, Any]:
+                                           signals=None, chat_idx: int = -1,
+                                           *, has_deferred_calls: bool = False) -> Dict[str, Any]:
         """Run one internal JSON LLM step with a visible soft timeout and a hard wall-clock timeout."""
 
         if status_kind == "reflection":
@@ -7516,6 +7887,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                 response_schema=response_schema,
                 context=context,
                 model_kind=model_kind,
+                has_deferred_calls=has_deferred_calls,
             )
 
         soft_timeout, hard_timeout = self._internal_json_step_timeouts()
@@ -7549,6 +7921,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                     context=context,
                     model_kind=model_kind,
                     run_context=run_context,
+                    has_deferred_calls=has_deferred_calls,
                 )
             except Exception as err:
                 error_holder["error"] = err
@@ -7891,17 +8264,13 @@ data collected. This information will accompany every prompt sent to the AI, res
 
         data = reflection_data if isinstance(reflection_data, dict) else {}
         reflection_summary = str(data.get("reflection_summary", "")).strip()
-        next_step_note = str(data.get("next_step_note", "")).strip()
         answer_brief = str(data.get("answer_brief", "")).strip()
         methodology_gate = self._extract_methodology_gate(data)
         user_decision_required = self._json_bool(data.get("user_decision_required", False), False)
         decision_question = self._normalize_progress_note(data.get("decision_question", ""), max_length=600)
         decision_context = self._normalize_progress_note(data.get("decision_context", ""), max_length=600)
         if user_decision_required and decision_question == "":
-            decision_question = self._normalize_progress_note(
-                next_step_note if next_step_note != "" else reflection_summary,
-                max_length=600,
-            )
+            decision_question = self._normalize_progress_note(reflection_summary, max_length=600)
         action = str(data.get("action", "")).strip().lower()
         if action not in ("call_mcp", "final_answer", "ask_user"):
             if user_decision_required:
@@ -7949,7 +8318,6 @@ data collected. This information will accompany every prompt sent to the AI, res
         return {
             "action": action,
             "reflection_summary": reflection_summary,
-            "next_step_note": next_step_note,
             "answer_brief": answer_brief,
             "methodology_gate": methodology_gate,
             "continue_deferred_calls": continue_deferred_calls,
@@ -7998,13 +8366,10 @@ data collected. This information will accompany every prompt sent to the AI, res
         payload = {"chat_idx": chat_idx, "status": status, "status_kind": str(status_kind).strip()}
         signals.progress.emit(json.dumps(payload, ensure_ascii=False))
 
-    def _short_reflection_next_step_note(self, reflection_summary: str,
-                                         model_next_step_note: str) -> str:
-        """Keep reflection content, only shorten/format it for UI display."""
+    def _short_reflection_note(self, reflection_summary: str) -> str:
+        """Shorten the reflection summary for the chat status display."""
 
         candidate = self._normalize_progress_note(reflection_summary, max_length=1000)
-        if candidate == "":
-            candidate = self._normalize_progress_note(model_next_step_note, max_length=1000)
         if candidate == "":
             return ""
 
@@ -8768,6 +9133,7 @@ data collected. This information will accompany every prompt sent to the AI, res
                         status_kind="reflection",
                         signals=signals,
                         chat_idx=chat_idx,
+                        has_deferred_calls=bool(deferred_calls),
                     )
                 except TimeoutError:
                     latest_reflection_summary = N_('Internal reflection timed out; proceeding with the collected evidence.')
@@ -8795,16 +9161,12 @@ data collected. This information will accompany every prompt sent to the AI, res
                 reflection_methodology_gate = reflection_state["methodology_gate"]
                 methodology_gate = self._merge_methodology_gate(methodology_gate, reflection_methodology_gate)
                 reflection_action = reflection_state["action"]
-                reflection_next_step_note = reflection_state["next_step_note"]
                 continue_deferred_calls = reflection_state["continue_deferred_calls"]
                 revised_calls = reflection_state["revised_calls"]
                 proposed_next_calls = reflection_state["proposed_next_calls"]
                 if continue_deferred_calls and len(deferred_calls) > 0:
                     revised_calls = self._merge_mcp_call_lists(revised_calls, deferred_calls, max_queued_calls)
-                short_reflection_note = self._short_reflection_next_step_note(
-                    reflection_summary,
-                    reflection_next_step_note,
-                )
+                short_reflection_note = self._short_reflection_note(reflection_summary)
                 if short_reflection_note != "":
                     self._emit_mcp_status_text(signals, chat_idx, short_reflection_note, status_kind="reflection")
                 if self._is_methodology_gate_blocking(reflection_methodology_gate):
@@ -8869,20 +9231,32 @@ data collected. This information will accompany every prompt sent to the AI, res
                             planned_calls = []
                             stop_reason = "replanner_timeout"
                             break
-                        replan_summary = str(replan_data.get("plan_summary", "")).strip()
+                        replan_state = self._parse_mcp_planner_response(
+                            replan_data, allowed_methods, max_queued_calls, max_calls_per_round
+                        )
+                        replan_summary = replan_state["plan_summary"]
                         if replan_summary != "":
                             latest_plan_summary = replan_summary
-                        if replan_summary != "":
                             self._emit_mcp_status_text(signals, chat_idx, replan_summary, status_kind="planning")
-                        replan_methodology_gate = self._extract_methodology_gate(replan_data)
+                        replan_methodology_gate = replan_state["methodology_gate"]
                         methodology_gate = self._merge_methodology_gate(methodology_gate, replan_methodology_gate)
                         if self._is_methodology_gate_blocking(replan_methodology_gate):
                             planned_calls = []
                             stop_reason = "methodology_" + replan_methodology_gate["decision"]
                             break
-                        revised_calls = self._normalize_mcp_calls(
-                            replan_data.get("calls", []), allowed_methods, max_queued_calls
-                        )
+                        replan_question = replan_state["decision_question"]
+                        if replan_state["action"] == "ask_user" and replan_question != "":
+                            planned_calls = []
+                            pending_user_decision = {
+                                "phase": "planning",
+                                "question": replan_question,
+                                "context": replan_state["decision_context"],
+                                "proposed_next_calls": replan_state["proposed_next_calls"],
+                            }
+                            result["direct_ai_message"] = replan_question
+                            stop_reason = "awaiting_user_decision"
+                            break
+                        revised_calls = replan_state["planned_calls"]
                     if len(revised_calls) == 0:
                         stop_reason = "no_more_valid_calls"
                         break
@@ -9127,8 +9501,9 @@ data collected. This information will accompany every prompt sent to the AI, res
         self.process_message('agent_status', status, chat_idx)
         self._update_undo_button_state()
     
-    def ai_streaming_callback(self, streamed_text):  # TODO streamed_text unused
-        self._schedule_stream_render()
+    def ai_streaming_callback(self, streamed_text: str) -> None:
+        if streamed_text:
+            self._schedule_stream_render()
 
     def ai_stream_process_reference(self, reference):
         '''Replace a reference to the empirical data with a clickable link'''
@@ -9267,8 +9642,26 @@ data collected. This information will accompany every prompt sent to the AI, res
     def eventFilter(self, source, event):
         editor = self.ui.plainTextEdit_question
         editor_viewport = editor.viewport()
-        question_widget = self.ui.widget_question
         popup_menu = getattr(self, "_new_chat_popup_menu", None)
+
+        output = self.ui.scrollArea_ai_output
+        if source is output.viewport() and event.type() in (QEvent.Type.Resize, QEvent.Type.Move):
+            # The transcript is centered inside the viewport, which excludes the scrollbar.
+            viewport = source.geometry()
+            margin = self.transcript.column_margin
+            composer_layout = self.ui.chat_composer_layout
+            gap = composer_layout.contentsMargins().top()
+            left = viewport.x()
+            right = output.width() - left - viewport.width()
+            composer_layout.setContentsMargins(margin + left, gap, margin + right, 0)
+
+        if source is self.ui.widget_chat and event.type() in (QEvent.Type.Resize, QEvent.Type.Show, QEvent.Type.LayoutRequest):
+            self._update_prompt_height_limit()
+
+        if source is self.ui.widget_chat_composer and event.type() in (QEvent.Type.Move, QEvent.Type.Resize):
+            completion_popup = getattr(self, "_prompt_completion_popup", None)
+            if completion_popup is not None and completion_popup.isVisible():
+                self._position_prompt_completion_popup()
 
         if source is popup_menu and event.type() == QEvent.Type.KeyPress:
             if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
@@ -9282,16 +9675,6 @@ data collected. This information will accompany every prompt sent to the AI, res
             if event.key() == Qt.Key.Key_Escape and popup_menu is not None:
                 popup_menu.close()
                 return True
-
-        if source is question_widget and event.type() == QEvent.Type.MouseButtonPress:
-            if self.current_chat_idx < 0:
-                try:
-                    click_pos = event.position().toPoint()
-                except Exception:
-                    click_pos = None
-                if click_pos is not None and editor.geometry().contains(click_pos):
-                    self._show_start_new_chat_message()
-                    return True
 
         if source in (editor, editor_viewport) and event.type() == QEvent.Type.ContextMenu:
             context_pos = event.pos()

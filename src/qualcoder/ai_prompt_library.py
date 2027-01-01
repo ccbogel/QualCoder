@@ -22,10 +22,10 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU Lesser General Public License along with QualCoder.
 If not, see <https://www.gnu.org/licenses/>.
 
-Author: Kai Dröge (kaixxx)
+Authors: Colin Curtain C, Kai Dröge, Justin Missaghieh--Poncet, Lorenzo Salomón
 https://github.com/ccbogel/QualCoder
-https://qualcoder-org.github.io
 https://qualcoder.wordpress.com/
+https://qualcoder-org.github.io
 https://qualcoder.org/
 """
 
@@ -53,6 +53,7 @@ from .ai_agent_prompts import (
     prompt_name_key,
 )
 from .ai_ui import (
+    ai_chat_signal_emitter,
     code_analysis_icon,
     general_chat_icon,
     prompt_icon,
@@ -1697,6 +1698,7 @@ class DialogAiEditPrompts(QtWidgets.QDialog):
             return
 
         self.dirty = False
+        ai_chat_signal_emitter.promptLibraryChanged.emit()
         self.accept()
 
     def cancel(self):

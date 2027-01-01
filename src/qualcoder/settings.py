@@ -80,7 +80,7 @@ Notes
 
 # Canonical values of the numeric combos in Settings, in the SAME order as the items defined in the .ui. The logic uses these values by INDEX, so
 # the translated label (e.g. '۱۰', '十' or even a corrupt label) is presentation only and never alters the stored value.
-FONT_SIZES = [8, 10, 12, 14, 16, 18]        # comboBox_fontsize / codetree / docfontsize  
+FONT_SIZES = [8, 9, 10, 11, 12, 13, 14, 16, 18]  # Font size combos
 BACKUP_COUNTS = [0, 1, 2, 3, 4, 5]          # comboBox_backups  
 CONTEXT_CHARS = [100, 200, 300]             # comboBox_surrounding_chars  
 HIGHLIGHT_STYLE_OPTIONS = ["marker", "marker light", "underline"]
@@ -166,25 +166,6 @@ def _combo_int(text, default=0, minimum=None, maximum=None):  # <- L
             "(allowed %s..%s). Falling back to %s.", text, value, minimum, maximum, default)  # <- L
         return default
     return value
-
-
-class StrictDoubleRangeValidator(QtGui.QDoubleValidator):
-    """Treat fully-parseable out-of-range numbers as invalid while typing."""
-
-    def validate(self, text: str, pos: int):
-        state, text, pos = super().validate(text, pos)
-        normalized = text.strip().replace(',', '.')
-        if normalized == '':
-            return QtGui.QValidator.State.Acceptable, text, pos
-        if normalized in ('.', '-', '-.', '+', '+.'):
-            return QtGui.QValidator.State.Intermediate, text, pos
-        try:
-            value = float(normalized)
-        except ValueError:
-            return state, text, pos
-        if value < self.bottom() or value > self.top():
-            return QtGui.QValidator.State.Invalid, text, pos
-        return state, text, pos
 
 
 class DialogSettings(QtWidgets.QDialog):
@@ -315,30 +296,16 @@ class DialogSettings(QtWidgets.QDialog):
         self.ui.checkBox_AI_language_ui.stateChanged.connect(self.ai_language_ui_changed)
         self.ui.lineEdit_AI_language.setText(self.settings.get('ai_language', ''))
         self.ui.lineEdit_AI_language.setEnabled(not self.ui.checkBox_AI_language_ui.isChecked())
-        self.ui.lineEdit_ai_temperature.setText(self.settings.get('ai_temperature', '1.0'))
-        self.ui.lineEdit_ai_temperature.setValidator(self._create_ai_float_validator(0.0, 2.0))
-        self.ui.lineEdit_ai_temperature.editingFinished.connect(self.validate_ai_temperature)
-        self.ui.lineEdit_top_p.setText(self.settings.get('ai_top_p', '1.0'))
-        self.ui.lineEdit_top_p.setValidator(self._create_ai_float_validator(0.0, 1.0))
-        self.ui.lineEdit_top_p.editingFinished.connect(self.validate_ai_top_p)
         self.ui.comboBox_reasoning.currentTextChanged.connect(self.ai_model_parameters_changed)
         self.ui.lineEdit_ai_api_base.editingFinished.connect(self.ai_api_base_changed)
         self.ui.pushButton_ai_new_profile.clicked.connect(self.new_ai_profile)
         
         # Move to AI settings if requested
-        if section is not None and (section == 'AI' or section == 'advanced AI'):
+        if section in ('AI', 'advanced AI'):
             if section == 'advanced AI':
                 self.ui.pushButton_advanced_AI_options.setChecked(True)
                 self.toggle_ai_advanced_options()
             self.ui.listWidget_sections.setCurrentRow(AI_SECTION)
-            # Use QTimers to briefly flash a yellow border around the AI settings
-            QtCore.QTimer.singleShot(200, lambda:self.ui.widget_ai.setStyleSheet('#widget_ai {\n'
-                                                                                  '   border: 3px solid yellow; \n'
-                                                                                  '   border-radius: 5px; \n'
-                                                                                  '}'))
-            QtCore.QTimer.singleShot(700, lambda: self.ui.widget_ai.setStyleSheet('#widget_ai { border: none; }'))
-        else:
-            self.ui.widget_ai.setStyleSheet('')
 
         self.load_ai_permissions()
 
@@ -697,8 +664,6 @@ class DialogSettings(QtWidgets.QDialog):
         self.ui.pushButton_advanced_AI_options.setEnabled(self.ui.checkBox_AI_enable.isChecked())
         self.ui.label_ai_model_desc.setEnabled(self.ui.checkBox_AI_enable.isChecked())
         self.ui.label_ai_access_info_url.setEnabled(self.ui.checkBox_AI_enable.isChecked())
-        self.ui.lineEdit_ai_temperature.setEnabled(self.ui.checkBox_AI_enable.isChecked())
-        self.ui.lineEdit_top_p.setEnabled(self.ui.checkBox_AI_enable.isChecked())
         self.ui.checkBox_AI_language_ui.setEnabled(self.ui.checkBox_AI_enable.isChecked())
         self.ui.lineEdit_AI_language.setEnabled(self.ui.checkBox_AI_enable.isChecked() and (not self.ui.checkBox_AI_language_ui.isChecked()))
         if not self.ui.checkBox_AI_enable.isChecked():  # collapse advanced options
@@ -867,11 +832,11 @@ class DialogSettings(QtWidgets.QDialog):
             show_ai_runtime_not_ready(self.app, _("AI Models"))
             return
         model_list = []
-        if int(self.settings['ai_model_index']) >= 0:
+        context_windows = {}
+        profile = self.current_ai_profile()
+        if profile is not None:
             try:
-                model_list = get_available_models(self.app,
-                                                  self.ai_models[int(self.settings['ai_model_index'])]['api_base'], 
-                                                  self.ai_models[int(self.settings['ai_model_index'])]['api_key'])
+                model_list = get_available_models(self.app, profile['api_base'], profile['api_key'], context_windows)
             except Exception as e:
                 msg = type(e).__name__ + ': ' + str(e)
                 logger.error("Error getting AI model list: " + msg)
@@ -886,59 +851,18 @@ class DialogSettings(QtWidgets.QDialog):
         self.ui.comboBox_AI_model_fast.addItems(model_list)
         self.ui.comboBox_AI_model_fast.setCurrentText(curr_model_fast)
         self.ui.comboBox_AI_model_fast.lineEdit().setCursorPosition(0)
+        if profile and profile['api_base'].rstrip('/') == 'https://api.helmholtz-blablador.fz-juelich.de/v1':
+            for model_name, field in ((curr_model_large, self.ui.lineEdit_ai_large_context_window),
+                                      (curr_model_fast, self.ui.lineEdit_ai_fast_context_window)):
+                if model_name in context_windows:
+                    field.setText(str(context_windows[model_name]))
+            self.ai_model_parameters_changed()
 
     def ai_language_ui_changed(self):
         self.ui.lineEdit_AI_language.setEnabled(not self.ui.checkBox_AI_language_ui.isChecked())
         if not self.ui.checkBox_AI_language_ui.isChecked():
             self.ui.lineEdit_AI_language.setFocus()
             self.ui.lineEdit_AI_language.selectAll()
-
-    def _create_ai_float_validator(self, minimum: float, maximum: float) -> QtGui.QDoubleValidator:
-        validator = StrictDoubleRangeValidator(minimum, maximum, 6, self)
-        validator.setNotation(QtGui.QDoubleValidator.Notation.StandardNotation)
-        locale = QtCore.QLocale.c()
-        locale.setNumberOptions(QtCore.QLocale.NumberOption.RejectGroupSeparator)
-        validator.setLocale(locale)
-        return validator
-
-    @staticmethod
-    def parse_bounded_float(text: str, minimum: float, maximum: float) -> str:
-        """Normalize an optional float and ensure nonempty values stay within range."""
-
-        normalized = text.strip().replace(',', '.')
-        if normalized == '':
-            return ''
-        value = float(normalized)
-        if not (minimum <= value <= maximum):
-            raise ValueError(f"float value {value} outside [{minimum}, {maximum}]")
-        return str(value)
-
-    def validate_ai_float_field(self, line_edit, minimum: float, maximum: float, message: str) -> bool:
-        try:
-            normalized = self.parse_bounded_float(line_edit.text(), minimum, maximum)
-        except ValueError:
-            Message.warning(self, _("Invalid input"), message)
-            line_edit.setFocus()
-            line_edit.selectAll()
-            return False
-        line_edit.setText(normalized)
-        return True
-
-    def validate_ai_temperature(self) -> bool:
-        return self.validate_ai_float_field(
-            self.ui.lineEdit_ai_temperature,
-            0.0,
-            2.0,
-            _("AI temperature parameter must be between 0.0 and 2.0."),
-        )
-
-    def validate_ai_top_p(self) -> bool:
-        return self.validate_ai_float_field(
-            self.ui.lineEdit_top_p,
-            0.0,
-            1.0,
-            _("AI top_p parameter must be between 0.0 and 1.0."),
-        )
 
     def renew_ai_authentication(self):
         """Start or renew ChatGPT OAuth authentication for the current profile."""
@@ -1001,8 +925,7 @@ class DialogSettings(QtWidgets.QDialog):
             self.ui.widget_AI_advanced_options.hide()
             
     def new_ai_profile(self):
-        """Adds a new, empty AI profile and selects it.
-        """
+        """Create and select an empty AI profile and open the advanced options."""
         new_name, ok = QtWidgets.QInputDialog.getText(
             self,                                     # parent
             _('New AI profile'),                      # title
@@ -1024,6 +947,9 @@ class DialogSettings(QtWidgets.QDialog):
             
             self.ai_models, self.settings['ai_model_index'] = add_new_ai_model(self.ai_models, new_name)
             self.load_ai_profiles()
+            if not self.ui.pushButton_advanced_AI_options.isChecked():
+                self.ui.pushButton_advanced_AI_options.setChecked(True)
+                self.toggle_ai_advanced_options()
 
     def _emit_project_table_changes(self, tables):
         """Notify other open dialogs about changed project tables."""
@@ -1120,14 +1046,8 @@ class DialogSettings(QtWidgets.QDialog):
             msg = _('Please select a "large" and a "fast" AI model.')
             Message(self.app, _('AI model'), msg).exec()
             return
-        if self.settings['ai_enable'] == 'True' and not self.validate_ai_temperature():
-            return
-        if self.settings['ai_enable'] == 'True' and not self.validate_ai_top_p():
-            return
         self.settings['ai_language_ui'] = 'True' if self.ui.checkBox_AI_language_ui.isChecked() else 'False'
         self.settings['ai_language'] =  self.ui.lineEdit_AI_language.text()
-        self.settings['ai_temperature'] = self.ui.lineEdit_ai_temperature.text()
-        self.settings['ai_top_p'] = self.ui.lineEdit_top_p.text()
         
         # if any changes to the coder names have been made, write them to the disk:
         if self.app.conn is not None and self.app.conn.total_changes != self.initial_changes:

@@ -11563,6 +11563,11 @@ msgstr "Info:"
 msgid "Thinking..."
 msgstr "Nachdenken..."
 
+#: src/qualcoder/ai_chat.py
+#, python-brace-format
+msgid "Work steps ({count})"
+msgstr "Arbeitsschritte ({count})"
+
 #: /home/qwerty/Bureau/QualCoder/src/qualcoder/ai_chat.py:5977
 #: /home/qwerty/Bureau/QualCoder/src/qualcoder/ai_chat.py:6003
 #: /home/qwerty/Bureau/QualCoder/src/qualcoder/ai_chat.py:6018
@@ -17459,6 +17464,42 @@ msgstr "Unbehandelter Fehler"
 #~ msgstr ""
 #~ "Bitte wählen Sie einen KI-Anbieter oder deaktivieren Sie das KI "
 #~ "vollständig."
+
+#: src/qualcoder/ai_chat.py
+msgid "Options"
+msgstr "Optionen"
+
+#: src/qualcoder/ai_chat.py
+msgid "Add prompt"
+msgstr "Prompt hinzufügen"
+
+#: src/qualcoder/ai_chat.py
+msgid "Select AI profile"
+msgstr "KI-Profil auswählen"
+
+#: src/qualcoder/ai_chat.py
+msgid "No prompts available"
+msgstr "Keine Prompts verfügbar"
+
+#: src/qualcoder/ai_chat.py
+msgid "No configured AI profiles"
+msgstr "Keine eingerichteten KI-Profile"
+
+#: src/qualcoder/ai_chat.py
+msgid "Chat title"
+msgstr "Chat-Titel"
+
+#: src/qualcoder/ai_chat.py
+msgid "Could not search chat history."
+msgstr "Der Chat-Verlauf konnte nicht durchsucht werden."
+
+#: src/qualcoder/ai_chat.py
+msgid "Matches found: {count}"
+msgstr "Treffer: {count}"
+
+#: src/qualcoder/ai_chat.py
+msgid "No matching chats or messages found."
+msgstr "Keine passenden Chats oder Nachrichten gefunden."
 
 #~ msgid "AI provider"
 #~ msgstr "KI-Anbieter"

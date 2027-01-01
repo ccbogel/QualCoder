@@ -270,7 +270,7 @@ class Ui_MainWindow(object):
         self.tab_ai_agent.setObjectName("tab_ai_agent")
         self.tabWidget.addTab(self.tab_ai_agent, "")
         self.sidebar = QtWidgets.QWidget(parent=self.splitter)
-        sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Policy.Minimum, QtWidgets.QSizePolicy.Policy.Preferred)
+        sizePolicy = QtWidgets.QSizePolicy(QtWidgets.QSizePolicy.Policy.Preferred, QtWidgets.QSizePolicy.Policy.Preferred)
         sizePolicy.setHorizontalStretch(0)
         sizePolicy.setVerticalStretch(0)
         sizePolicy.setHeightForWidth(self.sidebar.sizePolicy().hasHeightForWidth())
