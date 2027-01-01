@@ -179,22 +179,50 @@ def loaded_memo_source_id(source_type, stored_id):
     return stored_id
 
 
-def link_kind(line):
-    """ "segment" for a line between two coded segments, "memo" for a line between two memos, else None. """
+def linked_pairs(app, kind):
+    """ Pairs of coded segments, or of memos, linked in the project. """
 
-    if type(line).__name__ != "FreeLineGraphicsItem":
-        return None
-    first, second = line.from_widget, line.to_widget
-    if type(first).__name__ == "MemoGraphicsItem" and type(second).__name__ == "MemoGraphicsItem":
-        return "memo"
-    if segment_key(first) is not None and segment_key(second) is not None:
-        return "segment"
-    return None
+    try:
+        if kind == "memo":
+            return {frozenset((key, other)) for key, linked in memo_link_graph(app).items() for other in linked}
+        cur = app.conn.cursor()
+        cur.execute("select fromtype, fromid, totype, toid from coded_links")
+        return {frozenset((row[:2], row[2:])) for row in cur.fetchall()}
+    except sqlite3.Error as err:  # e.g. an older project without these links
+        logger.debug(f"Linked pairs: {err}")
+        return set()
+
+
+def mark_project_links(scene):
+    """ Mark the lines that show a link of the project, whose two segments or two memos are linked in it.
+    Other lines between two segments or two memos are relations of the graph only. """
+
+    unmarked = {kind: [] for kind in LINK_KINDS}
+    for item in scene.items():
+        if type(item).__name__ != "FreeLineGraphicsItem" or item.project_link is not None:
+            continue
+        ends = (item.from_widget, item.to_widget)
+        if all(type(end).__name__ == "MemoGraphicsItem" for end in ends):
+            unmarked["memo"].append((item, frozenset(memo_node_key(end) for end in ends)))
+        elif all(segment_key(end) is not None for end in ends):
+            unmarked["segment"].append((item, frozenset(segment_key(end) for end in ends)))
+    for kind, lines in unmarked.items():
+        pairs = linked_pairs(lines[0][0].from_widget.app, kind) if lines else ()
+        for line, pair in lines:
+            if pair in pairs:
+                line.project_link = kind
+
+
+def link_kind(line):
+    """ "segment" or "memo" for a line that shows a link of the project between segments or memos, else None. """
+
+    return getattr(line, 'project_link', None)
 
 
 def link_lines(scene, kind):
     """ Lines of a kind of link in the scene, shown or hidden. """
 
+    mark_project_links(scene)
     return [item for item in scene.items() if link_kind(item) == kind]
 
 
@@ -218,8 +246,10 @@ def drop_outdated_hidden_kinds(scene):
 
 
 def line_may_show(line, hidden_kinds):
-    """ A line shows when both its nodes are visible and its kind of link is not hidden. """
+    """ A line shows when both its nodes are visible, and neither it nor its kind of link is hidden. """
 
+    if getattr(line, 'hidden_by_user', False):
+        return False
     if not line.from_widget.isVisible() or not line.to_widget.isVisible():
         return False
     return not hidden_kinds or link_kind(line) not in hidden_kinds

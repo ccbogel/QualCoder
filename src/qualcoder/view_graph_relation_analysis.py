@@ -106,7 +106,7 @@ def relation_definition(frameworks, label, preferred_key):
 
 
 def _rects_overlap(a, b):
-    """ Image codings (id, source, x, y, width, height) that share some area. """
+    """ Image codings (id, source, x, y, width, height, page) that share some area. """
 
     try:
         return a[2] < b[2] + b[4] and b[2] < a[2] + a[4] and a[3] < b[3] + b[5] and b[3] < a[3] + a[5]
@@ -164,16 +164,16 @@ def code_overlap(conn, cid_a, cid_b):
             hits_a.update((media, row_id) for row_id in found_a)
             hits_b.update((media, row_id) for row_id in found_b)
             sources.update((media, source) for source in found_sources)
-        sql = "select imid, id, x1, y1, width, height from code_image where cid=?"
+        sql = "select imid, id, x1, y1, width, height, pdf_page from code_image where cid=?"
         rows_a = cur.execute(sql, [cid_a]).fetchall()
         rows_b = cur.execute(sql, [cid_b]).fetchall()
         result['total_a'] += len(rows_a)
         result['total_b'] += len(rows_b)
         images_b = {}
         for row in rows_b:
-            images_b.setdefault(row[1], []).append(row)
+            images_b.setdefault((row[1], row[6]), []).append(row)
         for row_a in rows_a:
-            for row_b in images_b.get(row_a[1], []):
+            for row_b in images_b.get((row_a[1], row_a[6]), []):
                 if _rects_overlap(row_a, row_b):
                     hits_a.add(("image", row_a[0]))
                     hits_b.add(("image", row_b[0]))
