@@ -673,6 +673,10 @@ class DialogAIChat(QtWidgets.QDialog):
         self.shortcut_select_all_chats = QShortcut(QKeySequence("Ctrl+A"), self.ui.listView_chats)
         self.shortcut_select_all_chats.setContext(QtCore.Qt.ShortcutContext.WidgetShortcut)
         self.shortcut_select_all_chats.activated.connect(self.select_all_chats)
+        self.shortcut_search_chats = QShortcut(QKeySequence.StandardKey.Find, self)
+        self.shortcut_search_chats.setContext(QtCore.Qt.ShortcutContext.WidgetWithChildrenShortcut)
+        self.shortcut_search_chats.setEnabled(False)
+        self.shortcut_search_chats.activated.connect(self.search_chat)
         # Enable editing of items on double click and when pressing F2
         self.ui.listView_chats.setEditTriggers(
             QtWidgets.QAbstractItemView.EditTrigger.DoubleClicked |
@@ -769,6 +773,9 @@ class DialogAIChat(QtWidgets.QDialog):
         ui.toolButton_export_chat.setText(_('Export Chat'))
         ui.toolButton_delete_chat.setText(_('Delete Chat'))
         ui.toolButton_sidebar_view.setToolTip(_('Move AI Agent to sidebar view'))
+        search_button = ui.toolButton_search_chats
+        find_key = self.shortcut_search_chats.key().toString(QKeySequence.SequenceFormat.NativeText)
+        search_button.setToolTip(f"{search_button.toolTip()} ({find_key})")
         for button, icon_name, callback in (
             (ui.toolButton_search_chats, 'mdi6.magnify', self.search_chat),
             (ui.toolButton_rename_chat, 'mdi6.pencil-outline', self.edit_title),
@@ -6246,7 +6253,9 @@ data collected. This information will accompany every prompt sent to the AI, res
 
     def _update_chat_management_buttons(self, selection_count: int) -> None:
         """Match the ribbon actions to the chat list context menu."""
-        self.ui.toolButton_search_chats.setEnabled(self.chat_history_conn is not None and bool(self.chat_list))
+        can_search = self.chat_history_conn is not None and bool(self.chat_list)
+        self.ui.toolButton_search_chats.setEnabled(can_search)
+        self.shortcut_search_chats.setEnabled(can_search)
         self.ui.toolButton_rename_chat.setEnabled(selection_count == 1)
         self.ui.toolButton_export_chat.setEnabled(selection_count == 1)
         self.ui.toolButton_delete_chat.setEnabled(selection_count > 0)
