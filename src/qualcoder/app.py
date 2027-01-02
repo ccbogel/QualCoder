@@ -1107,6 +1107,7 @@ class App:
                     settings_data[key] = _new_keys_default[key]
                 elif key.endswith("_tree_widths"):
                     settings_data[key] = ""
+
         theme_name = normalize_theme(settings_data['stylesheet'])
         if settings_data['stylesheet'] != theme_name:
             settings_data['stylesheet'] = theme_name
@@ -1255,9 +1256,7 @@ class App:
         # codername is also legacy, v2.8 plus keeps current coder name in database project table
         if result['codername'] == "":
             result['codername'] = "default"
-
-        result, ai_models = self.check_and_add_additional_settings(result, ai_models)
-        
+        result, ai_models = self.check_and_add_additional_settings(result, ai_models, self._ai_config_migrated)
         # TODO TEMPORARY delete, legacy
         if result['speakernameformat'] == 0:
             result['speakernameformat'] = "[]"
