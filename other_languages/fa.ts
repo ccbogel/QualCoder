@@ -33,26 +33,71 @@
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Charts displayed in the default web browser</source>
-      <translation type="unfinished">نمودارها در مرورگر وب پیش‌فرض نمایش داده می‌شوند</translation>
+      <source>Type</source>
+      <translation type="unfinished">نوع</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Pie charts</source>
-      <translation type="unfinished">نمودارهای دایره‌ای</translation>
+      <source>Chart type</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Bar charts</source>
-      <translation type="unfinished">نمودارهای ستونی</translation>
+      <source>Data</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Sunburst and treemap charts</source>
-      <translation type="unfinished">نمودارهای خورشیدی و نقشه درختی</translation>
+      <source>Data displayed in the chart. Options depend on the chart type.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Orientation</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Horizontal or vertical bars</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Relation</source>
+      <translation type="unfinished">رابطه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Relation types between coded text segments, as in the Code relations report</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Attributes of</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Files</source>
+      <translation type="unfinished">فایل‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Cases</source>
+      <translation type="unfinished">پرونده‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Chart</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Coder</source>
+      <translation type="unfinished">کدگذار</translation>
+    </message>
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Select coder</source>
       <translation type="unfinished">برگزیدن کدگذار</translation>
@@ -60,104 +105,216 @@
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Right-click for text filter</source>
-      <translation type="unfinished">راست‌کلیک برای پالایش متن</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Select file</source>
-      <translation type="unfinished">انتخاب فایل</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>If portions of a text file are assigned to a case, the code frequency and total text characters may be incorrect.
-Codings from the entire text file are used for the calculations.</source>
-      <translation type="unfinished">اگر بخش‌هایی از یک فایل متنی به پرونده‌ای انتساب یافته باشد، بسامد کد و شمار کل نویسه‌های متن ممکن است نادقیق باشد.
-برای محاسبه‌ها از کدگذاری‌های کل فایل متنی استفاده می‌شود.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Select case</source>
-      <translation type="unfinished">انتخاب پرونده</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Select attributes</source>
-      <translation type="unfinished">برگزیدن ویژگی‌ها</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Filter out values below:</source>
-      <translation type="unfinished">پالایش بیرون مقادیر زیر:</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Enter number for filter cut off</source>
-      <translation type="unfinished">شماره برش پالایه را وارد کنید</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Data filters</source>
-      <translation type="unfinished">پالایه‌های داده</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Coding charts</source>
-      <translation type="unfinished">نمودارهای کدگذاری</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>If portions of a text file are assigned to a case,
-Codings from the entire text file are used for the calculations.</source>
-      <translation type="unfinished">اگر بخش‌هایی از یک فایل متنی به پرونده‌ای انتساب یافته باشد،
-بسامد کد و شمار کل نویسه‌های متن ممکن است نادقیق باشد.
-برای محاسبه‌ها از کدگذاری‌های کل فایل متنی استفاده می‌شود.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Select category</source>
-      <translation type="unfinished">برگزیدن مقوله</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Attribute charts</source>
-      <translation type="unfinished">نمودارهای ویژگی</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Numeric attributes</source>
-      <translation type="unfinished">ویژگی‌های عددی</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Character attributes</source>
-      <translation type="unfinished">ویژگی‌های نویسه‌ای</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>File</source>
       <translation type="unfinished">فایل</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Select file. Right click for a text filter.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <source>Case</source>
       <translation type="unfinished">پرونده</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Export HTML file</source>
-      <translation type="unfinished">صادر کردن فایل HTML</translation>
+      <source>Select case. Right click for a text filter.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Heatmap charts</source>
-      <translation type="unfinished">نمودارهای نقشه حرارتی</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Category</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Word cloud</source>
-      <translation type="unfinished">ابر واژه‌ها</translation>
+      <source>Select category. Right click for a text filter.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Codes that have sub-codes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Restrict the chart to a code that has sub-codes, and its sub-codes. Right click for a text filter.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Sub-coded</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Select files or cases by attributes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Attributes</source>
+      <translation type="unfinished">ویژگی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Select</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Count cut off</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Values below the minimum count are not displayed</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Font size</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Font size of the chart in the preview and in the PNG image</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Count limiter</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Maximum count for heatmap cells. 0 for no limit. Spreads heatmap colours when there are extreme count differences.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Proximity gap</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Maximum gap in characters between two coded segments for a Proximity relation. 0 for no limit (slow on large projects).</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Render the chart in grayscale, e.g. for print publications</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Black and white</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Hide the chart title and subtitle</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Hide title</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Options</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Render the selected chart with the current filters</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Preview</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Open the current chart in the default web browser</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Open in browser</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export the current chart as a PNG image</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>PNG</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export the current chart as an interactive HTML file. Not for word clouds.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>HTML</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export the data of the current chart as an Excel file, to build your own charts</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Excel</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Copy the current chart to the clipboard as an image</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Copy image</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Show or hide the side pane</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Side pane</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>View</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Word cloud options</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -166,13 +323,28 @@ Codings from the entire text file are used for the calculations.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Foreground</source>
-      <translation type="unfinished">پیش‌زمینه</translation>
+      <source>Text colours</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Make Word Cloud</source>
-      <translation type="unfinished">ساخت ابر واژه‌ها</translation>
+      <source>Reverse colours</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>n-grams</source>
+      <translation type="unfinished">n-گرم‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>1 = single words</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Max. words</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
@@ -186,86 +358,183 @@ Codings from the entire text file are used for the calculations.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Max words</source>
-      <translation type="unfinished">بیشینه واژه‌ها</translation>
+      <source>Shape</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Cloud shape</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Excluded and hidden words</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Stopwords language</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Stop words language</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Add a word to the list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Add word</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Import stop words from a text file, one word per line</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Import stop words</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export the excluded words as a text file, one word per line</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Export excluded words</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Right click on a word of the cloud to add it. Only for single words (n-grams 1).</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Word</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Status</source>
+      <translation type="unfinished">وضعیت</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
+      <source>Select a chart type and data to preview.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Reverse colour range</source>
-      <translation type="unfinished">وارونه کردن بازه رنگ</translation>
+      <source>Coded segments</source>
+      <translation type="unfinished">قطعه‌های کدگذاری‌شده</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Reverse range</source>
-      <translation type="unfinished">وارونه کردن بازه</translation>
+      <source>Export these coded segments as an ODT file</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Number of conjoined words in phrase. Stopwords applies to selection of 1 word only.</source>
-      <translation type="unfinished">شمار واژه‌های هم‌پیوند در عبارت. ایست‌واژه‌ها فقط برای برگزیدن ۱ واژه به کار می‌روند.</translation>
+      <source>ODT</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>n-grams</source>
-      <translation type="unfinished">n-گرم‌ها</translation>
+      <source>Export these coded segments as an Excel file</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>1=One word, 3=3 word phrase, 4=4 word phrase</source>
-      <translation type="unfinished">۱=یک واژه، ۳=عبارت ۳واژه‌ای، ۴=عبارت ۴واژه‌ای</translation>
+      <source>Click on the chart to see its coded segments here</source>
+      <translation type="unfinished"/>
+    </message>
+  </context>
+  <context>
+    <name>DialogEmbeddingModels</name>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Embedding models</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>This is to allow a wider spread of heatmap colours when there are extreme count differences.
-0 represents no limit.</source>
-      <translation type="unfinished">این برای پخش بازتر رنگ‌های نقشه حرارتی وقتی تفاوت‌های شمارشی شدید وجود دارد به کار می‌رود.
-‏۰ یعنی بدون محدودیت.</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Topics turns each text into numbers with a sentence-transformers model, so that texts with similar meaning end up close together. The models are large files that are only downloaded when you choose to. Once downloaded they work without an internet connection.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Upper count limiter</source>
-      <translation type="unfinished">محدودکننده شمار بالایی</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Models available for Topics</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Image width</source>
-      <translation type="unfinished">پهنای تصویر</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Model</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Image height</source>
-      <translation type="unfinished">بلندای تصویر</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Size</source>
+      <translation type="unfinished">اندازه</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Maximum words</source>
-      <translation type="unfinished">بیشینه واژه‌ها</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Status</source>
+      <translation type="unfinished">وضعیت</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Cumulative barchart</source>
-      <translation type="unfinished">نمودار ستونی انباشته</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Selecting a text file here will override existing stopwords in the software, and also override stopwords stored in the .qualcoder configuration folder. 
-Each word is excluded in the n-grams=1 Word cloud.</source>
-      <translation type="unfinished">برگزیدن فایل متنی در این‌جا ایست‌واژه‌های موجود در نرم‌افزار و ایست‌واژه‌های ذخیره‌شده در پوشه پیکربندی ‎.qualcoder را بازنویسی می‌کند. 
-این موقت است و باید هر بار که صفحه Charts باز می‌شود دوباره برگزیده شود.
-
-فایل باید متن ساده باشد با یک واژه در هر خط.
-هر واژه در ابر واژه‌های n-گرم=۱ کنار گذاشته می‌شود.</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Use</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Stop words</source>
-      <translation type="unfinished">ایست‌واژه‌ها</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Folder of the selected model. The large e5 model is kept with the AI features; the others in the Hugging Face cache</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_dialog_charts.ui" line="0"/>
-      <source>Select stopwords list by language</source>
-      <translation type="unfinished">برگزیدن فهرست ایست‌واژه‌ها بر پایه زبان</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Download the selected model (only the files that are missing)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Download</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Delete the files of the selected model from this computer</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Delete</source>
+      <translation type="unfinished">حذف</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Open the folder of the selected model</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Open folder</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_embedding_models.ui" line="0"/>
+      <source>Close</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -317,6 +586,12 @@ Each word is excluded in the n-grams=1 Word cloud.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Appearance</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Remove nodes</source>
       <translation type="unfinished">برداشتن گره‌ها</translation>
     </message>
@@ -332,6 +607,12 @@ Each word is excluded in the n-grams=1 Word cloud.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Export
+image</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Click on the graph area and press + or W to zoom in. Press - or Q to zoom in or zoom out.</source>
       <translation type="unfinished">روی ناحیه نمودار کلیک کنید و برای بزرگ‌نمایی + یا W را فشار دهید. برای بزرگ‌نمایی یا کوچک‌نمایی - یا Q را فشار دهید.</translation>
     </message>
@@ -342,8 +623,23 @@ Each word is excluded in the n-grams=1 Word cloud.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Hidden items</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Show</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Save graph</source>
       <translation type="unfinished">ذخیره نمودار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Save</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -354,8 +650,18 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Load</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Delete graph</source>
       <translation type="unfinished">حذف نمودار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Delete</source>
+      <translation type="unfinished">حذف</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -364,8 +670,18 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Free text</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Add case items</source>
       <translation type="unfinished">افزودن قلم‌های پرونده</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Cases</source>
+      <translation type="unfinished">پرونده‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -374,8 +690,33 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Files</source>
+      <translation type="unfinished">فایل‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Add relationship line</source>
       <translation type="unfinished">افزودن خط رابطه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Relation line</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Quick relations</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Quick Relations</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Add</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -384,8 +725,20 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Select
+branch</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Clear</source>
       <translation type="unfinished">پاک کردن</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Graph</source>
+      <translation type="unfinished">نمودار</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -394,8 +747,18 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Coded text</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Show coding memos of coded segments</source>
       <translation type="unfinished">نمایش یادداشت‌های کدگذاری قطعه‌های کدگذاری‌شده</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Coding memos</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -404,8 +767,18 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Coded images</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Show coded av segments</source>
       <translation type="unfinished">نمایش قطعه‌های ص/تصویری کدگذاری‌شده</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Coded A/V</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -414,8 +787,18 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>PDF</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Export to Draw.io</source>
       <translation type="unfinished">صادر کردن به Draw.io</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Draw.io</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -424,8 +807,34 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Graph
+models</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
       <source>Export Graph Summary</source>
       <translation type="unfinished">صادر کردن خلاصه نمودار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Summary</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Copy the graph to the clipboard as an image</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Copy image</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_graph.ui" line="0"/>
@@ -542,8 +951,40 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Select the references to import. Items already in the project (duplicates) are unchecked by default.</source>
-      <translation type="unfinished">منابعی را که می‌خواهید درون‌ریزی شوند برگزینید. موارد موجود در پروژه (تکراری‌ها) به‌طور پیش‌فرض بدون تیک‌اند.</translation>
+      <source>Try again</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Libraries</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Sources</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Types</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Reference types</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Filter by title, creator or year</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">پاک‌کردن پالایه</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
@@ -562,23 +1003,28 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Import attachments (PDF/EPUB)</source>
-      <translation type="unfinished">درون‌ریزی پیوست‌ها (PDF/EPUB)</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
       <source>Import</source>
       <translation type="unfinished">درون‌ریزی</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Reference</source>
-      <translation type="unfinished">ارجاع</translation>
+      <source>Title</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Status</source>
-      <translation type="unfinished">وضعیت</translation>
+      <source>Creator</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Year</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Type</source>
+      <translation type="unfinished">نوع</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
@@ -587,8 +1033,13 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
-      <source>Attachment status</source>
-      <translation type="unfinished">وضعیت پیوست</translation>
+      <source>Status</source>
+      <translation type="unfinished">وضعیت</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_references_import.ui" line="0"/>
+      <source>Import attachments</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -620,8 +1071,19 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
       <source>Run</source>
       <translation type="unfinished">اجرا</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Run
+report</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -631,15 +1093,23 @@ Right-click for options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Filter</source>
+      <translation type="unfinished">پالایه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
       <source>Select file(s), coder, 2 or more codes. Can exclude results by excluding a code (right click on code).</source>
       <translation type="unfinished">فایل(ها)، کدگذار و ۲ یا چند کد را برگزینید. می‌توان با کنار گذاشتن کدی (راست‌کلیک روی کد) نتیجه‌ها را محدود کرد.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
-      <source>Unchecked - all selected codes must match exactly.
-Checked - any selected codes must match exactly.</source>
-      <translation type="unfinished">بدون تیک: همه کدهای برگزیده باید دقیقاً منطبق باشند.
-با تیک: هرکدام از کدهای برگزیده که دقیقاً منطبق باشد کافی است.</translation>
+      <source>Unchecked: all selected codes must match exactly. Checked: any selected code must match exactly.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Match any code</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
@@ -653,8 +1123,23 @@ Checked - any selected codes must match exactly.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Options</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
       <source>File attributes filter</source>
       <translation type="unfinished">پالایه ویژگی‌های فایل</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Attributes</source>
+      <translation type="unfinished">ویژگی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_matching_segments.ui" line="0"/>
+      <source>Select</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -671,6 +1156,24 @@ Checked - any selected codes must match exactly.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Export
+image</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Organize graph</source>
+      <translation type="unfinished">سازمان‌دهی نمودار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Organize
+graph</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
       <source>Click on the graph area and press + or W to zoom in. Press - or Q to zoom in or zoom out.</source>
       <translation type="unfinished">روی ناحیه نمودار کلیک کنید و برای بزرگ‌نمایی + یا W را فشار دهید. برای بزرگ‌نمایی یا کوچک‌نمایی - یا Q را فشار دهید.</translation>
     </message>
@@ -681,8 +1184,19 @@ Checked - any selected codes must match exactly.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Add category</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
       <source>Select code branch</source>
       <translation type="unfinished">برگزیدن شاخه کد</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Select
+branch</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
@@ -703,6 +1217,7 @@ Warning. No Undo option.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
       <source>Add code</source>
       <translation type="unfinished">افزودن کد</translation>
     </message>
@@ -710,6 +1225,16 @@ Warning. No Undo option.</source>
       <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
       <source>Import and edit codebook</source>
       <translation type="unfinished">درون‌ریزی و ویرایش کتاب کد</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Import codebook</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_organiser.ui" line="0"/>
+      <source>Codes</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -731,6 +1256,11 @@ Warning. No Undo option.</source>
       <location filename="../src/GUI_UIs/ui_save_query.ui" line="0"/>
       <source>Query name:</source>
       <translation type="unfinished">نام پرس‌وجو:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_save_query.ui" line="0"/>
+      <source>This name is already used. Choose another name.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_save_query.ui" line="0"/>
@@ -758,8 +1288,19 @@ Warning. No Undo option.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
+      <source>Filter</source>
+      <translation type="unfinished">پالایه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
       <source>Run report</source>
       <translation type="unfinished">اجرای گزارش</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
+      <source>Run
+report</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
@@ -783,8 +1324,23 @@ Warning. No Undo option.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
       <source>Select files by attributes</source>
       <translation type="unfinished">انتخاب فایل‌ها بر پایه ویژگی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
+      <source>Attributes</source>
+      <translation type="unfinished">ویژگی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
+      <source>Select</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_codes_by_segments.ui" line="0"/>
@@ -821,21 +1377,85 @@ Warning. No Undo option.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Select files</source>
+      <translation type="unfinished">انتخاب فایل‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Files</source>
+      <translation type="unfinished">فایل‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Restrict the corpus to the segments of the selected cases</source>
       <translation type="unfinished">محدود کردن پیکره به قطعه‌های پرونده‌های برگزیده</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Select cases</source>
+      <translation type="unfinished">انتخاب پرونده‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Cases</source>
+      <translation type="unfinished">پرونده‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Restrict the corpus to the coded texts of the selected codes. 
-If no code is selected (all codes), the whole documents are used instead</source>
-      <translation type="unfinished">محدود کردن پیکره به متن‌های کدگذاری‌شده کدهای برگزیده. 
-اگر کدی برگزیده نشود (همه کدها)، در عوض کل اسناد به کار می‌روند</translation>
+If no code is selected (all codes), the texts of the selected cases are used, or the whole documents when no case is selected</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Select codes</source>
+      <translation type="unfinished">انتخاب کدها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Codes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Restrict the coded texts to the selected coders (applies only when specific codes are selected)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Select coders</source>
+      <translation type="unfinished">برگزیدن کدگذارها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Coders</source>
+      <translation type="unfinished">کدگذارها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Clear the corpus selection and go back to all files, cases, codes and coders</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Clear the selection</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Clear</source>
+      <translation type="unfinished">پاک کردن</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Select</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Language used for tokenisation, stopwords and light stemming</source>
-      <translation type="unfinished">زبان به‌کاررفته برای توکن‌سازی، ایست‌واژه‌ها و ریشه‌یابی سبک</translation>
+      <source>Language used for tokenisation, function words and light stemming</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -844,15 +1464,27 @@ If no code is selected (all codes), the whole documents are used instead</source
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Light stemming (truncate trailing suffixes).
-Heavy lemmatizer not used.</source>
-      <translation type="unfinished">ریشه‌یابی سبک (برش پسوندهای پایانی).
-ریشه‌یاب سنگین به کار نمی‌رود.</translation>
+      <source>Join the singular and plural of a word, and its most regular verb forms, by removing their endings.
+Not available for Chinese.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Light stemming</source>
       <translation type="unfinished">ریشه‌یابی سبک</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Options</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -863,12 +1495,62 @@ Show a preview of the segments and the corpus size.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the current corpus to  IRaMuTeQ text format.
-Whole documents if all codes are selected, otherwise the coded texts of the selected codes.</source>
-      <translation type="unfinished">صادر کردن پیکره کنونی به قالب متنی IRaMuTeQ.
-اگر همه کدها برگزیده شوند کل اسناد، وگرنه متن‌های کدگذاری‌شده کدهای برگزیده.</translation>
+      <source>Build the corpus</source>
+      <translation type="unfinished"/>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Build
+corpus</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the current corpus to IRaMuTeQ text format.
+Whole documents, the texts of the selected cases, or the coded texts of the selected codes.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export to IRaMuTeQ</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -877,13 +1559,35 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Current corpus selection: files, cases and codes. 'Codes: all' = the whole documents are used (only the file selection applies); specific codes = only their coded texts are used</source>
-      <translation type="unfinished">برگزینش کنونی پیکره: فایل‌ها، پرونده‌ها و کدها. «کدها: همه» یعنی کل اسناد به کار می‌روند (فقط برگزینش فایل اعمال می‌شود)؛ کدهای مشخص = تنها متن‌های کدگذاری‌شده آن‌ها به کار می‌روند</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Help</source>
+      <translation type="unfinished">راهنما</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>All files, cases and codes</source>
-      <translation type="unfinished">همه فایل‌ها، پرونده‌ها و کدها</translation>
+      <source>Current corpus selection: files, cases, codes and coders. Specific codes = only their coded texts are used; 'Codes: all' with selected cases = the texts of those cases; otherwise the whole documents</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>All files, cases, codes and coders</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -892,10 +1596,17 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Corpus segments</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Document</source>
       <translation type="unfinished">سند</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Case</source>
       <translation type="unfinished">پرونده</translation>
@@ -914,6 +1625,11 @@ Whole documents if all codes are selected, otherwise the coded texts of the sele
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Statistics</source>
       <translation type="unfinished">آمار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Text statistics report: summary, frequencies, hapax and breakdown by the partition variable, with its specificities (green = over-represented, red = under-represented)</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -948,8 +1664,8 @@ Forms occurring at least this many times in the corpus are used in the analyses.
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Keep the specificities with a two-sided p-value &lt;= threshold</source>
-      <translation type="unfinished">نگه داشتن خاصیت‌هایی با مقدار p دوسویه &lt;= آستانه</translation>
+      <source>Keep the specificities with a p-value &lt;= threshold (two-sided for chi-square, one-sided for the hypergeometric law)</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -958,8 +1674,14 @@ Forms occurring at least this many times in the corpus are used in the analyses.
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Text analysis information.</source>
-      <translation type="unfinished">اطلاعات تحلیل متن.</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Specificity calculation: chi-square, or the hypergeometric law (Lafon, IRaMuTeQ default), more reliable for rare forms</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Method:</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -968,56 +1690,239 @@ Forms occurring at least this many times in the corpus are used in the analyses.
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the report to a CSV file</source>
-      <translation type="unfinished">صادر کردن گزارش به فایل CSV</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Calculate</source>
+      <translation type="unfinished">محاسبه</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export report to HTML file</source>
-      <translation type="unfinished">صادر کردن گزارش به فایل HTML</translation>
+      <source>Export the report, the frequencies or the specificities</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the report in ODT (Open Text Document) format</source>
-      <translation type="unfinished">صادر کردن گزارش در قالب ODT (سند متنی باز)</translation>
+      <source>All the statistics in a single report: descending text statistics (corpus summary, frequencies, hapax, breakdown by variable) and specificities of the selected partition variable</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the specificities table to a CSV file</source>
-      <translation type="unfinished">صادر کردن جدول خاصیت‌ها به فایل CSV</translation>
+      <source>Statistics report</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the specificities report to an HTML file</source>
-      <translation type="unfinished">صادر کردن گزارش خاصیت‌ها به فایل HTML</translation>
+      <source>Concordance</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Calculate runs all the statistics in the report. 
-Hapax = forms occurring only once.</source>
-      <translation type="unfinished">محاسبه (Calculate) همه آمارهای گزارش را محاسبه می‌کند. 
-آمار متن (خلاصه پیکره، جدول بسامد، هپاکس، تفکیک بر پایه متغیر بخش‌بندی) و وقتی متغیر بخش‌بندی برگزیده شود، خاصیت‌های کای‌اسکور (سبز = بیش‌نمایی، سرخ = کم‌نمایی). 
-تعریف‌ها:
-قطعه‌ها = یکه‌های متنی تحلیل‌شده (متن‌های کدگذاری‌شده کدهای برگزیده، یا کل اسناد)
-رخدادها = شمار کل واژه‌ها
-شکل‌ها = گونه‌های واژه‌ای متمایز پس از یکسان‌سازی
-شکل‌های فعال = شکل‌هایی که دست‌کم با کمینه بسامد رخ می‌دهند (شکل‌های کم‌رخ‌تر تکمیلی‌اند)
-هپاکس = شکل‌هایی که تنها یک بار رخ داده‌اند.</translation>
+      <source>Every appearance of a word or phrase in the corpus, with its context (KWIC)</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Text statistics report (summary, frequency table, hapax, partition variable breakdown). Partition variable: chi-square specificities (green = over-represented, red = under-represented).</source>
-      <translation type="unfinished">گزارش آمار متن (خلاصه، جدول بسامد، هپاکس، تفکیک متغیر بخش‌بندی). متغیر بخش‌بندی: خاصیت‌های کای‌اسکور (سبز = بیش‌نمایی، سرخ = کم‌نمایی).</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Word or phrase to search (whole words), or a regular expression when the Regex option is checked</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>All the statistics in a single report: descending text statistics (corpus summary, frequencies, hapax, breakdown by variable) and chi-square specificities of the selected partition variable</source>
-      <translation type="unfinished">همه آمارها در یک گزارش: آمارهای نزولی متن (خلاصه پیکره، بسامدها، هپاکس، تفکیک بر پایه متغیر) و خاصیت‌های کای‌اسکور متغیر بخش‌بندی برگزیده</translation>
+      <source>Search:</source>
+      <translation type="unfinished">جست‌وجو:</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Graphs</source>
-      <translation type="unfinished">نمودارها</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of words shown on each side of the match</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Context words:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Order of the concordance lines: corpus order, or KWIC-sorted by right context, left context or match</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Sort:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Match upper and lower case exactly (unchecked: case-insensitive)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">حساس به بزرگی/کوچکی نویسه‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Interpret the search string as a Python regular expression. Each hit shows the whole word that contains the match.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Regex</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Search the corpus and show the KWIC concordance.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the concordance</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of hits of the last search</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Concordance lines: document, case, left context, match and right context</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Concordance lines</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Left context</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Match</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Right context</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Crosstabs</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of corpus segments in each combination of two variables, with a statistical test</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Partition variable for the rows (code, case, document or attribute); with no column variable, a simple frequency table of this variable is shown</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Row variable:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Partition variable for the columns; leave on None for a frequency table of the row variable</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Column variable:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Chi-square test of independence of the crosstab.
+McNemar compares the same question at two times: both variables must have the same two categories.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Test:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Calculate the crosstab (or frequency table) of the selected variables.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the crosstab</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Result of the test</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of corpus segments in each category</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Crosstab</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Similarity</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Similarity graph
+Each node is a form (size = frequency).
+Each edge links two forms co-occurring in the same segment (width = association strength)
+Node colours = detected communities.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Two forms are linked when they appear in the same unit: text segments (size of the Reinert tab) or the corpus segments (coded texts, case texts or whole documents)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Unit of analysis:</source>
+      <translation type="unfinished">یکه تحلیل:</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1027,8 +1932,25 @@ Hapax = forms occurring only once.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Frequency:</source>
-      <translation type="unfinished">بسامد:</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum frequency:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Only the most frequent forms are drawn, so that the graph can be read</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Most frequent forms:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>All</source>
+      <translation type="unfinished">همه</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1043,32 +1965,35 @@ Hapax = forms occurring only once.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Build the similarity graph.</source>
-      <translation type="unfinished">ساخت نمودار شباهت.</translation>
-    </message>
-    <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the similarity graph as a PNG image</source>
-      <translation type="unfinished">صادر کردن نمودار شباهت به‌صورت تصویر PNG</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Open in a separate window</source>
-      <translation type="unfinished">باز کردن در پنجره‌ای جداگانه</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Minimum association value for an edge between two forms in the similarity graph.</source>
-      <translation type="unfinished">کمینه مقدار همبستگی برای یالی میان دو شکل در نمودار شباهت.</translation>
+      <source>Minimum association value for an edge between two forms in the similarity graph. Not used with the maximum tree.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Edge threshold:</source>
       <translation type="unfinished">آستانه یال:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Draw a red halo around the direct neighbours of this form in the graph</source>
+      <translation type="unfinished">ترسیم هاله‌ای سرخ پیرامون همسایه‌های مستقیم این شکل در نمودار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Halo around form:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keep only the strongest links that connect the forms, as IRaMuTeQ does by default. The edge threshold is not used.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Maximum tree</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1084,23 +2009,41 @@ Each community gets its own colour in the graph.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Draw a red halo around the direct neighbours of this form in the graph</source>
-      <translation type="unfinished">ترسیم هاله‌ای سرخ پیرامون همسایه‌های مستقیم این شکل در نمودار</translation>
+      <source>Build the similarity graph.</source>
+      <translation type="unfinished">ساخت نمودار شباهت.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Similarity graph
-Node colours = detected communities.</source>
-      <translation type="unfinished">نمودار شباهت
-هر گره یک شکل است (اندازه = بسامد).
-هر یال دو شکلِ هم‌وقوع در همان قطعه را پیوند می‌دهد (پهنا = شدت همبستگی)
-رنگ گره‌ها = اجتماع‌های کشف‌شده.</translation>
+      <source>Export the similarity graph</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Similarity graph: each node is a form (size = frequency), each edge links two forms co-occurring in the same segment (width = association strength), node colours = detected communities.</source>
-      <translation type="unfinished">نمودار شباهت: هر گره یک شکل است (اندازه = بسامد)، هر یال دو شکلِ هم‌وقوع در همان قطعه را پیوند می‌دهد (پهنا = شدت همبستگی)، رنگ گره‌ها = اجتماع‌های کشف‌شده.</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Open the chart of the current view in a separate window</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Open in a separate window</source>
+      <translation type="unfinished">باز کردن در پنجره‌ای جداگانه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>New
+window</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1109,23 +2052,37 @@ Node colours = detected communities.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Graph</source>
+      <translation type="unfinished">نمودار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Strongest links</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Strongest edges of the graph (form - form: association value) and detected communities</source>
       <translation type="unfinished">استوارترین یال‌های نمودار (شکل - شکل: مقدار همبستگی) و اجتماع‌های کشف‌شده</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Calculate the correspondence analysis and show the factor map (axes 1 x 2)</source>
-      <translation type="unfinished">محاسبه تحلیل مکاتبی و نمایش نقشه عاملی (محورهای ۱ × ۲)</translation>
+      <source>Correspondence</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the factor map as a PNG image</source>
-      <translation type="unfinished">صادر کردن نقشه عاملی به‌صورت تصویر PNG</translation>
+      <source>Correspondence analysis of the forms x columns table.
+The factor map on axes 1 x 2 shows which forms are characteristic of which column categories.
+Blue points = forms. Red points = columns. Point size = frequency.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the form and modality coordinates (CSV)</source>
-      <translation type="unfinished">صادر کردن مختصات شکل‌ها و وجه‌ها (CSV)</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Forms occurring at least this many times enter the analysis.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1135,46 +2092,19 @@ Node colours = detected communities.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Variable</source>
-      <translation type="unfinished">متغیر</translation>
+      <source>Variable:</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Correspondence analysis of the forms x columns table.
-Bblue points = forms. R red = columns. Point size = frequency.</source>
-      <translation type="unfinished">تحلیل مکاتبی جدول شکل‌ها × ستون‌ها.
-نقشه عاملی بر محورهای ۱ × ۲ نشان می‌دهد کدام شکل‌ها مشخصه کدام رده‌های ستون‌اند.
-نقطه‌های آبی = شکل‌ها. سرخ = ستون‌ها. اندازه نقطه = بسامد.</translation>
+      <source>Calculate the correspondence analysis and show the factor map (axes 1 x 2)</source>
+      <translation type="unfinished">محاسبه تحلیل مکاتبی و نمایش نقشه عاملی (محورهای ۱ × ۲)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Correspondence analysis of forms x columns: factor map on axes 1 x 2. Shows forms by column categories. Blue = forms. Red = columns. Size = frequency.</source>
-      <translation type="unfinished">تحلیل مکاتبی شکل‌ها × ستون‌ها: نقشه عاملی بر محورهای ۱ × ۲. نمایش شکل‌ها بر پایه رده‌های ستون. آبی = شکل‌ها. سرخ = ستون‌ها. اندازه = بسامد.</translation>
-    </message>
-    <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Eigenvalues and inertia of the correspondence analysis axes</source>
-      <translation type="unfinished">مقادیر ویژه و لَختی محورهای تحلیل مکاتبی</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Axis</source>
-      <translation type="unfinished">محور</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Eigenvalue</source>
-      <translation type="unfinished">مقدار ویژه</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>% inertia</source>
-      <translation type="unfinished">٪ لَخت</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Cumulative %</source>
-      <translation type="unfinished">٪ انباشته</translation>
+      <source>Export the factor map or the coordinates</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1183,8 +2113,104 @@ Bblue points = forms. R red = columns. Point size = frequency.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Factor map</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Eigenvalues</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Eigenvalues and inertia of the correspondence analysis axes</source>
+      <translation type="unfinished">مقادیر ویژه و لَختی محورهای تحلیل مکاتبی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Axis</source>
+      <translation type="unfinished">محور</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Eigenvalue</source>
+      <translation type="unfinished">مقدار ویژه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>% inertia</source>
+      <translation type="unfinished">٪ لَخت</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Cumulative %</source>
+      <translation type="unfinished">٪ انباشته</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>MCA</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Multiple Correspondence Analysis (MCA), also called AFCM: correspondence analysis of the indicator (disjunctive) matrix of the checked categorical variables</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Drop the modalities of a variable with fewer segments than this count</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Minimum modality count:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Calculate the multiple correspondence analysis (AFCM) of the checked variables.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Summary of the last analysis: inertia, variables, modalities and individuals</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Categorical partition variables included in the multiple correspondence analysis</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Variables (check to include):</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Eigenvalues and inertia of the multiple correspondence analysis axes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Reinert classification</source>
       <translation type="unfinished">رده‌بندی رینه‌رت</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Reinert CHD: the corpus is split into text segments (segments of about the text segments size in occurrences), then into classes by successive binary splits maximizing the chi-square between classes. Click a class in the tree to see its characteristic forms (profile) and its most representative text segments.</source>
+      <translation type="unfinished">Reinert CHD: پیکره به قطعه‌های متنی شکسته می‌شود (قطعه‌هایی با حدود اندازه قطعه متنی به رخداد)، سپس با دوپاره‌سازی‌های دوتایی پیاپی که کای‌اسکور میان رده‌ها را بیشینه می‌کنند، به رده‌هایی طبقه‌بندی می‌شود. برای دیدن شکل‌های مشخصه (نمایه) و نماینده‌ترین قطعه‌های متنی یک رده، در درخت روی آن کلیک کنید.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1226,8 +2252,9 @@ Used in the forms x text segments table (default 3)</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Minimum number of text segments in each side of a split.</source>
-      <translation type="unfinished">کمینه شمار قطعه‌های متنی در هر سوی یک دوپاره‌سازی.</translation>
+      <source>Smallest class that is kept. Automatic: a tenth of the text segments, as in IRaMuTeQ.
+The text segments of smaller classes stay unclassified.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1236,56 +2263,18 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Automatic</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Run the Reinert descending hierarchical classification (CHD)</source>
       <translation type="unfinished">اجرای طبقه‌بندی سلسله‌مراتبی نزولی Reinert (CHD)</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Calculate</source>
-      <translation type="unfinished">محاسبه</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the classes, profiles and representative text segments (CSV)</source>
-      <translation type="unfinished">صادر کردن رده‌ها، نمایه‌ها و قطعه‌های متنی نماینده (CSV)</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export CSV</source>
-      <translation type="unfinished">صادر کردن CSV</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Correspondence analysis of the forms x classes table, shown in a separate window</source>
-      <translation type="unfinished">تحلیل مکاتبی جدول شکل‌ها × رده‌ها، در پنجره‌ای جداگانه</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Dendrogram of the classification: one colour per class, with its most representative forms</source>
-      <translation type="unfinished">دندروگرام طبقه‌بندی: یک رنگ برای هر رده، همراه با نماینده‌ترین شکل‌هایش</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Dendrogram</source>
-      <translation type="unfinished">دندروگرام</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Open dendrogram in a separate window</source>
-      <translation type="unfinished">باز کردن دندروگرام در پنجره‌ای جداگانه</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Open correspondence analysis in a separate window</source>
-      <translation type="unfinished">باز کردن تحلیل مکاتبی در پنجره‌ای جداگانه</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Reinert CHD: the corpus is split into text segments (segments of about the text segments size in occurrences), then into classes by successive binary splits maximizing the chi-square between classes. Click a class in the tree to see its characteristic forms (profile) and its most representative text segments.</source>
-      <translation type="unfinished">Reinert CHD: پیکره به قطعه‌های متنی شکسته می‌شود (قطعه‌هایی با حدود اندازه قطعه متنی به رخداد)، سپس با دوپاره‌سازی‌های دوتایی پیاپی که کای‌اسکور میان رده‌ها را بیشینه می‌کنند، به رده‌هایی طبقه‌بندی می‌شود. برای دیدن شکل‌های مشخصه (نمایه) و نماینده‌ترین قطعه‌های متنی یک رده، در درخت روی آن کلیک کنید.</translation>
+      <source>Export the classification, the keyness, the dendrogram or the factor map</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1294,18 +2283,25 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Classes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Classes of the CHD; click one to show its characteristic forms and representative text segments</source>
       <translation type="unfinished">رده‌های CHD؛ برای نمایش شکل‌های مشخصه و قطعه‌های متنی نماینده روی یکی کلیک کنید</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Class</source>
       <translation type="unfinished">رده</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Initial context units</source>
-      <translation type="unfinished">یکه‌های بافت آغازین</translation>
+      <source>Text segments</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1319,10 +2315,17 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Characteristic forms of the class</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Form</source>
       <translation type="unfinished">شکل</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Frequency</source>
       <translation type="unfinished">فراوانی</translation>
@@ -1334,46 +2337,124 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Text segments (segments of about the initial text segments size in occurrences) most characteristic of the selected class</source>
-      <translation type="unfinished">قطعه‌های متنی (قطعه‌هایی با حدود اندازه قطعه متنی آغازین به رخداد) مشخصه‌ترین برای رده برگزیده</translation>
+      <source>Text segments most characteristic of the selected class</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Most representative initial text segments:</source>
-      <translation type="unfinished">نماینده‌ترین قطعه‌های متنی آغازین:</translation>
+      <source>Most representative text segments:</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Most representative initial text segments of the selected class</source>
-      <translation type="unfinished">نماینده‌ترین قطعه‌های متنی آغازین رده برگزیده</translation>
+      <source>Most representative text segments of the selected class</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Topics (BERT): topic modeling with BERT embeddings (sentence-transformers), clustering and c-TF-IDF topic words. Requires the sentence-transformers and torch packages; the embedding model is downloaded on first use.</source>
-      <translation type="unfinished">موضوع‌ها (BERT): مدل‌سازی موضوع با نهان‌سازی‌های BERT (sentence-transformers)، خوشه‌بندی و واژه‌های موضوعی c-TF-IDF. نیازمند بسته‌های sentence-transformers و torch است؛ مدل نهان‌سازی در نخستین استفاده دانلود می‌شود.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Unit of analysis: coded segments, whole documents, or text segments (~40 occurrences, as in the Reinert classification)</source>
-      <translation type="unfinished">یکه تحلیل: قطعه‌های کدگذاری‌شده، کل اسناد، یا قطعه‌های متنی (~۴۰ رخداد، مانند طبقه‌بندی Reinert)</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Unit of analysis:</source>
-      <translation type="unfinished">یکه تحلیل:</translation>
+      <source>Keyness</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Sentence-transformers model used to compute the BERT embeddings</source>
-      <translation type="unfinished">مدل sentence-transformers برای محاسبه نهان‌سازی‌های BERT</translation>
+      <source>Keyness measure of each class profile: chi-square, log-likelihood ratio, raw frequency, or difference of document proportions</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Measure:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Number of most characteristic forms shown per class</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Terms per class:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Also show the under-represented (negative) forms of each class</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Show negative</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keyness of the forms of each class (positive = over-represented, negative = under-represented)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Keyness of the classes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Value</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Sign</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>p</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Dendrogram</source>
+      <translation type="unfinished">دندروگرام</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topics</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topics (BERT): topic modeling with BERT embeddings (sentence-transformers), clustering and c-TF-IDF topic words. Requires the sentence-transformers and torch packages, and an embedding model downloaded with the models button.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Unit of analysis: the corpus segments (coded texts, case texts or whole documents, as selected in the Corpus tab), the whole documents, or text segments of the size set in the Reinert classification tab</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Sentence-transformers model used to compute the BERT embeddings. Topics only uses models already downloaded (see the button on the right)</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Embedding model:</source>
       <translation type="unfinished">مدل نهان‌سازی:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Manage the embedding models: see which ones are downloaded, what each is for, and download them</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Embedding models</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1399,26 +2480,6 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Calculate the topics with the current parameters (embeddings are computed locally; the first run downloads the model)</source>
-      <translation type="unfinished">محاسبه موضوع‌ها با پارامترهای کنونی (نهان‌سازی‌ها به‌طور محلی محاسبه می‌شوند؛ اجرای نخست مدل را دانلود می‌کند)</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Bar chart of the size of each topic</source>
-      <translation type="unfinished">نمودار ستونی اندازه هر موضوع</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Topic sizes</source>
-      <translation type="unfinished">اندازه موضوع‌ها</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Export the topics and their distribution (CSV)</source>
-      <translation type="unfinished">صادر کردن موضوع‌ها و توزیعشان (CSV)</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Partition variable used for the topic distribution table and chart</source>
       <translation type="unfinished">متغیر بخش‌بندی برای جدول و نمودار توزیع موضوع</translation>
@@ -1430,13 +2491,18 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Stacked bar chart of the topic distribution per modality of the selected variable</source>
-      <translation type="unfinished">نمودار ستونی انباشته توزیع موضوع بر پایه هر وجه متغیر برگزیده</translation>
+      <source>Show</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
-      <source>Topics x variable chart</source>
-      <translation type="unfinished">نمودار موضوع‌ها × متغیر</translation>
+      <source>Calculate the topics with the current parameters (embeddings are computed locally, with a model already downloaded)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Export the topics or their charts</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
@@ -1470,8 +2536,28 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topic sizes</source>
+      <translation type="unfinished">اندازه موضوع‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Distribution</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Choose a variable in "Distribution by variable" to see how the topics spread across its values.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
       <source>Distribution of the topics per modality of the selected variable</source>
       <translation type="unfinished">توزیع موضوع‌ها بر پایه وجه‌های متغیر برگزیده</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_stats.ui" line="0"/>
+      <source>Topic distribution</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -1696,6 +2782,13 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Calculate</source>
       <translation type="unfinished">محاسبه</translation>
     </message>
@@ -1713,6 +2806,11 @@ Used in the forms x text segments table (default 3)</source>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Select text files.</source>
       <translation type="unfinished">فایل‌های متنی را برگزینید.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Files</source>
+      <translation type="unfinished">فایل‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1756,6 +2854,11 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Options</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Relationship</source>
       <translation type="unfinished">رابطه</translation>
     </message>
@@ -1763,6 +2866,11 @@ Used in the forms x text segments table (default 3)</source>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Boxplots of distance between code pairs.</source>
       <translation type="unfinished">نمودار جعبه‌ای فاصله میان جفت‌های کد.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Boxplots</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1781,6 +2889,16 @@ Used in the forms x text segments table (default 3)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Next</source>
+      <translation type="unfinished">بعدی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Export Excel report of exact text coding matches for all  files.
 Ordered by file name and code name.</source>
       <translation type="unfinished">صادر کردن گزارش Excel تطابق‌های دقیق کدگذاری متن برای همه فایل‌ها.
@@ -1788,13 +2906,23 @@ Ordered by file name and code name.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
-      <source>E</source>
-      <translation type="unfinished">E</translation>
+      <source>Exact matches</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Select text files by attributes</source>
       <translation type="unfinished">برگزیدن فایل‌های متنی بر پایه ویژگی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Attributes</source>
+      <translation type="unfinished">ویژگی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Select</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
@@ -1831,6 +2959,11 @@ Ordered by file name and code name.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Hide blank lines</source>
       <translation type="unfinished">پنهان کردن خط‌های خالی</translation>
     </message>
@@ -1851,8 +2984,18 @@ Ordered by file name and code name.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Files</source>
+      <translation type="unfinished">فایل‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Select categories</source>
       <translation type="unfinished">انتخاب مقوله‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Categories</source>
+      <translation type="unfinished">مقوله‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
@@ -1861,8 +3004,23 @@ Ordered by file name and code name.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Codes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Select attribute</source>
       <translation type="unfinished">برگزیدن ویژگی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Attributes</source>
+      <translation type="unfinished">ویژگی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Select</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
@@ -1870,6 +3028,12 @@ Ordered by file name and code name.</source>
       <translation type="unfinished">انتخاب پرونده‌ها</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Cases</source>
+      <translation type="unfinished">پرونده‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Highlight colour</source>
       <translation type="unfinished">رنگ برجسته‌سازی</translation>
@@ -1881,6 +3045,11 @@ Ordered by file name and code name.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Transpose</source>
+      <translation type="unfinished">ترانهاده</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>Show sub-code count, code count (sub-code count)</source>
       <translation type="unfinished">نمایش شمار زیرکد، شمار کد (شمار زیرکد)</translation>
     </message>
@@ -1888,6 +3057,11 @@ Ordered by file name and code name.</source>
       <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
       <source>(Sub-codes)</source>
       <translation type="unfinished">(زیرکدها)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_comparison_table.ui" line="0"/>
+      <source>Show</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -1914,8 +3088,19 @@ Ordered by file name and code name.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <source>Hide blank lines</source>
       <translation type="unfinished">پنهان کردن خط‌های خالی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Show</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1924,8 +3109,23 @@ Ordered by file name and code name.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Files</source>
+      <translation type="unfinished">فایل‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <source>Select categories</source>
       <translation type="unfinished">انتخاب مقوله‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Categories</source>
+      <translation type="unfinished">مقوله‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Select</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1934,13 +3134,28 @@ Ordered by file name and code name.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Codes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <source>Select files by attributes</source>
       <translation type="unfinished">انتخاب فایل‌ها بر پایه ویژگی‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Attributes</source>
+      <translation type="unfinished">ویژگی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <source>Export to Gephi. GraphML format</source>
       <translation type="unfinished">صادر کردن به Gephi. قالب GraphML</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Gephi</source>
+      <translation type="unfinished"/>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
@@ -1951,18 +3166,29 @@ Right-click for format options</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
-      <source>Export Cluster Graph Image
-</source>
-      <translation type="unfinished">صادر کردن تصویر نمودار خوشه
-راست‌کلیک برای گزینه‌های قالب
-</translation>
+      <source>Co-occurrence graph</source>
+      <translation type="unfinished"/>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Export Cluster Graph Image
+Right-click for format options
+</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
+      <source>Cluster graph</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <source>Highlight colour</source>
       <translation type="unfinished">رنگ برجسته‌سازی</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_cooccurrence.ui" line="0"/>
       <source>Transpose</source>
       <translation type="unfinished">ترانهاده</translation>
@@ -2005,10 +3231,9 @@ Enter 'ta' for 'tab'</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
       <source>NONE 123, abc
-ALL "123", "abc"</source>
-      <translation type="unfinished">NONE 123, abc
 MINIMAL 123, "abc"
-ALL "123", "abc"</translation>
+ALL "123", "abc"</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_import.ui" line="0"/>
@@ -2047,9 +3272,6 @@ If unchecked: Each qualitative answer will be an individual text file within the
       <source>One file per qualitative column</source>
       <translation type="unfinished">یک فایل برای هر ستون کیفی</translation>
     </message>
-  </context>
-  <context>
-    <name>Dialog_Import_twitter</name>
   </context>
   <context>
     <name>Dialog_QueryDetails</name>
@@ -2151,11 +3373,10 @@ If unchecked: Each qualitative answer will be an individual text file within the
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
       <source>Define what the AI agent is allowed to do in your project:
+- Read-only: The AI agent cannot make any changes.
+- Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
 - Full access: The AI agent can change everything, but will usually ask for confirmation first.</source>
-      <translation type="unfinished">تعریف کنید عامل هوش مصنوعی در پروژه شما مجاز به چه کارهایی باشد:
-- فقط‌خواندنی: عامل هوش مصنوعی نمی‌تواند هیچ تغییری ایجاد کند.
-- محصورشده (پیش‌فرض): عامل هوش مصنوعی نمی‌تواند کدها و یادداشت‌های شما را تغییر دهد، اما می‌تواند کدها و یادداشت‌های خودش را بسازد.
-- دسترسی کامل: عامل هوش مصنوعی می‌تواند همه‌چیز را تغییر دهد، اما معمولاً نخست برای تأیید می‌پرسد.</translation>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -2283,6 +3504,7 @@ If unchecked: Each qualitative answer will be an individual text file within the
     <name>Dialog_cases</name>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Cases</source>
       <translation type="unfinished">پرونده‌ها</translation>
     </message>
@@ -2298,21 +3520,43 @@ If unchecked: Each qualitative answer will be an individual text file within the
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Add
+case</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Delete case</source>
       <translation type="unfinished">حذف پرونده</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Delete</source>
+      <translation type="unfinished">حذف</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Import cases
+Import from a csv or xlsx file.
 The file must have a header row and the first column must have the unique case names or identifiers. Subsequent columns are attributes for each case.</source>
-      <translation type="unfinished">درون‌ریزی پرونده‌ها
-درون‌ریزی از فایل csv یا xlsx.
-فایل باید سطر سرآیند داشته باشد و ستون نخست باید نام‌ها یا شناسه‌های یکتای پرونده‌ها را در خود داشته باشد. ستون‌های بعدی ویژگی‌های هر پرونده‌اند.</translation>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Import
+cases</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Add attribute</source>
       <translation type="unfinished">افزودن ویژگی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Add
+attribute</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -2326,8 +3570,25 @@ The file must have a header row and the first column must have the unique case n
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Case
+files</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Export attributes to file</source>
       <translation type="unfinished">صادر کردن ویژگی‌ها به فایل</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Export
+attributes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Attributes</source>
+      <translation type="unfinished">ویژگی‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -2388,6 +3649,11 @@ To set a bookmark press B</source>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Show codings flagged important</source>
       <translation type="unfinished">نمایش کدگذاری‌های نشانه‌گذاری‌شده مهم</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Show linked codings</source>
+      <translation type="unfinished">نمایش کدگذاری‌های پیوندی</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -2458,6 +3724,7 @@ Keypress 5 - Forward 5 seconds</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Transcript</source>
       <translation type="unfinished">رونوشت</translation>
     </message>
@@ -2478,13 +3745,20 @@ Keypress 5 - Forward 5 seconds</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Show annotations</source>
       <translation type="unfinished">نمایش حاشیه‌نویسی‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Show memos</source>
       <translation type="unfinished">نمایش یادداشت‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Annotations and memos</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -2495,8 +3769,24 @@ Use | to code multiple texts.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Exact
+text</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Undo auto coding</source>
       <translation type="unfinished">بازگردانی کدگذاری خودکار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Undo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Autocode</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -2517,8 +3807,8 @@ Check Case sensitive to match case.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
-      <source>Search text. Case sensitive</source>
-      <translation type="unfinished">جست‌وجوی متن. حساس به بزرگی/کوچکی حروف</translation>
+      <source>Aa</source>
+      <translation type="unfinished">Aa</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -2534,6 +3824,11 @@ Check Case sensitive to match case.</source>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>0 / 0</source>
       <translation type="unfinished">0 / 0</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -2556,13 +3851,18 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
-      <source>Drag on the wave to select, then click a code in the tree to assign it.</source>
-      <translation type="unfinished">روی موج بکشید تا برگزینید، سپس روی کدی در درخت کلیک کنید تا انتساب یابد.</translation>
+      <source>Drag on the waveform to select, then click a code in the tree to assign it.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Segment:</source>
       <translation type="unfinished">قطعه:</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Segment</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -2576,8 +3876,8 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
-      <source>When coding text, also create the matching segment on the wave, using the transcript timestamps.</source>
-      <translation type="unfinished">هنگام کدگذاری متن، قطعه متناظر روی موج هم با نقطه‌زمان‌های رونوشت ساخته شود.</translation>
+      <source>When coding text, also create the matching segment on the waveform, using the transcript timestamps.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -2585,6 +3885,12 @@ Then a menu of options will open.</source>
       <translation type="unfinished">همگام‌سازی کدگذاری</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Coding</source>
+      <translation type="unfinished">کدگذاری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Screenshot</source>
       <translation type="unfinished">نماگرفت</translation>
@@ -2596,8 +3902,23 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Add image</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Video</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
       <source>Mark speakers in the transcript</source>
       <translation type="unfinished">نشانه‌گذاری گوینده‌ها در رونوشت</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
+      <source>Mark speakers</source>
+      <translation type="unfinished">کدگذاری گوینده‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_av.ui" line="0"/>
@@ -2614,11 +3935,6 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
-      <source>This coded area</source>
-      <translation type="unfinished">این ناحیه کدگذاری‌شده</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
       <source>Codes colour scheme. Select colours in order. Select codes. Apply.</source>
       <translation type="unfinished">طرح رنگ کدها. رنگ‌ها را به ترتیب برگزینید. کدها را برگزینید. اعمال کنید.</translation>
     </message>
@@ -2629,14 +3945,61 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
-      <source>Clear selection</source>
-      <translation type="unfinished">پاک‌کردن انتخاب</translation>
+      <source>Undo
+changes</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
-      <source>Apply colours to codes</source>
-      <translation type="unfinished">اعمال رنگ‌ها به کدها</translation>
+      <source>Colours</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Apply the selected colours to the selected codes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Apply
+colours</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Clear the selection of codes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Clear codes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Clear the selection of colours</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Clear colours</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Selection</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Show the colours as seen with other types of colour vision</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
+      <source>Change
+perspective</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
@@ -2645,8 +4008,8 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_colours.ui" line="0"/>
-      <source>Change perspective</source>
-      <translation type="unfinished">تغییر دید</translation>
+      <source>Colour vision</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -2671,6 +4034,11 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>View</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Coded area:</source>
       <translation type="unfinished">ناحیه کدگذاری‌شده:</translation>
     </message>
@@ -2686,8 +4054,23 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>File</source>
+      <translation type="unfinished">فایل</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Show captions</source>
       <translation type="unfinished">نمایش شرح‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Captions</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2731,8 +4114,19 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Last page</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Go to page</source>
       <translation type="unfinished">رفتن به صفحه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Page</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2741,13 +4135,18 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
-      <source>PDF controls</source>
-      <translation type="unfinished">کنترل‌های PDF</translation>
+      <source>New code colour</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
-      <source>Find code</source>
-      <translation type="unfinished">یافتن کد</translation>
+      <source>Coding</source>
+      <translation type="unfinished">کدگذاری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>PDF controls</source>
+      <translation type="unfinished">کنترل‌های PDF</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
@@ -2796,6 +4195,11 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
+      <source>Find code</source>
+      <translation type="unfinished">یافتن کد</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Show linked codings</source>
       <translation type="unfinished">نمایش کدگذاری‌های پیوندی</translation>
     </message>
@@ -2808,6 +4212,125 @@ Then a menu of options will open.</source>
       <location filename="../src/GUI_UIs/ui_dialog_code_image.ui" line="0"/>
       <source>Code name filter</source>
       <translation type="unfinished">پالایه نام کد</translation>
+    </message>
+  </context>
+  <context>
+    <name>Dialog_code_new</name>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>New code</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Code name</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Type the name of the new code. Existing codes with a similar name are suggested while typing.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Color</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Random color</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Choose the colors of the quick list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Show or hide the memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Code memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Heading 1</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Heading 2</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Bold</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Italic</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Underline</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Bulleted list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Numbered list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Show or hide the coded segment memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Coded segment memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_new.ui" line="0"/>
+      <source>Memo for the selected text that will be coded</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -2844,10 +4367,26 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Show annotations</source>
+      <translation type="unfinished">نمایش حاشیه‌نویسی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Show all coding memos for this file</source>
       <translation type="unfinished">نمایش همه یادداشت‌های کدگذاری این فایل</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Show memos</source>
+      <translation type="unfinished">نمایش یادداشت‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Annotations and memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Mark speakers</source>
       <translation type="unfinished">کدگذاری گوینده‌ها</translation>
@@ -2859,10 +4398,21 @@ Then a menu of options will open.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>New code colour</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Auto code with exact text.
 Right click to change options: all, first, last, code within code</source>
       <translation type="unfinished">کدگذاری خودکار با متن دقیق.
 راست‌کلیک برای تغییر گزینه‌ها: همه، نخست، آخر، کد درون کد</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Exact
+text</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2873,13 +4423,33 @@ Right click to change options: all, first, last, code within code</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Sentences</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Auto code using start and end marks</source>
       <translation type="unfinished">کدگذاری خودکار با نشانه‌های آغاز و پایان</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Between marks</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Undo auto coding</source>
       <translation type="unfinished">بازگردانی کدگذاری خودکار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Undo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Autocode</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2945,13 +4515,33 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Code text</source>
       <translation type="unfinished">کدگذاری متن</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Text</source>
+      <translation type="unfinished">متن</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Code image</source>
       <translation type="unfinished">کدگذاری تصویر</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Area</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Coding</source>
+      <translation type="unfinished">کدگذاری</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2962,16 +4552,25 @@ Click to cycle: hidden, code name, code name and memo</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Captions</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>View</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Export</source>
       <translation type="unfinished">برون‌بری</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Export options.
+pdf highlight: copy of the pdf with codings as native annotations.
 odt report: report of the coded text and areas.</source>
-      <translation type="unfinished">گزینه‌های صادر کردن.
-برجسته‌سازی pdf: رونوشتی از pdf با کدگذاری‌ها به‌صورت حاشیه‌نویسی‌های بومی.
-گزارش odt: گزارش متن و ناحیه‌های کدگذاری‌شده.</translation>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -2982,6 +4581,11 @@ odt report: report of the coded text and areas.</source>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>odt report</source>
       <translation type="unfinished">گزارش odt</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>File</source>
+      <translation type="unfinished">فایل</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -3012,6 +4616,11 @@ odt report: report of the coded text and areas.</source>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
       <source>Next page</source>
       <translation type="unfinished">صفحه بعدی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
+      <source>Page</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_pdf.ui" line="0"/>
@@ -3133,6 +4742,16 @@ odt report: report of the coded text and areas.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <source>Next</source>
+      <translation type="unfinished">بعدی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
       <source>Search results for text</source>
       <translation type="unfinished">نتیجه‌های جست‌وجو برای متن</translation>
     </message>
@@ -3151,6 +4770,16 @@ odt report: report of the coded text and areas.</source>
       <source>Select stopwords list by language</source>
       <translation type="unfinished">برگزیدن فهرست ایست‌واژه‌ها بر پایه زبان</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <source>Options</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <source>Stop words:</source>
+      <translation type="unfinished"/>
+    </message>
   </context>
   <context>
     <name>Dialog_code_text</name>
@@ -3168,13 +4797,20 @@ Right click for options: all, first, last, within another code.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Exact
+text</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Search for text.
-Right-click to change automatic searching options</source>
-      <translation type="unfinished">جست‌وجوی متن.
-برای جست‌وجوی حساس به بزرگی/کوچکی حروف case sensitive را تیک بزنید
-برای جست‌وجو در همه فایل‌ها All files را تیک بزنید
+check Case sensitive for case sensitive search
+check All files for searching all files search
 
-راست‌کلیک برای تغییر گزینه‌های جست‌وجوی خودکار</translation>
+When text is here, press Enter or Shift Enter to move through the document to find the text, or use the arrow keys.
+
+Right-click to change automatic searching options</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -3191,6 +4827,11 @@ Right-click to change automatic searching options</source>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>0 / 0</source>
       <translation type="unfinished">0 / 0</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -3224,8 +4865,23 @@ Right click for options: all (default), first, code within code.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Sentences</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Undo auto coding</source>
       <translation type="unfinished">بازگردانی کدگذاری خودکار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Undo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Autocode</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -3234,8 +4890,19 @@ Right click for options: all (default), first, code within code.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Delete all
+codings</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Annotate selection</source>
       <translation type="unfinished">حاشیه‌نویسی برگزیده</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Annotate</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -3244,14 +4911,23 @@ Right click for options: all (default), first, code within code.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Coding memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Coding</source>
+      <translation type="unfinished">کدگذاری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Search uses Regex functions.
+A dot ‘.’ is used as a wild card, e.g. ‘.ears’ will match ‘bears’ and ‘years’.
+A ‘?’ after a character will match one or none times that character, e.g. ‘bears?’ will match ‘bear’ and ‘bears’
+A ‘*’ after a character will match zero or more times.
+‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-      <translation type="unfinished">جست‌وجو از توابع Regex استفاده می‌کند.
-نقطه «.» به‌عنوان نویسه جایگزین به کار می‌رود، مثلاً «.ears» با «bears» و «years» مطابقت می‌کند.
-«?» پس از یک نویسه یعنی یک بار یا هیچ بار، مثلاً «bears?» با «bear» و «bears» مطابقت می‌کند
-«*» پس از یک نویسه یعنی صفر بار یا بیشتر.
-«\\.» با نویسه نقطه مطابقت می‌کند، «\\?» با علامت پرسش مطابقت می‌کند. «\\n» با نویسه پایان خط مطابقت می‌کند.
-برگه تقلب regex: www.rexegg.com/regex-quickstart.html</translation>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -3260,10 +4936,22 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Between marks</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Show memos</source>
       <translation type="unfinished">نمایش یادداشت‌ها</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Annotations and memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Show annotations</source>
       <translation type="unfinished">نمایش حاشیه‌نویسی‌ها</translation>
@@ -3271,13 +4959,17 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Edit text 
+Click on a position, without selecting text, to type, delete, or paste text. 
+Select text that is not underlined and delete or paste over. 
+Avoid selecting text to delete or paste over if the selected text is underlined:
+(coded - red, annotated - yellow, case-assigned - green)
 As all assigned positions may be incorrect. </source>
-      <translation type="unfinished">ویرایش متن 
-بدون برگزیدن متن، روی یک جایگاه کلیک کنید تا تایپ کنید، حذف کنید یا چیزی جای‌گذاری کنید. 
-متنِ بدون‌زیرخط را برگزینید و حذف یا روی آن جای‌گذاری کنید. 
-از حذف یا جای‌گذاری روی متنِ زیرخط‌دار بپرهیزید:
-(کدگذاری‌شده - سرخ، حاشیه‌نویسی‌شده - زرد، انتسابیافته به پرونده - سبز)
-زیرا همه جایگاه‌های انتسابی ممکن است نادقیق باشند. </translation>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Edit text</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -3315,6 +5007,11 @@ As all assigned positions may be incorrect. </source>
       <source>codebook</source>
       <translation type="unfinished">کتاب کد</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>File</source>
+      <translation type="unfinished">فایل</translation>
+    </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>After editing the text:
@@ -3324,13 +5021,33 @@ Review edited text to confirm code positions are correct. Press button to Undo e
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Undo edit</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Set default colour for new codes</source>
       <translation type="unfinished">رنگ پیش‌فرض برای کدهای جدید</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>New code colour</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Show side pane</source>
       <translation type="unfinished">نمایش قاب کناری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Side pane</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>View</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -3347,12 +5064,17 @@ https://www.datacamp.com/cheat-sheet/regular-expresso</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Mark speakers.
+Limited to names up to 63 characters long. 
+The name must be at the start of a new line.
+Formatted like below for name detection.
 "Name:", "{Name}, or "[Name]"</source>
-      <translation type="unfinished">نشانه‌گذاری گوینده‌ها.
-محدود به نام‌های تا ۶۳ نویسه. 
-نام باید در آغاز خطی تازه باشد.
-برای شناسایی نام، مانند زیر قالب‌بندی شود.
-"Name:"، "{Name} یا "[Name]"</translation>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Mark
+speakers</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -3373,6 +5095,11 @@ https://www.datacamp.com/cheat-sheet/regular-expresso</translation>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
       <source>Select document font and size</source>
       <translation type="unfinished">برگزیدن قلم و اندازه سند</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
+      <source>Font</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_code_text.ui" line="0"/>
@@ -3650,10 +5377,9 @@ https://www.datacamp.com/cheat-sheet/regular-expresso</translation>
     <message>
       <location filename="../src/GUI_UIs/ui_edit_text.ui" line="0"/>
       <source>When editing text: Avoid selecting text combinations of unmarked text sections and coded/annotated/case-assigned sections.
+Positions may not correctly adjust. Make  a backup copy of the project before editing text.
 </source>
-      <translation type="unfinished">هنگام ویرایش متن: از برگزیدن ترکیبی از بخش‌های نشانه‌گذاری‌نشده و بخش‌های کدگذاری/حاشیه‌نویسی/انتسابیافته به پرونده بپرهیزید.
-جایگاه‌ها ممکن است درست تنظیم نشوند. پیش از ویرایش متن از پروژه نسخه پشتیبان بسازید.
-</translation>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -3680,6 +5406,16 @@ https://www.datacamp.com/cheat-sheet/regular-expresso</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <source>Next</source>
+      <translation type="unfinished">بعدی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
       <source>File summary report</source>
       <translation type="unfinished">گزارش خلاصه فایل</translation>
     </message>
@@ -3687,6 +5423,97 @@ https://www.datacamp.com/cheat-sheet/regular-expresso</translation>
       <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
       <source>Select stopwords list by language</source>
       <translation type="unfinished">برگزیدن فهرست ایست‌واژه‌ها بر پایه زبان</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <source>Options</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <source>Stop words:</source>
+      <translation type="unfinished"/>
+    </message>
+  </context>
+  <context>
+    <name>Dialog_graph_appearance</name>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Graph appearance</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Applies to all codes and categories in the graph. Codes and categories added later use these settings too.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Node shape</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Rectangle</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Color icon and name</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Ellipse</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Circle with name below</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Node size (font size)</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>No adjustment</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Node size follows the number of codings, using the font sizes 8 to 20</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>By frequency</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Relative to:</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Hierarchy line width</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Line width follows the weight of the lower item in the hierarchy</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_graph_appearance.ui" line="0"/>
+      <source>Preview</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -3739,10 +5566,18 @@ https://www.datacamp.com/cheat-sheet/regular-expresso</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>New
+journal</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Export</source>
       <translation type="unfinished">برون‌بری</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Delete</source>
       <translation type="unfinished">حذف</translation>
@@ -3764,14 +5599,18 @@ https://www.datacamp.com/cheat-sheet/regular-expresso</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Export all</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Search uses Regex functions.
+A dot ‘.’ is used as a wild card, e.g. ‘.ears’ will match ‘bears’ and ‘years’.
+A ‘?’ after a character will match one or none times that character, e.g. ‘bears?’ will match ‘bear’ and ‘bears’
+A ‘*’ after a character will match zero or more times.
+‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-      <translation type="unfinished">جست‌وجو از توابع Regex استفاده می‌کند.
-نقطه «.» به‌عنوان نویسه جایگزین به کار می‌رود، مثلاً «.ears» با «bears» و «years» مطابقت می‌کند.
-«?» پس از یک نویسه یعنی یک بار یا هیچ بار، مثلاً «bears?» با «bear» و «bears» مطابقت می‌کند
-«*» پس از یک نویسه یعنی صفر بار یا بیشتر.
-«\\.» با نویسه نقطه مطابقت می‌کند، «\\?» با علامت پرسش مطابقت می‌کند. «\\n» با نویسه پایان خط مطابقت می‌کند.
-برگه تقلب regex: www.rexegg.com/regex-quickstart.html</translation>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3782,6 +5621,11 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>0 / 0</source>
       <translation type="unfinished">0 / 0</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3798,10 +5642,16 @@ check All journals for searching all journals</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>All journals</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Previous</source>
       <translation type="unfinished">پیشین</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Help</source>
       <translation type="unfinished">راهنما</translation>
@@ -3810,6 +5660,16 @@ check All journals for searching all journals</source>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Add Attribute</source>
       <translation type="unfinished">افزودن ویژگی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Add attribute</source>
+      <translation type="unfinished">افزودن ویژگی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Journal</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
@@ -3833,94 +5693,198 @@ check All journals for searching all journals</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Heading 1</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Heading 2</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Bold</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Italic</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Underline</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Bulleted list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Numbered list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Insert current date and time at the cursor position</source>
       <translation type="unfinished">درج تاریخ و زمان جاری در جایگاه مکان‌نما</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Insert date and time</source>
+      <translation type="unfinished"/>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Insert coded segments from any file, case or code in the project</source>
       <translation type="unfinished">درج قطعه‌های کدگذاری‌شده از هر فایل، پرونده یا کد در پروژه</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Insert coded segments</source>
+      <translation type="unfinished"/>
+    </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Insert a bibliographic reference from the project</source>
       <translation type="unfinished">درج منبع کتاب‌شناختی از پروژه</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Insert reference</source>
+      <translation type="unfinished"/>
+    </message>
   </context>
   <context>
     <name>Dialog_link_coded</name>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Link Coded Segments</source>
       <translation type="unfinished">پیوند قطعه‌های کدگذاری‌شده</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Delete the link</source>
       <translation type="unfinished">حذف پیوند</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Delete</source>
       <translation type="unfinished">حذف</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Choose an existing relation or type a new one. Matching relations are suggested while typing.</source>
       <translation type="unfinished">یک رابطه موجود برگزینید یا تازه‌ای بنویسید. روابط منطبق هنگام تایپ پیشنهاد می‌شوند.</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Direction of the link. Unidirectional goes from the first segment to the second, bidirectional goes both ways, and undirected relates them without a direction.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Heading 1</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Heading 2</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Bold</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Italic</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Underline</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Bulleted list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
+      <source>Numbered list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Relation strength</source>
       <translation type="unfinished">شدت رابطه</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>From -1.0 (strong negative relationship) to 1.0 (strong positive relationship). 0.0 is neutral.</source>
       <translation type="unfinished">از ‎-1.0 (رابطه منفی قوی) تا 1.0 (رابطه مثبت قوی). 0.0 بی‌طرف است.</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>0.0</source>
       <translation type="unfinished">0.0</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Memo</source>
       <translation type="unfinished">یادداشت</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Assign relation type</source>
       <translation type="unfinished">انتساب گونه رابطه</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Neutral</source>
       <translation type="unfinished">بی‌طرف</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>0</source>
       <translation type="unfinished">0</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Strong negative relationship</source>
       <translation type="unfinished">رابطه منفی قوی</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>-</source>
       <translation type="unfinished">-</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>Strong positive relationship</source>
       <translation type="unfinished">رابطه مثبت قوی</translation>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_link_coded.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_link_coded.ui" line="0"/>
       <source>+</source>
       <translation type="unfinished">+</translation>
     </message>
@@ -3928,6 +5892,7 @@ check All journals for searching all journals</source>
   <context>
     <name>Dialog_manage_attributes</name>
     <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
       <source>Attributes</source>
       <translation type="unfinished">ویژگی‌ها</translation>
@@ -3938,6 +5903,13 @@ check All journals for searching all journals</source>
       <translation type="unfinished">ساخت متغیر جدید</translation>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Add
+attribute</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
       <source>Delete</source>
       <translation type="unfinished">حذف</translation>
@@ -3952,31 +5924,35 @@ check All journals for searching all journals</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
-      <source>File name filter</source>
-      <translation type="unfinished">پالایه نام فایل</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
-      <source>Clear filter</source>
-      <translation type="unfinished">پاک‌کردن پالایه</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>View file</source>
       <translation type="unfinished">مشاهده فایل</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>View</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Create a text file</source>
       <translation type="unfinished">ساخت فایل متنی</translation>
     </message>
-    <message type="unfinished">
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Create text file</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Export selected file.
+Text files (from any source) are exported from the text stored in the database as .txt files.
 (You can open the project folder and copy/paste the original text file if preferred.)</source>
-      <translation type="unfinished">صادر کردن فایل برگزیده.
-فایل‌های متنی (از هر مبدأی) از متن ذخیره‌شده در پایگاه داده به‌صورت فایل ‎.txt صادر می‌شوند.
-(در صورت تمایل می‌توانید پوشه پروژه را باز کنید و فایل متنی اصلی را کپی/جای‌گذاری کنید.)</translation>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3985,8 +5961,35 @@ check All journals for searching all journals</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Delete</source>
+      <translation type="unfinished">حذف</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>File name filter</source>
+      <translation type="unfinished">پالایه نام فایل</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">پاک‌کردن پالایه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Filter</source>
+      <translation type="unfinished">پالایه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Import file into project folder</source>
       <translation type="unfinished">درون‌ریزی فایل در پوشه پروژه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Import
+files</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -3995,13 +5998,34 @@ check All journals for searching all journals</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Add
+attribute</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Link to a file that is outside the project folder</source>
       <translation type="unfinished">پیوند به فایلی بیرون از پوشه پروژه</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Link external file</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Import linked file into project folder</source>
       <translation type="unfinished">درون‌ریزی فایل پیوندی در پوشه پروژه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Import linked</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>File</source>
+      <translation type="unfinished">فایل</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -4012,8 +6036,24 @@ Cannot export text transcription file associated with an audio or video as a lin
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Export as linked</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Export attributes to file</source>
       <translation type="unfinished">صادر کردن ویژگی‌ها به فایل</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Export
+attributes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Attributes</source>
+      <translation type="unfinished">ویژگی‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -4022,12 +6062,26 @@ Cannot export text transcription file associated with an audio or video as a lin
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Undo rename</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Prepare</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Bulk rename of database name file entries.
+Only rename visible file rows. Can show only some rows by using attribute selection, or show/hide value like...
+Renamed as: User chosen prefix and numbered suffix _nnn.
 e.g. interview_001</source>
-      <translation type="unfinished">بازنام‌گذاری گروهی مدخل‌های نام فایل در پایگاه داده.
-تنها سطرهای مرئی فایل بازنام‌گذاری می‌شوند. با برگزینش ویژگی یا نمایش/پنهان‌سازی مقدار مانند... می‌توان تنها برخی سطرها را نشان داد.
-قالب بازنام‌گذاری: پیشوند برگزیده کاربر و پسوند شماره‌دار _nnn.
-مثلاً interview_001</translation>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Bulk rename</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -4038,10 +6092,20 @@ e.g. interview_001</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Save view</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Load saved table display setting.
 (Hidden rows and columns and column sizing)</source>
       <translation type="unfinished">بارگذاری تنظیم ذخیره‌شده نمایش جدول.
 (سطرها و ستون‌های پنهان و اندازه ستون‌ها)</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Load view</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -4050,38 +6114,65 @@ e.g. interview_001</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Delete view</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Table view</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Pseudonymisation (data de-identification)
+Before importing text files, create a list of names or phrases to be replaced.
+Applies to these files: docx, epub, htm, html, md, rtf, odt, txt, survey imports of qualitative columns.
+Pseudonym replacements are case sensitive. 
+So separate entries would be needed for Tom and TOM.
+
+Does not work with PDF files. Instead extract the plain text and only import the plain text of the PDF.
+
+The pseudonyms are stored in the qda data folder as pseudonyms.json
+After all text files are imported, remove this file from the project folder and store it securely.
 </source>
-      <translation type="unfinished">نام‌گردانی (زدودن هویت داده‌ها)
-پیش از درون‌ریزی فایل‌های متنی، فهرستی از نام‌ها یا عبارت‌های جای‌گزین‌شونده بسازید.
-اعمال می‌شود بر این فایل‌ها: docx، epub، htm، html، md، rtf، odt، txt، درون‌ریزی پیمایش از ستون‌های کیفی.
-جای‌گزینی‌های نام‌گردانی به بزرگی/کوچکی حروف حساس‌اند. 
-پس برای Tom و TOM مدخل‌های جداگانه لازم است.
-
-با فایل‌های PDF کار نمی‌کند. در عوض متن ساده را استخراج کنید و فقط متن ساده PDF را درون‌ریزی کنید.
-
-نام‌گردان‌ها در پوشه داده qda با نام pseudonyms.json ذخیره می‌شوند
-پس از درون‌ریزی همه فایل‌های متنی، این فایل را از پوشه پروژه بردارید و در جای امنی نگه دارید.
-</translation>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Pseudonyms</source>
+      <translation type="unfinished">نام‌گردان‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Select a text transcription to mark the speakers.
+The speaker name must be at the start of a new line and less than 64 characters long.
+Formatted like below for name detection.
 "Name:", "{Name} or "[Name]"</source>
-      <translation type="unfinished">رونویسی متنی را برای نشانه‌گذاری گوینده‌ها برگزینید.
-نام گوینده باید در آغاز خطی تازه و کمتر از ۶۴ نویسه باشد.
-برای شناسایی نام مانند زیر قالب‌بندی شود.
-"Name:"، "{Name} یا "[Name]"</translation>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Mark speakers</source>
+      <translation type="unfinished">کدگذاری گوینده‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>Import survey
+
+For csv and tsv files, please avoid using the following in the column names:  , ; |
+
 Surveys with many entries (e.g. more than 1,000) please wait, as importation will be slow.</source>
-      <translation type="unfinished">درون‌ریزی پیمایش
-
-برای فایل‌های csv و tsv لطفاً از نویسه‌های زیر در نام ستون‌ها بپرهیزید:  , ; |
-
-در پیمایش‌های با مدخل‌های فراوان (مثلاً بیش از ۱۰۰۰) لطفاً صبر کنید، زیرا درون‌ریزی کند خواهد بود.</translation>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Import survey</source>
+      <translation type="unfinished">درون‌ریزی پیمایش</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Add</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -4108,22 +6199,280 @@ Surveys with many entries (e.g. more than 1,000) please wait, as importation wil
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
-      <source>Search folders</source>
-      <translation type="unfinished">جست‌وجوی پوشه‌ها</translation>
+      <source>Search
+folders</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
       <source>Change file path link across all the files.
-e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
-      <translation type="unfinished">تغییر پیوند مسیر فایل در همه فایل‌ها.
-این برای تغییرهای بزرگ سودمند است، مانند کپی کردن پروژه و فایل‌های بیرونی به رایانه‌ای دیگر.
+This is useful when you have a big change such as copying the project and external files to another computer.
 
-مثلاً از C:/users/OldUser/Images به C:/usersNewUser/Images</translation>
+e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
-      <source>Bulk change</source>
-      <translation type="unfinished">تغییر گروهی</translation>
+      <source>Bulk
+change</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_links.ui" line="0"/>
+      <source>Links</source>
+      <translation type="unfinished">پیوندها</translation>
+    </message>
+  </context>
+  <context>
+    <name>Dialog_manage_memos</name>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Reload memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Reload</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Filter memos by name or memo text</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Search memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">پاک‌کردن پالایه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Show the memos of this type</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Memo type</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Also list items without a memo, to write a new one</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Show items without memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Show</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Link this memo to other memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Link memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Link
+memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Remove the selected links</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Remove links</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Remove
+link</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Linked memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Export this memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>This memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Export this memo and the memos linked to it</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Memo trail</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Export the memos shown in the list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Listed memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Memos: </source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Filter</source>
+      <translation type="unfinished">پالایه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Heading 1</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Heading 2</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Bold</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Italic</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Underline</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Bulleted list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Numbered list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert current date and time at the cursor position</source>
+      <translation type="unfinished">درج تاریخ و زمان جاری در جایگاه مکان‌نما</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert date and time</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert coded segments linked to this item</source>
+      <translation type="unfinished">درج قطعه‌های کدگذاری‌شده پیوندیافته به این قلم</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert coded segments</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert a bibliographic reference linked to this item</source>
+      <translation type="unfinished">درج منبع کتاب‌شناختی پیوندیافته به این قلم</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Insert reference</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Formatted view: show the memo with its markdown formatting</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Formatted view</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Go to this coded segment in its file</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Go to coded segment</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Memo text</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Formatted memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Double click to show the linked memo</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -4135,8 +6484,8 @@ e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
-      <source>Assign selected file(s) to selected reference. Press L or Link button below.</source>
-      <translation type="unfinished">فایل(های) برگزیده را به منبع برگزیده انتساب دهید. L یا دکمه Link را فشار دهید.</translation>
+      <source>Assign selected file(s) to selected reference. Press L or Link button above.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
@@ -4150,8 +6499,18 @@ e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Show</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Delete selected reference</source>
       <translation type="unfinished">حذف منبع برگزیده</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Delete</source>
+      <translation type="unfinished">حذف</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
@@ -4160,8 +6519,24 @@ e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Link
+files</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Unlink selected files from references</source>
       <translation type="unfinished">برداشتن پیوند فایل‌های برگزیده از منابع</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Unlink files</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Links to files</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
@@ -4170,18 +6545,32 @@ e.g. from C:/users/OldUser/Images to C:/usersNewUser/Images</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Edit</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Import references. RIS or NBIB (PubMed) format.</source>
       <translation type="unfinished">درون‌ریزی منابع. قالب RIS یا NBIB (PubMed).</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Import</source>
+      <translation type="unfinished">درون‌ریزی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Automatically link references to unassigned file names.
+Word matching uses words from reference title.
+Strong matches with 70% or more matching words are linked.
+Linking may be incorrect.
 Review after applying the function.</source>
-      <translation type="unfinished">انتساب خودکار منابع به نام فایل‌های بدون انتساب.
-تطبیق واژه‌ها از واژه‌های عنوان منبع استفاده می‌کند.
-تطابق‌های قوی با ۷۰٪ یا بیشتر واژه منطبق پیوند می‌خورند.
-پیوند ممکن است نادرست باشد.
-پس از اجرای تابع، بازبینی کنید.</translation>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Auto link</source>
+      <translation type="unfinished"/>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
@@ -4190,8 +6579,24 @@ Review after applying the function.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>References</source>
+      <translation type="unfinished">ارجاع‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Create a reference.</source>
       <translation type="unfinished">ساخت منبع.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>New
+reference</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -4208,8 +6613,19 @@ Review after applying the function.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Change
+relation</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Invert the direction of the selected links</source>
       <translation type="unfinished">وارونه کردن جهت پیوندهای برگزیده</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Invert direction</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
@@ -4218,8 +6634,23 @@ Review after applying the function.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Edit memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Selected links</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Export the displayed links to an Excel file</source>
       <translation type="unfinished">صادر کردن پیوندهای نمایش‌داده‌شده به فایل Excel</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
@@ -4228,8 +6659,24 @@ Review after applying the function.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Reload</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Remove links to deleted coded segments</source>
       <translation type="unfinished">برداشتن پیوندها به قطعه‌های کدگذاری‌شده حذف‌شده</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Remove orphans</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Links</source>
+      <translation type="unfinished">پیوندها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
@@ -4243,6 +6690,11 @@ Review after applying the function.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Unlink</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Filter relations by name</source>
       <translation type="unfinished">پالایش روابط بر پایه نام</translation>
     </message>
@@ -4251,11 +6703,6 @@ Review after applying the function.</source>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Relation</source>
       <translation type="unfinished">رابطه</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
-      <source>Links</source>
-      <translation type="unfinished">پیوندها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
@@ -4287,6 +6734,16 @@ Review after applying the function.</source>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Choose a relation or type a new one and press Enter. Matching relations are suggested while typing.</source>
       <translation type="unfinished">یک رابطه برگزینید یا تازه‌ای بنویسید و Enter را فشار دهید. روابط منطبق هنگام تایپ پیشنهاد می‌شوند.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Direction</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Direction of the selected links. Unidirectional goes from source to target, bidirectional goes both ways, and undirected relates them without a direction.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
@@ -4323,8 +6780,55 @@ Review after applying the function.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Heading 1</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Heading 2</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Bold</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Italic</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Underline</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Bulleted list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Numbered list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
       <source>Insert current date and time at the cursor position</source>
       <translation type="unfinished">درج تاریخ و زمان جاری در جایگاه مکان‌نما</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Insert date and time</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
@@ -4333,13 +6837,38 @@ Review after applying the function.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Insert coded segments</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
       <source>Insert a bibliographic reference linked to this item</source>
       <translation type="unfinished">درج منبع کتاب‌شناختی پیوندیافته به این قلم</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Insert reference</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
       <source>Export memo as ODT file</source>
       <translation type="unfinished">صادر کردن یادداشت به فایل ODT</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Export memo</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Open in the memo manager, to see and follow the linked memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
+      <source>Open in memo manager</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_memo.ui" line="0"/>
@@ -4543,8 +7072,18 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Codes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <source>Select categories</source>
       <translation type="unfinished">انتخاب مقوله‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Categories</source>
+      <translation type="unfinished">مقوله‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
@@ -4553,13 +7092,33 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Files</source>
+      <translation type="unfinished">فایل‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <source>Select cases</source>
       <translation type="unfinished">انتخاب پرونده‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Cases</source>
+      <translation type="unfinished">پرونده‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <source>Select files by attributes</source>
       <translation type="unfinished">انتخاب فایل‌ها بر پایه ویژگی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Attributes</source>
+      <translation type="unfinished">ویژگی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Select</source>
+      <translation type="unfinished"/>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
@@ -4589,6 +7148,7 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
       <source>Export</source>
       <translation type="unfinished">برون‌بری</translation>
     </message>
@@ -4612,6 +7172,11 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
       <source>Breakdown by source (text / image / A/V)</source>
       <translation type="unfinished">تفکیک بر پایه مبدأ (متن / تصویر / ص/تصویری)</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_frequencies.ui" line="0"/>
+      <source>Show</source>
+      <translation type="unfinished"/>
+    </message>
   </context>
   <context>
     <name>Dialog_reportCodings</name>
@@ -4627,6 +7192,12 @@ Case sensitive, add multiple entries for each: e.g. Tom Jones  and TOM JONES</so
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Run
+report</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Select coder. Blank for all.</source>
       <translation type="unfinished">کدگذار را برگزینید. خالی برای همه.</translation>
     </message>
@@ -4639,16 +7210,26 @@ Attribute selection will override files or cases selected in the left-hand-side 
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Attributes</source>
+      <translation type="unfinished">ویژگی‌ها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Select</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Export</source>
       <translation type="unfinished">برون‌بری</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Export format.
-To also export variables, check the variables checkbox and select csv or xlsx format.</source>
-      <translation type="unfinished">قالب صادر کردن.
 
-برای صادر کردن متغیرها هم، جعبه تیک متغیرها را تیک بزنید و قالب csv یا xlsx را برگزینید.</translation>
+To also export variables, check the variables checkbox and select csv or xlsx format.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -4682,11 +7263,6 @@ To also export variables, check the variables checkbox and select csv or xlsx fo
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Coding report</source>
-      <translation type="unfinished">گزارش کدگذاری</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>File and case matrix options</source>
       <translation type="unfinished">گزینه‌های ماتریس فایل و پرونده</translation>
     </message>
@@ -4694,6 +7270,11 @@ To also export variables, check the variables checkbox and select csv or xlsx fo
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Filter results for those marked Important</source>
       <translation type="unfinished">پالایش نتیجه‌ها برای موارد نشانه‌گذاری‌شده به‌عنوان مهم</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Important</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -4709,8 +7290,18 @@ To also export variables, check the variables checkbox and select csv or xlsx fo
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Statistics</source>
+      <translation type="unfinished">آمار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Transpose matrix</source>
       <translation type="unfinished">ترانهاده ماتریس</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Transpose</source>
+      <translation type="unfinished">ترانهاده</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -4718,6 +7309,11 @@ To also export variables, check the variables checkbox and select csv or xlsx fo
 Change Settings for number of characters and display style.</source>
       <translation type="unfinished">احاطه متن کدگذاری‌شده با پیش‌متن و پس‌متن.
 برای شمار نویسه‌ها و سبک نمایش، تنظیمات را تغییر دهید.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Context</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -4731,14 +7327,23 @@ Change Settings for number of characters and display style.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Next</source>
+      <translation type="unfinished">بعدی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Results sort order.
-</source>
-      <translation type="unfinished">ترتیب مرتب‌سازی نتیجه‌ها.
-این را پیش از اجرای نتیجه‌ها تنظیم کنید.
+Set this before running results.
 
-تصویرها به‌صورت عمودی: کدگذاری‌های تصویرها نخست و مرتب بر پایه مقدار y از بالا به پایین نمایش داده می‌شوند.
-خط زمانی ص/تصویری: کدگذاری‌های صوت و ویدیو نخست و مرتب بر پایه جایگاه زمانی‌شان نمایش داده می‌شوند.
-</translation>
+Images vertically. Image codings shown first and ordered by y values from the top downwards.
+AV timeline. Audio video codings shown first and ordered by their time positions.
+</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -4788,6 +7393,10 @@ Change Settings for number of characters and display style.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Variables</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Export matrix</source>
       <translation type="unfinished">صادر کردن ماتریس</translation>
@@ -4795,8 +7404,19 @@ Change Settings for number of characters and display style.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Matrix</source>
+      <translation type="unfinished">ماتریس</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Show references</source>
       <translation type="unfinished">نمایش منابع</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>References</source>
+      <translation type="unfinished">ارجاع‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -4812,11 +7432,6 @@ Change Settings for number of characters and display style.</source>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Text limiter to restrict search results.</source>
       <translation type="unfinished">محدودکننده متن برای محدود کردن نتیجه‌های جست‌وجو.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
-      <source>Matrix</source>
-      <translation type="unfinished">ماتریس</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -4840,6 +7455,43 @@ Change Settings for number of characters and display style.</source>
 Unchecked. Maximum image width or height 400 pixels.</source>
       <translation type="unfinished">با تیک: بیشینه اندازه تصویر برای صفحه A4.
 بدون تیک: بیشینه پهنا یا بلندای تصویر ۴۰۰ پیکسل.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Images</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Filter results for coded segments that have links</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Linked</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Filter</source>
+      <translation type="unfinished">پالایه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Show the links of each coded segment</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Links</source>
+      <translation type="unfinished">پیوندها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Show</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -4883,8 +7535,23 @@ Select two coders, one file, one code.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
+      <source>Clear</source>
+      <translation type="unfinished">پاک کردن</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
+      <source>Select</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
       <source>Export ODT file</source>
       <translation type="unfinished">صادر کردن فایل ODT</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
@@ -4895,8 +7562,19 @@ Select 2 coders, 1 file, 1 code.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
+      <source>Run
+comparison</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
       <source>Statistics explanation</source>
       <translation type="unfinished">توضیح آمار</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_report_compare_coder_file.ui" line="0"/>
+      <source>Help</source>
+      <translation type="unfinished">راهنما</translation>
     </message>
   </context>
   <context>
@@ -4908,8 +7586,8 @@ Select 2 coders, 1 file, 1 code.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Coder</source>
-      <translation type="unfinished">کدگذار</translation>
+      <source>Coders:</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
@@ -4926,10 +7604,21 @@ Select 2 coders, 1 file, 1 code.</source>
       <source>Coders selected:</source>
       <translation type="unfinished">کدگذارهای برگزیده:</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Files: all text files</source>
+      <translation type="unfinished"/>
+    </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Run comparison</source>
       <translation type="unfinished">اجرای مقایسه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Run
+comparison</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
@@ -4938,23 +7627,48 @@ Select 2 coders, 1 file, 1 code.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Clear</source>
+      <translation type="unfinished">پاک کردن</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Select</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Export Excel</source>
       <translation type="unfinished">برون‌بری اکسل</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Statistics help</source>
       <translation type="unfinished">راهنمای آمار</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Help</source>
+      <translation type="unfinished">راهنما</translation>
+    </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
       <source>Select files for comparison subcorpus.</source>
       <translation type="unfinished">فایل‌ها را برای زیرپیکره مقایسه برگزینید.</translation>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
-      <source>Files: All</source>
-      <translation type="unfinished">فایل‌ها: همه</translation>
+      <source>Select Files</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_comparisons.ui" line="0"/>
+      <source>Files</source>
+      <translation type="unfinished">فایل‌ها</translation>
     </message>
   </context>
   <context>
@@ -4972,18 +7686,15 @@ Select 2 coders, 1 file, 1 code.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
       <source>Select parameters for the attributes. 
+between requires 2 values separated by ; e.g. 1;100
+ in and not in require 1 or more values separated by ;
 Wildcards for 'like' are % and _</source>
-      <translation type="unfinished">پارامترهای ویژگی‌ها را برگزینید. 
-«بین» به ۲ مقدار جدا با ; نیاز دارد، مثلاً 1;100
-«در» و «نه‌در» به ۱ یا چند مقدار جدا با ; نیاز دارند
-نویسه‌های جایگزین برای «مانند» عبارت‌اند از % و _</translation>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
-      <source>Save filter settings.
-Do not use apostrophe or comma in any values.</source>
-      <translation type="unfinished">ذخیره تنظیم‌های پالایه.
-در هیچ مقداری از آپاستروف یا ویرگول استفاده نکنید.</translation>
+      <source>Save filter settings</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_report_attribute_parameters.ui" line="0"/>
@@ -5095,55 +7806,64 @@ For all parameter selections</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Backup project folder every time project is opened</source>
-      <translation type="unfinished">پشتیبان‌گیری از پوشه پروژه هر بار که پروژه باز می‌شود</translation>
+      <source>Settings sections</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Default project directory</source>
-      <translation type="unfinished">پوشه پیش‌فرض پروژه‌ها</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>General</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Backup video and audio files. Uncheck to speed up backups.
-Not recommended unless you have many large files slowing the backup.</source>
-      <translation type="unfinished">پشتیبان‌گیری از فایل‌های ویدیویی و صوتی. برای شتاب دادن به پشتیبان‌گیری تیک را بردارید.
-توصیه نمی‌شود مگر آن‌که فایل‌های بزرگ فراوانی داشته باشید که پشتیبان‌گیری را کند می‌کنند.</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Appearance</source>
+      <translation type="unfinished"/>
     </message>
     <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Coding and reports</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Transcription</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Backups</source>
       <translation type="unfinished">پشتیبان‌ها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>0</source>
-      <translation type="unfinished">0</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>AI integration</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>1</source>
-      <translation type="unfinished">1</translation>
+      <source>Who is coding and where projects are stored.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>2</source>
-      <translation type="unfinished">2</translation>
+      <source>Coder</source>
+      <translation type="unfinished">کدگذار</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>3</source>
-      <translation type="unfinished">3</translation>
+      <source>The name stored with every code, memo and annotation you create.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>4</source>
-      <translation type="unfinished">4</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>5</source>
-      <translation type="unfinished">5</translation>
+      <source>Current coder</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5159,8 +7879,30 @@ Not recommended unless you have many large files slowing the backup.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Current coder: </source>
-      <translation type="unfinished">کدگذار جاری: </translation>
+      <source>Language and projects</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Language</source>
+      <translation type="unfinished">زبان</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Close and open the software for the change in language to occur.
+Languages regularly updated (by human and / or AI) are: de, es, fr, ja, pt, sv, zh.
+Additional languages can be added if they are listed in the src/qualcoder/i18n folder.
+To do this update the config.ini  file to another language that is available.
+Find the line beginning language =
+Then update it. For example:
+language = it</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Default project folder</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5169,50 +7911,34 @@ Not recommended unless you have many large files slowing the backup.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Language</source>
-      <translation type="unfinished">زبان</translation>
+      <source>Choose...</source>
+      <translation type="unfinished"/>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Close and open the software for the change in language to occur.
-language = it</source>
-      <translation type="unfinished">برای اعمال تغییر زبان، نرم‌افزار را ببندید و دوباره باز کنید.
-زبان‌هایی که مرتب به‌روزرسانی می‌شوند (توسط انسان و/یا هوش مصنوعی): de، es، fr، ja، pt، sv، zh.
-زبان‌های اضافی را می‌توان افزود اگر در پوشه src/qualcoder/i18n فهرست شده باشند.
-برای این کار فایل config.ini را به زبان دیگری موجود به‌روزرسانی کنید.
-خطی را بیابید که با language = آغاز می‌شود
-سپس آن را به‌روزرسانی کنید. مثلاً:
-language = it</translation>
+      <source>Show the identifying numbers for files, cases, codes, et cetera.</source>
+      <translation type="unfinished">نمایش شماره‌های شناسایی فایل‌ها، پرونده‌ها، کدها و غیره.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Show identifying numbers for files, cases and codes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Fonts, theme and layout of the main window.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Fonts</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>General font and size</source>
       <translation type="unfinished">قلم و اندازه عمومی</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Font size for codes tree</source>
-      <translation type="unfinished">اندازه قلم درخت کدها</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Font size for documents</source>
-      <translation type="unfinished">اندازه قلم اسناد</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Reports with text context</source>
-      <translation type="unfinished">گزارش‌ها با بافت متن</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Characters before and after</source>
-      <translation type="unfinished">نویسه‌های پیش و پس</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Text context, coded text style</source>
-      <translation type="unfinished">بافت متن، سبک متن کدگذاری‌شده</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5258,53 +7984,18 @@ language = it</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>100</source>
-      <translation type="unfinished">100</translation>
+      <source>Font size for codes tree</source>
+      <translation type="unfinished">اندازه قلم درخت کدها</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>200</source>
-      <translation type="unfinished">200</translation>
+      <source>Font size for documents</source>
+      <translation type="unfinished">اندازه قلم اسناد</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>300</source>
-      <translation type="unfinished">300</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Show IDs</source>
-      <translation type="unfinished">نمایش شناسه‌ها</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Used when entering speaker name in transcription</source>
-      <translation type="unfinished">هنگام وارد کردن نام گوینده در رونویسی به کار می‌رود</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Speaker format</source>
-      <translation type="unfinished">قالب گوینده</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Show the identifying numbers for files, cases, codes, et cetera.</source>
-      <translation type="unfinished">نمایش شماره‌های شناسایی فایل‌ها، پرونده‌ها، کدها و غیره.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Used when entering time position in transcription</source>
-      <translation type="unfinished">هنگام وارد کردن جایگاه زمانی در رونویسی به کار می‌رود</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Time format</source>
-      <translation type="unfinished">قالب زمان</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Codes stripe view</source>
-      <translation type="unfinished">نوار دید کدها</translation>
+      <source>Theme and layout</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5320,6 +8011,16 @@ language = it</translation>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Main tabs</source>
       <translation type="unfinished">زبانه‌های اصلی</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>How codings are shown and how reports quote the text around them.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Coding</source>
+      <translation type="unfinished">کدگذاری</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5341,28 +8042,197 @@ language = it</translation>
       <source>underline</source>
       <translation type="unfinished">زیرخط</translation>
     </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>AI Integration</source>
-      <translation type="unfinished">یکپارچه‌سازی هوش مصنوعی</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>enable AI integration</source>
-      <translation type="unfinished">فعال‌سازی یکپارچه‌سازی هوش مصنوعی</translation>
-    </message>
     <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Codes stripe view</source>
+      <translation type="unfinished">نوار دید کدها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Reports with text context</source>
+      <translation type="unfinished">گزارش‌ها با بافت متن</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Characters before and after</source>
+      <translation type="unfinished">نویسه‌های پیش و پس</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>100</source>
+      <translation type="unfinished">100</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>200</source>
+      <translation type="unfinished">200</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>300</source>
+      <translation type="unfinished">300</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Text context, coded text style</source>
+      <translation type="unfinished">بافت متن، سبک متن کدگذاری‌شده</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Formats used when you type a transcript.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Formats</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Used when entering time positions and speaker names in a transcription.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Used when entering time position in transcription</source>
+      <translation type="unfinished">هنگام وارد کردن جایگاه زمانی در رونویسی به کار می‌رود</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Time format</source>
+      <translation type="unfinished">قالب زمان</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Used when entering speaker name in transcription</source>
+      <translation type="unfinished">هنگام وارد کردن نام گوینده در رونویسی به کار می‌رود</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Speaker format</source>
+      <translation type="unfinished">قالب گوینده</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Automatic copies of the project.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Automatic backups</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Backups are stored in the default project folder, set in General.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Backup project folder every time project is opened</source>
+      <translation type="unfinished">پشتیبان‌گیری از پوشه پروژه هر بار که پروژه باز می‌شود</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Backup video and audio files. Uncheck to speed up backups.
+Not recommended unless you have many large files slowing the backup.</source>
+      <translation type="unfinished">پشتیبان‌گیری از فایل‌های ویدیویی و صوتی. برای شتاب دادن به پشتیبان‌گیری تیک را بردارید.
+توصیه نمی‌شود مگر آن‌که فایل‌های بزرگ فراوانی داشته باشید که پشتیبان‌گیری را کند می‌کنند.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Backups to keep</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>0</source>
+      <translation type="unfinished">0</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>1</source>
+      <translation type="unfinished">1</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>2</source>
+      <translation type="unfinished">2</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>3</source>
+      <translation type="unfinished">3</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>4</source>
+      <translation type="unfinished">4</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>5</source>
+      <translation type="unfinished">5</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Connect a language model for AI assisted analysis.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Connection</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Choose the provider QualCoder uses for AI assisted coding and chat.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Enable AI integration</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>This allows external AI agents such as Claude Code, Codex, OpenCode, or Hermes Agent to access the currently opened QualCoder project via MCP on localhost (127.0.0.1).
+The same AI permissions apply as for the internal AI agent (Read-Only / Sandboxed / Full Access).
 This is an experimental feature. Use it with care.</source>
-      <translation type="unfinished">این اجازه می‌دهد عامل‌های هوش مصنوعی بیرونی مانند Claude Code، Codex، OpenCode یا Hermes Agent از طریق MCP روی localhost (127.0.0.1) به پروژه QualCoder باز‌شده فعلی دسترسی داشته باشند.
-همان مجوزهای عامل درونی هوش مصنوعی اعمال می‌شود (فقط‌خواندنی / محصورشده / دسترسی کامل).
-این قابلیتی آزمایشی است. با احتیاط به کار ببرید.</translation>
+      <translation type="unfinished"/>
     </message>
-    <message type="unfinished">
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>allow external MCP access</source>
-      <translation type="unfinished">اجازه دسترسی MCP خارجی</translation>
+      <source>Allow external MCP access</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>AI profile</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Edit name</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>New profile...</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Description</source>
+      <translation type="unfinished">شرح</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Get access</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5376,17 +8246,36 @@ This is an experimental feature. Use it with care.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>AI Profile:</source>
-      <translation type="unfinished">نمایه هوش مصنوعی:</translation>
+      <source>Show or hide the API key</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Authentication</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Click to open the ChatGPT sign-in page in your default browser. Use it to authorize QualCoder to access AI models through this account.</source>
+      <translation type="unfinished">کلیک کنید تا صفحه ورود ChatGPT در مرورگر پیش‌فرض شما باز شود. با آن به QualCoder اجازه می‌دهید از طریق این حساب به مدل‌های هوش مصنوعی دسترسی داشته باشد.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Authenticate...</source>
+      <translation type="unfinished">اعتبارسنجی...</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Permissions</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Define what the AI agent is allowed to do in your project:
+- Read-only: The AI agent cannot make any changes.
+- Sandboxed (default): The AI agent cannot make changes to your codes and memos, but it can create its own.
 - Full access: The AI agent can change everything, but will usually ask for confirmation first.</source>
-      <translation type="unfinished">تعریف کنید عامل هوش مصنوعی در پروژه شما مجاز به چه کارهایی باشد:
-- فقط‌خواندنی: عامل هوش مصنوعی نمی‌تواند هیچ تغییری ایجاد کند.
-- محصورشده (پیش‌فرض): عامل هوش مصنوعی نمی‌تواند کدها و یادداشت‌های شما را تغییر دهد، اما می‌تواند کدها و یادداشت‌های خودش را بسازد.
-- دسترسی کامل: عامل هوش مصنوعی می‌تواند همه‌چیز را تغییر دهد، اما معمولاً نخست برای تأیید می‌پرسد.</translation>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5405,53 +8294,23 @@ This is an experimental feature. Use it with care.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Permissions:</source>
-      <translation type="unfinished">مجوزها:</translation>
+      <source>Advanced options</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Get Access:</source>
-      <translation type="unfinished">گرفتن دسترسی:</translation>
+      <source>Models and parameters</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Edit Name</source>
-      <translation type="unfinished">ویرایش نام</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Authentication:</source>
-      <translation type="unfinished">اعتبارسنجی:</translation>
+      <source>Only change these values if you know what they do.</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Description:</source>
-      <translation type="unfinished">شرح:</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Click to open the ChatGPT sign-in page in your default browser. Use it to authorize QualCoder to access AI models through this account.</source>
-      <translation type="unfinished">کلیک کنید تا صفحه ورود ChatGPT در مرورگر پیش‌فرض شما باز شود. با آن به QualCoder اجازه می‌دهید از طریق این حساب به مدل‌های هوش مصنوعی دسترسی داشته باشد.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Authenticate...</source>
-      <translation type="unfinished">اعتبارسنجی...</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Advanced AI Options...</source>
-      <translation type="unfinished">گزینه‌های پیشرفته هوش مصنوعی...</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>   Top_p:</source>
-      <translation type="unfinished">   Top_p:</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Reasoning:</source>
-      <translation type="unfinished">استدلال:</translation>
+      <source>Large model</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5467,64 +8326,13 @@ This is an experimental feature. Use it with care.</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>1.0</source>
-      <translation type="unfinished">1.0</translation>
+      <source>Context window</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Temperature:</source>
-      <translation type="unfinished">دما (Temperature):</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>General Parameters:</source>
-      <translation type="unfinished">پارامترهای عمومی:</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Advanced option. Only change when you know what you are doing.</source>
-      <translation type="unfinished">گزینه پیشرفته. تنها وقتی تغییر دهید که بدانید چه می‌کنید.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>API Base URL:</source>
-      <translation type="unfinished">نشانی پایه API:</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>If selected, the conversations will be in the same language as the rest of the user interface. You can select this language at the top of this window.</source>
-      <translation type="unfinished">اگر برگزیده شود، گفت‌وگوها به همان زبان بقیه رابط کاربری خواهند بود. این زبان را می‌توانید در بالای این پنجره برگزینید.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>same as UI</source>
-      <translation type="unfinished">همان رابط کاربری</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>New AI Profile...</source>
-      <translation type="unfinished">نمایه جدید هوش مصنوعی...</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>AI Models:</source>
-      <translation type="unfinished">مدل‌های هوش مصنوعی:</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Enter the name of your language here</source>
-      <translation type="unfinished">نام زبان خود را در این‌جا وارد کنید</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>context window:</source>
-      <translation type="unfinished">پنجره بافت:</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Large Model:</source>
-      <translation type="unfinished">مدل بزرگ:</translation>
+      <source>Fast model</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -5533,13 +8341,59 @@ This is an experimental feature. Use it with care.</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Language for AI conversations: </source>
-      <translation type="unfinished">زبان گفت‌وگوهای هوش مصنوعی: </translation>
+      <source>Temperature</source>
+      <translation type="unfinished"/>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Advanced option. Only change when you know what you are doing.</source>
+      <translation type="unfinished">گزینه پیشرفته. تنها وقتی تغییر دهید که بدانید چه می‌کنید.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>   Fast Model:</source>
-      <translation type="unfinished">   مدل سریع:</translation>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>1.0</source>
+      <translation type="unfinished">1.0</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Top p</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Reasoning</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>API base URL</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>If selected, the conversations will be in the same language as the rest of the user interface. You can select this language at the top of this window.</source>
+      <translation type="unfinished">اگر برگزیده شود، گفت‌وگوها به همان زبان بقیه رابط کاربری خواهند بود. این زبان را می‌توانید در بالای این پنجره برگزینید.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Same as interface</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Enter the name of your language here</source>
+      <translation type="unfinished">نام زبان خود را در این‌جا وارد کنید</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Language name</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>Some changes apply after restarting QualCoder.</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -5760,13 +8614,37 @@ or reduce (negative numbers)</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>Run
+SQL</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
       <source>Export to Excel</source>
       <translation type="unfinished">صادر کردن به Excel</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>Export</source>
+      <translation type="unfinished">برون‌بری</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>Excel</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
       <source>Export to CSV file</source>
       <translation type="unfinished">صادر کردن به فایل CSV</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>Delimiter</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
@@ -5802,6 +8680,79 @@ or reduce (negative numbers)</source>
       <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
       <source>Quote</source>
       <translation type="unfinished">نقل‌قول</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>CSV</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_SQL.ui" line="0"/>
+      <source>Tables</source>
+      <translation type="unfinished"/>
+    </message>
+  </context>
+  <context>
+    <name>Dialog_textPositionsCheck</name>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Check coded text positions</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Select the segments to move to where their coded text is. A backup is saved first and nothing is deleted.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Select every segment that can be moved</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Select all</source>
+      <translation type="unfinished">انتخاب همه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Select only the segments that are safe to move</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Select safe</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Deselect all</source>
+      <translation type="unfinished">لغو انتخاب همه</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Coded segments out of place</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Segment of the current row in its text</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>The segment of the current row as it is highlighted now and after moving it</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Move selected segments</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_text_positions_check.ui" line="0"/>
+      <source>Close</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -5862,13 +8813,12 @@ red underline = Assigned to code or annotation</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Search uses Regex functions.
+A dot ‘.’ is used as a wild card, e.g. ‘.ears’ will match ‘bears’ and ‘years’.
+A ‘?’ after a character will match one or none times that character, e.g. ‘bears?’ will match ‘bear’ and ‘bears’
+A ‘*’ after a character will match zero or more times.
+‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-      <translation type="unfinished">جست‌وجو از توابع Regex استفاده می‌کند.
-نقطه «.» به‌عنوان نویسه جایگزین به کار می‌رود، مثلاً «.ears» با «bears» و «years» مطابقت می‌کند.
-«?» پس از یک نویسه یعنی یک بار یا هیچ بار، مثلاً «bears?» با «bear» و «bears» مطابقت می‌کند
-«*» پس از یک نویسه یعنی صفر بار یا بیشتر.
-«\\.» با نویسه نقطه مطابقت می‌کند، «\\?» با علامت پرسش مطابقت می‌کند. «\\n» با نویسه پایان خط مطابقت می‌کند.
-برگه تقلب regex: www.rexegg.com/regex-quickstart.html</translation>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -5918,10 +8868,9 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
       <source>Play / Pause
+Ctrl + S start/pause
 Ctrl + P start/pause</source>
-      <translation type="unfinished">پخش / مکث
-Ctrl + S آغاز/مکث
-Ctrl + P آغاز/مکث</translation>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -6003,8 +8952,8 @@ Forward 5 seconds. Press 5</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
-      <source>Play the selected range (wave selection, or transcript selection)</source>
-      <translation type="unfinished">پخش بازه برگزیده (برگزینش موج یا برگزینش رونوشت)</translation>
+      <source>Play the selected range (from the bar or the transcript)</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
@@ -6013,8 +8962,8 @@ Forward 5 seconds. Press 5</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_av.ui" line="0"/>
-      <source>Clear the wave selection</source>
-      <translation type="unfinished">پاک کردن برگزینش موج</translation>
+      <source>Clear the selected range</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -6065,13 +9014,12 @@ Forward 5 seconds. Press 5</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
       <source>Search uses Regex functions.
+A dot ‘.’ is used as a wild card, e.g. ‘.ears’ will match ‘bears’ and ‘years’.
+A ‘?’ after a character will match one or none times that character, e.g. ‘bears?’ will match ‘bear’ and ‘bears’
+A ‘*’ after a character will match zero or more times.
+‘\. will match the dot symbol, ‘\?’ will match the question mark. ‘\n’ will match the line ending symbol.
 Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
-      <translation type="unfinished">جست‌وجو از توابع Regex استفاده می‌کند.
-نقطه «.» به‌عنوان نویسه جایگزین به کار می‌رود، مثلاً «.ears» با «bears» و «years» مطابقت می‌کند.
-«?» پس از یک نویسه یعنی یک بار یا هیچ بار، مثلاً «bears?» با «bear» و «bears» مطابقت می‌کند
-«*» پس از یک نویسه یعنی صفر بار یا بیشتر.
-«\\.» با نویسه نقطه مطابقت می‌کند، «\\?» با علامت پرسش مطابقت می‌کند. «\\n» با نویسه پایان خط مطابقت می‌کند.
-برگه تقلب regex: www.rexegg.com/regex-quickstart.html</translation>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
@@ -6081,10 +9029,9 @@ Regex cheatsheet: www.rexegg.com/regex-quickstart.html</source>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
       <source>Avoid selecting sections of text with a combination of not underlined (not coded / annotated / case-assigned) and underlined (coded, annotated, case-assigned).
+Positions of the underlying codes / annotations / case-assigned may not correctly adjust if text is typed over or deleted.
 Do not code this text until you reload Coding - Code Text from the menu bar.</source>
-      <translation type="unfinished">از برگزیدن بخش‌هایی از متن با ترکیبی از بدون‌زیرخط (کدگذاری‌نشده / حاشیه‌نویسی‌نشده / بدون انتساب پرونده) و زیرخط‌دار (کدگذاری‌شده، حاشیه‌نویسی‌شده، دارای انتساب پرونده) بپرهیزید.
-جایگاه‌های کدهای / حاشیه‌نویسی‌ها / انتساب‌های پرونده زیرین ممکن است درست تنظیم نشوند اگر متنی روی آن‌ها تایپ یا حذف شده باشد.
-تا Coding - Code Text را از نوار منو دوباره بارگذاری نکرده‌اید، این متن را کدگذاری نکنید.</translation>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_view_text.ui" line="0"/>
@@ -6358,6 +9305,16 @@ Do not code this text until you reload Coding - Code Text from the menu bar.</so
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
       <source>Journals</source>
       <translation type="unfinished">روزنگارها</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>Memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
+      <source>View, edit, link and export all memos</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_main.ui" line="0"/>
