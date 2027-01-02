@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>LinuxSettings</class>
+ <widget class="QWidget" name="LinuxSettings">
+  <property name="geometry">
+   <rect><x>0</x><y>0</y><width>700</width><height>400</height></rect>
+  </property>
+  <property name="windowTitle"><string>Linux only</string></property>
+  <layout class="QVBoxLayout" name="verticalLayout">
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <property name="spacing"><number>0</number></property>
+   <item>
+    <widget class="QWidget" name="linux_main_box" native="true">
+     <layout class="QVBoxLayout" name="verticalLayout_2">
+      <property name="leftMargin"><number>24</number></property>
+      <property name="topMargin"><number>18</number></property>
+      <property name="rightMargin"><number>24</number></property>
+      <property name="bottomMargin"><number>18</number></property>
+      <property name="spacing"><number>12</number></property>
+      <item>
+       <widget class="QLabel" name="title">
+        <property name="role" stdset="0"><string notr="true">page_title</string></property>
+        <property name="text"><string>Linux only</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="about">
+        <property name="role" stdset="0"><string notr="true">about</string></property>
+        <property name="wordWrap"><bool>true</bool></property>
+        <property name="text"><string>Settings that only apply to Linux desktop environments.</string></property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="card_display">
+        <property name="frameShape"><enum>QFrame::Shape::StyledPanel</enum></property>
+        <property name="card" stdset="0"><bool>true</bool></property>
+        <layout class="QVBoxLayout" name="layout_card_display">
+         <property name="leftMargin"><number>16</number></property>
+         <property name="topMargin"><number>12</number></property>
+         <property name="rightMargin"><number>16</number></property>
+         <property name="bottomMargin"><number>14</number></property>
+         <property name="spacing"><number>8</number></property>
+         <item>
+          <widget class="QLabel" name="label_card_display">
+           <property name="role" stdset="0"><string notr="true">card_title</string></property>
+           <property name="text"><string>Display</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="label_about_display">
+           <property name="role" stdset="0"><string notr="true">about</string></property>
+           <property name="wordWrap"><bool>true</bool></property>
+           <property name="text"><string>Try these if you have graphical problems.</string></property>
+          </widget>
+         </item>
+         <item alignment="Qt::AlignmentFlag::AlignLeft">
+          <widget class="QCheckBox" name="xcb_checkbox">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align="justify"&gt;Forces the use of xcb on Qt. xcb is the implementation of X11/XWayland for Qt.&lt;/p&gt;&lt;p align="justify"&gt;On Linux Qt defaults to Wayland, which has some quirks and issues with some types of hardware.&lt;/p&gt;&lt;p align="justify"&gt;Whenever you find any type of graphical issue switching to xcb, may help.&lt;/p&gt;&lt;p align="justify"&gt;Highly recommended for Fedora users!&lt;/p&gt;&lt;p align="justify"&gt;&lt;span style=" font-style:italic;"&gt;This option is equivalent to passing QT_QPA_PLATFORM="xcb" before running QualCoder&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="toolTipDuration"><number>0</number></property>
+           <property name="text"><string>Force x11/xcb</string></property>
+          </widget>
+         </item>
+         <item alignment="Qt::AlignmentFlag::AlignLeft">
+          <widget class="QCheckBox" name="glx_checkbox">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Enables the GLX backend for OpenGL xcb video rendering on Qt.&lt;/p&gt;&lt;p&gt;Recommended for Nvidia GPUs when running xcb/X11/XWayland since the EGL backend (Qt's default) is not well implemented on NVIDIA GPUs.&lt;/p&gt;&lt;p&gt;This option is equivalent to passing QT_XCB_GL_INTEGRATION="glx".&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text"><string>Enable GLX</string></property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <widget class="QFrame" name="card_video">
+        <property name="frameShape"><enum>QFrame::Shape::StyledPanel</enum></property>
+        <property name="card" stdset="0"><bool>true</bool></property>
+        <layout class="QVBoxLayout" name="layout_card_video">
+         <property name="leftMargin"><number>16</number></property>
+         <property name="topMargin"><number>12</number></property>
+         <property name="rightMargin"><number>16</number></property>
+         <property name="bottomMargin"><number>14</number></property>
+         <property name="spacing"><number>8</number></property>
+         <item>
+          <widget class="QLabel" name="label_card_video">
+           <property name="role" stdset="0"><string notr="true">card_title</string></property>
+           <property name="text"><string>Video playback</string></property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QLabel" name="label_about_video">
+           <property name="role" stdset="0"><string notr="true">about</string></property>
+           <property name="wordWrap"><bool>true</bool></property>
+           <property name="text"><string>Try these if videos do not play correctly.</string></property>
+          </widget>
+         </item>
+         <item alignment="Qt::AlignmentFlag::AlignLeft">
+          <widget class="QCheckBox" name="ffmpeg_box">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align="justify"&gt;Disables FFmpeg's Hardware Decoding for videos. Recommended for hybrid GPU setups (2+ GPUs on the same machine). Highly recommended for NVIDIA users.&lt;/p&gt;&lt;p align="justify"&gt;FFmpeg tends to try and use CUDA as a graphics processing backend, even if the active GPU does not support it.&lt;/p&gt;&lt;p align="justify"&gt;&lt;span style=" font-style:italic;"&gt;Equivalent to passing QT_FFMPEG_DECODING_HW_DEVICE_TYPES="" before running QualCoder&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text"><string>Disable FFmpeg Hardware Decoding</string></property>
+          </widget>
+         </item>
+         <item alignment="Qt::AlignmentFlag::AlignLeft">
+          <widget class="QCheckBox" name="vlc_checkbox">
+           <property name="toolTip">
+            <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p&gt;Disables VLC backend for video rendering, defaulting to Qt+FFmpeg.&lt;/p&gt;&lt;p&gt;VLC is not yet natively compatible with Wayland, lacking support for Wayland specific behaviour. In this sense if running a Wayland session it is highly recommended to disable VLC.&lt;/p&gt;&lt;p&gt;This option is equivalent to passing QC_DISABLE_VLC="true" before running QualCoder&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+           </property>
+           <property name="text"><string>Disable VLC</string></property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item>
+       <spacer name="spacer_bottom">
+        <property name="orientation"><enum>Qt::Orientation::Vertical</enum></property>
+        <property name="sizeHint" stdset="0"><size><width>20</width><height>20</height></size></property>
+       </spacer>
+      </item>
+     </layout>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

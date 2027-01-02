@@ -20,11 +20,11 @@ https://qualcoder-org.github.io
 https://qualcoder.wordpress.com/
 https://qualcoder.org/
 """
+import logging
 
 from PyQt6 import QtCore, QtWidgets
-from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
+from PyQt6.QtMultimedia import QAudioOutput, QMediaPlayer
 from PyQt6.QtMultimediaWidgets import QVideoWidget
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -35,7 +35,9 @@ class MediaInstance:
     """
 
     def __init__(self, *args):
-        pass
+        """
+        Mirrors vlc.Instance(): a factory for players and media.
+        """
 
     def media_player_new(self):
         return MediaPlayer()
@@ -50,6 +52,10 @@ class Media:
     """
 
     def __init__(self, path):
+        """
+        Mirrors vlc.Media for the calls the dialogs make.
+        """
+        
         self.path = path
         self._duration = 0
         self._parsed = False
@@ -91,6 +97,10 @@ class MediaPlayer:
     """
 
     def __init__(self):
+        """
+        Mirrors the vlc.MediaPlayer surface used by code_av / view_av.
+        """
+
         self.player = QMediaPlayer()
         self.audio_output = QAudioOutput()
         self.player.setAudioOutput(self.audio_output)
@@ -170,33 +180,56 @@ class MediaPlayer:
     # video embedding: the dialogs pass a winId; we instead fill the same
     # frame with a QVideoWidget, resolved from the widget registry.
     def set_video_host(self, frame_widget):
-        """
-        Extra to the vlc API: host frame for the video; reparents on
-        detach/dock.
-        """
+        """ Host frame for the video. Recreate the QVideoWidget in the new
+        host rather than reparenting across top-levels (Wayland forbids
+        moving a subsurface to another wl_surface without destroying the
+        old protocol object). """
+        if self.video_widget is not None:
+            try:
+                self.video_widget.parent()
+            except RuntimeError:
+                self.video_widget = None
+                try:
+                    self.player.setVideoOutput(None)
+                except Exception:
+                    logger.exception("clearing stale video output")
+
         if self.video_widget is not None and self._host is frame_widget:
             return
+
+        if self.video_widget is not None:
+            try:
+                self.player.setVideoOutput(None)
+            except Exception:
+                logger.exception("clearing video output before host change")
+            try:
+                self.video_widget.hide()
+                self.video_widget.setParent(None)
+                self.video_widget.deleteLater()
+            except RuntimeError:
+                pass
+            self.video_widget = None
+
         self._host = frame_widget
-        if self.video_widget is None:
-            self.video_widget = QVideoWidget(frame_widget)
-            # If its window container goes native, keep ancestors alien
-            self.video_widget.setAttribute(
-                QtCore.Qt.WidgetAttribute.WA_DontCreateNativeAncestors, True)
-            self.player.setVideoOutput(self.video_widget)
-        else:
-            old_lay = self.video_widget.parent().layout() if self.video_widget.parent() else None
-            if old_lay is not None:
-                old_lay.removeWidget(self.video_widget)
-            self.video_widget.setParent(frame_widget)
+        self.video_widget = QVideoWidget(frame_widget)
+        self.video_widget.setAttribute(
+            QtCore.Qt.WidgetAttribute.WA_DontCreateNativeAncestors, True)
+        self.player.setVideoOutput(self.video_widget)
+
         lay = frame_widget.layout()
         if lay is None:
             lay = QtWidgets.QVBoxLayout(frame_widget)
             lay.setContentsMargins(0, 0, 0, 0)
-        lay.addWidget(self.video_widget)
-        self.video_widget.show()
+        if lay.indexOf(self.video_widget) == -1:
+            lay.addWidget(self.video_widget)
 
+        self.video_widget.setSizePolicy(
+            QtWidgets.QSizePolicy.Policy.Expanding,
+            QtWidgets.QSizePolicy.Policy.Expanding)
+        self.video_widget.show()
+        
     def set_hwnd(self, _winid):
-        pass  # video goes through set_video_host; kept for call compatibility
+            pass  # video goes through set_video_host; kept for call compatibility
 
     def set_xwindow(self, _winid):
         pass
@@ -252,7 +285,7 @@ class MediaPlayer:
         try:
             self.player.setVideoOutput(None)
         except Exception:
-            pass
+            logger.exception(Exception)
         if self.video_widget is not None:
             self.video_widget.hide()
             self.video_widget.setParent(None)
@@ -343,7 +376,7 @@ class MediaPlayer:
         try:
             self.player.setActiveAudioTrack(int(track_1based) - 1)
         except Exception:
-            pass
+            logger.exception(Exception)
         return 0
 
     def video_take_snapshot(self, _num, out_path, _w, _h):
@@ -353,6 +386,7 @@ class MediaPlayer:
         try:
             sink = self.player.videoSink()
             frame = sink.videoFrame() if sink else None
+            video_widget=self.video_widget
             if frame is None or not frame.isValid():
                 return -1
             img = frame.toImage()
@@ -360,8 +394,18 @@ class MediaPlayer:
                 return -1
             return 0 if img.save(out_path, "PNG") else -1
         except Exception as err:
-            logger.warning(f"Qt snapshot failed: {err}")
-            return -1
+            logger.warning(f"Qt snapshot failed: {err}. Falling back to self.video_widget.grab(). This may return some artifacts on the image")
+            try:
+                if video_widget is None:
+                    return -1
+                video_widget_QPixmap=video_widget.grab()
+                image=video_widget_QPixmap.toImage()
+                if image.isNull():
+                    return -1
+                return 0 if img.save(out_path, "PNG") else -1    
+            except Exception as err:
+                logger.warning(f"Qt snapshot fallback also failed: {err}.")
+                return -1
 
 
 def make_vlc_instance(vlc_module):

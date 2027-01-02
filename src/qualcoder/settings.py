@@ -1,5 +1,4 @@
 # -*- coding: utf-8 -*-
-
 """
 This file is part of QualCoder.
 
@@ -14,22 +13,27 @@ See the GNU General Public License for more details.
 You should have received a copy of the GNU Lesser General Public License along with QualCoder.
 If not, see <https://www.gnu.org/licenses/>.
 
-Authors: Colin Curtain C, Kai Dröge, Justin Missaghieh--Poncet, Lorenzo Salomón
+Authors: Colin Curtain C, Kai Dröge, Justin Missaghieh--Poncet, Lorenzo Salomón,
+Alberto Antonio Rebonatto Neto
 https://github.com/ccbogel/QualCoder
 https://qualcoder.wordpress.com/
 https://qualcoder-org.github.io
 https://qualcoder.org/
 """
+from __future__ import annotations
 
 import copy
 import logging
 import os
 import re
 import unicodedata  # <- L normalize localized numerals when reading numeric combos
-from typing import Any, Callable, Optional
+from collections.abc import Callable
+from sys import platform
+from textwrap import dedent
+from typing import TYPE_CHECKING, Any, ClassVar
 
-from PyQt6 import QtCore, QtGui, QtWidgets
 import qtawesome as qta
+from PyQt6 import QtCore, QtGui, QtWidgets
 
 from .ai_llm import (
     add_new_ai_model,
@@ -41,11 +45,16 @@ from .ai_llm import (
 )
 from .ai_runtime import ai_runtime_ready, show_ai_runtime_not_ready
 from .coder_names import DialogCoderNames
-from .confirm_delete import DialogConfirmDelete
+from .confirm_delete import DialogConfirmDelete  # noqa: F401
 from .GUI.ui_dialog_settings import Ui_Dialog_settings
-from .helpers import get_default_user_directory, Message, select_folder
+from .helpers import Message, get_default_user_directory, select_folder
 from .ribbon_bar import card_colours, card_rules
 from .themes import STYLE_OPTIONS
+
+# Typecheching
+
+if TYPE_CHECKING:
+    from qualcoder.app import App
 
 home = os.path.expanduser('~')
 path = os.path.abspath(os.path.dirname(__file__))
@@ -89,7 +98,6 @@ MAIN_TABS_OPTIONS = ["top", "left"]
 SECTION_ICONS = ('mdi6.cog-outline', 'mdi6.palette-outline', 'mdi6.tag-outline', 'mdi6.microphone-outline',
                  'mdi6.history', 'mdi6.creation-outline')
 AI_SECTION = 5
-
 
 def _setting_is_true(value: Any) -> bool:
     """Return True when a stored setting value represents an enabled state."""
@@ -168,20 +176,39 @@ def _combo_int(text, default=0, minimum=None, maximum=None):  # <- L
     return value
 
 
+class StrictDoubleRangeValidator(QtGui.QDoubleValidator):
+    """Treat fully-parseable out-of-range numbers as invalid while typing."""
+
+    def validate(self, text: str|None, pos: int)->tuple[QtGui.QValidator.State, str, int]:
+        state, text, pos = super().validate(text, pos)
+        normalized = text.strip().replace(',', '.')
+        if normalized == '':
+            return QtGui.QValidator.State.Acceptable, text, pos
+        if normalized in ('.', '-', '-.', '+', '+.'):
+            return QtGui.QValidator.State.Intermediate, text, pos
+        try:
+            value = float(normalized)
+        except ValueError:
+            return state, text, pos
+        if value < self.bottom() or value > self.top():
+            return QtGui.QValidator.State.Invalid, text, pos
+        return state, text, pos
+
+
 class DialogSettings(QtWidgets.QDialog):
     """ Settings for the coder name, coder table and to display ids. """
 
-    settings = {}
+    settings:ClassVar[dict[str,Any]] = {}
 
-    def __init__(self, app, parent=None, section=None, enable_ai=False,
-                 ai_runtime_loader: Optional[Callable[..., bool]] = None):
+    def __init__(self, app:App, parent=None, section=None, enable_ai=False,
+                 ai_runtime_loader: Callable[..., bool] | None = None):
 
         self.app = app
         self.ai_runtime_loader = ai_runtime_loader
         if self.app.conn is not None:
             self.initial_changes = self.app.conn.total_changes
-        self.settings = copy.deepcopy(self.app.settings)
-        self.ai_models = copy.deepcopy(self.app.ai_models)
+        self.settings: dict[str, Any] = copy.deepcopy(self.app.settings)
+        self.ai_models: list[dict[str, str]] = copy.deepcopy(self.app.ai_models)
         self.coder_names_changes = False 
         super(QtWidgets.QDialog, self).__init__(parent)  # overrride accept method
         self.ui = Ui_Dialog_settings()
@@ -199,14 +226,14 @@ class DialogSettings(QtWidgets.QDialog):
         self.ui.comboBox_language.currentIndexChanged.connect(self.language_index_changed)
         self.ui.comboBox_language.activated.connect(self.language_activated)
         self.ui.comboBox_language.installEventFilter(self)
-
-        timestampformats = ["[mm.ss]", "[mm:ss]", "[hh.mm.ss]", "[hh:mm:ss]",
+        
+        timestampformats: list[str] = ["[mm.ss]", "[mm:ss]", "[hh.mm.ss]", "[hh:mm:ss]",
                             "{hh:mm:ss}", "#hh:mm:ss.sss#"]
         self.ui.comboBox_timestamp.addItems(timestampformats)
         for index, ts in enumerate(timestampformats):
             if ts == self.settings['timestampformat']:
                 self.ui.comboBox_timestamp.setCurrentIndex(index)
-        speakernameformats = ["[]", "{}", ":"]
+        speakernameformats: list[str] = ["[]", "{}", ":"]
         self.ui.comboBox_speaker.addItems(speakernameformats)
         for index, snf in enumerate(speakernameformats):
             if snf == self.settings['speakernameformat']:
@@ -226,7 +253,7 @@ class DialogSettings(QtWidgets.QDialog):
             if style == self.settings['stylesheet']:
                 self.ui.comboBox_style.setCurrentIndex(index)
         self.ui.comboBox_main_tabs.addItems([_("Top"), _("Left, icons only")])
-        main_tabs = self.settings.get('main_tabs_position', 'top')
+        main_tabs:str = self.settings.get('main_tabs_position', 'top')
         if main_tabs in MAIN_TABS_OPTIONS:
             self.ui.comboBox_main_tabs.setCurrentIndex(MAIN_TABS_OPTIONS.index(main_tabs))
         if self.settings['backup_on_open'] == 'True':
@@ -279,6 +306,7 @@ class DialogSettings(QtWidgets.QDialog):
         self.ui.toolButtonShowApiKey.setIcon(qta.icon('mdi6.eye-outline'))
         self.ui.toolButtonShowApiKey.toggled.connect(self.ai_api_key_show)
         self.ui.pushButton_renew_auth.clicked.connect(self.renew_ai_authentication)
+        
         # advanced AI options:
         self.ui.pushButton_advanced_AI_options.clicked.connect(self.toggle_ai_advanced_options)
         self.toggle_ai_advanced_options() # hide the advanced AI options panel
@@ -299,7 +327,15 @@ class DialogSettings(QtWidgets.QDialog):
         self.ui.comboBox_reasoning.currentTextChanged.connect(self.ai_model_parameters_changed)
         self.ui.lineEdit_ai_api_base.editingFinished.connect(self.ai_api_base_changed)
         self.ui.pushButton_ai_new_profile.clicked.connect(self.new_ai_profile)
-        
+
+        # Linux Only behaviour
+        self.ui_linux_widget = None
+        self.page_linux = None
+        self.scrollArea_linux = None
+        self.widget_linux = None
+        self._integrate_linux_settings()
+
+        self.load_ai_permissions()
         # Move to AI settings if requested
         if section in ('AI', 'advanced AI'):
             if section == 'advanced AI':
@@ -469,9 +505,11 @@ class DialogSettings(QtWidgets.QDialog):
             self.ui.comboBox_language.setItemData(index, code, QtCore.Qt.ItemDataRole.UserRole)
             self.ui.comboBox_language.setItemData(index, 'language', QtCore.Qt.ItemDataRole.UserRole + 1)
 
-        current_language = preferred_language if preferred_language is not None else self.settings['language']
-        if not self.set_language_combo_selection(current_language):
-            if not self.set_language_combo_selection('en'):
+        current_language = preferred_language if preferred_language is not None \
+        else self.settings['language']
+        
+        if not self.set_language_combo_selection(current_language) \
+        and not self.set_language_combo_selection('en'):
                 for index in range(self.ui.comboBox_language.count()):
                     item_type = self.ui.comboBox_language.itemData(index, QtCore.Qt.ItemDataRole.UserRole + 1)
                     if item_type == 'language':
@@ -543,8 +581,8 @@ class DialogSettings(QtWidgets.QDialog):
         if obj == self.ui.comboBox_language:
             if event.type() == QtCore.QEvent.Type.MouseButtonPress:
                 self.refresh_language_combo()
-            if event.type() == QtCore.QEvent.Type.KeyPress:
-                if event.key() in (QtCore.Qt.Key.Key_F4, QtCore.Qt.Key.Key_Down):
+            if event.type() == QtCore.QEvent.Type.KeyPress \
+            and event.key() in (QtCore.Qt.Key.Key_F4, QtCore.Qt.Key.Key_Down):
                     self.refresh_language_combo()
         return super().eventFilter(obj, event)
 
@@ -625,7 +663,7 @@ class DialogSettings(QtWidgets.QDialog):
         if not ai_runtime_ready(self.app):
             self.ui.label_auth_result.setText(_("AI components are still loading."))
             return
-        is_authenticated, status_text = get_chatgpt_oauth_status()
+        is_authenticated, status_text = get_chatgpt_oauth_status()  # noqa: RUF059
         self.ui.label_auth_result.setText(status_text)
 
     def update_ai_auth_widgets(self):
@@ -711,7 +749,7 @@ class DialogSettings(QtWidgets.QDialog):
                 reasoning_effort = curr_ai_model['reasoning_effort']
                 with QtCore.QSignalBlocker(self.ui.comboBox_reasoning):
                     self.ui.comboBox_reasoning.setCurrentText(reasoning_effort)
-            except:
+            except Exception:
                 self.ui.comboBox_reasoning.setCurrentText('default')
             with QtCore.QSignalBlocker(self.ui.lineEdit_ai_api_base):
                 self.ui.lineEdit_ai_api_base.setText(curr_ai_model['api_base'])    
@@ -1060,8 +1098,103 @@ class DialogSettings(QtWidgets.QDialog):
                 # rewrites owner across the coded tables.
                 self._emit_project_table_changes(
                     ['coder_names', 'code_text', 'code_image', 'code_av', 'annotation', 'coded_links'])
+        
+        if platform == "linux" and self.ui_linux_widget is not None:
+            # Since we are mutating a copy on settings.py
+            # I can directly compare this value to self.app.settings
+            force_xcb_new_value=str(self.ui_linux_widget.settings.get(
+                "linux_force_xcb","None"
+            ))
+            force_glx_new_value=str(self.ui_linux_widget.settings.get(
+                "linux_force_glx","None"
+            ))
+            disable_ffmpeg_hwdecoding_new_value=str(self.ui_linux_widget.settings.get(
+                "linux_disable_ffmpeg_hwdecoding","None"
+            ))
+            disable_vlc_new_value=str(self.ui_linux_widget.settings.get(
+                "linux_disable_vlc","None"
+            ))
+
+            if force_xcb_new_value != self.app.settings.get(
+                "linux_force_xcb","None"
+            ):
+                # print(dedent(f"""
+                # Its me who changed linux_force_xcb: 
+                # app.settings: {self.app.settings.get("linux_force_xcb","None")}
+                # linuxwidget.settings: {force_xcb_new_value}
+                # """))
+
+                logger.warning(dedent(f"""
+                linux_force_xcb changed: 
+                from (app.settings): {self.app.settings.get("linux_force_xcb","None")}
+                to (linuxwidget.settings): {force_xcb_new_value}
+                """))
+
+                self.app.settings["linux_force_xcb"] = force_xcb_new_value
+                restart_qualcoder=True
+
+            if force_glx_new_value != self.app.settings.get(
+                "linux_force_glx","None"
+            ):
+                # print(dedent(f"""
+                # Its me who changed linux_force_glx: 
+                # app.settings: {self.app.settings.get("linux_force_glx","None")}
+                # linuxwidget.settings: {force_glx_new_value}
+                # """))
+                
+                logger.warning(dedent(f"""
+                linux_force_glx changed: 
+                from (app.settings): {self.app.settings.get("linux_force_glx","None")}
+                to (linuxwidget.settings): {force_glx_new_value}
+                """))
+
+                self.app.settings["linux_force_glx"] = force_glx_new_value
+                restart_qualcoder=True
+
+            if disable_ffmpeg_hwdecoding_new_value != self.app.settings.get(
+                "linux_disable_ffmpeg_hwdecoding","None"
+            ):
+                # print(dedent(f"""
+                # Its me who changed linux_disable_ffmpeg_hwdecoding: 
+                # app.settings: {self.app.settings.get(
+                #     "linux_disable_ffmpeg_hwdecoding","None"
+                # )}
+                # linuxwidget.settings: {disable_ffmpeg_hwdecoding_new_value}
+                # """))
+
+                logger.warning(dedent(f"""
+                linux_disable_ffmpeg_hwdecoding changed:  
+                from (app.settings): {self.app.settings.get(
+                    "linux_disable_ffmpeg_hwdecoding","None"
+                )}
+                to (linuxwidget.settings): {disable_ffmpeg_hwdecoding_new_value}
+                """))
+
+                self.app.settings["linux_disable_ffmpeg_hwdecoding"] =\
+                     disable_ffmpeg_hwdecoding_new_value
+                restart_qualcoder=True
+
+            if disable_vlc_new_value != self.app.settings.get(
+                "linux_disable_vlc","None")\
+            and self.ui_linux_widget.settings.get("linux_disable_vlc","None") !=\
+            "None":
+                # print(dedent(f"""
+                # Its me who changed linux_disable_vlc: 
+                # app.settings: {self.app.settings.get("linux_disable_vlc","None")}
+                # linuxwidget.settings: {disable_vlc_new_value}
+                # """))
+                
+                logger.warning(dedent(f"""
+                linux_disable_vlc changed: 
+                from (app.settings): {self.app.settings.get("linux_disable_vlc","None")}
+                to (linuxwidget.settings): {disable_vlc_new_value}
+                """))
+
+                self.app.settings["linux_disable_vlc"] = disable_vlc_new_value
+                restart_qualcoder=True
+        
         self.save_settings()
-        if restart_qualcoder:
+        if restart_qualcoder is True:
             Message(self.app, _("Restart QualCoder"), _("Restart QualCoder to enact some changes")).exec()
         super().accept()
         
@@ -1080,7 +1213,6 @@ class DialogSettings(QtWidgets.QDialog):
         self.coder_names_changes = False
         super().reject()
 
-
     def save_settings(self):
         """ Updates the apps setting with the contents of self.Settings and save 
         it to a text file in user's home directory.
@@ -1089,3 +1221,51 @@ class DialogSettings(QtWidgets.QDialog):
         self.app.settings.clear()
         self.app.settings.update(self.settings)
         self.app.write_config_ini(self.settings, self.ai_models)
+
+    def _integrate_linux_settings(self)->None:
+        """
+        A function that integrates the linux settings inside the
+        new settings ui schema (from this week). That change broke
+        the integration I have coded for the previous ui file, so
+        I used AI to try and make it "fit in". Th logic was "thanfully"
+        maintained
+        """
+        if platform.startswith("linux"):
+            from .GUI.tux_icon import tux_icon
+            from .linux.linux_only_setting_widget import LinuxOnlySettingWidget
+
+            # Sidebar entry with Tux icon
+            item = QtWidgets.QListWidgetItem("Linux only")
+            item.setToolTip("Settings specific to Linux desktop environments")
+            icon = tux_icon(18)
+            if icon.isNull():
+                # Fallback if the SVG failed to decode
+                import qtawesome as qta
+                icon = qta.icon("mdi6.linux")
+            item.setIcon(icon)
+            self.ui.listWidget_sections.addItem(item)
+
+            # Its own page (no extra margins — the widget XML already carries 24/18/24/18)
+            page_linux = QtWidgets.QWidget()
+            page_linux.setObjectName("page_linux")
+            vbox = QtWidgets.QVBoxLayout(page_linux)
+            vbox.setContentsMargins(0, 0, 0, 0)
+            vbox.setSpacing(0)
+
+            scroll = QtWidgets.QScrollArea(parent=page_linux)
+            scroll.setFrameShape(QtWidgets.QFrame.Shape.NoFrame)
+            scroll.setWidgetResizable(True)
+            scroll.setObjectName("scrollArea_linux")
+
+            self.ui_linux_widget = LinuxOnlySettingWidget(self.settings)
+            scroll.setWidget(self.ui_linux_widget)
+
+            vbox.addWidget(scroll)
+            self.ui.stackedWidget.addWidget(page_linux)
+
+            self.page_linux = page_linux
+            self.scrollArea_linux = scroll
+        else:
+            self.ui_linux_widget = None
+            self.page_linux = None
+            self.scrollArea_linux = None

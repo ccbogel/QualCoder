@@ -32,6 +32,7 @@ AGENTS.md
 ai_readme.md
 roadmap.md
 todo.md
+pr_draft.md
 
 #  --- Tooling ---
 # Caches (Python tooling)
@@ -73,9 +74,30 @@ debian/files
 debian/qualcoder.substvars
 debian/qualcoder
 *.deb
+/uv.lock
+/dev/uv_req_sync/uv.lock
+*/__pycache__
+__pycache__
+build
+.DS_Store
+.vscode
+*.code-workspace
+ai_readme.md
+roadmap.md
+tmp*.*
+.coverage
+tools/QualCoder.mcpb
+tools/mcpb/node_modules/
 
-# AppImage
+.flatpak-*/
+*.flatpak
+AGENTS.md
+windows_run_from_conda_*.bat
+*.code-workspace
 *.AppDir/
+log/
 *.AppImage
 *.AppImage.zsync
-appimage-runtime-cache/
+*.lock
+cache/
+todo
