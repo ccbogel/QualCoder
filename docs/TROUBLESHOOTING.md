@@ -4,37 +4,23 @@
 
 > **Scope:** Video playback, video embedding, and video window lifecycle issues on Linux, with a focus on Wayland vs. X11/XCB, libVLC, and the Qt Multimedia (FFmpeg) fallback.
 >
-> **Status:** Confirmed working on Fedora Workstation 45, Ubuntu 26.04, and CachyOS (niri) under both Wayland and X11/XCB. Fedora KDE, Ubuntu 24.04, Linux Mint, Windows, and macOS results are pending. See [Status & tested configurations](#status--tested-configurations).
+> **Status:** Confirmed working on Fedora Workstation 45 (GNOME), Ubuntu 26.04, CachyOS (niri), Fedora 45 KDE, and Linux Mint 27 in the configurations listed below. Windows, and macOS results are pending. See [Status & tested configurations](#status--tested-configurations).
 
 **Contents**
 
-- [Why?](#why?)
 - [Quick fixes](#quick-fixes)
 - [Configuration: Automatic (GUI) vs. Manual (Environment Variables)](#configuration-automatic-gui-vs-manual-environment-variables)
-- [Background: why Linux behaves differently](#background-why-linux-behaves-differently)
-- [Which backend is QualCoder using?](#which-backend-is-qualcoder-using)
+- [Distro Configuration](#distro-configuration)
 - [Checking your environment](#checking-your-environment)
-- [Compositor / X11 backend reference](#compositor--x11-backend-reference)
+- [Which backend is QualCoder using?](#which-backend-is-qualcoder-using)
 - [Verifying your backend](#verifying-your-backend)
+- [Why?](#why?)
+- [Compositor / X11 backend reference](#compositor--x11-backend-reference)
 - [Common symptoms and what to try](#common-symptoms-and-what-to-try)
 - [Reporting an issue](#reporting-an-issue)
 - [Status & tested configurations](#status--tested-configurations)
-- [Testing session logs (to be populated)](#testing-session-logs-to-be-populated)
 - [Related issues and PRs](#related-issues-and-prs)
 - [Notes](#notes)
-
----
-
-### Why?
-
-Linux video playback is not the same as on Windows or macOS, so QualCoder ships Linux-only settings to work around four real problems:
-
-- **libVLC 3 can't embed video in native Wayland.** It needs an X11 window handle (`winId()`), so it only works under X11/XWayland. On native Wayland, QualCoder falls back to Qt Multimedia (FFmpeg).
-- **Native surfaces aren't ready when the app asks for them.** A widget existing ≠ its window handle or rendering surface being usable by an external multimedia component. Detaching, reparenting, or reattaching the Video Window can invalidate them.
-- **Hardware decoding varies by driver and GPU.** VA-API / VDPAU / NVDEC can misbehave on some setups, so there's a switch to force software decoding.
-- **Wayland vs. X11/XCB changes which backend is available.** That's why **Force x11/xcb** exists — to opt into the X11 path when you need VLC or hit surface-lifecycle bugs.
-
-**In short:** the **Settings → Linux only** page is the supported way to work around these; environment variables are the manual equivalent for debugging, CI, and headless runs.
 
 ---
 
@@ -113,52 +99,59 @@ QT_DEBUG_PLUGINS=1 QT_QPA_PLATFORM=xcb qualcoder 2>&1 | grep -i "platform"
 
 ---
 
-### Background: why Linux behaves differently
+#### Distro Configuration
 
-Linux multimedia support differs from Windows and macOS in several ways:
+Essentially, you'll need to guarantee that you have the following so QualCoder runs flawlessly on your machine:
 
-- **Fragmented multimedia stack.** Mature frameworks exist (FFmpeg, GStreamer, VLC), but codec availability, hardware acceleration, and integration vary by distribution, installed plugins, drivers, and licensing.
-- **Platform-specific implementations.** Windows and macOS have their own multimedia frameworks; behaviour is not necessarily identical across operating systems.
-- **Native window/surface management.** Qt abstracts much of this, but the underlying window systems (**X11** and **Wayland**) have different resource lifecycles and rendering mechanisms. A `QWidget` existing does **not** mean its native window handle or rendering surface is ready for an external multimedia component. These resources can be recreated or invalidated when widgets are detached, reparented, or reattached.
+- The Qt 6 interface for Wayland (`qt6-wayland`)
+- `vlc` and its codecs/libs
+- `ffmpeg` and its codecs/libs
+- Qt 6 version of `libxcursor` — for allowing use of the `xcb` backend on Linux
+  - Some Qt libraries - may not come pre-installed
 
-#### The libVLC 3 limitation
+>[!warning]
+> The names and locations of packages may vary from distro to distro, so please do your due diligence and check whether any name was changed or differs from this document, and please warn us.
 
-libVLC 3's Linux video embedding interface relies on **XWindow handles** (`winId()`) and does **not** provide native **Wayland subsurface** integration.
+##### Fedora setup
 
-- Under **XWayland**, VLC embedding works because an X11 window handle exists.
-- Under **native Wayland**, VLC cannot embed the same way — so it is disabled in the affected configurations.
+Fedora has some quirks related to proprietary drivers and codecs, so enabling RPM Fusion non-free is **REQUIRED**.
+> [!Warning]
+> Tested with Fedora 45 Workstation and Fedora 45 KDE
 
-#### The fallback: Qt Multimedia (FFmpeg)
 
-QualCoder already ships **Qt Multimedia** as an alternative playback implementation using its **FFmpeg backend**. This keeps video playback available when libVLC cannot be used (native Wayland).
+```bash
 
-#### Timing and lifecycle issues
+# Fedora setup commands
+sudo dnf update
+sudo dnf config-manager setopt fedora-cisco-openh264.enabled=1
+sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-$(rpm -E %fedora).noarch.rpm
+sudo dnf install vlc vlc-plugins-freeworld ffmpeg ffmpeg-libs openssl-libs xdpyinfo libXxf86dga xcb-util-cursor qt6-wayland --skip-broken --skip-unavailable
 
-Some of the observed problems were **timing and lifecycle** bugs, not codec bugs:
-
-- The application could attempt to populate or attach the video output **before** the corresponding native surface was ready.
-- It could rely on **window handles that were no longer valid** after a widget was detached, reparented, or reattached.
-- This manifested particularly during **Video Window detach/re-attach** testing on Fedora and Ubuntu.
-
-The redesign therefore:
-
-- Guards VLC to **X11 only** (with **Disable VLC** exposed/enforced in the Linux-only settings).
-- Ensures the **video host** and its underlying window are ready before attaching/initializing video output.
-- Uses **bounded asynchronous retries** instead of assuming widgets and native resources are immediately available.
-- Adds Linux-only configuration options and a Linux-specific GUI (`Settings → Linux only`).
+```
 
 ---
 
-### Which backend is QualCoder using?
+##### Debian/Ubuntu
 
-QualCoder chooses based on the Qt platform plugin and the Linux-only settings:
+> [!Warning]
+> Tested with Ubuntu-based distros (Ubuntu itself and Mint); Debian's (or other Debian-based distros') repositories may have different package names.
 
-| Platform plugin | Session | VLC available? | Playback backend |
-| :--- | :--- | :--- | :--- |
-| `xcb` | X11 or XWayland | ✅ Yes (unless **Disable VLC** is checked) | libVLC or Qt Multimedia (FFmpeg) |
-| `wayland` | Native Wayland | ❌ No (guarded / **Disable VLC** greyed out) | Qt Multimedia (FFmpeg) |
+```bash
+# Ubuntu-based/Debian setup command
+sudo apt update && sudo apt upgrade -y
+sudo apt install vlc ffmpeg libxcb-cursor0 qt6-wayland libqt6openglwidgets6 libqt6sql6 libqt6sql6-sqlite libqt6test6 libqt6xml6 libqt6widgets6 -y
+```
 
-> **Note:** Running a Wayland session does **not** automatically mean the app uses the `wayland` plugin. Qt apps may run under XWayland (`xcb`) depending on environment variables, compositor defaults, or the **Force x11/xcb** setting.
+---
+
+##### Arch
+> [!Warning]
+> Tested with CachyOS + niri
+
+```bash
+# Arch-based/CachyOS setup command
+sudo pacman -Syu vlc vlc-plugins-all ffmpeg xcb-util-cursor qt6-base qt6-wayland openssl xorg-xdpyinfo libxxf86dga
+```
 
 ---
 
@@ -182,20 +175,16 @@ echo "$DISPLAY"
 
 ---
 
-### Compositor / X11 backend reference
+### Which backend is QualCoder using?
 
-| Compositor | Default X11 Backend | Integration & Notes |
-| :--- | :--- | :--- |
-| **niri** | **xwayland-satellite** | Built-in on-demand integration since v25.08; creates sockets, exports `$DISPLAY`, and spawns/restarts `xwayland-satellite` automatically. |
-| **GNOME (Mutter)** | **Native Xwayland** | Built-in rootless Xwayland managed directly by Mutter; spawns on demand by default. |
-| **KDE Plasma (KWin)** | **Native Xwayland** | Built-in rootless Xwayland managed directly by KWin; supports X11 scaling options in Display settings. |
-| **COSMIC (cosmic-comp)** | **Native Xwayland** | Built-in Xwayland integration managed by `cosmic-comp`. |
-| **Sway** | **Native Xwayland** | Built-in via wlroots (`xwayland enable` by default; can be disabled in config). |
-| **Hyprland** | **Native Xwayland** | Built-in via Aquamarine/wlroots (`xwayland` enabled by default; supports `force_zero_scaling`). |
-| **River** | **Native Xwayland** | Built-in via wlroots if compiled with `-Dxwayland=true` (can also run `xwayland-satellite` externally if built without Xwayland). |
-| **Labwc** | **Native Xwayland** | Built-in via wlroots; spawns Xwayland on demand when X11 clients connect. |
-| **Wayfire** | **Native Xwayland** | Built-in via wlroots (`xwayland = true` in `[core]` config). |
-| **Weston** | **Native Xwayland** | Built-in via `xwayland.so` module when enabled in `weston.ini`. |
+QualCoder chooses based on the Qt platform plugin and the Linux-only settings:
+
+| Platform plugin | Session | VLC available? | Playback backend |
+| :--- | :--- | :--- | :--- |
+| `xcb` | X11 or XWayland | ✅ Yes (unless **Disable VLC** is checked) | libVLC or Qt Multimedia (FFmpeg) |
+| `wayland` | Native Wayland | ❌ No (guarded / **Disable VLC** greyed out) | Qt Multimedia (FFmpeg) |
+
+> **Note:** Running a Wayland session does **not** automatically mean the app uses the `wayland` plugin. Qt apps may run under XWayland (`xcb`) depending on environment variables, compositor defaults, or the **Force x11/xcb** setting.
 
 ---
 
@@ -230,6 +219,65 @@ QT_QPA_PLATFORM=xcb vlc --version
 ```
 
 If libVLC is missing, install it (`vlc`, `libvlc5`, `libvlc-dev`, etc.). QualCoder will still play video via Qt Multimedia, but the VLC option will not be offered.
+
+---
+
+### Why?
+
+In short, **Linux behaves differently**.
+
+Linux multimedia support differs from Windows and macOS in several ways:
+
+- **Fragmented multimedia stack.** Mature frameworks exist (FFmpeg, GStreamer, VLC), but codec availability, hardware acceleration, and integration vary by distribution, installed plugins, drivers, and licensing.
+- **Platform-specific implementations.** Windows and macOS have their own multimedia frameworks; behaviour is not necessarily identical across operating systems.
+- **Native window/surface management.** Qt abstracts much of this, but the underlying window systems (**X11** and **Wayland**) have different resource lifecycles and rendering mechanisms. A `QWidget` existing does **not** mean its native window handle or rendering surface is ready for an external multimedia component. These resources can be recreated or invalidated when widgets are detached, reparented, or reattached.
+
+##### The libVLC 3 limitation
+
+libVLC 3's Linux video embedding interface relies on **XWindow handles** (`winId()`) and does **not** provide native **Wayland subsurface** integration.
+
+- Under **XWayland**, VLC embedding works because an X11 window handle exists.
+- Under **native Wayland**, VLC cannot embed the same way — so it is disabled in the affected configurations.
+
+##### The fallback: Qt Multimedia (FFmpeg)
+
+QualCoder already ships **Qt Multimedia** as an alternative playback implementation using its **FFmpeg backend**. This keeps video playback available when libVLC cannot be used (native Wayland).
+
+##### Timing and lifecycle issues
+
+Some of the previously (pre #1929) observed problems were **timing and lifecycle** bugs, not codec bugs:
+
+- The application could attempt to populate or attach the video output **before** the corresponding native surface was ready.
+- It could rely on **window handles that were no longer valid** after a widget was detached, reparented, or reattached.
+- This manifested particularly during **Video Window detach/re-attach** testing on Fedora and Ubuntu.
+
+The redesign therefore:
+
+- Guards VLC to **X11 only** (with **Disable VLC** exposed/enforced in the Linux-only settings).
+- Ensures the **video host** and its underlying window are ready before attaching/initializing video output.
+- Uses **bounded asynchronous retries** instead of assuming widgets and native resources are immediately available.
+- Adds Linux-only configuration options and a Linux-specific GUI (`Settings → Linux only`).
+
+
+---
+
+### Compositor / X11 backend reference
+
+Different compositors or Desktop Managers (DMs) deal with Xwayland (Wayland's X11 compatibility layer) differently. Below one can find a **non-exhaustive** list of famous DMs and compositors and how to allow them to use Xwayland.
+
+| Compositor | Default X11 Backend | Integration & Notes |
+| :--- | :--- | :--- |
+| **niri** | **xwayland-satellite** | Built-in on-demand integration since v25.08; creates sockets, exports `$DISPLAY`, and spawns/restarts `xwayland-satellite` automatically. |
+| **GNOME (Mutter)** | **Native Xwayland** | Built-in rootless Xwayland managed directly by Mutter; spawns on demand by default. |
+| **KDE Plasma (KWin)** | **Native Xwayland** | Built-in rootless Xwayland managed directly by KWin; supports X11 scaling options in Display settings. |
+| **COSMIC (cosmic-comp)** | **Native Xwayland** | Built-in Xwayland integration managed by `cosmic-comp`. |
+| **Sway** | **Native Xwayland** | Built-in via wlroots (`xwayland enable` by default; can be disabled in config). |
+| **Hyprland** | **Native Xwayland** | Built-in via Aquamarine/wlroots (`xwayland` enabled by default; supports `force_zero_scaling`). |
+| **River** | **Native Xwayland** | Built-in via wlroots if compiled with `-Dxwayland=true` (can also run `xwayland-satellite` externally if built without Xwayland). |
+| **Labwc** | **Native Xwayland** | Built-in via wlroots; spawns Xwayland on demand when X11 clients connect. |
+| **Wayfire** | **Native Xwayland** | Built-in via wlroots (`xwayland = true` in `[core]` config). |
+| **Weston** | **Native Xwayland** | Built-in via `xwayland.so` module when enabled in `weston.ini`. |
+> This table is AI-generated; please do your due diligence (test and research) to see what works. If anything is wrong, please contact us.
 
 ---
 
@@ -292,97 +340,33 @@ Please include:
 
 ##### Confirmed working
 
-| Distribution | Edition / DE | Session | Backend tested | Result |
-| :--- | :--- | :--- | :--- | :--- |
-| Fedora Workstation 45 | GNOME | Wayland & X11/XCB | VLC (X11), Qt Multimedia (Wayland) | ✅ |
-| Ubuntu 26.04 | GNOME | Wayland & X11/XCB | VLC (X11), Qt Multimedia (Wayland) | ✅ |
-| CachyOS | niri | Wayland & X11/XCB | VLC (X11), Qt Multimedia (Wayland) | ✅ |
-
-> CachyOS was tested with niri only (the contributor's daily driver), but the fix is expected to work across the other compositors Arch/CachyOS ship.
+|Distro|Processor|GPU|Desktop Manager/Visual Shell|Compositor|Display|Video|
+|---|---|---|---|---|---|---|
+|CachyOS|i7-8550U|NVidia MX150 (~GTX GT 1030¹) + Intel UHD 620|Noctalia|niri|Wayland|[here](https://youtu.be/d0_Ok8s1ZSk)²
+|Linux Mint|i7-10700|NVidia RTX 5060Ti³|Cinammon|Muffin|x11⁴|[here](https://youtu.be/i9eK523J6vA)
+|Fedora KDE|i7-10700|NVidia RTX 5060Ti|KDE Plasma|Kwin|Wayland|[here](https://youtu.be/m1yC5YpzwOc)
+|Fedora Wokstation|i7-10700|NVidia RTX 5060Ti|GNOME|mutter|Wayland|[here](https://youtu.be/-cklza2p2Iw)
+|Ubuntu 26.04|i7-10700|NVidia RTX 5060Ti|GNOME|mutter|Wayland|[here](https://youtu.be/EEZqvcE4vdI)
+> Notes:
+> 1. The MX 150 is a Laptop onlt GPU it's closest quivalent is a GT 1030, althought with more VRAM overall (2 or 4 Gb) 
+> 2. This video contain also some explantaions about what I did
+> 3. This PC has its iGPU BIOS/UEFI disabled
+> 4. Mint 27 deafult session is x11 on Cinammon, althought Wayland is supported via muffin
 
 ##### Pending
 
-| Target | Notes |
+| OS/Hardware constraints | Notes |
 | :--- | :--- |
-| Fedora KDE | Different DE/compositor (KWin) |
-| Ubuntu 24.04 | Older LTS |
-| Linux Mint | Cinnamon — additional compatibility considerations |
-| Windows 11 | Tested via [WinBoat](https://www.winboat.app/) (VM-based Windows environment); no easy access to a physical Windows PC |
-| macOS | **Not tested** — no Apple Silicon Mac available; Intel Mac unavailable for Homebrew/Python testing (and Apple hardware is expensive in Brazil) |
-
-##### Distribution selection rationale
-
-The Linux distributions chosen for testing are not random. They follow a request to test **recent and widely used** distributions rather than obscure ones:
-
-1. **Ubuntu** — one of the most widely used Linux distributions; testing two releases (26.04 and 24.04).
-2. **Fedora** — already known to have issues with QualCoder; testing both main desktop editions, Workstation (GNOME) and KDE Plasma, which use different desktop environments and compositors.
-3. **CachyOS** — currently ranked first on DistroWatch; Arch-based and the contributor's daily driver.
-4. **Linux Mint** — currently ranked second on DistroWatch; Ubuntu/Debian-based with its own desktop environment, Cinnamon, which may introduce additional compatibility considerations.
-
-> **Note:** DistroWatch rankings are based on page-hit statistics rather than actual installation numbers or market share, but they provide another reference point when selecting distributions.
-
----
-
-#### Testing session logs (to be populated)
-
-##### Fedora session
-
-> *Populate with actual session output from Fedora Workstation (GNOME) and Fedora KDE Plasma.*
-
-| Field | GNOME (Wayland) | GNOME (X11/XCB) | KDE Plasma (Wayland) | KDE Plasma (X11/XCB) |
-| :--- | :--- | :--- | :--- | :--- |
-| Fedora version | | | | |
-| `echo $XDG_SESSION_TYPE` | | | | |
-| `echo $QT_QPA_PLATFORM` | | | | |
-| `echo $XDG_CURRENT_DESKTOP` | | | | |
-| `QT_DEBUG_PLUGINS=1` platform | | | | |
-| GUI: Force x11/xcb | | | | |
-| GUI: Enable GLX | | | | |
-| GUI: Disable FFmpeg HW Decode | | | | |
-| GUI: Disable VLC | | | | |
-| Manual env vars used | | | | |
-| VLC result | | | | |
-| Qt Multimedia (FFmpeg) result | | | | |
-| Detach/re-attach result | | | | |
-| Notes / errors | | | | |
-
-```bash
-# Fedora session diagnostics (to be populated)
-```
-
----
-
-##### Ubuntu session
-
-> *Populate with actual session output from Ubuntu 26.04 and Ubuntu 24.04.*
-
-| Field | 26.04 (Wayland) | 26.04 (X11/XCB) | 24.04 (Wayland) | 24.04 (X11/XCB) |
-| :--- | :--- | :--- | :--- | :--- |
-| Ubuntu version | | | | |
-| `echo $XDG_SESSION_TYPE` | | | | |
-| `echo $QT_QPA_PLATFORM` | | | | |
-| `echo $XDG_CURRENT_DESKTOP` | | | | |
-| `QT_DEBUG_PLUGINS=1` platform | | | | |
-| GUI: Force x11/xcb | | | | |
-| GUI: Enable GLX | | | | |
-| GUI: Disable FFmpeg HW Decode | | | | |
-| GUI: Disable VLC | | | | |
-| Manual env vars used | | | | |
-| VLC result | | | | |
-| Qt Multimedia (FFmpeg) result | | | | |
-| Detach/re-attach result | | | | |
-| Notes / errors | | | | |
-
-```bash
-# Ubuntu session diagnostics (to be populated)
-```
-
+| Windows 11 | Tested via [WinBoat](https://www.winboat.app/) (VM-based Windows environment); WIP; video WIP. |
+| macOS | **Not tested** — no Apple Silicon Mac available; Intel Mac unavailable for Homebrew/Python testing (and Apple hardware is expensive in Brazil). |
+| AMD GPU Tests | For broader compatibility checks - AMD tend to not be problemattic, but for sanity it may be checked |
 ---
 
 #### Related issues and PRs
 
-- **#1675** — in progress; must be completed before further changes are made here.
-- **#889** — pre-existing issue investigated alongside this work (with some AI assistance to better understand parts of what was happening).
+- [**#1675**](https://github.com/ccbogel/QualCoder/issue/1675/) - report of CachyOS (Arch-based) issues
+- [**#889**](https://github.com/ccbogel/QualCoder/issue/889/) - longstanding Fedora issue
+- [**#1929**](https://github.com/ccbogel/QualCoder/pull/1929/) - PR that added this document
 
 ---
 
