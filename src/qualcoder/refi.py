@@ -2547,7 +2547,8 @@ class RefiExport(QtWidgets.QDialog):
             # Also need to export a plain text file as a source
             # plaintext has different guid from richtext, and also might be associated with media - eg transcripts
             if s['plaintext_filename'] is not None:
-                with open(os.path.join(prep_path, 'sources', s['plaintext_filename']), "w", encoding="utf-8", newline='\n') as f:  # was utf-8-sig
+                with open(os.path.join(prep_path, 'sources', s['plaintext_filename']), "w",
+                          encoding=self.text_file_encoding(s['fulltext']), newline='\n') as f:
                     try:
                         if add_line_ending_for_maxqda:
                             f.write(s['fulltext'].replace("\n", "\r\n"))
@@ -2558,7 +2559,8 @@ class RefiExport(QtWidgets.QDialog):
                         print(err)
 
         for notefile in self.note_files:
-            with open(os.path.join(prep_path, 'sources', notefile[0]), "w", encoding="utf-8", newline='\n') as f:  # was utf-8-sig
+            with open(os.path.join(prep_path, 'sources', notefile[0]), "w",
+                      encoding=self.text_file_encoding(notefile[1]), newline='\n') as f:
                 f.write(notefile[1])
         export_filepath = select_file_to_save(self.app, f"{project_name_for_filenames(self.app)}.qdpx")
         if export_filepath == "":
@@ -3662,6 +3664,16 @@ class RefiExport(QtWidgets.QDialog):
         # Order the list by character positions
         time_pos = sorted(time_pos, key=itemgetter(0))
         return time_pos
+
+    @staticmethod
+    def text_file_encoding(text:str) -> str:
+        """ Encoding for an exported plain text file.
+        The import drops one BOM. A text that starts with the character U+FEFF is written with a BOM before it,
+        so that character stays in the text and the positions do not move. """
+
+        if text and text.startswith("\ufeff"):
+            return "utf-8-sig"
+        return "utf-8"
 
     @staticmethod
     def convert_timestamp(time_in:str) -> str:
