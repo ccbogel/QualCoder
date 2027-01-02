@@ -2885,6 +2885,13 @@ The text segments of smaller classes stay unclassified.</source>
       <source>Search results for text</source>
       <translation type="unfinished">Serĉrezultoj por teksto</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Atenti majusklecojn</translation>
+    </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Search for next occurrence in results</source>
@@ -3354,13 +3361,68 @@ Se malmarkita: Ĉiu kvalita respondo estos aparta tekstdosiero ene de la datumba
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Analyze your data together with an AI Agent.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New topic exploration</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New text analysis</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New code analysis</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New</source>
+      <translation type="unfinished">Nova</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Search all chats in this project</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Edit Title</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Export Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
       <source>Delete the selected chat</source>
       <translation type="unfinished">Forigi la elektitan babilon</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Delete</source>
-      <translation type="unfinished">Forigi</translation>
+      <source>Delete Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Manage</source>
+      <translation type="unfinished">Administri</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -3369,13 +3431,68 @@ Se malmarkita: Ĉiu kvalita respondo estos aparta tekstdosiero ene de la datumba
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Create a new chat</source>
-      <translation type="unfinished">Krei novan babilon</translation>
+      <source>Undo AI Changes</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>New</source>
-      <translation type="unfinished">Nova</translation>
+      <source>Changes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Prompt Library</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Prompts</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Move AI Agent to sidebar view</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Sidebar view</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Show or hide the chat list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Show chat list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>View</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Chats</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Enlarge AI Agent</source>
+      <translation type="unfinished">Pligrandigi la AI-agento</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>&lt;Select chat&gt;</source>
+      <translation type="unfinished">&lt;Elekti babilon&gt;</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Enter your question here and press Enter to continue the chat</source>
+      <translation type="unfinished">Enigu vian demandon ĉi tie kaj premu Enen por daŭrigi la babilon</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -3403,25 +3520,49 @@ Se malmarkita: Ĉiu kvalita respondo estos aparta tekstdosiero ene de la datumba
       <source>Full access</source>
       <translation type="unfinished">Plena aliro</translation>
     </message>
+  </context>
+  <context>
+    <name>Dialog_ai_chat_search</name>
     <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Enlarge AI Agent</source>
-      <translation type="unfinished">Pligrandigi la AI-agento</translation>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search Chats</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>&lt;Select chat&gt;</source>
-      <translation type="unfinished">&lt;Elekti babilon&gt;</translation>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search chat titles and messages</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>...</source>
-      <translation type="unfinished">...</translation>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Enter your question here and press Enter to continue the chat</source>
-      <translation type="unfinished">Enigu vian demandon ĉi tie kaj premu Enen por daŭrigi la babilon</translation>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Match case</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Whole words</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search all chats</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Match</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -3522,6 +3663,30 @@ Se malmarkita: Ĉiu kvalita respondo estos aparta tekstdosiero ene de la datumba
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Double click case name to change the name. Click on Memo to edit a memo for the case. Click on Files to link files and file text to the case.</source>
       <translation type="unfinished">Duoble klaku la kazan nomon por ŝanĝi ĝin. Klaku Memo por redakti memoon por la kazo. Klaku Dosieroj por ligi dosierojn kaj dosiertekston al la kazo.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Case name filter</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Atenti majusklecojn</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Forigi la filtrilon</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Filter</source>
+      <translation type="unfinished">Filtrilo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -4771,6 +4936,13 @@ odt-raporto: raporto de la kodigita teksto kaj areoj.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Atenti majusklecojn</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
       <source>Search:</source>
       <translation type="unfinished">Serĉi:</translation>
     </message>
@@ -5429,6 +5601,13 @@ Pozicioj povas ne ĝuste adaptiĝi. Faru savkopion de la projekto antaŭ ol reda
       <source>Search results for text</source>
       <translation type="unfinished">Serĉrezultoj por teksto</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Atenti majusklecojn</translation>
+    </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
       <source>Search for next occurrence in results</source>
@@ -5671,6 +5850,12 @@ marku Ĉiuj taglibroj por serĉi en ĉiuj taglibroj</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Atenti majusklecojn</translation>
+    </message>
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Search all journals</source>
       <translation type="unfinished">Serĉi ĉiujn taglibrojn</translation>
@@ -5934,6 +6119,30 @@ marku Ĉiuj taglibroj por serĉi en ĉiuj taglibroj</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Attribute name filter</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Atenti majusklecojn</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Forigi la filtrilon</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Filter</source>
+      <translation type="unfinished">Filtrilo</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
       <source>Create a new variable</source>
       <translation type="unfinished">Krei novan variablon</translation>
     </message>
@@ -6005,6 +6214,13 @@ Tekstaj dosieroj (el iu ajn fonto) estas eksportataj el la teksto konservita en 
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>File name filter</source>
       <translation type="unfinished">Filtrilo de dosiernomo</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Atenti majusklecojn</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -6314,6 +6530,32 @@ change</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Search all memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>All memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Previous</source>
+      <translation type="unfinished">Antaŭa</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Next</source>
+      <translation type="unfinished">Sekva</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Atenti majusklecojn</translation>
+    </message>
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
       <source>Clear filter</source>
@@ -6419,8 +6661,8 @@ link</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
-      <source>Memos: </source>
-      <translation type="unfinished"/>
+      <source>0 / 0</source>
+      <translation type="unfinished">0 / 0</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
@@ -6546,6 +6788,36 @@ link</source>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Assign selected file(s) to selected reference. Press L or Link button above.</source>
       <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Reference filter</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Atenti majusklecojn</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Forigi la filtrilon</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>File name filter</source>
+      <translation type="unfinished">Filtrilo de dosiernomo</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
@@ -6772,6 +7044,13 @@ relation</source>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Filter links by segment text, code, file, relation, memo or coder</source>
       <translation type="unfinished">Filtri ligilojn laŭ segmenta teksto, kodo, dosiero, rilato, memo aŭ kodanto</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Atenti majusklecojn</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
@@ -7002,6 +7281,12 @@ relation</source>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
       <source>Search relations...</source>
       <translation type="unfinished">Serĉi rilatojn...</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Forigi la filtrilon</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
@@ -7385,6 +7670,13 @@ Change Settings for number of characters and display style.</source>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Search results for text</source>
       <translation type="unfinished">Serĉrezultoj por teksto</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Atenti majusklecojn</translation>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -8031,6 +8323,13 @@ language = it</translation>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>9</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>10</source>
       <translation type="unfinished">10</translation>
     </message>
@@ -8038,8 +8337,22 @@ language = it</translation>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>11</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>12</source>
       <translation type="unfinished">12</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>13</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -8423,27 +8736,6 @@ Tiu funkcio estas eksperimenta. Uzu ĝin zorge.</translation>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Select an available AI model (can be the same as the large model). The fast model is used for simple tasks only.</source>
       <translation type="unfinished">Elektu disponeblan AI-modelon (povas esti la sama kiel la granda modelo). La rapida modelo estas uzata nur por simplaj taskoj.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Temperature</source>
-      <translation type="unfinished"/>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Advanced option. Only change when you know what you are doing.</source>
-      <translation type="unfinished">Spertula opcio. Ŝanĝu nur kiam vi scias kion vi faras.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>1.0</source>
-      <translation type="unfinished">1.0</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Top p</source>
-      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>

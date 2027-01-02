@@ -2885,6 +2885,13 @@ The text segments of smaller classes stay unclassified.</source>
       <source>Search results for text</source>
       <translation>Risultati della ricerca per testo</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Casi sensibili</translation>
+    </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Search for next occurrence in results</source>
@@ -3353,13 +3360,68 @@ Se non selezionato: ogni risposta qualitativa sarà un singolo file di testo nel
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Analyze your data together with an AI Agent.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New topic exploration</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New text analysis</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New code analysis</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New</source>
+      <translation>Nuova</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Search all chats in this project</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Edit Title</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Export Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
       <source>Delete the selected chat</source>
       <translation>Eliminare la chat selezionata</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Delete</source>
-      <translation>Elimina</translation>
+      <source>Delete Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Manage</source>
+      <translation type="unfinished">Gestire</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -3368,13 +3430,68 @@ Se non selezionato: ogni risposta qualitativa sarà un singolo file di testo nel
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Create a new chat</source>
-      <translation>Creare una nuova chat</translation>
+      <source>Undo AI Changes</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>New</source>
-      <translation>Nuova</translation>
+      <source>Changes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Prompt Library</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Prompts</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Move AI Agent to sidebar view</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Sidebar view</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Show or hide the chat list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Show chat list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>View</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Chats</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Enlarge AI Agent</source>
+      <translation type="unfinished">Ingrandisci l'agente IA</translation>
+    </message>
+    <message type="unfinished">
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>&lt;Select chat&gt;</source>
+      <translation type="unfinished">&lt;Seleziona chat&gt;</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Enter your question here and press Enter to continue the chat</source>
+      <translation>Inserite qui la vostra domanda e premete Invio per continuare la chat.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -3402,25 +3519,49 @@ Se non selezionato: ogni risposta qualitativa sarà un singolo file di testo nel
       <source>Full access</source>
       <translation type="unfinished">Accesso completo</translation>
     </message>
+  </context>
+  <context>
+    <name>Dialog_ai_chat_search</name>
     <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Enlarge AI Agent</source>
-      <translation type="unfinished">Ingrandisci l'agente IA</translation>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>&lt;Select chat&gt;</source>
-      <translation type="unfinished">&lt;Seleziona chat&gt;</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>...</source>
-      <translation type="unfinished">...</translation>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search Chats</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Enter your question here and press Enter to continue the chat</source>
-      <translation>Inserite qui la vostra domanda e premete Invio per continuare la chat.</translation>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search chat titles and messages</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Match case</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Whole words</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search all chats</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Match</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -3521,6 +3662,30 @@ Se non selezionato: ogni risposta qualitativa sarà un singolo file di testo nel
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Double click case name to change the name. Click on Memo to edit a memo for the case. Click on Files to link files and file text to the case.</source>
       <translation>Fare doppio clic sul nome del caso per modificarlo. Fare clic su Memo per modificare un memo per il caso. Fare clic su File per collegare i file e il testo del file al caso.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Case name filter</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Casi sensibili</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Cancella il filtro</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Filter</source>
+      <translation type="unfinished">Filtro</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -4770,6 +4935,13 @@ report odt: report del testo e delle aree codificate.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Casi sensibili</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
       <source>Search:</source>
       <translation>Cerca:</translation>
     </message>
@@ -5430,6 +5602,13 @@ Le posizioni potrebbero non essere corrette. Fare una copia di backup del proget
       <source>Search results for text</source>
       <translation>Risultati della ricerca per testo</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Casi sensibili</translation>
+    </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
       <source>Search for next occurrence in results</source>
@@ -5672,6 +5851,12 @@ Selezionare 'Tutti i diari' per cercare in tutti i diari</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Casi sensibili</translation>
+    </message>
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Search all journals</source>
       <translation>Cerca tutti i giornali</translation>
@@ -5935,6 +6120,30 @@ Selezionare 'Tutti i diari' per cercare in tutti i diari</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Attribute name filter</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Casi sensibili</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Cancella il filtro</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Filter</source>
+      <translation type="unfinished">Filtro</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
       <source>Create a new variable</source>
       <translation type="unfinished">Crea una nuova variabile</translation>
     </message>
@@ -6006,6 +6215,13 @@ I file di testo (da qualsiasi fonte) vengono esportati dal testo memorizzato nel
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>File name filter</source>
       <translation type="unfinished">Filtro nome file</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Casi sensibili</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -6315,6 +6531,32 @@ change</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Search all memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>All memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Previous</source>
+      <translation type="unfinished">Precedente</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Next</source>
+      <translation type="unfinished">Avanti</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Casi sensibili</translation>
+    </message>
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
       <source>Clear filter</source>
@@ -6420,8 +6662,8 @@ link</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
-      <source>Memos: </source>
-      <translation type="unfinished"/>
+      <source>0 / 0</source>
+      <translation type="unfinished">0</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
@@ -6547,6 +6789,36 @@ link</source>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Assign selected file(s) to selected reference. Press L or Link button above.</source>
       <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Reference filter</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Casi sensibili</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Cancella il filtro</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>File name filter</source>
+      <translation type="unfinished">Filtro nome file</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
@@ -6773,6 +7045,13 @@ relation</source>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Filter links by segment text, code, file, relation, memo or coder</source>
       <translation type="unfinished">Filtra i collegamenti per testo del segmento, codice, file, relazione, memo o codificatore</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Casi sensibili</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
@@ -7003,6 +7282,12 @@ relation</source>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
       <source>Search relations...</source>
       <translation type="unfinished">Cerca relazioni...</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Cancella il filtro</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
@@ -7385,6 +7670,13 @@ Change Settings for number of characters and display style.</source>
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Search results for text</source>
       <translation>Risultati della ricerca per testo</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Casi sensibili</translation>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -8030,6 +8322,13 @@ language = it</translation>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>9</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>10</source>
       <translation>10</translation>
     </message>
@@ -8037,8 +8336,22 @@ language = it</translation>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>11</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>12</source>
       <translation/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>13</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -8422,27 +8735,6 @@ Questa è una funzionalità sperimentale. Usarla con cautela.</translation>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Select an available AI model (can be the same as the large model). The fast model is used for simple tasks only.</source>
       <translation>Seleziona un modello AI disponibile (può essere lo stesso del modello grande). Il modello veloce viene utilizzato solo per compiti semplici.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Temperature</source>
-      <translation type="unfinished"/>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Advanced option. Only change when you know what you are doing.</source>
-      <translation type="unfinished">Opzione avanzata. Cambia solo quando sai cosa stai facendo.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>1.0</source>
-      <translation>1.0</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Top p</source>
-      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>

@@ -2885,6 +2885,13 @@ The text segments of smaller classes stay unclassified.</source>
       <source>Search results for text</source>
       <translation type="unfinished">Rezultate căutare text</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Sensibil la caz</translation>
+    </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_code_relations.ui" line="0"/>
       <source>Search for next occurrence in results</source>
@@ -3354,13 +3361,68 @@ Dacă este nebifat: fiecare răspuns calitativ va fi un fișier text individual 
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Analyze your data together with an AI Agent.</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New topic exploration</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New text analysis</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New code analysis</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>New</source>
+      <translation type="unfinished">Nou</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Search all chats in this project</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Edit Title</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Export Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
       <source>Delete the selected chat</source>
       <translation type="unfinished">Șterge chat-ul selectat</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Delete</source>
-      <translation type="unfinished">Șterge</translation>
+      <source>Delete Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Manage</source>
+      <translation type="unfinished">Gestionează</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -3369,13 +3431,68 @@ Dacă este nebifat: fiecare răspuns calitativ va fi un fișier text individual 
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Create a new chat</source>
-      <translation type="unfinished">Creează un chat nou</translation>
+      <source>Undo AI Changes</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>New</source>
-      <translation type="unfinished">Nou</translation>
+      <source>Changes</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Prompt Library</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Prompts</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Move AI Agent to sidebar view</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Sidebar view</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Show or hide the chat list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Show chat list</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>View</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Chats</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Enlarge AI Agent</source>
+      <translation type="unfinished">Mărire agent AI</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>&lt;Select chat&gt;</source>
+      <translation type="unfinished">&lt;Selectați discuția&gt;</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
+      <source>Enter your question here and press Enter to continue the chat</source>
+      <translation type="unfinished">Introduceți întrebarea aici și apăsați Enter pentru a continua chatul</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
@@ -3403,25 +3520,49 @@ Dacă este nebifat: fiecare răspuns calitativ va fi un fișier text individual 
       <source>Full access</source>
       <translation type="unfinished">Acces complet</translation>
     </message>
+  </context>
+  <context>
+    <name>Dialog_ai_chat_search</name>
     <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Enlarge AI Agent</source>
-      <translation type="unfinished">Mărire agent AI</translation>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search Chats</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>&lt;Select chat&gt;</source>
-      <translation type="unfinished">&lt;Selectați discuția&gt;</translation>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search chat titles and messages</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>...</source>
-      <translation type="unfinished">...</translation>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search</source>
+      <translation type="unfinished"/>
     </message>
     <message>
-      <location filename="../src/GUI_UIs/ui_ai_chat.ui" line="0"/>
-      <source>Enter your question here and press Enter to continue the chat</source>
-      <translation type="unfinished">Introduceți întrebarea aici și apăsați Enter pentru a continua chatul</translation>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Match case</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Whole words</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Search all chats</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Chat</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_ai_chat_search.ui" line="0"/>
+      <source>Match</source>
+      <translation type="unfinished"/>
     </message>
   </context>
   <context>
@@ -3522,6 +3663,30 @@ Dacă este nebifat: fiecare răspuns calitativ va fi un fișier text individual 
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
       <source>Double click case name to change the name. Click on Memo to edit a memo for the case. Click on Files to link files and file text to the case.</source>
       <translation type="unfinished">Dublu click nume caz pentru a schimba numele. Faceți clic pe Memo pentru a edita o notă pentru caz. Faceți clic pe fișiere pentru a conecta fișiere și text fișier la caz.</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Case name filter</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Sensibil la caz</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Curăță filtrul</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
+      <source>Filter</source>
+      <translation type="unfinished">Filtru</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_cases.ui" line="0"/>
@@ -4771,6 +4936,13 @@ raport odt: raport al textului și zonelor codate.</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Sensibil la caz</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_code_summary.ui" line="0"/>
       <source>Search:</source>
       <translation type="unfinished">Caută:</translation>
     </message>
@@ -5428,6 +5600,13 @@ Pozițiile nu pot fi ajustate corect. Fă o copie de rezervă a proiectului îna
       <source>Search results for text</source>
       <translation type="unfinished">Rezultate căutare text</translation>
     </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Sensibil la caz</translation>
+    </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_file_summary.ui" line="0"/>
       <source>Search for next occurrence in results</source>
@@ -5670,6 +5849,12 @@ verifică toate jurnalele pentru căutarea tuturor jurnalelor</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Sensibil la caz</translation>
+    </message>
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_journals.ui" line="0"/>
       <source>Search all journals</source>
       <translation type="unfinished">Caută toate jurnalele</translation>
@@ -5933,6 +6118,30 @@ verifică toate jurnalele pentru căutarea tuturor jurnalelor</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Attribute name filter</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Sensibil la caz</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Curăță filtrul</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
+      <source>Filter</source>
+      <translation type="unfinished">Filtru</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_attributes.ui" line="0"/>
       <source>Create a new variable</source>
       <translation type="unfinished">Creează o variabilă nouă</translation>
     </message>
@@ -6004,6 +6213,13 @@ Fișierele text (din orice sursă) sunt exportate din textul stocat în baza de 
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
       <source>File name filter</source>
       <translation type="unfinished">Filtru nume fișier</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Sensibil la caz</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_files.ui" line="0"/>
@@ -6313,6 +6529,32 @@ change</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Search all memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>All memos</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Previous</source>
+      <translation type="unfinished">Precedent</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Next</source>
+      <translation type="unfinished">Înainte</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Sensibil la caz</translation>
+    </message>
+    <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
       <source>Clear filter</source>
@@ -6418,8 +6660,8 @@ link</source>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
-      <source>Memos: </source>
-      <translation type="unfinished"/>
+      <source>0 / 0</source>
+      <translation type="unfinished">0 / 0</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_memos.ui" line="0"/>
@@ -6545,6 +6787,36 @@ link</source>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
       <source>Assign selected file(s) to selected reference. Press L or Link button above.</source>
       <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Reference filter</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Sensibil la caz</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Curăță filtrul</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
+      <source>File name filter</source>
+      <translation type="unfinished">Filtru nume fișier</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_manage_references.ui" line="0"/>
@@ -6771,6 +7043,13 @@ relation</source>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
       <source>Filter links by segment text, code, file, relation, memo or coder</source>
       <translation type="unfinished">Filtrează legăturile după textul segmentului, cod, fișier, relație, memo sau codor</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Sensibil la caz</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_manage_segment_links.ui" line="0"/>
@@ -7001,6 +7280,12 @@ relation</source>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
       <source>Search relations...</source>
       <translation type="unfinished">Relaţii de căutare...</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
+      <source>Clear filter</source>
+      <translation type="unfinished">Curăță filtrul</translation>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_node_relations.ui" line="0"/>
@@ -7384,6 +7669,13 @@ Schimbați setările pentru numărul de caractere și stilul de afișare.</trans
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
       <source>Search results for text</source>
       <translation type="unfinished">Rezultate căutare text</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
+      <source>Case sensitive</source>
+      <translation type="unfinished">Sensibil la caz</translation>
     </message>
     <message type="unfinished">
       <location filename="../src/GUI_UIs/ui_dialog_report_codings.ui" line="0"/>
@@ -8029,6 +8321,13 @@ language = it</translation>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>9</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>10</source>
       <translation type="unfinished">10</translation>
     </message>
@@ -8036,8 +8335,22 @@ language = it</translation>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>11</source>
+      <translation type="unfinished"/>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>12</source>
       <translation type="unfinished">12</translation>
+    </message>
+    <message>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
+      <source>13</source>
+      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
@@ -8421,27 +8734,6 @@ Aceasta este o funcționalitate experimentală. Folosiți-o cu grijă.</translat
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
       <source>Select an available AI model (can be the same as the large model). The fast model is used for simple tasks only.</source>
       <translation type="unfinished">Selectaţi un model AI disponibil (poate fi acelaşi cu modelul mare). Modelul rapid este folosit doar pentru sarcini simple.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Temperature</source>
-      <translation type="unfinished"/>
-    </message>
-    <message type="unfinished">
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Advanced option. Only change when you know what you are doing.</source>
-      <translation type="unfinished">Opțiune avansată. Modificați doar când știți ce faceți.</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>1.0</source>
-      <translation type="unfinished">1.0</translation>
-    </message>
-    <message>
-      <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
-      <source>Top p</source>
-      <translation type="unfinished"/>
     </message>
     <message>
       <location filename="../src/GUI_UIs/ui_dialog_settings.ui" line="0"/>
