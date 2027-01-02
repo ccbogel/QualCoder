@@ -40,7 +40,11 @@ from typing import Any
 
 from PyQt6 import QtCore, QtGui, QtWidgets
 
-from qualcoder.ai_llm import OPTIONAL_AI_PROFILE_FIELDS, get_default_ai_models, update_ai_models
+from qualcoder.ai_llm import (
+    OPTIONAL_AI_PROFILE_FIELDS,
+    get_default_ai_models,
+    update_ai_models,
+)
 from qualcoder.ai_mcp_server import AiMcpServer
 from qualcoder.ai_runtime import (
     AI_DISABLED,
@@ -161,7 +165,9 @@ class App:
             from .linux.linux_device import LinuxDevice
 
             self.linux_device = LinuxDevice()
-            self.vlc_disabled_env_var_is_true=os.environ.get("QC_DISABLE_VLC", "").lower() in {"1", "true"}
+            self.vlc_disabled_env_var_is_true=os.environ.get(
+                "QC_DISABLE_VLC", ""
+            ).lower() in {"1", "true"}
         
         
         self.pending_ai_model_upgrade_offer = None
@@ -187,30 +193,6 @@ class App:
         self.ai_embedding_function = None
         self.project_events = ProjectEventBus()
         self.ai_mcp_server = AiMcpServer(self)
-
-        # Linux Only device Class
-        self.linux_device=None
-        """
-        ```python
-        linux_device = None:
-        if sys.platform == "linux":
-            linux_device=LinuxDevice()
-        ```
-        """
-        self.vlc_disabled_env_var_is_true=False
-        """
-        ```python
-        vlc_disabled_env_var_is_true = False:
-        if sys.platform == "linux":
-            # Only here it CAN be true
-            vlc_disabled_env_var_is_true = check()
-        ```
-        """
-        if sys.platform == "linux":
-            from .linux.linux_device import LinuxDevice
-
-            self.linux_device = LinuxDevice()
-            self.vlc_disabled_env_var_is_true=os.environ.get("QC_DISABLE_VLC", "").lower() in {"1", "true"}
 
     def get_ai_status(self) -> str:
         """Return one status covering both runtime loading and AI operation."""
