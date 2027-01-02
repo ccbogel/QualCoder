@@ -279,7 +279,8 @@ class ViewCharts(QDialog):
             self.ui.comboBox_wordcloud_foreground.addItem(label_, key_)
         wordcloud_ngram_options = ["1", "2", "3", "4"]
         self.ui.comboBox_ngrams.addItems(wordcloud_ngram_options)
-        languages = ["  ", "Deutsch de", "English en", "Español es", "Français fr", "Italiano it", "Português pt"]
+        languages = ["  ", "Deutsch de", "English en", "Español es", "Français fr", "Italiano it", "Português pt",
+                     "中文 zh"]
         for lang in languages:
             lang_code = lang[-2:]
             self.ui.comboBox_stopwords.addItem(lang, lang_code)
