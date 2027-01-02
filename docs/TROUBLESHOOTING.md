@@ -258,7 +258,6 @@ The redesign therefore:
 - Uses **bounded asynchronous retries** instead of assuming widgets and native resources are immediately available.
 - Adds Linux-only configuration options and a Linux-specific GUI (`Settings → Linux only`).
 
-
 ---
 
 ### Compositor / X11 backend reference
