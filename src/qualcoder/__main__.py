@@ -3103,10 +3103,28 @@ Click "Yes" to start now.')
             Message(self.app, _("Project creation"), _("REFI-QDA Project not successfully created"), "warning").exec()
             return
         self.ui.textEdit.append(_("IMPORTING REFI-QDA PROJECT"))
-        RefiImport(self.app, self.ui.textEdit, "qdpx")
+        refi_import = RefiImport(self.app, self.ui.textEdit, "qdpx")
+        if refi_import.project_not_readable:
+            self._remove_new_project_left_empty()
+            return
         if self.app.settings['ai_enable'] == 'True' and self.app.ai is not None:
             self.app.ai.init_llm(self, rebuild_vectorstore=True)
         self.project_summary_report()
+
+    def _remove_new_project_left_empty(self):
+        """ Close and delete the project just made for an import, when the file to import could not be read. """
+
+        project_path = Path(self.app.project_path)
+        cur = self.app.conn.cursor()
+        cur.execute("select (select count(*) from source) + (select count(*) from code_name) + "
+                    "(select count(*) from cases) + (select count(*) from journal)")
+        is_empty = cur.fetchone()[0] == 0
+        self.close_project()
+        if is_empty and project_path.suffix == ".qda" and (project_path / "data.qda").is_file():
+            shutil.rmtree(project_path, ignore_errors=True)
+            if not project_path.exists():
+                self.ui.textEdit.append(_("Nothing was imported. Removed the new project: ") + str(project_path))
+        self.fill_recent_projects_menu_actions()
 
     def taguette_project_import(self):
         """ Import a Taguette project into a new project space. """

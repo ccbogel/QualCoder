@@ -43,6 +43,8 @@ from .color_selector import colors, color_matcher
 # from .xsd import xsd_codebook, xsd_project  # Not used
 from .GUI.ui_dialog_refi_export_endings import Ui_Dialog_refi_export_line_endings
 from .helpers import Message, project_name_for_filenames, select_file_to_open, select_file_to_save
+from .text_positions import (apply_legacy_position_changes, legacy_position_changes, legacy_position_changes_report,
+                             report_journal_name, TextPositionMap, EMOJI_CHARACTER_GLOB, WIDE_CHARACTER_GLOB)
 
 # If VLC not installed, it will not crash
 vlc = None
@@ -53,6 +55,33 @@ except Exception as e:
 
 logger = logging.getLogger(__name__)
 
+# Characters that XML 1.0 does not allow
+INVALID_XML_CHARACTERS = re.compile("[^\x09\x0A\x0D\x20-\uD7FF\uE000-\uFFFD\U00010000-\U0010FFFF]")
+RGB_COLOR = re.compile("#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})")
+DECIMAL_VALUE = re.compile(r"\s*[+-]?(\d+(\.\d*)?|\.\d+)\s*")
+# A Link has no place for its memo, coder, date and strength, they go in a Note with this name and the strength
+LINK_NOTE_NAME = "Link strength "
+LINK_DIRECTIONS = {'forward': "OneWay", 'both': "Bidirectional", 'none': "Associative"}
+# QualCoder 4.0 and earlier saved text positions as before database v21. 4.1 in development saved both ways
+LAST_ORIGIN_BEFORE_V21 = (4, 0)
+ORIGIN_OF_BOTH_WAYS = (4, 1)
+LINE_CHARACTERS = str.maketrans('\n\t\r\u2029', '    ')  # As xml reads them in an attribute
+
+
+def xml_escape(text) -> str:
+    """ Escape text for xml element content. None gives an empty string.
+    Characters that xml does not allow are removed. """
+
+    if text is None:
+        return ""
+    return html.escape(INVALID_XML_CHARACTERS.sub("", str(text))).replace("\r", "&#13;")
+
+
+def xml_attribute(text) -> str:
+    """ Escape text for an xml attribute value, keeping line breaks and tabs. """
+
+    return xml_escape(text).replace("\n", "&#10;").replace("\t", "&#9;")
+
 
 class RefiImport:
     """ Import Rotterdam Exchange Format Initiative (refi) xml documents for codebook.xml
@@ -62,6 +91,15 @@ class RefiImport:
     TODO load_video_source - check it works: transcript synchpoints, transcript codings
     Using: https://docs.python.org/3/library/xml.etree.elementtree.html
     """
+
+    # Targets of the Case SelectionRef elements, filled by import_project
+    case_selection_guids = frozenset()
+    # Coded segment (ctid, imid or avid, id) of each selection and coding guid, for the Links
+    coded_segments = None
+    # Coded text as saved, by ctid, when the positions may be as saved before database v21
+    saved_coded_text = None
+    # True if the qdpx could not be read, nothing was imported
+    project_not_readable = False
 
     def __init__(self, app, parent_textedit, import_type:str):
 
@@ -106,14 +144,34 @@ class RefiImport:
         if getattr(self.app, "project_events", None) is not None:
             self.app.project_events.emit_table_changes(tables, source=self)
 
+    def _xml_root(self, xml_path:str):
+        """ Parse an xml file and return its root element, or None if the file cannot be read.
+        Exports from older versions may hold characters that xml does not allow, these are removed. """
+
+        try:
+            return etree.parse(xml_path).getroot()
+        except (etree.ParseError, OSError) as err:
+            logger.warning(f"{xml_path} {err}")
+        try:
+            with open(xml_path, encoding="utf-8-sig", errors="replace") as xml_file:
+                xml = xml_file.read()
+            return etree.fromstring(INVALID_XML_CHARACTERS.sub("", xml).encode("utf-8"))
+        except (etree.ParseError, OSError) as err:
+            msg = _("Cannot read the xml file: ") + f"{xml_path}\n{err}"
+            logger.error(msg)
+            self.parent_textedit.append(msg)
+            Message(self.app, _('REFI-QDA import'), msg, "warning").exec()
+        return None
+
     def import_codebook(self):
         """ Import REFI-QDA standard codebook into opened project.
         """
 
-        # Get element tree object
-        tree = etree.parse(self.file_path)
+        # Get root element object
+        root = self._xml_root(self.file_path)
+        if root is None:
+            return
         # Look for xmlns version. Have found 1.0, 0:4
-        root = tree.getroot()
         if self.import_type == "qdc":
             self.parent_textedit.append(_("Starting codebook import from: ") + self.file_path)
             for child in root:
@@ -130,7 +188,6 @@ class RefiImport:
                     logger.error(f"{child.tag}")
                     logger.error(f"{e_}")
         # Look for the Codes tag, which contains each Code element
-        root = tree.getroot()
         for child in root:
             # print("CB:", child, "tag:", child.tag)  # 1 only , Codes
             if child.tag in (f"{{urn:QDA-XML:codebook:{self.xmlns_version}}}Codes",
@@ -295,9 +352,17 @@ class RefiImport:
         self.parent_textedit.append(_("Reading from: ") + self.file_path)
         self.parent_textedit.append(_("Creating temporary directory: ") + self.folder_name)
         # Unzip qpdx folder
-        project_zip = zipfile.ZipFile(self.file_path)
-        project_zip.extractall(self.folder_name)
-        project_zip.close()
+        try:
+            with zipfile.ZipFile(self.file_path) as project_zip:
+                project_zip.extractall(self.folder_name)
+        except (zipfile.BadZipFile, OSError) as err:
+            msg = _("Cannot read the file: ") + f"{self.file_path}\n{err}"
+            logger.error(msg)
+            self.parent_textedit.append(msg)
+            Message(self.app, _('REFI-QDA import'), msg, "warning").exec()
+            shutil.rmtree(self.folder_name, ignore_errors=True)
+            self.project_not_readable = True
+            return
 
         # Set up progress dialog
         # Source loading can be slow, so use this for the progress dialog
@@ -324,13 +389,17 @@ class RefiImport:
             if Path(c).suffix == ".qde":
                 projectqde = c
         # Parse xml for users, codebook, sources, journals, project description, variable names
-        with open(Path(self.folder_name) / projectqde, "r", encoding="utf8") as xml_file:
+        root = self._xml_root(os.path.join(self.folder_name, projectqde))  # get root element object
+        if root is None:
+            shutil.rmtree(self.folder_name, ignore_errors=True)
+            self.pd.close()
+            self.project_not_readable = True
+            return
+        with open(Path(self.folder_name) / projectqde, "r", encoding="utf8", errors="replace") as xml_file:
             self.xml = xml_file.read()
         '''result = self.xml_validation("project") # dont use
         self.parent_textedit.append(f"Project XML parsing successful: {result}")'''
-        tree = etree.parse(os.path.join(self.folder_name, projectqde))  # get element tree object
         # Look for xmlns version. Have found 1.0, 0:4
-        root = tree.getroot()
         for child in root:
             try:
                 c_tag = child.tag
@@ -342,10 +411,13 @@ class RefiImport:
                 logger.error(f"Project import: {child.tag}")
                 logger.error(f"{e_}")
 
-        root = tree.getroot()
         # Must parse Project tag first to get software_name
         # This is used when importing - especially from ATLAS.ti
         self.parse_project_tag(root)
+        self.coded_segments = {}
+        origin = self._qualcoder_origin_version()
+        if origin is not None and origin <= ORIGIN_OF_BOTH_WAYS:
+            self.saved_coded_text = {}
         children = list(root)
         for c in children:
             # print(c.tag)
@@ -379,6 +451,11 @@ class RefiImport:
         # Fill list of dictionaries of these variable values
         self.parse_cases_for_file_variables(root)
         self.parent_textedit.append(_("Parsed cases for file variables. Loaded: ") + str(len(self.file_vars)))
+        # A selection that a Case refers to is case text, not an annotation
+        self.case_selection_guids = set()
+        for el in root.iter(f"{{urn:QDA-XML:project:{self.xmlns_version}}}SelectionRef"):
+            if el.get("targetGUID") is not None:
+                self.case_selection_guids.add(el.get("targetGUID"))
 
         # Parse Sources element after the variables components parsed
         # Variables caseOrFile will be 'file' for ALL variables, to change later if needed
@@ -388,6 +465,7 @@ class RefiImport:
                 count = self.parse_sources(c)
                 self.parent_textedit.append(_("Parsing sources. Loaded: ") + str(count))
                 break
+        self.link_or_create_transcripts()
 
         # Parse Notes after sources. Notes contain journals and also text annotations
         children = list(root)  # root.getchildren()
@@ -397,6 +475,7 @@ class RefiImport:
                 journal_count = self.parse_notes(c)
                 self.parent_textedit.append(_("Parsing Notes. Journals loaded: ") + str(journal_count))
                 break
+        self._import_segment_links(root)
 
         # Fill attributes table for File variables drawn fom Cases.Case tags
         # After Sources are loaded
@@ -418,6 +497,7 @@ class RefiImport:
             if c.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Sets":
                 self.parse_sets(c)
                 self.parent_textedit.append(_("Parsing sets."))
+        self._convert_positions_saved_before_v21()
         # Wrap up
         self.parent_textedit.append(self.file_path + _(" loaded."))
         # Remove temporary extract folder
@@ -426,10 +506,6 @@ class RefiImport:
                 shutil.rmtree(self.folder_name)
         except OSError as err:
             logger.debug(f"{err} {self.folder_name}")
-        # Change the username to an owner name from the import
-        if len(self.users) > 0:
-            self.app.settings['codername'] = self.users[0]['name']
-            self.app.write_config_ini(self.app.settings, self.app.ai_models)
         # Update vectorstore
         self.app.vectorstore_update()
         
@@ -443,6 +519,121 @@ class RefiImport:
         msg += _("Relative paths to external files are untested.\n")
         msg += _("Select a coder name in Settings dropbox, otherwise coded text and media may appear uncoded.")
         Message(self.app, _('REFI-QDA Project import'), msg, "warning").exec()
+
+    def _keep_coded_segment(self, selection, coding, kind:str, id_:int):
+        """ Keep the coded segment made from a selection and its coding, for the Links between coded segments.
+        Args:
+            selection, coding : xml elements
+            kind : String ctid, imid or avid
+            id_ : Integer id of the coded segment """
+
+        if self.coded_segments is None:
+            return
+        for guid in (selection.get("guid"), coding.get("guid")):
+            if guid is not None:
+                self.coded_segments.setdefault(guid, (kind, id_))
+
+    def _import_segment_links(self, root):
+        """ Links between two coded segments. The Note of the Link has its memo, coder, date and strength.
+        Links to other elements are not loaded here, see parse_links. """
+
+        ns = f"{{urn:QDA-XML:project:{self.xmlns_version}}}"
+        notes = {note.get("guid"): note for note in root.iter(f"{ns}Note")}
+        directions = {refi_name: name for name, refi_name in LINK_DIRECTIONS.items()}
+        cur = self.app.conn.cursor()
+        count = 0
+        for link in root.iter(f"{ns}Link"):
+            origin = self.coded_segments.get(link.get("originGUID"))
+            target = self.coded_segments.get(link.get("targetGUID"))
+            if origin is None or target is None or origin == target:
+                continue
+            memo = ""
+            strength = 0
+            owner = self.app.settings['codername']
+            date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+            for note_ref in link.iter(f"{ns}NoteRef"):
+                note = notes.get(note_ref.get("targetGUID"))
+                if note is None:
+                    continue
+                for el in note:
+                    if el.tag in (f"{ns}PlainTextContent", f"{ns}Description") and el.text and memo == "":
+                        memo = el.text
+                for u in self.users:
+                    if u['guid'] == note.get("creatingUser"):
+                        owner = u['name']
+                if note.get("creationDateTime") is not None:
+                    date = note.get("creationDateTime").replace('T', ' ').replace('Z', '')
+                name = note.get("name") or ""
+                if name.startswith(LINK_NOTE_NAME) and DECIMAL_VALUE.fullmatch(name[len(LINK_NOTE_NAME):]):
+                    strength = min(1.0, max(-1.0, float(name[len(LINK_NOTE_NAME):])))
+            cur.execute("insert or ignore into coded_links (fromtype, fromid, totype, toid, reltype, relstrength, "
+                        "memo, date, owner, direction) values (?,?,?,?,?,?,?,?,?,?)",
+                        [origin[0], origin[1], target[0], target[1], link.get("name") or "", strength, memo, date,
+                         owner, directions.get(link.get("direction"), 'none')])
+            count += cur.rowcount
+        self.app.conn.commit()
+        if count > 0:
+            self.parent_textedit.append(_("Links between coded segments loaded: ") + str(count))
+
+    def _qualcoder_origin_version(self):
+        """ Version of the QualCoder that wrote the qdpx.
+        Returns:
+            Tuple of major and minor, (0, 0) if it wrote no version, None for other software """
+
+        if not self.software_name.startswith("QualCoder"):
+            return None
+        version = re.search(r"(\d+)\.(\d+)", self.software_name)
+        return (int(version.group(1)), int(version.group(2))) if version else (0, 0)
+
+    def _convert_positions_saved_before_v21(self):
+        """ A qdpx of a QualCoder earlier than database v21 has Qt positions and text positions mixed, in files
+        with emojis or other characters that Qt counts twice. Convert them as when such a project is opened.
+        The coded text, saved in the name of each selection, tells how its range was saved. """
+
+        origin = self._qualcoder_origin_version()
+        if self.saved_coded_text is None or origin is None:
+            return
+        cur = self.app.conn.cursor()
+        self.app.conn.commit()
+        try:
+            cur.execute("select id, fulltext from source where fulltext glob ? or fulltext glob ?",
+                        [WIDE_CHARACTER_GLOB, EMOJI_CHARACTER_GLOB])
+            saved_as_qt = 0
+            coded_text = []
+            for fid, text in cur.fetchall():
+                position_map = TextPositionMap(text)
+                cur.execute("select ctid, pos0, pos1 from code_text where fid=?", [fid])
+                for ctid, pos0, pos1 in cur.fetchall():
+                    if ctid not in self.saved_coded_text:
+                        continue
+                    saved = self.saved_coded_text[ctid].translate(LINE_CHARACTERS)
+                    if text[pos0:pos1].translate(LINE_CHARACTERS) == saved:
+                        continue
+                    as_qt = text[position_map.from_qt(pos0):position_map.from_qt(pos1)]
+                    if as_qt.translate(LINE_CHARACTERS) == saved:
+                        saved_as_qt += 1
+                        coded_text.append((as_qt, ctid))
+                    else:
+                        coded_text.append((self.saved_coded_text[ctid], ctid))
+            if origin > LAST_ORIGIN_BEFORE_V21 and saved_as_qt == 0:
+                return
+            cur.executemany("update code_text set seltext=? where ctid=?", coded_text)
+            changes = legacy_position_changes(cur)
+            apply_legacy_position_changes(cur, changes)
+            rows_updated = sum(len(changes[kind]) for kind in ('code_text', 'seltext', 'annotation', 'case_text'))
+            if rows_updated > 0 or changes['details']:
+                now = datetime.datetime.now().astimezone()
+                cur.execute("insert into journal (name, jentry, owner, date) values (?,?,?,?)",
+                            [report_journal_name(cur, _("Text positions update"), now),
+                             legacy_position_changes_report(changes), self.app.settings['codername'],
+                             now.strftime("%Y-%m-%d %H:%M:%S")])
+                self.parent_textedit.append(_("Text positions updated. See the journal for details."))
+            self.app.conn.commit()
+        except Exception:  # The import is complete, only these positions stay as they were saved
+            self.app.conn.rollback()
+            logger.exception("Text positions of the qdpx were not updated")
+            self.parent_textedit.append(_("Text positions of files with emojis could not be updated. "
+                                          "Please check the coded text of those files."))
 
     def parse_links(self, element):
         """ Parse Links element for each Link and add to list.
@@ -558,11 +749,12 @@ class RefiImport:
 
         now_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
         cur = self.app.conn.cursor()
-        sql = "insert into attribute(name, attr_type, value,id,date,owner) values (?,?,?,?,?,?)"
+        sql = "insert or ignore into attribute(name, attr_type, value,id,date,owner) values (?,?,?,?,?,?)"
         for s in self.sources:
             for v in self.file_vars:
-                if v['file_guid'] == s['guid']:
-                    cur.execute(sql, (v['name'], "file", v['value'], s['id'], now_date, self.app.settings['codername']))
+                if v['file_guid'] in (s['guid'], s.get('pdf_guid')) and v.get('name') is not None:
+                    value = "" if v['value'] is None else v['value']
+                    cur.execute(sql, (v['name'], "file", value, s['id'], now_date, self.app.settings['codername']))
         self.app.conn.commit()
 
     def parse_variables(self, element):
@@ -600,11 +792,9 @@ class RefiImport:
             # Get the description text
             d_elements = list(el)
             for d in d_elements:
-                memo = ""
                 # print("Memo ", d.tag)
-                if el.tag != f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description":
-                    memo = d.text
-                variable["memo"] = memo
+                if d.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description" and d.text is not None:
+                    variable["memo"] = d.text
 
             # Insert variable type into database
             # CaseOrFile is designated 'file'' - to be updated
@@ -622,7 +812,7 @@ class RefiImport:
             # Refer to the variables later
             # To update caseOrFile and to assign attributes
             self.variables.append(variable)
-        return [var_count]
+        return var_count
 
     def parse_cases(self, element):
         """ Parse the Cases element.
@@ -667,7 +857,7 @@ class RefiImport:
                 item['memo'] = ""
                 for d in d_elements:
                     # print("Memo ", d.tag)
-                    if d.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description":
+                    if d.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description" and d.text is not None:
                         # print("case memo")
                         item['memo'] = d.text
 
@@ -710,8 +900,12 @@ class RefiImport:
                         for attr in self.variables:
                             if attr['guid'] == guid:
                                 attr_name = attr['name']
+                        if attr_name == "" or item['caseid'] is None:
+                            continue
+                        if value is None:
+                            value = ""
                         # Insert into the attribute table
-                        sql = "insert into attribute (name, value, id, attr_type, date, owner) values (?,?,?,?,?,?)"
+                        sql = "insert or ignore into attribute (name, value, id, attr_type, date, owner) values (?,?,?,?,?,?)"
                         cur.execute(sql,
                                     (
                                         attr_name, value, item['caseid'], 'case', now_date,
@@ -725,8 +919,58 @@ class RefiImport:
                     for attr in self.variables:
                         if attr['guid'] == case_var_guid:
                             cur.execute(sql, [attr['name']])
+                # Link the whole files and the text segments of this case
+                if item['caseid'] is not None:
+                    for ref in d_elements:
+                        if ref.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}SourceRef":
+                            self._link_whole_file_to_case(item['caseid'], ref.get("targetGUID"), now_date)
+                        if ref.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}SelectionRef":
+                            self._link_selection_to_case(item['caseid'], ref.get("targetGUID"), now_date)
                 self.app.conn.commit()
         return count
+
+    def _link_selection_to_case(self, caseid:int, selection_guid:str|None, date:str):
+        """ Insert a text segment link for a Case SelectionRef, without commit.
+        The selection positions are stored when the sources are loaded.
+        Called by: parse_cases
+        """
+
+        cur = self.app.conn.cursor()
+        for s in self.sources:
+            positions = s.get('case_selections', {}).get(selection_guid)
+            if positions is None:
+                continue
+            cur.execute("select id from case_text where caseid=? and fid=? and pos0=? and pos1=?",
+                        (caseid, s['id'], positions[0], positions[1]))
+            if cur.fetchone() is None:
+                cur.execute("insert into case_text (caseid,fid,pos0,pos1,owner,date,memo) values(?,?,?,?,?,?,?)",
+                            (caseid, s['id'], positions[0], positions[1], self.app.settings['codername'], date, ""))
+            return
+
+    def _link_whole_file_to_case(self, caseid:int, source_guid:str|None, date:str):
+        """ Insert a whole file link for a Case SourceRef, without commit.
+        Text spans zero to the text length, files without text zero to zero.
+        Called by: parse_cases
+        """
+
+        if source_guid is None:
+            return
+        cur = self.app.conn.cursor()
+        for s in self.sources:
+            # Older QualCoder exports use the guid of the internal file name as the SourceRef target
+            if source_guid not in (s['guid'], s.get('pdf_guid'), s.get('path_guid')):
+                continue
+            cur.execute("select fulltext from source where id=?", [s['id']])
+            res = cur.fetchone()
+            if res is None:
+                return
+            text_length = 0 if res[0] is None else len(res[0])
+            cur.execute("select id from case_text where caseid=? and fid=? and pos0=0 and pos1=?",
+                        (caseid, s['id'], text_length))
+            if cur.fetchone() is None:
+                cur.execute("insert into case_text (caseid,fid,pos0,pos1,owner,date,memo) values(?,?,?,?,?,?,?)",
+                            (caseid, s['id'], 0, text_length, self.app.settings['codername'], date, ""))
+            return
 
     def clean_up_case_codes_and_case_text(self):
         """ Some Code guids match the Case guids. So remove these Codes.
@@ -800,6 +1044,8 @@ class RefiImport:
                 self.pd_value += 1
                 self.pd.setValue(self.pd_value)
                 self.load_pdf_source(el)
+            # One commit for the codings, annotations and variables of each source
+            self.app.conn.commit()
             count += 1
         return count
 
@@ -857,14 +1103,20 @@ class RefiImport:
         rich_text_path = ""
         path_type = ""
         if path_ is None:
-            source_path = self.folder_name + self.sources_name + element.get("plainTextPath").split('internal:/')[1]
-            if element.get("richTextPath") is not None:
+            plain_text_path = element.get("plainTextPath")
+            if plain_text_path is not None and plain_text_path.find("internal://") == 0:
+                source_path = self.folder_name + self.sources_name + plain_text_path.split('internal:/')[1]
+            if plain_text_path is not None and plain_text_path.find("relative://") == 0:
+                source_path = self.base_path + plain_text_path.split('relative://')[1]
+            if plain_text_path is not None and plain_text_path.find("absolute://") == 0:
+                source_path = plain_text_path.split('absolute://')[1]
+            if element.get("richTextPath") is not None and element.get("richTextPath").find("internal://") == 0:
                 rich_text_path = self.folder_name + self.sources_name + element.get("richTextPath").split('internal:/')[1]
             path_type = "internal"
         if path_ is not None and path_.find("internal://") == 0:
             path_ = element.get("path").split('internal:/')[1]
             source_path = self.folder_name + self.sources_name + path_
-            if element.get("richTextPath") is not None:
+            if element.get("richTextPath") is not None and element.get("richTextPath").find("internal://") == 0:
                 rich_text_path = self.folder_name + self.sources_name + element.get("richTextPath").split('internal:/')[1]
             path_type = "internal"
         if path_ is not None and path_.find("relative://") == 0:
@@ -877,6 +1129,15 @@ class RefiImport:
             source_path = path_.split('absolute://')[1]
             path_type = "absolute"
         return name, creating_user, create_date, source_path, path_type, rich_text_path
+
+    @staticmethod
+    def _name_with_extension(name:str, path_:str) -> str:
+        """ Add the extension of the path to the name, unless the name already ends with it. """
+
+        extension = f".{path_.split('.')[-1]}"
+        if name.lower().endswith(extension.lower()):
+            return name
+        return name + extension
 
     def unique_source_name(self, name):
         """ Add _2, _3 etc before file extension, if source name is already taken.
@@ -954,7 +1215,8 @@ class RefiImport:
         cur.execute("select last_insert_rowid()")
         id_ = cur.fetchone()[0]
         source = {'name': name, 'id': id_, 'fulltext': "", 'mediapath': media_path, 'memo': memo,
-                  'owner': creating_user, 'date': create_date, 'guid': element.get('guid')}
+                  'owner': creating_user, 'date': create_date, 'guid': element.get('guid'),
+                  'path_guid': Path(str(element.get("path"))).stem}
         self.sources.append(source)
         # Parse PictureSelection and VariableValue elements to load codings and variables
         for el in list(element):
@@ -982,9 +1244,16 @@ class RefiImport:
         width = second_x - first_x
         height = second_y - first_y
         memo = element.get("name")
+        if memo is None:
+            memo = ""
+        for el in element:
+            if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description" and el.text is not None:
+                memo = el.text
         create_date = element.get("creationDateTime")
         if create_date is None:
             create_date = element.get("modifiedDateTime")
+        if create_date is None:
+            create_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%SZ")
         create_date = create_date.replace('T', ' ')
         create_date = create_date.replace('Z', '')
         creating_user_guid = element.get("creatingUser")
@@ -1003,11 +1272,13 @@ class RefiImport:
                 for c in self.codes:
                     if c['guid'] == code_ref.get("targetGUID"):
                         cid = c['cid']
+                if cid is None:  # The code is not in the codebook
+                    continue
                 try:
                     cur.execute("insert into code_image (id,x1,y1,width,height,cid,memo,\
                         date, owner) values(?,?,?,?,?,?,?,?,?)", (id_, first_x, first_y,
                                                                   width, height, cid, memo, create_date, creating_user))
-                    self.app.conn.commit()
+                    self._keep_coded_segment(element, el, 'imid', cur.lastrowid)
                 except sqlite3.IntegrityError:
                     pass
 
@@ -1023,6 +1294,7 @@ class RefiImport:
 
         name, creating_user, create_date, source_path, path_type, rich_text_path = \
             self.name_creating_user_create_date_source_path_helper(element)
+        name = self.unique_source_name(name)
         media_path = "/audio/" + name  # Default
         if path_type == "internal":
             # Copy file into .qda audio folder and rename into original name
@@ -1055,22 +1327,15 @@ class RefiImport:
         cur.execute("select last_insert_rowid()")
         id_ = cur.fetchone()[0]
         source = {'name': name, 'id': id_, 'fulltext': "", 'mediapath': media_path, 'memo': memo,
-                  'owner': creating_user, 'date': create_date, 'guid': element.get('guid')}
+                  'owner': creating_user, 'date': create_date, 'guid': element.get('guid'),
+                  'path_guid': Path(str(element.get("path"))).stem}
         self.sources.append(source)
 
-        no_transcript = True
+        # Without a transcript, a text file is linked or an empty one is created, see link_or_create_transcripts
         for el in list(element):
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Transcript":
-                no_transcript = False
                 self.parse_transcript_with_codings_and_syncpoints(name, id_, el)
                 break  # Get one transcript only
-        if no_transcript:
-            # Create an empty transcription file
-            now_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            txt_name = name + ".txt"
-            cur.execute('insert into source(name,fulltext,mediapath,memo,owner,date) values(?,"",null,"",?,?)',
-                        (txt_name, creating_user, now_date))
-            self.app.conn.commit()
         # Parse AudioSelection and VariableValue elements to load codings and variables
         for el in list(element):
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}AudioSelection":
@@ -1090,6 +1355,7 @@ class RefiImport:
 
         name, creating_user, create_date, source_path, path_type, rich_text_path = \
             self.name_creating_user_create_date_source_path_helper(element)
+        name = self.unique_source_name(name)
         media_path = f"/video/{name}"  # Default
         if path_type == "internal":
             # Copy file into .qda video folder and rename into original name
@@ -1123,21 +1389,14 @@ class RefiImport:
         cur.execute("select last_insert_rowid()")
         av_id = cur.fetchone()[0]
         source = {'name': name, 'id': av_id, 'fulltext': "", 'mediapath': media_path, 'memo': memo,
-                  'owner': creating_user, 'date': create_date, 'guid': element.get('guid')}
+                  'owner': creating_user, 'date': create_date, 'guid': element.get('guid'),
+                  'path_guid': Path(str(element.get("path"))).stem}
         self.sources.append(source)
 
-        no_transcript = True
+        # Without a transcript, a text file is linked or an empty one is created, see link_or_create_transcripts
         for el in list(element):
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Transcript":
-                no_transcript = False
                 self.parse_transcript_with_codings_and_syncpoints(name, av_id, el)
-        if no_transcript:
-            # Create an empty transcription file
-            now_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            txt_name = f"{name}.transcribed"
-            cur.execute('insert into source(name,fulltext,mediapath,memo,owner,date) values(?,"",null,"",?,?)',
-                        (txt_name, creating_user, now_date))
-            self.app.conn.commit()
 
         # Parse VideoSelection and VariableValue elements to load codings and variables
         for el in list(element):
@@ -1145,6 +1404,34 @@ class RefiImport:
                 self.load_codings_for_audio_video(av_id, el)
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}VariableValue":
                 self.parse_variable_value(el, av_id, creating_user)
+
+    def link_or_create_transcripts(self):
+        """ Each audio or video file that has no transcript yet needs a transcription text file.
+        A text file with the transcription name of the media file is linked to it.
+        Otherwise an empty transcription file is created.
+        Called by: import_project, after all the sources are loaded
+        """
+
+        now_date = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        cur = self.app.conn.cursor()
+        cur.execute("select id, name, owner from source where av_text_id is null and "
+                    "(substr(mediapath,1,6) in ('/audio','audio:','/video','video:'))")
+        for av_id, av_name, owner in cur.fetchall():
+            cur.execute("select id from source where name in (?,?) and fulltext is not null and "
+                        "(mediapath is null or substr(mediapath,1,6)='/docs/')",
+                        [f"{av_name}.txt", f"{av_name}.transcribed"])
+            res = cur.fetchone()
+            if res is not None:
+                transcript_id = res[0]
+                # A transcription file has no mediapath
+                cur.execute("update source set mediapath=null where id=?", [transcript_id])
+            else:
+                txt_name = self.unique_source_name(f"{av_name}.txt")
+                cur.execute('insert into source(name,fulltext,mediapath,memo,owner,date) values(?,"",null,"",?,?)',
+                            (txt_name, owner, now_date))
+                transcript_id = cur.lastrowid
+            cur.execute("update source set av_text_id=? where id=?", [transcript_id, av_id])
+        self.app.conn.commit()
 
     def parse_transcript_with_codings_and_syncpoints(self, av_name:str, av_id:int, element):
         """ Load the transcript plain text file into source table.
@@ -1173,6 +1460,8 @@ class RefiImport:
         create_date = element.get("creationDateTime")
         if create_date is None:
             create_date = element.get("modifiedDateTime")
+        if create_date is None:
+            create_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%SZ")
         create_date = create_date.replace('T', ' ')
         create_date = create_date.replace('Z', '')
         # guid = element.get("guid")  # Testing
@@ -1184,10 +1473,10 @@ class RefiImport:
         # rich_text_path = element.get("richTextPath")
         # print("rtpath", element.get("richTextPath"))
         plain_text_path = element.get("plainTextPath")
-        if plain_text_path[0:11] == "internal://":
+        if plain_text_path is not None and plain_text_path[0:11] == "internal://":
             plain_text_path = plain_text_path[11:]
         else:
-            logger.debug("Cannot import plain text transcription file - not internal. " + plain_text_path)
+            logger.debug(f"Cannot import plain text transcription file - not internal. {plain_text_path}")
             return
 
         # Copy plain text file into documents folder, or if .srt into audio or video folder.
@@ -1195,9 +1484,9 @@ class RefiImport:
         name = transcript_name if transcript_name else f"{av_name}.txt"
         # TODO use Path object
         destination = self.app.project_path + "/documents/" + name
-        if name[-4:] == ".srt" and av_name[-4] in ("mp4", "ogg", "mov"):
+        if name[-4:] == ".srt" and av_name[-3:] in ("mp4", "ogg", "mov"):
             destination = self.app.project_path + "/video/" + name
-        elif name[-4:] == ".srt" and av_name[-4] in ("mp3", "m4a", "wav"):
+        elif name[-4:] == ".srt" and av_name[-3:] in ("mp3", "m4a", "wav"):
             destination = self.app.project_path + "/audio/" + name
         else:
             destination = self.app.project_path + "/documents/" + name
@@ -1210,7 +1499,7 @@ class RefiImport:
         # print("Destination: ", destination)
         try:
             shutil.copyfile(source_path, destination)
-        except shutil.Error as err:
+        except OSError as err:
             msg = _('Cannot copy transcript file from: ') + f"{source_path}\nto: {destination}\n{err}"
             logger.debug(msg)
             self.parent_textedit.append(msg)
@@ -1234,20 +1523,25 @@ class RefiImport:
             logger.debug(str(err))
             Message(self.app, _("Warning"), _("Cannot import") + f"{destination}\n{err}", "warning").exec()
 
+        transcript_filename = self.unique_source_name(f"{av_name}.txt")
         memo = ""
-        if transcript_name:
+        if transcript_name and transcript_name != transcript_filename:
             memo = f"Name: {transcript_name}\n"
         for el in list(element):
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description":
                 if el.text is not None:
                     memo += el.text
-        transcript_filename = f"{av_name}.txt"
         cur = self.app.conn.cursor()
         sql = "insert into source (name, fulltext, mediapath, memo, owner, date) values (?,?,?,?,?,?)"
         cur.execute(sql, [transcript_filename, text, None, memo, creating_user, create_date])
+        fid = cur.lastrowid
+        # Link the transcript to its audio or video file
+        cur.execute("update source set av_text_id=? where id=? and av_text_id is null", [fid, av_id])
         self.app.conn.commit()
-        cur.execute("select last_insert_rowid()")
-        fid = cur.fetchone()[0]
+        # Cases, file variables and annotations refer to the transcript by its guid
+        transcript = {'name': transcript_filename, 'id': fid, 'fulltext': text, 'mediapath': None, 'memo': memo,
+                      'owner': creating_user, 'date': create_date, 'guid': element.get('guid'), 'is_transcript': True}
+        self.sources.append(transcript)
 
         # Syncpoints
         # TODO syncpoints are not stored in QualCoder - unsure how to make use of the timestamps
@@ -1274,36 +1568,48 @@ class RefiImport:
         </TranscriptSelection>
         """
 
-        value_list = []
+        sync_positions = {}
+        for sp in syncpoints:
+            if sp['pos'] is not None:
+                sync_positions[sp['guid']] = int(sp['pos'])
+        # QualCoder exports the python text position, which starts from 0
+        # TODO test pos0 and 1 are correct for other software, added 1 for python as String starts from 0
+        offset = 0 if "QualCoder" in self.software_name else 1
+        sql = "insert or ignore into code_text (cid, fid, seltext, pos0, pos1, owner, date, memo) "
+        sql += " values (?,?,?,?,?,?,?,?)"
         for el in list(element):
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}TranscriptSelection":
                 pos0 = 0
                 pos1 = 0
-                guid_pos0 = el.get("fromSyncPoint")
-                guid_pos1 = el.get("toSyncPoint")
-                for s in syncpoints:
-                    if guid_pos0 == s['guid']:
-                        # TODO test pos0 and 1 are correct, added 1 for python as String starts from 0
-                        pos0 = int(s['pos']) + 1
-                    if guid_pos1 == s['guid']:
-                        pos1 = int(s['pos']) + 1
+                if el.get("fromSyncPoint") in sync_positions:
+                    pos0 = sync_positions[el.get("fromSyncPoint")] + offset
+                if el.get("toSyncPoint") in sync_positions:
+                    pos1 = sync_positions[el.get("toSyncPoint")] + offset
+                # Older QualCoder exports do not store the coder and date of the selection
+                owner = creating_user
+                for u in self.users:
+                    if u['guid'] == el.get("creatingUser"):
+                        owner = u['name']
+                date = create_date
+                if el.get("creationDateTime") is not None:
+                    date = el.get("creationDateTime").replace('T', ' ').replace('Z', '')
                 memo = ""
                 for el_child in list(el):
-                    if el_child.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description":
-                        memo = str(el_child.text)
+                    if el_child.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description" and el_child.text is not None:
+                        memo = el_child.text
                 for el_child in list(el):
                     if el_child.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Coding":
                         code_ref = list(el_child)[0]
                         for c in self.codes:
                             if c['guid'] == code_ref.get("targetGUID"):
-                                cid = c['cid']
-                                value_list.append(
-                                    [cid, fid, text[pos0:pos1], pos0, pos1, creating_user, create_date, memo, av_id])
-        sql = "insert into code_text (cid, fid, seltext, pos0, pos1, owner, date, memo, avid) "
-        sql += " values (?,?,?,?,?,?,?,?,?)"
-        cur = self.app.conn.cursor()
-        for v in value_list:
-            cur.execute(sql, v)
+                                cur.execute(sql, [c['cid'], fid, text[pos0:pos1], pos0, pos1, owner, date, memo])
+                                if cur.rowcount == 1:
+                                    self._keep_coded_segment(el, el_child, 'ctid', cur.lastrowid)
+                if el.get("guid") in self.case_selection_guids:
+                    # A Case SelectionRef points to this selection, it is case text
+                    transcript.setdefault('case_selections', {})[el.get("guid")] = (pos0, pos1)
+            if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}NoteRef":
+                self.annotations.append({"NoteRef": el.get("targetGUID"), "TextSource": element.get('guid')})
         self.app.conn.commit()
 
     def load_codings_for_audio_video(self, id_:int, element):
@@ -1327,8 +1633,13 @@ class RefiImport:
         if create_date is None:
             create_date = element.get("modifiedDateTime")
         if create_date is None:
+            # Older QualCoder exports store the date in the Coding element
+            for el in element:
+                if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Coding" and el.get("creationDateTime") is not None:
+                    create_date = el.get("creationDateTime")
+        if create_date is None:
             # Create another date if no element is found
-            create_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%d_%H:%M:%S")
+            create_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%SZ")
         create_date = create_date.replace('T', ' ')
         create_date = create_date.replace('Z', '')
         creating_user_guid = element.get("creatingUser")
@@ -1354,11 +1665,13 @@ class RefiImport:
                 for c in self.codes:
                     if c['guid'] == code_ref.get("targetGUID"):
                         cid = c['cid']
+                if cid is None:  # The code is not in the codebook
+                    continue
                 try:
                     cur.execute("insert into code_av (id,pos0,pos1,cid,memo,\
                         date, owner) values(?,?,?,?,?,?,?)", (id_, seg_start, seg_end,
                                                               cid, memo, create_date, creating_user))
-                    self.app.conn.commit()
+                    self._keep_coded_segment(element, el, 'avid', cur.lastrowid)
                 except sqlite3.IntegrityError:
                     pass
 
@@ -1433,9 +1746,25 @@ class RefiImport:
             self.app.conn.commit()
         cur.execute("select id from source where name=?", [name])
         res_id = cur.fetchone()
+        # The source dictionary holds the Representation guid, keep the PDFSource guid for Case SourceRef
+        for s in self.sources:
+            if s['id'] == res_id[0]:
+                s['pdf_guid'] = element.get('guid')
+                s['path_guid'] = Path(str(element.get("path"))).stem
+                break
+        else:
+            self.sources.append({'name': name, 'id': res_id[0], 'fulltext': "", 'mediapath': media_path, 'memo': "",
+                                 'owner': creating_user, 'date': create_date, 'guid': element.get('guid'),
+                                 'path_guid': Path(str(element.get("path"))).stem})
+        if creating_user != "default":
+            cur.execute("update source set owner=? where id=?", [creating_user, res_id[0]])
         for el in element:
+            if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description" and el.text:
+                cur.execute("update source set memo=? where id=?", [el.text, res_id[0]])
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}PDFSelection":
                 self.load_codings_for_pdf_areas(res_id[0], el)
+            if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}VariableValue":
+                self.parse_variable_value(el, res_id[0], creating_user)
 
     def load_codings_for_pdf_areas(self, id_:int, element):
         """ Loads coded areas over PDF pages (PDFSelection) into code_image with pdf_page.
@@ -1465,6 +1794,9 @@ class RefiImport:
         memo = element.get("name")
         if memo is None:
             memo = ""
+        for el in element:
+            if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}Description" and el.text is not None:
+                memo = el.text
         create_date = element.get("creationDateTime")
         if create_date is None:
             create_date = element.get("modifiedDateTime")
@@ -1488,15 +1820,16 @@ class RefiImport:
                 for c in self.codes:
                     if c['guid'] == code_ref.get("targetGUID"):
                         cid = c['cid']
+                if cid is None:  # The code is not in the codebook
+                    continue
                 try:
                     cur.execute("insert into code_image (id,x1,y1,width,height,cid,memo,"
                                 "date,owner,pdf_page) values(?,?,?,?,?,?,?,?,?,?)",
                                 (id_, first_x, first_y, width, height, cid, memo,
                                  create_date, creating_user, pdf_page))
-                    self.app.conn.commit()
+                    self._keep_coded_segment(element, el, 'imid', cur.lastrowid)
                 except sqlite3.IntegrityError:
-                    # Duplicate area on re-import; roll back the failed insert.
-                    self.app.conn.rollback()
+                    pass  # Duplicate area on re-import
 
     def load_text_source(self, element, pdf_rep_name:str="", pdf_rep_date:str="", mediapath:str|None=None):
         """ Load this text source into sqlite.
@@ -1519,11 +1852,22 @@ class RefiImport:
 
         name, creating_user, create_date, source_path, path_type, rich_text_path = \
             self.name_creating_user_create_date_source_path_helper(element)
+        if name is None and pdf_rep_name != "":
+            name = pdf_rep_name  # The Representation name is optional
         if name is None:
             print(element, "\nName:", name, "Creating user:", creating_user, "Source path:", source_path, "Path type:", path_type)
             return
         for s in self.sources:
             if name == s['name']:
+                if s.get('is_transcript') and "QualCoder" in self.software_name:
+                    # Older QualCoder exports hold each transcript also as a TextSource
+                    # Load its annotations and variables into the transcript
+                    for el in list(element):
+                        if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}NoteRef":
+                            self.annotations.append({"NoteRef": el.get("targetGUID"), "TextSource": s['guid']})
+                        if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}VariableValue":
+                            self.parse_variable_value(el, s['id'], creating_user)
+                    return
                 logger.warning(f"source name duplicated. Adding prefix: {name}")
                 self.source_name_prefix += 1
                 name = f"{self.source_name_prefix}_{name}"
@@ -1551,18 +1895,34 @@ class RefiImport:
                 memo = el.text
         source = {'name': name, 'id': -1, 'fulltext': "", 'mediapath': mediapath, 'memo': memo,
                   'owner': self.app.settings['codername'], 'date': create_date, 'guid': element.get('guid')}
+        # A linked rich text file, outside of the project folder
+        rich_text = element.get("richTextPath")
+        if mediapath is None and rich_text is not None and rich_text.find("absolute://") == 0:
+            source['mediapath'] = "docs:" + rich_text.split('absolute://')[1]
+        # The text can be stored in the xml, instead of in a plain text file
+        if source_path == "":
+            for el in list(element):
+                if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}PlainTextContent":
+                    source_path = os.path.join(self.folder_name, f"plain_text_content_{len(self.sources)}.txt")
+                    with open(source_path, "w", encoding="utf-8", newline="") as f:
+                        f.write("" if el.text is None else el.text)
 
         # Check plain text file line endings for Windows 2 character \r\n
         add_ending = False
-        with open(source_path, "rb") as f:
-            while True:
-                c = f.read(1)
-                if not c or c == b'\n':
-                    break
-                if c == b'\r':
-                    if f.read(1) == b'\n':
-                        add_ending = True
-                    pass
+        try:
+            with open(source_path, "rb") as f:
+                while True:
+                    c = f.read(1)
+                    if not c or c == b'\n':
+                        break
+                    if c == b'\r':
+                        if f.read(1) == b'\n':
+                            add_ending = True
+                        pass
+        except OSError as err:
+            logger.warning(str(err))
+            self.parent_textedit.append(_("Cannot read from TextSource: ") + f"{name} {source_path}\n{err}")
+            return
 
         """Atlas stored correct positions in the project.qde xml
         as though it is \n  - one character
@@ -1616,9 +1976,13 @@ class RefiImport:
 
         if path_type == "internal":
             # Copy file into .qda documents folder and rename into original name
-            destination = f"{self.app.project_path}/documents/{name}.{source_path.split('.')[-1]}"
+            text_name = self._name_with_extension(name, source_path)
+            destination = f"{self.app.project_path}/documents/{text_name}"
             try:
                 shutil.copyfile(source_path, destination)
+                # As with a text file imported in Manage files, the mediapath is the copy in the documents folder
+                if source['mediapath'] is None:
+                    cur.execute("update source set mediapath=? where id=?", [f"/docs/{text_name}", source['id']])
             except Exception as err:
                 logger.warning(str(err))
                 self.parent_textedit.append(
@@ -1627,11 +1991,11 @@ class RefiImport:
 
             # If present, copy rich text file into .qda documents folder and rename into original name
             if rich_text_path != "":
-                rtf_destination = f"{self.app.project_path}/documents/{name}.{rich_text_path.split('.')[-1]}"
+                rich_name = self._name_with_extension(name, rich_text_path)
+                rtf_destination = f"{self.app.project_path}/documents/{rich_name}"
                 # print("rtf source", rich_text_path)
                 # print("dest", rtf_destination)
-                cur.execute("update source set mediapath=? where id=?", [f"/docs/{name}.{rich_text_path.split('.')[-1]}",
-                                                                         source['id']])
+                cur.execute("update source set mediapath=? where id=?", [f"/docs/{rich_name}", source['id']])
                 self.app.conn.commit()
                 try:
                     shutil.copyfile(rich_text_path, rtf_destination)
@@ -1666,9 +2030,8 @@ class RefiImport:
             creating_user : The user who created this source, String
         """
 
-        value_types = ["{urn:QDA-XML:project:1.0}IntegerValue", "{urn:QDA-XML:project:1.0}TextValue",
-                       "{urn:QDA-XML:project:1.0}DateValue", "{urn:QDA-XML:project:1.0}FloatValue",
-                       "{urn:QDA-XML:project:1.0}DateTimeValue", "{urn:QDA-XML:project:1.0}BooleanValue"]
+        value_types = [f"{{urn:QDA-XML:project:{self.xmlns_version}}}{value_type}" for value_type in
+                       ("IntegerValue", "TextValue", "DateValue", "FloatValue", "DateTimeValue", "BooleanValue")]
 
         var_name = ""
         value = ""
@@ -1685,11 +2048,12 @@ class RefiImport:
                 value = var_el.text
                 value = value.strip()
         # print("Text attribute:", var_name, " value:",value)  # tmp
+        if var_name == "":  # The variable is not listed in the Variables element
+            return
         cur = self.app.conn.cursor()
-        insert_sql = "insert into attribute (name, attr_type, value, id, date, owner) values(?,'file',?,?,?,?)"
+        insert_sql = "insert or ignore into attribute (name, attr_type, value, id, date, owner) values(?,'file',?,?,?,?)"
         placeholders = [var_name, value, id_, datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"), creating_user]
         cur.execute(insert_sql, placeholders)
-        self.app.conn.commit()
 
     def load_codings_for_text(self, source:dict[str,Any], element):
         """ These are PlainTextSelection elements.
@@ -1750,15 +2114,24 @@ class RefiImport:
                 for c in self.codes:
                     if c['guid'] == code_ref.get("targetGUID"):
                         cid = c['cid']
+                if cid is None:  # The code is not in the codebook
+                    continue
                 try:
                     cur.execute("insert into code_text (cid,fid,seltext,pos0,pos1,owner,\
                         memo,date) values(?,?,?,?,?,?,?,?)", (cid, source['id'],
                                                               seltext, pos0, pos1, creating_user, memo, create_date))
-                    self.app.conn.commit()
+                    self._keep_coded_segment(element, el, 'ctid', cur.lastrowid)
+                    if self.saved_coded_text is not None and element.get("name"):
+                        self.saved_coded_text[cur.lastrowid] = element.get("name")
                 except sqlite3.IntegrityError:
                     self.parent_textedit.append(_("Duplicated text coding for code and coder. Only one loaded.") +
                                                 " cid:" + str(cid) + " fid: " + str(source['id']) + _(" Positions:") +
                                                 str(pos0) + " - " + str(pos1))
+        if element.get("guid") in self.case_selection_guids:
+            # A Case SelectionRef points to this selection, it is case text
+            source.setdefault('case_selections', {})[element.get("guid")] = (pos0, pos1)
+            if memo == "":
+                annotation = False
         if annotation:
             if memo == "":
                 """ Nvivo stores text annotations as txt/docx documents. These are references in a Note.
@@ -1775,7 +2148,6 @@ class RefiImport:
             sql = "insert into annotation (fid,pos0,pos1,memo,owner,date) values (?,?,?,?,?,?)"
             try:
                 cur.execute(sql, [source['id'], int(pos0), int(pos1), memo, creating_user, create_date])
-                self.app.conn.commit()
             except sqlite3.IntegrityError:
                 self.parent_textedit.append(_("Duplicated annotation skipped."))
 
@@ -1814,6 +2186,8 @@ class RefiImport:
             create_date = el.get("creationDateTime")
             if create_date is None:
                 create_date = el.get("modifiedDateTime")
+            if create_date is None:
+                create_date = datetime.datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%SZ")
             create_date = create_date.replace('T', ' ')
             create_date = create_date.replace('Z', '')
             creating_user_guid = el.get("creatingUser")
@@ -1839,8 +2213,9 @@ class RefiImport:
                         annotation = True
 
             # Presumes Journal paths starts with internal://
-            if el.get("plainTextPath") is not None and not annotation and name != "":
-                path_ = el.get("plainTextPath").split('internal:/')[1]
+            plain_text_path = el.get("plainTextPath")
+            if plain_text_path is not None and plain_text_path.find("internal://") == 0 and not annotation and name:
+                path_ = plain_text_path.split('internal:/')[1]
                 # Folder can be named: sources or Sources
                 path_ = self.folder_name + self.sources_name + path_
                 jentry = ""
@@ -1849,15 +2224,17 @@ class RefiImport:
                         jentry = f.read()
                 except Exception as err:
                     self.parent_textedit.append(_('Trying to read Note element: ') + f"{path_}\n{err}")
-                # Check journal name does not exist. If it exists, add random numbers, fix for Integrity Error
-                cur.execute("select name from journal where name=?", [name])
-                name_exists = cur.fetchone()
-                if name_exists:
-                    name += f"_{randint(100-999)}"
+                # Check journal name does not exist. If it exists, add suffix _n, fix for Integrity Error
+                candidate, n = name, 1
+                while cur.execute("select 1 from journal where name=?", [candidate]).fetchone():
+                    n += 1
+                    candidate = f"{name}_{n}"
+                name = candidate
                 cur.execute("insert into journal(name,jentry,owner,date) values(?,?,?,?)",
                                 (name, jentry, creating_user, create_date))
                 self.app.conn.commit()
                 journal_count += 1
+        self.app.conn.commit()
         return journal_count
 
     def insert_annotation(self, source_guid:str, element):
@@ -1886,6 +2263,8 @@ class RefiImport:
         if owner is None:
             owner = self.app.settings['codername']
         date = element.get("modifiedDateTime")
+        if date is None:
+            date = element.get("creationDateTime")
         if date is not None:
             date = date.replace('T', ' ')
             date = date.replace('Z', '')
@@ -1895,13 +2274,12 @@ class RefiImport:
         pos0 = None
         pos1 = None
         for el in element:
-            if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}PlainTextContent":
+            if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}PlainTextContent" and el.text is not None:
                 memo = el.text
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}PlainTextSelection":
                 pos0 = el.get("startPosition")
                 pos1 = el.get("endPosition")
-        if pos0 is None or pos1 is None or memo is None:
-            # print("None values ", pos0, pos1, memo)
+        if pos0 is None or pos1 is None:
             return
         fid = None
         for s in self.sources:
@@ -1910,9 +2288,8 @@ class RefiImport:
         if fid is None:
             return
         cur = self.app.conn.cursor()
-        sql = "insert into annotation (fid,pos0,pos1,memo,owner,date) values (?,?,?,?,?,?)"
+        sql = "insert or ignore into annotation (fid,pos0,pos1,memo,owner,date) values (?,?,?,?,?,?)"
         cur.execute(sql, [fid, int(pos0), int(pos1), memo, owner, date])
-        self.app.conn.commit()
 
     def parse_sets(self, element):
         """ Parse the Sets element
@@ -1953,7 +2330,7 @@ class RefiImport:
             if el.tag == f"{{urn:QDA-XML:project:{self.xmlns_version}}}MemberSource":
                 target_guid = el.get("targetGUID")
                 for s in self.sources:
-                    if target_guid == s['guid']:
+                    if target_guid is not None and target_guid in (s['guid'], s.get('pdf_guid')):
                         set_sources.append(s['id'])
         if set_sources:
             self.insert_set_source_variables(name, memo, set_sources)
@@ -2009,6 +2386,8 @@ class RefiImport:
         self.base_path = element.get("basePath")
         # print("BASEPATH ", self.base_path)
         self.software_name = element.get("origin")
+        if self.software_name is None:
+            self.software_name = ""
         self.parent_textedit.append(f"QDPX created with: {self.software_name}")
         if self.base_path is None and "ATLAS" in self.software_name.upper():  # Create relative path to the QDPX folder
             # self.folder name is: qpdx_project_name._temporary
@@ -2075,7 +2454,7 @@ class RefiExport(QtWidgets.QDialog):
         self.export_type = export_type
         self.xml = ""
         self.tree = None
-        self.guids = []
+        self.guids = set()
         self.note_files = []  # List of Dictionaries of guid.txt name and note text
         self.variables = []  # List of Dictionaries of variable xml, guid, name
         self.categories = []
@@ -2086,14 +2465,21 @@ class RefiExport(QtWidgets.QDialog):
         self.get_users()
         self.sources = []
         self.get_sources()
+        self.case_files = {}  # Whole file case links, caseid: list of source dictionaries
+        self.case_segments = []  # Text segment case links, dictionaries of caseid, fid, pos0, pos1, owner, date, guid
+        self.exported_cids = set()
+        self.selection_guids = {}  # Selection guid of each coded segment, (ctid, imid or avid, id): guid
+        self.link_notes = []  # Note xml of each link between coded segments
+        self.vlc_warning_shown = False
         self.annotations = self.app.get_annotations()  # List of Dictionaries of anid, fid, pos0, pos1, memo, owner, date
         for a in self.annotations:
-            a['memo'] = html.escape(a['memo'])
+            a['memo'] = xml_escape(a['memo'])
         if self.export_type == "codebook":
             self.codebook_exchange_xml()
             self.xml_validation("codebook")
             self.export_codebook()
         if self.export_type == "project":
+            self.get_case_links()
             self.project_xml()
             self.xml_validation("project")
             self.export_project()
@@ -2146,21 +2532,23 @@ class RefiExport(QtWidgets.QDialog):
                 try:
                     shutil.copyfile(self.app.project_path + s['mediapath'].replace("/docs/", "/documents/"),
                                 prep_path + destination)
-                except FileNotFoundError as err:
-                    print(err)
+                except OSError as err:
                     logger.warning(err)
+                    txt_errors += f"{s['name']}: {err}\n"
 
-            if (s['mediapath'] is None or s['mediapath'] == "") and s['external'] is None:  # an internal document
+            # An internal document. A transcript only needs its plain text file
+            if (s['mediapath'] is None or s['mediapath'] == "") and s['external'] is None and not s['is_transcript']:
                 try:
                     shutil.copyfile(os.path.join(self.app.project_path, 'documents', s['name']),
                                     prep_path + destination)
-                except FileNotFoundError:
+                except OSError:
                     with open(prep_path + destination, 'w', encoding="utf-8", newline="\n") as f:  # was: utf-8-sig
                         f.write(s['fulltext'])
             # Also need to export a plain text file as a source
             # plaintext has different guid from richtext, and also might be associated with media - eg transcripts
             if s['plaintext_filename'] is not None:
-                with open(os.path.join(prep_path, 'sources', s['plaintext_filename']), "w", encoding="utf-8", newline='\n') as f:  # was utf-8-sig
+                with open(os.path.join(prep_path, 'sources', s['plaintext_filename']), "w",
+                          encoding=self.text_file_encoding(s['fulltext']), newline='\n') as f:
                     try:
                         if add_line_ending_for_maxqda:
                             f.write(s['fulltext'].replace("\n", "\r\n"))
@@ -2171,7 +2559,8 @@ class RefiExport(QtWidgets.QDialog):
                         print(err)
 
         for notefile in self.note_files:
-            with open(os.path.join(prep_path, 'sources', notefile[0]), "w", encoding="utf-8", newline='\n') as f:  # was utf-8-sig
+            with open(os.path.join(prep_path, 'sources', notefile[0]), "w",
+                      encoding=self.text_file_encoding(notefile[1]), newline='\n') as f:
                 f.write(notefile[1])
         export_filepath = select_file_to_save(self.app, f"{project_name_for_filenames(self.app)}.qdpx")
         if export_filepath == "":
@@ -2227,12 +2616,17 @@ class RefiExport(QtWidgets.QDialog):
             self.parent_textedit.append(_("Codebook NOT exported") + f"\n{err}")
 
     def user_guid(self, username:str) -> str:
-        """ Requires a username. returns matching guid """
+        """ Requires a username. returns matching guid.
+        A name that is not listed yet is added to the users. """
 
+        if username is None:
+            username = ""
         for u in self.users:
             if u['name'] == username:
                 return u['guid']
-        return ""
+        user = {'name': username, 'guid': self.create_guid()}
+        self.users.append(user)
+        return user['guid']
 
     def code_guid(self, code_id:int) -> str:
         """ Requires a code id. returns matching guid """
@@ -2253,7 +2647,7 @@ class RefiExport(QtWidgets.QDialog):
         self.xml = '<?xml version="1.0" encoding="utf-8"?>\n'
         self.xml += '<Project '
         self.xml += 'xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
-        self.xml += f'name="{html.escape(self.app.project_name)}" '
+        self.xml += f'name="{xml_attribute(self.app.project_name)}" '
         self.xml += f'origin="{self.app.version}" '
         # There is no creating user in QualCoder
         guid = self.create_guid()
@@ -2265,17 +2659,21 @@ class RefiExport(QtWidgets.QDialog):
         # self.xml += 'basePath="' + self.app.settings['directory'] + '" '
         self.xml += 'xmlns="urn:QDA-XML:project:1.0"'
         self.xml += '>\n'
-        # Add users
-        self.xml += "<Users>\n"
-        for row in self.users:
-            self.xml += f'<User guid="{row["guid"]}" name="{html.escape(row["name"])}" />\n'
-        self.xml += "</Users>\n"
-        self.xml += self.codebook_xml()
-        self.xml += self.variables_xml()
-        self.xml += self.cases_xml()
-        self.xml += self.sources_xml()
-        self.xml += self.notes_xml()
-        self.xml += self.project_description_xml()
+        body = self.codebook_xml()
+        body += self.variables_xml()
+        body += self.cases_xml()
+        body += self.sources_xml()
+        links = self.links_xml()
+        body += self.notes_xml()
+        body += links
+        body += self.project_description_xml()
+        # Users go first in the file but are written last, coder names are added while the other elements are created
+        if self.users:
+            self.xml += "<Users>\n"
+            for row in self.users:
+                self.xml += f'<User guid="{row["guid"]}" name="{xml_attribute(row["name"])}" />\n'
+            self.xml += "</Users>\n"
+        self.xml += body
         self.xml += '</Project>'
 
     def variables_xml(self) -> str:
@@ -2303,7 +2701,7 @@ class RefiExport(QtWidgets.QDialog):
         for r in results:
             guid = self.create_guid()
             xml += f'<Variable guid="{guid}" '
-            xml += f'name="{html.escape(r[0])}" '
+            xml += f'name="{xml_attribute(r[0])}" '
             xml += 'typeOfVariable="'
             # Only two variable options in QualCoder
             if r[3] == 'numeric':
@@ -2315,7 +2713,7 @@ class RefiExport(QtWidgets.QDialog):
             if r[1] == "" or r[1] is None:
                 xml += '<Description />\n'
             else:
-                xml += f"<Description>{html.escape(r[1])}</Description>\n"
+                xml += f"<Description>{xml_escape(r[1])}</Description>\n"
             xml += '</Variable>\n'
             self.variables.append({'guid': guid, 'name': r[0], 'caseOrFile': r[2], 'type': r[3]})
         xml += '</Variables>\n'
@@ -2332,8 +2730,7 @@ class RefiExport(QtWidgets.QDialog):
         results = cur.fetchall()
         if not results:  # this should not happen
             return '<Description />\n'
-        memo = str(results[0][0])
-        xml = f"<Description>{html.escape(memo)}</Description>\n"
+        xml = f"<Description>{xml_escape(results[0][0])}</Description>\n"
         return xml
 
     def create_journal_note_xml(self, journal) -> str:
@@ -2367,7 +2764,7 @@ class RefiExport(QtWidgets.QDialog):
         xml = f'<Note guid="{guid}" '
         xml += f'creatingUser="{self.user_guid(journal[3])}" '
         xml += f'creationDateTime="{self.convert_timestamp(journal[2])}" '
-        xml += f'name="{html.escape(journal[0])}" '
+        xml += f'name="{xml_attribute(journal[0])}" '
         xml += f' plainTextPath="internal://{guid}.txt" >\n'
         # xml += '<PlainTextContent>' + text + '</PlainTextContent>\n'
         # Add blank Description tag for the journal entry, as these are not memoed
@@ -2405,12 +2802,7 @@ class RefiExport(QtWidgets.QDialog):
             ann['NoteRef_guid'] = self.create_guid()
 
         xml = f'<Note guid="{ann["NoteRef_guid"]}" '
-        user = ""
-        for u in self.users:
-            if u['name'] == ann['owner']:
-                user = u['guid']
-                break
-        xml += f'creatingUser="{user}" '
+        xml += f'creatingUser="{self.user_guid(ann["owner"])}" '
         xml += f'creationDateTime="{self.convert_timestamp(ann["date"])}" >\n'
         xml += f"<PlainTextContent>{ann['memo']}</PlainTextContent>\n"
         guid = self.create_guid()
@@ -2418,6 +2810,54 @@ class RefiExport(QtWidgets.QDialog):
         xml += f'endPosition="{ann["pos1"]}" />\n'
         xml += '</Note>\n'
         return xml
+
+    def selection_guid(self, kind:str, id_:int) -> str:
+        """ New guid for the selection of a coded segment, kept for the Links between coded segments.
+        Args:
+            kind : String ctid, imid or avid
+            id_ : Integer id of the coded segment
+        Return: guid """
+
+        guid = self.create_guid()
+        self.selection_guids[(kind, id_)] = guid
+        return guid
+
+    def links_xml(self) -> str:
+        """ Links between coded segments, as Link elements between their selections.
+        A Link has no place for the memo, coder, date and strength, they go in a Note that the Link refers to.
+        Called by: project_xml, after sources_xml and before notes_xml
+
+        Return: xml
+        """
+
+        cur = self.app.conn.cursor()
+        cur.execute("select fromtype, fromid, totype, toid, ifnull(reltype,''), relstrength, ifnull(memo,''), date, "
+                    "owner, direction from coded_links")
+        xml = ""
+        for row in cur.fetchall():
+            origin = self.selection_guids.get((row[0], row[1]))
+            target = self.selection_guids.get((row[2], row[3]))
+            if origin is None or target is None:  # A coded segment that is not exported
+                continue
+            try:
+                strength = float(row[5])
+            except (TypeError, ValueError):
+                strength = 0.0
+            note_guid = self.create_guid()
+            note = f'<Note guid="{note_guid}" name="{LINK_NOTE_NAME}{strength}" '
+            note += f'creatingUser="{self.user_guid(row[8])}" '
+            note += f'creationDateTime="{self.convert_timestamp(row[7])}" >\n'
+            note += f"<PlainTextContent>{xml_escape(row[6])}</PlainTextContent>\n"
+            note += '</Note>\n'
+            self.link_notes.append(note)
+            xml += f'<Link guid="{self.create_guid()}" name="{xml_attribute(row[4])}" '
+            xml += f'direction="{LINK_DIRECTIONS.get(row[9], "OneWay")}" '
+            xml += f'originGUID="{origin}" targetGUID="{target}">\n'
+            xml += f'<NoteRef targetGUID="{note_guid}" />\n'
+            xml += '</Link>\n'
+        if xml == "":
+            return ""
+        return f"<Links>\n{xml}</Links>\n"
 
     def notes_xml(self) -> str:
         """ Get journal entries and store them as Notes.
@@ -2434,13 +2874,14 @@ class RefiExport(QtWidgets.QDialog):
         sql = "select name, jentry, date, owner from journal where jentry is not null"
         cur.execute(sql)
         j_results = cur.fetchall()
-        if j_results == [] and self.annotations == []:
+        if j_results == [] and self.annotations == [] and self.link_notes == []:
             return ""
         xml = '<Notes>\n'
         for j in j_results:
             xml += self.create_journal_note_xml(j)
         for ann in self.annotations:
             xml += self.create_annotation_note_xml(ann)
+        xml += "".join(self.link_notes)
         xml += '</Notes>\n'
         return xml
 
@@ -2454,21 +2895,100 @@ class RefiExport(QtWidgets.QDialog):
         cur = self.app.conn.cursor()
         cur.execute("select caseid, name, ifnull(memo,''), owner, date from cases")
         result = cur.fetchall()
-        if not result:
+        transcript_cases = self.transcript_variable_cases_xml()
+        if not result and transcript_cases == "":
             return xml
         xml = '<Cases>\n'
         for r in result:
             xml += f'<Case guid="{self.create_guid()}" '
-            xml += f'name="{html.escape(r[1])}">\n'
+            xml += f'name="{xml_attribute(r[1])}">\n'
             if r[2] != "":
-                description = html.escape(r[2])
+                description = xml_escape(r[2])
                 xml += f"<Description>{description}</Description>\n"
             else:
                 xml += '<Description />\n'
             xml += self.case_variables_xml(r[0])
             xml += self.case_source_ref_xml(r[0])
             xml += '</Case>\n'
+        xml += transcript_cases
         xml += '</Cases>\n'
+        return xml
+
+    def transcript_variable_cases_xml(self) -> str:
+        """ File variables of a transcript are stored in a Case without a name, with one SourceRef.
+        A Transcript element cannot hold VariableValue elements.
+        Called by: cases_xml
+        Return:
+            xml string
+        """
+
+        xml = ""
+        cur = self.app.conn.cursor()
+        for s in self.sources:
+            if not s['is_transcript']:
+                continue
+            cur.execute("select count(*) from attribute where attr_type='file' and id=? and ifnull(value,'') != ''",
+                        [s['id']])
+            if cur.fetchone()[0] == 0:
+                continue
+            xml += f'<Case guid="{self.create_guid()}">\n'
+            xml += self.source_variables_xml(s['id'])
+            xml += f'<SourceRef targetGUID="{s["guid"]}"/>\n'
+            xml += '</Case>\n'
+        return xml
+
+    def get_case_links(self):
+        """ Sort the case links into whole files and text segments.
+        A whole file link has pos0 of zero and pos1 of zero or the text length.
+        Each text segment gets the guid of its selection, for the Case SelectionRef.
+        """
+
+        self.case_files = {}
+        self.case_segments = []
+        cur = self.app.conn.cursor()
+        cur.execute("select caseid, fid, pos0, pos1, owner, date from case_text order by caseid, fid, pos0")
+        for row in cur.fetchall():
+            source = None
+            for s in self.sources:
+                if s['id'] == row[1]:
+                    source = s
+                    break
+            if source is None or source['element'] == "" or row[2] is None or row[3] is None:
+                continue
+            text_length = 0 if source['fulltext'] is None else len(source['fulltext'])
+            pos1 = min(row[3], text_length)
+            if row[2] == 0 and pos1 in (0, text_length):
+                files = self.case_files.setdefault(row[0], [])
+                if source not in files:
+                    files.append(source)
+            elif 0 <= row[2] < pos1:
+                self.case_segments.append({'caseid': row[0], 'fid': row[1], 'pos0': row[2], 'pos1': pos1,
+                                           'owner': row[4], 'date': row[5], 'guid': self.create_guid()})
+
+    def variable_value_xml(self, name:str, value:str|None) -> str:
+        """ Create the VariableValue xml for one attribute value.
+        A numeric attribute with a value that is not a number is stored as text.
+        Called by: case_variables_xml, source_variables_xml
+        Return:
+            xml string, empty if the attribute has no attribute type
+        """
+
+        guid = ''
+        var_type = 'character'
+        for v in self.variables:
+            if v['name'] == name:
+                guid = v['guid']
+                var_type = v['type']
+        if guid == '':
+            return ""
+        value = "" if value is None else str(value)
+        xml = '<VariableValue>\n'
+        xml += f'<VariableRef targetGUID="{guid}" />\n'
+        if var_type == 'numeric' and DECIMAL_VALUE.fullmatch(value):
+            xml += f"<FloatValue>{value.strip()}</FloatValue>\n"
+        elif var_type == 'character' or value != '':
+            xml += f"<TextValue>{xml_escape(value)}</TextValue>\n"
+        xml += '</VariableValue>\n'
         return xml
 
     def case_variables_xml(self, caseid:int) -> str:
@@ -2491,23 +3011,12 @@ class RefiExport(QtWidgets.QDialog):
         cur.execute(sql, (caseid,))
         attributes = cur.fetchall()
         for a in attributes:
-            xml += '<VariableValue>\n'
-            guid = ''
-            var_type = 'character'
-            for v in self.variables:
-                if v['name'] == a[0]:
-                    guid = v['guid']
-                    var_type = v['type']
-            xml += f'<VariableRef targetGUID="{guid}" />\n'
-            if var_type == 'numeric' and a[1] != '':
-                xml += f"<FloatValue>{a[1]}</FloatValue>\n"
-            if var_type == 'character':
-                xml += f"<TextValue>{html.escape(a[1])}</TextValue>\n"
-            xml += '</VariableValue>\n'
+            xml += self.variable_value_xml(a[0], a[1])
         return xml
 
     def case_source_ref_xml(self, caseid:int) -> str:
-        """ Find sources linked to this case, pos0 and pos1 must equal zero.
+        """ SourceRef for each whole file of this case and SelectionRef for each text segment.
+        Prepared with: get_case_links
         Called by: cases_xml
         Args:
             caseid Integer
@@ -2516,16 +3025,11 @@ class RefiExport(QtWidgets.QDialog):
         """
 
         xml = ''
-        cur = self.app.conn.cursor()
-        cur.execute("select fid, owner, date from case_text where caseid=? and pos0=0 and pos1=0", [caseid, ])
-        result = cur.fetchall()
-        if not result:
-            return xml
-        for row in result:
-            for s in self.sources:
-                if s['id'] == row[0]:
-                    # put xml creation here, in case a source id does not match up
-                    xml += f'<SourceRef targetGUID="{s["guid"]}"/>\n'
+        for s in self.case_files.get(caseid, []):
+            xml += f'<SourceRef targetGUID="{s["guid"]}"/>\n'
+        for segment in self.case_segments:
+            if segment['caseid'] == caseid:
+                xml += f'<SelectionRef targetGUID="{segment["guid"]}"/>\n'
         return xml
 
     def source_variables_xml(self, sourceid:int) -> str:
@@ -2548,19 +3052,7 @@ class RefiExport(QtWidgets.QDialog):
         cur.execute(sql, (sourceid,))
         attributes = cur.fetchall()
         for a in attributes:
-            xml += '<VariableValue>\n'
-            guid = ''
-            var_type = 'character'
-            for v in self.variables:
-                if v['name'] == a[0]:
-                    guid = v['guid']
-                    var_type = v['type']
-            xml += f'<VariableRef targetGUID="{guid}" />\n'
-            if var_type == 'numeric' and a[1] != '':  # test
-                xml += f"<FloatValue>{a[1]}</FloatValue>\n"
-            if var_type == 'character':
-                xml += f"<TextValue>{html.escape(a[1])}</TextValue>\n"
-            xml += '</VariableValue>\n'
+            xml += self.variable_value_xml(a[0], a[1])
         return xml
 
     def sources_xml(self) -> str:
@@ -2611,79 +3103,70 @@ class RefiExport(QtWidgets.QDialog):
         """
 
         # TODO after Coding: NoteRef and VariableValue for each Source element
-        xml = "<Sources>\n"
+        xml = ""
         for s in self.sources:
-            guid = self.create_guid()
+            guid = s['guid']  # Same guid as the Case SourceRef target
             # Text document
-            if ((s['mediapath'] is None) and (s['name'][-4:].lower() != '.pdf' and s['name'][-12:] != '.transcribed')) or \
-                    (s['mediapath'] is not None and s['mediapath'][0:6] == '/docs/' and (
-                            s['name'][-4:].lower() != '.pdf' and s['name'][-12:] != '.transcribed')):  # FIX: era 'or' (dejaba pasar PDFs a TextSource)
+            if s['element'] == "TextSource":
                 xml += '<TextSource '
                 # Only declare a richTextPath for a genuine rich-text file (e.g. docx/odt/rtf).
                 # For a plain-text source the "rich" file would be a .txt, which other software
                 # (e.g. ATLAS.ti) tries to parse as rich text; it fails, loads an empty document
                 # and rejects the whole import ("range start larger than document length").
                 # In that case emit only plainTextPath, exactly as MAXQDA does.
+                # Without the document file there is no rich text to refer to.
                 rich_name = s['external'] if s['external'] is not None else s['filename']
                 if rich_name is not None and not rich_name.lower().endswith('.txt'):
-                    if s['external'] is None:
+                    if s['external'] is not None:
+                        xml += f'richTextPath="absolute://{xml_attribute(s["external"])}" '
+                    elif s['document_file'] is not None:
                         # Internal filename is a guid identifier
                         xml += f'richTextPath="internal://{s["filename"]}" '
-                    else:
-                        xml += f'richTextPath="absolute://{html.escape(s["external"])}" '
                 # Internal filename is a guid identifier
                 xml += f'plainTextPath="internal://{s["plaintext_filename"]}" '
                 xml += f'creatingUser="{self.user_guid(s["owner"])}" '
                 xml += f'creationDateTime="{self.convert_timestamp(s["date"])}" '
                 xml += f'guid="{guid}" '
-                xml += f'name="{html.escape(s["name"])}">\n'
-                memo = html.escape(s['memo'])
+                xml += f'name="{xml_attribute(s["name"])}">\n'
+                memo = xml_escape(s['memo'])
                 if memo != "":
                     xml += f"<Description>{memo}</Description>\n"
                 xml += self.text_selection_xml(s['id'])
                 # REFI-QDA TextSourceType sequence requires NoteRef BEFORE VariableValue
-                for a in self.annotations:
-                    if a['fid'] == s['id']:
-                        a['NoteRef_guid'] = self.create_guid()
-                        xml += f'<NoteRef targetGUID="{a["NoteRef_guid"]}" />\n'
+                xml += self.note_ref_xml(s['id'])
                 xml += self.source_variables_xml(s['id'])
                 xml += '</TextSource>\n'
             # PDF document
-            if (s['mediapath'] is None and s['name'][-4:].lower() == '.pdf') or \
-                    (s['mediapath'] is not None
-                     and (s['mediapath'].startswith('/docs/') or s['mediapath'].startswith('docs:'))
-                     and s['name'][-4:].lower() == '.pdf'):  # FIX: antes solo 'docs:', el PDF venia como '/docs/'
+            if s['element'] == "PDFSource":
                 xml += '<PDFSource '
                 if s['external'] is None:
                     # Internal filename is a guid identifier
                     xml += f'path="internal://{s["filename"]}" '
                 else:
-                    xml += f'path="absolute://{html.escape(s["external"])}" '
+                    xml += f'path="absolute://{xml_attribute(s["external"])}" '
                 xml += f'creatingUser="{self.user_guid(s["owner"])}" '
                 xml += f'creationDateTime="{self.convert_timestamp(s["date"])}" '
                 xml += f'guid="{guid}" '
-                xml += f'name="{html.escape(s["name"])}">\n'
-                memo = html.escape(s['memo'])
-                if s['memo'] != "":
+                xml += f'name="{xml_attribute(s["name"])}">\n'
+                memo = xml_escape(s['memo'])
+                if memo != "":
                     xml += f"<Description>{memo}</Description>\n"
+                # Coded areas over pages (code_image with pdf_page): without this they
+                # were silently lost in REFI-QDA interchange.
+                # REFI-QDA PDFSourceType sequence requires PDFSelection BEFORE Representation
+                xml += self.pdf_selection_xml(s['id'])
                 xml += f'<Representation guid="{self.create_guid()}" '
                 # Internal filename is a guid identifier
                 xml += f'plainTextPath="internal://{s["plaintext_filename"]}" '
                 xml += f'creatingUser="{self.user_guid(s["owner"])}" '
-                xml += f'name="{html.escape(s["name"])}">\n'
+                xml += f'name="{xml_attribute(s["name"])}">\n'
                 xml += self.text_selection_xml(s['id'])
-                for a in self.annotations:
-                    if a['fid'] == s['id']:
-                        a['NoteRef_guid'] = self.create_guid()
-                        break
-                xml += '</Representation>'
-                # Coded areas over pages (code_image with pdf_page): without this they
-                # were silently lost in REFI-QDA interchange.
-                xml += self.pdf_selection_xml(s['id'])
+                xml += self.note_ref_xml(s['id'])
+                xml += '</Representation>\n'
                 xml += self.source_variables_xml(s['id'])
                 xml += '</PDFSource>\n'
             # Images
-            if s['mediapath'] is not None and s['mediapath'][0:7] in ('/images', 'images:'):
+            if s['element'] == "PictureSource":
                 xml += '<PictureSource '
                 xml += f'creatingUser="{self.user_guid(s["owner"])}" '
                 xml += f'creationDateTime="{self.convert_timestamp(s["date"])}" '
@@ -2691,17 +3174,17 @@ class RefiExport(QtWidgets.QDialog):
                     # Internal filename is a guid identifier
                     xml += f'path="internal://{s["filename"]}" '
                 else:
-                    xml += f'path="absolute://{html.escape(s["external"])}" '
+                    xml += f'path="absolute://{xml_attribute(s["external"])}" '
                 xml += f'guid="{guid}" '
-                xml += f'name="{html.escape(s["name"])}" >\n'
-                memo = html.escape(s['memo'])
+                xml += f'name="{xml_attribute(s["name"])}" >\n'
+                memo = xml_escape(s['memo'])
                 if memo != '':
                     xml += f"<Description>{memo}</Description>\n"
                 xml += self.picture_selection_xml(s['id'])
                 xml += self.source_variables_xml(s['id'])
                 xml += '</PictureSource>\n'
             # Audio
-            if s['mediapath'] is not None and s['mediapath'][0:6] in ('/audio', 'audio:'):
+            if s['element'] == "AudioSource":
                 xml += '<AudioSource '
                 xml += f'creatingUser="{self.user_guid(s["owner"])}" '
                 xml += f'creationDateTime="{self.convert_timestamp(s["date"])}" '
@@ -2709,10 +3192,10 @@ class RefiExport(QtWidgets.QDialog):
                     # Internal filename is a guid identifier
                     xml += f'path="internal://{s["filename"]}" '
                 else:
-                    xml += f'path="absolute://{html.escape(s["external"])}" '
+                    xml += f'path="absolute://{xml_attribute(s["external"])}" '
                 xml += f'guid="{guid}" '
-                xml += f'name="{html.escape(s["name"])}" >\n'
-                memo = html.escape(s['memo'])
+                xml += f'name="{xml_attribute(s["name"])}" >\n'
+                memo = xml_escape(s['memo'])
                 if memo != '':
                     xml += f"<Description>{memo}</Description>\n"
                 xml += self.transcript_xml(s)
@@ -2720,26 +3203,42 @@ class RefiExport(QtWidgets.QDialog):
                 xml += self.source_variables_xml(s['id'])
                 xml += '</AudioSource>\n'
             # Video
-            if s['mediapath'] is not None and s['mediapath'][0:6] in ('/video', 'video:'):
+            if s['element'] == "VideoSource":
                 xml += '<VideoSource '
                 xml += f'creatingUser="{self.user_guid(s["owner"])}" '
                 xml += f'creationDateTime="{self.convert_timestamp(s["date"])}" '
                 if s['external'] is None:
-                    # Internal - may not need to convert xml entities
-                    # print("sources_xml method: plaintext internal", s['plaintext_filename'])
-                    xml += f'path="internal://{html.escape(s["filename"])}" '
+                    # Internal filename is a guid identifier
+                    xml += f'path="internal://{xml_attribute(s["filename"])}" '
                 else:
-                    xml += f'path="absolute://{html.escape(s["external"])}" '
+                    xml += f'path="absolute://{xml_attribute(s["external"])}" '
                 xml += f'guid="{guid}" '
-                xml += f'name="{html.escape(s["name"])}" >\n'
-                memo = html.escape(self.code_guid(s['memo']))
+                xml += f'name="{xml_attribute(s["name"])}" >\n'
+                memo = xml_escape(s['memo'])
                 if memo != '':
                     xml += f"<Description>{memo}</Description>\n"
                 xml += self.transcript_xml(s)
                 xml += self.av_selection_xml(s['id'], 'Video')
                 xml += self.source_variables_xml(s['id'])
                 xml += '</VideoSource>\n'
-        xml += "</Sources>\n"
+        if xml == "":
+            return xml
+        return f"<Sources>\n{xml}</Sources>\n"
+
+    def note_ref_xml(self, fid:int) -> str:
+        """ NoteRef for each annotation of this text. The Note is created by notes_xml.
+        Called by: sources_xml, transcript_xml
+        Args:
+            fid file id integer
+        Return:
+            xml string
+        """
+
+        xml = ""
+        for a in self.annotations:
+            if a['fid'] == fid:
+                a['NoteRef_guid'] = self.create_guid()
+                xml += f'<NoteRef targetGUID="{a["NoteRef_guid"]}" />\n'
         return xml
 
     def text_selection_xml(self, id_:int) -> str:
@@ -2754,7 +3253,7 @@ class RefiExport(QtWidgets.QDialog):
         """
 
         xml = ""
-        sql = "select cid, seltext, pos0, pos1, owner, date, ifnull(memo,'') from code_text "
+        sql = "select cid, seltext, pos0, pos1, owner, date, ifnull(memo,''), ctid from code_text "
         sql += "where fid=?"
         cur = self.app.conn.cursor()
         cur.execute(sql, [id_, ])
@@ -2762,20 +3261,28 @@ class RefiExport(QtWidgets.QDialog):
         for r in results:
             code_guid = self.code_guid(r[0])
             if code_guid != "":  # Need a coding for this selection
-                xml += f'<PlainTextSelection guid="{self.create_guid()}" '
+                xml += f'<PlainTextSelection guid="{self.selection_guid("ctid", r[7])}" '
                 xml += f'startPosition="{r[2]}" '
                 xml += f'endPosition="{r[3]}" '
-                xml += f'name="{html.escape(r[1])}" '
+                xml += f'name="{xml_attribute(r[1])}" '
                 xml += f'creatingUser="{self.user_guid(r[4])}" '
                 xml += f'creationDateTime="{self.convert_timestamp(r[5])}">\n'
                 if r[6] != "":  # Description element comes before coding element
-                    memo = html.escape(r[6])
+                    memo = xml_escape(r[6])
                     xml += f"<Description>{memo}</Description>\n"
                 xml += f'<Coding guid="{self.create_guid()}" '
                 xml += f'creatingUser="{self.user_guid(r[4])}" >\n'
                 xml += f'<CodeRef targetGUID="{code_guid}" />\n'
                 xml += '</Coding>\n'
                 xml += '</PlainTextSelection>\n'
+        # Text segments assigned to a case, the Case SelectionRef points to them
+        for segment in self.case_segments:
+            if segment['fid'] == id_:
+                xml += f'<PlainTextSelection guid="{segment["guid"]}" '
+                xml += f'startPosition="{segment["pos0"]}" '
+                xml += f'endPosition="{segment["pos1"]}" '
+                xml += f'creatingUser="{self.user_guid(segment["owner"])}" '
+                xml += f'creationDateTime="{self.convert_timestamp(segment["date"])}" />\n'
         return xml
 
     def picture_selection_xml(self, id_:int) -> str:
@@ -2788,28 +3295,29 @@ class RefiExport(QtWidgets.QDialog):
         """
 
         xml = ""
-        sql = "select imid, cid, x1,y1, width, height, owner, date, memo from code_image "
+        sql = "select imid, cid, x1,y1, width, height, owner, date, ifnull(memo,'') from code_image "
         sql += "where id=?"
         cur = self.app.conn.cursor()
         cur.execute(sql, [id_, ])
         results = cur.fetchall()
         for r in results:
-            xml += f'<PictureSelection guid="{self.create_guid()}" '
+            code_guid = self.code_guid(r[1])
+            if code_guid == "":  # Need a coding for this selection
+                continue
+            xml += f'<PictureSelection guid="{self.selection_guid("imid", r[0])}" '
             xml += f'firstX="{int(r[2])}" '
             xml += f'firstY="{int(r[3])}" '
             xml += f'secondX="{int(r[2] + r[4])}" '
             xml += f'secondY="{int(r[3] + r[5])}" '
-            xml += f'name="{html.escape(r[8])}" '
+            xml += f'name="{xml_attribute(r[8])}" '
             xml += f'creatingUser="{self.user_guid(r[6])}" '
             xml += f'creationDateTime="{self.convert_timestamp(r[7])}">\n'
-            if r[8] is not None and r[8] != "":
-                memo = html.escape(r[8])
+            if r[8] != "":
+                memo = xml_escape(r[8])
                 xml += f"<Description>{memo}</Description>\n"
             xml += f'<Coding guid="{self.create_guid()}" '
             xml += f'creatingUser="{self.user_guid(r[6])}" >\n'
-            code_guid = self.code_guid(r[1])
-            if code_guid != "":
-                xml += f'<CodeRef targetGUID="{code_guid}"/>\n'
+            xml += f'<CodeRef targetGUID="{code_guid}"/>\n'
             xml += '</Coding>\n'
             xml += '</PictureSelection>\n'
         return xml
@@ -2832,23 +3340,24 @@ class RefiExport(QtWidgets.QDialog):
         cur.execute(sql, [id_, ])
         results = cur.fetchall()
         for r in results:
+            code_guid = self.code_guid(r[1])
+            if code_guid == "":  # Need a coding for this selection
+                continue
             memo_ = r[8] if r[8] is not None else ""
-            xml += f'<PDFSelection guid="{self.create_guid()}" '
+            xml += f'<PDFSelection guid="{self.selection_guid("imid", r[0])}" '
             xml += f'page="{int(r[9])}" '
             xml += f'firstX="{int(r[2])}" '
             xml += f'firstY="{int(r[3])}" '
             xml += f'secondX="{int(r[2] + r[4])}" '
             xml += f'secondY="{int(r[3] + r[5])}" '
-            xml += f'name="{html.escape(memo_)}" '
+            xml += f'name="{xml_attribute(memo_)}" '
             xml += f'creatingUser="{self.user_guid(r[6])}" '
             xml += f'creationDateTime="{self.convert_timestamp(r[7])}">\n'
             if memo_ != "":
-                xml += f"<Description>{html.escape(memo_)}</Description>\n"
+                xml += f"<Description>{xml_escape(memo_)}</Description>\n"
             xml += f'<Coding guid="{self.create_guid()}" '
             xml += f'creatingUser="{self.user_guid(r[6])}" >\n'
-            code_guid = self.code_guid(r[1])
-            if code_guid != "":
-                xml += f'<CodeRef targetGUID="{code_guid}"/>\n'
+            xml += f'<CodeRef targetGUID="{code_guid}"/>\n'
             xml += '</Coding>\n'
             xml += '</PDFSelection>\n'
         return xml
@@ -2874,28 +3383,30 @@ class RefiExport(QtWidgets.QDialog):
         """
 
         xml = ""
-        sql = "select avid, cid, pos0, pos1, owner, date, memo from code_av "
+        sql = "select avid, cid, pos0, pos1, owner, date, ifnull(memo,'') from code_av "
         sql += "where id=?"
         cur = self.app.conn.cursor()
         cur.execute(sql, [id_, ])
         results = cur.fetchall()
         for r in results:
-            xml += f'<{mediatype}Selection guid="{self.create_guid()}" '
+            code_guid = self.code_guid(r[1])
+            if code_guid == "":  # Need a coding for this selection
+                continue
+            xml += f'<{mediatype}Selection guid="{self.selection_guid("avid", r[0])}" '
             xml += f'begin="{int(r[2])}" '
             xml += f'end="{int(r[3])}" '
-            xml += f'name="{html.escape(r[6])}" '
-            xml += f'creatingUser="{self.user_guid(r[4])}" >\n'
+            xml += f'name="{xml_attribute(r[6])}" '
+            xml += f'creatingUser="{self.user_guid(r[4])}" '
+            xml += f'creationDateTime="{self.convert_timestamp(r[5])}">\n'
             if r[6] != "":
-                memo = html.escape(r[6])
+                memo = xml_escape(r[6])
                 xml += f"<Description>{memo}</Description>\n"
             xml += f'<Coding guid="{self.create_guid()}" '
             xml += f'creatingUser="{self.user_guid(r[4])}" '
             xml += f'creationDateTime="{self.convert_timestamp(r[5])}">\n'
-            code_guid = self.code_guid(r[1])
-            if code_guid != "":
-                xml += f'<CodeRef targetGUID="{code_guid}"/>\n'
+            xml += f'<CodeRef targetGUID="{code_guid}"/>\n'
             xml += '</Coding>\n'
-            xml += f"</{mediatype}Selection>\n"  # FIX: la etiqueta de cierre llevaba un apostrofo intruso que rompia el XML
+            xml += f"</{mediatype}Selection>\n"
         return xml
 
     def transcript_xml(self, source: dict[str,Any]) -> str:
@@ -2920,24 +3431,25 @@ class RefiExport(QtWidgets.QDialog):
         xml = ""
         if source['av_text_id'] is None:
             return xml
-        #print("Source", source['name'], source['id'], source['av_text_id'])
         for t in self.sources:
-            if t['id'] == source['id']:
-                continue
-            if source['av_text_id'] == t['id']:
-                #print("MATCHES Transcript:", t['name'], t['id'])
+            if t['id'] == source['av_text_id'] and t['element'] == "Transcript" and not t.get('transcript_exported'):
+                t['transcript_exported'] = True  # Once, if two media files share a transcript
                 # Internal filename is a guid identifier
                 xml = '<Transcript plainTextPath="internal://'
-                xml += html.escape(t['plaintext_filename']) + '" '
+                xml += xml_attribute(t['plaintext_filename']) + '" '
                 xml += f'creatingUser="{self.user_guid(t["owner"])}" '
                 xml += f'creationDateTime="{self.convert_timestamp(t["date"])}" '
-                xml += f'guid="{self.create_guid()}" '
-                xml += f'name="{html.escape(t["name"])}" >\n'
+                xml += f'guid="{t["guid"]}" '  # Same guid as a Case SourceRef target
+                xml += f'name="{xml_attribute(t["name"])}" >\n'
+                memo = xml_escape(t['memo'])
+                if memo != "":
+                    xml += f"<Description>{memo}</Description>\n"
                 # Get and add xml for syncpoints
                 sync_list = self.get_transcript_syncpoints(t)
                 for s in sync_list:
                     xml += s[1]
                 xml += self.get_transcript_selections(t, sync_list)
+                xml += self.note_ref_xml(t['id'])
                 xml += '</Transcript>\n'
                 break
         return xml
@@ -2967,32 +3479,34 @@ class RefiExport(QtWidgets.QDialog):
         """
 
         xml = ''
-        sql = "select pos0,pos1,cid,owner, date, memo from code_text where fid=? order by pos0"
+        sync_guids = {sp[2]: sp[0] for sp in sync_list}
+        sql = "select pos0,pos1,cid,owner, date, ifnull(memo,''), ctid from code_text "
+        sql += "where fid=? and pos0 is not null and pos1 is not null order by pos0"
         cur = self.app.conn.cursor()
         cur.execute(sql, [media['id'], ])
         results = cur.fetchall()
         for coded in results:
-            # print(coded)
-            xml += f'<TranscriptSelection guid="{self.create_guid()}" '
-            xml += f'name="{html.escape(media["name"])}" '
-            xml += 'fromSyncPoint="'
-            for sp in sync_list:
-                if sp[2] == coded[0]:
-                    xml += sp[0]
-                    break  # To avoid a quirky double up of guid
-            xml += '" toSyncPoint="'
-            doubleup = False
-            for sp in sync_list:
-                if sp[2] == coded[1] and doubleup is False:
-                    xml += sp[0]
-                    doubleup = True
-            xml += '">\n'
-            xml += f'<Coding guid="{self.create_guid()}" >\n'
             code_guid = self.code_guid(coded[2])
-            if code_guid != "":
-                xml += f'<CodeRef targetGUID="{code_guid}" />\n'
+            if code_guid == "":  # Need a coding for this selection
+                continue
+            xml += f'<TranscriptSelection guid="{self.selection_guid("ctid", coded[6])}" '
+            xml += f'name="{xml_attribute(media["name"])}" '
+            xml += f'fromSyncPoint="{sync_guids[coded[0]]}" '
+            xml += f'toSyncPoint="{sync_guids[coded[1]]}" '
+            xml += f'creatingUser="{self.user_guid(coded[3])}" '
+            xml += f'creationDateTime="{self.convert_timestamp(coded[4])}">\n'
+            if coded[5] != "":
+                xml += f"<Description>{xml_escape(coded[5])}</Description>\n"
+            xml += f'<Coding guid="{self.create_guid()}" >\n'
+            xml += f'<CodeRef targetGUID="{code_guid}" />\n'
             xml += '</Coding>\n'
             xml += '</TranscriptSelection>\n'
+        # Text segments assigned to a case, the Case SelectionRef points to them
+        for segment in self.case_segments:
+            if segment['fid'] == media['id']:
+                xml += f'<TranscriptSelection guid="{segment["guid"]}" '
+                xml += f'fromSyncPoint="{sync_guids[segment["pos0"]]}" '
+                xml += f'toSyncPoint="{sync_guids[segment["pos1"]]}" />\n'
         return xml
 
     def get_transcript_syncpoints(self, media:dict[str,Any]):
@@ -3009,44 +3523,25 @@ class RefiExport(QtWidgets.QDialog):
         """
 
         tps = self.get_transcript_timepoints(media)  # ordered list of charpos, msecs
-        # print("TIME POINTS", len(tps))
-        # print(tps)
-
-        sql = "select pos0,pos1,cid,owner, date, memo from code_text where fid=? order by pos0"
+        sql = "select pos0,pos1 from code_text where fid=? and pos0 is not null and pos1 is not null"
         cur = self.app.conn.cursor()
         cur.execute(sql, [media['id'], ])
-        results = cur.fetchall()
+        positions = {0}  # Starting syncpoint
+        for r in cur.fetchall():
+            positions.update(r)
+        for segment in self.case_segments:
+            if segment['fid'] == media['id']:
+                positions.update((segment['pos0'], segment['pos1']))
         sync_list = []
-        # Starting syncpoint
-        guid = self.create_guid()
-        xml = f'<SyncPoint guid="{guid}" position="0" timeStamp="0" />\n'
-        sync_list.append([guid, xml, 0])
-
-        for r in results:
-            # text start position
-            guid = self.create_guid()
+        # One syncpoint for each text position, with the time of the closest timestamp before it
+        for position in sorted(positions):
             msecs = 0
             for t in tps:
-                if t[0] <= r[0]:
+                if t[0] <= position:
                     msecs = t[1]
-            xml = f'<SyncPoint guid="{guid}" position="{r[0]}" '
-            xml += f'timeStamp="{msecs}" />\n'
-            sync_list.append([guid, xml, r[0]])
-            # text end position
-            msecs = 0
-            for t in tps:
-                if t[0] <= r[1]:
-                    msecs = t[1]
-            if msecs == 0:
-                msecs = tps[-1][1]  # the media end
             guid = self.create_guid()
-            xml = f'<SyncPoint guid="{guid}" position="{r[1]}" '
-            xml += f'timeStamp="{msecs}" />\n'
-            sync_list.append([guid, xml, r[1]])
-
-        # TODO might have multiples of the same char position and msecs, trim back?
-        # print("SYNC_LIST", len(sync_list))
-        # print(sync_list)  # tmp
+            xml = f'<SyncPoint guid="{guid}" position="{position}" timeStamp="{msecs}" />\n'
+            sync_list.append([guid, xml, position])
         return sync_list
 
     def get_transcript_timepoints(self, media:dict[str,Any]):
@@ -3064,7 +3559,7 @@ class RefiExport(QtWidgets.QDialog):
         """
 
         text = media['fulltext']
-        if len(text) == 0 or text is None:
+        if text is None or len(text) == 0:
             return []
 
         mmss1 = r"\[[0-9]?[0-9]:[0-9][0-9]\]"
@@ -3161,7 +3656,9 @@ class RefiExport(QtWidgets.QDialog):
                 logger.warning(msg_)
         else:
             msg_ = _("VLC not installed, final end character timepoint will be inaccurate")
-            Message(self.app, _("VLC not found"), msg_, "warning").exec()
+            if not self.vlc_warning_shown:  # Once per export, not once per transcript
+                self.vlc_warning_shown = True
+                Message(self.app, _("VLC not found"), msg_, "warning").exec()
             logger.warning(msg_)
         time_pos.append([len(text) - 1, media_length])
         # Order the list by character positions
@@ -3169,12 +3666,31 @@ class RefiExport(QtWidgets.QDialog):
         return time_pos
 
     @staticmethod
+    def text_file_encoding(text:str) -> str:
+        """ Encoding for an exported plain text file.
+        The import drops one BOM. A text that starts with the character U+FEFF is written with a BOM before it,
+        so that character stays in the text and the positions do not move. """
+
+        if text and text.startswith("\ufeff"):
+            return "utf-8-sig"
+        return "utf-8"
+
+    @staticmethod
     def convert_timestamp(time_in:str) -> str:
         """ Convert yyyy-mm-dd hh:mm:ss to REFI-QDA yyyy-mm-ddThh:mm:ssZ
-        I have found one instance of an underscore where the space should be. """
+        I have found one instance of an underscore where the space should be.
+        A missing date, or text that is not a date, is replaced with the current date and time. """
 
-        time_out = f"{time_in[0:10]}T{time_in[11:]}Z"
-        return time_out
+        time_in = str(time_in or "")
+        try:
+            datetime.datetime.strptime(f"{time_in[0:10]} {time_in[11:19]}", "%Y-%m-%d %H:%M:%S")
+        except ValueError:
+            try:
+                datetime.datetime.strptime(time_in[0:10], "%Y-%m-%d")
+                time_in = f"{time_in[0:10]} 00:00:00"
+            except ValueError:
+                time_in = datetime.datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
+        return f"{time_in[0:10]}T{time_in[11:19]}Z"
 
     def get_sources(self):
         """ Add text sources, picture sources, pdf sources, audio sources, video sources.
@@ -3224,6 +3740,48 @@ class RefiExport(QtWidgets.QDialog):
                 if source['mediapath'][0:6] in ('audio:', 'video:'):
                     source['external'] = source['mediapath'][6:]
             self.sources.append(source)
+        # A transcript is exported inside its audio or video source, not as a text source
+        transcript_ids = set()
+        for s in self.sources:
+            if s['av_text_id'] is not None and s['mediapath'] is not None \
+                    and s['mediapath'][0:6] in ('/audio', 'audio:', '/video', 'video:'):
+                transcript_ids.add(s['av_text_id'])
+        for s in self.sources:
+            s['is_transcript'] = s['id'] in transcript_ids and s['mediapath'] is None
+            s['element'] = self.source_element_name(s)
+            if s['element'] in ("TextSource", "PDFSource", "Transcript") and s['fulltext'] is None:
+                s['fulltext'] = ""
+                s['plaintext_filename'] = self.create_guid() + ".txt"
+            # The document file of a text source, if it is in the project folder
+            s['document_file'] = None
+            if s['element'] == "TextSource" and s['external'] is None:
+                document_name = s['name'] if s['mediapath'] is None else s['mediapath'][6:]
+                document_file = os.path.join(self.app.project_path, 'documents', document_name)
+                if os.path.isfile(document_file):
+                    s['document_file'] = document_file
+
+    @staticmethod
+    def source_element_name(s:dict[str,Any]) -> str:
+        """ The REFI-QDA element used to export a source.
+        Return:
+            TextSource, PDFSource, PictureSource, AudioSource, VideoSource or Transcript.
+            An empty string if the source is not exported.
+        """
+
+        if s['is_transcript']:
+            return "Transcript"
+        mediapath = s['mediapath']
+        if mediapath is None or mediapath[0:6] == '/docs/' or mediapath[0:5] == 'docs:':
+            if s['name'][-4:].lower() == '.pdf':
+                return "PDFSource"
+            return "TextSource"
+        if mediapath[0:7] in ('/images', 'images:'):
+            return "PictureSource"
+        if mediapath[0:6] in ('/audio', 'audio:'):
+            return "AudioSource"
+        if mediapath[0:6] in ('/video', 'video:'):
+            return "VideoSource"
+        return ""
 
     def get_users(self):
         """ Get all users and assign guid.
@@ -3237,7 +3795,8 @@ class RefiExport(QtWidgets.QDialog):
         cur.execute(sql)
         result = cur.fetchall()
         for row in result:
-            self.users.append({'name': row[0], 'guid': self.create_guid()})
+            if row[0] is not None:
+                self.users.append({'name': row[0], 'guid': self.create_guid()})
 
     def get_codes(self):
         """ get all codes and assign guid """
@@ -3247,13 +3806,13 @@ class RefiExport(QtWidgets.QDialog):
         cur.execute("select name, ifnull(memo,''), owner, date, cid, catid, color, supercid from code_name")
         result = cur.fetchall()
         for row in result:
-            c = {'name': row[0], 'memo': row[1], 'owner': row[2], 'date': row[3].replace(' ', 'T'),
+            c = {'name': row[0], 'memo': row[1], 'owner': row[2], 'date': str(row[3]).replace(' ', 'T'),
                  'cid': row[4], 'catid': row[5], 'color': row[6], 'supercid': row[7], 'guid': self.create_guid()}
             xml = f'<Code guid="{c["guid"]}" '
-            xml += f'name="{html.escape(c["name"])}" '
+            xml += f'name="{xml_attribute(c["name"])}" '
             xml += 'isCodable="true" '
             xml += f'color="{c["color"]}"'
-            memo = html.escape(c['memo'])
+            memo = xml_escape(c['memo'])
             if memo != "":
                 xml += '>\n'
                 xml += f"<Description>{memo}</Description>\n"
@@ -3268,12 +3827,17 @@ class RefiExport(QtWidgets.QDialog):
         A code with children is exported as <Code isCodable="true"> ... </Code>
         containing its child <Code> elements - valid REFI-QDA understood by other QDA software. """
 
+        # Each code is exported once, this also stops a loop of parent codes
+        if code_['cid'] in self.exported_cids:
+            return ""
+        self.exported_cids.add(code_['cid'])
         children = [c for c in self.codes if c.get('supercid') == code_['cid']]
-        memo = html.escape(code_['memo'])
+        memo = xml_escape(code_['memo'])
         xml = f'<Code guid="{code_["guid"]}" '
-        xml += f'name="{html.escape(code_["name"])}" '
-        xml += 'isCodable="true" '
-        xml += f'color="{code_["color"]}"'
+        xml += f'name="{xml_attribute(code_["name"])}" '
+        xml += 'isCodable="true"'
+        if RGB_COLOR.fullmatch(str(code_['color'])):
+            xml += f' color="{code_["color"]}"'
         if memo == "" and not children:
             xml += ' />\n'
             return xml
@@ -3296,7 +3860,7 @@ class RefiExport(QtWidgets.QDialog):
         result = cur.fetchall()
         for row in result:
             self.categories.append({'name': row[0], 'catid': row[1], 'owner': row[2],
-                                    'date': row[3].replace(' ', 'T'), 'memo': row[4], 'supercatid': row[5],
+                                    'date': str(row[3]).replace(' ', 'T'), 'memo': row[4], 'supercatid': row[5],
                                     'guid': self.create_guid(), 'examine': True})
 
     def codebook_xml(self) -> str:
@@ -3307,8 +3871,9 @@ class RefiExport(QtWidgets.QDialog):
         Returns: xml string
         """
 
-        if not self.codes:
+        if not self.codes and not self.categories:
             return ""
+        self.exported_cids = set()
         xml = '<CodeBook>\n'
         xml += '<Codes>\n'
         cats = copy(self.categories)
@@ -3320,26 +3885,43 @@ class RefiExport(QtWidgets.QDialog):
         # Add top level categories
         for ca in cats:
             if ca['supercatid'] is None and ca['examine']:
-                ca['examine'] = False
-                xml += '<Code guid="' + ca['guid']
-                xml += '" name="' + html.escape(ca['name'])
-                xml += '" isCodable="false'
-                xml += '">\n'
-                memo = html.escape(ca['memo'])
-                if memo != "":
-                    xml += f"<Description>{memo}</Description>\n"
-                # Add codes in this category (each emits its own sub-codes recursively)
-                for code_ in self.codes:
-                    if code_['catid'] == ca['catid']:
-                        xml += self.code_xml(code_)
-                xml += self.add_sub_categories(ca['catid'], cats)
-                xml += '</Code>\n'
+                xml += self.category_xml(ca, cats)
+        # Categories not reached have a missing parent or are in a loop, add them as top level items
+        for ca in cats:
+            if ca['examine']:
+                xml += self.category_xml(ca, cats)
+        # Codes not reached have a missing category or parent code, add them as top level items
+        for code_ in self.codes:
+            xml += self.code_xml(code_)
         xml += '</Codes>\n'
         xml += '</CodeBook>\n'
         return xml
 
+    def category_xml(self, category:dict[str,Any], cats) -> str:
+        """ Returns recursive xml of a category, with its codes and sub-categories.
+        Args:
+            category  the category dictionary
+            cats  a list of categories
+        Returns xml string
+        """
+
+        category['examine'] = False
+        xml = f'<Code guid="{category["guid"]}" '
+        xml += f'name="{xml_attribute(category["name"])}" '
+        xml += 'isCodable="false">\n'
+        memo = xml_escape(category['memo'])
+        if memo != "":
+            xml += f"<Description>{memo}</Description>\n"
+        # Add codes in this category (each emits its own sub-codes recursively)
+        for code_ in self.codes:
+            if code_['catid'] == category['catid']:
+                xml += self.code_xml(code_)
+        xml += self.add_sub_categories(category['catid'], cats)
+        xml += '</Code>\n'
+        return xml
+
     def add_sub_categories(self, cid:int, cats) -> str:
-        """ Returns recursive xml of category.
+        """ Returns recursive xml of the sub-categories of a category.
         Categories have isCodable=true in exports from other software.
         Args:
             cid  is this cid
@@ -3348,31 +3930,9 @@ class RefiExport(QtWidgets.QDialog):
         """
 
         xml = ""
-        counter = 0
-        unfinished = True
-        while unfinished and counter < 5000:
-            for c in cats:
-                if c['examine'] and cid == c['supercatid']:
-                    c['examine'] = False
-                    xml += f'<Code guid="{c["guid"]}" '
-                    xml += f'name="{html.escape(c["name"])}" '
-                    xml += 'isCodable="false">\n'
-                    memo = html.escape(c['memo'])
-                    if memo != "":
-                        xml += f"<Description>{memo}</Description>\n"
-                    xml += self.add_sub_categories(c['catid'], cats)
-                    # add codes (each emits its own sub-codes recursively)
-                    for co in self.codes:
-                        if co['catid'] == c['catid']:
-                            xml += self.code_xml(co)
-                    xml += '</Code>\n'
-
-            # Are there any categories remaining to examine
-            unfinished = False
-            for c in cats:
-                if c['examine']:
-                    unfinished = True
-            counter += 1
+        for c in cats:
+            if c['examine'] and cid == c['supercatid']:
+                xml += self.category_xml(c, cats)
         return xml
 
     def create_guid(self) -> str:
@@ -3393,7 +3953,7 @@ class RefiExport(QtWidgets.QDialog):
             if duplicated:
                 v = uuid.uuid4().hex
                 guid = "-".join([v[0:8], v[8:12], v[12:16], v[16:20], v[20:33]])
-        self.guids.append(guid)
+        self.guids.add(guid)
         return guid
 
     def codebook_exchange_xml(self):
@@ -3410,7 +3970,10 @@ class RefiExport(QtWidgets.QDialog):
         self.xml += 'xsi:schemaLocation="urn:QDA-XML:codebook:1.0 Codebook.xsd" '
         self.xml += 'origin="QualCoder" '
         self.xml += 'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">'
-        self.xml += self.codebook_xml()[10:]
+        codebook = self.codebook_xml()
+        if codebook == "":  # No codes or categories
+            codebook = '<CodeBook>\n<Codes>\n</Codes>\n</CodeBook>\n'
+        self.xml += codebook[10:]
 
     def xml_validation(self, xsd_type="codebook"):
         """ Verify that the XML complies with XSD.
